@@ -5190,6 +5190,10 @@
     {
       "at": "2026-12-11 00:24",
       "text": "Owner on the fruit tiles: \"lets go with watermelon for triangle, green; grape for square, purple; keep the same, and render with the 3d\". REP-160: the design sheet now shows watermelon (green triangle, 3 days), grape (purple square, 4 days), mango and apple as before, as 3D pieces on a rack. Design only: in the game the 3-day fruit is still the blueberry and the watermelon lasts 4 days; changing that needs its own plan."
+    },
+    {
+      "at": "2026-12-11 00:51",
+      "text": "Owner asked for the fruit pieces to be redesigned as premium translucent crystal pieces: three concepts, a light wood rack, an interactive 3D showcase and making notes, keeping the existing design for comparison. REP-161: concepts A Precious Gemstones, B Crystal Candy and C Botanical Crystals for watermelon (3), blueberry (4), mango (5) and apple (6), shown in docs/studio/fruit-tiles/crystal.html. Freshness mechanic unchanged; the earlier sheet and print files are untouched. Design proposal only, awaiting the owner's choice of direction; nothing approved for the game or the print kit."
     }
   ]
 }
