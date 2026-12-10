@@ -1,0 +1,213 @@
+--- docs/studio/lab-cards/engine/game.ts	2026-12-01 07:23:03.614912082 +0000
++++ docs/studio/lab-cards/engine/game.ts	2026-12-10 14:27:07.305497402 +0000
+@@ -1574,12 +1574,21 @@
+   const crates = s.players.map((_, p) => crateStock(s, p));
+   const left = s.players.map((_, p) => Object.fromEntries(FRUITS.map((f) => [f, crates[p][f].reduce((a, b) => a + b, 0)])) as Record<FruitId, number>);
+   const rush: Rush = { s, res, crates, left, earTipped: new Set<number>() };
++  const L = lab();
++  const before = servingCustomers(s).filter((c) => !c.order).map((c) => ({ c, n: c.wants.reduce((x, w) => x + Math.max(0, w.qty), 0) }));
+   for (const c of servingCustomers(s)) serveCustomer(rush, c);
++  for (const { c, n } of before) {
++    const now = c.wants.reduce((x, w) => x + Math.max(0, w.qty), 0);
++    L.customers++; L.wanted += n; L.sold += n - now;
++    if (now === 0) L.full++;
++    if (now === n) L.none++;
++  }
+   if (s.event?.hawker) nightHawker(rush, s.event.hawker);
+   if (s.config.pulse) updatePulse(s);
+   // Rules 14: nobody waits overnight. A customer who did not get everything leaves.
+   for (const c of rowCustomers(s)) if (c.wants.some((w) => w.qty > 0)) res.leftAngry.push(c.name);
+   res.movedToWaiting = [];
++  for (const x of res.income) { L.stallDays++; if (x === 0) L.zeroDays++; }
+   s.results = res;
+   s.phase = 'reveal';
+ }
+@@ -1587,6 +1596,7 @@
+ /** One customer of the rush, want by want: the offers, the sales, then a standing order's stake, or the tips and the
+  *  favour card of a customer who leaves with everything. */
+ function serveCustomer(rush: Rush, c: Customer) {
++  if (!c.order && cardsOn()) return serveCard(rush, c);
+   const { s, res } = rush;
+   const suppliers = new Set<number>();
+   let unitsToCustomer = 0;
+@@ -1611,6 +1621,52 @@
+   if (c.wants.every((w) => w.qty <= 0)) servedWhole(rush, c, suppliers, unitsToCustomer);
+ }
+ 
++
++/** LAB (customer cards): one stall wins the whole customer. Each stall's offer is its posted prices added up over the
++ *  card; it counts only when its crate fills every piece. The lowest total wins; ties as in the built rules. */
++export const cardsOn = (): boolean => (globalThis as { __CARDS__?: boolean }).__CARDS__ === true;
++export interface LabCount { customers: number; full: number; none: number; wanted: number; sold: number; stallDays: number; zeroDays: number; contested: number; bidders: number }
++export const lab = (): LabCount => ((globalThis as { __LAB__?: LabCount }).__LAB__ ??= { customers: 0, full: 0, none: 0, wanted: 0, sold: 0, stallDays: 0, zeroDays: 0, contested: 0, bidders: 0 });
++function serveCard(rush: Rush, c: Customer) {
++  const { s, res, crates, left } = rush;
++  const wants = c.wants.filter((w) => w.qty > 0);
++  const bids: { p: number; total: number; fresh: number; parts: { w: Want; max: number; offer: RushOffer }[] }[] = [];
++  s.players.forEach((pl, p) => {
++    let total = 0;
++    let fresh = 0;
++    const parts: { w: Want; max: number; offer: RushOffer }[] = [];
++    for (const w of wants) {
++      const max = effectiveMax(s, w, c.generous);
++      const price = postedPrice(s, p, w.fruit);
++      if (price === null || left[p][w.fruit] < w.qty) return;
++      const used = eligible(pl, crates[p], w.fruit, w.qty, price, max, c.pref, w.fixed);
++      if (used.length < w.qty) return;
++      total += price * w.qty;
++      fresh = Math.max(fresh, ...used);
++      parts.push({ w, max, offer: { player: p, qty: used.length, price, sold: 0, freshness: Math.max(...used), used } });
++    }
++    if (parts.length) bids.push({ p, total, fresh, parts });
++  });
++  const orderIdx = (p: number) => s.order.indexOf(p);
++  bids.sort((a, b) => a.total - b.total || Number(s.players[b.p].favouredTrade) - Number(s.players[a.p].favouredTrade) || b.fresh - a.fresh
++    || Number(s.players[b.p].trait === 'haggler') - Number(s.players[a.p].trait === 'haggler') || orderIdx(a.p) - orderIdx(b.p));
++  lab().bidders += bids.length;
++  if (bids.length > 1) lab().contested++;
++  const suppliers = new Set<number>();
++  let unitsToCustomer = 0;
++  const win = bids[0];
++  for (const w of wants) {
++    const part = win?.parts.find((x) => x.w === w);
++    const offers = part ? [part.offer] : [];
++    const sold = part ? sell(rush, c, w, offers, suppliers) : 0;
++    unitsToCustomer += sold;
++    res.lines.push({ customerId: c.id, name: c.name, fruit: w.fruit, want: w.qty, max: part?.max ?? effectiveMax(s, w, c.generous), offers: offers.map(({ used: _u, ...o }) => o) });
++    w.qty -= sold;
++  }
++  if (c.walkIn) sharpEarsTips(rush, c, suppliers);
++  if (win && c.wants.every((w) => w.qty <= 0)) servedWhole(rush, c, suppliers, unitsToCustomer);
++}
++
+ /**
+  * Rules 14: a standing order takes Fresh or Okay pieces of its fruit, freshest first. Rules 18: from the holder's crate
+  * only. Rivals' fruit is never taken and rivals are paid nothing; any unfilled part simply leaves.
+--- docs/studio/lab-cards/engine/ai.ts	2026-12-01 07:23:03.614615664 +0000
++++ docs/studio/lab-cards/engine/ai.ts	2026-12-10 14:29:25.237064287 +0000
+@@ -11,7 +11,7 @@
+   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
+   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
+   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
+-  decideTie, rushIncome, eveningOpen, stageSetup, openDay,
++  decideTie, rushIncome, eveningOpen, stageSetup, openDay, cardsOn,
+   type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
+ } from './game';
+ import { Rng } from './rng';
+@@ -332,7 +332,9 @@
+  * tie-break is left out (rules 18: how a Normal computer plans, see bestPost). Exported for tests.
+  */
+ export function simulateSales(s: GameState, f: FruitId, me: Seller, rivals: Seller[], plain = false): number {
+-  const lines = rowCustomers(s).flatMap((c) => c.wants.filter((w) => w.fruit === f && w.qty > 0).map((w) => ({ qty: w.qty, max: effectiveMax(s, w, c.generous), pref: c.pref, fixed: !!w.fixed })));
++  const lines = rowCustomers(s).flatMap((c) => c.wants.filter((w) => w.fruit === f && w.qty > 0).map((w) => ({ qty: w.qty, max: effectiveMax(s, w, c.generous), pref: c.pref, fixed: !!w.fixed,
++    // LAB (customer cards): the stalls that could not fill the other fruit on this card.
++    out: cardsOn() ? s.players.map((_, i) => c.wants.some((o) => o.fruit !== f && o.qty > 0 && ripeFor(sellStock(s, i), o.fruit, c.pref) < o.qty)) : null })));
+   const pools = [me, ...rivals].map((x) => ({ ...x, pos: [...x.pos] }));
+   const haggler = (x: Seller) => (plain ? 0 : Number(s.players[x.player].trait === 'haggler'));
+   const orderIdx = (x: Seller) => s.order.indexOf(x.player);
+@@ -341,13 +343,15 @@
+     // Each stall's offer: the pieces it would hand over (indexes into its shelf, oldest first) and the freshest of them.
+     const offers: { x: Seller; used: number[]; fresh: number }[] = [];
+     for (const x of pools) {
++      if (l.out?.[x.player]) continue;
+       const used: number[] = [];
+       const pl = s.players[x.player];
+       for (let k = 0; k < x.pos.length && used.length < Math.min(x.left, l.qty); k++) {
+         const i = x.pos[k];
+         if (capFor(pl, f, i, l.max, l.fixed) >= x.price && acceptsStage(l.pref, stageAt(f, i))) used.push(k);
+       }
+-      if (used.length) offers.push({ x, used, fresh: x.pos[used[used.length - 1]] });
++      // LAB (customer cards): a stall counts only when it fills the whole line.
++      if (used.length && (!cardsOn() || used.length >= l.qty)) offers.push({ x, used, fresh: x.pos[used[used.length - 1]] });
+     }
+     offers.sort((a, b) => a.x.price - b.x.price || Number(!!b.x.ft) - Number(!!a.x.ft) || b.fresh - a.fresh
+       || haggler(b.x) - haggler(a.x) || orderIdx(a.x) - orderIdx(b.x));
+@@ -621,6 +625,79 @@
+  * PLAN-118: a League stage's rival habit: a computer seat that first buys `n` pieces of one fruit each day (the
+  * freshest ripe pieces it can), whatever it thinks of them. Null when it has its pieces or cannot buy more.
+  */
++/** LAB: ripe pieces of a fruit a customer of this type would take. */
++function ripeFor(stock: Stock, f: FruitId, pref?: Customer['pref']): number {
++  let n = 0;
++  for (let i = 0; i < FRUIT[f].ripe.length; i++) if (acceptsStage(pref, stageAt(f, i))) n += stock[f][i];
++  return n;
++}
++
++/**
++ * LAB (customer cards): what a computer buys when a customer is won whole. It picks the card in today's row that pays
++ * best for what it still has to buy (less likely when a rival is seen to hold the whole card already), buys the
++ * missing pieces, then looks at a second card, then at tomorrow's face-up regular. A face-down walk-in shows only its
++ * fruits, so its amounts are guessed (2 of each, Fresh only) unless the lab's face-up switch is on. Mangoes arrive
++ * Green, so they are bought the stock computer's way.
++ */
++function cardPurchase(state: GameState, p: number): { f: FruitId; pos: number } | null {
++  const s = planView(state, p);
++  const pl = s.players[p];
++  const faceUp = (globalThis as { __FACEUP__?: boolean }).__FACEUP__ === true;
++  const buys = buyLimit(pl) - pl.boughtToday;
++  const room = shelfSize(pl) - count(pl.stock);
++  if (buys <= 0 || room <= 0) return null;
++  type Card = { wants: { fruit: FruitId; qty: number; max: number }[]; pref?: Customer['pref']; later: boolean };
++  const known = (c: Customer, later: boolean): Card => ({ wants: c.wants.filter((w) => w.qty > 0).map((w) => ({ fruit: w.fruit, qty: w.qty, max: effectiveMax(s, w, c.generous) })), pref: c.pref, later });
++  const hidden = (c: Customer): Card => (faceUp || c.seenBy?.includes(p) ? known(c, false)
++    : { wants: c.wants.map((w) => ({ fruit: w.fruit, qty: 2, max: Math.round(WANT_AVG[w.fruit].max) + priceMod(s, w.fruit) })), pref: 'premium', later: false });
++  const cards: Card[] = [...(s.forecast ? [known(s.forecast, false)] : []), ...s.queue.map(hidden), ...(s.nextForecast && s.day < s.config.days ? [known(s.nextForecast, true)] : [])];
++  const have = Object.fromEntries(FRUITS.map((f) => [f, [...pl.stock[f]]])) as Stock;
++  let cash = pl.cash;
++  let left = Math.min(buys, room);
++  const market = Object.fromEntries(FRUITS.map((f) => [f, [...s.market[f]]])) as Stock;
++  const done = new Set<Card>();
++  for (let round = 0; round < cards.length; round++) {
++    let best: { card: Card; score: number; shop: { f: FruitId; pos: number }[] } | null = null;
++    for (const card of cards) {
++      if (done.has(card)) continue;
++      // A piece for tomorrow has to be Fresh or Okay still after one night.
++      const ok = (f: FruitId, i: number) => (card.later ? i >= 1 && acceptsStage(card.pref, stageAt(f, i - 1)) : acceptsStage(card.pref, stageAt(f, i)));
++      const shop: { f: FruitId; pos: number }[] = [];
++      let cost = 0;
++      let can = true;
++      const m = Object.fromEntries(FRUITS.map((f) => [f, [...market[f]]])) as Stock;
++      for (const w of card.wants) {
++        let need = w.qty;
++        for (let i = 0; i < FRUIT[w.fruit].ripe.length && need > 0; i++) if (ok(w.fruit, i)) need -= Math.min(need, have[w.fruit][i]);
++        // Cheapest acceptable pieces first (the oldest that this customer still takes).
++        for (let pos = 0; pos < FRUIT[w.fruit].ripe.length && need > 0; pos++) {
++          if (!ok(w.fruit, pos)) continue;
++          while (m[w.fruit][pos] > 0 && need > 0) { m[w.fruit][pos]--; need--; cost += buyCost(s, p, w.fruit, pos); shop.push({ f: w.fruit, pos }); }
++        }
++        if (need > 0) can = false;
++      }
++      if (!can || shop.length > left || cost > cash) continue;
++      const value = card.wants.reduce((a, w) => a + w.qty * (w.max - 1), 0);
++      const rivals = s.players.filter((r, i) => i !== p && card.wants.every((w) => ripeFor(r.stock, w.fruit, card.pref) >= w.qty)).length;
++      const score = (value / (1 + rivals)) * (card.later ? 0.7 : 1) - cost + rand(s, p, round * 31 + cards.indexOf(card)) * 2;
++      if (!best || score > best.score) best = { card, score, shop };
++    }
++    if (!best || best.score < 1) break;
++    if (best.shop.length) {
++      const pick = best.shop[0];
++      return canBuy(state, p, pick.f, pick.pos) ? null : pick;
++    }
++    // Already on the shelf: set those pieces aside and look at the next card.
++    done.add(best.card);
++    for (const w of best.card.wants) {
++      let need = w.qty;
++      for (let i = 0; i < FRUIT[w.fruit].ripe.length && need > 0; i++) { const t = Math.min(need, have[w.fruit][i]); have[w.fruit][i] -= t; need -= t; }
++    }
++  }
++  const stock = pickPurchase(state, p);
++  return stock && stock.f === 'mango' && stageAt('mango', shelfPos(pl, 'mango', stock.pos)) === 'unripe' ? stock : null;
++}
++
+ function overbuy(s: GameState, p: number): GameState | null {
+   const pl = s.players[p];
+   const h = pl.kind === 'ai' && s.day >= openDay(s.config) ? stageSetup(s.config)?.overbuy?.find((x) => x.seat === p) : undefined;
+@@ -697,7 +774,7 @@
+     const fav = buyPhaseFavour(s, p);
+     if (fav) return fav;
+     if (pl.boughtToday < buyLimit(pl)) {
+-      const pick = pickPurchase(s, p);
++      const pick = cardsOn() ? cardPurchase(s, p) : pickPurchase(s, p);
+       if (pick) return buy(s, p, pick.f, pick.pos);
+     }
+     return endBuyTurn(s, p);
