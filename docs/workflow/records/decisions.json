@@ -5182,6 +5182,10 @@
     {
       "at": "2026-12-10 22:42",
       "text": "Owner: \"if players instead compete for customer cards (with each cards being assigned value), how would the game look like\", then \"simulate how the game would play out with this new change\". REP-158: a lab copy of the rules (docs/studio/lab-cards; the game's code untouched) where one stall wins a whole customer, 300 computer games a row. At 4 stalls customers who leave with nothing go from 11% to 61% (45% with every customer face up) and cash per stall from $87 to $46 ($66). Nothing approved; no game change."
+    },
+    {
+      "at": "2026-12-11 00:04",
+      "text": "Owner asked for a design for the fruit pieces as dice: standard, kept like Scrabble tiles, a number of sides matching each fruit's shelf life, numbered so players turn them to track it. REP-159: flat polygon tiles (blueberry triangle, watermelon square, mango pentagon, apple hexagon), one numbered side per day, all inside a 24 mm circle and 7 mm thick, standing on a rack and turned one side each night (docs/studio/fruit-tiles). Design only: nothing approved, no rule or print-kit change."
     }
   ]
 }

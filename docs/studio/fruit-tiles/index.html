@@ -1,0 +1,324 @@
+<title>Fruit Tiles</title>
+<meta name="claude:search" content="Design sheet for Fruit Market's physical fruit pieces: four flat polygon tiles (triangle blueberry, square watermelon, pentagon mango, hexagon apple) with one side per day of shelf life. Each side has a number for days left; players turn the tile one side each night and keep tiles standing on a rack like Scrabble tiles. Includes sizes, the rack, the night routine and what changes in the print kit.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+/* Layout: a workshop drawing sheet. One column of plates; each plate is a drawing first, a short caption second. */
+:root {
+  --paper: #fffdf7; --panel: #f4efe2; --ink: #2b2438; --soft-ink: #5d566b; --rule: #d9d1bd;
+  --blueberry: #4f5bd5; --watermelon: #2e9e4f; --apple: #e0393e; --mango: #f2b705;
+  --fresh: #ffffff; --okay: #ffd98a; --softf: #7a4a2b; --green: #bfe6a3; --digit: #2b2438; --digit-inv: #ffffff;
+  --wood: #c9a36a; --wood-dark: #8f6c3c; --accent: #2b2438;
+  --f: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1d1826; --panel: #282134; --ink: #f3eee2; --soft-ink: #b9b1c6; --rule: #453c56;
+  --wood: #a5814d; --wood-dark: #6d5330; --accent: #f3eee2; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #1d1826; --panel: #282134; --ink: #f3eee2; --soft-ink: #b9b1c6; --rule: #453c56;
+  --wood: #a5814d; --wood-dark: #6d5330; --accent: #f3eee2; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--f); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+.sheet { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1 { font-weight: 800; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-weight: 800; font-size: 1.35rem; margin: 0 0 4px; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.lede { font-size: 1.1rem; color: var(--soft-ink); margin-top: 10px; }
+.tag { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--soft-ink); }
+.plate { display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 560px) { .four { grid-template-columns: repeat(2, 1fr); } }
+.tilecard { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
+.tilecard svg { width: 100%; max-width: 170px; height: auto; }
+.tilecard b { font-weight: 800; }
+.tilecard .now { font-size: .9rem; color: var(--soft-ink); min-height: 2.8em; }
+.spin { transition: transform .5s cubic-bezier(.3,1.3,.5,1); transform-box: view-box; transform-origin: 0 0; }
+@media (prefers-reduced-motion: reduce) { .spin { transition: none; } }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 600 1rem var(--f); color: var(--paper); background: var(--accent); border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+button:focus-visible { outline: 3px solid var(--blueberry); outline-offset: 2px; }
+.night { font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .92rem; }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+.key svg { width: 26px; height: 26px; flex: none; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--soft-ink); font-weight: 600; white-space: nowrap; }
+.life { display: flex; flex-direction: column; gap: 6px; }
+.life .row { display: flex; align-items: center; gap: 10px; }
+.life .name { width: 92px; flex: none; font-weight: 600; font-size: .95rem; }
+.life svg { height: 58px; width: auto; flex: none; }
+.rack svg, .dims svg { width: 100%; height: auto; display: block; }
+.note { background: var(--panel); border-radius: 6px; padding: 12px 14px; }
+ul { margin: 0; padding-left: 1.2em; max-width: 65ch; display: flex; flex-direction: column; gap: 6px; }
+svg text { font-family: var(--f); }
+</style>
+
+<div class="sheet">
+  <header>
+    <div class="tag">Fruit Market · table set · design proposal, not approved</div>
+    <h1>Fruit Tiles</h1>
+    <p class="lede">Every fruit is a flat tile with one side for each day it lasts. The number standing upright at the top is the days it has left. Each night you turn every tile one side.</p>
+  </header>
+
+  <section class="plate" aria-labelledby="h-four">
+    <div><h2 id="h-four">Four tiles, one standard</h2>
+    <p>Blueberry lasts 3 days and has 3 sides. Watermelon has 4, mango 5, apple 6. All four are the same thickness and fit the same 24 mm circle, so they share one rack, one tray and one bag.</p></div>
+    <div class="four" id="four"></div>
+    <div class="controls">
+      <button id="next" type="button">Night falls: turn one side</button>
+      <button id="reset" class="ghost" type="button">Fresh from the lorry</button>
+      <span class="night" id="nightlabel" aria-live="polite"></span>
+    </div>
+    <div class="key" id="key"></div>
+  </section>
+
+  <section class="plate" aria-labelledby="h-read">
+    <div><h2 id="h-read">One rule reads every tile</h2>
+    <p><b>3 or more is Fresh. 2 is Okay. 1 is Soft.</b> It is the same for every fruit, and the dots under the number are the dollars a customer takes off. A mango's first two sides are Green: it cannot be sold yet.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Fruit</th><th>Shape</th><th>Arrives showing</th><th>Fresh</th><th>Okay</th><th>Soft</th><th>Then</th></tr></thead>
+      <tbody>
+        <tr><td>Blueberry</td><td>Triangle, 3 sides</td><td>3</td><td>3</td><td>2</td><td>1</td><td>Spoils</td></tr>
+        <tr><td>Watermelon</td><td>Square, 4 sides</td><td>4</td><td>4, 3</td><td>2</td><td>1</td><td>Spoils</td></tr>
+        <tr><td>Mango</td><td>Pentagon, 5 sides</td><td>5 (Green)</td><td>3</td><td>2</td><td>1</td><td>Spoils</td></tr>
+        <tr><td>Apple</td><td>Hexagon, 6 sides</td><td>6</td><td>6, 5, 4, 3</td><td>2</td><td>1</td><td>Spoils</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="plate" aria-labelledby="h-life">
+    <div><h2 id="h-life">A whole life, night by night</h2>
+    <p>The same tile each morning, left to right. After the morning it shows 1, the next night it spoils and goes back to the tray.</p></div>
+    <div class="scroll"><div class="life" id="life"></div></div>
+  </section>
+
+  <section class="plate rack" aria-labelledby="h-rack">
+    <div><h2 id="h-rack">The shelf is a rack</h2>
+    <p>Tiles stand on one side in a groove, faces toward you, like letter tiles. The back rail is your shelf (8 tiles; a Handcart adds a 2-tile end piece). The front rail is today's crate. The shutter stands in front of both until the bell.</p></div>
+    <div id="rack"></div>
+  </section>
+
+  <section class="plate dims" aria-labelledby="h-dims">
+    <div><h2 id="h-dims">Sizes</h2>
+    <p>One circle and one thickness set every tile. The numbers sit the same distance from the centre on all four, so they line up along the rack.</p></div>
+    <div id="dims"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Part</th><th>Size</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Every tile</td><td>Fits a 24 mm circle, 7 mm thick</td><td>Stands on any side without a holder; thick enough to pick up and turn</td></tr>
+        <tr><td>Side length</td><td>Triangle 20.8 mm · square 17.0 mm · pentagon 14.1 mm · hexagon 12.0 mm</td><td>Follows from the circle</td></tr>
+        <tr><td>Front</td><td>Fruit picture in the centre and one number for each side</td><td>Only one number is ever upright; tiles always turn clockwise</td></tr>
+        <tr><td>Back</td><td>Fruit colour and picture only</td><td>Rivals across the table learn nothing about age</td></tr>
+        <tr><td>Corners</td><td>1 mm round</td><td>Rolls from side to side under one finger</td></tr>
+        <tr><td>Rack groove</td><td>8 mm wide, 4 mm deep, leaning back 15°</td><td>Holds all four shapes; the lip stays below the picture</td></tr>
+        <tr><td>Set for 6 stalls</td><td>50 tiles of each fruit, as today</td><td>Same count as the 10 mm cubes they replace</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="plate" aria-labelledby="h-play">
+    <div><h2 id="h-play">At the table</h2></div>
+    <ul>
+      <li><b>Lorry.</b> New tiles go to the Wholesale Market showing their highest number. The Seconds Lorry sets its fruit at 2.</li>
+      <li><b>Buying.</b> The price is read from the number: the market board prints a price beside each number for each fruit.</li>
+      <li><b>Selling.</b> A customer who takes only Fresh fruit wants 3 or more. Fresh or Okay means 2 or more. "Oldest first" is simply the lowest number.</li>
+      <li><b>Night.</b> Everyone turns each tile one side clockwise, on the shelf and at the market. A tile showing 1 spoils instead.</li>
+      <li><b>Heatwave.</b> Turn two sides. A tile showing 1 or 2 spoils.</li>
+      <li><b>Shade Cloth.</b> Tiles of the named fruit are not turned tonight.</li>
+      <li><b>Ripening Room.</b> A Green mango is bought at 4, not 5.</li>
+    </ul>
+    <div class="note"><p><b>What this changes in the printed set, and nothing else.</b> The rules stay as they are. The age lanes on the stall sheet and the market board become plain rows, because the tile now carries its own age. The order circles on customer cards were drawn for 10 mm cubes and would need to grow, or sold tiles are stacked on the card.</p></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var R = 12; // mm: every tile fits a 24 mm circle
+  var FRUITS = [
+    { id: 'blueberry', name: 'Blueberry', n: 3, color: 'var(--blueberry)', green: 0 },
+    { id: 'watermelon', name: 'Watermelon', n: 4, color: 'var(--watermelon)', green: 0 },
+    { id: 'mango', name: 'Mango', n: 5, color: 'var(--mango)', green: 2 },
+    { id: 'apple', name: 'Apple', n: 6, color: 'var(--apple)', green: 0 }
+  ];
+  function el(tag, attrs, kids) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (kids || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+  function stateOf(f, v) { return v > f.n - f.green ? 'green' : v >= 3 ? 'fresh' : v === 2 ? 'okay' : 'soft'; }
+  var WORD = { green: 'Green, not for sale yet', fresh: 'Fresh', okay: 'Okay, $1 off', soft: 'Soft, $2 off' };
+  // Corner points with side 0 flat at the bottom.
+  function points(n, r) {
+    var out = [];
+    for (var k = 0; k < n; k++) {
+      var a = (90 + 180 / n + k * 360 / n) * Math.PI / 180;
+      out.push((r * Math.cos(a)).toFixed(2) + ',' + (r * Math.sin(a)).toFixed(2));
+    }
+    return out.join(' ');
+  }
+  function badge(f, v, scale) {
+    var st = stateOf(f, v);
+    var fill = { green: 'var(--green)', fresh: 'var(--fresh)', okay: 'var(--okay)', soft: 'var(--softf)' }[st];
+    var ink = st === 'soft' ? 'var(--digit-inv)' : 'var(--digit)';
+    var r = 2.5 * scale;
+    var g = el('g', {});
+    g.appendChild(el('circle', { r: r, fill: fill, stroke: 'var(--digit)', 'stroke-width': 0.3 }));
+    var t = el('text', { y: st === 'fresh' || st === 'green' ? 1.25 * scale : 0.85 * scale, 'text-anchor': 'middle', 'font-size': 3.5 * scale, 'font-weight': 800, fill: ink });
+    t.textContent = v;
+    g.appendChild(t);
+    var dots = st === 'okay' ? 1 : st === 'soft' ? 2 : 0; // dollars off
+    for (var i = 0; i < dots; i++) g.appendChild(el('circle', { cx: (i - (dots - 1) / 2) * 1.1 * scale, cy: 1.75 * scale, r: 0.33 * scale, fill: ink }));
+    if (st === 'green') g.appendChild(el('path', { d: 'M-0.9,1.9 q0.9,-0.9 1.8,0 q-0.9,0.9 -1.8,0z', transform: 'scale(' + scale + ')', fill: 'var(--watermelon)' }));
+    return g;
+  }
+  function icon(f) {
+    var g = el('g', {});
+    var dark = 'rgba(0,0,0,.28)', light = 'rgba(255,255,255,.85)';
+    if (f.id === 'blueberry') {
+      g.appendChild(el('circle', { r: 2.3, fill: light }));
+      g.appendChild(el('path', { d: 'M0,-1.1 L0.35,-0.3 1.1,-0.3 0.5,0.25 0.7,1 0,0.55 -0.7,1 -0.5,0.25 -1.1,-0.3 -0.35,-0.3z', fill: 'var(--blueberry)' }));
+    } else if (f.id === 'watermelon') {
+      g.appendChild(el('circle', { r: 2.9, fill: light }));
+      [-1.5, 0, 1.5].forEach(function (x) { g.appendChild(el('path', { d: 'M' + x + ',-2.3 q' + (x ? x / 3 : 0.5) + ',2.3 0,4.6', stroke: 'var(--watermelon)', 'stroke-width': 0.7, fill: 'none', 'stroke-linecap': 'round' })); });
+    } else if (f.id === 'mango') {
+      g.appendChild(el('ellipse', { rx: 2.9, ry: 2.1, transform: 'rotate(-25)', fill: light }));
+      g.appendChild(el('path', { d: 'M1.4,-2.2 q1.2,-0.9 1.6,0.2', stroke: dark, 'stroke-width': 0.6, fill: 'none', 'stroke-linecap': 'round' }));
+    } else {
+      g.appendChild(el('path', { d: 'M0,-1.6 C-2.6,-3.2 -4,0.6 -1.6,2.6 C-0.8,3.2 -0.4,2.8 0,2.8 C0.4,2.8 0.8,3.2 1.6,2.6 C4,0.6 2.6,-3.2 0,-1.6z', fill: light }));
+      g.appendChild(el('path', { d: 'M0,-1.6 q0.2,-1.2 1,-1.7', stroke: dark, 'stroke-width': 0.6, fill: 'none', 'stroke-linecap': 'round' }));
+    }
+    return g;
+  }
+  // A tile, front face, turned so that `v` days left is upright at the top.
+  function tile(f, v, opts) {
+    opts = opts || {};
+    var step = 360 / f.n;
+    var odd = f.n % 2 === 1;
+    var d = odd ? R * (f.n === 3 ? 0.5 : 0.6) : R * Math.cos(Math.PI / f.n) - 3.4; // number: toward the corner (odd) or the top side (even)
+    var scale = f.n === 6 ? 0.82 : f.n === 5 ? 0.9 : 1;
+    var body = el('g', { 'class': 'spin' });
+    body.appendChild(el('polygon', { points: points(f.n, R), fill: f.color, stroke: 'var(--ink)', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }));
+    body.appendChild(el('polygon', { points: points(f.n, R - 1.1), fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 0.35, 'stroke-linejoin': 'round' }));
+    body.appendChild(icon(f));
+    for (var k = 0; k < f.n; k++) {
+      var num = f.n - ((f.n - k) % f.n); // side 0 carries the highest number; a clockwise turn brings the next lower one up
+      var b = badge(f, num, scale);
+      b.setAttribute('transform', 'rotate(' + (k * step) + ') translate(0,' + (-d).toFixed(2) + ')');
+      body.appendChild(b);
+    }
+    body.style.transform = 'rotate(' + ((f.n - v) * step) + 'deg)';
+    var g = el('g', {}, [body]);
+    g._body = body; g._f = f;
+    if (opts.rest !== false) g.setAttribute('transform', 'translate(0,' + (R - R * Math.cos(Math.PI / f.n)).toFixed(2) + ')'); // every tile rests on the same line
+    return g;
+  }
+  function restY(f) { return R * Math.cos(Math.PI / f.n); }
+
+  // ---- plate 1: the four tiles, turned together ----
+  var four = document.getElementById('four');
+  var live = FRUITS.map(function (f) {
+    var card = document.createElement('div'); card.className = 'tilecard';
+    var t = tile(f, f.n, { rest: false });
+    var svg = el('svg', { viewBox: '-15 -17 30 32', role: 'img' });
+    svg.appendChild(el('path', { d: 'M-2.2,-15.2 L0,-13 L2.2,-15.2z', fill: 'var(--ink)' })); // the reading mark
+    svg.appendChild(t);
+    var name = document.createElement('b'); name.textContent = f.name + ' · ' + f.n + ' sides';
+    var now = document.createElement('div'); now.className = 'now';
+    card.appendChild(svg); card.appendChild(name); card.appendChild(now); four.appendChild(card);
+    return { f: f, body: t._body, now: now, svg: svg, turns: 0 };
+  });
+  var night = 0;
+  function show() {
+    live.forEach(function (x) {
+      var v = x.f.n - night;
+      if (v >= 1) {
+        x.body.style.transform = 'rotate(' + (night * 360 / x.f.n) + 'deg)';
+        x.body.style.opacity = 1;
+        x.now.textContent = v + (v === 1 ? ' day left · ' : ' days left · ') + WORD[stateOf(x.f, v)];
+        x.svg.setAttribute('aria-label', x.f.name + ' tile showing ' + v);
+      } else {
+        x.body.style.opacity = 0.18;
+        x.now.textContent = 'Spoiled: back to the tray';
+        x.svg.setAttribute('aria-label', x.f.name + ' tile, spoiled');
+      }
+    });
+    document.getElementById('nightlabel').textContent = night === 0 ? 'Morning of day 1' : 'Morning of day ' + (night + 1);
+    document.getElementById('next').disabled = night >= 6;
+  }
+  document.getElementById('next').addEventListener('click', function () { if (night < 6) { night++; show(); } });
+  document.getElementById('reset').addEventListener('click', function () { night = 0; show(); });
+  show();
+
+  // ---- the key ----
+  var key = document.getElementById('key');
+  [['fresh', 4, 'Fresh: full price'], ['okay', 2, 'Okay: one dot, $1 off'], ['soft', 1, 'Soft: two dots, $2 off'], ['green', 5, 'Green: mango still ripening']].forEach(function (k) {
+    var s = document.createElement('span');
+    var svg = el('svg', { viewBox: '-3 -3 6 6', 'aria-hidden': 'true' }, [badge(FRUITS[2], k[1], 1)]);
+    if (k[0] === 'fresh') { svg = el('svg', { viewBox: '-3 -3 6 6', 'aria-hidden': 'true' }, [badge(FRUITS[3], 4, 1)]); }
+    s.appendChild(svg); s.appendChild(document.createTextNode(k[2])); key.appendChild(s);
+  });
+
+  // ---- plate 3: life strips ----
+  var life = document.getElementById('life');
+  FRUITS.forEach(function (f) {
+    var row = document.createElement('div'); row.className = 'row';
+    var name = document.createElement('div'); name.className = 'name'; name.textContent = f.name; row.appendChild(name);
+    var w = f.n * 29 + 4;
+    var svg = el('svg', { viewBox: '0 0 ' + w + ' 30', role: 'img', 'aria-label': f.name + ' from ' + f.n + ' down to 1' });
+    for (var v = f.n; v >= 1; v--) {
+      var t = tile(f, v, { rest: false });
+      var x = 15 + (f.n - v) * 29;
+      svg.appendChild(el('g', { transform: 'translate(' + x + ',' + (27 - restY(f)).toFixed(2) + ')' }, [t]));
+      if (v > 1) svg.appendChild(el('path', { d: 'M' + (x + 13) + ',15 l3,0 m-1.2,-1.2 l1.2,1.2 l-1.2,1.2', stroke: 'var(--soft-ink)', 'stroke-width': 0.5, fill: 'none' }));
+    }
+    svg.appendChild(el('line', { x1: 0, y1: 27.3, x2: w, y2: 27.3, stroke: 'var(--rule)', 'stroke-width': 0.6 }));
+    row.appendChild(svg); life.appendChild(row);
+  });
+
+  // ---- plate 4: the rack ----
+  (function () {
+    var svg = el('svg', { viewBox: '0 0 250 100', role: 'img', 'aria-label': 'A two-rail rack: eight tiles on the shelf rail, three in the crate rail, a shutter in front' });
+    var by = { b: FRUITS[0], w: FRUITS[1], m: FRUITS[2], a: FRUITS[3] };
+    function rail(y, label, tiles, slots) {
+      svg.appendChild(el('rect', { x: 8, y: y, width: 234, height: 7, rx: 1.5, fill: 'var(--wood)', stroke: 'var(--wood-dark)', 'stroke-width': 0.6 }));
+      for (var i = 0; i < slots; i++) svg.appendChild(el('line', { x1: 21 + i * 28, y1: y + 2, x2: 21 + i * 28 + 0.01, y2: y + 5, stroke: 'var(--wood-dark)', 'stroke-width': 0.01 }));
+      tiles.forEach(function (t, i) {
+        if (!t) return;
+        var f = by[t[0]];
+        svg.appendChild(el('g', { transform: 'translate(' + (22 + i * 27) + ',' + (y + 1.2 - restY(f)).toFixed(2) + ')' }, [tile(f, t[1], { rest: false })]));
+      });
+      var tx = el('text', { x: 8, y: y + 13.5, 'font-size': 4.2, 'font-weight': 600, fill: 'var(--soft-ink)' }); tx.textContent = label; svg.appendChild(tx);
+    }
+    rail(28, 'SHELF · 8 tiles', [['a', 6], ['a', 4], ['w', 3], ['m', 5], ['m', 4], ['b', 3], null, null], 8);
+    rail(72, 'CRATE · what you sell today', [['b', 1], ['b', 2], ['w', 2], null, null, null, null, null], 8);
+    svg.appendChild(el('rect', { x: 8, y: 92, width: 234, height: 3, rx: 1, fill: 'var(--ink)' }));
+    var s = el('text', { x: 242, y: 90, 'text-anchor': 'end', 'font-size': 4.2, 'font-weight': 600, fill: 'var(--soft-ink)' }); s.textContent = 'SHUTTER stands here until the bell'; svg.appendChild(s);
+    document.getElementById('rack').appendChild(svg);
+  })();
+
+  // ---- plate 5: dimensions ----
+  (function () {
+    var svg = el('svg', { viewBox: '0 0 250 62', role: 'img', 'aria-label': 'The four tiles inside the same 24 millimetre circle, and a side view 7 millimetres thick' });
+    FRUITS.forEach(function (f, i) {
+      var cx = 22 + i * 46, cy = 26;
+      svg.appendChild(el('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: 'var(--soft-ink)', 'stroke-width': 0.35, 'stroke-dasharray': '1.2 1.2' }));
+      svg.appendChild(el('polygon', { points: points(f.n, R), transform: 'translate(' + cx + ',' + cy + ')', fill: f.color, 'fill-opacity': 0.85, stroke: 'var(--ink)', 'stroke-width': 0.5, 'stroke-linejoin': 'round' }));
+      var t = el('text', { x: cx, y: 50, 'text-anchor': 'middle', 'font-size': 4, 'font-weight': 600, fill: 'var(--ink)' }); t.textContent = f.n + ' sides'; svg.appendChild(t);
+    });
+    svg.appendChild(el('path', { d: 'M10,8 L34,8 M10,6.5 L10,9.5 M34,6.5 L34,9.5', stroke: 'var(--ink)', 'stroke-width': 0.4, fill: 'none' }));
+    var a = el('text', { x: 22, y: 5.5, 'text-anchor': 'middle', 'font-size': 4, fill: 'var(--ink)' }); a.textContent = '24 mm'; svg.appendChild(a);
+    // side view
+    svg.appendChild(el('rect', { x: 205, y: 15.6, width: 7, height: 20.8, rx: 1, fill: 'var(--apple)', 'fill-opacity': 0.85, stroke: 'var(--ink)', 'stroke-width': 0.5 }));
+    svg.appendChild(el('path', { d: 'M198,36.4 L240,36.4 L240,40.5 L198,40.5z', fill: 'var(--wood)', stroke: 'var(--wood-dark)', 'stroke-width': 0.4 }));
+    svg.appendChild(el('path', { d: 'M205,12 L212,12 M205,10.5 L205,13.5 M212,10.5 L212,13.5', stroke: 'var(--ink)', 'stroke-width': 0.4, fill: 'none' }));
+    var b = el('text', { x: 208.5, y: 8.5, 'text-anchor': 'middle', 'font-size': 4, fill: 'var(--ink)' }); b.textContent = '7 mm'; svg.appendChild(b);
+    var c = el('text', { x: 219, y: 50, 'text-anchor': 'middle', 'font-size': 4, 'font-weight': 600, fill: 'var(--ink)' }); c.textContent = 'from the side'; svg.appendChild(c);
+    document.getElementById('dims').appendChild(svg);
+  })();
+})();
+</script>
