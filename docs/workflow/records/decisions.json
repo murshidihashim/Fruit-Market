@@ -5194,6 +5194,10 @@
     {
       "at": "2026-12-11 00:51",
       "text": "Owner asked for the fruit pieces to be redesigned as premium translucent crystal pieces: three concepts, a light wood rack, an interactive 3D showcase and making notes, keeping the existing design for comparison. REP-161: concepts A Precious Gemstones, B Crystal Candy and C Botanical Crystals for watermelon (3), blueberry (4), mango (5) and apple (6), shown in docs/studio/fruit-tiles/crystal.html. Freshness mechanic unchanged; the earlier sheet and print files are untouched. Design proposal only, awaiting the owner's choice of direction; nothing approved for the game or the print kit."
+    },
+    {
+      "at": "2026-12-11 01:11",
+      "text": "Owner on the crystal pieces: \"standardise the size of the shapes so everything occupies roughly the same space\". REP-162: every crystal piece now has the same face area (314 mm2, 7 mm thick) instead of fitting the same 24 mm circle; rack slot 29 mm, shelf of 8 is 240 mm. Design proposal only; the earlier sheet is unchanged."
     }
   ]
 }
