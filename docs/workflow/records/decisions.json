@@ -3536,6 +3536,31 @@
         "REP-156",
         "REP-157"
       ]
+    },
+    {
+      "id": "DEC-143",
+      "title": "Physical edition direction: fruit as dice, a simpler table game",
+      "question": "Should the boxed game be redesigned around fruit dice and a shorter, simpler day, as proposed in physical-edition/ (rules v0.1), before any prototype money is spent?",
+      "choice": "Proposed, not decided: fruit is a die turned down one each night (D3 blueberry, D4 watermelon, D5 mango, D6 apple, matching the fruit lives in rules 20); no freshness discount; the lorry leaves every night; open stalls with secret prices; 7 days; 12 simple events; shopkeepers, favours and upgrades as Advanced; standing orders as an expansion. The digital game and the print kit for rules 20 stay as they are.",
+      "rationale": "The print kit copies the app's bookkeeping onto cardboard. The fruit lives 3, 4, 5 and 6 already match the four dice, so the die can carry freshness with no rebalance. Simulation with the game's own engine shows the economy holds without the discount and without old market fruit. Open stalls and face-up customers cannot be simulated and need a table test.",
+      "impact": {
+        "player": "None in the app. For the boxed game: shorter (target 30 to 45 minutes), fewer parts, one night action.",
+        "technical": "New folder physical-edition/ only. No change to src/, RULES.md or print/.",
+        "data": "None."
+      },
+      "cost": "RM0 so far. First hand-made prototype estimated at RM250 to RM400 (estimate, not a quotation); needs its own approval.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "proposed",
+        "evidence": "",
+        "date": ""
+      },
+      "delivery": "not started",
+      "plan": "PLAN-136",
+      "reviewTrigger": "When the owner has read REP-158; again after the first table tests.",
+      "reports": [
+        "REP-158"
+      ]
     }
   ],
   "history": [

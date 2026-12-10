@@ -1,0 +1,1027 @@
+{
+ "suite": "shelf",
+ "games": 800,
+ "date": "2026-12-10",
+ "results": {
+  "proposed 3/4/6 + mango 3 ripe": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 53.9,
+   "winnerCash": 70.3,
+   "lastCash": 38.9,
+   "cashP10": 35,
+   "cashP90": 75,
+   "avgMargin": 12.5,
+   "closePct": 19,
+   "blowoutPct": 22,
+   "spoiledPerStall": 0.4,
+   "soldPerStall": 15.2,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.6,
+    27.4,
+    23.9,
+    20.1
+   ],
+   "midLeaderWinsPct": 32,
+   "midLastWinsPct": 27,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.5,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.6,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 40
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.7,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 23,
+     "soldPct": 96
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.8,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 30,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 19,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 10.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.6,
+     "profitPerPieceBought": 3.6,
+     "profitSharePct": 29,
+     "soldPct": 72
+    }
+   }
+  },
+  "blueberry 4 (D4)": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 54,
+   "winnerCash": 70.3,
+   "lastCash": 39,
+   "cashP10": 35,
+   "cashP90": 75,
+   "avgMargin": 12.5,
+   "closePct": 19,
+   "blowoutPct": 21,
+   "spoiledPerStall": 0.3,
+   "soldPerStall": 15.2,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.1,
+    27.3,
+    24.1,
+    20.5
+   ],
+   "midLeaderWinsPct": 32,
+   "midLastWinsPct": 28,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.5,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.6,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 40
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.8,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 23,
+     "soldPct": 97
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.8,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 30,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 19,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 10.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.6,
+     "profitPerPieceBought": 3.6,
+     "profitSharePct": 29,
+     "soldPct": 72
+    }
+   }
+  },
+  "blueberry 2": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 57.3,
+   "winnerCash": 73.7,
+   "lastCash": 42,
+   "cashP10": 37,
+   "cashP90": 79,
+   "avgMargin": 12.5,
+   "closePct": 21,
+   "blowoutPct": 23,
+   "spoiledPerStall": 0.6,
+   "soldPerStall": 15.4,
+   "leftRipePerStall": 0.9,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    31,
+    27,
+    23.1,
+    18.9
+   ],
+   "midLeaderWinsPct": 37,
+   "midLastWinsPct": 27,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.6,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.2,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 12
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.6,
+     "p95": 20,
+     "p99": 23,
+     "max": 25
+    },
+    "all": {
+     "mean": 27.3,
+     "p95": 34,
+     "p99": 38,
+     "max": 45
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 18.4,
+     "soldPerGame": 16.9,
+     "avgCost": 1.1,
+     "avgPrice": 4.3,
+     "profitPerPieceBought": 2.9,
+     "profitSharePct": 28,
+     "soldPct": 92
+    },
+    "watermelon": {
+     "boughtPerGame": 19.5,
+     "soldPerGame": 19,
+     "avgCost": 3,
+     "avgPrice": 5.8,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 28,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.7,
+     "soldPerGame": 15.3,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.1,
+     "profitSharePct": 18,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.6,
+     "soldPerGame": 10.4,
+     "avgCost": 4.1,
+     "avgPrice": 10.5,
+     "profitPerPieceBought": 3.4,
+     "profitSharePct": 26,
+     "soldPct": 71
+    }
+   }
+  },
+  "watermelon 5": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 53.9,
+   "winnerCash": 70.3,
+   "lastCash": 38.9,
+   "cashP10": 35,
+   "cashP90": 75,
+   "avgMargin": 12.5,
+   "closePct": 18,
+   "blowoutPct": 22,
+   "spoiledPerStall": 0.3,
+   "soldPerStall": 15.2,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.8,
+    27.4,
+    24,
+    19.9
+   ],
+   "midLeaderWinsPct": 32,
+   "midLastWinsPct": 27,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.5,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.6,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 40
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.7,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 23,
+     "soldPct": 96
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.9,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 30,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 19,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 10.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.6,
+     "profitPerPieceBought": 3.6,
+     "profitSharePct": 29,
+     "soldPct": 72
+    }
+   }
+  },
+  "watermelon 3": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 53.7,
+   "winnerCash": 70.1,
+   "lastCash": 38.6,
+   "cashP10": 35,
+   "cashP90": 75,
+   "avgMargin": 12.4,
+   "closePct": 19,
+   "blowoutPct": 21,
+   "spoiledPerStall": 0.4,
+   "soldPerStall": 15.1,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.5,
+    26.6,
+    24.5,
+    20.4
+   ],
+   "midLeaderWinsPct": 32,
+   "midLastWinsPct": 27,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.5,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.6,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 9,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.8,
+     "p95": 34,
+     "p99": 37,
+     "max": 40
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.7,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 23,
+     "soldPct": 96
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.7,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 29,
+     "soldPct": 97
+    },
+    "apple": {
+     "boughtPerGame": 15.3,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 19,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 10.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.6,
+     "profitPerPieceBought": 3.6,
+     "profitSharePct": 29,
+     "soldPct": 72
+    }
+   }
+  },
+  "apple 5": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 53.9,
+   "winnerCash": 70.3,
+   "lastCash": 38.9,
+   "cashP10": 35,
+   "cashP90": 75,
+   "avgMargin": 12.5,
+   "closePct": 19,
+   "blowoutPct": 22,
+   "spoiledPerStall": 0.4,
+   "soldPerStall": 15.2,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.6,
+    27.4,
+    23.9,
+    20.1
+   ],
+   "midLeaderWinsPct": 32,
+   "midLastWinsPct": 27,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.5,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.6,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 40
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.7,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 23,
+     "soldPct": 96
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.8,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 30,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 19,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 10.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.6,
+     "profitPerPieceBought": 3.6,
+     "profitSharePct": 29,
+     "soldPct": 72
+    }
+   }
+  },
+  "apple 4": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 53.9,
+   "winnerCash": 70.3,
+   "lastCash": 38.9,
+   "cashP10": 35,
+   "cashP90": 75,
+   "avgMargin": 12.5,
+   "closePct": 18,
+   "blowoutPct": 22,
+   "spoiledPerStall": 0.4,
+   "soldPerStall": 15.2,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.8,
+    27.4,
+    23.8,
+    20.1
+   ],
+   "midLeaderWinsPct": 32,
+   "midLastWinsPct": 28,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.5,
+   "splitLinePct": 21,
+   "tiedLinePct": 26,
+   "unservedLinePct": 32,
+   "marketLeftPerNight": 4.6,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 10,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 40
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.7,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 23,
+     "soldPct": 96
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.8,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 30,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 19,
+     "soldPct": 97
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 10.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.6,
+     "profitPerPieceBought": 3.6,
+     "profitSharePct": 29,
+     "soldPct": 72
+    }
+   }
+  },
+  "mango 4 ripe (D6)": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 56.8,
+   "winnerCash": 73.3,
+   "lastCash": 41.4,
+   "cashP10": 37,
+   "cashP90": 78,
+   "avgMargin": 12.5,
+   "closePct": 21,
+   "blowoutPct": 22,
+   "spoiledPerStall": 0.1,
+   "soldPerStall": 15.4,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    27.8,
+    27.1,
+    24.8,
+    20.4
+   ],
+   "midLeaderWinsPct": 30,
+   "midLastWinsPct": 30,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.7,
+   "splitLinePct": 21,
+   "tiedLinePct": 27,
+   "unservedLinePct": 31,
+   "marketLeftPerNight": 4.5,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 42
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.7,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 21,
+     "soldPct": 96
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.9,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 28,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 18,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 11.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.7,
+     "profitPerPieceBought": 4.4,
+     "profitSharePct": 33,
+     "soldPct": 79
+    }
+   }
+  },
+  "mango 2 ripe (D4)": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 39.8,
+   "winnerCash": 55.9,
+   "lastCash": 23.4,
+   "cashP10": 19,
+   "cashP90": 60,
+   "avgMargin": 11.2,
+   "closePct": 23,
+   "blowoutPct": 18,
+   "spoiledPerStall": 1.2,
+   "soldPerStall": 13.9,
+   "leftRipePerStall": 1,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    25.3,
+    26.1,
+    25.6,
+    23
+   ],
+   "midLeaderWinsPct": 53,
+   "midLastWinsPct": 9,
+   "topUpsPerGame": 0.1,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 7.8,
+   "splitLinePct": 19,
+   "tiedLinePct": 23,
+   "unservedLinePct": 37,
+   "marketLeftPerNight": 4.7,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 11,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.5,
+     "p95": 20,
+     "p99": 22,
+     "max": 24
+    },
+    "all": {
+     "mean": 27,
+     "p95": 33,
+     "p99": 37,
+     "max": 39
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.1,
+     "soldPerGame": 16.5,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 33,
+     "soldPct": 97
+    },
+    "watermelon": {
+     "boughtPerGame": 19.2,
+     "soldPerGame": 18.7,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 44,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.2,
+     "soldPerGame": 14.9,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.2,
+     "profitSharePct": 28,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 13.9,
+     "soldPerGame": 5.7,
+     "avgCost": 4.1,
+     "avgPrice": 8.9,
+     "profitPerPieceBought": -0.4,
+     "profitSharePct": -5,
+     "soldPct": 41
+    }
+   }
+  },
+  "all 4 ripe days (one die type)": {
+   "games": 800,
+   "stalls": 4,
+   "days": 7,
+   "avgCash": 56.9,
+   "winnerCash": 73.3,
+   "lastCash": 41.5,
+   "cashP10": 37,
+   "cashP90": 78,
+   "avgMargin": 12.4,
+   "closePct": 20,
+   "blowoutPct": 21,
+   "spoiledPerStall": 0.1,
+   "soldPerStall": 15.4,
+   "leftRipePerStall": 0.8,
+   "leftGreenPerStall": 0.2,
+   "firstSeatWinPct": [
+    28.3,
+    27.4,
+    24,
+    20.4
+   ],
+   "midLeaderWinsPct": 30,
+   "midLastWinsPct": 30,
+   "topUpsPerGame": 0,
+   "linesPerDay": 7.3,
+   "handoversPerDay": 8.7,
+   "splitLinePct": 21,
+   "tiedLinePct": 27,
+   "unservedLinePct": 31,
+   "marketLeftPerNight": 4.5,
+   "dicePeak": {
+    "blueberry": {
+     "mean": 6.9,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "watermelon": {
+     "mean": 7,
+     "p95": 9,
+     "p99": 10,
+     "max": 11
+    },
+    "apple": {
+     "mean": 7.1,
+     "p95": 9,
+     "p99": 10,
+     "max": 12
+    },
+    "mango": {
+     "mean": 13.3,
+     "p95": 20,
+     "p99": 23,
+     "max": 24
+    },
+    "all": {
+     "mean": 26.9,
+     "p95": 34,
+     "p99": 37,
+     "max": 42
+    }
+   },
+   "perFruit": {
+    "blueberry": {
+     "boughtPerGame": 17.3,
+     "soldPerGame": 16.8,
+     "avgCost": 2,
+     "avgPrice": 4.5,
+     "profitPerPieceBought": 2.3,
+     "profitSharePct": 21,
+     "soldPct": 97
+    },
+    "watermelon": {
+     "boughtPerGame": 19.3,
+     "soldPerGame": 18.9,
+     "avgCost": 3,
+     "avgPrice": 5.9,
+     "profitPerPieceBought": 2.7,
+     "profitSharePct": 28,
+     "soldPct": 98
+    },
+    "apple": {
+     "boughtPerGame": 15.4,
+     "soldPerGame": 15,
+     "avgCost": 3,
+     "avgPrice": 5.3,
+     "profitPerPieceBought": 2.1,
+     "profitSharePct": 18,
+     "soldPct": 98
+    },
+    "mango": {
+     "boughtPerGame": 14.1,
+     "soldPerGame": 11.2,
+     "avgCost": 4.1,
+     "avgPrice": 10.7,
+     "profitPerPieceBought": 4.4,
+     "profitSharePct": 33,
+     "soldPct": 79
+    }
+   }
+  }
+ }
+}

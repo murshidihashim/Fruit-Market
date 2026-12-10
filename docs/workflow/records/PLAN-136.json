@@ -1,0 +1,76 @@
+{
+  "id": "PLAN-136",
+  "title": "Physical edition: audit, dice redesign proposal and launch roadmap (documents only)",
+  "problem": "Owner brief, 2026-12-10: \"Start by conducting the audit and producing a complete proposal. Do not overwrite existing assets or implement irreversible changes until the physical edition direction has been approved.\" The print kit in the repo is a faithful copy of digital rules 20; at a table it asks people to do bookkeeping the app does silently, nothing has been played by people, and there are no supplier quotations.",
+  "scope": [
+    "New folder physical-edition/ with the twelve workspace folders, a design decision log and a changelog",
+    "Asset inventory across the repo, the live game (1.34.1, rules 20) and Google Drive",
+    "Proposed canonical rules v0.1 for a dice edition, mechanic audit, rulebook pack (rulebook, quick start, reference card, two teaching scripts, a worked 4-player round)",
+    "Simulation harness that patches the engine's tables at run time (no change to src/) and its results",
+    "Component list, card list, mock-up pictures, prototype plan, playtest plan",
+    "Desk research on dice, printers, fees and prices; a financial model with every figure marked as an estimate",
+    "Launch roadmap with gates, a prioritised backlog and the decisions the owner must take",
+    "Report REP-158"
+  ],
+  "exclusions": [
+    "Any change to the digital game, its rules, RULES.md, src/, server/ or the existing print/ kit",
+    "Any spending, order, supplier contact or public announcement",
+    "Final art, print-ready files or a manufacturing commitment",
+    "Publishing anything to the live game"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Nothing outside physical-edition/ and docs/workflow/ is changed",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T2",
+      "text": "npm run verify passes (lint covers the new scripts; records check)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T3",
+      "text": "Simulation suites run and their result files are in physical-edition/simulations/results",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T4",
+      "text": "No supplier quotation is presented as verified; every cost is marked as an estimate",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T5",
+      "text": "The proposed rules are played by people at a table",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "proposed",
+    "evidence": "",
+    "date": ""
+  },
+  "delivery": "in progress",
+  "release": "unreleased",
+  "build": "not applicable (documents only)",
+  "reports": [
+    "REP-158"
+  ],
+  "decisions": [
+    "DEC-143"
+  ],
+  "changes": {
+    "added": [
+      "physical-edition/ workspace: audit, proposed dice rules, simulations, component and cost estimates, roadmap (proposal only)"
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": []
+}
