@@ -22,32 +22,32 @@
     {
       "id": "T1",
       "text": "Nothing outside physical-edition/ and docs/workflow/ is changed",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "git diff --name-only main: only physical-edition/, docs/workflow/ and the generated CHANGELOG.md"
     },
     {
       "id": "T2",
       "text": "npm run verify passes (lint covers the new scripts; records check)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-10: records check, palette, lint, types, unit tests and build all passed"
     },
     {
       "id": "T3",
       "text": "Simulation suites run and their result files are in physical-edition/simulations/results",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "six files in physical-edition/simulations/results; summary in RESULTS.md"
     },
     {
       "id": "T4",
       "text": "No supplier quotation is presented as verified; every cost is marked as an estimate",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "FINANCIAL-MODEL-TABLES.md header and DESK-RESEARCH.md labels; REP-158 section 10 says no quotation exists"
     },
     {
       "id": "T5",
       "text": "The proposed rules are played by people at a table",
       "result": "NOT RUN",
-      "evidence": ""
+      "evidence": "No prototype exists. Needs the owner's approval of the direction and a first copy"
     }
   ],
   "approval": {

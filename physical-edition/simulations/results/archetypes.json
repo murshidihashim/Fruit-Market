@@ -1,0 +1,305 @@
+{
+ "suite": "archetypes",
+ "games": 500,
+ "date": "2026-12-10",
+ "labels": {
+  "ai": "Balanced (the stock computer)",
+  "cheap": "Aggressive low pricing ($1 under its own plan)",
+  "premium": "Premium pricing ($1 over its own plan)",
+  "turnover": "High turnover (buys to the limit every day)",
+  "longlife": "Long shelf life (apples and watermelons only)",
+  "shortlife": "Short shelf life (blueberries and mangoes only)",
+  "cautious": "Conservative buying (at most 2 pieces a day)",
+  "opportunist": "Opportunistic (buys to the limit on a good day, 1 piece otherwise)"
+ },
+ "results": {
+  "CLASSIC-2-ai": {
+   "winPct": 46.8,
+   "fairPct": 50,
+   "cashVsRivals": -0.7,
+   "spoiled": 0.5
+  },
+  "CLASSIC-2-cheap": {
+   "winPct": 38.2,
+   "fairPct": 50,
+   "cashVsRivals": -6.7,
+   "spoiled": 0.3
+  },
+  "CLASSIC-2-premium": {
+   "winPct": 9,
+   "fairPct": 50,
+   "cashVsRivals": -33.1,
+   "spoiled": 1.6
+  },
+  "CLASSIC-2-turnover": {
+   "winPct": 47.4,
+   "fairPct": 50,
+   "cashVsRivals": -2.5,
+   "spoiled": 0.8
+  },
+  "CLASSIC-2-longlife": {
+   "winPct": 6.4,
+   "fairPct": 50,
+   "cashVsRivals": -27.4,
+   "spoiled": 0.1
+  },
+  "CLASSIC-2-shortlife": {
+   "winPct": 12.6,
+   "fairPct": 50,
+   "cashVsRivals": -29,
+   "spoiled": 0.5
+  },
+  "CLASSIC-2-cautious": {
+   "winPct": 12.6,
+   "fairPct": 50,
+   "cashVsRivals": -19.8,
+   "spoiled": 0.2
+  },
+  "CLASSIC-2-opportunist": {
+   "winPct": 29.2,
+   "fairPct": 50,
+   "cashVsRivals": -11.2,
+   "spoiled": 0.4
+  },
+  "CLASSIC-4-ai": {
+   "winPct": 25.8,
+   "fairPct": 25,
+   "cashVsRivals": 0.2,
+   "spoiled": 0.3
+  },
+  "CLASSIC-4-cheap": {
+   "winPct": 15.6,
+   "fairPct": 25,
+   "cashVsRivals": -6.4,
+   "spoiled": 0.1
+  },
+  "CLASSIC-4-premium": {
+   "winPct": 4,
+   "fairPct": 25,
+   "cashVsRivals": -24.1,
+   "spoiled": 1.3
+  },
+  "CLASSIC-4-turnover": {
+   "winPct": 32.6,
+   "fairPct": 25,
+   "cashVsRivals": 3.7,
+   "spoiled": 0.5
+  },
+  "CLASSIC-4-longlife": {
+   "winPct": 2.4,
+   "fairPct": 25,
+   "cashVsRivals": -16.7,
+   "spoiled": 0.1
+  },
+  "CLASSIC-4-shortlife": {
+   "winPct": 9.2,
+   "fairPct": 25,
+   "cashVsRivals": -16.2,
+   "spoiled": 0.4
+  },
+  "CLASSIC-4-cautious": {
+   "winPct": 1.6,
+   "fairPct": 25,
+   "cashVsRivals": -16.7,
+   "spoiled": 0.1
+  },
+  "CLASSIC-4-opportunist": {
+   "winPct": 9.4,
+   "fairPct": 25,
+   "cashVsRivals": -8.6,
+   "spoiled": 0.3
+  },
+  "CLASSIC-6-ai": {
+   "winPct": 16.2,
+   "fairPct": 16.7,
+   "cashVsRivals": -0.2,
+   "spoiled": 0.4
+  },
+  "CLASSIC-6-cheap": {
+   "winPct": 7.8,
+   "fairPct": 16.7,
+   "cashVsRivals": -8.4,
+   "spoiled": 0.1
+  },
+  "CLASSIC-6-premium": {
+   "winPct": 2.2,
+   "fairPct": 16.7,
+   "cashVsRivals": -26.7,
+   "spoiled": 1.3
+  },
+  "CLASSIC-6-turnover": {
+   "winPct": 28.8,
+   "fairPct": 16.7,
+   "cashVsRivals": 7.2,
+   "spoiled": 0.4
+  },
+  "CLASSIC-6-longlife": {
+   "winPct": 1,
+   "fairPct": 16.7,
+   "cashVsRivals": -14.8,
+   "spoiled": 0
+  },
+  "CLASSIC-6-shortlife": {
+   "winPct": 5.8,
+   "fairPct": 16.7,
+   "cashVsRivals": -13.5,
+   "spoiled": 0.3
+  },
+  "CLASSIC-6-cautious": {
+   "winPct": 0.4,
+   "fairPct": 16.7,
+   "cashVsRivals": -18.4,
+   "spoiled": 0.2
+  },
+  "CLASSIC-6-opportunist": {
+   "winPct": 5,
+   "fairPct": 16.7,
+   "cashVsRivals": -8.1,
+   "spoiled": 0.2
+  },
+  "ADVANCED-2-ai": {
+   "winPct": 50,
+   "fairPct": 50,
+   "cashVsRivals": 0.1,
+   "spoiled": 0.7
+  },
+  "ADVANCED-2-cheap": {
+   "winPct": 43.4,
+   "fairPct": 50,
+   "cashVsRivals": -6.9,
+   "spoiled": 0.6
+  },
+  "ADVANCED-2-premium": {
+   "winPct": 11.4,
+   "fairPct": 50,
+   "cashVsRivals": -39.3,
+   "spoiled": 2
+  },
+  "ADVANCED-2-turnover": {
+   "winPct": 52,
+   "fairPct": 50,
+   "cashVsRivals": 1.4,
+   "spoiled": 1.3
+  },
+  "ADVANCED-2-longlife": {
+   "winPct": 8,
+   "fairPct": 50,
+   "cashVsRivals": -36.4,
+   "spoiled": 0
+  },
+  "ADVANCED-2-shortlife": {
+   "winPct": 11,
+   "fairPct": 50,
+   "cashVsRivals": -38.4,
+   "spoiled": 0.9
+  },
+  "ADVANCED-2-cautious": {
+   "winPct": 12.4,
+   "fairPct": 50,
+   "cashVsRivals": -25.6,
+   "spoiled": 0.4
+  },
+  "ADVANCED-2-opportunist": {
+   "winPct": 20.2,
+   "fairPct": 50,
+   "cashVsRivals": -22.3,
+   "spoiled": 0.6
+  },
+  "ADVANCED-4-ai": {
+   "winPct": 27,
+   "fairPct": 25,
+   "cashVsRivals": 0.5,
+   "spoiled": 0.5
+  },
+  "ADVANCED-4-cheap": {
+   "winPct": 16.2,
+   "fairPct": 25,
+   "cashVsRivals": -6.6,
+   "spoiled": 0.2
+  },
+  "ADVANCED-4-premium": {
+   "winPct": 4.4,
+   "fairPct": 25,
+   "cashVsRivals": -31.3,
+   "spoiled": 1.7
+  },
+  "ADVANCED-4-turnover": {
+   "winPct": 29.2,
+   "fairPct": 25,
+   "cashVsRivals": 4.8,
+   "spoiled": 0.8
+  },
+  "ADVANCED-4-longlife": {
+   "winPct": 1.2,
+   "fairPct": 25,
+   "cashVsRivals": -25.2,
+   "spoiled": 0.1
+  },
+  "ADVANCED-4-shortlife": {
+   "winPct": 10,
+   "fairPct": 25,
+   "cashVsRivals": -16.8,
+   "spoiled": 0.6
+  },
+  "ADVANCED-4-cautious": {
+   "winPct": 2.8,
+   "fairPct": 25,
+   "cashVsRivals": -21.9,
+   "spoiled": 0.2
+  },
+  "ADVANCED-4-opportunist": {
+   "winPct": 6,
+   "fairPct": 25,
+   "cashVsRivals": -19.5,
+   "spoiled": 0.3
+  },
+  "ADVANCED-6-ai": {
+   "winPct": 17.6,
+   "fairPct": 16.7,
+   "cashVsRivals": 3,
+   "spoiled": 0.4
+  },
+  "ADVANCED-6-cheap": {
+   "winPct": 9.2,
+   "fairPct": 16.7,
+   "cashVsRivals": -6.3,
+   "spoiled": 0.1
+  },
+  "ADVANCED-6-premium": {
+   "winPct": 4,
+   "fairPct": 16.7,
+   "cashVsRivals": -31.5,
+   "spoiled": 1.6
+  },
+  "ADVANCED-6-turnover": {
+   "winPct": 32.6,
+   "fairPct": 16.7,
+   "cashVsRivals": 14.1,
+   "spoiled": 0.6
+  },
+  "ADVANCED-6-longlife": {
+   "winPct": 0.4,
+   "fairPct": 16.7,
+   "cashVsRivals": -22.5,
+   "spoiled": 0
+  },
+  "ADVANCED-6-shortlife": {
+   "winPct": 5.4,
+   "fairPct": 16.7,
+   "cashVsRivals": -18,
+   "spoiled": 0.4
+  },
+  "ADVANCED-6-cautious": {
+   "winPct": 0.4,
+   "fairPct": 16.7,
+   "cashVsRivals": -23.4,
+   "spoiled": 0.2
+  },
+  "ADVANCED-6-opportunist": {
+   "winPct": 2.6,
+   "fairPct": 16.7,
+   "cashVsRivals": -17.6,
+   "spoiled": 0.3
+  }
+ }
+}

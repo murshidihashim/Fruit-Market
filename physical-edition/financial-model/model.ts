@@ -14,7 +14,7 @@ const ASSUMPTIONS = {
   /** Landed cost per copy in RM (made, shipped to KL, duty and tax paid, assembled), dice option B (stock D6). */
   landedB: { 1: 280, 10: 190, 50: 125, 100: 105, 500: 58, 1000: 42 } as Record<Qty, number>,
   /** Extra per copy for option A+ (custom-numbered D3, D4, D5 on stock bodies) or C (custom engraved D6). */
-  diceExtra: { 1: 70, 10: 40, 50: 25, 100: 20, 500: 8, 1000: 6 } as Record<Qty, number>,
+  diceExtra: { 1: 110, 10: 80, 50: 50, 100: 40, 500: 22, 1000: 16 } as Record<Qty, number>,
   /** Low and high cases as a share of the base. */
   low: 0.75, high: 1.3,
   /** How each run is made (words only). */

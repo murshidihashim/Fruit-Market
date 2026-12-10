@@ -49,7 +49,12 @@ the price shown.
 
 ## What the simulations say to watch first
 
-See `simulations/RESULTS.md`. In short: ties on price happen on about a third of customer lines at 4 to 6
-players, so the tie rule must be instant; the player who leads at half time wins less than half the time, so
-games should feel open; check that human players also find mango the most profitable fruit, and whether that is
-a problem.
+See `simulations/RESULTS.md`. In short:
+
+1. Ties on price happen on a quarter to a third of sales lines at 4 to 6 players, so the tie rule must be instant.
+2. The half-time leader wins barely more than a fair share (32% at 4 players; at 5 and 6 the player in last place
+   at half time wins more often). Ask: does the first half feel like it matters?
+3. "Always buy 4" beat the Normal computer. Ask: do people ever choose to buy less, and are they right to?
+4. Fruit almost never spoils for computer players (0.4 dice a game). Count spoiled dice per player per game.
+5. Mango is the most profitable fruit, more so at 6 players. Check whether people find that, and whether it is a
+   problem.
