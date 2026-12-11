@@ -437,16 +437,34 @@ export function rushLine(s: GameState, l: LineResult): LineStory {
   const cust = lookOf(l.name).title;
   const plural = FRUIT[l.fruit].plural.toLowerCase();
   const name = (o: Offer) => s.players[o.player].name;
-  // PLAN-137, Dice Market: a card is bought whole from one stall, at the card's prices; no price is compared.
+  // Dice Market (PLAN-143): a card goes to one stall, the one whose offer pays the most at the card's prices; an offer
+  // need not fill the card. The card's first line says who won it and why; its other lines say only what was sold of
+  // their fruit. Results saved before PLAN-143 have no `worth`: there `whole` said who was in the running.
   if (diceOn(s.config)) {
+    const inRun = (o: Offer) => (o.worth ?? (o.whole ? 1 : 0)) > 0;
+    const diceTags = l.offers.map((o) => (o.sold > 0 ? (o.sold > 1 ? `SOLD ×${o.sold}` : 'SOLD') : o.tooOld ? 'dice too low' : inRun(o) ? 'beaten to it' : "can't fill"));
+    const all = s.results?.lines.filter((x) => x.customerId === l.customerId) ?? [];
+    const card = all.includes(l) ? all : [l];
+    const first = card[0] === l;
+    const sale = card.flatMap((x) => x.offers).find((o) => o.sold > 0);
+    if (!sale) return { showdown: l.offers.length > 0, tone: 'neutral', headline: first ? `No stall had a die ${cust} would take.` : `No ${plural} for ${cust} either.`, tags: diceTags };
+    const who = name(sale);
     const won = l.offers.find((o) => o.sold > 0);
-    const diceTags = l.offers.map((o) => (o.sold > 0 ? (o.sold > 1 ? `SOLD ×${o.sold}` : 'SOLD') : o.whole ? 'beaten to it' : o.tooOld ? 'dice too low' : "can't fill"));
-    if (!won) return { showdown: l.offers.length > 0, tone: 'neutral', headline: `No stall could fill ${cust}'s whole card.`, tags: diceTags };
-    const beaten = l.offers.filter((o) => o !== won && o.whole);
+    // What this line sold: said when the winner could not fill it, and on the card's later lines.
+    const here = won
+      ? (won.sold < l.want ? `${nameVerb(who, 'had', 'had')} ${won.sold} of the ${l.want} ${plural}.` : `${nameVerb(who, 'sold', 'sold')} ${cust} ${l.want} ${fruitWord(l.fruit, l.want)}.`)
+      : `${nameVerb(who, 'had', 'had')} no ${plural}${l.offers.some(inRun) ? '; no other stall sells to this customer' : ''}.`;
+    if (!first) return { showdown: true, tone: 'neutral', headline: here, tags: diceTags };
+    const rivals = [...new Set(card.flatMap((x) => x.offers).filter((o) => o.player !== sale.player && inRun(o)).map((o) => o.player))];
+    const tie = sale.worth !== undefined && card.some((x) => x.offers.some((o) => o.player !== sale.player && o.worth === sale.worth));
+    const why = !rivals.length ? undefined : sale.worth === undefined ? 'The fresher dice win, then the earlier buyer.'
+      : tie ? `Equal offers ($${sale.worth} each): the fresher dice win, then the earlier buyer.`
+      : `A card goes to the stall it pays the most: $${sale.worth} here.`;
+    const short = !won || won.sold < l.want ? here : undefined;
     return {
       showdown: true, tone: 'neutral',
-      headline: beaten.length ? `${name(won)} filled ${cust}'s whole card ahead of ${namesAnd(beaten.map(name))}.` : `${name(won)} filled ${cust}'s whole card.`,
-      detail: beaten.length ? 'The fresher dice win, then the earlier buyer.' : undefined, tags: diceTags,
+      headline: rivals.length ? `${who} won ${cust}'s card ahead of ${namesAnd(rivals.map((p) => s.players[p].name), false)}.` : `${who} served ${cust}.`,
+      detail: [why, short].filter(Boolean).join(' ') || undefined, tags: diceTags,
     };
   }
   const winners = l.offers.filter((o) => o.sold > 0);

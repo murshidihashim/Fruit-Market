@@ -668,10 +668,10 @@ export function openStage(state: GameState): GameState {
   return s;
 }
 
-// ---------- Dice Market (PLAN-137) ----------
-// A customer buys the whole card from one stall or nothing and pays the card's own prices, so a computer stall plans
-// by card, not by price: which cards can it fill alone, what would completing one cost, and how likely is it to be
-// the freshest stall that can.
+// ---------- Dice Market (PLAN-137; the selling rule is PLAN-143's) ----------
+// A card goes to one stall, the one whose offer pays the most at the card's own prices, and an offer need not fill the
+// card. So a computer stall plans by card, not by price: what would its dice be paid for each card, what would a
+// better offer cost, and is a rival's open rack worth more to that customer.
 
 /** A card a Dice Market stall plans for: its wants, how fussy it is, and the nights until it is served. */
 interface DiceCard { wants: Customer['wants']; pref: Customer['pref']; generous?: boolean; nights: number }
@@ -714,9 +714,28 @@ function diceTake(avail: Stock, card: DiceCard, freshest = false): { used: Parti
 
 const cloneStock = (st: Stock): Stock => Object.fromEntries(FRUITS.map((f) => [f, [...st[f]]])) as Stock;
 
-/** What a card pays the stall that fills it today. */
-function diceValue(s: GameState, card: DiceCard): number {
-  return card.wants.reduce((a, w) => a + w.qty * effectiveMax(s, w, card.generous), 0);
+/** What a card pays for the dice in `used` (the positions handed over for each fruit), at the card's own prices. */
+function diceWorth(s: GameState, card: DiceCard, used: Partial<Record<FruitId, number[]>>): number {
+  const left: Partial<Record<FruitId, number>> = {};
+  for (const f of FRUITS) left[f] = used[f]?.length ?? 0;
+  return card.wants.reduce((a, w) => {
+    const n = Math.min(w.qty, left[w.fruit] ?? 0);
+    left[w.fruit] = (left[w.fruit] ?? 0) - n;
+    return a + n * effectiveMax(s, w, card.generous);
+  }, 0);
+}
+
+/** What the best rival offer for a card would pay, from the racks a stall can read (what it recalls of them). */
+function diceRivalWorth(s: GameState, known: GameState, p: number, card: DiceCard): number {
+  return Math.max(0, ...known.players.map((r, i) => (i === p ? 0 : diceWorth(s, card, diceTake(cloneStock(r.stock), card).used))));
+}
+
+/** How likely an offer paying `mine` is to take a card when the best rival rack could be paid `rival`. A rival may
+ *  keep its dice back or spend them on another card, so a lower offer still has a chance. */
+function diceChance(mine: number, rival: number, easy: boolean): number {
+  if (mine <= 0) return 0;
+  if (easy || rival <= 0) return 0.9;
+  return mine > rival ? 0.8 : mine === rival ? 0.45 : 0.15;
 }
 
 /** The next die a Dice Market computer buys, or null when it has bought enough. */
@@ -732,38 +751,44 @@ function dicePickPurchase(state: GameState, p: number): { f: FruitId; pos: numbe
   let best: { f: FruitId; pos: number; score: number } | null = null;
   for (const card of diceCards(s, p)) {
     const take = diceTake(avail, card);
-    if (take.short === 0) {
-      // Already covered: keep those dice for this card.
-      for (const f of FRUITS) for (const i of take.used[f] ?? []) avail[f][i]--;
-      continue;
-    }
-    if (take.short > buys || take.short > room) continue;
-    // Can the lorry complete it, and at what cost? The freshest die that suits is bought (freshest wins a contest).
+    const now = diceWorth(s, card, take.used);
+    const rival = diceRivalWorth(s, state, p, card);
+    const easy = lv === 'easy';
+    const later = card.nights ? 0.8 : 1;
+    // The dice it already holds for this card are kept for it when the card is likely to be its own.
+    if (now > 0 && diceChance(now, rival, easy) >= 0.45) for (const f of FRUITS) for (const i of take.used[f] ?? []) avail[f][i]--;
+    if (take.short === 0) continue;
+    // A better offer, one die at a time: the piece the card pays most for first, the freshest die that suits (the
+    // fresher offer wins when two pay the same). Each number of dice bought is scored by what it adds.
+    const market = cloneStock(s.market);
+    const missing = { ...take.missing };
+    const used: Partial<Record<FruitId, number[]>> = Object.fromEntries(FRUITS.map((f) => [f, [...(take.used[f] ?? [])]]));
     let cost = 0;
     let first: { f: FruitId; pos: number } | null = null;
-    let ok = true;
-    const market = cloneStock(s.market);
-    for (const f of FRUITS) {
-      for (let k = 0; k < (take.missing[f] ?? 0) && ok; k++) {
-        let pos = -1;
-        for (let i = market[f].length - 1; i >= 0; i--) if (market[f][i] > 0 && diceSuits(f, shelfPos(pl, f, i), card.pref, card.nights) && !canBuy(s, p, f, i)) { pos = i; break; }
-        if (pos < 0) { ok = false; break; }
-        market[f][pos]--;
-        cost += buyCost(s, p, f, pos);
-        first ??= { f, pos };
+    for (let n = 1; n <= Math.min(take.short, buys, room); n++) {
+      let pick: { f: FruitId; pos: number; pay: number } | null = null;
+      for (const w of card.wants) {
+        if ((missing[w.fruit] ?? 0) <= 0) continue;
+        const pay = effectiveMax(s, w, card.generous);
+        if (pick && pay <= pick.pay) continue;
+        for (let i = market[w.fruit].length - 1; i >= 0; i--) {
+          if (market[w.fruit][i] > 0 && diceSuits(w.fruit, shelfPos(pl, w.fruit, i), card.pref, card.nights) && !canBuy(s, p, w.fruit, i)) { pick = { f: w.fruit, pos: i, pay }; break; }
+        }
       }
+      if (!pick) break;
+      cost += buyCost(s, p, pick.f, pick.pos);
+      if (cost > pl.cash) break;
+      market[pick.f][pick.pos]--;
+      missing[pick.f] = (missing[pick.f] ?? 0) - 1;
+      (used[pick.f] ??= []).push(shelfPos(pl, pick.f, pick.pos));
+      first ??= { f: pick.f, pos: pick.pos };
+      const then = diceWorth(s, card, used);
+      const score = (then * diceChance(then, rival, easy) - now * diceChance(now, rival, easy)) * later - cost;
+      if (!best || score > best.score) best = { ...first, score };
     }
-    if (!ok || !first || cost > pl.cash) continue;
-    // How likely is this stall to be the one that sells? A rival seen holding part of the card already (what it
-    // recalls of their buying) is a real threat; a rival holding all of it nearly rules the card out.
-    const cover = (r: Stock) => 1 - diceTake(cloneStock(r), card).short / card.wants.reduce((x, w) => x + w.qty, 0);
-    const threat = lv === 'easy' ? 0 : Math.max(0, ...state.players.map((r, i) => (i === p ? 0 : cover(r.stock))));
-    const pWin = (lv === 'easy' ? 0.9 : 0.85) * (1 - 0.85 * threat);
-    const score = diceValue(s, card) * pWin * (card.nights ? 0.8 : 1) - cost;
-    if (!best || score > best.score) best = { ...first, score };
   }
   if (best && best.score >= 0.5) return { f: best.f, pos: best.pos };
-  // Nothing to finish today: a green mango for the days after tomorrow, when the stall holds few. Mango cards pay
+  // Nothing worth buying today: a green mango for the days after tomorrow, when the stall holds few. Mango cards pay
   // the most and a mango needs two nights, so it can never be bought on the day it is wanted.
   const top = s.market.mango.length - 1;
   const greenUseful = s.config.unripe && s.day + 2 <= s.config.days;
@@ -772,9 +797,10 @@ function dicePickPurchase(state: GameState, p: number): { f: FruitId; pos: numbe
   return null;
 }
 
-/** PLAN-140: the dice a Dice Market computer puts on sale: just those for the cards it can fill alone, in the order
- *  the row is served; everything else stays on its rack. A Normal or Hard computer offers its freshest dice when a
- *  rival's open rack could fill the same card. On Pasar Malam the oldest die of each other fruit goes out for the hawker. */
+/** The dice a Dice Market computer puts on sale (PLAN-140; PLAN-143): for each card of the row, in the order it is
+ *  served, the dice it would hand over, whether or not they fill the card; everything else stays on its rack. A
+ *  Normal or Hard computer offers its freshest dice when a rival's open rack could be paid as much for the same card
+ *  (the fresher offer wins then). On Pasar Malam the oldest die of each other fruit goes out for the hawker. */
 export function dicePlanCrate(state: GameState, p: number): { stall: Stall; crate: Crate } {
   const s = planView(state, p);
   const pl = s.players[p];
@@ -784,10 +810,11 @@ export function dicePlanCrate(state: GameState, p: number): { stall: Stall; crat
   const put = (f: FruitId, i: number) => { (crate[f] ??= pl.stock[f].map(() => 0))[i]++; avail[f][i]--; };
   for (const c of rowCustomers(s)) {
     const card: DiceCard = { wants: c.wants, pref: c.pref, generous: c.generous, nights: 0 };
+    const mine = diceWorth(s, card, diceTake(cloneStock(avail), card).used);
+    if (mine <= 0) continue;
     // PLAN-138: every rack stands open on the table, so a computer reads its rivals' shelves as a person can.
-    const contested = lv !== 'easy' && state.players.some((r, i) => i !== p && diceTake(cloneStock(r.stock), card).short === 0);
+    const contested = lv !== 'easy' && diceRivalWorth(s, state, p, card) === mine;
     const take = diceTake(avail, card, contested);
-    if (take.short > 0) continue;
     for (const f of FRUITS) for (const i of take.used[f] ?? []) put(f, i);
   }
   if (s.event?.hawker) {

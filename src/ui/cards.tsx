@@ -110,7 +110,7 @@ export interface CardLine { fruit: FruitId; qty: number; max: number; done?: boo
  *  buy is greyed out. */
 export function PrefLegend({ pref, class: cls }: { pref: Pref; class?: string }) {
   const b = buys(pref);
-  if (diceMode()) return <div class={cx('cd-leg dice-leg', cls)} role="img" aria-label={PREF_DIE_WORDS[pref]}><span><i class="cd-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i>dice · whole card or nothing</span></div>;
+  if (diceMode()) return <div class={cx('cd-leg dice-leg', cls)} role="img" aria-label={PREF_DIE_WORDS[pref]}><span><i class="cd-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i>dice · one stall, the most money</span></div>;
   return (
     <div class={cx('cd-leg', cls)} role="img" aria-label={prefWords(pref)}>
       <span><i class="cd-lamp">F</i></span>

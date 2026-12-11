@@ -52,7 +52,8 @@ export interface GameConfig {
    *  and the server's leaderboard, never by the rules. */
   sprint?: boolean;
   /** PLAN-137, Dice Market (trial): fruit is a die whose number is the days it has left (the shelf position plus one).
-   *  A customer buys the whole card from one stall or nothing, and pays the card's own prices: nobody sets a price.
+   *  A customer buys from one stall only, the one whose offer pays the most, at the card's own prices: nobody sets a
+   *  price, and an offer need not fill the card (PLAN-143).
    *  The lorry takes unsold fruit away each night. Absent or false, the game plays as it always has. */
   dice?: boolean;
   /** Market League stage, when this game is part of the league. */
@@ -184,12 +185,13 @@ export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCr
 /** PLAN-137: favour cards a Dice Market leaves in the box: Favoured Trade wins tied prices (there are none) and Scout
  *  looks at one of today's walk-ins (they are all face up). */
 export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade', 'scout'];
-/** PLAN-137: how much more the lorry brings in a Dice Market. A card is filled by one stall alone, so the lorry needs
- *  slack: with the printed loads, most cards could not be completed by anyone (about 3 in 10 customers were served in
- *  computer-only games). An object so a balance script can try other values. */
+/** PLAN-137: how much more the lorry brings in a Dice Market. A card is served by one stall alone, so the lorry needs
+ *  slack: with the printed loads and the first rule (a stall had to fill the whole card), about 3 in 10 customers were
+ *  served in computer-only games. Kept under PLAN-143's rule (an offer need not fill the card). An object so a balance
+ *  script can try other values. */
 export const DICE_SUPPLY = { mult: 1.5 };
-/** PLAN-137: a Dice Market stall starts with this much. A whole card costs $6 to $12 to stock and the sale is all or
- *  nothing, so $10 left a stall that lost its first contest unable to try again. */
+/** PLAN-137: a Dice Market stall starts with this much. A whole card costs $6 to $12 to stock and one stall takes
+ *  the card, so $10 left a stall that lost its first contest unable to try again. */
 export const DICE_START_CASH = 15;
 /** PLAN-137: at dawn a Dice Market stall with less than this is brought up to it, whatever is on its shelf (the
  *  ordinary game tops up only an empty shelf, to TOP_UP): enough for the cheapest card. */
@@ -198,8 +200,12 @@ export const DICE_TOP_UP = 6;
 export const DICE_PREMIUM_BONUS = 1;
 
 export interface Offer {
-  /** PLAN-137, Dice Market: this stall could fill the customer's whole card (the freshest such stall sold). */
+  /** Dice Market: this stall's offer fills the customer's whole card. */
   whole?: boolean;
+  /** Dice Market (PLAN-143): what this stall's offer for the whole card pays at the card's prices; the card goes to
+   *  the highest. The same on each of the card's lines. Absent when the stall had nothing the customer takes (and in
+   *  results saved before PLAN-143, where `whole` said who was in the running). */
+  worth?: number;
   player: number; qty: number; price: number; sold: number; freshness: number;
   /** Extra cash from a Juice Bar on older fruit (shown in the sale animation). */
   juice?: number;
@@ -1625,7 +1631,7 @@ function resolve(s: GameState) {
   const crates = s.players.map((_, p) => crateStock(s, p));
   const left = s.players.map((_, p) => Object.fromEntries(FRUITS.map((f) => [f, crates[p][f].reduce((a, b) => a + b, 0)])) as Record<FruitId, number>);
   const rush: Rush = { s, res, crates, left, earTipped: new Set<number>() };
-  for (const c of servingCustomers(s)) (diceOn(s.config) && !c.order ? serveWholeCard : serveCustomer)(rush, c);
+  for (const c of servingCustomers(s)) (diceOn(s.config) && !c.order ? serveDiceCard : serveCustomer)(rush, c);
   if (s.event?.hawker) nightHawker(rush, s.event.hawker);
   if (s.config.pulse) updatePulse(s);
   // Rules 14: nobody waits overnight. A customer who did not get everything leaves.
@@ -1663,67 +1669,76 @@ function serveCustomer(rush: Rush, c: Customer) {
 }
 
 /**
- * PLAN-137, Dice Market: one customer of the rush, all or nothing. Only a stall whose crate can fill every fruit on
- * the card, with dice the customer accepts, may sell; it hands over its oldest dice that fit (so what goes in the crate
- * decides how fresh the offer is). When several stalls can, the customer takes the freshest offer (the highest total
- * on the dice), then a Haggler's, then the stall earliest in today's buying order. The winner is paid the card's own
- * price for every piece; nobody else sells this customer anything. A customer no single stall can fill leaves.
+ * Dice Market, one customer of the rush (PLAN-137; the rule is PLAN-143's): a card goes to one stall. Every stall
+ * offers what its crate holds for the card: for each fruit on it, its oldest dice the customer accepts, up to the
+ * number wanted (so what goes in the crate decides how fresh the offer is). An offer need not fill the card. The
+ * card goes to the stall whose offer pays the most at the card's own prices; when offers pay the same, to the
+ * fresher one (the highest total on the dice), then a Haggler's, then the stall earliest in today's buying order.
+ * The winner is paid the card's price for every piece it hands over; nobody else sells this customer anything, and
+ * what the winner could not fill goes unsold. A customer no stall has anything for leaves.
  */
-function serveWholeCard(rush: Rush, c: Customer) {
+function serveDiceCard(rush: Rush, c: Customer) {
   const { s, res, crates, left } = rush;
   const wants = c.wants.filter((w) => w.qty > 0);
   if (wants.length === 0) return;
-  /** For each stall: the positions it would hand over for each want (null when it cannot fill that want). */
+  const prices = wants.map((w) => effectiveMax(s, w, c.generous));
+  /** For each stall: the positions it would hand over for each want (none when it has no die that suits). */
   const picks = s.players.map((_, p) => wants.map((w) => {
     const used: number[] = [];
     for (let i = 0; i < FRUIT[w.fruit].ripe.length && used.length < w.qty; i++) {
       if (!acceptsStage(c.pref, stageAt(w.fruit, i))) continue;
       for (let k = 0; k < crates[p][w.fruit][i] && used.length < w.qty; k++) used.push(i);
     }
-    return used.length === w.qty ? used : null;
+    return used;
   }));
-  const total = (p: number) => picks[p].reduce((a, u) => a + (u ?? []).reduce((x, i) => x + dieAt(i), 0), 0);
-  const able = s.players.map((_, p) => p).filter((p) => picks[p].every((u) => u !== null));
+  const worth = (p: number) => picks[p].reduce((a, u, k) => a + u.length * prices[k], 0);
+  const total = (p: number) => picks[p].reduce((a, u) => a + u.reduce((x, i) => x + dieAt(i), 0), 0);
+  const able = s.players.map((_, p) => p).filter((p) => worth(p) > 0);
   const haggler = (p: number) => Number(s.players[p].trait === 'haggler');
-  able.sort((a, b) => total(b) - total(a) || haggler(b) - haggler(a) || s.order.indexOf(a) - s.order.indexOf(b));
+  able.sort((a, b) => worth(b) - worth(a) || total(b) - total(a) || haggler(b) - haggler(a) || s.order.indexOf(a) - s.order.indexOf(b));
   const winner = able.length ? able[0] : -1;
   const suppliers = new Set<number>();
   let units = 0;
   wants.forEach((w, k) => {
-    const max = effectiveMax(s, w, c.generous);
+    const max = prices[k];
     const offers: Offer[] = [];
     s.players.forEach((_, p) => {
       if (left[p][w.fruit] <= 0) return;
       const used = picks[p][k];
-      // An offer for every stall with this fruit out: `whole` says it could fill the whole card, `tooOld` that its
-      // dice of this fruit do not suit this customer.
-      offers.push({ player: p, qty: used ? w.qty : 0, price: max, sold: 0, freshness: used ? Math.max(...used) : 0, ...(able.includes(p) ? { whole: true } : {}), ...(!used && !FRUIT[w.fruit].ripe.some((st, i) => crates[p][w.fruit][i] > 0 && acceptsStage(c.pref, st)) ? { tooOld: true } : {}) });
+      // An offer for every stall with this fruit out: `worth` is what its offer for the whole card pays, `whole`
+      // says that offer fills the card, `tooOld` that its dice of this fruit do not suit this customer.
+      offers.push({
+        player: p, qty: used.length, price: max, sold: 0, freshness: used.length ? Math.max(...used) : 0,
+        ...(worth(p) > 0 ? { worth: worth(p) } : {}),
+        ...(picks[p].every((u, j) => u.length === wants[j].qty) ? { whole: true } : {}),
+        ...(!used.length ? { tooOld: true } : {}),
+      });
     });
-    offers.sort((a, b) => Number(b.player === winner) - Number(a.player === winner) || Number(!!b.whole) - Number(!!a.whole) || s.order.indexOf(a.player) - s.order.indexOf(b.player));
-    if (winner >= 0) {
+    offers.sort((a, b) => Number(b.player === winner) - Number(a.player === winner) || (b.worth ?? 0) - (a.worth ?? 0) || s.order.indexOf(a.player) - s.order.indexOf(b.player));
+    const used = winner >= 0 ? picks[winner][k] : [];
+    if (used.length) {
       const pl = s.players[winner];
-      const used = picks[winner][k]!;
       for (const i of used) { pl.stock[w.fruit][i]--; crates[winner][w.fruit][i]--; }
-      left[winner][w.fruit] -= w.qty;
+      left[winner][w.fruit] -= used.length;
       const o = offers.find((x) => x.player === winner)!;
-      o.sold = w.qty;
+      o.sold = used.length;
       const juice = pl.upgrades.includes('juicebar') ? JUICE_TIP * used.filter((i) => stageAt(w.fruit, i) !== 'fresh').length : 0;
       const display = !w.fixed && pl.upgrades.includes('premium') ? DICE_PREMIUM_BONUS * used.filter((i) => stageAt(w.fruit, i) === 'fresh').length : 0;
       if (juice + display) o.juice = juice + display;
-      const gain = w.qty * max + juice + display;
+      const gain = used.length * max + juice + display;
       pl.cash += gain;
       pl.stats.earned += gain;
-      pl.stats.sold += w.qty;
+      pl.stats.sold += used.length;
       pl.stats.bestSale = Math.max(pl.stats.bestSale, max);
       res.income[winner] += gain;
       suppliers.add(winner);
-      units += w.qty;
+      units += used.length;
     }
     res.lines.push({ customerId: c.id, name: c.name, fruit: w.fruit, want: w.qty, max, offers });
-    if (winner >= 0) w.qty = 0;
+    w.qty -= used.length;
   });
   if (c.walkIn) sharpEarsTips(rush, c, suppliers);
-  if (winner >= 0) servedWhole(rush, c, suppliers, units);
+  if (winner >= 0 && wants.every((w) => w.qty <= 0)) servedWhole(rush, c, suppliers, units);
 }
 
 /**

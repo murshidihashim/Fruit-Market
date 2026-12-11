@@ -1,0 +1,96 @@
+{
+  "id": "PLAN-143",
+  "title": "Dice Market (trial): one card, one stall, the most money",
+  "problem": "The trial's rule was built as \"whole card or nothing\": only a stall that could fill every piece on a card could sell to that customer, and fewer than half the customers bought anything in computer-only games. The owner says that was not what was meant. Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\"",
+  "scope": [
+    "Rule (Dice Market only): any stall with a die on sale that the customer takes makes an offer; the card goes to the one stall whose offer pays the most at the card's prices; offers that pay the same fall back to fresher dice, the Haggler, the earlier buyer; the winner sells what it has and no other stall sells that customer anything",
+    "Favour cards and the Tip Jar still need the customer's whole order",
+    "Computer players buy and put dice on sale by the new rule",
+    "The words on the screen that state the rule: the bell, the rush's sentence, the customer card's legend, the ticket's foot, the set-up page, RULES.md",
+    "Tests; a before-and-after measurement in computer-only games; report REP-166; release candidate 1.39.0"
+  ],
+  "exclusions": [
+    "The standard game, online play, the Market League (their rules are untouched; rules version stays 20)",
+    "A score or count for cards won (the owner's last sentence is read as what the rule does)",
+    "Retuning start cash, the top-up, perk and upgrade prices",
+    "A How to play page for the mode",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "A stall with part of a card sells it when no stall offers more; the card goes to the stall it pays the most and only that stall sells; equal offers go to the fresher dice, then the earlier buyer",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts, describe \"who fills a card\": 8 tests, passed 2026-12-11"
+    },
+    {
+      "id": "T2",
+      "text": "Whole computer-only games at 2, 3, 4 and 6 stalls end; every card has at most one seller and no stall with a better offer is left unpaid",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts, describe \"a whole game\" (3 seeds for each size), passed 2026-12-11"
+    },
+    {
+      "id": "T3",
+      "text": "A Dice Market day saved before the change still reads",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: a line without offer worth gives the earlier tags and sentence"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,483 unit tests in 141 files and the build all passed (exit 0)"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify:full passes on the final code",
+      "result": "NOT RUN",
+      "evidence": "Not run yet on this code"
+    },
+    {
+      "id": "T6",
+      "text": "Two days in a browser against computers and in Pass & Play; the rush's words read right",
+      "result": "PASS",
+      "evidence": "Scripted games on the local dev server on 2026-12-11 (390x844 with perks, 360x640 with six stalls, Pass & Play): no page error; pictures of the rush read (REP-166)"
+    },
+    {
+      "id": "T7",
+      "text": "What the rule does to a game is measured",
+      "result": "PASS",
+      "evidence": "150 computer-only games for each table size under both rules (REP-166 section 3): cards with a sale 45-49% before, 88-92% now; average cash at the end up $17 to $21"
+    },
+    {
+      "id": "T8",
+      "text": "The owner has played it on a phone",
+      "result": "NOT RUN",
+      "evidence": "The branch is not on the preview or live copy"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\" Taken as approval to build this rule for the Dice Market trial. Publishing is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.39.0 (candidate)",
+  "build": "branch claude/mark-1.38.0-published-179698144610165",
+  "reports": [
+    "REP-166"
+  ],
+  "decisions": [
+    "DEC-151"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market (trial): a stall can serve a customer without having everything on the card. Each card goes to one stall, the one it pays the most; offers that pay the same go to the fresher dice, then the earlier buyer. Computer players play by the new rule"
+    ],
+    "fixed": [],
+    "removed": [
+      "Dice Market (trial): the \"whole card or nothing\" rule"
+    ]
+  },
+  "playerNotes": [
+    "Dice Market: you can now serve a customer without having everything on their card. Each card still goes to one stall: the one it pays the most"
+  ]
+}

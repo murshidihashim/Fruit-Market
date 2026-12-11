@@ -927,6 +927,16 @@
       "date": "2026-12-11",
       "commit": "2ebb1c3",
       "tagged": true
+    },
+    {
+      "version": "1.39.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-143"
+      ],
+      "notes": [
+        "Dice Market: you can now serve a customer without having everything on their card. Each card still goes to one stall: the one it pays the most"
+      ]
     }
   ]
 }

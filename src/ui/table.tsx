@@ -889,7 +889,7 @@ export function custLabel(c: Customer, lines: TicketLine[], marks: { special?: b
     if (l.done) return `${what}: done`;
     return c.order ? `${l.qty} ${what} at $${l.max} each` : `${l.qty} ${what} at up to $${l.max} each`;
   };
-  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[prefOf(c.name)]} Buys the whole card from one stall, or nothing.` : prefWords(prefOf(c.name));
+  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[prefOf(c.name)]} Buys from one stall only: the one their card pays the most.` : prefWords(prefOf(c.name));
   const said = [
     `${lookOf(c.name).title}, wants ${lines.map(want).join(' and ')}.`,
     takes,

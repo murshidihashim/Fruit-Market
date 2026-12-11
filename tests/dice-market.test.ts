@@ -1,6 +1,6 @@
 // PLAN-137, Dice Market (trial): a set-up switch of games against the computers. Fruit pieces are dice (a piece at
-// shelf position p shows p + 1, the days it has left); a customer buys their whole card from one stall or nothing and
-// pays the card's own prices; nobody sets a price; each stall chooses in secret which dice are on sale today and which
+// shelf position p shows p + 1, the days it has left); a customer buys from one stall only, the one whose offer pays the most at
+// the card's own prices, and an offer need not fill the card (PLAN-143); nobody sets a price; each stall chooses in secret which dice are on sale today and which
 // stay on its rack (PLAN-140; PLAN-139 had put every ripe piece out by itself); the lorry takes unsold fruit away every night.
 import { describe, expect, it } from 'vitest';
 import { aiStep, autoplay, dicePlanCrate } from '../src/engine/ai';
@@ -75,7 +75,7 @@ describe('Dice Market: set-up', () => {
 
 describe('Dice Market: a whole game', () => {
   for (const n of [2, 3, 4, 6]) {
-    it(`${n} computers finish a game with no price step, and every card is bought whole or not at all`, () => {
+    it(`${n} computers finish a game with no price step, and every card is sold by one stall at most`, () => {
       for (const seed of [11, 12, 13]) {
         const { end, phases, mornings } = play(config(n, seed));
         expect(end.phase).toBe('over');
@@ -93,14 +93,22 @@ describe('Dice Market: a whole game', () => {
             expect(sellers.size).toBeLessThanOrEqual(1);
             if (sellers.size === 0) continue;
             served++;
-            // one stall, every line in full, at the card's price
+            // one stall, at the card's price, never more than the card asks; no other stall's offer paid more (PLAN-143)
+            const seller = [...sellers][0];
             for (const l of lines) {
-              const o = l.offers.find((x) => x.sold > 0);
-              expect(o?.sold).toBe(l.want);
-              expect(o?.price).toBe(l.max);
+              const o = l.offers.find((x) => x.player === seller);
+              if (!o) continue;
+              expect(o.sold).toBe(o.qty);
+              expect(o.sold).toBeLessThanOrEqual(l.want);
+              expect(o.price).toBe(l.max);
+            }
+            const paid = lines.reduce((a, l) => a + l.offers.filter((o) => o.player === seller).reduce((x, o) => x + o.sold * o.price, 0), 0);
+            for (const l of lines) for (const o of l.offers) {
+              if (o.player === seller) expect(o.worth).toBe(paid);
+              else expect(o.worth ?? 0).toBeLessThanOrEqual(paid);
             }
           }
-          // a stall's takings are the cards it filled (and, on some event days, a leftover piece sold to a passer-by)
+          // a stall's takings are the cards it won (and, on some event days, a leftover piece sold to a passer-by)
           d.income.forEach((inc, p) => expect(inc).toBeGreaterThanOrEqual(d.lines.reduce((a, l) => a + l.offers.filter((o) => o.player === p).reduce((x, o) => x + o.sold * o.price, 0), 0)));
         }
         expect(served).toBeGreaterThan(0);
@@ -151,34 +159,85 @@ describe('Dice Market: who fills a card', () => {
     return s;
   };
 
-  it('the fresher dice win, and the card pays its own price', () => {
+  it('equal offers: the fresher dice win, and the card pays its own price', () => {
     const s = open(atStalls([2, 4]));
     expect(s.phase).toBe('reveal');
     expect(s.players.map((p) => p.cash)).toEqual([10, 15]);
     const line = s.results!.lines[0];
-    expect(line.offers.find((o) => o.player === 1)).toMatchObject({ sold: 1, price: 5, whole: true });
-    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 0, whole: true });
-    expect(rushLine(s, line).headline).toContain('whole card');
+    expect(line.offers.find((o) => o.player === 1)).toMatchObject({ sold: 1, price: 5, whole: true, worth: 5 });
+    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 0, whole: true, worth: 5 });
+    expect(rushLine(s, line).headline).toContain('won');
+    expect(rushLine(s, line).detail).toContain('fresher dice');
   });
-  it('equal dice: the stall that bought first wins', () => {
+  it('equal offers, equal dice: the stall that bought first wins', () => {
     const s0 = atStalls([3, 3]);
     const s = open(s0);
     const first = s0.order[0];
     expect(s.players[first].cash).toBe(15);
     expect(s.players[1 - first].cash).toBe(10);
   });
-  it('a stall that cannot fill the whole card sells nothing', () => {
+  it('a stall need not fill the card: with no rival it sells what it has (PLAN-143)', () => {
     const s0 = atStalls([3, 3], 2);
-    s0.players[0].stock.apple[3] = 1; // one apple short
+    s0.players[0].stock.apple[3] = 1; // one apple of the two wanted
+    s0.players[1].stock.apple[3] = 0;
+    const s = open(s0);
+    expect(s.players.map((p) => p.cash)).toEqual([15, 10]);
+    const line = s.results!.lines[0];
+    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 1, qty: 1, worth: 5 });
+    expect(line.offers.find((o) => o.player === 0)?.whole).toBeUndefined();
+    expect(rushLine(s, line)).toMatchObject({ headline: expect.stringContaining('served'), detail: expect.stringContaining('had 1 of the 2 apples') });
+    expect(s.players[0].stock.apple[3]).toBe(0);
+    // the customer did not get everything: no favour card, and they are not among the day's happy customers
+    expect(s.results!.happy).toEqual([]);
+    expect(s.results!.favours).toEqual([]);
+  });
+  it('the card goes to the stall it pays the most, and only to that stall (PLAN-143)', () => {
+    const s0 = atStalls([3, 3], 2);
+    s0.players[0].stock.apple[3] = 1; // one fresh-ish apple: $5
+    s0.players[1].stock.apple[3] = 0;
+    s0.players[1].stock.apple[0] = 2; // two old apples: $10
     const s = open(s0);
     expect(s.players.map((p) => p.cash)).toEqual([10, 20]);
-    expect(s.results!.lines[0].offers.find((o) => o.player === 0)).toMatchObject({ sold: 0 });
+    const line = s.results!.lines[0];
+    expect(line.offers.find((o) => o.player === 1)).toMatchObject({ sold: 2, worth: 10, whole: true });
+    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 0, worth: 5 });
+    expect(rushLine(s, line).tags).toEqual(['SOLD ×2', 'beaten to it']);
+    expect(rushLine(s, line).detail).toContain('$10');
   });
-  it('nobody can fill it: nobody is paid', () => {
+  it('money is counted over the whole card: a stall with one dear fruit beats a stall with one cheap fruit', () => {
+    const s0 = atStalls([3, 3]);
+    s0.forecast!.wants = [{ fruit: 'apple', qty: 1, max: 5 }, { fruit: 'mango', qty: 1, max: 8 }];
+    s0.forecast!.original = structuredClone(s0.forecast!.wants);
+    s0.players[1].stock.apple[3] = 0;
+    s0.players[1].stock.mango[1] = 1;
+    const s = open(s0, { 0: { apple: [...s0.players[0].stock.apple] }, 1: { mango: [...s0.players[1].stock.mango] } });
+    expect(s.players.map((p) => p.cash)).toEqual([10, 18]);
+    const [apples, mangoes] = s.results!.lines;
+    // the apple seller was in the running for the card and lost it: its apple stays, and nobody sold the customer apples
+    expect(apples.offers.map((o) => o.sold)).toEqual([0]);
+    // the card's first line says who won it and why; this line sold nothing, and says so
+    expect(rushLine(s, apples).headline).toContain("won");
+    expect(rushLine(s, apples).detail).toContain('$8');
+    expect(rushLine(s, apples).detail).toContain('no apples; no other stall sells to this customer');
+    expect(rushLine(s, mangoes).headline).toMatch(/sold .+ 1 mango\.$/);
+    expect(mangoes.offers.find((o) => o.player === 1)).toMatchObject({ sold: 1, worth: 8 });
+    expect(s.players[0].stock.apple[3]).toBe(1);
+  });
+  it('a day saved before PLAN-143 still reads: its lines have no offer worth, and `whole` says who was in the running', () => {
+    const s = open(atStalls([2, 4]));
+    const line = structuredClone(s.results!.lines[0]);
+    for (const o of line.offers) delete o.worth;
+    const old = { ...s, results: { ...s.results!, lines: [line] } };
+    expect(rushLine(old, line).tags).toEqual(['SOLD', 'beaten to it']);
+    expect(rushLine(old, line).detail).toBe('The fresher dice win, then the earlier buyer.');
+  });
+  it('nobody has a die the customer takes: nobody is paid', () => {
     const s0 = atStalls([3, 3], 2);
-    s0.players.forEach((p) => { p.stock.apple[3] = 1; });
+    s0.forecast!.pref = 'premium'; // dice showing 3 or more
+    s0.players.forEach((p) => { p.stock.apple[3] = 0; p.stock.apple[0] = 1; });
     const s = open(s0);
     expect(s.players.map((p) => p.cash)).toEqual([10, 10]);
+    expect(s.results!.lines[0].offers.every((o) => o.tooOld && o.worth === undefined)).toBe(true);
   });
 });
 
@@ -301,7 +360,7 @@ describe('Dice Market: a stall chooses what is on sale today (PLAN-140)', () => 
     const std = { ...s, config: { ...s.config, dice: undefined } };
     expect(Object.values(startingCrate(std, 0)).every((t) => (t ?? []).every((n) => n === 0))).toBe(true);
   });
-  it('a computer puts out only dice it owns, for cards it can fill', () => {
+  it('a computer puts out only dice it owns', () => {
     for (const seed of [21, 22, 23]) {
       let s = newGame(config(3, seed));
       for (let i = 0; i < 400 && s.phase !== 'stall'; i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;

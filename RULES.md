@@ -454,10 +454,15 @@ edition's direction; every other mode plays by the rules above, and the rules ve
 
 - **Fruit is dice.** A piece shows the days it has left: a blueberry arrives showing 3, a watermelon 4, an apple 6, a
   mango 5 (5 and 4 are Green). Every night each die drops by one; a die at 1 spoils.
-- **Whole card or nothing.** A customer buys every piece on their card from one stall, or buys nothing. Premium
-  customers take dice showing 3 or more, Everyday 2 or more, Bargain any die. A stall hands over its oldest dice that suit.
-- **No prices.** The stall that fills the card is paid the card's own prices (after the day's event). If two or more
-  stalls can fill it: the higher total of dice handed over wins, then the Haggler, then the stall that bought earlier.
+- **One card, one stall (PLAN-143; before, a stall had to fill the whole card or sold nothing).** A customer buys
+  from one stall only. Each stall's offer is what it has on sale for the card: for each fruit on it, its oldest dice
+  that suit, up to the number wanted. An offer need not fill the card. Premium customers take dice showing 3 or more,
+  Everyday 2 or more, Bargain any die.
+- **No prices: the card goes to the stall it pays the most.** An offer is worth its pieces at the card's own prices
+  (after the day's event). The stall with the highest offer wins the card, hands over those dice and is paid for
+  each; no other stall sells that customer anything, and what the winner could not fill goes unsold. Offers worth the
+  same: the higher total of dice handed over wins, then the Haggler, then the stall that bought earlier. A favour card
+  and the Tip Jar still need the customer's whole order.
 - **The lorry leaves every night.** Nothing unsold stays at the Wholesale Market. Lorry loads are 1.5 times the card.
 - **Seven days. $15 to start.** At dawn a stall with less than $6 is topped up to $6. Today's customers are all face up.
 - **Out:** standing orders, Market Days, Lorry Breakdown, Price Controls, the extra piece per order at 6 stalls,

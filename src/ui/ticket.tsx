@@ -85,7 +85,7 @@ export function Ticket({ who, lines, class: cls, order }: { who: string; lines: 
         </div>
       ))}
       {diceMode() && !order ? (
-        <footer class="tkc-bd dice-ft" role="img" aria-label={PREF_DIE_WORDS[pref]}><i class="tkc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><em class="dice-whole">whole</em></footer>
+        <footer class="tkc-bd dice-ft" role="img" aria-label={PREF_DIE_WORDS[pref]}><i class="tkc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><em class="dice-whole">dice</em></footer>
       ) : (
         <footer class="tkc-bd" role="img" aria-label={order ? 'Takes Fresh or Okay fruit at its price' : prefWords(pref)}>
           <i class="tkc-lamp">F</i>
