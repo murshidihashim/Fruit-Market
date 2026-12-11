@@ -3,7 +3,7 @@
 // long each step takes. No drawing here; the table is panels/RushTable.tsx and the timing runs in animator.tsx.
 // Everything shown comes from the day's results and the open crates, which are public once the bell has rung.
 import { FAVOURS, FRUIT, FRUITS, TRAITS, lookOf, stageAt, type FavourId, type FruitId, type Stage } from '../../engine/data';
-import { crateStock, eligible, servingCustomers, type Customer, type GameState, type LineResult, type Offer, type Stock } from '../../engine/game';
+import { crateStock, diceOn, eligible, servingCustomers, type Customer, type GameState, type LineResult, type Offer, type Stock } from '../../engine/game';
 import { noSaleReason, rushLine, type LineStory } from '../../engine/story';
 import { LANES } from '../boardModel';
 import { GUEST_EVENT } from '../deckArt';
@@ -184,19 +184,22 @@ function blockOf(s: GameState, told: GameState, c: Customer, l: LineResult, view
   // The reasons on the crates are the same for every stall at the table (the stalls' own names).
   const story = rushLine(s, l);
   let rank = 0;
+  // PLAN-137: in a Dice Market only a stall that can fill the whole card is in the running.
+  const dice = diceOn(s.config) && !c.order;
+  const ok = (o: Offer) => (dice ? o.whole === true : !o.tooOld);
   const rows = l.offers.map((o, i): RushRow => {
     const mine = o.player === viewer;
     const paid = o.sold * o.price + (o.juice ?? 0);
     const u = used?.[i] ?? null;
     return {
       i, player: o.player, me: mine, price: o.price, qty: o.qty, freshest: o.tooOld ? null : stageAt(l.fruit, o.freshness),
-      pieces: u && u.map((pos) => stageAt(l.fruit, pos)), used: u, qualified: !o.tooOld, rank: o.tooOld ? 0 : ++rank,
+      pieces: u && u.map((pos) => stageAt(l.fruit, pos)), used: u, qualified: ok(o), rank: ok(o) ? ++rank : 0,
       sold: o.sold, paid, result: rowResult(o, mine, paid, story.tags[i] ?? ''),
     };
   });
   return {
     line: l, fruit: l.fruit, want: l.want, rows,
-    heading: `Wants ${l.want} ${fruitWord(l.fruit, l.want)} · ${c.order ? 'Fresh or Okay' : 'cheapest first'}`,
+    heading: `Wants ${l.want} ${fruitWord(l.fruit, l.want)} · ${c.order ? 'Fresh or Okay' : diceOn(s.config) ? 'whole card from one stall' : 'cheapest first'}`,
     got: rows.reduce((a, x) => a + x.sold, 0),
     none: l.offers.length ? null : story.headline,
     story: saleWords(told, l, me, rushLine(told, l), had),
@@ -215,7 +218,7 @@ function blockOf(s: GameState, told: GameState, c: Customer, l: LineResult, view
 export function saleWords(told: GameState, l: LineResult, me: number, story: LineStory, had: boolean | null): string {
   const whole = [story.headline, story.detail].filter(Boolean).join(' ');
   const order = !!told.results?.order && told.results.order.name === l.name;
-  if (order || !l.offers.length) return whole;
+  if (order || !l.offers.length || diceOn(told.config)) return whole;
   const cust = lookOf(l.name).title;
   const f = l.fruit;
   const plural = FRUIT[f].plural.toLowerCase();

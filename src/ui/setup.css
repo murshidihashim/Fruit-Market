@@ -261,3 +261,15 @@ button.sb-cin:active { transform: translateY(2px); }
 @media (min-width: 760px) {
   .page.sb > .sb-hd, .page.sb > .sb-main { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 }
+
+/* PLAN-137: the Dice Market trial's four lines under the Rules choice. */
+.sb-dice-how { margin: 6px 0 2px; padding: 0 0 0 18px; font: 500 0.8125rem/1.35 var(--f-label); color: var(--x-ink); }
+.sb-dice-how li { margin: 2px 0; }
+.sb-rules .sb-lb { margin-top: 8px; }
+
+/* PLAN-137, Dice Market (trial): a piece's mark is the number on its die, so its lamp is a small square die. The
+   classes are the mode's own (doubled, to win over the lamp's round corner wherever the lamp is drawn). */
+.dice-sq.dice-sq { border-radius: 3px; }
+.dice-wide.dice-wide { width: auto; padding: 0 4px; margin-right: 4px; }
+.dice-ft.dice-ft { align-items: center; gap: 2px; }
+.dice-whole { font: 700 9px/1 var(--f-label); color: var(--x-paper); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; }

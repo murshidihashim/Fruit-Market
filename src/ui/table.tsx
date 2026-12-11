@@ -3,6 +3,7 @@
 // your shelf under them.
 // data-a attributes are animation anchors (see anim.ts). What is drawn of a piece on its way is held back until it
 // lifts off or lands (tableShown.ts). Styles: table.css (loaded here, so after the older table styles).
+import { PREF_DIE_WORDS, diceMode } from './diceMode';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
@@ -102,7 +103,7 @@ export function MarketLanes({ s, p, market, onPick, canPick, onPulse, night, due
                 <button type="button" class={`mk-cell tk-box tb-box st-${stage} ${ok ? 'pick' : ''} ${has ? 'has' : ''} ${coming ? 'due' : ''} ${trackSlots(f).find((t) => t.pos === pos)?.entry ? 'entry' : ''}`}
                   data-a={`m-${f}-${pos}`} disabled={!ok} onClick={() => ok && onPick!(f, pos)}
                   aria-label={`${FRUIT[f].name}, ${STAGE_WORD[stage]}, $${cost}, ${left}${no ? `. ${no}` : ''}`} title={no ?? undefined}>
-                  <Lamp stage={stage} on={has || coming > 0} size={14} />
+                  <Lamp stage={stage} on={has || coming > 0} size={14} pos={pos} />
                   {/* not landed yet: a faint piece with how many are coming */}
                   {!n && coming > 0 && <span class="tb-pc tb-due" aria-hidden="true"><i class="tb-tkn"><Fruit id={f} size={17} stage={stage} /></i>{coming > 1 && <b class="tb-n">×{coming}</b>}</span>}
                   {n > 0 && (
@@ -551,13 +552,13 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
             <span class={`tb-chip ${i === 0 ? 'stk-f' : ''} ${c.tone} ${go && c.gone ? 'gone' : ''}`} data-a={i === 0 ? `p${p}-${f}` : undefined}
               role="img" aria-label={`${c.n} ${(c.n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}, ${STAGE_WORD[c.stage]}: ${c.words}`} title={c.words}>
               <Fruit id={f} size={16} stage={rest && c.next ? c.next : c.stage} />
-              <Lamp stage={rest && c.next ? c.next : c.stage} size={13} />
+              <Lamp stage={rest && c.next ? c.next : c.stage} size={13} pos={rest && c.next ? c.nextPos : c.pos} />
               {c.n > 1 && <b>×{c.n}</b>}
               <span class="tb-chip-w">{c.words}</span>
               {/* a shelf with more kinds of piece than the full words have room for: the first word alone ("okay", "spoils") */}
               <span class="tb-chip-s" aria-hidden="true">{c.words.split(' ')[0]}</span>
               {/* the short form, where the words have no room: the letter the pieces carry tomorrow, or a cross */}
-              {!go && (c.gone || (c.next && c.next !== c.stage)) && <span class="tb-chip-to" aria-hidden="true">➜{c.next ? <Lamp stage={c.next} size={13} /> : <i>{c.tone === 'good' ? '$' : '✕'}</i>}</span>}
+              {!go && (c.gone || (c.next && c.next !== c.stage)) && <span class="tb-chip-to" aria-hidden="true">➜{c.next ? <Lamp stage={c.next} size={13} pos={c.nextPos} /> : <i>{c.tone === 'good' ? '$' : '✕'}</i>}</span>}
             </span>
           ))
           : <i class="tb-place stk-f" data-a={`p${p}-${f}`} aria-hidden="true" />))}
@@ -698,7 +699,7 @@ export function custLabel(c: Customer, lines: TicketLine[], marks: { special?: b
     if (l.done) return `${what}: done`;
     return c.order ? `${l.qty} ${what} at $${l.max} each` : `${l.qty} ${what} at up to $${l.max} each`;
   };
-  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : prefWords(prefOf(c.name));
+  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[prefOf(c.name)]} Buys the whole card from one stall, or nothing.` : prefWords(prefOf(c.name));
   const said = [
     `${lookOf(c.name).title}, wants ${lines.map(want).join(' and ')}.`,
     takes,

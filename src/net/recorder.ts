@@ -1,6 +1,6 @@
 // The match record of a game played on this phone (PLAN-133): kept beside the saved game while it is played, sent to
 // the server at the end of each day and when the game ends or is left. Nothing is kept or sent while "Share game data"
-// is off in Settings. An online match is recorded by the room server, not here.
+// is off in Settings, and nothing for a Dice Market trial game (PLAN-137: its rules are not in the record's format). An online match is recorded by the room server, not here.
 import type { Action, GameState } from '../engine/game';
 import { kindOf } from '../ui/modes';
 import { loadSettings } from '../ui/store';
@@ -45,7 +45,7 @@ let current: GameState | null = null;
  */
 export function noteMove(before: GameState, who: number, a: Action, next: GameState) {
   current = next;
-  if (!sharing()) return;
+  if (!sharing() || before.config.dice) return;
   const k = load(before);
   const t = now();
   if (a.kind !== 'begin' && a.kind !== 'finish') {
@@ -70,7 +70,7 @@ export function noteMove(before: GameState, who: number, a: Action, next: GameSt
 
 /** A take-back on the buying turn (Undo). */
 export function noteUndo(s: GameState) {
-  if (!sharing()) return;
+  if (!sharing() || s.config.dice) return;
   const k = load(s);
   k.undo++;
   save(s, k);
@@ -79,7 +79,7 @@ export function noteUndo(s: GameState) {
 /** A rule page, card or tip opened during a game: its name only. */
 export function noteOpen(name: string) {
   const s = current;
-  if (!s || s.phase === 'over' || !sharing()) return;
+  if (!s || s.phase === 'over' || !sharing() || s.config.dice) return;
   const clean = name.toLowerCase().replace(/[^a-z0-9_.-]+/g, '_').replace(/^_+/, '').slice(0, 32);
   if (!clean) return;
   const k = load(s);
@@ -90,7 +90,7 @@ export function noteOpen(name: string) {
 /** The game on screen (so notes know which record they belong to), and the clock restarted when it is reopened. */
 export function noteShown(s: GameState | null) {
   current = s;
-  if (!s || s.phase === 'over' || !sharing()) return;
+  if (!s || s.phase === 'over' || !sharing() || s.config.dice) return;
   const k = load(s);
   k.at = now();
   save(s, k);
@@ -99,7 +99,7 @@ export function noteShown(s: GameState | null) {
 /** A long pause of the screen (over 200 ms) while a game is open. */
 export function noteSlow() {
   const s = current;
-  if (!s || s.phase === 'over' || !sharing()) return;
+  if (!s || s.phase === 'over' || !sharing() || s.config.dice) return;
   const k = load(s);
   k.slow++;
   save(s, k);
@@ -108,7 +108,7 @@ export function noteSlow() {
 /** The game was left before its end: the record goes as it stands, with the step and the leaver's rank. It stays on
  *  the phone, since the game can be picked up again. */
 export function noteLeft(s: GameState) {
-  if (s.phase === 'over' || !sharing()) return;
+  if (s.phase === 'over' || !sharing() || s.config.dice) return;
   const me = s.players.findIndex((p) => p.kind === 'human');
   postJson('/api/m', build(s, load(s), me));
 }

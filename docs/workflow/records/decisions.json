@@ -3561,6 +3561,31 @@
       "reports": [
         "REP-158"
       ]
+    },
+    {
+      "id": "DEC-144",
+      "title": "Dice Market trial mode: whole card from one stall, no prices",
+      "question": "How should the dice direction be shown inside the game so the owner can compare it with the game as it is?",
+      "choice": "A set-up switch for games against the computers and Pass & Play (\"Dice Market, trial\"). Fruit pieces are dice (the number is the days left). A customer buys the whole card from one stall or nothing; that stall is paid the card's own prices. No prices are set; if two stalls can fill a card the higher total of dice wins, then the Haggler, then the earlier buyer. The lorry leaves every night, today's customers are all face up, 7 days. Perks with favour cards, and upgrades, are two more switches. Every other mode is unchanged and the rules version stays 20.",
+      "rationale": "The owner's answers: \"One stall, whole order\", \"players earning the value of the card after winning the order\", \"Classic, with switches\", \"Live, vs computers\", \"No prices; card value only\". Chosen by the builder as working assumptions, for the owner to change: lorry loads 1.5 times the card, $15 start, a dawn top-up to $6, no extra piece per order at 6 stalls, Lorry Breakdown and Price Controls out of the events, Favoured Trade, Scout and the Order Book out, Premium Display paying $1 for each die of 3 or more sold. With the printed loads and $10, computers filled a quarter of the cards.",
+      "impact": {
+        "player": "A new choice on the set-up page. A trial game is not counted in records or stamps.",
+        "technical": "GameConfig.dice in src/engine/game.ts and src/engine/ai.ts; die numbers and wording in src/ui. Saves, online rooms and the room server are untouched.",
+        "data": "A Dice Market game sends no match record (the record's format has no word for the mode). Anonymous counters still count it as a game against the computers."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-10 and 2026-12-11: \"changing the fruits to be a dice based on what we've discussed, and changing the demand fulfilling mechanics and the rush mechanics so that it's all or nothing. Do this on a different game mode in the current live game so that I can see the difference.\" Answers to the questions asked: rush rule \"One stall, whole order\" with \"players earning the value of the card after winning the order\"; scope \"Classic, with switches\"; where \"Live, vs computers\"; payment \"No prices; card value only\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-137",
+      "reviewTrigger": "After the owner has played it; before any of these rules go into the physical edition's rules (DEC-143 is still proposed).",
+      "reports": [
+        "REP-159"
+      ]
     }
   ],
   "history": [
@@ -5207,6 +5232,10 @@
     {
       "at": "2026-12-10 22:40",
       "text": "Owner brief for a physical edition (\"Start by conducting the audit and producing a complete proposal. Do not overwrite existing assets or implement irreversible changes until the physical edition direction has been approved.\"). PLAN-136 and DEC-143 recorded as proposed; REP-158 written. All work is documents in physical-edition/: audit, dice rules v0.1, simulations with the game's own engine (no src/ change), estimates with no supplier quotation, roadmap. Nothing approved, nothing spent."
+    },
+    {
+      "at": "2026-12-11 08:51",
+      "text": "Owner asked for the dice direction as a separate mode in the game (\"Do this on a different game mode in the current live game so that I can see the difference\") and chose: one stall fills the whole card, the card's value is paid, no prices, Classic with switches, against the computers. PLAN-137 and DEC-144 approved for building; REP-159 written; release 1.35.0 prepared as a candidate. Not published; no pull request opened. DEC-143 (physical edition direction) is still proposed: the owner's choices here (all or nothing, no prices) differ from the proposed table rules v0.1, which keep secret prices."
     }
   ]
 }

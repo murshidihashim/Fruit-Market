@@ -95,7 +95,8 @@ export function finishGame(g: GameState, me: number, online = false): GameSummar
   const seen = strings(readJson<unknown>(COUNTED_KEY, []));
   // The same visit to the results (the screen was drawn again): the same words.
   if (last?.key === key && seen.includes(key)) return last.summary;
-  const fresh = !seen.includes(key);
+  // PLAN-137: a Dice Market trial game is not counted (its cash is not comparable with the game's own records).
+  const fresh = !seen.includes(key) && !g.config.dice;
   syncTiers();
   const beforeStamps = stampsOf(snapshot()).total;
   // PLAN-118: the stars held before the game counts (a clear moves the ladder, which brings the stage's clear star).
@@ -123,14 +124,18 @@ export function finishGame(g: GameState, me: number, online = false): GameSummar
   const have = unlocked();
   const r = evaluate(g, me, { ...snapshot(), online, count: fresh });
   if (!r.facts) return null;
-  saveSets(r.sets);
-  saveCounts(r.counts);
-  if (r.got.length) saveUnlocked([...have, ...r.got]);
+  // PLAN-137: a Dice Market trial game earns no stamps and moves no trophy count.
+  const got = g.config.dice ? [] : r.got;
+  if (!g.config.dice) {
+    saveSets(r.sets);
+    saveCounts(r.counts);
+    if (got.length) saveUnlocked([...have, ...got]);
+  }
   const afterStamps = stampsOf(snapshot()).total;
   const summary: GameSummary = {
-    lines: earnLines(r.facts, { daily: !!g.config.daily, firstDaily, tiers: r.got }).filter((l) => fresh || l.tier),
+    lines: earnLines(r.facts, { daily: !!g.config.daily, firstDaily, tiers: got }).filter((l) => fresh || l.tier),
     earned: afterStamps - beforeStamps, before: placeAt(beforeStamps), after: placeAt(afterStamps),
-    tiers: ACHIEVEMENTS.filter((a) => r.got.includes(a.id)), facts: r.facts, cleared,
+    tiers: ACHIEVEMENTS.filter((a) => got.includes(a.id)), facts: r.facts, cleared,
     stars: myStars().filter((id) => !starsBefore.includes(id)),
   };
   last = { key, summary };

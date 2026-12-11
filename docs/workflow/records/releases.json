@@ -868,6 +868,17 @@
         "Customer cards and standing orders now show one fruit for each piece wanted: three apples wanted is three apples drawn",
         "A customer's card opened from Home fills the screen again"
       ]
+    },
+    {
+      "version": "1.35.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-137"
+      ],
+      "notes": [
+        "New trial rules to try against the computers: Dice Market. Each fruit is a die, a customer buys their whole card from one stall or nothing, and there are no prices to set. Choose it under Rules when you set up a game",
+        "Everything else plays as before"
+      ]
     }
   ]
 }
