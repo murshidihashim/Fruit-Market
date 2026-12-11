@@ -891,12 +891,25 @@
     },
     {
       "version": "1.36.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-140"
       ],
       "notes": [
         "In Dice Market you now choose which dice go on sale each day. Keep some on your rack for tomorrow; your rivals see your rack but not your choice until the bell"
+      ],
+      "date": "2026-12-11",
+      "commit": "262e904",
+      "tagged": true
+    },
+    {
+      "version": "1.37.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-141"
+      ],
+      "notes": [
+        "Dice Market has a new table: every stall and its rack in one list, the Wholesale Market as trays of dice, and tomorrow's customers as cards"
       ]
     }
   ]

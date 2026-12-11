@@ -5,9 +5,10 @@
 // face area (the one-size standard set there), so the four shapes read as the same size.
 // Only for show: no rule reads this file.
 import { FRUIT, stageAt, type FruitId, type Stage } from '../engine/data';
-import { shelfSize, type GameState, type Stock } from '../engine/game';
+import type { Stock } from '../engine/game';
 import { LANES } from './boardModel';
 import { C } from './palette';
+import './dice.css';
 
 /** The crystal's colour and the darker tone of its edge. */
 const GEM: Record<FruitId, [string, string]> = {
@@ -141,24 +142,5 @@ export function Rack({ stock, slots, size = 24, label, cls = '' }: { stock: Stoc
       </span>
       <i class="dice-rack-lip" aria-hidden="true" />
     </div>
-  );
-}
-
-/** Every rival's rack, one under the other: face up for the whole table (Dice Market). */
-export function PublicRacks({ s, viewer, face }: { s: GameState; viewer: number; face: (p: number) => preact.ComponentChildren }) {
-  const others = s.players.map((_, p) => p).filter((p) => p !== viewer);
-  return (
-    <section class={`dice-racks n${others.length}`} aria-label="Every stall's shelf, open to the table">
-      <b class="dice-racks-lab">Rival shelves <span>open to all</span></b>
-      {others.map((p) => {
-        const pl = s.players[p];
-        return (
-          <div class="dice-racks-row" data-a={`rack-p${p}`}>
-            <span class="dice-racks-who">{face(p)}<span class="dice-racks-name">{pl.name}</span></span>
-            <Rack stock={pl.stock} slots={shelfSize(pl)} size={others.length > 3 ? 20 : 23} label={`${pl.name}'s shelf`} />
-          </div>
-        );
-      })}
-    </section>
   );
 }

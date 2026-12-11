@@ -272,7 +272,7 @@ button.sb-cin:active { transform: translateY(2px); }
 .dice-sq.dice-sq { border-radius: 3px; }
 .dice-wide.dice-wide { width: auto; padding: 0 4px; margin-right: 4px; }
 .dice-ft.dice-ft { align-items: center; gap: 2px; }
-.dice-whole { font: 700 9px/1 var(--f-label); color: var(--x-paper); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; }
+.dice-whole { font: 700 9px/1 var(--f-label); font-size: min(9px, 9.5cqw); color: var(--x-paper); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; }
 
 /* PLAN-138, Dice Market (trial): the gemstone pieces and the wooden rack they stand on (gem.tsx). */
 .dice-gem { flex: none; display: block; overflow: visible; font-family: var(--f-label); filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.22)); }
@@ -284,6 +284,8 @@ button.sb-cin:active { transform: translateY(2px); }
 .dice-rack-lip { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--g) * 0.26); border-radius: 3px 3px 4px 4px;
   background: repeating-linear-gradient(90deg, rgb(120 84 30 / 0.07) 0 9px, transparent 9px 23px), linear-gradient(var(--c-f3e2bd), var(--c-e3c995)); box-shadow: 0 1.5px 0 var(--c-b39256), inset 0 1px 0 rgb(255 255 255 / 0.7); }
 .dice-rack.mine { margin: 2px 0 4px; }
+/* PLAN-141: on a short phone your own rack's dice are a size down, which leaves the market its trays */
+@media (max-height: 700px) { .dice-rack.mine { --g: 28px !important; } .dice-rack.mine .dice-gem { width: 28px; height: 28px; } }
 .dice-racks { display: grid; gap: 5px; margin: 6px 0 2px; padding: 0 12px; }
 .dice-racks-lab { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink); }
 .dice-racks-lab span { font-weight: 600; letter-spacing: 0.02em; text-transform: none; opacity: 0.7; margin-left: 6px; }

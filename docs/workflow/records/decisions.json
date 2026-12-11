@@ -3655,11 +3655,36 @@
         "evidence": "Owner, 2026-12-11: \"I feel like we should be able to decide what we want to sell/offer that day. This version seems like you buy the fruits and all is automatically on sale. Can we have that option to select/ add a limit in the number of fruits you sell that day\". Answers to the two questions asked: how to choose, \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\"; whether rivals see it, \"Secret, all at once\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-140",
       "reviewTrigger": "After the owner has played it.",
       "reports": [
         "REP-162"
+      ]
+    },
+    {
+      "id": "DEC-148",
+      "title": "Dice Market trial: its own table layout",
+      "question": "How should the Dice Market's main screen show the stalls, the market and tomorrow's customers?",
+      "choice": "One list of stalls in buying order, each row with its rack of dice (the boxes and the rival-shelf list combined). The Wholesale Market as a tray of dice for each fruit with a count and a price tag. Tomorrow's customers as small cards: the expected one face up, walk-ins as card backs.",
+      "rationale": "Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\". The builder's choices inside that: the list stays in buying order all day because the order settles equal offers at the bell; your own row has no rack because your shelf is drawn below it; a tray draws up to six dice and then says how many more.",
+      "impact": {
+        "player": "Dice Market only. Less repeated information, larger dice in the market, and tomorrow's walk-ins look like the cards they are.",
+        "technical": "DiceStalls, DiceTrays and DiceTomorrow in src/ui/table.tsx; styles in a new sheet src/ui/dice.css; PublicRacks removed from src/ui/gem.tsx. No engine change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-141",
+      "reviewTrigger": "After the owner has seen it on a phone.",
+      "reports": [
+        "REP-163"
       ]
     }
   ],
@@ -5335,6 +5360,22 @@
     {
       "at": "2026-12-11 12:34",
       "text": "Owner, asked whether to push release 1.36.0 live once the full tests pass: \"push it live afterwards\". Publication of 1.36.0 (PLAN-140: choose what to sell in a Dice Market) is approved. npm run verify:full passed at commit e537a7f (E2E OK, leaks: 0). Path: pull request 47 to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-11 13:02",
+      "text": "1.36.0 published (PLAN-140: choose what to sell in a Dice Market): PR 47 merged to main 262e904 after CI passed (checks and build, verify:full); Deploy LIVE game run 60 succeeded 2026-12-11 13:02 (verify, deploy, smoke test) and tagged v1.36.0 on 262e904. The live page serves the build that carries 1.36.0. Owner: \"push it live afterwards\". The record of 1.35.0 as published reached main in the same merge. Still not done: the owner's own play on a phone, the balance assumptions of REP-159 section 3, renumbering against branch ccr-c53ad95e-f5os1z."
+    },
+    {
+      "at": "2026-12-11 13:29",
+      "text": "Owner asked for three changes to the Dice Market's main screen (combine the stall boxes with the rival shelves; redesign the Wholesale Market for dice; card backs for tomorrow's customers). PLAN-141 and DEC-148 approved for building; REP-163; release candidate 1.37.0. Screens only, no rule change. Not published; no pull request. The record of 1.36.0 as published (commit 918f039) is on the same branch and is not on main yet."
+    },
+    {
+      "at": "2026-12-11 13:55",
+      "text": "PLAN-141: npm run verify:full passed at commit b8b4496 (E2E OK, BUDGET OK, leaks: 0, quick match of 4 OK). Still not published; no pull request; the owner has been asked whether to push 1.37.0 live."
+    },
+    {
+      "at": "2026-12-11 14:05",
+      "text": "Owner, asked whether to push release 1.37.0 (the new Dice Market table) to the live game: \"push it live\". Publication of 1.37.0 (PLAN-141) is approved. npm run verify:full passed at commit b8b4496 (E2E OK, leaks: 0). Path: pull request to main, CI, merge, Deploy LIVE game."
     }
   ]
 }

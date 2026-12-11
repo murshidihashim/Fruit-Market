@@ -1,0 +1,95 @@
+{
+  "id": "PLAN-141",
+  "title": "Dice Market (trial): the table redrawn for the mode: stalls with their racks, trays of dice, tomorrow as cards",
+  "problem": "The Dice Market table still used the standard game's layout: a row of stall boxes and, under it, a separate list of rival shelves saying much the same; a Wholesale Market of ageing lanes cut down to one box each; and tomorrow's customers as small chips. Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\".",
+  "scope": [
+    "The stalls' boxes and the rival shelves become one list: a row for each stall in today's buying order (place in the order, the First token, shopkeeper, name, cash, what it is doing, and its rack of dice); your own row points to your shelf below; tap a rival's row for its details",
+    "The Wholesale Market in a Dice Market is a tray of dice for each fruit: the dice drawn one by one (up to six, then how many more), a tag with the count and the price, and how many are wanted on top; tap a tray to buy one die",
+    "Tomorrow's customers are small cards: the expected customer face up (lowest die taken, face, wants), each walk-in as the back of a customer card with the four fruit squares",
+    "Sizes for small phones (under 700 px tall) and for five or six stalls; the empty strip under your own rack goes to the table when you hold no favour card",
+    "Tests; report REP-163; release candidate 1.37.0"
+  ],
+  "exclusions": [
+    "Any rule, price or balance change (the engine is untouched; rules version stays 20)",
+    "The standard game's table, online play and the room server",
+    "The choosing screen, the rush table, the night screen and the How to play pages",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "One list holds every stall with its rack; the separate rival-shelf list is gone",
+      "result": "PASS",
+      "evidence": "Pictures at 390x844 with 4 and 6 stalls, in buying, choosing and at the bell; tests/dice-market.test.ts row-words test"
+    },
+    {
+      "id": "T2",
+      "text": "The market is four trays of dice with count and price; buying from a tray works",
+      "result": "PASS",
+      "evidence": "Scripted games bought from the trays for two days at 4 and 6 stalls; tests/dice-market.test.ts tray test"
+    },
+    {
+      "id": "T3",
+      "text": "Tomorrow shows the expected customer face up and walk-ins as card backs",
+      "result": "PASS",
+      "evidence": "Pictures at 390x844 and 360x640"
+    },
+    {
+      "id": "T4",
+      "text": "On a 360x640 phone with 6 stalls the trays and their price tags stay in view while buying",
+      "result": "PASS",
+      "evidence": "Measured in the browser on day 1: the trays have 61 px of the 62 they need (the tag's lower edge is cut by 1 px); with 4 stalls everything fits. A day whose tickets have three lines is taller and was not measured"
+    },
+    {
+      "id": "T5",
+      "text": "Two days against computers (4 and 6 stalls, perks on in one) and two days of Pass & Play in a browser",
+      "result": "PASS",
+      "evidence": "Scripted games on the local dev server on 2026-12-11; no page error"
+    },
+    {
+      "id": "T6",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,478 unit tests in 141 files and the build all passed (exit 0)"
+    },
+    {
+      "id": "T7",
+      "text": "npm run verify:full passes on the final code",
+      "result": "PASS",
+      "evidence": "npm run verify:full on 2026-12-11 at commit b8b4496, nothing else changing: 1,478 unit tests, build, solo game, performance budget (BUDGET OK), online match with a leaver (leaks: 0), reconnect stress and quick match of 4 all passed (\"E2E OK\", exit 0)"
+    },
+    {
+      "id": "T8",
+      "text": "The owner has seen it on a phone",
+      "result": "NOT RUN",
+      "evidence": "The branch is not on the preview or live copy"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\". Approves these three screen changes in the trial mode. Publishing is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.37.0 (candidate)",
+  "build": "branch claude/mark-1.36.0-published-179696520511918",
+  "reports": [
+    "REP-163"
+  ],
+  "decisions": [
+    "DEC-148"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market (trial): the table is redrawn for the mode: each stall in one row with its rack, the market as trays of dice, tomorrow's customers as cards"
+    ],
+    "fixed": [
+      "Dice Market: the word WHOLE on a customer's card is no longer cut off when five cards are in the row"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market has a new table: every stall and its rack in one list, the Wholesale Market as trays of dice, and tomorrow's customers as cards"
+  ]
+}

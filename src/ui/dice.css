@@ -1,0 +1,121 @@
+/* PLAN-141, Dice Market (trial): the table's own parts for the mode (table.tsx). The stalls and their shelves as one
+   list, the Wholesale Market as trays of dice, and tomorrow's customers as small cards. Every class here is the
+   mode's own (dice-...); the gems and the rack themselves are in setup.css. Colours come from the table's variables. */
+
+/* ---------- the stalls, each with its rack ---------- */
+.dice-stalls { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+.dice-st {
+  all: unset; position: relative; box-sizing: border-box; min-width: 0; min-height: 36px; display: grid;
+  grid-template-columns: 18px auto minmax(0, 94px) minmax(0, 1fr); align-items: center; gap: 0 5px; padding: 1px 4px 1px 5px;
+  border: 2px solid var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); font: 600 0.6875rem/1.15 var(--tk-txt); text-align: left;
+}
+button.dice-st { cursor: pointer; }
+.dice-st.active { background: var(--tk-yel); }
+.dice-st.open { box-shadow: 0 0 0 2px var(--tk-melon); }
+.dice-st.off { opacity: 0.5; }
+.dice-st-ord { width: 18px; height: 18px; display: grid; place-items: center; background: var(--tk-ink); color: var(--tk-paper); font: 800 0.6875rem/1 var(--tk-txt); font-style: normal; }
+.dice-st-face { display: grid; place-items: center; }
+.dice-st-id { min-width: 0; display: grid; gap: 1px; }
+.dice-st-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 0.75rem/1.1 var(--tk-txt); }
+.dice-st-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.6875rem/1.1 var(--tk-txt); }
+.dice-st-cash { font-weight: 800; }
+.dice-st-own { justify-self: start; font: 600 0.6875rem/1.1 var(--tk-txt); color: var(--tk-slate); }
+.dice-st.active .dice-st-own { color: var(--tk-ink); }
+/* the rack takes the row's last column and its dice shrink to fit a long shelf */
+.dice-st-rack { min-width: 0; align-self: end; container-type: inline-size; }
+.dice-st-rack .dice-rack { --g: clamp(12px, calc((100cqw - 14px) / var(--slots) - 1px), 22px) !important; }
+.dice-st-rack .dice-gem { width: var(--g); height: var(--g); }
+.dice-st-first {
+  position: absolute; z-index: 2; top: -7px; left: -5px; height: 16px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center;
+  border: 2px solid var(--tk-ink); border-radius: 8px; background: var(--tk-red-d); color: var(--tk-paper);
+  font: 800 0.625rem/1 var(--tk-txt); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; pointer-events: none;
+}
+/* your shelf's row of chips is not drawn in a Dice Market (the rack shows every die): with no favour card in it,
+   its place goes to the table */
+.dice-chips:not(:has(.favchip)) { height: 0 !important; padding-top: 0 !important; overflow: visible !important; transform: translateY(-26px); }
+.dice-stalls.many { gap: 2px; }
+.dice-stalls.many .dice-st { min-height: 31px; }
+
+/* ---------- the Wholesale Market: a tray of dice for each fruit ---------- */
+.dice-mk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: start; min-height: 0; }
+.dice-mk-col { min-width: 0; display: grid; gap: 3px; --lane: var(--tk-berry); }
+.dice-mk-col.watermelon { --lane: var(--c-0a7443); }
+.dice-mk-col.mango { --lane: var(--c-b98a00); }
+.dice-mk-col.apple { --lane: var(--tk-red-d); }
+.dice-mk-head {
+  all: unset; box-sizing: border-box; height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 4px; overflow: hidden; white-space: nowrap;
+  background: var(--lane); color: var(--tk-paper); font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.02em; cursor: pointer;
+}
+.dice-mk-head:disabled { cursor: default; pointer-events: none; }
+.dice-mk-col.mango .dice-mk-head { color: var(--tk-ink); }
+.dice-mk-ico { flex: none; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--tk-paper); }
+.dice-mk-tray {
+  all: unset; position: relative; box-sizing: border-box; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  border: 2px solid var(--tk-slate); background: linear-gradient(var(--c-f3e2bd), var(--c-e3c995)); color: var(--tk-ink);
+}
+.dice-mk-tray.pick { border-color: var(--tk-ink); box-shadow: 0 2px 0 var(--tk-ink); cursor: pointer; }
+.dice-mk-tray.pick:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk-ink); }
+.dice-mk-tray.none { background: var(--tk-tint); border-style: dashed; }
+.dice-mk-tray.st-unripe { background: var(--c-cfeedd); }
+.dice-mk-dice { min-height: 56px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 22px); grid-auto-rows: 22px; gap: 3px 4px; justify-content: center; align-content: center; padding: 4px 2px; }
+.dice-mk-due { display: block; opacity: 0.4; }
+.dice-mk-more { display: grid; place-items: center; font: 800 0.6875rem/1 var(--tk-txt); }
+.dice-mk-tag { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; height: 20px; padding: 0 4px; background: var(--tk-paper); border-top: 2px solid var(--tk-slate); font: 600 0.6875rem/1 var(--tk-txt); }
+.dice-mk-tray.pick .dice-mk-tag { background: var(--tk-yel); border-top-color: var(--tk-ink); }
+.dice-mk-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dice-mk-tag .price { flex: none; font: 800 0.8125rem/1 var(--tk-txt); }
+.dice-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- tomorrow's customers as small cards ---------- */
+.dice-tm-card {
+  all: unset; flex: none; box-sizing: border-box; width: 46px; height: 60px; display: grid; grid-template-rows: 13px minmax(0, 1fr) auto; overflow: hidden;
+  border: 2px solid var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); font: 700 0.5625rem/1 var(--tk-txt); text-align: center;
+}
+button.dice-tm-card { cursor: pointer; }
+.dice-tm-card.gone { opacity: 0; transition: opacity calc(var(--ns-ms, 0ms) * 0.3) ease; }
+.dice-tm-hd { display: flex; align-items: center; justify-content: center; gap: 3px; overflow: hidden; white-space: nowrap; background: var(--bar, var(--tk-ink)); color: var(--bar-ink, var(--tk-paper)); font: 800 0.4375rem/1 var(--tk-txt); letter-spacing: 0.03em; text-transform: uppercase; }
+.dice-tm-hd b { font-size: 0.5625rem; color: var(--bar-num, var(--tk-yel)); }
+.dice-tm-face { display: grid; place-items: center; overflow: hidden; }
+.dice-tm-wants { display: flex; align-items: center; justify-content: center; gap: 2px; height: 16px; border-top: 1.5px solid var(--tk-ink); font: 800 0.625rem/1 var(--tk-txt); }
+.dice-tm-wants span { display: inline-flex; align-items: center; gap: 1px; }
+.dice-tm-card.heard { box-shadow: 0 0 0 2px var(--tk-yel); }
+/* the back of a customer card: ink, a mustard edge, and the four fruit squares */
+.dice-tm-card.back { grid-template-rows: 13px minmax(0, 1fr); background: var(--tk-ink); border-color: var(--tk-yel); box-shadow: 0 0 0 1.5px var(--tk-ink); }
+.dice-tm-card.back .dice-tm-hd { background: var(--tk-ink); color: var(--tk-yel); }
+.dice-tm-sqs { display: grid; grid-template-columns: repeat(2, 17px); grid-auto-rows: 17px; gap: 3px; justify-content: center; align-content: center; }
+.dice-tm-sqs i { display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--tk-slate); }
+.dice-tm-sqs i.on { background: var(--tk-paper); box-shadow: none; }
+.dice-tm.many .dice-tm-card { width: 40px; }
+.dice-tm.many .dice-tm-sqs { grid-template-columns: repeat(2, 15px); grid-auto-rows: 15px; gap: 2px; }
+/* a card face up is a little wider than a back, so two wants fit on its line */
+.dice-tm .dice-tm-card:not(.back) { width: 54px; }
+
+/* ---------- a short phone (an iPhone SE, a small Android): everything a size down, so the market keeps its trays ---------- */
+@media (max-height: 700px) {
+  .dice-mk { gap: 4px; }
+  .dice-mk-head { height: 18px; }
+  .dice-mk-ico { width: 15px; height: 15px; }
+  /* one row of dice in a tray: the tag says how many there are */
+  .dice-mk-dice { min-height: 24px; height: 24px; overflow: hidden; grid-template-columns: repeat(3, 18px); grid-auto-rows: 18px; gap: 2px 3px; padding: 3px 2px; align-content: start; }
+  .dice-mk-dice .dice-gem { width: 18px; height: 18px; }
+  .dice-mk-tag { height: 17px; }
+  .dice-stalls, .dice-stalls.many { gap: 2px; }
+  .dice-st, .dice-stalls.many .dice-st { min-height: 27px; padding-top: 0; padding-bottom: 0; }
+  /* five or six stalls: the rows a little lower still, so the trays' price tags stay in view */
+  .dice-stalls.many .dice-st { min-height: 24px; border-width: 1.5px; }
+  .dice-stalls.many .dice-st-face { zoom: 0.72; }
+  .dice-stalls.many .dice-st-ord { width: 16px; height: 16px; }
+  .dice-stalls.many .dice-st-rack .dice-rack { --g: clamp(11px, calc((100cqw - 14px) / var(--slots) - 1px), 15px) !important; }
+  .dice-st-first { top: -6px; height: 12px; padding: 0 4px; border-width: 1.5px; font-size: 0.5rem; }
+  .dice-st-name { font-size: 0.6875rem; line-height: 1; }
+  .dice-st-sub { font-size: 0.625rem; line-height: 1; }
+  .dice-st-id { gap: 0; }
+  .dice-st-face { zoom: 0.85; }
+  .dice-st-rack .dice-rack { --g: clamp(11px, calc((100cqw - 14px) / var(--slots) - 1px), 17px) !important; }
+  .dice-tm-card { width: 40px; height: 46px; grid-template-rows: 11px minmax(0, 1fr) auto; }
+  .dice-tm-card.back { grid-template-rows: 11px minmax(0, 1fr); }
+  .dice-tm .dice-tm-card:not(.back) { width: 50px; }
+  .dice-tm-face { zoom: 0.62; }
+  .dice-tm-wants { height: 14px; }
+  .dice-tm-sqs { grid-template-columns: repeat(2, 14px); grid-auto-rows: 14px; gap: 2px; }
+}
