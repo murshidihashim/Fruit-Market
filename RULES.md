@@ -447,35 +447,80 @@ Stages 7 to 11 have no favour cards and no perks. **Expert stages** are harder v
 
 **Stars.** Each stage has three stars: one for its clear goal (on stages 1 to 6 and 9, 11 and 12 a win, where a shared win counts; on the others a goal of its own, for example "End the day $8 ahead of Rosa") and two optional goals read from the finished game, for example "Sell a fruit $1 under Rosa's price". Meet the clear goal of the stage you are on to move up. Play a cleared stage again for the stars you missed. Your progress is kept by stage number; stars earned before the pilot are kept (a stage's retired goal counts as one of its optional stars).
 
-## Dice Market (trial)
+## Dice Market
 
-A set-up switch for games against the computers and Pass & Play (PLAN-137, DEC-144). It is a trial of the physical
-edition's direction; every other mode plays by the rules above, and the rules version stays 20.
+A set-up choice for games against the computers and Pass & Play (Dice Market 2.0; it replaces the trial of PLAN-137 to
+PLAN-143). Every other mode plays by the rules above, and the rules version stays 20. A Dice Market game sends no match
+record, is not counted in the stall's records and earns no stamps.
 
-- **Fruit is dice.** A piece shows the days it has left: a blueberry arrives showing 3, a watermelon 4, an apple 6, a
-  mango 5 (5 and 4 are Green). Every night each die drops by one; a die at 1 spoils.
-- **One card, one stall (PLAN-143; before, a stall had to fill the whole card or sold nothing).** A customer buys
-  from one stall only. Each stall's offer is what it has on sale for the card: for each fruit on it, its oldest dice
-  that suit, up to the number wanted. An offer need not fill the card. Premium customers take dice showing 3 or more,
-  Everyday 2 or more, Bargain any die.
-- **No prices: the card goes to the stall it pays the most.** An offer is worth its pieces at the card's own prices
-  (after the day's event). The stall with the highest offer wins the card, hands over those dice and is paid for
-  each; no other stall sells that customer anything, and what the winner could not fill goes unsold. Offers worth the
-  same: the higher total of dice handed over wins, then the Haggler, then the stall that bought earlier. A favour card
-  and the Tip Jar still need the customer's whole order.
-- **The lorry leaves every night.** Nothing unsold stays at the Wholesale Market. Lorry loads are 1.5 times the card.
-- **Seven days. $15 to start.** At dawn a stall with less than $6 is topped up to $6. Today's customers are all face up.
-- **Out:** standing orders, Market Days, Lorry Breakdown, Price Controls, the extra piece per order at 6 stalls,
-  Favoured Trade, Scout, the Order Book. Premium Display pays $1 for each die showing 3 or more that it sells.
-- **Racks are public (PLAN-138).** A piece is a gemstone die with one side for each day of its fruit (blueberry
-  triangle, watermelon square, mango pentagon, apple hexagon), all one size. Each stall's pieces stand on its rack
-  for the whole table to read.
-- **Choose what to sell (PLAN-140; PLAN-139 had put every ripe piece on sale by itself).** After buying, each stall
-  chooses in secret which of its ripe dice are on sale today. A die it keeps back stays on its rack for another day
-  and still drops by one tonight. Rivals see the rack but not the choice, which is shown at the bell. Only dice on
-  sale can fill a card, and a stall still hands over the oldest of them that suit. The day is morning, buy, choose,
-  rush, evening.
-- A trial game sends no match record, is not counted in the stall's records and earns no stamps.
+**Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; the stall that fills a whole card keeps the card
+and its stars. Level on stars: the most cash. Still level: the win is shared. Dice left at the end are worth nothing.
+
+**Set-up.** 2 to 6 stalls, 7 days. Each stall starts with $10 (Nest Egg: $15). At dawn from Day 2 a stall with less
+than $4 is topped up to $4. Two switches: perks with favour cards, and upgrades (sold on the evenings of Day 3 and 6).
+
+**Fruit is dice.** A piece is a gemstone die on your rack; its number is the days it has left. A blueberry arrives
+showing 3, a watermelon 4, an apple 6, a mango 5 (5 and 4 are Green and cannot be sold yet). 3 or more is Fresh, 2 is
+Okay, 1 is Soft. Every night each die drops by one; a die at 1 is gone the next morning. Every rack is open to the
+table. A rack holds 8 dice (10 with a Handcart).
+
+**The Wholesale Market.** Each day's lorry brings the load printed on its card. Fruit nobody buys stays at the market
+and grows a day older every night, like the fruit on a rack (an event that changes ageing changes it here too);
+spoiled fruit is taken away, and the next lorry's load is added on top. What a die costs depends on its freshness:
+
+| | Fresh | Okay | Soft |
+|---|---|---|---|
+| Blueberry | $2 | $1 | $1 |
+| Watermelon | $3 | $2 | $1 |
+| Apple | $3 | $2 | $1 |
+| Mango (Green: $4) | $4 | $3 | $2 |
+
+Price Hike adds $1; a Bargain Hunter's first die of the day costs $1 less; never below $1. The Seconds Lorry delivers
+at Okay, for the Okay price. In buying order each stall takes one whole turn and may buy up to 4 dice (5 with a
+Handcart, 1 more with Big Basket) while it has rack space and cash. Everything bought is public.
+
+**Customers.** One for each stall before events: 1 expected customer and one walk-in for every other stall (so 6 at
+6 stalls). An event may add or remove walk-ins; the row never holds more than the number of stalls plus 2, and a
+guest joins the end. Today's walk-ins are face up from dawn. Days 1 and 2 have no customer who wants a mango.
+Premium customers take Fresh dice only, Everyday take Fresh or Okay, Bargain take any die. The deck has 48 cards:
+the 36 of the standard game and 12 of the mode's own. A card a stall has won never comes back; the others are
+shuffled again when the deck runs out. If no card is left, the day has fewer customers.
+
+**Stars on the cards.** 1 star: one kind of fruit, no mango. 2 stars: two kinds without a mango, or exactly one
+mango. 3 stars: two or more mangoes, or a Premium card. Guests: Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel
+Chef 2, Influencer 2.
+
+**A day:** morning, buy, offer, price, rush, evening, night.
+
+1. **Offer.** Starting with today's first buyer and going round in buying order, the stall whose turn it is either
+   places ONE die from its rack on one customer's card, or passes. A pass is final for the day; a stall with no die
+   it could place is passed by itself. The step ends when every stall has passed. A placed die cannot be moved or
+   taken back, and serves that customer only. A die must be ripe and of a freshness the customer takes, and a stall
+   can never place more dice of a fruit than the card wants. Several stalls may offer to the same customer, and a
+   stall may offer to several customers. Every placement is public. A placed die is still its stall's own until sold.
+2. **Price.** Every stall with at least one offer sets, in secret, ONE whole-dollar asking price for each customer it
+   offered to: at least $1, and at most what the card pays today for the dice it placed there (the event's change
+   included; a guest's price is fixed). When every price is in, all are turned over together. No changes after that.
+3. **Rush.** The customers are settled one at a time in row order. A customer buys from ONE stall, the one with:
+   (1) the most dice offered; (2) the lowest asking price; (3) the highest total of the numbers on its dice;
+   (4) the Haggler perk; (5) the earlier place in today's buying order. The winner is paid its asking price and its
+   offered dice leave its rack. If it filled every piece on the card it also keeps the card, with its stars; a part
+   order pays cash only. Every other stall's dice on that card stay on their racks (and still age tonight).
+
+**Evening and night** are as in the standard game: favour cards, upgrades on Day 3 and Day 6, Shade Cloth; then
+every die drops by one and Green mangoes ripen.
+
+**Perks, upgrades, favour cards and events in this mode.**
+- Haggler: the fourth tie-break above. Nest Egg: start with $15. Tip Jar: $2 for each whole card you fill.
+  A favour card is drawn for a whole card (the usual limits). Sharp Ears: its tip as in the standard game.
+- Premium Display: the most you may ask rises by $1 for each Fresh die you offered (never for a guest).
+  Juice Bar: $1 on top of your asking price for each Okay or Soft die sold, and its juice at night as usual.
+- Pasar Malam: after the rush the night hawker pays $3 for ONE die of each fruit a stall offered today and did not
+  sell (its oldest).
+- The events in play: Festival, Superfood Trend, Mango Craze, Hotel Order, Heatwave, Price Hike, Tourist Bus,
+  Monsoon Downpour, Kenduri, Pasar Malam, Bake-Off.
+- **Out:** standing orders, Market Days, the extra piece per order at 6 stalls, Favoured Trade, Scout, the Order Book,
+  and the events not listed above.
 
 ## What changed from the paper draft
 

@@ -3,7 +3,7 @@
 // dice-market.test.ts.
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
-import { buyLimit, beginBuying, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
+import { activePlayer, buyLimit, beginBuying, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
 import { gemSides, rackPieces, rackWords } from '../src/ui/gem';
 import { diceStallWord, diceTonight, ownWord, trayDice } from '../src/ui/table';
 
@@ -55,7 +55,7 @@ describe('Dice Market: the table for the mode (PLAN-141)', () => {
     expect(trayDice(0, 9)).toEqual({ here: 0, due: 5, more: 4 });
     expect(trayDice(0, 0)).toEqual({ here: 0, due: 0, more: 0 });
   });
-  it('a stall\'s row says where it is in the day: buying, then choosing, then how many dice are out', () => {
+  it('a stall\'s row says where it is in the day: buying, then placing or passed, then pricing, and nothing more at the rush', () => {
     let s = newGame(config(3, 14));
     for (let i = 0; i < 50 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
     const [a, b, c] = s.order;
@@ -63,19 +63,27 @@ describe('Dice Market: the table for the mode (PLAN-141)', () => {
     s = aiStepsUntil(s, (x) => x.phase !== 'buy' || x.turn === 1);
     if (s.phase === 'buy') expect([a, b, c].map((p) => diceStallWord(s, p, 0))).toEqual(['done', 'buying', 'waiting']);
     s = aiStepsUntil(s, (x) => x.phase === 'stall' || x.phase === 'reveal');
+    // Dice Market 2.0, the Offer step: one stall is placing, the others wait or have passed (all of it public)
     if (s.phase === 'stall') {
-      const words = s.players.map((_, p) => diceStallWord(s, p, 0));
-      s.players.forEach((_, p) => expect(words[p]).toBe(s.stalls[p] ? 'ready' : 'choosing'));
+      const st = s;
+      st.players.forEach((_, p) => expect(diceStallWord(st, p, 0)).toBe(st.offerPassed?.[p] ? 'passed' : activePlayer(st) === p ? 'placing' : 'waiting'));
+      expect(st.players.filter((_, p) => diceStallWord(st, p, 0) === 'placing')).toHaveLength(1);
+    }
+    s = aiStepsUntil(s, (x) => x.phase === 'bid' || x.phase === 'reveal');
+    // the Price step: whether a stall's price is in is public; the price is not
+    if (s.phase === 'bid') {
+      const st = s;
+      st.players.forEach((_, p) => expect(diceStallWord(st, p, 0)).toMatch(/^(no offer|pricing|price in)$/));
     }
     s = aiStepsUntil(s, (x) => x.phase === 'reveal');
-    s.players.forEach((_, p) => expect(diceStallWord(s, p, 0)).toMatch(/^(\d+ out|none out)$/));
+    s.players.forEach((_, p) => expect(diceStallWord(s, p, 0)).toBe(''));
   });
   // PLAN-142: your own row carries no rack (your shelf is drawn large under the list)
   it('your own row says how far your buying is on your turn, and where your dice are the rest of the day', () => {
     let s = newGame(config(3, 14));
     for (let i = 0; i < 50 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
     const [first, second] = s.order;
-    expect(ownWord(s, first)).toBe(`bought 0 of ${buyLimit(s.players[first])}`);
+    expect(ownWord(s, first)).toBe(`bought 0 of ${buyLimit(s.players[first], s.config)}`);
     expect(ownWord(s, second)).toBe('your dice are below');
     s = aiStepsUntil(s, (x) => x.phase === 'stall' || x.phase === 'reveal');
     s.players.forEach((_, p) => expect(ownWord(s, p)).toBe('your dice are below'));

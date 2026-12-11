@@ -12,7 +12,7 @@
 import { useMemo, useRef, useState, type Dispatch, type StateUpdater } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { RIVALS } from '../engine/data';
-import type { GameConfig, Level, PlayerConfig } from '../engine/game';
+import { DICE_RULES, type GameConfig, type Level, type PlayerConfig } from '../engine/game';
 import { Face } from './art';
 import { CardArt, StallSign } from './cards';
 import { CardPop } from './cardZoom';
@@ -275,21 +275,23 @@ export function localGame(me: { name: string; avatar: string }, seats: Seat[], k
       return { name: r.name, kind: 'ai', level: st.level, avatar: r.avatar, quip: r.quip };
     }),
   ];
-  // PLAN-137: the Dice Market trial is always DICE_DAYS long, with no standing orders; perks with favour cards, and
+  // PLAN-137: the Dice Market is always DICE_DAYS long, with no standing orders; perks with favour cards, and
   // upgrades, are its two switches (both off: the plain game the box calls Classic).
   if (dice) return { players, days: DICE_DAYS, unripe: true, upgrades: dice.upgrades, events: true, marketDays: false, core: !dice.perks, street: false, pulse: false, seed, dice: true };
   return { players, days, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed };
 }
 
-/** PLAN-137: the Dice Market trial's length (a market week) and its two switches. */
+/** PLAN-137: the Dice Market's length (a market week) and its two switches. */
 export const DICE_DAYS = 7;
 export interface DiceChoice { perks: boolean; upgrades: boolean }
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Every rack is open to the table.',
-  'A customer buys from one stall only: the stall their card pays the most, at the card\'s prices. You need not have everything on the card.',
-  'No price to set. Each day you choose in secret which dice go on sale and which stay on your rack. If two stalls would be paid the same, the fresher dice win, then the earlier buyer.',
-  'The lorry takes unsold fruit away each night. 7 days. Start with $15.',
+  'Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. Equal stars: the most cash.',
+  'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is. Everyone sees it.',
+  'Price: in secret, set one total asking price for each customer you offered to. All prices are turned over together.',
+  'Rush: each customer buys from one stall: the most dice, then the lowest price, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
+  `Fruit nobody buys stays at the market, a day older and cheaper. 7 days. Start with $${DICE_RULES.startCash}; from Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
 ];
 
 /**
@@ -304,7 +306,7 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
     ? [{ kind: 'human', level: 'normal', name: 'Player 2' }]
     : [{ kind: 'ai', level: 'easy', name: '' }, { kind: 'ai', level: 'normal', name: '' }, { kind: 'ai', level: 'normal', name: '' }]);
   const [days, setDays] = useState(days0);
-  // PLAN-137: which rules the game is played by (the Dice Market is a trial) and the trial's two switches.
+  // PLAN-137: which rules the game is played by (Standard or the Dice Market) and the Dice Market's two switches.
   const [rules, setRules] = useState<'standard' | 'dice'>('standard');
   const [perks, setPerks] = useState(false);
   const [upgrades, setUpgrades] = useState(false);
@@ -348,7 +350,7 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
       </section>
       <section class="sb-sec sb-rules">
         <SbLabel>Rules</SbLabel>
-        <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: 'trial · 7 days' }]} value={rules} onPick={setRules} />
+        <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most stars' }]} value={rules} onPick={setRules} />
         {rules === 'dice' && (
           <>
             <ul class="sb-dice-how">{DICE_LINES.map((l) => <li>{l}</li>)}</ul>

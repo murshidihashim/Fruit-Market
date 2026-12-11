@@ -3,7 +3,7 @@
 // for. Pure: the game controller (useGameController.ts) works these out at each drawing; tests read them directly.
 import { activePlayer, eveningOpen, type GameState, type Player } from '../../engine/game';
 import type { PublicSeat, RoomView } from '../../net/protocol';
-import { awaitsHandOver } from './turn';
+import { awaitsHandOver, openOffer } from './turn';
 
 /** The seats of the people (not the computers) at the table. */
 export const humansOf = (players: Player[]): number[] => players.map((p, i) => (p.kind === 'human' ? i : -1)).filter((i) => i >= 0);
@@ -52,7 +52,7 @@ export interface HandOver {
 
 export function handOverOf(s: GameState, t: Turn, multi: boolean, handedTo: number | null, busy: boolean, online: boolean): HandOver {
   return {
-    needHandoff: !online && multi && t.activeHuman && handedTo !== t.active && !busy,
+    needHandoff: !online && multi && t.activeHuman && handedTo !== t.active && !busy && !openOffer(s),
     handoffDue: !online && awaitsHandOver(s, handedTo),
   };
 }

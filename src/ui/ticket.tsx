@@ -6,6 +6,7 @@ import { FRUIT, lookOf, prefOf, type FruitId, type Stage } from '../engine/data'
 import { partsOf, type LookSet } from '../net/looks';
 import { Face, Fruit } from './art';
 import { FruitSvg } from './fruitIcons';
+import { VpStars } from './gem';
 import { LANES } from './boardModel';
 import { byLane, customerNumber, laneClass, prefClass, prefWords } from './cards';
 import { GUEST_EVENT, customerArt, customerFocus, focusCss, guestArt, guestFocus } from './deckArt';
@@ -60,7 +61,7 @@ export function dotsNeed(lines: { qty: number; max: number; done?: boolean }[]):
  * and the legend: which freshness they buy. `order`: a standing order collected today, which stands in the row like a
  * customer; it takes Fresh or Okay pieces at its own price, so its legend is not a price key.
  */
-export function Ticket({ who, lines, class: cls, order }: { who: string; lines: TicketLine[]; class?: string; order?: boolean }) {
+export function Ticket({ who, lines, class: cls, order, vp }: { who: string; lines: TicketLine[]; class?: string; order?: boolean; /** Dice Market 2.0: the stars the card gives the stall that fills all of it. */ vp?: number }) {
   const look = lookOf(who);
   const guest = !!GUEST_EVENT[who];
   const num = guest ? undefined : customerNumber(who);
@@ -85,7 +86,7 @@ export function Ticket({ who, lines, class: cls, order }: { who: string; lines: 
         </div>
       ))}
       {diceMode() && !order ? (
-        <footer class="tkc-bd dice-ft" role="img" aria-label={PREF_DIE_WORDS[pref]}><i class="tkc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><em class="dice-whole">dice</em></footer>
+        <footer class="tkc-bd dice-ft" role="img" aria-label={`${PREF_DIE_WORDS[pref]}${vp ? ` ${vp} ${vp === 1 ? 'star' : 'stars'} for the whole card.` : ''}`}><i class="tkc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i>{vp ? <b class="dice-stars" aria-hidden="true"><VpStars n={vp} /></b> : <em class="dice-whole">dice</em>}</footer>
       ) : (
         <footer class="tkc-bd" role="img" aria-label={order ? 'Takes Fresh or Okay fruit at its price' : prefWords(pref)}>
           <i class="tkc-lamp">F</i>

@@ -1,6 +1,6 @@
 // Pure turn rules used by the game screen, kept apart from Preact so they can be unit tested.
 import type { FavourId, FruitId } from '../../engine/data';
-import { RuleError, activePlayer, applyAction, eveningOpen, type Action, type GameState } from '../../engine/game';
+import { RuleError, activePlayer, applyAction, diceOn, eveningOpen, type Action, type GameState } from '../../engine/game';
 import { noteMove } from '../../net/recorder';
 
 /** Applies one local move. In a daily challenge the move is also logged, so the leaderboard can replay it. PLAN-133:
@@ -98,6 +98,13 @@ export function waitsForPerson(s: GameState, seat: number | null): boolean {
 }
 
 /**
+ * Dice Market 2.0, a shared phone: the Offer step is played in the open (every rack and every die placed is public, and
+ * a turn is one die), so the phone goes round the table without the hand-over screen; the board says whose turn it is.
+ * The Price step is secret again and is handed over like any other secret step.
+ */
+export const openOffer = (s: GameState): boolean => diceOn(s.config) && s.phase === 'stall';
+
+/**
  * A shared phone (REP-133 A-01): the turn has passed to a person the phone has not yet been handed to. From that moment
  * until they tap the hand-over nothing on the table may act: not a tap still on its way from the last person (a double
  * tap on Done, or on a piece of fruit), and not a tap kept back while a piece was landing. The hand-over screen itself
@@ -105,6 +112,7 @@ export function waitsForPerson(s: GameState, seat: number | null): boolean {
  */
 export function awaitsHandOver(s: GameState, handedTo: number | null): boolean {
   if (s.players.filter((p) => p.kind === 'human').length < 2) return false;
+  if (openOffer(s)) return false;
   const p = activePlayer(s);
   return p >= 0 && s.players[p].kind === 'human' && handedTo !== p;
 }

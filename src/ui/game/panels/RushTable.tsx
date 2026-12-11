@@ -17,8 +17,7 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, PREF_INFO, lookOf, prefOf, stageAt, type FavourId, type FruitId } from '../../../engine/data';
-import { diceAction } from '../../../engine/ai';
-import { diceOn, tiedPrices, validatePrices, type GameState } from '../../../engine/game';
+import { tiedPrices, validatePrices, type GameState } from '../../../engine/game';
 import { Face } from '../../art';
 import * as A from '../../anim';
 import { ART_SIZE, CardArt, customerNumber, laneClass } from '../../cards';
@@ -254,12 +253,7 @@ export function RushTable({ s, a, viewer, shared, c, online, from }: {
   const sheet = (pricing || sheetUp) && !leaving ? (
     <div class={`rt-sheet ${pricing ? '' : 'gone'}`} ref={sheetEl} inert={!pricing} aria-hidden={pricing ? undefined : 'true'}>
       <PriceSheetView s={s} p={viewer} vals={vals} notice={notice} onPrice={(f, price) => setVals((v) => ({ ...v, [f]: price }))} onNotice={setNotice} />
-      <PriceBar s={s} p={viewer} vals={vals} sealed={!pricing} onSubmit={(ps) => {
-        fx.card();
-        // Dice Market 2.0 has one asking price per customer (engine `submitAsks`), not a price per fruit. Until the
-        // mode's own screens are built, this button sends the computer's suggested asking prices for the person.
-        c.act(diceOn(s.config) ? diceAction(s, viewer) ?? { kind: 'asks', asks: [] } : { kind: 'prices', posts: ps });
-      }} />
+      <PriceBar s={s} p={viewer} vals={vals} sealed={!pricing} onSubmit={(ps) => { fx.card(); c.act({ kind: 'prices', posts: ps }); }} />
     </div>
   ) : null;
   return (
@@ -377,7 +371,7 @@ function lineOf(s: GameState, viewer: number, pre: PreTable) {
   return (
     <span class="rt-bellsay" key="bell">
       <b class="rt-bellhead"><BellIcon size={18} />The bell</b>
-      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>{diceMode() ? 'Every stall shows what it put on sale. A card goes to the stall it pays the most.' : 'Every crate and every price is open.'}</span>}
+      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>Every crate and every price is open.</span>}
     </span>
   );
 }
@@ -435,7 +429,7 @@ function Customer({ c, at, stage, el }: { c: RushCard; at: number; stage: RushSt
         );
       })}
       <footer class="rt-ft" role="img" aria-label={c.kind === 'order' ? 'Takes Fresh or Okay fruit' : `${PREF_INFO[pref].title}: ${PREF_INFO[pref].text}`}>
-        {diceMode() && c.kind !== 'order' ? <><i class="rt-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice · one stall</span></> : <>
+        {diceMode() && c.kind !== 'order' ? <><i class="rt-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice</span></> : <>
           <i class="rt-lamp">F</i>
           <i class={`rt-lamp ${okay ? '' : 'off'}`}>O</i>
           <i class={`rt-lamp ${soft ? '' : 'off'}`}>S</i>

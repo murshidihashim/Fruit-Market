@@ -14,10 +14,11 @@
 // every length in cards.css is a number of those units. Names, numbers and text come from the game data (data.ts),
 // never from the art. The smaller versions the phone shows are in phoneCards.tsx and ticket.tsx. Styles: cards.css.
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
+import { eventText } from './diceWords';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { isValidElement } from 'preact';
 import {
-  BARROW_BUY, CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, JUICE_TIP,
+  BARROW_BUY, CHARACTER_TRAIT, DICE_CUSTOMER_CARDS, EVENT_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, JUICE_TIP,
   MAX_STALLS, MAX_UPGRADES, MIN_STALLS, ORDER_BOOK_BONUS, ORDER_LEAD, PREF_INFO, RIVALS, TRAITS, UPGRADES, acceptsStage, lookOf, orderQty,
   prefOf,
   type EventCard, type FarmerCard, type FavourDef, type FavourId, type FruitId, type OrderCard as OrderDef, type Pref, type Stalls,
@@ -66,9 +67,10 @@ export function CardArt({ src, alt, w, h, class: cls, eager, focus }: {
   );
 }
 
-/** A customer's number in the deck (1 to 36), or undefined for guests and anyone else. */
+/** A customer's number in the deck (1 to 36; the Dice Market's own cards are 37 to 48), or undefined for guests and
+ *  anyone else. */
 export function customerNumber(key: string): number | undefined {
-  const i = CUSTOMER_CARDS.findIndex((c) => c.name === key);
+  const i = DICE_CUSTOMER_CARDS.findIndex((c) => c.name === key);
   return i >= 0 ? i + 1 : undefined;
 }
 
@@ -110,7 +112,7 @@ export interface CardLine { fruit: FruitId; qty: number; max: number; done?: boo
  *  buy is greyed out. */
 export function PrefLegend({ pref, class: cls }: { pref: Pref; class?: string }) {
   const b = buys(pref);
-  if (diceMode()) return <div class={cx('cd-leg dice-leg', cls)} role="img" aria-label={PREF_DIE_WORDS[pref]}><span><i class="cd-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i>dice · one stall, the most money</span></div>;
+  if (diceMode()) return <div class={cx('cd-leg dice-leg', cls)} role="img" aria-label={PREF_DIE_WORDS[pref]}><span><i class="cd-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i>dice · fill the card for its stars</span></div>;
   return (
     <div class={cx('cd-leg', cls)} role="img" aria-label={prefWords(pref)}>
       <span><i class="cd-lamp">F</i></span>
@@ -256,10 +258,12 @@ function Boxes({ event }: { event: EventCard }) {
  * guest joins the row, by the guest's name; the guest's own card says what it wants and pays. Every other sentence is
  * the event's own (data.ts), which the guidebook prints in full. A text without a "Guest:" sentence is left as it is.
  */
-export function eventCardText(e: { text: string; extra?: { name: string } }): string {
-  const at = e.text.indexOf('Guest:');
-  if (!e.extra || at < 0) return e.text;
-  return [e.text.slice(0, at).trim(), `${lookOf(e.extra.name).title} joins the row.`].filter(Boolean).join(' ');
+export function eventCardText(e: { id?: string; text: string; extra?: { name: string } }): string {
+  // (a Dice Market's own words for an event whose rule differs there: diceWords.ts)
+  const text = eventText(e);
+  const at = text.indexOf('Guest:');
+  if (!e.extra || at < 0) return text;
+  return [text.slice(0, at).trim(), `${lookOf(e.extra.name).title} joins the row.`].filter(Boolean).join(' ');
 }
 
 /** A design A card's label line, rule and title. `right`: the number or the short note beside the label. `oneLine`: the

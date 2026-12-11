@@ -7,7 +7,7 @@
 import { FRUIT, JUICE_VALUE, STAGE_WORD, lookOf, prefOf, type FruitId, type Pref } from './data';
 import {
   diceOn,
-  count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers,
+  count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, vpOf,
   type GameState, type LineResult, type NightOutlook, type Offer,
 } from './game';
 
@@ -498,6 +498,17 @@ export function standing(s: GameState, viewer: number): Standing {
   const rank = places(s)[viewer];
   const me = s.players[viewer].cash;
   const leader = order[0];
+  // Dice Market 2.0: the count is in stars; cash only separates stalls level on stars.
+  if (diceOn(s.config)) {
+    const ord = ['1st', '2nd', '3rd', '4th', '5th', '6th'][rank - 1];
+    const other = rank === 1 ? order.find((i) => i !== viewer) : order[order.indexOf(viewer) - 1];
+    if (other === undefined) return { rank, of: order.length, leader, gap: 0, text: 'Leading' };
+    const stars = Math.abs(vpOf(s, viewer) - vpOf(s, other));
+    const cash = Math.abs(me - s.players[other].cash);
+    const by = stars > 0 ? `${stars} ${stars === 1 ? 'star' : 'stars'}` : `level on stars, $${cash}`;
+    const text = stars === 0 && cash === 0 ? `Tied with ${s.players[other].name}` : `${ord} · ${by} ${rank === 1 ? 'ahead of' : 'behind'} ${s.players[other].name}`;
+    return { rank, of: order.length, leader, gap: stars > 0 ? stars : cash, text };
+  }
   if (rank === 1) {
     const second = order.find((i) => i !== viewer);
     const gap = second === undefined ? 0 : me - s.players[second].cash;

@@ -159,7 +159,7 @@ export function CustomerWide({ who, lines, now, order }: { who: string; lines: (
           ))}
         </div>
       </div>
-      {diceMode() && !order ? <div class="wc-leg" role="img" aria-label={PREF_DIE_WORDS[pref]}><i class="wc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice · one stall, the most money</span></div> : <div class="wc-leg" role="img" aria-label={order ? 'Takes Fresh or Okay fruit at its price' : prefWords(pref)}>
+      {diceMode() && !order ? <div class="wc-leg" role="img" aria-label={PREF_DIE_WORDS[pref]}><i class="wc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice · fill the card for its stars</span></div> : <div class="wc-leg" role="img" aria-label={order ? 'Takes Fresh or Okay fruit at its price' : prefWords(pref)}>
         <i class="wc-lamp">F</i>
         <i class={cx('wc-lamp', !okay && 'off')}>O</i>{!order && <span class={okay ? '' : 'no'}>{`−$${OKAY_LESS}`}</span>}
         <i class={cx('wc-lamp', !soft && 'off')}>S</i>{!order && <span class={soft ? '' : 'no'}>{`−$${SOFT_LESS}`}</span>}

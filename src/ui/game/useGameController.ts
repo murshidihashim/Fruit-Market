@@ -14,7 +14,7 @@ import { loadUndo, saveUndo } from '../store';
 import { playBeat } from './beatPlayer';
 import { drawnFor, handOverOf, humansOf, namesOf, turnOf, waitsOf } from './seats';
 import { bellDay } from './stepKind';
-import { waitsForPerson } from './turn';
+import { openOffer, waitsForPerson } from './turn';
 import { TurnDriver } from './turnDriver';
 import { useComputers, useGameMoments, usePopups, useRoom, useTableShow, useTakeoverClock } from './useTableState';
 
@@ -39,7 +39,11 @@ export function useGameController(initial: GameState, onChange: (s: GameState) =
   const seat = online?.seat ?? null;
   const turn = turnOf(s, seat, !!online);
   const lastViewer = useRef(seat ?? humans[0]);
-  lastViewer.current = drawnFor(lastViewer.current, turn, multi, handedTo, !!online);
+  // Dice Market 2.0: the Offer step is played in the open, so on a shared phone the table is drawn for whoever's turn
+  // it is, with no hand-over screen (turn.ts openOffer); the phone counts as handed to them.
+  const openTurn = !online && multi && openOffer(s) && turn.activeHuman;
+  lastViewer.current = openTurn ? turn.active : drawnFor(lastViewer.current, turn, multi, handedTo, !!online);
+  useEffect(() => { if (openTurn && handedTo !== turn.active) { driver.handTo(turn.active); setHandedTo(turn.active); } }, [openTurn, turn.active, handedTo, driver]);
   const viewer = seat ?? lastViewer.current;
   // Worked out as the screen is drawn (it changes only with the turn, or as a favour card is played), so the Undo button
   // is right on the very draw that shows the card played.

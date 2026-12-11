@@ -8,7 +8,7 @@ import type { OnlineClient } from '../net/client';
 import * as A from './anim';
 import { BEAT } from './motion';
 import { EveningSheet } from './panel';
-import { Market, MyStall, Stalls } from './table';
+import { Market, MyStall, Stalls, diceMarketRows } from './table';
 import { fx } from './fx';
 import { useGameController, type GameController } from './game/useGameController';
 import { useStockShown } from './stockShown';
@@ -21,6 +21,7 @@ import { MorningCard } from './game/panels/MorningCard';
 import { TraitPick } from './game/panels/TraitPick';
 import { RushTable } from './game/panels/RushTable';
 import { DaySheet } from './game/panels/DaySheet';
+import { DiceDay } from './game/panels/DiceDay';
 import { ActionBar } from './game/panels/ActionBar';
 import { HandOver } from './game/panels/HandOver';
 import { OrderPanel } from './game/panels/OrderPanel';
@@ -110,13 +111,14 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     else c.hurry();
   };
   return (
-    <div class={tableClass(s, t, c.night)} onClick={tapTable}>
+    <div class={tableClass(s, t, c.night)} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
       <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)} />
       {c.eventInfo && <EventPop c={c} viewer={viewer} shared={t.together} />}
       {online && <NetStrips c={c} />}
       <StreetRows s={s} c={c} />
       <div class={`centre ${mid ? 'covered' : ''}`} ref={sheet.centre}>
-        {market(s, c, t)}
+        {/* Dice Market 2.0: from the Offer step to the end of the rush the customers' board lies here */}
+        {t.dice ? <DiceDay s={s} c={c} /> : market(s, c, t)}
         {/* where the picture of a panel that has just left slides off (sheet.ts) */}
         <div class="tk-sheet" ref={sheet.host} aria-hidden="true" />
         {mid}
@@ -137,7 +139,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
       {/* The round table, from the moment this stall opens to the end of the rush: a stage over the table from under the
           customer row down, under the flying fruit. It stays a moment after it is done, to slide off, so it is drawn
           here all the time and decides for itself. */}
-      <RushTable s={s} a={show} viewer={viewer} shared={!online && c.humans.length > 1} c={c} online={!!online} from={crateFrom.current} />
+      {!diceOn(s.config) && <RushTable s={s} a={show} viewer={viewer} shared={!online && c.humans.length > 1} c={c} online={!!online} from={crateFrom.current} />}
       <div class="fx-layer" ref={c.layerRef} />
       {c.banner && <div class="phase-banner" key={c.banner} aria-hidden="true"><span>{c.banner}</span></div>}
       {c.toast && <div class="toast">{c.toast}</div>}
@@ -164,7 +166,7 @@ function market(s: GameState, c: GameController, t: Layout) {
 /** The table's classes: the phase, the first-game tip's room, the round table, the night, the last days. */
 function tableClass(s: GameState, t: Layout, night: boolean): string {
   // PLAN-142: a Dice Market's table shares a phone's height its own way (dice.css: the market keeps a least height)
-  return `game gx tkt ${diceOn(s.config) ? `dice-table ${s.players.length > 4 ? 'dice-many' : ''}` : ''} ph-${s.phase} ${t.coach && (s.phase === 'stall' || s.phase === 'bid') ? 'coach-row' : ''} ${t.tableOn ? 'table-up' : ''}${night ? 'is-night' : ''} ${s.config.days - s.day < 3 ? 'finale' : ''} ${s.day === s.config.days ? 'final-day' : ''}`;
+  return `game gx tkt ${diceOn(s.config) ? `dice-table ${s.players.length > 4 ? 'dice-many' : ''} ${t.dice ? 'dd-on' : ''}` : ''} ph-${s.phase} ${t.coach && (s.phase === 'stall' || s.phase === 'bid') ? 'coach-row' : ''} ${t.tableOn ? 'table-up' : ''}${night ? 'is-night' : ''} ${s.config.days - s.day < 3 ? 'finale' : ''} ${s.day === s.config.days ? 'final-day' : ''}`;
 }
 
 /** The middle of the table: the Wholesale Market, with the card or decision of the moment on top of it (the morning

@@ -200,7 +200,7 @@ function blockOf(s: GameState, told: GameState, c: Customer, l: LineResult, view
   });
   return {
     line: l, fruit: l.fruit, want: l.want, rows,
-    heading: `Wants ${l.want} ${fruitWord(l.fruit, l.want)} · ${c.order ? 'Fresh or Okay' : diceOn(s.config) ? 'one stall, the most money' : 'cheapest first'}`,
+    heading: `Wants ${l.want} ${fruitWord(l.fruit, l.want)} · ${c.order ? 'Fresh or Okay' : 'cheapest first'}`,
     got: rows.reduce((a, x) => a + x.sold, 0),
     none: l.offers.length ? null : story.headline,
     story: saleWords(told, l, me, rushLine(told, l), had),

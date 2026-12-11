@@ -1,7 +1,7 @@
 // The beat a new state of the game plays on the table (delivery, buying, the bell and the rush, a Favoured Trade
 // answer, the night), in the order the table shows it. Called by the turn driver (turnDriver.ts) for each step; the
 // animations themselves are in animator.tsx and dayBeats.tsx.
-import { publicView, type GameState } from '../../engine/game';
+import { diceOn, publicView, type GameState } from '../../engine/game';
 import { overnightJuice, overnightLoss, type NightJuice } from '../../engine/story';
 import * as A from '../anim';
 import { holdCash } from '../cashShown';
@@ -10,6 +10,7 @@ import { holdRush } from '../rushShown';
 import { holdBuyer } from '../tableShown';
 import { arrive, arriving, bellRings, dealsOf, delivery, holdArrival, holdDeals, holdDelivery, moves, nightfall, reveal, tieAnswer, tieFrom, tiePlayed, type BellShow, type NightSlide } from './animator';
 import { bidsTurned, firstToken, holdBack, holdFirstToken, rowAppears, type OrderShow } from './dayBeats';
+import { playDiceRush } from './diceRush';
 import type { ShowState } from './rush';
 import { cashBeforeRush, type StepKind } from './stepKind';
 
@@ -120,7 +121,10 @@ async function playAfter(prev: GameState, next: GameState, kind: StepKind, held:
     await arrive(walkIns);
     // A card just played slides to its price tag and stamps it; the bell is not shown a second time.
     if (tied?.played) await tiePlayed(tied.p, cardFrom);
-    await reveal(next, ui.viewer, ui.setShow, ui.setBell, prev.phase === 'tie', ui.shared);
+    // Dice Market 2.0: the asking prices are turned over together, then the customers are settled one at a time on
+    // the board (diceRush.ts); there is no round table.
+    if (diceOn(next.config)) await playDiceRush(next);
+    else await reveal(next, ui.viewer, ui.setShow, ui.setBell, prev.phase === 'tie', ui.shared);
     ui.setBell(null);
     ui.setRevealDone(true);
   } else if (tied) {

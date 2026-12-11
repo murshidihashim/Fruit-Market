@@ -7,7 +7,6 @@
 // handed to its owner (daySheet.ts). Styles: daysheet.css.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUITS, stageAt, type FruitId } from '../../../engine/data';
-import { diceAction } from '../../../engine/ai';
 import { crateCounts, diceOn, type Crate, type GameState } from '../../../engine/game';
 import * as A from '../../anim';
 import { Fruit } from '../../art';
@@ -210,13 +209,7 @@ export function DaySheet({ s, viewer, c, online, tip }: { s: GameState; viewer: 
       <div class={`mid-panel sh-day ${lies}`} data-step={step} data-a="day-sheet" ref={root}>
         {own && <StallPanelView s={s} p={viewer} crate={crate} landed={landed} onStep={move} />}
       </div>
-      {own && <StallBar total={total} stake={stakeAtRisk(s, viewer)} onAuto={diceOn(s.config) ? undefined : loads.length ? autoLoad : null} onSubmit={() => {
-        fx.card();
-        // Dice Market 2.0 has no crate: its Offer step places one die a turn (engine `placeDie` / `passOffer`). Until
-        // the mode's own screens are built, this button plays the computer's suggestion for the step (one die, or a
-        // pass), so a game with a person in it can always go on.
-        c.act(diceOn(s.config) ? diceAction(s, viewer) ?? { kind: 'passOffer' } : { kind: 'stall', stall: crateCounts(crate), crate });
-      }} />}
+      {own && <StallBar total={total} stake={stakeAtRisk(s, viewer)} onAuto={diceOn(s.config) ? undefined : loads.length ? autoLoad : null} onSubmit={() => { fx.card(); c.act({ kind: 'stall', stall: crateCounts(crate), crate }); }} />}
       {/* The takings are their own panel, mounted over the sheet, which stays under them so the lanes do not show
           between the rush and the takings. */}
       {step === 'takings' && <SalesSummary s={s} viewer={viewer} shared={shared} />}

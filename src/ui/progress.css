@@ -96,6 +96,8 @@
 .sbk .jp-pod-face { margin-top: 5px; line-height: 0; }
 .sbk .jp-pod-nm { max-width: 100%; padding: 0 4px; box-sizing: border-box; font: 800 0.8125rem/1.1 var(--f-label); text-align: center; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .sbk .jp-pod-cs { font: 400 1.25rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+/* Dice Market: the stars stand first, the cash second and smaller */
+.sbk .jp-pod-cs.second { font-size: 0.9375rem; }
 .sbk .jp-pod .sbk-stamp { position: absolute; right: -4px; top: 10px; }
 .sbk .jp-best-in { display: flex; gap: 10px; align-items: flex-start; }
 #app .tkt .sbk .jp-ticket, .sbk .jp-ticket { flex: none; width: 118px; }

@@ -6,6 +6,7 @@
 import { EventIcon } from '../../art';
 import { shownCash, useCashShown } from '../../cashShown';
 import type { GameState } from '../../../engine/game';
+import { diceMode } from '../../diceMode';
 import { standing } from '../../../engine/story';
 
 const PHASE = { morning: 'Morning', order: 'The standing order', buy: 'Buying', stall: 'Stocking', bid: 'The bell', tie: 'The bell', reveal: 'The rush', evening: 'Evening', over: 'Closed' } as const;
@@ -20,6 +21,8 @@ const SHOWN: Record<OnTable, 'order' | 'bid'> = { order: 'order', bell: 'bid' };
 
 /** The day's step as it is said: what is on the table, else where the game is; at night, "Night". */
 export function stepSaid(phase: GameState['phase'], night: boolean, on?: OnTable): string {
+  // Dice Market 2.0: its two steps between buying and the rush have their own names.
+  if (!night && !on && diceMode() && (phase === 'stall' || phase === 'bid')) return phase === 'stall' ? 'Offer' : 'Price';
   return night ? 'Night' : PHASE[on ? SHOWN[on] : phase];
 }
 

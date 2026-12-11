@@ -144,3 +144,16 @@ export function Rack({ stock, slots, size = 24, label, cls = '' }: { stock: Stoc
     </div>
   );
 }
+
+/** A star of the Dice Market's score, drawn in the colour and at the size of the words it stands in. */
+export function VpStar() {
+  return (
+    <svg class="dice-star" viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true">
+      <path d="M10 1.2 12.7 7 19 7.7 14.3 12 15.6 18.3 10 15.1 4.4 18.3 5.7 12 1 7.7 7.3 7Z" />
+    </svg>
+  );
+}
+/** `n` stars in a row. */
+export function VpStars({ n }: { n: number }) {
+  return <>{Array.from({ length: Math.max(0, n) }, () => <VpStar />)}</>;
+}
