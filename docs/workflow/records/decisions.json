@@ -5331,6 +5331,10 @@
     {
       "at": "2026-12-11 12:09",
       "text": "Owner asked to choose what a Dice Market stall sells each day (\"select/ add a limit in the number of fruits you sell that day\") and answered the two questions: \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\" and \"Secret, all at once\". PLAN-140 and DEC-147 approved for building; REP-162; release candidate 1.36.0. DEC-146's \"sell straight from the rack\" is replaced by this; its fruit lives stay. Not published; no pull request. The record of 1.35.0 as published (commit 2295353) is on the same branch and is not on main yet."
+    },
+    {
+      "at": "2026-12-11 12:34",
+      "text": "Owner, asked whether to push release 1.36.0 live once the full tests pass: \"push it live afterwards\". Publication of 1.36.0 (PLAN-140: choose what to sell in a Dice Market) is approved. npm run verify:full passed at commit e537a7f (E2E OK, leaks: 0). Path: pull request 47 to main, CI, merge, Deploy LIVE game."
     }
   ]
 }
