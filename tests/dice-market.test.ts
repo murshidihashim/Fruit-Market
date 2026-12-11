@@ -13,6 +13,7 @@ import {
 import { rushLine } from '../src/engine/story';
 import { gemSides, rackPieces, rackWords } from '../src/ui/gem';
 import { startingCrate } from '../src/ui/panel';
+import { diceStallWord, trayDice } from '../src/ui/table';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 
@@ -311,3 +312,40 @@ describe('Dice Market: a stall chooses what is on sale today (PLAN-140)', () => 
     }
   });
 });
+
+describe('Dice Market: the table for the mode (PLAN-141)', () => {
+  it('a tray draws up to six dice one by one, and says how many more there are', () => {
+    expect(trayDice(3, 0)).toEqual({ here: 3, due: 0, more: 0 });
+    expect(trayDice(6, 0)).toEqual({ here: 6, due: 0, more: 0 });
+    expect(trayDice(10, 0)).toEqual({ here: 5, due: 0, more: 5 });
+    // dice still on the lorry are drawn after the ones in the tray
+    expect(trayDice(2, 3)).toEqual({ here: 2, due: 3, more: 0 });
+    expect(trayDice(0, 9)).toEqual({ here: 0, due: 5, more: 4 });
+    expect(trayDice(0, 0)).toEqual({ here: 0, due: 0, more: 0 });
+  });
+  it('a stall\'s row says where it is in the day: buying, then choosing, then how many dice are out', () => {
+    let s = newGame(config(3, 14));
+    for (let i = 0; i < 50 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+    const [a, b, c] = s.order;
+    expect([a, b, c].map((p) => diceStallWord(s, p, 0))).toEqual(['buying', 'waiting', 'waiting']);
+    s = aiStepsUntil(s, (x) => x.phase !== 'buy' || x.turn === 1);
+    if (s.phase === 'buy') expect([a, b, c].map((p) => diceStallWord(s, p, 0))).toEqual(['done', 'buying', 'waiting']);
+    s = aiStepsUntil(s, (x) => x.phase === 'stall' || x.phase === 'reveal');
+    if (s.phase === 'stall') {
+      const words = s.players.map((_, p) => diceStallWord(s, p, 0));
+      s.players.forEach((_, p) => expect(words[p]).toBe(s.stalls[p] ? 'ready' : 'choosing'));
+    }
+    s = aiStepsUntil(s, (x) => x.phase === 'reveal');
+    s.players.forEach((_, p) => expect(diceStallWord(s, p, 0)).toMatch(/^(\d+ out|none out)$/));
+  });
+});
+
+/** Lets the computers play on until `stop` holds (or nothing more can be done). */
+function aiStepsUntil(s: GameState, stop: (s: GameState) => boolean): GameState {
+  for (let i = 0; i < 400 && !stop(s); i++) {
+    const n = s.phase === 'morning' ? beginBuying(s) : aiStep(s);
+    if (!n) break;
+    s = n;
+  }
+  return s;
+}

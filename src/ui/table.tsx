@@ -3,12 +3,12 @@
 // your shelf under them.
 // data-a attributes are animation anchors (see anim.ts). What is drawn of a piece on its way is held back until it
 // lifts off or lands (tableShown.ts). Styles: table.css (loaded here, so after the older table styles).
-import { PREF_DIE_WORDS, diceMode } from './diceMode';
-import { Gem, PublicRacks, Rack } from './gem';
+import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
+import { Gem, Rack, rackWords } from './gem';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
-  buyCost, buyLimit, count, effectiveMax, eveningOpen, forSale, outCount, shelfSize,
+  buyCost, buyLimit, count, dieAt, effectiveMax, eveningOpen, forSale, outCount, shelfSize,
   type Customer, type GameState, type Stock,
 } from '../engine/game';
 import { partsOf, stallOf, type LookSet } from '../net/looks';
@@ -136,6 +136,73 @@ function laneBoxes(view: GameState, f: FruitId, dice: boolean, due?: Stock) {
   return live.length ? live : col.filter(({ pos }) => !!trackSlots(f).find((t) => t.pos === pos)?.entry).slice(0, 1);
 }
 
+/** PLAN-141, Dice Market: how many dice a tray draws one by one; with more, the last place says how many more. */
+export const TRAY_SHOWN = 6;
+/** What a tray draws for `n` dice here and `coming` still on the lorry: the dice drawn solid, the dice drawn faint, and
+ *  how many are not drawn. Pure, so tests can check it. */
+export function trayDice(n: number, coming: number): { here: number; due: number; more: number } {
+  const all = n + coming;
+  const room = all > TRAY_SHOWN ? TRAY_SHOWN - 1 : TRAY_SHOWN;
+  const here = Math.min(n, room);
+  const due = Math.min(coming, room - here);
+  return { here, due, more: all - here - due };
+}
+
+/**
+ * PLAN-141, Dice Market: the Wholesale Market as trays of dice. The lorry leaves every night, so there is no lane of
+ * ageing boxes: each fruit has a tray, the dice in it are drawn one by one (each shows the number it arrives with),
+ * and a tag says what one costs. Tap a tray to buy one die. On top: how many pieces of that fruit are wanted today.
+ * The names other parts of the screen find a box by (`m-fruit-pos`, `mk-fruit`) are kept.
+ */
+function DiceTrays({ s, p, market, onPick, canPick, onPulse, due, why, foot }: {
+  s: GameState; p: number; market: Stock; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
+  onPulse?: () => void; due?: Stock; why?: (f: FruitId, pos: number) => string | null; foot?: preact.ComponentChildren;
+}) {
+  const pz = pulse(s);
+  const view = market === s.market ? s : { ...s, market };
+  return (
+    <div class="dice-mk">
+      {LANES.map((f) => {
+        const want = wantText(pz[FRUITS.indexOf(f)]);
+        return (
+          <div class={`dice-mk-col ${f}`}>
+            <button type="button" class="dice-mk-head" data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
+              aria-label={`${FRUIT[f].plural}: ${want} wanted today`}>
+              <i class="dice-mk-ico"><Fruit id={f} size={14} /></i>
+              <span>{want}<span class="dice-mk-w"> wanted</span></span>
+            </button>
+            {laneBoxes(view, f, true, due).map(({ pos, stage, n }) => {
+              const ok = !!onPick && n > 0 && (!canPick || canPick(f, pos));
+              const cost = buyCost(s, p, f, pos);
+              const coming = due?.[f]?.[pos] ?? 0;
+              const d = trayDice(n, coming);
+              const left = coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : `${n} left`;
+              const no = !ok && n > 0 ? why?.(f, pos) ?? null : null;
+              return (
+                <button type="button" class={`dice-mk-tray st-${stage} ${ok ? 'pick' : ''} ${n > 0 ? 'has' : coming ? 'due' : 'none'}`}
+                  data-a={`m-${f}-${pos}`} disabled={!ok} onClick={() => ok && onPick!(f, pos)}
+                  aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${stage === 'unripe' ? ', green' : ''}, $${cost}, ${left}${no ? `. ${no}` : ''}`} title={no ?? undefined}>
+                  <span class="dice-mk-dice" aria-hidden="true">
+                    {Array.from({ length: d.here }, () => <Gem f={f} pos={pos} size={22} />)}
+                    {Array.from({ length: d.due }, () => <span class="dice-mk-due"><Gem f={f} pos={pos} size={22} /></span>)}
+                    {d.more > 0 && <b class="dice-mk-more">+{d.more}</b>}
+                    {n + coming === 0 && <Gem f={f} pos={pos} size={22} ghost />}
+                  </span>
+                  <span class="dice-mk-tag" aria-hidden="true">
+                    <span class="dice-mk-n">{n > 0 ? `×${n}` : coming ? 'on lorry' : 'sold out'}{stage === 'unripe' && n + coming > 0 ? ' green' : ''}</span>
+                    <b class="price">${cost}</b>
+                  </span>
+                </button>
+              );
+            })}
+            {foot && f === LANES[0] && <span class="dice-sr" role="status">{foot}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /** How many boxes the longest lane has (the apple's six), for the height of a box. */
 export const laneRows = (s: GameState): number => (diceMode() ? 1 : Math.max(...FRUITS.map((f) => shownColumn(s, f).length)));
 
@@ -184,10 +251,14 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
           : lorryLine ? <span class="tk-side">{lorryLine}</span>
           : note && <span class={`tk-side ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
       </div>
-      <MarketLanes s={s} p={p} market={market} onPick={onPick} canPick={canPick} onPulse={onPulse} due={due ?? undefined}
-        why={why && !tokenOnItsWay() ? why : undefined} foot={turn ?? undefined} />
-      {/* Shown where the lanes leave room for it (table.css): the letters, and tomorrow's lorry. */}
-      <div class="tb-mk-foot">
+      {diceMode()
+        ? <DiceTrays s={s} p={p} market={market} onPick={onPick} canPick={canPick} onPulse={onPulse} due={due ?? undefined}
+          why={why && !tokenOnItsWay() ? why : undefined} foot={turn ?? undefined} />
+        : <MarketLanes s={s} p={p} market={market} onPick={onPick} canPick={canPick} onPulse={onPulse} due={due ?? undefined}
+          why={why && !tokenOnItsWay() ? why : undefined} foot={turn ?? undefined} />}
+      {/* Shown where the lanes leave room for it (table.css): the letters, and tomorrow's lorry. PLAN-141: not in a
+          Dice Market, whose dice carry numbers, not letters, and whose Tomorrow strip names the lorry. */}
+      <div class="tb-mk-foot" hidden={diceMode()}>
         <div class="tk-legend" role="note" aria-label="The letters on the boxes: G is green and not ripe yet, F is fresh, O is okay, S is soft">
           {(['unripe', 'fresh', 'okay', 'notso'] as Stage[]).map((st) => <span><Lamp stage={st} size={14} />{STAGE_WORD[st]}</span>)}
         </div>
@@ -416,6 +487,8 @@ export function Stalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: 
   /** PLAN-112, online: whether a person's reactions are muted on this phone, and a way to change it (null: not a person). */
   mute?: (p: number) => { on: boolean; toggle: () => void } | null;
 }) {
+  // PLAN-141, Dice Market: the stalls and their open shelves are one list.
+  if (diceMode()) return <DiceStalls s={s} viewer={viewer} boards={boards} open={open} onOpen={onOpen} onClose={onClose} off={off} mute={mute} />;
   const buying = inBuyingOrder(s);
   const shut = s.phase === 'stall' || s.phase === 'bid';
   const list = buying ? s.order.filter((p) => !!s.players[p]) : seats(s.players.length, viewer).map((x) => x.p);
@@ -435,8 +508,75 @@ export function Stalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: 
         {at >= 0 && <i class="tb-first" data-a="first-token" style={`--k:${at}`} aria-hidden="true">First</i>}
       </div>
       {open !== null && <RivalDrop s={s} p={open} onClose={onClose} mute={mute?.(open) ?? null} />}
-      {/* PLAN-138, Dice Market: every stall's rack stands on the table, so every shelf can be read by all */}
-      {diceMode() && <PublicRacks s={s} viewer={viewer} face={(p) => <StallFace who={s.players[p].avatar} look={s.players[p].look} size={20} />} />}
+    </div>
+  );
+}
+
+/** PLAN-141, Dice Market: what a stall's row says after its cash: where it is in today's buying, whether it has chosen
+ *  what to sell, how many dice it has out at the bell, the evening's word. Public facts only. */
+export function diceStallWord(s: GameState, p: number, viewer: number, board?: Board): string {
+  if (inBuyingOrder(s)) {
+    const state = buyState(s, p, heldBuyer());
+    return s.phase !== 'buy' || state === 'waiting' ? 'waiting' : state === 'now' ? 'buying' : 'done';
+  }
+  if (s.phase === 'stall') return p === viewer ? (s.stalls[p] ? 'ready' : 'choosing') : board ? (board.state === 'thinking' ? 'choosing' : 'ready') : s.stalls[p] ? 'ready' : 'choosing';
+  const active = s.phase === 'evening' ? eveningOpen(s, p) : false;
+  return rivalNote(s, p, active);
+}
+
+/**
+ * PLAN-141, Dice Market: the stalls and their shelves as one list (the owner: the stalls' boxes and the rival shelves
+ * "serves similar purpose, combine the info here"). One row for each stall, in today's buying order from top to bottom
+ * all day (the order also settles equal offers at the bell): its place in the order, the First token on the first
+ * buyer, the shopkeeper, the name, cash and what it is doing, and its rack with every die it owns. Your own row has no
+ * rack: your shelf is drawn under the list. Tap a rival's row for its details.
+ */
+function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
+  s: GameState; viewer: number; boards: Record<number, Board>; open: number | null; onOpen: (p: number) => void; onClose: () => void; off: number[];
+  mute?: (p: number) => { on: boolean; toggle: () => void } | null;
+}) {
+  useCashShown();
+  useStockShown();
+  const list = s.order.filter((p) => !!s.players[p]);
+  const buying = inBuyingOrder(s);
+  // The First token's beat (firstShown.ts): while it is on its way the row does not say who buys first.
+  const token = buying ? shownToken(s) : null;
+  const firstAt = buying ? (token && token.at !== null ? token.at : null) : s.order[0];
+  const said = token?.landed ? firstSaid(s, viewer) : null;
+  return (
+    <div class="seats tb-stalls" role="group" aria-label="The stalls in buying order, each with its shelf, open to the table">
+      <div class={`dice-stalls n${list.length} ${list.length > 4 ? 'many' : ''}`}>
+        {list.map((p, k) => {
+          const pl = s.players[p];
+          const me = p === viewer;
+          const cash = shownCash(p, pl.cash);
+          const active = s.phase === 'evening' ? eveningOpen(s, p) : s.phase === 'buy' && (heldBuyer() ?? s.order[s.turn]) === p && (!token || token.landed);
+          const word = token && !token.landed ? '' : diceStallWord(s, p, viewer, boards[p]);
+          const stock = shownStock(p, pl.stock);
+          const label = `${me ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}${word ? `, ${word}` : ''}${me ? '' : `. Shelf: ${rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
+          const inner = (
+            <>
+              <i class="dice-st-ord" aria-hidden="true">{k + 1}</i>
+              <span class="dice-st-face"><StallFace who={me ? shownAvatar(s.players, p) : pl.avatar} look={pl.look} size={24} /></span>
+              <span class="dice-st-id">
+                <span class="dice-st-name">{me ? 'You' : pl.name}</span>
+                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b>{word && <span> · {word}</span>}</span>
+              </span>
+              {me ? <span class="dice-st-own" aria-hidden="true">your shelf is below</span>
+                : <span class="dice-st-rack" aria-hidden="true"><Rack stock={stock} slots={shelfSize(pl)} size={22} label={`${pl.name}'s shelf`} /></span>}
+              {firstAt === p && <i class="dice-st-first" data-a={buying ? 'first-token' : undefined} aria-hidden="true">First</i>}
+            </>
+          );
+          const cls = `dice-st ${me ? 'me' : ''} ${active ? 'active' : ''} ${open === p ? 'open' : ''} ${off.includes(p) ? 'off' : ''}`;
+          return me
+            ? <div key={p} class={cls} data-a="me-stall" role="img" aria-label={label}>{inner}</div>
+            : (
+              <button key={p} type="button" class={cls} data-a={`p${p}`} aria-expanded={open === p} aria-label={`${label}. Tap for more`}
+                onClick={(e) => { e.stopPropagation(); onOpen(p); }}>{inner}</button>
+            );
+        })}
+      </div>
+      {open !== null && <RivalDrop s={s} p={open} onClose={onClose} mute={mute?.(open) ?? null} />}
     </div>
   );
 }
@@ -851,6 +991,7 @@ export function Tomorrow({ s, viewer, onTip, night }: { s: GameState; viewer: nu
   const forecast = before ? s.nextForecast : s.forecast;
   const queue = before ? s.nextQueue ?? [] : s.queue;
   if (s.phase === 'over' || (!forecast && !queue.length)) return null;
+  if (diceMode()) return <DiceTomorrow s={s} viewer={viewer} forecast={forecast ?? null} queue={queue} left={left} onTip={onTip} night={night} />;
   const front = (c: Customer, heard: boolean) => (
     <button type="button" key={c.id} class={`tm-chip ${heard ? 'heard' : ''}${left ? ' tm-gone' : ''}`} data-tm={c.id} onClick={(e) => { e.stopPropagation(); onTip?.(c); }}
       aria-label={`Tomorrow: ${lookOf(c.name).title}, wants ${c.wants.map((w) => `${w.qty} ${FRUIT[w.fruit].plural}`).join(' and ')}`}>
@@ -878,6 +1019,54 @@ export function Tomorrow({ s, viewer, onTip, night }: { s: GameState; viewer: nu
         return (
           <span key={c.id} class={`tm-chip tm-back${left ? ' tm-gone' : ''}`} data-tm={c.id} role="img" aria-label={`Tomorrow: a walk-in, face down${fruits.length ? `, wants ${fruits.map((f) => FRUIT[f].plural).join(' and ')}` : ''}`}>
             {fruits.map((f) => <Fruit id={f} size={16} />)}
+          </span>
+        );
+      })}
+      {lorry && load && <span class="tm-lorry" title={`Tomorrow's lorry: ${load.map((l) => `${l.n} ${FRUIT[l.f].plural.toLowerCase()}${l.green ? ' (green)' : ''}`).join(', ')}`}>{lorry}</span>}
+    </div>
+  );
+}
+
+/**
+ * PLAN-141, Dice Market: tomorrow's customers as small cards (the owner: "use actual card back ... since we have more
+ * space now"). The expected customer is a small card face up: the lowest die they take, their face, what they want
+ * (tap for the card). A walk-in is the back of a customer card as on the table: "Walk-in" and the four fruit squares,
+ * lit for the fruit it wants; its front if you played Gossip on it. The cards keep the names the night's walk finds
+ * them by (`data-tm`).
+ */
+function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
+  s: GameState; viewer: number; forecast: Customer | null; queue: Customer[]; left: boolean; onTip?: (c: Customer) => void; night?: ShelfNight;
+}) {
+  const front = (c: Customer, heard: boolean) => {
+    const pref = c.pref ?? prefOf(c.name);
+    return (
+      <button type="button" key={c.id} class={`dice-tm-card pref-${pref} ${heard ? 'heard' : ''} ${left ? 'gone' : ''}`} data-tm={c.id} onClick={(e) => { e.stopPropagation(); onTip?.(c); }}
+        aria-label={`Tomorrow: ${lookOf(c.name).title}, wants ${c.wants.map((w) => `${w.qty} ${FRUIT[w.fruit].plural}`).join(' and ')}. ${PREF_DIE_WORDS[pref]}`}>
+        <span class="dice-tm-hd"><b>{PREF_DIE[pref]}</b></span>
+        <span class="dice-tm-face"><Face who={c.name} size={26} /></span>
+        <span class="dice-tm-wants">{c.wants.map((w) => <span><Fruit id={w.fruit} size={14} />{w.qty}</span>)}</span>
+      </button>
+    );
+  };
+  const lorry = nextLorryName(s);
+  const load = nextLorry(s);
+  const many = (forecast ? 1 : 0) + queue.length + (s.priorityNext !== null ? 1 : 0) >= 6;
+  return (
+    <div class={`tomorrow dice-tm ${many ? 'many' : ''}`} aria-label="Tomorrow's customers" style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
+      <span class="tm-k">Tomorrow</span>
+      {s.priorityNext !== null && s.players[s.priorityNext] && (
+        <span class="tm-first" data-a="tm-first" role="img" aria-label={`${s.priorityNext === viewer ? 'You buy' : `${s.players[s.priorityNext].name} buys`} first tomorrow`}>
+          <Swatch p={s.priorityNext} who={s.players[s.priorityNext].avatar} look={s.players[s.priorityNext].look} size={22} /><b>1st</b>
+        </span>
+      )}
+      {forecast && front(forecast, false)}
+      {queue.map((c) => {
+        if (c.seenBy?.includes(viewer)) return front(c, true);
+        const fruits = [...new Set(c.wants.map((w) => w.fruit))];
+        return (
+          <span key={c.id} class={`dice-tm-card back ${left ? 'gone' : ''}`} data-tm={c.id} role="img" aria-label={`Tomorrow: a walk-in, face down${fruits.length ? `, wants ${fruits.map((f) => FRUIT[f].plural).join(' and ')}` : ''}`}>
+            <span class="dice-tm-hd">Walk-in</span>
+            <span class="dice-tm-sqs">{LANES.map((f) => <i class={fruits.includes(f) ? 'on' : ''}>{fruits.includes(f) && <Fruit id={f} size={14} />}</i>)}</span>
           </span>
         );
       })}
