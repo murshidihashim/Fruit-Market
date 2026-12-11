@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { aiStep, autoplay } from '../src/engine/ai';
 import { CUSTOMER_CARDS, EVENT_CARDS } from '../src/engine/data';
 import {
-  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, finishReveal, newGame, openStall,
+  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, finishReveal, newGame, openStall, publicView,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { rushLine } from '../src/engine/story';
+import { gemSides, rackPieces, rackWords } from '../src/ui/gem';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 
@@ -190,5 +191,36 @@ describe('Dice Market: a trial game is not counted', () => {
     expect(sum!.lines).toEqual([]);
     const stats = JSON.parse([...mem.entries()].find(([k]) => k.includes('stats'))?.[1] ?? '{"played":0}') as { played: number };
     expect(stats.played ?? 0).toBe(0);
+  });
+});
+
+describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', () => {
+  it('a piece has one side for each day of its fruit', () => {
+    expect((['blueberry', 'watermelon', 'mango', 'apple'] as const).map(gemSides)).toEqual([3, 4, 5, 6]);
+  });
+  it('a rack holds every piece of a shelf, by fruit, the freshest first', () => {
+    const s = newGame(config(2, 3));
+    const stock = structuredClone(s.players[0].stock);
+    for (const f of Object.keys(stock) as (keyof typeof stock)[]) stock[f] = stock[f].map(() => 0);
+    stock.apple[5] = 1; stock.apple[1] = 2; stock.blueberry[2] = 1;
+    expect(rackPieces(stock)).toEqual([{ f: 'blueberry', pos: 2 }, { f: 'apple', pos: 5 }, { f: 'apple', pos: 1 }, { f: 'apple', pos: 1 }]);
+    expect(rackWords(stock)).toBe('1 blueberry showing 3, 1 apple showing 6, 2 apples showing 2');
+  });
+  it('every shelf is public in a Dice Market; a crate stays shut until the bell; the standard game still hides shelves', () => {
+    const at = (c: GameConfig): GameState => {
+      let s = newGame(c);
+      for (let i = 0; i < 300 && !(s.phase === 'stall' && s.stalls.some((x) => x !== null)); i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+      return s;
+    };
+    const dice = at(config(3, 8));
+    const opened = dice.stalls.findIndex((x) => x !== null);
+    const seat = (opened + 1) % 3;
+    const seen = publicView(dice, seat);
+    dice.players.forEach((pl, i) => expect(seen.players[i].stock).toEqual(pl.stock));
+    expect(dice.players.some((pl, i) => i !== seat && Object.values(pl.stock).some((t) => t.some((n) => n > 0)))).toBe(true);
+    expect(seen.crates?.[opened] ?? {}).toEqual({});
+    const std = at(config(3, 8, { dice: undefined }));
+    const hidden = publicView(std, 0);
+    expect(hidden.players.slice(1).every((pl) => Object.values(pl.stock).every((t) => t.every((n) => n === 0)))).toBe(true);
   });
 });

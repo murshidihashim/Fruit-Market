@@ -3586,6 +3586,31 @@
       "reports": [
         "REP-159"
       ]
+    },
+    {
+      "id": "DEC-145",
+      "title": "Dice Market trial: gemstone pieces on racks, shelves public",
+      "question": "How should the fruit pieces and shelves look in the Dice Market trial, and who may see a shelf?",
+      "choice": "Pieces are the gemstone dice of the crystal showcase (concept A), all one size (equal face area). Each stall's shelf is a wooden rack, like a rack of letter tiles. Racks stand on the table, so every shelf is public; a crate stays shut until the bell. Shape follows the game's fruit lives: blueberry triangle (3), watermelon square (4), mango pentagon (5), apple hexagon (6).",
+      "rationale": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\". The showcase gives watermelon 3 days and blueberry 4; the game's fruit data has them the other way round and both modes share it, so the shapes follow the game until the owner decides whether to swap the two fruits' lives (a balance change).",
+      "impact": {
+        "player": "Dice Market only: gem pieces, racks, and rivals' shelves in view while buying and filling crates.",
+        "technical": "src/ui/gem.tsx (new); publicView in src/engine/game.ts keeps shelves when the game is a Dice Market; computers read rivals' shelves in this mode.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-138",
+      "reviewTrigger": "When the owner has played it; when the two fruits' lives are decided.",
+      "reports": [
+        "REP-160"
+      ]
     }
   ],
   "history": [
@@ -5236,6 +5261,10 @@
     {
       "at": "2026-12-11 08:51",
       "text": "Owner asked for the dice direction as a separate mode in the game (\"Do this on a different game mode in the current live game so that I can see the difference\") and chose: one stall fills the whole card, the card's value is paid, no prices, Classic with switches, against the computers. PLAN-137 and DEC-144 approved for building; REP-159 written; release 1.35.0 prepared as a candidate. Not published; no pull request opened. DEC-143 (physical edition direction) is still proposed: the owner's choices here (all or nothing, no prices) differ from the proposed table rules v0.1, which keep secret prices."
+    },
+    {
+      "at": "2026-12-11 09:24",
+      "text": "Owner pointed to the session that made the crystal pieces (branch ccr-c53ad95e-f5os1z) and asked for the Dice Market trial to use the gemstone die at one standard size, with the whole rack, and shelves public. PLAN-138 and DEC-145 approved for building; REP-160. Record numbers: that branch already holds five reports numbered from 158 and this branch holds its own from 158 to 160 (and PLAN-136 to PLAN-138, DEC-143 to DEC-145); neither is on main, so whichever merges second must be renumbered, as was done on 2026-11-28. The records check does not allow a gap, so this report could not skip past the other branch's numbers."
     }
   ]
 }

@@ -757,7 +757,7 @@ function dicePickPurchase(state: GameState, p: number): { f: FruitId; pos: numbe
     // How likely is this stall to be the one that sells? A rival seen holding part of the card already (what it
     // recalls of their buying) is a real threat; a rival holding all of it nearly rules the card out.
     const cover = (r: Stock) => 1 - diceTake(cloneStock(r), card).short / card.wants.reduce((x, w) => x + w.qty, 0);
-    const threat = lv === 'easy' ? 0 : Math.max(0, ...state.players.map((r, i) => (i === p ? 0 : cover(boughtStock(r)))));
+    const threat = lv === 'easy' ? 0 : Math.max(0, ...state.players.map((r, i) => (i === p ? 0 : cover(r.stock))));
     const pWin = (lv === 'easy' ? 0.9 : 0.85) * (1 - 0.85 * threat);
     const score = diceValue(s, card) * pWin * (card.nights ? 0.8 : 1) - cost;
     if (!best || score > best.score) best = { ...first, score };
@@ -784,7 +784,8 @@ export function dicePlanCrate(state: GameState, p: number): { stall: Stall; crat
   const put = (f: FruitId, i: number) => { (crate[f] ??= pl.stock[f].map(() => 0))[i]++; avail[f][i]--; };
   for (const c of rowCustomers(s)) {
     const card: DiceCard = { wants: c.wants, pref: c.pref, generous: c.generous, nights: 0 };
-    const contested = lv === 'hard' && s.players.some((r, i) => i !== p && diceTake(cloneStock(r.stock), card).short === 0);
+    // PLAN-138: every rack stands open on the table, so a computer reads its rivals' shelves as a person can.
+    const contested = lv !== 'easy' && state.players.some((r, i) => i !== p && diceTake(cloneStock(r.stock), card).short === 0);
     const take = diceTake(avail, card, contested);
     if (take.short > 0) continue;
     for (const f of FRUITS) for (const i of take.used[f] ?? []) put(f, i);

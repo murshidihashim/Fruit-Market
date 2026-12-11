@@ -4,6 +4,7 @@
 // data-a attributes are animation anchors (see anim.ts). What is drawn of a piece on its way is held back until it
 // lifts off or lands (tableShown.ts). Styles: table.css (loaded here, so after the older table styles).
 import { PREF_DIE_WORDS, diceMode } from './diceMode';
+import { Gem, PublicRacks, Rack } from './gem';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
@@ -77,6 +78,8 @@ export function MarketLanes({ s, p, market, onPick, canPick, onPulse, night, due
 }) {
   const pz = pulse(s);
   const view = market === s.market ? s : { ...s, market };
+  // PLAN-138: in a Dice Market the lorry leaves every night, so a lane is the one box the lorry fills, and a piece is its gem.
+  const dice = diceMode();
   return (
     <div class="tk-lanes tb-lanes">
       {LANES.map((f) => {
@@ -88,7 +91,7 @@ export function MarketLanes({ s, p, market, onPick, canPick, onPulse, night, due
               <i class="tb-lh-ico"><Fruit id={f} size={14} /></i>
               <span>{want}<span class="tb-lh-w"> wanted</span></span>
             </button>
-            {shownColumn(view, f).map(({ pos, stage, n }) => {
+            {laneBoxes(view, f, dice, due).map(({ pos, stage, n }) => {
               const ok = !night && !!onPick && n > 0 && (!canPick || canPick(f, pos));
               const cost = buyCost(s, p, f, pos);
               const slide = !!night && night.go && night.steps > 0;
@@ -103,13 +106,13 @@ export function MarketLanes({ s, p, market, onPick, canPick, onPulse, night, due
                 <button type="button" class={`mk-cell tk-box tb-box st-${stage} ${ok ? 'pick' : ''} ${has ? 'has' : ''} ${coming ? 'due' : ''} ${trackSlots(f).find((t) => t.pos === pos)?.entry ? 'entry' : ''}`}
                   data-a={`m-${f}-${pos}`} disabled={!ok} onClick={() => ok && onPick!(f, pos)}
                   aria-label={`${FRUIT[f].name}, ${STAGE_WORD[stage]}, $${cost}, ${left}${no ? `. ${no}` : ''}`} title={no ?? undefined}>
-                  <Lamp stage={stage} on={has || coming > 0} size={14} pos={pos} />
+                  {dice ? (!n && !coming && <span class="tb-pc" aria-hidden="true"><Gem f={f} pos={pos} size={22} ghost /></span>) : <Lamp stage={stage} on={has || coming > 0} size={14} pos={pos} />}
                   {/* not landed yet: a faint piece with how many are coming */}
-                  {!n && coming > 0 && <span class="tb-pc tb-due" aria-hidden="true"><i class="tb-tkn"><Fruit id={f} size={17} stage={stage} /></i>{coming > 1 && <b class="tb-n">×{coming}</b>}</span>}
+                  {!n && coming > 0 && <span class="tb-pc tb-due" aria-hidden="true"><i class="tb-tkn">{dice ? <Gem f={f} pos={pos} size={22} /> : <Fruit id={f} size={17} stage={stage} />}</i>{coming > 1 && <b class="tb-n">×{coming}</b>}</span>}
                   {n > 0 && (
                     <span class={`tb-pc ${night ? `ns-piece ${slide ? 'moved' : ''} ${slide && pos - night.steps < 0 ? 'gone' : ''} ${night.rest ? 'rest' : ''}` : ''}`}
                       style={night ? `--steps:${Math.min(night.steps, pos + 1)}` : undefined}>
-                      <i class="tb-tkn"><Fruit id={f} size={17} stage={stage} /></i>{n > 1 && <b class="tb-n">×{n}</b>}{coming > 0 && <b class="tb-n tb-due-n" aria-hidden="true">+{coming}</b>}
+                      <i class="tb-tkn">{dice ? <Gem f={f} pos={pos} size={22} /> : <Fruit id={f} size={17} stage={stage} />}</i>{n > 1 && <b class="tb-n">×{n}</b>}{coming > 0 && <b class="tb-n tb-due-n" aria-hidden="true">+{coming}</b>}
                     </span>
                   )}
                   <span class="price">${cost}</span>
@@ -124,8 +127,17 @@ export function MarketLanes({ s, p, market, onPick, canPick, onPulse, night, due
   );
 }
 
+/** The boxes of a lane to draw. PLAN-138, Dice Market: only the boxes that hold fruit (or will, off today's lorry);
+ *  an empty lane keeps the box its lorry fills. */
+function laneBoxes(view: GameState, f: FruitId, dice: boolean, due?: Stock) {
+  const col = shownColumn(view, f);
+  if (!dice) return col;
+  const live = col.filter(({ pos, n }) => n > 0 || (due?.[f]?.[pos] ?? 0) > 0);
+  return live.length ? live : col.filter(({ pos }) => !!trackSlots(f).find((t) => t.pos === pos)?.entry).slice(0, 1);
+}
+
 /** How many boxes the longest lane has (the apple's six), for the height of a box. */
-export const laneRows = (s: GameState): number => Math.max(...FRUITS.map((f) => shownColumn(s, f).length));
+export const laneRows = (s: GameState): number => (diceMode() ? 1 : Math.max(...FRUITS.map((f) => shownColumn(s, f).length)));
 
 /**
  * The Wholesale Market in the middle of the table. Tap a box to buy one piece. Until today's crates have landed the
@@ -423,6 +435,8 @@ export function Stalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: 
         {at >= 0 && <i class="tb-first" data-a="first-token" style={`--k:${at}`} aria-hidden="true">First</i>}
       </div>
       {open !== null && <RivalDrop s={s} p={open} onClose={onClose} mute={mute?.(open) ?? null} />}
+      {/* PLAN-138, Dice Market: every stall's rack stands on the table, so every shelf can be read by all */}
+      {diceMode() && <PublicRacks s={s} viewer={viewer} face={(p) => <StallFace who={s.players[p].avatar} look={s.players[p].look} size={20} />} />}
     </div>
   );
 }
@@ -546,8 +560,9 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
             named in the top bar); the whole line is the hover text. */}
         {closing ? <span class="tk-chip warn">{closing}</span> : head && <span class="tb-side" title={head}>{head.split(' · ').pop()}</span>}
       </div>
-      <div class={`stk tb-chips ${flashCards ? 'glow' : ''}`}>
-        {groups.map(({ f, chips }) => (chips.length
+      {diceMode() && <Rack cls="mine" size={38} slots={cap} label="Your shelf" stock={rackStock(groups, rest)} />}
+      <div class={`stk tb-chips ${flashCards ? 'glow' : ''} ${diceMode() ? 'dice-chips' : ''}`}>
+        {groups.map(({ f, chips }) => (chips.length && !diceMode()
           ? chips.map((c, i) => (
             <span class={`tb-chip ${i === 0 ? 'stk-f' : ''} ${c.tone} ${go && c.gone ? 'gone' : ''}`} data-a={i === 0 ? `p${p}-${f}` : undefined}
               role="img" aria-label={`${c.n} ${(c.n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}, ${STAGE_WORD[c.stage]}: ${c.words}`} title={c.words}>
@@ -566,6 +581,20 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
       </div>
     </section>
   );
+}
+
+/** PLAN-138: the shelf's chips as the pieces on a rack (after the night: each piece one day down, the spoiled gone). */
+function rackStock(groups: ReturnType<typeof shelfChips>, rest: boolean): Stock {
+  const out = {} as Stock;
+  for (const { f, chips } of groups) {
+    out[f] = new Array<number>(FRUIT[f].ripe.length + FRUIT[f].unripeSlots).fill(0);
+    for (const c of chips) {
+      if (c.pos === undefined || (rest && c.gone)) continue;
+      const at = rest && c.nextPos !== undefined ? c.nextPos : c.pos;
+      if (at >= 0 && at < out[f].length) out[f][at] += c.n;
+    }
+  }
+  return out;
 }
 
 // ---------- delivery lorry ----------

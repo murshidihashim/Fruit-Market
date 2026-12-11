@@ -18,6 +18,7 @@ import { ART_SIZE, CardArt, UpgradeCard } from './cards';
 import { upgradeArt, upgradeFocus } from './deckArt';
 import { STAGE_LETTER, STAGE_WORD } from './ticket';
 import { diceMode, pieceMark } from './diceMode';
+import { Gem } from './gem';
 import { Icon, type IconName } from './icons';
 import { FavourMini } from './phoneCards';
 import { TIE_ORDER, TIE_ORDER_CARD } from './rulesText';
@@ -166,7 +167,7 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
         <div class="ds-crate" id="my-crate" aria-label={`Your crate: ${total} in it`}>
           <i class="ds-sw" aria-hidden="true" /><span class="ds-lab">Your crate</span>
           <span class="ds-pcs">
-            {pieces.length ? pieces.map((x) => <span class={`crate-piece ds-pcx st-${x.stage}`} data-box={boxKey(x.f, x.pos)}><Fruit id={x.f} size={18} stage={x.stage} /><i class={`ds-lamp st-${x.stage}`}>{pieceMark(x.stage, x.pos)}</i></span>)
+            {pieces.length ? pieces.map((x) => <span class={`crate-piece ds-pcx st-${x.stage}`} data-box={boxKey(x.f, x.pos)}>{diceMode() ? <Gem f={x.f} pos={x.pos} size={24} /> : <><Fruit id={x.f} size={18} stage={x.stage} /><i class={`ds-lamp st-${x.stage}`}>{pieceMark(x.stage, x.pos)}</i></>}</span>)
               : total === 0 && <span class="ds-none">empty</span>}
           </span>
         </div>
@@ -181,7 +182,7 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
           return (
             <div class={`ds-srow ${f} ${sell ? '' : 'off'} ${k ? 'in' : ''}`} data-box={boxKey(f, pos)} aria-label={rowWords(f, word, n, sell ? k : null)}>
               <div class="ds-info-cell">
-                <i class={`ds-lamp lg st-${stage}`} aria-hidden="true">{pieceMark(stage, pos)}</i><Fruit id={f} size={26} stage={stage} />
+                {diceMode() ? <Gem f={f} pos={pos} size={40} /> : <><i class={`ds-lamp lg st-${stage}`} aria-hidden="true">{pieceMark(stage, pos)}</i><Fruit id={f} size={26} stage={stage} /></>}
                 <span class="ds-txt"><b>{ownedLine(n, sell ? k : null)}</b><span>{shelfRowText(s, p, f, pos)}</span>{rowWarn(s, p, f, pos)}</span>
               </div>
               {sell && !waiting && (
@@ -198,9 +199,9 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
       </div>
       <div class="ds-note">
         <b class="ds-lab">Only the crate sells today</b>
-        <span>Your crate is filled from your shelf. Pieces in it still take their shelf space ({count(pl.stock)} of {shelfSize(pl)} used).</span>
+        {!diceMode() && <span>Your crate is filled from your shelf. Pieces in it still take their shelf space ({count(pl.stock)} of {shelfSize(pl)} used).</span>}
         {diceMode()
-          ? <span>A customer buys their whole card from one stall, or nothing, and pays the card's prices. If two stalls can fill a card, the fresher dice win.</span>
+          ? <span>A customer buys their whole card from one stall, or nothing. If two stalls can fill a card, the fresher dice win. Every shelf is open to the table; what you put in your crate is shown at the bell.</span>
           : <span>Rivals see how many pieces are in your crate, but not which fruit or your price.</span>}
       </div>
     </div>

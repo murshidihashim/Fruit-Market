@@ -32,6 +32,7 @@ import { LANES } from '../../boardModel';
 import { Awning } from '../../table';
 import { STAGE_WORD } from '../../ticket';
 import { PREF_DIE, diceMode, pieceMark } from '../../diceMode';
+import { Gem } from '../../gem';
 import { tieStory } from '../tieStory';
 import { crateSound, cratesOpen, questionIn, tableForms, tagsSealed } from '../tableBeats';
 import { cratesLeft, middleOf, seatOrder, tableLay, tableMin, type Place, type RushBlock, type RushCard, type RushStage, type ShowState, type TableLay } from '../rush';
@@ -500,7 +501,7 @@ function Crate({ s, p, at, me, shared, low, close, seat, rush }: {
         <div class="rt-box" data-a={`rt-pcs-${p}`} aria-hidden="true">
           {Array.from({ length: shown }, () => <span class="rt-pc back"><span class="rt-sq" /></span>)}
           {seat.look === 'squares' && seat.squares > most && <em>+{seat.squares - most + 1}</em>}
-          {drawn.map(({ fruit: g, pos }) => <span class="rt-pc" data-a={`rt-pc-${p}-${g}-${pos}`}><FruitSvg id={g} size={13} alt="" /><i>{pieceMark(stageAt(g, pos), pos)}</i></span>)}
+          {drawn.map(({ fruit: g, pos }) => <span class={diceMode() ? 'rt-pc dice-pc' : 'rt-pc'} data-a={`rt-pc-${p}-${g}-${pos}`}>{diceMode() ? <Gem f={g} pos={pos} size={19} /> : <><FruitSvg id={g} size={13} alt="" /><i>{pieceMark(stageAt(g, pos), pos)}</i></>}</span>)}
           {pieces.length > most && <em>+{pieces.length - most + 1}</em>}
           {seat.look === 'open' && !pieces.length && <span class="rt-empty">Empty</span>}
           {!me && <i class={`rt-lid ${seat.look === 'lid' ? '' : 'off'}`} />}
@@ -536,7 +537,7 @@ function Crate({ s, p, at, me, shared, low, close, seat, rush }: {
       {head}
       <div class="rt-box" data-a={`rt-pcs-${p}`} role="img" aria-label={pieces ? crateWords(pieces) : 'Crate not known'}>
         {drawn.map(({ fruit: g, pos }) => (
-          <span class={`rt-pc ${up && g !== f ? 'dim' : ''}`} data-a={`rt-pc-${p}-${g}-${pos}`}><FruitSvg id={g} size={13} alt="" /><i>{pieceMark(stageAt(g, pos), pos)}</i></span>
+          <span class={`rt-pc ${up && g !== f ? 'dim' : ''}${diceMode() ? ' dice-pc' : ''}`} data-a={`rt-pc-${p}-${g}-${pos}`}>{diceMode() ? <Gem f={g} pos={pos} size={19} /> : <><FruitSvg id={g} size={13} alt="" /><i>{pieceMark(stageAt(g, pos), pos)}</i></>}</span>
         ))}
         {pieces && pieces.length > MAX_SHOWN && <em>+{pieces.length - MAX_SHOWN + 1}</em>}
         {pieces && !pieces.length && <span class="rt-empty">Empty</span>}

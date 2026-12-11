@@ -1456,7 +1456,9 @@ export function publicView(state: GameState, seat: number, memory: boolean | 'to
   if (s.tieAsk) s.tieAsk = s.tieAsk.slice(0, 1);
   s.players.forEach((pl, i) => {
     if (i === seat) return;
-    if (memory === 'today') pl.stock = boughtStock(pl);
+    // PLAN-138, Dice Market: every stall's rack stands open on the table, so every shelf is public (a crate is not).
+    if (diceOn(s.config)) { /* the shelf is kept */ }
+    else if (memory === 'today') pl.stock = boughtStock(pl);
     else if (!memory) for (const f of FRUITS) pl.stock[f] = pl.stock[f].map(() => 0);
     if (shut) {
       if (s.stalls[i]) s.stalls[i] = {};

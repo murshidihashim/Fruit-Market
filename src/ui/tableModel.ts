@@ -125,8 +125,8 @@ export function shelfChips(s: GameState, p: number, stock: Stock = s.players[p].
         const below = stock[f].slice(0, pos).reduce((a, x) => a + x, 0);
         const j = Math.max(0, Math.min(n, toJuice - below));
         toJuice -= j;
-        add({ f, stage, n: n - j, words: 'spoils tonight', next: null, gone: true, tone: 'warn' });
-        add({ f, stage, n: j, words: 'juice tonight', next: null, gone: true, tone: 'good' });
+        add({ f, stage, n: n - j, words: 'spoils tonight', next: null, gone: true, tone: 'warn', ...(dice ? { pos } : {}) });
+        add({ f, stage, n: j, words: 'juice tonight', next: null, gone: true, tone: 'good', ...(dice ? { pos } : {}) });
       } else {
         const next = stageAt(f, to);
         const ripens = stage === 'unripe' && next !== 'unripe';

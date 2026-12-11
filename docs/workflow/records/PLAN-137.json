@@ -52,7 +52,7 @@
       "id": "T6",
       "text": "npm run verify:full (browser tests of the existing game) passes",
       "result": "NOT RUN",
-      "evidence": "Not run yet in this session"
+      "evidence": "A run on 2026-12-11 ended \"E2E OK\", but files were being edited for PLAN-138 while it ran, so it does not count. To be run again on the final code (PLAN-138 T5)"
     },
     {
       "id": "T7",

@@ -273,3 +273,21 @@ button.sb-cin:active { transform: translateY(2px); }
 .dice-wide.dice-wide { width: auto; padding: 0 4px; margin-right: 4px; }
 .dice-ft.dice-ft { align-items: center; gap: 2px; }
 .dice-whole { font: 700 9px/1 var(--f-label); color: var(--x-paper); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; }
+
+/* PLAN-138, Dice Market (trial): the gemstone pieces and the wooden rack they stand on (gem.tsx). */
+.dice-gem { flex: none; display: block; overflow: visible; font-family: var(--f-label); filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.22)); }
+.dice-gem.ghost { filter: none; }
+.dice-rack { position: relative; display: block; width: max-content; max-width: 100%; padding: 2px 6px calc(var(--g) * 0.19); }
+.dice-rack-row { position: relative; z-index: 1; display: flex; gap: 1px; align-items: flex-end; }
+.dice-rack-pc { flex: none; width: calc(var(--g) * 1.02); height: var(--g); display: grid; place-items: end center; }
+.dice-rack-back { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--g) * 0.5); border-radius: 4px; background: linear-gradient(var(--c-d9bd8a), var(--c-c9a96f)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.dice-rack-lip { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--g) * 0.26); border-radius: 3px 3px 4px 4px;
+  background: repeating-linear-gradient(90deg, rgb(120 84 30 / 0.07) 0 9px, transparent 9px 23px), linear-gradient(var(--c-f3e2bd), var(--c-e3c995)); box-shadow: 0 1.5px 0 var(--c-b39256), inset 0 1px 0 rgb(255 255 255 / 0.7); }
+.dice-rack.mine { margin: 2px 0 4px; }
+.dice-racks { display: grid; gap: 5px; margin: 6px 0 2px; padding: 0 12px; }
+.dice-racks-lab { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink); }
+.dice-racks-lab span { font-weight: 600; letter-spacing: 0.02em; text-transform: none; opacity: 0.7; margin-left: 6px; }
+.dice-racks-row { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.dice-racks-who { flex: none; width: 92px; display: flex; align-items: center; gap: 5px; min-width: 0; font: 700 0.75rem/1.1 var(--f-label); color: var(--x-ink); }
+.dice-racks-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dice-pc.dice-pc { display: inline-grid; place-items: center; }
