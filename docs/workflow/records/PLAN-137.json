@@ -66,9 +66,9 @@
     "evidence": "Owner, 2026-12-10 and 2026-12-11: \"changing the fruits to be a dice based on what we've discussed, and changing the demand fulfilling mechanics and the rush mechanics so that it's all or nothing. Do this on a different game mode in the current live game so that I can see the difference.\" Answers to the questions asked: rush rule \"One stall, whole order\" with \"players earning the value of the card after winning the order\"; scope \"Classic, with switches\"; where \"Live, vs computers\"; payment \"No prices; card value only\". Approves building the mode. Publishing to the live game is a separate approval.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.35.0 (candidate)",
-  "build": "branch claude/sweet-keller-1f6b5l",
+  "delivery": "released",
+  "release": "1.35.0",
+  "build": "main e0a89b9 (1.35.0)",
   "reports": [
     "REP-159"
   ],

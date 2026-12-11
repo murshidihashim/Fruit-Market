@@ -874,7 +874,7 @@
     },
     {
       "version": "1.35.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-137",
         "PLAN-138",
@@ -884,7 +884,10 @@
         "New trial rules to try against the computers: Dice Market. Each fruit is a gemstone die on a wooden rack, a customer buys their whole card from one stall or nothing, and there are no prices to set and no crate to fill. Choose it under Rules when you set up a game",
         "In Dice Market every stall's rack is open for all to see",
         "Everything else plays as before"
-      ]
+      ],
+      "date": "2026-12-11",
+      "commit": "e0a89b9",
+      "tagged": true
     }
   ]
 }
