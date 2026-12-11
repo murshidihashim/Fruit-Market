@@ -5198,6 +5198,10 @@
     {
       "at": "2026-12-11 01:11",
       "text": "Owner on the crystal pieces: \"standardise the size of the shapes so everything occupies roughly the same space\". REP-162: every crystal piece now has the same face area (314 mm2, 7 mm thick) instead of fitting the same 24 mm circle; rack slot 29 mm, shelf of 8 is 240 mm. Design proposal only; the earlier sheet is unchanged."
+    },
+    {
+      "at": "2026-12-11 17:25",
+      "text": "Owner on the crystal pieces: \"lets go with the gemstone but size should be standardised by imagining the pieces to be on a circular radial, with no shape being wider or taller than others\"; wants an HD image of front, back and sides, and the 3D print file once the design is final. REP-163: direction is Concept A, Precious Gemstones; every piece is again cut from one 24 mm circle (the equal-area sizes of REP-162 are withdrawn); an All sides scene and image added. Design not yet final; no print file made; nothing approved for the game or the print kit."
     }
   ]
 }

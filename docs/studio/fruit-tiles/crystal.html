@@ -66,7 +66,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
       <div class="group" id="g-concept"><span>Concept</span>
         <button type="button" data-v="A">A · Gemstones</button><button type="button" data-v="B">B · Candy</button><button type="button" data-v="C">C · Botanical</button></div>
       <div class="group" id="g-view"><span>Scene</span>
-        <button type="button" data-v="rack">Rack</button><button type="button" data-v="close">Close-up</button><button type="button" data-v="compare">Compare</button><button type="button" data-v="table">Tabletop</button></div>
+        <button type="button" data-v="rack">Rack</button><button type="button" data-v="close">Close-up</button><button type="button" data-v="compare">Compare</button><button type="button" data-v="table">Tabletop</button><button type="button" data-v="sheet">All sides</button></div>
     </div>
     <div class="stage" id="stage" role="img" aria-label="3D view of the crystal fruit pieces">
       <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
@@ -90,18 +90,18 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
 
 
   <section class="plate" aria-labelledby="h-size">
-    <div><h2 id="h-size">One size for every fruit</h2>
-    <p>Every piece now has the same face area, 314 mm², so no fruit looks like the small one. Before, all four fitted the same 24 mm circle, which left the triangle with half the face of the hexagon. All are 7 mm thick.</p></div>
+    <div><h2 id="h-size">One circle for every fruit</h2>
+    <p>Every piece is cut from the same 24 mm circle: each corner touches it and nothing reaches past it. So no piece is wider or taller than another, and as a piece is turned through its days it always stays inside the same 24 mm round space. All are 7 mm thick.</p></div>
     <div class="scroll"><table>
-      <thead><tr><th>Fruit</th><th>Side</th><th>Width</th><th>Height standing</th><th>Face area</th></tr></thead>
+      <thead><tr><th>Fruit</th><th>Circle</th><th>Side</th><th>Height standing</th></tr></thead>
       <tbody>
-        <tr><td>Watermelon (triangle)</td><td>27.0 mm</td><td>27.0 mm</td><td>23.3 mm</td><td>314 mm²</td></tr>
-        <tr><td>Blueberry (square)</td><td>17.7 mm</td><td>17.7 mm</td><td>17.7 mm</td><td>314 mm²</td></tr>
-        <tr><td>Mango (pentagon)</td><td>13.5 mm</td><td>21.9 mm</td><td>20.8 mm</td><td>314 mm²</td></tr>
-        <tr><td>Apple (hexagon)</td><td>11.0 mm</td><td>22.0 mm</td><td>19.1 mm</td><td>314 mm²</td></tr>
+        <tr><td>Watermelon (triangle)</td><td>24 mm</td><td>20.8 mm</td><td>18.0 mm</td></tr>
+        <tr><td>Blueberry (square)</td><td>24 mm</td><td>17.0 mm</td><td>17.0 mm</td></tr>
+        <tr><td>Mango (pentagon)</td><td>24 mm</td><td>14.1 mm</td><td>21.7 mm</td></tr>
+        <tr><td>Apple (hexagon)</td><td>24 mm</td><td>12.0 mm</td><td>20.8 mm</td></tr>
       </tbody>
     </table></div>
-    <p class="note">Shapes with fewer sides are always wider or taller for the same area, so the triangle is the widest and tallest piece and the square the most compact. The rack slot is 29 mm so the triangle fits anywhere.</p>
+    <p class="note">Inside one circle, a shape with fewer sides fills less of it, so the triangle has the smallest face and the hexagon the largest. That is the trade for every piece sharing one footprint, one rack slot and one tray pocket.</p>
   </section>
   <section class="plate" aria-labelledby="h-con">
     <div><h2 id="h-con">The three concepts</h2>
@@ -155,7 +155,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
         <tr><td>Front lip</td><td>2 mm high</td><td>Holds the piece; stays below the lowest number</td></tr>
         <tr><td>Back wall</td><td>4.8 mm high</td><td>The piece leans on it, so a knock does not tip it out</td></tr>
         <tr><td>Body</td><td>18.5 mm deep, 7 mm tall</td><td>Low enough to see over, heavy enough to stay put</td></tr>
-        <tr><td>Length</td><td>29 mm for each piece: 240 mm for a shelf of 8</td><td>Room for a finger between pieces to turn them</td></tr>
+        <tr><td>Length</td><td>26 mm for each piece: 216 mm for a shelf of 8</td><td>Room for a finger between pieces to turn them</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -181,10 +181,10 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
 (function () {
   var R = 12, T = 7, H = T / 2, PI = Math.PI;
   var FRUITS = [
-    { id: 'watermelon', name: 'Watermelon', n: 3, R: 15.56, green: 0, gem: '#16b364', candy: '#2fd67c', tint: '#c9f2d9', old: '#2e9e4f' },
-    { id: 'blueberry', name: 'Blueberry', n: 4, R: 12.54, green: 0, gem: '#5548ee', candy: '#6f76ff', tint: '#d5d6ff', old: '#4f5bd5' },
-    { id: 'mango', name: 'Mango', n: 5, R: 11.5, green: 2, gem: '#ffc41f', candy: '#ffd23d', tint: '#ffedb5', old: '#f2b705' },
-    { id: 'apple', name: 'Apple', n: 6, R: 11.0, green: 0, gem: '#e62a45', candy: '#ff4d62', tint: '#ffd3d6', old: '#e0393e' }
+    { id: 'watermelon', name: 'Watermelon', n: 3, R: 12, green: 0, gem: '#16b364', candy: '#2fd67c', tint: '#c9f2d9', old: '#2e9e4f' },
+    { id: 'blueberry', name: 'Blueberry', n: 4, R: 12, green: 0, gem: '#5548ee', candy: '#6f76ff', tint: '#d5d6ff', old: '#4f5bd5' },
+    { id: 'mango', name: 'Mango', n: 5, R: 12, green: 2, gem: '#ffc41f', candy: '#ffd23d', tint: '#ffedb5', old: '#f2b705' },
+    { id: 'apple', name: 'Apple', n: 6, R: 12, green: 0, gem: '#e62a45', candy: '#ff4d62', tint: '#ffd3d6', old: '#e0393e' }
   ];
   var WORD = { green: 'Green, not for sale yet', fresh: 'Fresh', okay: 'Okay, $1 off', soft: 'Soft, $2 off' };
   var FILL = { green: '#bfe6a3', fresh: '#ffffff', okay: '#ffd98a', soft: '#5a3620' };
@@ -498,7 +498,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
   var pieces = [], view = { half: 70, tall: 26, target: new THREE.Vector3(0, 9, 0), spin: false };
   function addPiece(parent, f, concept, opts) {
     var body = concept === 'old' ? currentPiece(f) : crystalPiece(f, concept);
-    var k = concept === 'old' ? 1 : f.R / R; body.scale.set(k, k, 1); // every crystal has the same face area (314 mm2); the model is drawn at R and sized here
+    var k = concept === 'old' ? 1 : f.R / R; body.scale.set(k, k, 1); // every piece sits inside the same 24 mm circle
     var spin = new THREE.Group(); spin.add(body);
     var lift = new THREE.Group(); lift.add(spin);
     var lean = new THREE.Group(); lean.add(lift);
@@ -506,7 +506,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
     parent.add(turn);
     var p = { f: f, start: opts.start || f.n, fixed: !!opts.flat, spin: spin, lift: lift, body: body, r: R * k, angle: 0, target: 0, size: 1, sizeTarget: 1 };
     if (opts.flat) { turn.position.set(opts.x, opts.y + H, opts.z); turn.rotation.x = -PI / 2; turn.rotation.z = opts.rot || 0; spin.rotation.z = -(f.n - p.start) * 2 * PI / f.n; }
-    else if (opts.free) { turn.position.set(opts.x, opts.y, opts.z || 0); }
+    else if (opts.free) { turn.position.set(opts.x, opts.y, opts.z || 0); turn.rotation.y = opts.ry || 0; }
     else { turn.position.x = opts.x; lean.position.set(0, SEAT.y, SEAT.z); lean.rotation.x = -LEAN; }
     if (opts.flat && concept !== 'old') { // the coloured pool of light under a piece lying on the table
       var pool = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(f.gem), transparent: true, opacity: 0.55, depthWrite: false }));
@@ -528,31 +528,46 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
     var m = new THREE.Mesh(new THREE.BoxGeometry(63, 0.5, 88), [null, null, new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 }), null, null, null].map(function (q) { return q || new THREE.MeshStandardMaterial({ color: 0xf6f1e4, roughness: 0.8 }); }));
     m.position.set(x, 0.3, z); m.rotation.y = rot; m.receiveShadow = true; m.castShadow = true; root.add(m);
   }
+  function tag(text, x, y, w) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 96; var k = c.getContext('2d');
+    k.fillStyle = '#8a8296'; k.font = "700 52px Archivo, Arial, sans-serif"; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, 256, 50);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); m.position.set(x, y, 0); root.add(m);
+  }
   function build() {
     while (root.children.length) root.remove(root.children[0]);
     pieces = [];
     var c = state.concept, f = FRUITS[state.fruit], rk;
     view.spin = false;
-    if (state.view === 'rack') {
-      rk = rack(136); root.add(rk);
-      FRUITS.forEach(function (q, i) { addPiece(rk, q, c, { x: -43.5 + i * 29 }); });
-      view.half = 68; view.tall = 24; view.target.set(0, 11, 0);
+    cam.fov = state.view === 'sheet' ? 10 : 28; floor.visible = state.view !== 'sheet';
+    if (state.view === 'sheet') { // every fruit from the front, back, side and at an angle
+      var cx = [-51, -17, 17, 51], ry = [0, PI, PI / 2, -0.7];
+      ['Front', 'Back', 'Side', 'Angled'].forEach(function (n, j) { tag(n, cx[j], 112, 26); });
+      FRUITS.forEach(function (q, i) {
+        var y = 84 - i * 28; tag(q.name, -86, y + 11, 30);
+        ry.forEach(function (r, j) { addPiece(root, q, c, { free: true, x: cx[j], y: y, ry: r, glow: false }); });
+      });
+      view.half = 78; view.tall = 62; view.target.set(-20, 56, 0);
+    } else if (state.view === 'rack') {
+      rk = rack(124); root.add(rk);
+      FRUITS.forEach(function (q, i) { addPiece(rk, q, c, { x: -39 + i * 26 }); });
+      view.half = 58; view.tall = 22; view.target.set(0, 11, 0);
     } else if (state.view === 'close') {
       var puck = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 2.4, 48), maple); puck.position.y = 1.2; puck.receiveShadow = true; puck.castShadow = true; root.add(puck);
       addPiece(root, f, c, { free: true, x: 0, y: 2.4 });
       view.half = 22; view.tall = 19; view.target.set(0, 2.4 + (c === 'old' ? R : f.R) * 0.85, 0); view.spin = !reduce;
     } else if (state.view === 'compare') {
-      rk = rack(136); root.add(rk);
-      ['old', 'A', 'B', 'C'].forEach(function (k, i) { addPiece(rk, f, k, { x: -43.5 + i * 29 }); });
+      rk = rack(124); root.add(rk);
+      ['old', 'A', 'B', 'C'].forEach(function (k, i) { addPiece(rk, f, k, { x: -39 + i * 26 }); });
       view.half = 70; view.tall = 24; view.target.set(0, 11, 0);
     } else {
       var top = new THREE.Mesh(new THREE.BoxGeometry(520, 6, 420), walnut); top.position.set(0, -3, -60); top.receiveShadow = true; root.add(top);
-      rk = rack(240); root.add(rk);
-      [[3, 6], [3, 4], [1, 3], [2, 5], [2, 4], [0, 3]].forEach(function (t, i) { addPiece(rk, FRUITS[t[0]], c, { x: -101.5 + i * 29, start: t[1], glow: false }); });
-      var crate = rack(124); crate.position.set(-58, 0, 40); root.add(crate);
-      [[0, 1], [0, 2], [1, 2]].forEach(function (t, i) { addPiece(crate, FRUITS[t[0]], c, { x: -43.5 + i * 29, start: t[1], glow: false }); });
-      var rival = rack(180); rival.position.set(30, 0, -190); rival.rotation.y = PI; root.add(rival);
-      [[2, 3], [3, 5], [1, 4], [0, 2], [3, 3]].forEach(function (t, i) { addPiece(rival, FRUITS[t[0]], c, { x: -58 + i * 29, start: t[1], glow: false }); });
+      rk = rack(216); root.add(rk);
+      [[3, 6], [3, 4], [1, 3], [2, 5], [2, 4], [0, 3]].forEach(function (t, i) { addPiece(rk, FRUITS[t[0]], c, { x: -91 + i * 26, start: t[1], glow: false }); });
+      var crate = rack(112); crate.position.set(-52, 0, 40); root.add(crate);
+      [[0, 1], [0, 2], [1, 2]].forEach(function (t, i) { addPiece(crate, FRUITS[t[0]], c, { x: -39 + i * 26, start: t[1], glow: false }); });
+      var rival = rack(164); rival.position.set(30, 0, -190); rival.rotation.y = PI; root.add(rival);
+      [[2, 3], [3, 5], [1, 4], [0, 2], [3, 3]].forEach(function (t, i) { addPiece(rival, FRUITS[t[0]], c, { x: -52 + i * 26, start: t[1], glow: false }); });
       card(-78, -92, 0.05, 'Hadi', '#4f5bd5', [1, 1, 1]); card(0, -96, -0.04, 'Devi', '#f2b705', [2, 2]); card(78, -90, 0.08, 'Farid', '#e0393e', [3, 3, 3]);
       addPiece(root, FRUITS[3], c, { flat: true, x: 66, y: 0.6, z: -84, start: 5, rot: 0.3 });
       addPiece(root, FRUITS[3], c, { flat: true, x: 92, y: 0.6, z: -92, start: 4, rot: -0.5 });
@@ -629,7 +644,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
     pressed(id, key);
   }
   wire('g-concept', 'concept', build);
-  wire('g-view', 'view', function () { goal.zoom = 1; goal.pitch = state.view === 'table' ? 0.5 : 0.17; goal.yaw = state.view === 'table' ? -0.35 : -0.3; build(); });
+  wire('g-view', 'view', function () { goal.zoom = 1; goal.pitch = state.view === 'table' ? 0.5 : state.view === 'sheet' ? 0.05 : 0.17; goal.yaw = state.view === 'table' ? -0.35 : state.view === 'sheet' ? -0.14 : -0.3; build(); });
   wire('g-fruit', 'fruit', function () { if (state.view === 'rack' || state.view === 'table') { state.view = 'close'; pressed('g-view', 'view'); } build(); });
   wire('g-studio', 'studio', function () { studio(); ask(); });
   document.getElementById('g-cam').addEventListener('click', function (e) {
