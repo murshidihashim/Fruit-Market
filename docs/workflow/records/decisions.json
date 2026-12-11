@@ -3655,7 +3655,7 @@
         "evidence": "Owner, 2026-12-11: \"I feel like we should be able to decide what we want to sell/offer that day. This version seems like you buy the fruits and all is automatically on sale. Can we have that option to select/ add a limit in the number of fruits you sell that day\". Answers to the two questions asked: how to choose, \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\"; whether rivals see it, \"Secret, all at once\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-140",
       "reviewTrigger": "After the owner has played it.",
       "reports": [
@@ -5335,6 +5335,10 @@
     {
       "at": "2026-12-11 12:34",
       "text": "Owner, asked whether to push release 1.36.0 live once the full tests pass: \"push it live afterwards\". Publication of 1.36.0 (PLAN-140: choose what to sell in a Dice Market) is approved. npm run verify:full passed at commit e537a7f (E2E OK, leaks: 0). Path: pull request 47 to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-11 13:02",
+      "text": "1.36.0 published (PLAN-140: choose what to sell in a Dice Market): PR 47 merged to main 262e904 after CI passed (checks and build, verify:full); Deploy LIVE game run 60 succeeded 2026-12-11 13:02 (verify, deploy, smoke test) and tagged v1.36.0 on 262e904. The live page serves the build that carries 1.36.0. Owner: \"push it live afterwards\". The record of 1.35.0 as published reached main in the same merge. Still not done: the owner's own play on a phone, the balance assumptions of REP-159 section 3, renumbering against branch ccr-c53ad95e-f5os1z."
     }
   ]
 }
