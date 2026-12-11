@@ -12,7 +12,7 @@ import {
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
   decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn,
-  applyAction, canPlaceDie, cardPrice, cardVp, dieAt, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf,
+  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf,
   type Action, type Ask, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
 import { Rng } from './rng';
@@ -695,7 +695,7 @@ export const DICE_AI = {
   rivalMayCover: 0.25,
   /** The share of the highest asking price a Normal computer asks when a rival has offered as many dice on the same
    *  customer; lowered by `contestedVp` for each star at stake, and multiplied by `contestedLast` on the last day. */
-  contestedAsk: 0.65,
+  contestedAsk: 0.45,
   contestedVp: 0.1,
   contestedLast: 0.5,
   /** ... and by `contestedRich` when stars are at stake and it has the cash for its next days of buying anyway. */
@@ -814,6 +814,25 @@ function diceStyle(v: GameState, p: number): DiceStyle {
   return { ...DICE_STYLE, ...DICE_PROFILES[id] };
 }
 
+/** The mode's own averages, from the cards of this game (public: every card is printed): what a card that wants a
+ *  fruit asks of it and pays for it, and the stars of an average card (for a card still face down). */
+type DiceAvg = Record<FruitId, { qty: number; max: number }> & { vp: number };
+const DICE_AVG = new WeakMap<object, DiceAvg>();
+function diceAvg(v: GameState): DiceAvg {
+  const cards = customerCards(v.config);
+  let out = DICE_AVG.get(cards);
+  if (!out) {
+    const rules = diceRules(v.config);
+    const by = Object.fromEntries(FRUITS.map((f) => {
+      const ws = cards.flatMap((c) => c.wants).filter((w) => w.fruit === f);
+      return [f, { qty: ws.reduce((a, w) => a + w.qty, 0) / Math.max(1, ws.length), max: ws.reduce((a, w) => a + w.max, 0) / Math.max(1, ws.length) }];
+    })) as Record<FruitId, { qty: number; max: number }>;
+    out = { ...by, vp: Math.round(cards.reduce((a, c) => a + cardVp(rules, c), 0) / Math.max(1, cards.length)) };
+    DICE_AVG.set(cards, out);
+  }
+  return out;
+}
+
 interface Die { fruit: FruitId; pos: number }
 /** A card the Dice Market computer weighs: a customer in the row, one who comes today or tomorrow, or the back of one
  *  of tomorrow's walk-ins (`back`: only the fruit kinds are known). `nights`: how many nights away it is. */
@@ -856,7 +875,7 @@ const diceTakes = (v: GameState, pref: Pref | undefined, d: Die, nights: number)
 
 /** What a card pays for a die of one of its fruits: today's price, or for a later day the printed one. */
 function diceWantPrice(v: GameState, card: DiceCard, w: Want): number {
-  if (card.back) return WANT_AVG[w.fruit].max;
+  if (card.back) return diceAvg(v)[w.fruit].max;
   return card.nights > 0 ? Math.max(1, w.max) : effectiveMax(v, w, card.generous);
 }
 
@@ -875,7 +894,7 @@ function diceCards(v: GameState, p: number, ahead: boolean, backs: boolean): Dic
   if (ahead && backs) {
     for (const c of before ? v.nextQueue : v.queue) {
       if (c.seenBy?.includes(p)) cards.push({ id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, nights: 1 });
-      else cards.push({ id: c.id, wants: c.wants.map((w) => ({ fruit: w.fruit, qty: Math.max(1, Math.round(WANT_AVG[w.fruit].qty)), max: WANT_AVG[w.fruit].max })), vp: rules.vp.mixed, nights: 1, back: true });
+      else cards.push({ id: c.id, wants: c.wants.map((w) => ({ fruit: w.fruit, qty: Math.max(1, Math.round(diceAvg(v)[w.fruit].qty)), max: diceAvg(v)[w.fruit].max })), vp: diceAvg(v).vp, nights: 1, back: true });
     }
   }
   return cards;
@@ -1017,7 +1036,7 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
       const perStall = wait === 1 && lv.backs ? seen / n : (seen + usual * (n - (wait === 1 ? 1 : 0))) / n;
       const spare = count(rack, f) * (st.spread ? 1 + st.spread : 1);
       const chance = Math.min(DICE_AI.specMax, DICE_AI.specChance * perStall / Math.max(0.01, CARD_AVG[f]) * (1 + 0.15 * (days - 1))) * DICE_AI.specDecay ** spare;
-      const value = chance * (WANT_AVG[f].max + vpW * 0.3) * st.ahead * (f === 'mango' ? st.mango : 1) + (st.spread && count(pl.stock, f) === 0 ? st.spread : 0);
+      const value = chance * (diceAvg(v)[f].max + vpW * 0.3) * st.ahead * (f === 'mango' ? st.mango : 1) + (st.spread && count(pl.stock, f) === 0 ? st.spread : 0);
       const cost = buyCost(v, p, f, pos);
       if (pl.cash - cost < st.reserve) continue;
       const score = value - cost - (st.cheap ? cost * 0.3 : 0);
@@ -1035,7 +1054,7 @@ const mangoFreeDay = (v: GameState, day: number): boolean => mangoFree(v, day);
  *  gone tonight; more when tomorrow's regular wants it). */
 function diceKeep(v: GameState, d: Die, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): number {
   if (v.day >= v.config.days || diceAged(v, d.pos, 1) < 0) return 0;
-  let keep = DICE_AI.keep * WANT_AVG[d.fruit].max;
+  let keep = DICE_AI.keep * diceAvg(v)[d.fruit].max;
   const next = v.forecast;
   const w = lv.ahead && next ? next.wants.find((x) => x.fruit === d.fruit) : undefined;
   if (w && next && diceTakes(v, next.pref, d, 1)) keep = Math.max(keep, DICE_AI.keepRegular * (Math.max(1, w.max) + (diceVpWorth(v, st) * (next.vp ?? 0)) / Math.max(1, next.wants.reduce((a, x) => a + x.qty, 0))));

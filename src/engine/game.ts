@@ -219,14 +219,14 @@ export interface DiceSettings {
   topUp: number;
   /** The lorry's printed load is multiplied by this (rounded up). 1: the printed load. */
   supplyMult: number;
-  /** ... and then this many dice of each fruit are added (or, below 0, taken off; never below none). A simulation's
-   *  lever: 0 by default. A fruit the lorry did not bring stays away. */
+  /** ... and then this many dice of each fruit are added (or, below 0, taken off; never below none). A fruit the lorry
+   *  did not bring stays away. */
   supplyShift: Record<FruitId, number>;
-  /** Added to what a customer card pays for a die of each fruit (never a guest's fixed price; never below $1). A
-   *  simulation's lever: 0 by default. */
+  /** Added to what a customer card pays for a die of each fruit, after `priceTable` (never a guest's fixed price; never
+   *  below $1). A simulation's lever: 0 by default. */
   priceShift: Record<FruitId, number>;
-  /** A simulation's lever: for a fruit, the price a card pays instead of a printed one (printed price to new price),
-   *  before `priceShift` and the day's event. Empty by default. */
+  /** The mode's own customer prices: for a fruit, what a Dice Market card pays in place of the standard card's price
+   *  (standard price to Dice Market price). The cards of a Dice Market game carry these prices (see `customerCards`). */
   priceTable: Partial<Record<FruitId, Record<number, number>>>;
   /** What a die costs at the Wholesale Market, by fruit and freshness (`unripe`: a green die), before today's event
    *  and Bargain Hunter. */
@@ -254,9 +254,10 @@ export interface DiceSettings {
   sharpEars: { two: number; more: number };
   /** Pasar Malam: what the hawker pays for a die. */
   hawker: number;
-  /** The stars on a customer card, by what it asks for: `plain` one fruit kind and no mango; `mixed` two kinds without a
-   *  mango, or exactly one mango; `rich` two or more mangoes, or a Premium (Fresh only) card. */
-  vp: { plain: number; mixed: number; rich: number };
+  /** The stars on a customer card, by how hard its order is to fill: `base` for every card; plus `big` for a big order
+   *  (four fruits, or three of one kind); plus `mangoes` for two or more mangoes; plus `fresh` for a Premium (Fresh only)
+   *  card; never more than `max`. */
+  vp: { base: number; big: number; mangoes: number; fresh: number; max: number };
   /** The stars on a card by its name, ahead of the rule above: the event guests, and any card a simulation names. */
   cardVp: Record<string, number>;
   /** Is the mode's own set of 12 extra customer cards in the deck (48 cards) or not (36)? */
@@ -268,9 +269,14 @@ export const DICE_RULES: DiceSettings = {
   nestEgg: 5,
   topUp: 4,
   supplyMult: 1,
-  supplyShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  supplyShift: { blueberry: 1, watermelon: 1, apple: 1, mango: 0 },
   priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
-  priceTable: {},
+  priceTable: {
+    blueberry: { 4: 3, 5: 3, 6: 4 },
+    watermelon: { 5: 4, 6: 4, 7: 5, 8: 5 },
+    apple: { 5: 4, 6: 4, 7: 5, 8: 5 },
+    mango: { 10: 6, 11: 7, 12: 7, 13: 8 },
+  },
   cost: {
     blueberry: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
     watermelon: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
@@ -289,7 +295,7 @@ export const DICE_RULES: DiceSettings = {
   tipJar: 2,
   sharpEars: { two: 1, more: 2 },
   hawker: 3,
-  vp: { plain: 1, mixed: 2, rich: 3 },
+  vp: { base: 1, big: 1, mangoes: 1, fresh: 1, max: 3 },
   cardVp: { 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 },
   extraCards: true,
 };
@@ -309,32 +315,58 @@ export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' 
 export function diceRules(c: GameConfig): DiceSettings {
   const o = c.diceRules;
   if (!o) return DICE_RULES;
-  const cost = Object.fromEntries(FRUITS.map((f) => [f, { ...DICE_RULES.cost[f], ...o.cost?.[f] }])) as DiceSettings['cost'];
-  return {
-    ...DICE_RULES, ...o, cost,
-    supplyShift: { ...DICE_RULES.supplyShift, ...o.supplyShift },
-    priceShift: { ...DICE_RULES.priceShift, ...o.priceShift },
-    vp: { ...DICE_RULES.vp, ...o.vp },
-    cardVp: { ...DICE_RULES.cardVp, ...o.cardVp },
-    sharpEars: { ...DICE_RULES.sharpEars, ...o.sharpEars },
-  };
+  // One settings object for each set of replacements, however often the game's state is copied.
+  let r = DICE_MERGED.get(o);
+  if (r) return r;
+  const key = JSON.stringify(o);
+  r = DICE_MERGED_BY_TEXT.get(key);
+  if (!r) {
+    const cost = Object.fromEntries(FRUITS.map((f) => [f, { ...DICE_RULES.cost[f], ...o.cost?.[f] }])) as DiceSettings['cost'];
+    r = {
+      ...DICE_RULES, ...o, cost,
+      supplyShift: { ...DICE_RULES.supplyShift, ...o.supplyShift },
+      priceShift: { ...DICE_RULES.priceShift, ...o.priceShift },
+      vp: { ...DICE_RULES.vp, ...o.vp },
+      cardVp: { ...DICE_RULES.cardVp, ...o.cardVp },
+      sharpEars: { ...DICE_RULES.sharpEars, ...o.sharpEars },
+    };
+    DICE_MERGED_BY_TEXT.set(key, r);
+  }
+  DICE_MERGED.set(o, r);
+  return r;
 }
+const DICE_MERGED = new WeakMap<DiceOverrides, DiceSettings>();
+const DICE_MERGED_BY_TEXT = new Map<string, DiceSettings>();
 
 /** The stars (VP) a customer card prints in a Dice Market (see DiceSettings.vp and cardVp). */
 export function cardVp(rules: DiceSettings, card: CustomerCard): number {
   const named = rules.cardVp[card.name];
   if (named !== undefined) return named;
   const mangoes = card.wants.reduce((a, w) => a + (w.fruit === 'mango' ? w.qty : 0), 0);
+  const pieces = card.wants.reduce((a, w) => a + w.qty, 0);
   const kinds = new Set(card.wants.map((w) => w.fruit)).size;
-  if (mangoes >= 2 || prefOf(card.name) === 'premium') return rules.vp.rich;
-  return mangoes === 1 || kinds >= 2 ? rules.vp.mixed : rules.vp.plain;
+  const v = rules.vp;
+  return Math.min(v.max, v.base + (pieces >= 4 || (kinds === 1 && pieces >= 3) ? v.big : 0) + (mangoes >= 2 ? v.mangoes : 0) + (prefOf(card.name) === 'premium' ? v.fresh : 0));
 }
 
 /** The customer deck of a game: the 36 cards; in a Dice Market its own 48 (unless the set-up leaves the extra 12 out).
  *  A deck holds indexes into this list. */
 export function customerCards(c: GameConfig): CustomerCard[] {
-  return diceOn(c) && diceRules(c).extraCards ? DICE_CUSTOMER_CARDS : CUSTOMER_CARDS;
+  if (!diceOn(c)) return CUSTOMER_CARDS;
+  const r = diceRules(c);
+  let cards = DICE_PRICED.get(r);
+  if (!cards) {
+    // The mode's own prices: the same people and orders, each fruit paid by `priceTable` (and a simulation's `priceShift`).
+    cards = (r.extraCards ? DICE_CUSTOMER_CARDS : CUSTOMER_CARDS).map((card) => ({
+      ...card, wants: card.wants.map((w) => ({ ...w, max: Math.max(1, (r.priceTable[w.fruit]?.[w.max] ?? w.max) + r.priceShift[w.fruit]) })),
+    }));
+    DICE_PRICED.set(r, cards);
+  }
+  return cards;
 }
+/** The priced card list of each set of Dice Market numbers, made once (`diceRules` must hand back the same object for the
+ *  same game: see there). */
+const DICE_PRICED = new WeakMap<DiceSettings, CustomerCard[]>();
 
 /** Dice Market 2.0, the Offer step: one die a stall has placed against a customer, in the open. The die stays on the
  *  stall's rack (at `pos`) until it is sold; dice of a fruit at the same position are alike, so this names it fully. */
@@ -658,12 +690,7 @@ export function effectiveMax(s: GameState, w: Want, generous?: boolean): number 
   // An event customer's printed price is final: today's event modifiers are not added a second time (rules 20: nothing
   // is added on the last day either).
   if (w.fixed) return Math.max(1, w.max);
-  let base = s.config.street ? STREET_PRICE[w.fruit] + (generous ? GENEROUS_BONUS : 0) : w.max;
-  // Dice Market 2.0: a simulation may reprice the cards (`priceTable`, `priceShift`); by default nothing changes.
-  if (diceOn(s.config) && s.config.diceRules) {
-    const r = diceRules(s.config);
-    base = (r.priceTable[w.fruit]?.[base] ?? base) + r.priceShift[w.fruit];
-  }
+  const base = s.config.street ? STREET_PRICE[w.fruit] + (generous ? GENEROUS_BONUS : 0) : w.max;
   return Math.max(1, base + priceMod(s, w.fruit));
 }
 

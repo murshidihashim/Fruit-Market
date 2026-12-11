@@ -7,7 +7,7 @@ import { DICE_LEVEL, DICE_PROFILES, DICE_PROFILE_IDS, aiStep, autoplay, diceActi
 import { DICE_CUSTOMER_CARDS, FARMER_CARDS, FRUITS, prefOf, type FruitId } from '../src/engine/data';
 import {
   DICE_RULES, activePlayer, beginBuying, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, cardPrice, cardVp, count, diceRules, emptyStock,
-  finishReveal, maxAsk, minAsk, newGame, offerCustomers, placeDie, passOffer, placedBy, rowCustomers, shelfSize, vpOf,
+  finishReveal, maxAsk, minAsk, newGame, offerCustomers, placeDie, passOffer, placedBy, customerCards, shelfSize, vpOf,
   type Customer, type DiceProfile, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
 
@@ -169,7 +169,7 @@ describe('Dice Market computers: legal moves, from public information only', () 
     }
   });
   it('simulation settings (prices, lorry loads, cash, stars) are honoured and the computers still play legally', () => {
-    const over = { diceRules: { startCash: 6, topUp: 2, supplyMult: 1.5, supplyShift: { apple: -1 }, priceShift: { mango: -3, blueberry: 1 }, minAsk: 2, vp: { rich: 5 } } };
+    const over = { diceRules: { startCash: 6, topUp: 2, supplyMult: 1.5, supplyShift: { apple: -1 }, priceShift: { mango: -3, blueberry: 1 }, minAsk: 2, vp: { max: 5, mangoes: 3 } } };
     const r = audit(config(4, 9, over), false);
     expect(r.end.players.every((p) => p.cash >= 0)).toBe(true);
   });
@@ -309,33 +309,34 @@ describe('Dice Market computers: buying', () => {
 });
 
 describe('Dice Market: a simulation\'s levers on prices and lorry loads', () => {
-  it('by default nothing moves: the card\'s printed price and the lorry\'s printed load', () => {
+  it('by default: the mode\'s price table, no price shift, and one more die of each fruit but mango on the lorry', () => {
     const s = newGame(config(4, 12));
     expect(diceRules(s.config)).toBe(DICE_RULES);
     expect(DICE_RULES.priceShift).toEqual({ blueberry: 0, watermelon: 0, apple: 0, mango: 0 });
-    expect(DICE_RULES.supplyShift).toEqual({ blueberry: 0, watermelon: 0, apple: 0, mango: 0 });
-    expect(DICE_RULES.priceTable).toEqual({});
-    const card = FARMER_CARDS.find((c) => FRUITS.every((f) => (s.delivery[f] ?? 0) === c.table[4][f]));
+    expect(DICE_RULES.supplyShift).toEqual({ blueberry: 1, watermelon: 1, apple: 1, mango: 0 });
+    expect(DICE_RULES.priceTable).toEqual({ blueberry: { 4: 3, 5: 3, 6: 4 }, watermelon: { 5: 4, 6: 4, 7: 5, 8: 5 }, apple: { 5: 4, 6: 4, 7: 5, 8: 5 }, mango: { 10: 6, 11: 7, 12: 7, 13: 8 } });
+    const card = FARMER_CARDS.find((c) => FRUITS.every((f) => (s.delivery[f] ?? 0) === (c.table[4][f] > 0 ? c.table[4][f] + DICE_RULES.supplyShift[f] : 0)));
     expect(card).toBeDefined();
   });
   it('priceShift and priceTable change what a card pays; supplyShift and supplyMult what the lorry brings', () => {
     const plain = newGame(config(4, 12));
-    const moved = newGame(config(4, 12, { diceRules: { priceShift: { watermelon: -2 }, priceTable: { blueberry: { 5: 9 } }, supplyMult: 2, supplyShift: { apple: 1 } } }));
+    const moved = newGame(config(4, 12, { diceRules: { priceShift: { watermelon: -2 }, priceTable: { blueberry: { 5: 9 } }, supplyMult: 2, supplyShift: { apple: 3 } } }));
     for (const f of FRUITS) {
+      const usual = DICE_RULES.supplyShift[f];
       const base = plain.delivery[f] ?? 0;
-      expect(moved.delivery[f] ?? 0).toBe(base === 0 ? 0 : base * 2 + (f === 'apple' ? 1 : 0));
+      expect(moved.delivery[f] ?? 0).toBe(base === 0 ? 0 : (base - usual) * 2 + (f === 'apple' ? 3 : usual));
     }
-    const row = (g: GameState) => { let t = beginBuying(g); for (let i = 0; i < 200 && t.phase === 'buy'; i++) t = aiStep(t)!; return t; };
-    const a = structuredClone(plain);
-    const b = structuredClone(moved);
-    for (const g of [a, b]) { g.forecast = customer(101, 'Bala', 4); g.queue = [customer(102, 'Aisyah', 4, true)]; g.event = null; }
-    const ra = row(a);
-    const rb = row(b);
-    const bala = (g: GameState) => rowCustomers(g).find((c) => c.name === 'Bala')!;
-    const aisyah = (g: GameState) => rowCustomers(g).find((c) => c.name === 'Aisyah')!;
-    expect(cardPrice(ra, bala(ra), 'blueberry')).toBe(5);
-    expect(cardPrice(rb, bala(rb), 'blueberry')).toBe(9);
-    expect(cardPrice(ra, aisyah(ra), 'watermelon')).toBe(7);
-    expect(cardPrice(rb, aisyah(rb), 'watermelon')).toBe(5);
+    const price = (g: GameState, name: string, f: FruitId) => customerCards(g.config).find((c) => c.name === name)!.wants.find((w) => w.fruit === f)!.max;
+    // Bala: 2 blueberries at $5 on the standard card; Aisyah: 3 watermelons at $7
+    expect(price(plain, 'Bala', 'blueberry')).toBe(3);
+    expect(price(moved, 'Bala', 'blueberry')).toBe(9);
+    expect(price(plain, 'Aisyah', 'watermelon')).toBe(5);
+    expect(price(moved, 'Aisyah', 'watermelon')).toBe(5); // the replaced table names no watermelon price: 7, less 2
+    // and a customer in the row pays what its card says
+    const g = structuredClone(moved);
+    const card = customerCards(g.config).find((c) => c.name === 'Bala')!;
+    const c = { ...customer(101, 'Bala', 4), wants: card.wants.map((w) => ({ ...w })) };
+    g.event = null;
+    expect(cardPrice(g, c, 'blueberry')).toBe(9);
   });
 });

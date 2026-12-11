@@ -44,7 +44,7 @@ export function DiceHowTo() {
       </ol>
       <p>The winner is paid its asking price and its dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other stall's dice stay on their racks.</p>
       <h3 class="ht-h3">Stars</h3>
-      <p>{R.vp.plain} star: one kind of fruit, no mango. {R.vp.mixed} stars: two kinds without a mango, or exactly one mango. {R.vp.rich} stars: two or more mangoes, or a Fresh-only card. Guests an event brings: {guests}.</p>
+      <p>Every card starts at {R.vp.base} star. Add {R.vp.big} for a big order (four fruits, or three of one kind), {R.vp.mangoes} for two or more mangoes, and {R.vp.fresh} for a Fresh-only card, up to {R.vp.max} stars. The stars are printed on the card. Guests an event brings: {guests}.</p>
       <h3 class="ht-h3">Evening and night</h3>
       <p>Play a favour card or build an upgrade if you can (upgrades are sold on Day 3 and Day 6). Then every die drops by one and Green mangoes ripen.</p>
     </>
