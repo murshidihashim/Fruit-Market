@@ -51,8 +51,8 @@
     {
       "id": "T6",
       "text": "npm run verify:full (browser tests of the existing game) passes",
-      "result": "NOT RUN",
-      "evidence": "A run on 2026-12-11 ended \"E2E OK\", but files were being edited for PLAN-138 while it ran, so it does not count. To be run again on the final code (PLAN-138 T5)"
+      "result": "PASS",
+      "evidence": "npm run verify:full on 2026-12-11 at commit 341d2a7, nothing else changing: 1,471 unit tests, build, solo game, performance budget, online match with a leaver (leaks: 0), reconnect stress and quick match all passed (\"E2E OK\", exit 0)"
     },
     {
       "id": "T7",

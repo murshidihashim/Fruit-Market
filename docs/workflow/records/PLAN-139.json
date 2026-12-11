@@ -41,8 +41,8 @@
     {
       "id": "T5",
       "text": "npm run verify:full passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "Not run yet on the final code"
+      "result": "PASS",
+      "evidence": "npm run verify:full on 2026-12-11 at commit 341d2a7, nothing else changing: 1,471 unit tests, build, solo game, performance budget, online match with a leaver (leaks: 0), reconnect stress and quick match all passed (\"E2E OK\", exit 0)"
     },
     {
       "id": "T6",
