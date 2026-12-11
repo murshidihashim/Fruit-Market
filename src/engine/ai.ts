@@ -772,6 +772,33 @@ function dicePickPurchase(state: GameState, p: number): { f: FruitId; pos: numbe
   return null;
 }
 
+/** PLAN-140: the dice a Dice Market computer puts on sale: just those for the cards it can fill alone, in the order
+ *  the row is served; everything else stays on its rack. A Normal or Hard computer offers its freshest dice when a
+ *  rival's open rack could fill the same card. On Pasar Malam the oldest die of each other fruit goes out for the hawker. */
+export function dicePlanCrate(state: GameState, p: number): { stall: Stall; crate: Crate } {
+  const s = planView(state, p);
+  const pl = s.players[p];
+  const lv = level(s, p);
+  const avail = cloneStock(pl.stock);
+  const crate: Crate = {};
+  const put = (f: FruitId, i: number) => { (crate[f] ??= pl.stock[f].map(() => 0))[i]++; avail[f][i]--; };
+  for (const c of rowCustomers(s)) {
+    const card: DiceCard = { wants: c.wants, pref: c.pref, generous: c.generous, nights: 0 };
+    // PLAN-138: every rack stands open on the table, so a computer reads its rivals' shelves as a person can.
+    const contested = lv !== 'easy' && state.players.some((r, i) => i !== p && diceTake(cloneStock(r.stock), card).short === 0);
+    const take = diceTake(avail, card, contested);
+    if (take.short > 0) continue;
+    for (const f of FRUITS) for (const i of take.used[f] ?? []) put(f, i);
+  }
+  if (s.event?.hawker) {
+    for (const f of FRUITS) {
+      const i = avail[f].findIndex((n, k) => n > 0 && k < FRUIT[f].ripe.length);
+      if (i >= 0) put(f, i);
+    }
+  }
+  return { stall: crateCounts(crate), crate };
+}
+
 /** Performs one action for the AI whose turn it is. Returns null when it is not an AI's turn. */
 export function aiStep(s: GameState): GameState | null {
   if (s.phase === 'morning' || s.phase === 'reveal' || s.phase === 'over') return null;
@@ -809,6 +836,10 @@ export function aiActFor(s: GameState, p: number): GameState | null {
       if (pick) return buy(s, p, pick.f, pick.pos);
     }
     return endBuyTurn(s, p);
+  }
+  if (s.phase === 'stall' && diceOn(s.config)) {
+    const plan = dicePlanCrate(s, p);
+    return openStall(s, p, plan.stall, Object.keys(plan.crate).length ? plan.crate : undefined);
   }
   if (s.phase === 'stall') return openStall(s, p, planStall(s, p));
   if (s.phase === 'bid') {

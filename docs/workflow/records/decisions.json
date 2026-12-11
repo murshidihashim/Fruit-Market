@@ -3580,7 +3580,7 @@
         "evidence": "Owner, 2026-12-10 and 2026-12-11: \"changing the fruits to be a dice based on what we've discussed, and changing the demand fulfilling mechanics and the rush mechanics so that it's all or nothing. Do this on a different game mode in the current live game so that I can see the difference.\" Answers to the questions asked: rush rule \"One stall, whole order\" with \"players earning the value of the card after winning the order\"; scope \"Classic, with switches\"; where \"Live, vs computers\"; payment \"No prices; card value only\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-137",
       "reviewTrigger": "After the owner has played it; before any of these rules go into the physical edition's rules (DEC-143 is still proposed).",
       "reports": [
@@ -3605,7 +3605,7 @@
         "evidence": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-138",
       "reviewTrigger": "When the owner has played it; when the two fruits' lives are decided.",
       "reports": [
@@ -3630,11 +3630,36 @@
         "evidence": "Owner, 2026-12-11, answering the two questions of REP-160: \"1 maintain first the fruit so that we dont need to balance 2. sell straight from the rack\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-139",
       "reviewTrigger": "After the owner has played it.",
       "reports": [
         "REP-161"
+      ]
+    },
+    {
+      "id": "DEC-147",
+      "title": "Dice Market trial: a stall chooses in secret what is on sale",
+      "question": "Should a Dice Market stall decide what it offers each day, and do rivals see that choice?",
+      "choice": "Yes. After buying, each stall chooses which of its ripe dice are on sale today. The rest stay on its rack for another day and still drop by one tonight. The choice is made by all stalls in secret and shown at the bell; racks stay public. This replaces the part of DEC-146 that put every ripe piece on sale by itself; the fruit lives of DEC-146 stay.",
+      "rationale": "Owner, 2026-12-11: \"I feel like we should be able to decide what we want to sell/offer that day. This version seems like you buy the fruits and all is automatically on sale. Can we have that option to select/ add a limit in the number of fruits you sell that day\". Answers to the two questions asked: how to choose, \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\"; whether rivals see it, \"Secret, all at once\".",
+      "impact": {
+        "player": "Dice Market only: the day is morning, buy, choose, rush, evening. A stall can keep fruit for tomorrow's customers, and keep an old die out of a contest so its fresher die is handed over.",
+        "technical": "The PLAN-139 block in customersArrive (src/engine/game.ts) is removed, so the standard stocking step runs; dicePlanCrate is back in src/engine/ai.ts; startingCrate in src/ui/panel.tsx starts full in a Dice Market.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11: \"I feel like we should be able to decide what we want to sell/offer that day. This version seems like you buy the fruits and all is automatically on sale. Can we have that option to select/ add a limit in the number of fruits you sell that day\". Answers to the two questions asked: how to choose, \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\"; whether rivals see it, \"Secret, all at once\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-140",
+      "reviewTrigger": "After the owner has played it.",
+      "reports": [
+        "REP-162"
       ]
     }
   ],
@@ -5298,6 +5323,18 @@
     {
       "at": "2026-12-11 10:20",
       "text": "Owner: \"push it live\". Publication of release 1.35.0 (PLAN-137, PLAN-138, PLAN-139: the Dice Market trial) is approved. Path: pull request to main, CI, merge, Deploy LIVE game. Also corrected here: release 1.34.1 was still marked candidate although it was published on 2026-11-28 (Deploy LIVE game run 58 succeeded at main 97b9cb6; tag v1.34.1 exists); it is now marked published."
+    },
+    {
+      "at": "2026-12-11 10:51",
+      "text": "1.35.0 published (PLAN-137, PLAN-138, PLAN-139: the Dice Market trial): PR 46 merged to main e0a89b9 after CI passed (checks and build, verify:full); Deploy LIVE game run 59 succeeded 2026-12-11 10:51 (verify, deploy, smoke test) and tagged v1.35.0 on e0a89b9. The live page serves a build that carries 1.35.0 and the Dice Market text. Owner: \"push it live\". Still not done: the owner's own play on a phone, the balance assumptions of REP-159 section 3, renumbering against branch ccr-c53ad95e-f5os1z."
+    },
+    {
+      "at": "2026-12-11 12:09",
+      "text": "Owner asked to choose what a Dice Market stall sells each day (\"select/ add a limit in the number of fruits you sell that day\") and answered the two questions: \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\" and \"Secret, all at once\". PLAN-140 and DEC-147 approved for building; REP-162; release candidate 1.36.0. DEC-146's \"sell straight from the rack\" is replaced by this; its fruit lives stay. Not published; no pull request. The record of 1.35.0 as published (commit 2295353) is on the same branch and is not on main yet."
+    },
+    {
+      "at": "2026-12-11 12:34",
+      "text": "Owner, asked whether to push release 1.36.0 live once the full tests pass: \"push it live afterwards\". Publication of 1.36.0 (PLAN-140: choose what to sell in a Dice Market) is approved. npm run verify:full passed at commit e537a7f (E2E OK, leaks: 0). Path: pull request 47 to main, CI, merge, Deploy LIVE game."
     }
   ]
 }

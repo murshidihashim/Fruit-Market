@@ -5,7 +5,7 @@ import { boxOf } from './anim';
 import { believe, planPrices } from '../engine/ai';
 import { FAVOURS, FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, acceptsStage, lookOf, stageAt, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import {
-  canPlayFavour, canUpgrade, count, crateCounts, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadePick, shelfSize,
+  canPlayFavour, canUpgrade, count, crateCounts, diceOn, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadePick, shelfSize,
   validatePrices, type Crate, type Customer, type GameState, type Post,
 } from '../engine/game';
 import { closingNote, heatwaveLine, tonightText } from '../engine/story';
@@ -51,6 +51,8 @@ export function FavourRow({ s, p, phase, onCard }: { s: GameState; p: number; ph
 /** Where filling your stall starts: nothing out (owner's choice, PLAN-061); you add each piece yourself. */
 export function startingCrate(s: GameState, p: number): Crate {
   const pl = s.players[p];
+  // PLAN-140, Dice Market: every ripe die starts on sale; the stall takes off what it wants to keep for another day.
+  if (diceOn(s.config)) return Object.fromEntries(FRUITS.map((f) => [f, pl.stock[f].map((n, pos) => (pos < FRUIT[f].ripe.length ? n : 0))])) as Crate;
   return Object.fromEntries(FRUITS.map((f) => [f, new Array<number>(pl.stock[f].length).fill(0)])) as Crate;
 }
 
@@ -128,8 +130,8 @@ export function shelfRowText(s: GameState, p: number, f: FruitId, pos: number): 
 export function ownedLine(n: number, k: number | null): string {
   return k === null ? `${n} owned · not ripe` : `${n} owned`;
 }
-export function rowWords(f: FruitId, word: string, n: number, k: number | null): string {
-  return `${FRUIT[f].name}, ${word}: ${n} owned${k === null ? ', not ripe yet' : `, ${k} in your crate, ${n - k} stay on your shelf`}`;
+export function rowWords(f: FruitId, word: string, n: number, k: number | null, dice = false): string {
+  return `${FRUIT[f].name}, ${word}: ${n} owned${k === null ? ', not ripe yet' : dice ? `, ${k} on sale today, ${n - k} kept on your rack` : `, ${k} in your crate, ${n - k} stay on your shelf`}`;
 }
 
 /** PLAN-123: what tonight costs a row, as a tag that stands out: it spoils tonight, or (a Fresh piece) it is Okay
@@ -150,6 +152,7 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
   onStep: (f: FruitId, pos: number, d: number, row?: Element | null) => void;
 }) {
   const pl = s.players[p];
+  const dice = diceOn(s.config);
   const counts = crateCounts(crate);
   const total = FRUITS.reduce((a, f) => a + (counts[f] ?? 0), 0);
   const ripe = count(pl.stock, undefined, true);
@@ -163,9 +166,9 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
     <div class={`ds-stock stall-panel ${waiting ? 'waiting' : ''}`}>
       {/* The heading and your crate stay in view while a long shelf scrolls under them. */}
       <div class="ds-stick">
-        <div class="ds-lab-row"><b class="ds-lab">Fill your crate</b><span>{total} of {ripe} ripe in your crate</span></div>
-        <div class="ds-crate" id="my-crate" aria-label={`Your crate: ${total} in it`}>
-          <i class="ds-sw" aria-hidden="true" /><span class="ds-lab">Your crate</span>
+        <div class="ds-lab-row"><b class="ds-lab">{dice ? 'Choose what to sell today' : 'Fill your crate'}</b><span>{dice ? `${total} of ${ripe} on sale` : `${total} of ${ripe} ripe in your crate`}</span></div>
+        <div class="ds-crate" id="my-crate" aria-label={dice ? `On sale today: ${total}` : `Your crate: ${total} in it`}>
+          <i class="ds-sw" aria-hidden="true" /><span class="ds-lab">{dice ? 'On sale today' : 'Your crate'}</span>
           <span class="ds-pcs">
             {pieces.length ? pieces.map((x) => <span class={`crate-piece ds-pcx st-${x.stage}`} data-box={boxKey(x.f, x.pos)}>{diceMode() ? <Gem f={x.f} pos={x.pos} size={24} /> : <><Fruit id={x.f} size={18} stage={x.stage} /><i class={`ds-lamp st-${x.stage}`}>{pieceMark(x.stage, x.pos)}</i></>}</span>)
               : total === 0 && <span class="ds-none">empty</span>}
@@ -180,7 +183,7 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
           const sell = stage !== 'unripe';
           const word = STAGE_WORD[stage];
           return (
-            <div class={`ds-srow ${f} ${sell ? '' : 'off'} ${k ? 'in' : ''}`} data-box={boxKey(f, pos)} aria-label={rowWords(f, word, n, sell ? k : null)}>
+            <div class={`ds-srow ${f} ${sell ? '' : 'off'} ${k ? 'in' : ''}`} data-box={boxKey(f, pos)} aria-label={rowWords(f, word, n, sell ? k : null, dice)}>
               <div class="ds-info-cell">
                 {diceMode() ? <Gem f={f} pos={pos} size={40} /> : <><i class={`ds-lamp lg st-${stage}`} aria-hidden="true">{pieceMark(stage, pos)}</i><Fruit id={f} size={26} stage={stage} /></>}
                 <span class="ds-txt"><b>{ownedLine(n, sell ? k : null)}</b><span>{shelfRowText(s, p, f, pos)}</span>{rowWarn(s, p, f, pos)}</span>
@@ -188,19 +191,21 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
               {sell && !waiting && (
                 <span class="mini-step">
                   <button type="button" class="ds-st" aria-label={`One less ${word} ${FRUIT[f].name.toLowerCase()}`} disabled={k <= 0} onClick={(e) => onStep(f, pos, -1, e.currentTarget.closest('.ds-srow'))}>−</button>
-                  <b class="ds-amt"><span>{k}</span><small>in crate</small></b>
+                  <b class="ds-amt"><span>{k}</span><small>{dice ? 'on sale' : 'in crate'}</small></b>
                   <button type="button" class="ds-st" aria-label={`One more ${word} ${FRUIT[f].name.toLowerCase()}`} disabled={k >= n} onClick={(e) => onStep(f, pos, 1, e.currentTarget.closest('.ds-srow'))}>+</button>
                 </span>
               )}
-              {sell && waiting && <b class="ds-amt still"><span>{k}</span><small>in crate</small></b>}
+              {sell && waiting && <b class="ds-amt still"><span>{k}</span><small>{dice ? 'on sale' : 'in crate'}</small></b>}
             </div>
           );
         })}
       </div>
       <div class="ds-note">
-        <b class="ds-lab">Only the crate sells today</b>
-        <span>Your crate is filled from your shelf. Pieces in it still take their shelf space ({count(pl.stock)} of {shelfSize(pl)} used).</span>
-        <span>Rivals see how many pieces are in your crate, but not which fruit or your price.</span>
+        <b class="ds-lab">{dice ? 'Only what is on sale can be sold today' : 'Only the crate sells today'}</b>
+        {dice ? <span>A die you keep back stays on your rack for another day. It still drops by one tonight.</span>
+          : <span>Your crate is filled from your shelf. Pieces in it still take their shelf space ({count(pl.stock)} of {shelfSize(pl)} used).</span>}
+        {dice ? <span>Rivals see your rack, but not which dice you put on sale until the bell. A customer buys their whole card from one stall; the fresher dice win.</span>
+          : <span>Rivals see how many pieces are in your crate, but not which fruit or your price.</span>}
       </div>
     </div>
   );
@@ -218,7 +223,7 @@ export function StallBar({ total, onSubmit, onAuto, stake }: { total: number; on
         )}
         <button type="button" class="btn primary big wide tk-go" onClick={onSubmit}>
           {/* PLAN-123: the step this button leads to is secret pricing, so it says so (it said "Open my stall") */}
-          {total ? <>Set secret prices <small class="btn-sub">{total} out</small></>
+          {total ? <>{diceMode() ? 'Open my stall' : 'Set secret prices'} <small class="btn-sub">{total} {diceMode() ? 'on sale' : 'out'}</small></>
             : stake !== undefined ? <>Deliver nothing today <small class="btn-sub">${stake} stake lost</small></>
             : 'Sell nothing today'}
         </button>

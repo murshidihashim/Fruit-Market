@@ -465,8 +465,11 @@ edition's direction; every other mode plays by the rules above, and the rules ve
 - **Racks are public (PLAN-138).** A piece is a gemstone die with one side for each day of its fruit (blueberry
   triangle, watermelon square, mango pentagon, apple hexagon), all one size. Each stall's pieces stand on its rack
   for the whole table to read.
-- **No crate (PLAN-139).** A stall sells straight from its rack: every ripe piece it owns is for sale, and the rush
-  starts when the last stall has bought. The day is morning, buy, rush, evening.
+- **Choose what to sell (PLAN-140; PLAN-139 had put every ripe piece on sale by itself).** After buying, each stall
+  chooses in secret which of its ripe dice are on sale today. A die it keeps back stays on its rack for another day
+  and still drops by one tonight. Rivals see the rack but not the choice, which is shown at the bell. Only dice on
+  sale can fill a card, and a stall still hands over the oldest of them that suit. The day is morning, buy, choose,
+  rush, evening.
 - A trial game sends no match record, is not counted in the stall's records and earns no stamps.
 
 ## What changed from the paper draft

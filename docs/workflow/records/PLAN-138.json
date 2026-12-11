@@ -59,9 +59,9 @@
     "evidence": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\". Approves this change to the trial mode. Publishing is a separate approval.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.35.0 (candidate)",
-  "build": "branch claude/sweet-keller-1f6b5l",
+  "delivery": "released",
+  "release": "1.35.0",
+  "build": "main e0a89b9 (1.35.0)",
   "reports": [
     "REP-160"
   ],

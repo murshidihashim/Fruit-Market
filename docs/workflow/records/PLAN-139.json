@@ -56,9 +56,9 @@
     "evidence": "Owner, 2026-12-11, answering the two questions of REP-160: \"1 maintain first the fruit so that we dont need to balance 2. sell straight from the rack\". Approves this rule change in the trial mode. Publishing is a separate approval.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.35.0 (candidate)",
-  "build": "branch claude/sweet-keller-1f6b5l",
+  "delivery": "released",
+  "release": "1.35.0",
+  "build": "main e0a89b9 (1.35.0)",
   "reports": [
     "REP-161"
   ],
