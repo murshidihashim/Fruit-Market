@@ -5202,6 +5202,10 @@
     {
       "at": "2026-12-11 17:25",
       "text": "Owner on the crystal pieces: \"lets go with the gemstone but size should be standardised by imagining the pieces to be on a circular radial, with no shape being wider or taller than others\"; wants an HD image of front, back and sides, and the 3D print file once the design is final. REP-163: direction is Concept A, Precious Gemstones; every piece is again cut from one 24 mm circle (the equal-area sizes of REP-162 are withdrawn); an All sides scene and image added. Design not yet final; no print file made; nothing approved for the game or the print kit."
+    },
+    {
+      "at": "2026-12-11 18:56",
+      "text": "Owner on the gemstone pieces: numbers colour coded for Fresh, Okay and Soft; \"go with watermelon for triangle in green, and change square to grape purple\"; sizes on one circle; \"then proceed with 3d render and file\". REP-164: final table-set pieces are watermelon (triangle, 3), grape (square, 4), mango (pentagon, 5) and apple (hexagon, 6), each inside one 24 mm circle, Archivo Black numerals on freshness-coloured tags; first print files in print/fruit-gems (four STL files). The rules source still has blueberry 3 and watermelon 4: the table set differs from the game on purpose and the game is unchanged. The existing print kit is untouched; no slicer or real print check yet."
     }
   ]
 }
