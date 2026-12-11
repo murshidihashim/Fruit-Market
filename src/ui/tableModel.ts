@@ -1,7 +1,7 @@
 // Pure helpers for the table (PLAN-085): where the lorry puts its crates, what tonight does to each piece on a shelf,
 // who is buying and who is waiting. Kept free of Preact so they can be unit-tested against the engine's rules.
 import { FRUIT, JUICE_CAP, TRAITS, deliveryPos, freshPos, stageAt, type FruitId, type Stage } from '../engine/data';
-import { shadePick, type Customer, type GameState, type Stock } from '../engine/game';
+import { diceOn, shadePick, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, todaysLorry } from './boardModel';
 import { STAGE_WORD } from './stageWords';
 
@@ -66,6 +66,8 @@ export type ChipTone = 'plain' | 'good' | 'warn';
 /** Pieces of one fruit on a shelf that share a box letter and a fate tonight. */
 export interface ShelfChip {
   f: FruitId; stage: Stage; n: number;
+  /** Dice Market: the shelf position of the pieces (their die shows one more), and tomorrow's. */
+  pos?: number; nextPos?: number;
   /** The words on the chip: "Okay tomorrow", "ripe tomorrow", "spoils tonight", "stays Fresh". */
   words: string;
   /** The box letter the pieces carry tomorrow (null: they are gone, or no night follows). */
@@ -86,6 +88,7 @@ export function shelfChips(s: GameState, p: number, stock: Stock = s.players[p].
   const night = nightFollows(s);
   const steps = nightSteps(s);
   const shade = shadeOf(s, p);
+  const dice = diceOn(s.config);
   const stepsOf = (f: FruitId) => (shade === f ? 0 : steps);
   const leaving = (f: FruitId) => stock[f].reduce((a, n, pos) => a + (pos < stepsOf(f) ? n : 0), 0);
   // The juice comes from the first pieces leaving, fruit by fruit in the game's own order (the night counts how many).
@@ -98,7 +101,7 @@ export function shelfChips(s: GameState, p: number, stock: Stock = s.players[p].
       const last = chips[chips.length - 1];
       // pieces share a chip only when they also carry the same letter tomorrow (two green pieces can ripen into
       // different boxes on a Heatwave night)
-      if (last && last.stage === c.stage && last.words === c.words && last.next === c.next) last.n += c.n;
+      if (last && last.stage === c.stage && last.words === c.words && last.next === c.next && last.pos === c.pos) last.n += c.n;
       else if (c.n > 0) chips.push(c);
     };
     let toJuice = juiced[f];
@@ -106,17 +109,24 @@ export function shelfChips(s: GameState, p: number, stock: Stock = s.players[p].
       const n = stock[f][pos];
       if (n <= 0) continue;
       const stage = stageAt(f, pos);
-      if (!night) { add({ f, stage, n, words: WORD[stage], next: null, gone: false, tone: 'plain' }); continue; }
       const st = stepsOf(f);
       const to = pos - st;
+      if (dice && (!night || to >= 0)) {
+        const green = stage === 'unripe';
+        const ripens = night && green && stageAt(f, to) !== 'unripe';
+        const words = !night ? (green ? WORD.unripe : `shows ${pos + 1}`) : ripens ? 'ripe tomorrow' : green ? `still ${WORD.unripe}` : st === 0 ? `stays ${pos + 1}` : `${to + 1} tomorrow`;
+        add({ f, stage, n, pos, nextPos: night ? to : undefined, words, next: night ? stageAt(f, to) : null, gone: false, tone: ripens ? 'good' : 'plain' });
+        continue;
+      }
+      if (!night) { add({ f, stage, n, words: WORD[stage], next: null, gone: false, tone: 'plain' }); continue; }
       if (st === 0) add({ f, stage, n, words: `stays ${WORD[stage]}`, next: stage, gone: false, tone: 'plain' });
       else if (to < 0) {
         // the oldest pieces are juiced first; the list runs freshest first, so the juice is kept for the last boxes
         const below = stock[f].slice(0, pos).reduce((a, x) => a + x, 0);
         const j = Math.max(0, Math.min(n, toJuice - below));
         toJuice -= j;
-        add({ f, stage, n: n - j, words: 'spoils tonight', next: null, gone: true, tone: 'warn' });
-        add({ f, stage, n: j, words: 'juice tonight', next: null, gone: true, tone: 'good' });
+        add({ f, stage, n: n - j, words: 'spoils tonight', next: null, gone: true, tone: 'warn', ...(dice ? { pos } : {}) });
+        add({ f, stage, n: j, words: 'juice tonight', next: null, gone: true, tone: 'good', ...(dice ? { pos } : {}) });
       } else {
         const next = stageAt(f, to);
         const ripens = stage === 'unripe' && next !== 'unripe';

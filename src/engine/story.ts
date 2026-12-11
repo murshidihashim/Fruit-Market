@@ -6,6 +6,7 @@
 
 import { FRUIT, JUICE_VALUE, STAGE_WORD, lookOf, prefOf, type FruitId, type Pref } from './data';
 import {
+  diceOn,
   count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers,
   type GameState, type LineResult, type NightOutlook, type Offer,
 } from './game';
@@ -436,6 +437,18 @@ export function rushLine(s: GameState, l: LineResult): LineStory {
   const cust = lookOf(l.name).title;
   const plural = FRUIT[l.fruit].plural.toLowerCase();
   const name = (o: Offer) => s.players[o.player].name;
+  // PLAN-137, Dice Market: a card is bought whole from one stall, at the card's prices; no price is compared.
+  if (diceOn(s.config)) {
+    const won = l.offers.find((o) => o.sold > 0);
+    const diceTags = l.offers.map((o) => (o.sold > 0 ? (o.sold > 1 ? `SOLD ×${o.sold}` : 'SOLD') : o.whole ? 'beaten to it' : o.tooOld ? 'dice too low' : "can't fill"));
+    if (!won) return { showdown: l.offers.length > 0, tone: 'neutral', headline: `No stall could fill ${cust}'s whole card.`, tags: diceTags };
+    const beaten = l.offers.filter((o) => o !== won && o.whole);
+    return {
+      showdown: true, tone: 'neutral',
+      headline: beaten.length ? `${name(won)} filled ${cust}'s whole card ahead of ${namesAnd(beaten.map(name))}.` : `${name(won)} filled ${cust}'s whole card.`,
+      detail: beaten.length ? 'The fresher dice win, then the earlier buyer.' : undefined, tags: diceTags,
+    };
+  }
   const winners = l.offers.filter((o) => o.sold > 0);
   const sold = winners.reduce((a, o) => a + o.sold, 0);
   const left = l.want - sold;

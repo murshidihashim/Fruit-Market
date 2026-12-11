@@ -17,6 +17,8 @@ import {
 import { ART_SIZE, CardArt, UpgradeCard } from './cards';
 import { upgradeArt, upgradeFocus } from './deckArt';
 import { STAGE_LETTER, STAGE_WORD } from './ticket';
+import { diceMode, pieceMark } from './diceMode';
+import { Gem } from './gem';
 import { Icon, type IconName } from './icons';
 import { FavourMini } from './phoneCards';
 import { TIE_ORDER, TIE_ORDER_CARD } from './rulesText';
@@ -112,7 +114,7 @@ export function shelfRowText(s: GameState, p: number, f: FruitId, pos: number): 
   const forOrder = orderWanted(s, p, f) > 0 && orderTakesPos(f, pos);
   return [
     stallWantText(s, p, f, pos),
-    drop ? (customers || !forOrder ? `${STAGE_WORD[stage]} sells $${drop} less` : '') : customers ? `best price $${best}` : '',
+    diceMode() ? '' : drop ? (customers || !forOrder ? `${STAGE_WORD[stage]} sells $${drop} less` : '') : customers ? `best price $${best}` : '',
     night.text === 'juice tonight' ? night.text : '',
   ].filter(Boolean).join(' · ');
 }
@@ -165,7 +167,7 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
         <div class="ds-crate" id="my-crate" aria-label={`Your crate: ${total} in it`}>
           <i class="ds-sw" aria-hidden="true" /><span class="ds-lab">Your crate</span>
           <span class="ds-pcs">
-            {pieces.length ? pieces.map((x) => <span class={`crate-piece ds-pcx st-${x.stage}`} data-box={boxKey(x.f, x.pos)}><Fruit id={x.f} size={18} stage={x.stage} /><i class={`ds-lamp st-${x.stage}`}>{STAGE_LETTER[x.stage]}</i></span>)
+            {pieces.length ? pieces.map((x) => <span class={`crate-piece ds-pcx st-${x.stage}`} data-box={boxKey(x.f, x.pos)}>{diceMode() ? <Gem f={x.f} pos={x.pos} size={24} /> : <><Fruit id={x.f} size={18} stage={x.stage} /><i class={`ds-lamp st-${x.stage}`}>{pieceMark(x.stage, x.pos)}</i></>}</span>)
               : total === 0 && <span class="ds-none">empty</span>}
           </span>
         </div>
@@ -180,7 +182,7 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
           return (
             <div class={`ds-srow ${f} ${sell ? '' : 'off'} ${k ? 'in' : ''}`} data-box={boxKey(f, pos)} aria-label={rowWords(f, word, n, sell ? k : null)}>
               <div class="ds-info-cell">
-                <i class={`ds-lamp lg st-${stage}`} aria-hidden="true">{STAGE_LETTER[stage]}</i><Fruit id={f} size={26} stage={stage} />
+                {diceMode() ? <Gem f={f} pos={pos} size={40} /> : <><i class={`ds-lamp lg st-${stage}`} aria-hidden="true">{pieceMark(stage, pos)}</i><Fruit id={f} size={26} stage={stage} /></>}
                 <span class="ds-txt"><b>{ownedLine(n, sell ? k : null)}</b><span>{shelfRowText(s, p, f, pos)}</span>{rowWarn(s, p, f, pos)}</span>
               </div>
               {sell && !waiting && (

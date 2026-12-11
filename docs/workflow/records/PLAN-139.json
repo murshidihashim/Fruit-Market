@@ -1,0 +1,79 @@
+{
+  "id": "PLAN-139",
+  "title": "Dice Market (trial): no crate, a stall sells straight from its rack",
+  "problem": "The trial kept the standard game's crate step: after buying, each stall chose in secret which pieces to put out. With racks public and no prices it was the only hidden choice left. Owner, 2026-12-11, answering the two questions of REP-160: \"1 maintain first the fruit so that we dont need to balance 2. sell straight from the rack\".",
+  "scope": [
+    "In a Dice Market there is no crate step: when the last stall has bought, every ripe piece on every rack is out and the rush starts",
+    "The computers' crate planning for this mode is removed",
+    "Wording on the set-up page and at the bell; RULES.md note; tests; report REP-161",
+    "Fruit lives stay as they are (blueberry 3 days, watermelon 4): no balance change"
+  ],
+  "exclusions": [
+    "Any change to the standard game, online play or the room server",
+    "Swapping the lives of blueberry and watermelon",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "A Dice Market never stops at a crate step; what a stall has out is its whole ripe shelf",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: rack selling test, and no 'stall' phase in 12 whole computer games"
+    },
+    {
+      "id": "T2",
+      "text": "Whole-card, fresher-dice and buying-order rules still hold when selling from the rack",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: four set-piece rush tests, now from the end of buying"
+    },
+    {
+      "id": "T3",
+      "text": "Three days played in a browser at 390x844: buying leads straight to the bell",
+      "result": "PASS",
+      "evidence": "Scripted game on the local dev server; pictures looked at; no page error"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,471 unit tests in 141 files and the build all passed"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify:full passes on the final code",
+      "result": "PASS",
+      "evidence": "npm run verify:full on 2026-12-11 at commit 341d2a7, nothing else changing: 1,471 unit tests, build, solo game, performance budget, online match with a leaver (leaks: 0), reconnect stress and quick match all passed (\"E2E OK\", exit 0)"
+    },
+    {
+      "id": "T6",
+      "text": "The owner has played it on a phone",
+      "result": "NOT RUN",
+      "evidence": "The branch is not on the preview or live copy"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11, answering the two questions of REP-160: \"1 maintain first the fruit so that we dont need to balance 2. sell straight from the rack\". Approves this rule change in the trial mode. Publishing is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.35.0 (candidate)",
+  "build": "branch claude/sweet-keller-1f6b5l",
+  "reports": [
+    "REP-161"
+  ],
+  "decisions": [
+    "DEC-146"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market (trial): no crate to fill; stalls sell straight from their racks"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "In Dice Market there is no crate to fill: you sell straight from your rack"
+  ]
+}

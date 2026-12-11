@@ -1,0 +1,89 @@
+{
+  "id": "PLAN-137",
+  "title": "Dice Market (trial): a set-up switch where fruit is dice and a customer buys a whole card from one stall",
+  "problem": "The owner wants to see the physical edition's direction (PLAN-136) inside the game before deciding it: fruit as dice, and customers and the rush as all or nothing. Owner, 2026-12-10 and 2026-12-11: \"changing the fruits to be a dice based on what we've discussed, and changing the demand fulfilling mechanics and the rush mechanics so that it's all or nothing. Do this on a different game mode in the current live game so that I can see the difference.\" Answers to the questions asked: rush rule \"One stall, whole order\" with \"players earning the value of the card after winning the order\"; scope \"Classic, with switches\"; where \"Live, vs computers\"; payment \"No prices; card value only\".",
+  "scope": [
+    "A switch on the Computer and Pass & Play set-up page: Standard (the game as it is) or Dice Market (trial, 7 days), with two more switches for perks and favour cards, and upgrades",
+    "Engine (src/engine/game.ts, behind GameConfig.dice): no price step; a customer buys the whole card from one stall or nothing and pays the card's own prices; ties go to the higher total of dice handed over, then the Haggler, then buying order; the lorry leaves every night; today's customers all face up; no standing orders; 11 events",
+    "Computer players that buy towards whole cards (src/engine/ai.ts)",
+    "Screens: die numbers on every fruit piece, 3+/2+/1+ on customer cards, the stall step and the rush worded for whole cards",
+    "Unit tests for the mode; a release candidate 1.35.0",
+    "Report REP-159"
+  ],
+  "exclusions": [
+    "Any change to how Standard, Daily, League, Sprint or online games play (rules version stays 20)",
+    "Online rooms and Quick Match (the room server is untouched)",
+    "Dice games in match records, local records and stamps (a trial game is not sent and not counted)",
+    "Publishing to the live game (needs the owner's PUBLISH step) and a pull request to main (not asked for yet)",
+    "New pictures of dice; How to play pages for the mode"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "A game without the switch plays exactly as before",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: the same game with the switch absent and off; the full unit suite passes"
+    },
+    {
+      "id": "T2",
+      "text": "In a Dice Market every card is sold whole by one stall at the card's prices, or not at all; no price step",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: 24 computer games checked card by card, and four set-piece rush tests"
+    },
+    {
+      "id": "T3",
+      "text": "Computers finish Dice Market games at 2, 3, 4 and 6 stalls, with the switches off and on",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: 2, 3, 4 and 6 stalls plain; 4 stalls with perks, favours and upgrades"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,467 unit tests in 141 files and the build all passed"
+    },
+    {
+      "id": "T5",
+      "text": "A whole Dice Market game is played in a browser at 390x844 with no page error",
+      "result": "PASS",
+      "evidence": "Two scripted games against three computers on the local dev server at 390x844, 7 days to the results screen; pictures of each step looked at. No page error; one refused network request in the first run (no game server runs locally). Pass & Play: two days with two people on one phone, hand-overs shown, no page error"
+    },
+    {
+      "id": "T6",
+      "text": "npm run verify:full (browser tests of the existing game) passes",
+      "result": "PASS",
+      "evidence": "npm run verify:full on 2026-12-11 at commit 341d2a7, nothing else changing: 1,471 unit tests, build, solo game, performance budget, online match with a leaver (leaks: 0), reconnect stress and quick match all passed (\"E2E OK\", exit 0)"
+    },
+    {
+      "id": "T7",
+      "text": "The owner has played the mode on a phone",
+      "result": "NOT RUN",
+      "evidence": "Needs the preview or live copy; the branch is not on main"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-10 and 2026-12-11: \"changing the fruits to be a dice based on what we've discussed, and changing the demand fulfilling mechanics and the rush mechanics so that it's all or nothing. Do this on a different game mode in the current live game so that I can see the difference.\" Answers to the questions asked: rush rule \"One stall, whole order\" with \"players earning the value of the card after winning the order\"; scope \"Classic, with switches\"; where \"Live, vs computers\"; payment \"No prices; card value only\". Approves building the mode. Publishing to the live game is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.35.0 (candidate)",
+  "build": "branch claude/sweet-keller-1f6b5l",
+  "reports": [
+    "REP-159"
+  ],
+  "decisions": [
+    "DEC-144"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market (trial): a set-up switch for games against the computers. Fruit pieces are dice, customers buy a whole card from one stall, nobody sets a price"
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "New trial rules to try against the computers: Dice Market. Each fruit is a die, a customer buys their whole card from one stall or nothing, and there are no prices to set. Choose it under Rules when you set up a game"
+  ]
+}

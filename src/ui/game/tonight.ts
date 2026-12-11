@@ -2,7 +2,7 @@
 // tonight" and "ripe tomorrow"). Read from the night's own steps, as the night panel draws them. Pure.
 import { stageAt, type FruitId } from '../../engine/data';
 import { STAGE_WORD } from '../stageWords';
-import { nightOutlook, shadePick, type GameState } from '../../engine/game';
+import { diceOn, nightOutlook, shadePick, type GameState } from '../../engine/game';
 
 /** Boxes a piece of this fruit slides down on this stall's shelf tonight: none after the last day, and none for the
  *  Shade Cloth fruit; one more in a Heatwave, none in a Monsoon (the night's own rule, as the night panel draws it). */
@@ -40,5 +40,6 @@ export function freshWarn(s: GameState, p: number, f: FruitId, pos: number): { t
   const night = tonightWord(s, p, f, pos);
   if (night.text === 'spoils tonight') return { text: 'Spoils tonight', bad: true };
   if (night.text === 'juice tonight') return null;
+  if (diceOn(s.config)) return stageAt(f, pos) === 'unripe' ? null : { text: `Shows ${pos - steps + 1} tomorrow`, bad: false };
   return stageAt(f, pos) === 'fresh' && stageAt(f, pos - steps) !== 'fresh' ? { text: 'Loses Premium tomorrow', bad: false } : null;
 }

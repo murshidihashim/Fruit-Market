@@ -1,0 +1,157 @@
+{
+ "suite": "skill",
+ "games": 500,
+ "date": "2026-12-10",
+ "results": {
+  "R20-2-hard": {
+   "winPct": 66.6,
+   "fairPct": 50,
+   "cashVsRivals": 17.1
+  },
+  "R20-2-easy": {
+   "winPct": 17,
+   "fairPct": 50,
+   "cashVsRivals": -32.6
+  },
+  "R20-3-hard": {
+   "winPct": 70,
+   "fairPct": 33.3,
+   "cashVsRivals": 26.2
+  },
+  "R20-3-easy": {
+   "winPct": 11.6,
+   "fairPct": 33.3,
+   "cashVsRivals": -24.7
+  },
+  "R20-4-hard": {
+   "winPct": 60,
+   "fairPct": 25,
+   "cashVsRivals": 31.5
+  },
+  "R20-4-easy": {
+   "winPct": 7.6,
+   "fairPct": 25,
+   "cashVsRivals": -25.2
+  },
+  "R20-5-hard": {
+   "winPct": 59.2,
+   "fairPct": 20,
+   "cashVsRivals": 36.3
+  },
+  "R20-5-easy": {
+   "winPct": 2.4,
+   "fairPct": 20,
+   "cashVsRivals": -30.4
+  },
+  "R20-6-hard": {
+   "winPct": 63.6,
+   "fairPct": 16.7,
+   "cashVsRivals": 41.9
+  },
+  "R20-6-easy": {
+   "winPct": 3.8,
+   "fairPct": 16.7,
+   "cashVsRivals": -25.7
+  },
+  "CLASSIC-2-hard": {
+   "winPct": 65.4,
+   "fairPct": 50,
+   "cashVsRivals": 6.9
+  },
+  "CLASSIC-2-easy": {
+   "winPct": 27.2,
+   "fairPct": 50,
+   "cashVsRivals": -14
+  },
+  "CLASSIC-3-hard": {
+   "winPct": 57.6,
+   "fairPct": 33.3,
+   "cashVsRivals": 12.3
+  },
+  "CLASSIC-3-easy": {
+   "winPct": 18,
+   "fairPct": 33.3,
+   "cashVsRivals": -10.2
+  },
+  "CLASSIC-4-hard": {
+   "winPct": 58.2,
+   "fairPct": 25,
+   "cashVsRivals": 16.7
+  },
+  "CLASSIC-4-easy": {
+   "winPct": 9.2,
+   "fairPct": 25,
+   "cashVsRivals": -13.3
+  },
+  "CLASSIC-5-hard": {
+   "winPct": 45.8,
+   "fairPct": 20,
+   "cashVsRivals": 16.7
+  },
+  "CLASSIC-5-easy": {
+   "winPct": 8.8,
+   "fairPct": 20,
+   "cashVsRivals": -13.1
+  },
+  "CLASSIC-6-hard": {
+   "winPct": 46,
+   "fairPct": 16.7,
+   "cashVsRivals": 19.2
+  },
+  "CLASSIC-6-easy": {
+   "winPct": 6.2,
+   "fairPct": 16.7,
+   "cashVsRivals": -12.5
+  },
+  "ADVANCED-2-hard": {
+   "winPct": 69,
+   "fairPct": 50,
+   "cashVsRivals": 11.8
+  },
+  "ADVANCED-2-easy": {
+   "winPct": 30.2,
+   "fairPct": 50,
+   "cashVsRivals": -16.5
+  },
+  "ADVANCED-3-hard": {
+   "winPct": 64.4,
+   "fairPct": 33.3,
+   "cashVsRivals": 21.7
+  },
+  "ADVANCED-3-easy": {
+   "winPct": 15.6,
+   "fairPct": 33.3,
+   "cashVsRivals": -13.6
+  },
+  "ADVANCED-4-hard": {
+   "winPct": 61,
+   "fairPct": 25,
+   "cashVsRivals": 25.6
+  },
+  "ADVANCED-4-easy": {
+   "winPct": 10.6,
+   "fairPct": 25,
+   "cashVsRivals": -14.9
+  },
+  "ADVANCED-5-hard": {
+   "winPct": 55.6,
+   "fairPct": 20,
+   "cashVsRivals": 28.5
+  },
+  "ADVANCED-5-easy": {
+   "winPct": 6.8,
+   "fairPct": 20,
+   "cashVsRivals": -17.6
+  },
+  "ADVANCED-6-hard": {
+   "winPct": 56.2,
+   "fairPct": 16.7,
+   "cashVsRivals": 31.5
+  },
+  "ADVANCED-6-easy": {
+   "winPct": 5.2,
+   "fairPct": 16.7,
+   "cashVsRivals": -13.9
+  }
+ }
+}

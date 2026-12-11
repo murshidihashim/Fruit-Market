@@ -1,9 +1,12 @@
 /* Generated from palette.ts by scripts/palette.mjs. Do not edit. */
 :root {
+  --c-000000: #000000;
+  --c-0a7440: #0a7440;
   --c-0a7443: #0a7443;
   --c-0b5c59: #0b5c59;
   --c-0e9a58: #0e9a58;
   --c-141a31: #141a31;
+  --c-16b364: #16b364;
   --c-1b2240: #1b2240;
   --c-1f272a: #1f272a;
   --c-1f5753: #1f5753;
@@ -17,6 +20,7 @@
   --c-2b1a2e: #2b1a2e;
   --c-2b2420: #2b2420;
   --c-2b2438: #2b2438;
+  --c-2c2399: #2c2399;
   --c-2c5e2c: #2c5e2c;
   --c-2c6b69: #2c6b69;
   --c-2e3a58: #2e3a58;
@@ -54,9 +58,11 @@
   --c-4f5bd5: #4f5bd5;
   --c-4f8a3b: #4f8a3b;
   --c-4f9a52: #4f9a52;
+  --c-5548ee: #5548ee;
   --c-5562c9: #5562c9;
   --c-56668c: #56668c;
   --c-5a3311: #5a3311;
+  --c-5a3620: #5a3620;
   --c-5a4a3e: #5a4a3e;
   --c-5a6266: #5a6266;
   --c-5b3a24: #5b3a24;
@@ -102,6 +108,7 @@
   --c-8fcac6: #8fcac6;
   --c-8fd8ae: #8fd8ae;
   --c-93392a: #93392a;
+  --c-99122a: #99122a;
   --c-9a2f3e: #9a2f3e;
   --c-9a6040: #9a6040;
   --c-9a7fe0: #9a7fe0;
@@ -124,6 +131,8 @@
   --c-a9c895: #a9c895;
   --c-b07f27: #b07f27;
   --c-b14f32: #b14f32;
+  --c-b37d00: #b37d00;
+  --c-b39256: #b39256;
   --c-b3a6d6: #b3a6d6;
   --c-b62528: #b62528;
   --c-b8404f: #b8404f;
@@ -136,6 +145,7 @@
   --c-b99d72: #b99d72;
   --c-bb77bb: #bb77bb;
   --c-bdbebe: #bdbebe;
+  --c-bfe6a3: #bfe6a3;
   --c-bfe7c9: #bfe7c9;
   --c-c2505f: #c2505f;
   --c-c3d6ab: #c3d6ab;
@@ -152,6 +162,7 @@
   --c-c9935f: #c9935f;
   --c-c99563: #c99563;
   --c-c9a46a: #c9a46a;
+  --c-c9a96f: #c9a96f;
   --c-c9b8a0: #c9b8a0;
   --c-c9c6d8: #c9c6d8;
   --c-cfc5b4: #cfc5b4;
@@ -174,6 +185,7 @@
   --c-d99a6c: #d99a6c;
   --c-d9b48a: #d9b48a;
   --c-d9b56a: #d9b56a;
+  --c-d9bd8a: #d9bd8a;
   --c-d9cbf2: #d9cbf2;
   --c-db8a6c: #db8a6c;
   --c-dcefd2: #dcefd2;
@@ -185,6 +197,8 @@
   --c-e2d2b4: #e2d2b4;
   --c-e39a63: #e39a63;
   --c-e3b088: #e3b088;
+  --c-e3c995: #e3c995;
+  --c-e62a45: #e62a45;
   --c-e6c86f: #e6c86f;
   --c-e6cfa2: #e6cfa2;
   --c-e6d58a: #e6d58a;
@@ -216,9 +230,11 @@
   --c-f2c14e: #f2c14e;
   --c-f2c2b8: #f2c2b8;
   --c-f2d77e: #f2d77e;
+  --c-f2f5fa: #f2f5fa;
   --c-f39233: #f39233;
   --c-f3a39c: #f3a39c;
   --c-f3d9a4: #f3d9a4;
+  --c-f3e2bd: #f3e2bd;
   --c-f4ecd8: #f4ecd8;
   --c-f59aa0: #f59aa0;
   --c-f6d2b0: #f6d2b0;
@@ -238,13 +254,16 @@
   --c-fbecc4: #fbecc4;
   --c-fbf3e1: #fbf3e1;
   --c-fec400: #fec400;
+  --c-ffc41f: #ffc41f;
   --c-ffd6c9: #ffd6c9;
+  --c-ffd98a: #ffd98a;
   --c-ffe07a: #ffe07a;
   --c-ffe1d4: #ffe1d4;
   --c-ffe58a: #ffe58a;
   --c-fff2c2: #fff2c2;
   --c-fff2e6: #fff2e6;
   --c-fff3dc: #fff3dc;
+  --c-fff6e6: #fff6e6;
   --c-fff6e8: #fff6e8;
   --c-fff8ec: #fff8ec;
   --c-fffaf0: #fffaf0;

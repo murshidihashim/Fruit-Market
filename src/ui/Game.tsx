@@ -2,7 +2,8 @@
 // State and turn logic live in game/useGameController; what is laid out when in game/tableLayout; its parts with a
 // job of their own in game/tableParts; animations in game/animator.
 import { useMemo, useRef } from 'preact/hooks';
-import { canBuy, publicView, type GameState } from '../engine/game';
+import { canBuy, diceOn, publicView, type GameState } from '../engine/game';
+import { setDiceMode } from './diceMode';
 import type { OnlineClient } from '../net/client';
 import * as A from './anim';
 import { BEAT } from './motion';
@@ -46,6 +47,8 @@ interface Props {
 
 export function Game({ initial, onExit, onChange, onRematch, onRetry, online, onPlayAs, onSprint }: Props) {
   const c = useGameController(initial, onChange, online);
+  // PLAN-137: the pieces drawn below show die numbers in a Dice Market (diceMode.ts).
+  setDiceMode(diceOn(c.s.config));
   // Your shelf dock drops as each customer is served in the rush (stockShown.ts), so the table redraws then. A
   // customer's ticket is ticked, and a favour card won appears on your shelf, as that customer is served (rushShown.ts).
   // A box's number, your shelf and a stall's purchases change as a piece lifts off or lands, and a walk-in's face shows

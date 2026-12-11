@@ -447,6 +447,28 @@ Stages 7 to 11 have no favour cards and no perks. **Expert stages** are harder v
 
 **Stars.** Each stage has three stars: one for its clear goal (on stages 1 to 6 and 9, 11 and 12 a win, where a shared win counts; on the others a goal of its own, for example "End the day $8 ahead of Rosa") and two optional goals read from the finished game, for example "Sell a fruit $1 under Rosa's price". Meet the clear goal of the stage you are on to move up. Play a cleared stage again for the stars you missed. Your progress is kept by stage number; stars earned before the pilot are kept (a stage's retired goal counts as one of its optional stars).
 
+## Dice Market (trial)
+
+A set-up switch for games against the computers and Pass & Play (PLAN-137, DEC-144). It is a trial of the physical
+edition's direction; every other mode plays by the rules above, and the rules version stays 20.
+
+- **Fruit is dice.** A piece shows the days it has left: a blueberry arrives showing 3, a watermelon 4, an apple 6, a
+  mango 5 (5 and 4 are Green). Every night each die drops by one; a die at 1 spoils.
+- **Whole card or nothing.** A customer buys every piece on their card from one stall, or buys nothing. Premium
+  customers take dice showing 3 or more, Everyday 2 or more, Bargain any die. A stall hands over its oldest dice that suit.
+- **No prices.** The stall that fills the card is paid the card's own prices (after the day's event). If two or more
+  stalls can fill it: the higher total of dice handed over wins, then the Haggler, then the stall that bought earlier.
+- **The lorry leaves every night.** Nothing unsold stays at the Wholesale Market. Lorry loads are 1.5 times the card.
+- **Seven days. $15 to start.** At dawn a stall with less than $6 is topped up to $6. Today's customers are all face up.
+- **Out:** standing orders, Market Days, Lorry Breakdown, Price Controls, the extra piece per order at 6 stalls,
+  Favoured Trade, Scout, the Order Book. Premium Display pays $1 for each die showing 3 or more that it sells.
+- **Racks are public (PLAN-138).** A piece is a gemstone die with one side for each day of its fruit (blueberry
+  triangle, watermelon square, mango pentagon, apple hexagon), all one size. Each stall's pieces stand on its rack
+  for the whole table to read.
+- **No crate (PLAN-139).** A stall sells straight from its rack: every ripe piece it owns is for sale, and the rush
+  starts when the last stall has bought. The day is morning, buy, rush, evening.
+- A trial game sends no match record, is not counted in the stall's records and earns no stamps.
+
 ## What changed from the paper draft
 
 | Paper draft | This edition | Why |

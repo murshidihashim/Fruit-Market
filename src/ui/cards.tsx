@@ -13,6 +13,7 @@
 // A card is 252 units wide and 352 tall (63 x 88 mm). Set --card-w on the card or a parent and the whole card scales;
 // every length in cards.css is a number of those units. Names, numbers and text come from the game data (data.ts),
 // never from the art. The smaller versions the phone shows are in phoneCards.tsx and ticket.tsx. Styles: cards.css.
+import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { isValidElement } from 'preact';
 import {
@@ -109,6 +110,7 @@ export interface CardLine { fruit: FruitId; qty: number; max: number; done?: boo
  *  buy is greyed out. */
 export function PrefLegend({ pref, class: cls }: { pref: Pref; class?: string }) {
   const b = buys(pref);
+  if (diceMode()) return <div class={cx('cd-leg dice-leg', cls)} role="img" aria-label={PREF_DIE_WORDS[pref]}><span><i class="cd-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i>dice · whole card or nothing</span></div>;
   return (
     <div class={cx('cd-leg', cls)} role="img" aria-label={prefWords(pref)}>
       <span><i class="cd-lamp">F</i></span>

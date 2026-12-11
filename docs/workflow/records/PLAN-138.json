@@ -1,0 +1,82 @@
+{
+  "id": "PLAN-138",
+  "title": "Dice Market (trial): gemstone pieces on wooden racks, every shelf open to the table",
+  "problem": "The Dice Market trial (PLAN-137) drew a piece as a fruit picture with a number in a small square, and rivals' shelves were hidden as in the standard game. Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\".",
+  "scope": [
+    "Draw every fruit piece in a Dice Market as the gemstone die of the crystal showcase (concept A, branch ccr-c53ad95e-f5os1z): a cut crystal with one side per day of the fruit's life, today's number at the top, in the one-size standard (equal face area for all four shapes)",
+    "A stall's shelf is a wooden rack with its pieces standing on it; the player's own rack in the shelf's place",
+    "Every rival's rack is shown while stalls buy and fill crates: shelves are public in this mode (publicView keeps them when GameConfig.dice is set). Crates stay shut until the bell",
+    "The computers read rivals' racks as a person now can",
+    "The Wholesale Market shows one row (the lorry's pieces), since nothing older stays",
+    "Tests; report REP-160; release candidate 1.35.0 notes updated"
+  ],
+  "exclusions": [
+    "Changing which fruit lasts 3 and 4 days: the showcase has watermelon as the 3-day triangle and blueberry as the 4-day square; the game has blueberry 3 and watermelon 4, so here the blueberry is the triangle and the watermelon the square (a balance change needs its own plan)",
+    "Removing the crate step, or any other rule of PLAN-137",
+    "Any change to the standard game, online play or the room server",
+    "The 3D showcase itself, print files, publishing, a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "In a Dice Market every stall's shelf is in the view a player gets; a crate is not; the standard game still hides shelves",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: public shelves test"
+    },
+    {
+      "id": "T2",
+      "text": "A piece has one side per day of its fruit and a rack lists every piece",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: gemSides, rackPieces, rackWords"
+    },
+    {
+      "id": "T3",
+      "text": "Gem pieces and racks seen on the buying, crate, rush and shelf screens at 390x844",
+      "result": "PASS",
+      "evidence": "Scripted games on the local dev server, pictures looked at (buying with three rival racks, crate, bell, sales); no page error"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,470 unit tests in 141 files and the build all passed"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify:full passes on the final code",
+      "result": "PASS",
+      "evidence": "npm run verify:full on 2026-12-11 at commit 341d2a7, nothing else changing: 1,471 unit tests, build, solo game, performance budget, online match with a leaver (leaks: 0), reconnect stress and quick match all passed (\"E2E OK\", exit 0)"
+    },
+    {
+      "id": "T6",
+      "text": "The owner has seen it on a phone",
+      "result": "NOT RUN",
+      "evidence": "The branch is not on the preview or live copy"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\". Approves this change to the trial mode. Publishing is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.35.0 (candidate)",
+  "build": "branch claude/sweet-keller-1f6b5l",
+  "reports": [
+    "REP-160"
+  ],
+  "decisions": [
+    "DEC-145"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market (trial): fruit pieces drawn as gemstone dice on wooden racks; every stall's shelf is shown to all"
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "In Dice Market the fruit pieces are gemstone dice standing on a wooden rack, and you can see every rival's rack"
+  ]
+}

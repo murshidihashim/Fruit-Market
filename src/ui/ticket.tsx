@@ -1,6 +1,7 @@
 // Market Ticket pieces shared by the game screen (PLAN-072): the freshness letters, the stall patterns and the
 // customer ticket. They are the printed game's own marks (the board's F, O, S, G boxes, the six stall-sheet patterns,
 // the customer card's rows), so the phone and the table read the same way. Drawing only: nothing here changes a rule.
+import { PREF_DIE, PREF_DIE_WORDS, diceMode, pieceMark } from './diceMode';
 import { FRUIT, lookOf, prefOf, type FruitId, type Stage } from '../engine/data';
 import { partsOf, type LookSet } from '../net/looks';
 import { Face, Fruit } from './art';
@@ -14,8 +15,8 @@ export const STAGE_LETTER: Record<Stage, string> = { unripe: 'G', fresh: 'F', ok
 export { STAGE_WORD } from './stageWords';
 
 /** A freshness letter in a round lamp: filled when it applies, hollow when it does not. */
-export function Lamp({ stage, on = true, size = 16 }: { stage: Stage; on?: boolean; size?: number }) {
-  return <i class={`tk-lamp ${on ? 'on' : ''}`} style={`--s:${size}px`} aria-hidden="true">{STAGE_LETTER[stage]}</i>;
+export function Lamp({ stage, on = true, size = 16, pos }: { stage: Stage; on?: boolean; size?: number; /** The piece's shelf position, where known: a Dice Market shows its die number. */ pos?: number }) {
+  return <i class={`tk-lamp ${on ? 'on' : ''} ${pos !== undefined && diceMode() ? 'dice-sq' : ''}`} style={`--s:${size}px`} aria-hidden="true">{pos === undefined ? STAGE_LETTER[stage] : pieceMark(stage, pos)}</i>;
 }
 
 /** The six stall-sheet patterns of the printed game, one per seat. */
@@ -83,11 +84,15 @@ export function Ticket({ who, lines, class: cls, order }: { who: string; lines: 
           <b>${x.max}</b>
         </div>
       ))}
-      <footer class="tkc-bd" role="img" aria-label={order ? 'Takes Fresh or Okay fruit at its price' : prefWords(pref)}>
-        <i class="tkc-lamp">F</i>
-        <i class={cx('tkc-lamp', pref === 'premium' && 'off')}>O</i>
-        <i class={cx('tkc-lamp', pref !== 'bargain' && 'off')}>S</i>
-      </footer>
+      {diceMode() && !order ? (
+        <footer class="tkc-bd dice-ft" role="img" aria-label={PREF_DIE_WORDS[pref]}><i class="tkc-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><em class="dice-whole">whole</em></footer>
+      ) : (
+        <footer class="tkc-bd" role="img" aria-label={order ? 'Takes Fresh or Okay fruit at its price' : prefWords(pref)}>
+          <i class="tkc-lamp">F</i>
+          <i class={cx('tkc-lamp', pref === 'premium' && 'off')}>O</i>
+          <i class={cx('tkc-lamp', pref !== 'bargain' && 'off')}>S</i>
+        </footer>
+      )}
     </article>
   );
 }

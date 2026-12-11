@@ -30,7 +30,9 @@ import { PriceBar, PriceSheetView, postsOf, startingPrices } from '../../panel';
 import { favourShown, lineShown, paidShown, piecesLanded, piecesLifted, useRushCard } from '../../rushShown';
 import { LANES } from '../../boardModel';
 import { Awning } from '../../table';
-import { STAGE_LETTER, STAGE_WORD } from '../../ticket';
+import { STAGE_WORD } from '../../ticket';
+import { PREF_DIE, diceMode, pieceMark } from '../../diceMode';
+import { Gem } from '../../gem';
 import { tieStory } from '../tieStory';
 import { crateSound, cratesOpen, questionIn, tableForms, tagsSealed } from '../tableBeats';
 import { cratesLeft, middleOf, seatOrder, tableLay, tableMin, type Place, type RushBlock, type RushCard, type RushStage, type ShowState, type TableLay } from '../rush';
@@ -369,7 +371,7 @@ function lineOf(s: GameState, viewer: number, pre: PreTable) {
   return (
     <span class="rt-bellsay" key="bell">
       <b class="rt-bellhead"><BellIcon size={18} />The bell</b>
-      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>Every crate and every price is open.</span>}
+      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>{diceMode() ? 'Every stall sells from its rack. Whole cards only.' : 'Every crate and every price is open.'}</span>}
     </span>
   );
 }
@@ -422,15 +424,17 @@ function Customer({ c, at, stage, el }: { c: RushCard; at: number; stage: RushSt
             <span class={`rt-dots ${b.want > 4 ? 'many' : ''}`} role="img" aria-label={`${got} of ${b.want} ${(b.want === 1 ? FRUIT[b.fruit].name : FRUIT[b.fruit].plural).toLowerCase()}`}>
               {Array.from({ length: b.want }, (_, i) => <i class={i < got ? 'got' : undefined} />)}
             </span>
-            <b class="rt-max" aria-label={`top price $${b.line.max}`}>≤ ${b.line.max}</b>
+            <b class="rt-max" aria-label={`top price $${b.line.max}`}>{diceMode() ? '' : '≤ '}${b.line.max}</b>
           </div>
         );
       })}
       <footer class="rt-ft" role="img" aria-label={c.kind === 'order' ? 'Takes Fresh or Okay fruit' : `${PREF_INFO[pref].title}: ${PREF_INFO[pref].text}`}>
-        <i class="rt-lamp">F</i>
-        <i class={`rt-lamp ${okay ? '' : 'off'}`}>O</i>
-        <i class={`rt-lamp ${soft ? '' : 'off'}`}>S</i>
-        <span>{c.kind === 'order' ? PREF_INFO.everyday.short : PREF_INFO[pref].short}</span>
+        {diceMode() && c.kind !== 'order' ? <><i class="rt-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice · whole card</span></> : <>
+          <i class="rt-lamp">F</i>
+          <i class={`rt-lamp ${okay ? '' : 'off'}`}>O</i>
+          <i class={`rt-lamp ${soft ? '' : 'off'}`}>S</i>
+          <span>{c.kind === 'order' ? PREF_INFO.everyday.short : PREF_INFO[pref].short}</span>
+        </>}
       </footer>
     </article>
   );
@@ -497,7 +501,7 @@ function Crate({ s, p, at, me, shared, low, close, seat, rush }: {
         <div class="rt-box" data-a={`rt-pcs-${p}`} aria-hidden="true">
           {Array.from({ length: shown }, () => <span class="rt-pc back"><span class="rt-sq" /></span>)}
           {seat.look === 'squares' && seat.squares > most && <em>+{seat.squares - most + 1}</em>}
-          {drawn.map(({ fruit: g, pos }) => <span class="rt-pc" data-a={`rt-pc-${p}-${g}-${pos}`}><FruitSvg id={g} size={13} alt="" /><i>{STAGE_LETTER[stageAt(g, pos)]}</i></span>)}
+          {drawn.map(({ fruit: g, pos }) => <span class={diceMode() ? 'rt-pc dice-pc' : 'rt-pc'} data-a={`rt-pc-${p}-${g}-${pos}`}>{diceMode() ? <Gem f={g} pos={pos} size={19} /> : <><FruitSvg id={g} size={13} alt="" /><i>{pieceMark(stageAt(g, pos), pos)}</i></>}</span>)}
           {pieces.length > most && <em>+{pieces.length - most + 1}</em>}
           {seat.look === 'open' && !pieces.length && <span class="rt-empty">Empty</span>}
           {!me && <i class={`rt-lid ${seat.look === 'lid' ? '' : 'off'}`} />}
@@ -533,7 +537,7 @@ function Crate({ s, p, at, me, shared, low, close, seat, rush }: {
       {head}
       <div class="rt-box" data-a={`rt-pcs-${p}`} role="img" aria-label={pieces ? crateWords(pieces) : 'Crate not known'}>
         {drawn.map(({ fruit: g, pos }) => (
-          <span class={`rt-pc ${up && g !== f ? 'dim' : ''}`} data-a={`rt-pc-${p}-${g}-${pos}`}><FruitSvg id={g} size={13} alt="" /><i>{STAGE_LETTER[stageAt(g, pos)]}</i></span>
+          <span class={`rt-pc ${up && g !== f ? 'dim' : ''}${diceMode() ? ' dice-pc' : ''}`} data-a={`rt-pc-${p}-${g}-${pos}`}>{diceMode() ? <Gem f={g} pos={pos} size={19} /> : <><FruitSvg id={g} size={13} alt="" /><i>{pieceMark(stageAt(g, pos), pos)}</i></>}</span>
         ))}
         {pieces && pieces.length > MAX_SHOWN && <em>+{pieces.length - MAX_SHOWN + 1}</em>}
         {pieces && !pieces.length && <span class="rt-empty">Empty</span>}

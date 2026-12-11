@@ -3536,6 +3536,106 @@
         "REP-156",
         "REP-157"
       ]
+    },
+    {
+      "id": "DEC-143",
+      "title": "Physical edition direction: fruit as dice, a simpler table game",
+      "question": "Should the boxed game be redesigned around fruit dice and a shorter, simpler day, as proposed in physical-edition/ (rules v0.1), before any prototype money is spent?",
+      "choice": "Proposed, not decided: fruit is a die turned down one each night (D3 blueberry, D4 watermelon, D5 mango, D6 apple, matching the fruit lives in rules 20); no freshness discount; the lorry leaves every night; open stalls with secret prices; 7 days; 12 simple events; shopkeepers, favours and upgrades as Advanced; standing orders as an expansion. The digital game and the print kit for rules 20 stay as they are.",
+      "rationale": "The print kit copies the app's bookkeeping onto cardboard. The fruit lives 3, 4, 5 and 6 already match the four dice, so the die can carry freshness with no rebalance. Simulation with the game's own engine shows the economy holds without the discount and without old market fruit. Open stalls and face-up customers cannot be simulated and need a table test.",
+      "impact": {
+        "player": "None in the app. For the boxed game: shorter (target 30 to 45 minutes), fewer parts, one night action.",
+        "technical": "New folder physical-edition/ only. No change to src/, RULES.md or print/.",
+        "data": "None."
+      },
+      "cost": "RM0 so far. First hand-made prototype estimated at RM250 to RM400 (estimate, not a quotation); needs its own approval.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "proposed",
+        "evidence": "",
+        "date": ""
+      },
+      "delivery": "not started",
+      "plan": "PLAN-136",
+      "reviewTrigger": "When the owner has read REP-158; again after the first table tests.",
+      "reports": [
+        "REP-158"
+      ]
+    },
+    {
+      "id": "DEC-144",
+      "title": "Dice Market trial mode: whole card from one stall, no prices",
+      "question": "How should the dice direction be shown inside the game so the owner can compare it with the game as it is?",
+      "choice": "A set-up switch for games against the computers and Pass & Play (\"Dice Market, trial\"). Fruit pieces are dice (the number is the days left). A customer buys the whole card from one stall or nothing; that stall is paid the card's own prices. No prices are set; if two stalls can fill a card the higher total of dice wins, then the Haggler, then the earlier buyer. The lorry leaves every night, today's customers are all face up, 7 days. Perks with favour cards, and upgrades, are two more switches. Every other mode is unchanged and the rules version stays 20.",
+      "rationale": "The owner's answers: \"One stall, whole order\", \"players earning the value of the card after winning the order\", \"Classic, with switches\", \"Live, vs computers\", \"No prices; card value only\". Chosen by the builder as working assumptions, for the owner to change: lorry loads 1.5 times the card, $15 start, a dawn top-up to $6, no extra piece per order at 6 stalls, Lorry Breakdown and Price Controls out of the events, Favoured Trade, Scout and the Order Book out, Premium Display paying $1 for each die of 3 or more sold. With the printed loads and $10, computers filled a quarter of the cards.",
+      "impact": {
+        "player": "A new choice on the set-up page. A trial game is not counted in records or stamps.",
+        "technical": "GameConfig.dice in src/engine/game.ts and src/engine/ai.ts; die numbers and wording in src/ui. Saves, online rooms and the room server are untouched.",
+        "data": "A Dice Market game sends no match record (the record's format has no word for the mode). Anonymous counters still count it as a game against the computers."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-10 and 2026-12-11: \"changing the fruits to be a dice based on what we've discussed, and changing the demand fulfilling mechanics and the rush mechanics so that it's all or nothing. Do this on a different game mode in the current live game so that I can see the difference.\" Answers to the questions asked: rush rule \"One stall, whole order\" with \"players earning the value of the card after winning the order\"; scope \"Classic, with switches\"; where \"Live, vs computers\"; payment \"No prices; card value only\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-137",
+      "reviewTrigger": "After the owner has played it; before any of these rules go into the physical edition's rules (DEC-143 is still proposed).",
+      "reports": [
+        "REP-159"
+      ]
+    },
+    {
+      "id": "DEC-145",
+      "title": "Dice Market trial: gemstone pieces on racks, shelves public",
+      "question": "How should the fruit pieces and shelves look in the Dice Market trial, and who may see a shelf?",
+      "choice": "Pieces are the gemstone dice of the crystal showcase (concept A), all one size (equal face area). Each stall's shelf is a wooden rack, like a rack of letter tiles. Racks stand on the table, so every shelf is public; a crate stays shut until the bell. Shape follows the game's fruit lives: blueberry triangle (3), watermelon square (4), mango pentagon (5), apple hexagon (6).",
+      "rationale": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\". The showcase gives watermelon 3 days and blueberry 4; the game's fruit data has them the other way round and both modes share it, so the shapes follow the game until the owner decides whether to swap the two fruits' lives (a balance change).",
+      "impact": {
+        "player": "Dice Market only: gem pieces, racks, and rivals' shelves in view while buying and filling crates.",
+        "technical": "src/ui/gem.tsx (new); publicView in src/engine/game.ts keeps shelves when the game is a Dice Market; computers read rivals' shelves in this mode.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11, with a link to the session that made the crystal pieces: \"use the gemstone die created here, but keep the size to be standardised, what needs to be included is also the whole scrabble tracking shelf, and because of this, shelf infos is publicly available\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-138",
+      "reviewTrigger": "When the owner has played it; when the two fruits' lives are decided.",
+      "reports": [
+        "REP-160"
+      ]
+    },
+    {
+      "id": "DEC-146",
+      "title": "Dice Market trial: sell from the rack; fruit lives unchanged",
+      "question": "Should the trial keep a secret crate, and should watermelon become the 3-day fruit to match the crystal showcase?",
+      "choice": "No crate: every ripe piece on a stall's rack is for sale and the rush follows the last buyer. Fruit lives stay as in the game (blueberry 3, watermelon 4), so the blueberry stays the triangle and the watermelon the square.",
+      "rationale": "Owner, 2026-12-11, answering the two questions of REP-160: \"1 maintain first the fruit so that we dont need to balance 2. sell straight from the rack\".",
+      "impact": {
+        "player": "Dice Market only: the day is morning, buy, rush, evening. A stall can no longer hold fruit back for a better card tomorrow.",
+        "technical": "customersArrive in src/engine/game.ts opens every stall with its ripe shelf when the game is a Dice Market; dicePlanCrate removed from src/engine/ai.ts.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11, answering the two questions of REP-160: \"1 maintain first the fruit so that we dont need to balance 2. sell straight from the rack\".",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-139",
+      "reviewTrigger": "After the owner has played it.",
+      "reports": [
+        "REP-161"
+      ]
     }
   ],
   "history": [
@@ -5178,6 +5278,26 @@
     {
       "at": "2026-11-28 19:49",
       "text": "Branch claude/dazzling-johnson-8wytx6 merged with main 8c0c166 (1.34.0, match records). Main had used PLAN-133, PLAN-134, DEC-140, DEC-141 and REP-149 to REP-155, so this branch's customer-card work was renumbered: PLAN-135, DEC-142, REP-156 and REP-157 (they were PLAN-133, DEC-140, REP-149 and REP-150 here; the code's notes follow). Its release is 1.34.1, not 1.33.1. Pull request 45 had a conflict and no CI run until this merge."
+    },
+    {
+      "at": "2026-12-10 22:40",
+      "text": "Owner brief for a physical edition (\"Start by conducting the audit and producing a complete proposal. Do not overwrite existing assets or implement irreversible changes until the physical edition direction has been approved.\"). PLAN-136 and DEC-143 recorded as proposed; REP-158 written. All work is documents in physical-edition/: audit, dice rules v0.1, simulations with the game's own engine (no src/ change), estimates with no supplier quotation, roadmap. Nothing approved, nothing spent."
+    },
+    {
+      "at": "2026-12-11 08:51",
+      "text": "Owner asked for the dice direction as a separate mode in the game (\"Do this on a different game mode in the current live game so that I can see the difference\") and chose: one stall fills the whole card, the card's value is paid, no prices, Classic with switches, against the computers. PLAN-137 and DEC-144 approved for building; REP-159 written; release 1.35.0 prepared as a candidate. Not published; no pull request opened. DEC-143 (physical edition direction) is still proposed: the owner's choices here (all or nothing, no prices) differ from the proposed table rules v0.1, which keep secret prices."
+    },
+    {
+      "at": "2026-12-11 09:24",
+      "text": "Owner pointed to the session that made the crystal pieces (branch ccr-c53ad95e-f5os1z) and asked for the Dice Market trial to use the gemstone die at one standard size, with the whole rack, and shelves public. PLAN-138 and DEC-145 approved for building; REP-160. Record numbers: that branch already holds five reports numbered from 158 and this branch holds its own from 158 to 160 (and PLAN-136 to PLAN-138, DEC-143 to DEC-145); neither is on main, so whichever merges second must be renumbered, as was done on 2026-11-28. The records check does not allow a gap, so this report could not skip past the other branch's numbers."
+    },
+    {
+      "at": "2026-12-11 09:42",
+      "text": "Owner answered REP-160's two questions: keep the fruit lives (\"maintain first the fruit so that we dont need to balance\") and \"sell straight from the rack\". PLAN-139 and DEC-146 approved for building; REP-161. The owner did not answer the question about a pull request, so none was opened."
+    },
+    {
+      "at": "2026-12-11 10:20",
+      "text": "Owner: \"push it live\". Publication of release 1.35.0 (PLAN-137, PLAN-138, PLAN-139: the Dice Market trial) is approved. Path: pull request to main, CI, merge, Deploy LIVE game. Also corrected here: release 1.34.1 was still marked candidate although it was published on 2026-11-28 (Deploy LIVE game run 58 succeeded at main 97b9cb6; tag v1.34.1 exists); it is now marked published."
     }
   ]
 }

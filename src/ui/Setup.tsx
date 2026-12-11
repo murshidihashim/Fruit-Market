@@ -266,7 +266,7 @@ export const stallsWord = (n: number) => `${n} stalls`;
  * fruit and Market Days on; the beginner and expert playtest options (PLAN-015: basic game, fixed prices, price drift)
  * off. Pure, so it can be unit tested (REP-140 A-02).
  */
-export function localGame(me: { name: string; avatar: string }, seats: Seat[], keepers: string[], names: string[], days: number, seed: number): GameConfig {
+export function localGame(me: { name: string; avatar: string }, seats: Seat[], keepers: string[], names: string[], days: number, seed: number, dice?: DiceChoice): GameConfig {
   const players: PlayerConfig[] = [
     { name: me.name, kind: 'human', avatar: me.avatar },
     ...seats.map((st, i): PlayerConfig => {
@@ -275,8 +275,22 @@ export function localGame(me: { name: string; avatar: string }, seats: Seat[], k
       return { name: r.name, kind: 'ai', level: st.level, avatar: r.avatar, quip: r.quip };
     }),
   ];
+  // PLAN-137: the Dice Market trial is always DICE_DAYS long, with no standing orders; perks with favour cards, and
+  // upgrades, are its two switches (both off: the plain game the box calls Classic).
+  if (dice) return { players, days: DICE_DAYS, unripe: true, upgrades: dice.upgrades, events: true, marketDays: false, core: !dice.perks, street: false, pulse: false, seed, dice: true };
   return { players, days, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed };
 }
+
+/** PLAN-137: the Dice Market trial's length (a market week) and its two switches. */
+export const DICE_DAYS = 7;
+export interface DiceChoice { perks: boolean; upgrades: boolean }
+/** PLAN-137: what the set-up page says under the Dice Market choice. */
+export const DICE_LINES = [
+  'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Every rack is open to the table.',
+  'A customer buys their whole card from one stall, or nothing. That stall is paid the card\'s prices.',
+  'No price to set and no crate to fill: you sell straight from your rack. If two stalls can fill a card, the fresher dice win, then the earlier buyer.',
+  'The lorry takes unsold fruit away each night. 7 days. Start with $15.',
+];
 
 /**
  * PLAN-125: the set-up for a game on this phone, on one page. `mode` 'computer' starts with three computers; 'phone'
@@ -290,6 +304,10 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
     ? [{ kind: 'human', level: 'normal', name: 'Player 2' }]
     : [{ kind: 'ai', level: 'easy', name: '' }, { kind: 'ai', level: 'normal', name: '' }, { kind: 'ai', level: 'normal', name: '' }]);
   const [days, setDays] = useState(days0);
+  // PLAN-137: which rules the game is played by (the Dice Market is a trial) and the trial's two switches.
+  const [rules, setRules] = useState<'standard' | 'dice'>('standard');
+  const [perks, setPerks] = useState(false);
+  const [upgrades, setUpgrades] = useState(false);
   // Whose shopkeeper and name the deck shows: you (null), or a person's seat on this phone.
   const [active, setActive] = useState<number | null>(null);
   const order = useMemo(() => RIVALS.map((r) => r.avatar).sort(() => Math.random() - 0.5), []);
@@ -311,7 +329,7 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
     saveName(name.trim());
     // PLAN-113: the shopkeeper you play is the one Home shows at your stall (the one the online screens keep too).
     saveAvatar(myChar);
-    onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0), days);
+    onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0, rules === 'dice' ? { perks, upgrades } : undefined), days);
   };
 
   return (
@@ -328,7 +346,20 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
         <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive} />
         {phone && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
       </section>
-      <LengthSeg days={days} onDays={setDays} />
+      <section class="sb-sec sb-rules">
+        <SbLabel>Rules</SbLabel>
+        <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: 'trial · 7 days' }]} value={rules} onPick={setRules} />
+        {rules === 'dice' && (
+          <>
+            <ul class="sb-dice-how">{DICE_LINES.map((l) => <li>{l}</li>)}</ul>
+            <SbLabel>Perks and favour cards</SbLabel>
+            <Seg label="Perks and favour cards" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={perks ? 1 : 0} onPick={(v) => setPerks(v === 1)} />
+            <SbLabel>Upgrades</SbLabel>
+            <Seg label="Upgrades" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={upgrades ? 1 : 0} onPick={(v) => setUpgrades(v === 1)} />
+          </>
+        )}
+      </section>
+      {rules === 'standard' && <LengthSeg days={days} onDays={setDays} />}
     </SbPage>
   );
 }
