@@ -7,17 +7,14 @@
      - the market takes the room the screen has (larger dice on a tall phone) and gives it back on a short one. */
 
 /* ---------- the table's rows in a Dice Market (PLAN-142) ----------
-   What you read stands at the top and what you tap at the bottom: the customers, then the stalls with their racks
-   (who can fill which card), then the Wholesale Market right above your own shelf and the main button, in the thumb's
-   reach. The standard game keeps its own order (ticket.css: the stalls under the market, PLAN-128). The sheets that
-   lie over the table measure where the rows are (game/reach.ts), so they follow: the choosing sheet now takes the
-   room over your shelf and leaves the rivals' racks in view. */
+   The order of the rows is the standard table's (ticket.css; the owner's choice, PLAN-128 and again 2026-12-11): the
+   customers, the Wholesale Market, the stalls with their racks, your own shelf, the main button. What is the mode's
+   own is how the rows share a phone's height: the market keeps a least height and the stalls' rows give way first. */
 .dice-table {
   /* the least height the market's row keeps: two rows of dice and the price tags (142px), or one row (104px) */
   --mk-min: 142px;
   /* every row but two keeps its own height (max-content): the stalls' row gives way first, then the market's down to its least */
-  grid-template-rows: max-content max-content max-content minmax(0, auto) minmax(var(--mk-min), 1fr) max-content max-content !important;
-  grid-template-areas: "top" "net" "street" "rivals" "mid" "dock" "act" !important;
+  grid-template-rows: max-content max-content max-content minmax(var(--mk-min), 1fr) minmax(0, auto) max-content max-content !important;
 }
 /* The stalls' row takes what the market's least height leaves, and no more than its rows ask for: on a phone with
    little height the rows grow lower (flex, below) so that the trays and their price tags are never the part cut. */
@@ -26,12 +23,10 @@
 @media (min-height: 880px) { .dice-table.dice-many { --mk-min: 142px; } }
 @media (max-height: 819px) { .dice-table { --mk-min: 104px; } .dice-table.dice-many { --mk-min: 84px; } }
 /* a very short screen (under 600px): no row is held, as on the standard table, so the main button is never pushed off */
-@media (max-height: 599px) { .dice-table { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto !important; } }
+@media (max-height: 599px) { .dice-table { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto !important; } }
 @media (max-height: 479px), (min-width: 900px) and (max-height: 559px) {
-  .dice-table { grid-template-rows: auto auto auto auto minmax(380px, auto) auto auto !important; }
+  .dice-table { grid-template-rows: auto auto auto minmax(380px, auto) auto auto auto !important; }
 }
-/* the round table of the rush is a stage from under the customers down, over the stalls' rows as before */
-.dice-table > .rush-table { grid-row: rivals / act !important; }
 
 /* ---------- the stalls, each with its rack ---------- */
 /* the zone's label: where the screen has the height for it (a tall phone, up to four stalls) */

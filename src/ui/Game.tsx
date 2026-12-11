@@ -163,7 +163,7 @@ function market(s: GameState, c: GameController, t: Layout) {
 
 /** The table's classes: the phase, the first-game tip's room, the round table, the night, the last days. */
 function tableClass(s: GameState, t: Layout, night: boolean): string {
-  // PLAN-142: a Dice Market's table has its own order of rows (dice.css: the stalls above the market)
+  // PLAN-142: a Dice Market's table shares a phone's height its own way (dice.css: the market keeps a least height)
   return `game gx tkt ${diceOn(s.config) ? `dice-table ${s.players.length > 4 ? 'dice-many' : ''}` : ''} ph-${s.phase} ${t.coach && (s.phase === 'stall' || s.phase === 'bid') ? 'coach-row' : ''} ${t.tableOn ? 'table-up' : ''}${night ? 'is-night' : ''} ${s.config.days - s.day < 3 ? 'finale' : ''} ${s.day === s.config.days ? 'final-day' : ''}`;
 }
 
