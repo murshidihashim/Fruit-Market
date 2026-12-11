@@ -1,0 +1,95 @@
+{
+  "id": "PLAN-142",
+  "title": "Dice Market (trial): the table's layout, hierarchy and tap targets, second pass",
+  "problem": "The Dice Market table (PLAN-141) had the mode's own parts but the standard table's ergonomics: the trays you tap sat in the middle of the screen with the stalls' list between them and your shelf; the choosing sheet covered the rivals' racks; on mid-size phones the trays could be squeezed until a price tag was cut; and several parts did not say what they were (a bare Undo arrow, an unlabelled lorry name, a caption for chips the mode does not draw). Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation.",
+  "scope": [
+    "The order of rows stays the standard table's: customers, Wholesale Market, stalls, your shelf, main button (built first with the stalls above the market; put back on the owner's decision, DEC-150)",
+    "The market's row keeps a least height and the stall rows flex between 44 and 27 px, so the trays' price tags are never the part cut",
+    "Trays: the head as the tray's tab, larger dice where there is room, raised when they can be bought from, the price in red when you cannot pay",
+    "Stalls: a label for the zone, a raised row with a mark for a rival, your own row with the mustard edge and how far your buying is",
+    "Tomorrow: its own band, the lorry's name with a label under the strip's name",
+    "Your shelf: the rack across the stall's width, larger dice, empty places outlined, a line that says what the night does",
+    "Undo carries its word in a Dice Market",
+    "Tests; report REP-164 with the design rationale; release candidate 1.38.0"
+  ],
+  "exclusions": [
+    "Any rule, price or balance change (the engine is untouched; rules version stays 20)",
+    "The standard game's table, online play and the room server",
+    "The art: customer cards, portraits, fruit icons, the gems and the rack are used as they are",
+    "The choosing sheet's own layout, the rush table and the takings",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "At eight phone sizes (360x640 to 430x932), with 4 and with 6 stalls, the trays' price tags, the customers' row and the main button are whole",
+      "result": "PASS",
+      "evidence": "Measured in a browser at the buying turn on 2026-12-11, again after the stalls went back under the market (REP-165 section 3): same figures; no customer row or main button cut at any size; a tray gives up rows of dice before its tag"
+    },
+    {
+      "id": "T2",
+      "text": "While choosing what to sell with two kinds of fruit at 390x844, the rivals' racks stay in view",
+      "result": "NOT APPLICABLE",
+      "evidence": "Held with the stalls above the market (REP-164). The owner chose the stalls under the market (DEC-150), so the choosing sheet behaves as in 1.37.0: with two kinds of fruit it lies over the stalls and the shelf"
+    },
+    {
+      "id": "T3",
+      "text": "A whole day in the new order of rows shows nothing out of place: morning, buying, choosing, the bell and rush, takings, evening, night",
+      "result": "PASS",
+      "evidence": "Pictures at 390x844 in the final order looked at: buying, choosing, the bell, takings, evening"
+    },
+    {
+      "id": "T4",
+      "text": "Two days against computers at 390x844 (perks on), 360x740 and 430x932 and 360x640 (6 stalls), and two days of Pass & Play, in a browser",
+      "result": "PASS",
+      "evidence": "Scripted games on the local dev server on 2026-12-11 with the final styles and order (390x844 perks on; 360x640, 360x740 and 430x932 with six stalls; Pass & Play); no page error"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,480 unit tests in 141 files and the build all passed (exit 0)"
+    },
+    {
+      "id": "T6",
+      "text": "npm run verify:full passes on the final code",
+      "result": "NOT RUN",
+      "evidence": "Passed at commit 39899a8 (second run; the first failed two standard-game checks, see the history of 2026-12-11) before the order of rows was put back; not yet run on the final code"
+    },
+    {
+      "id": "T7",
+      "text": "The owner has seen it on a phone",
+      "result": "NOT RUN",
+      "evidence": "The owner approved publication from the pictures"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation. Taken as approval to build the redesign of the Dice Market table, screens only. Publishing is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.38.0 (candidate)",
+  "build": "branch claude/mark-1.37.0-published-179697085632015",
+  "reports": [
+    "REP-164",
+    "REP-165"
+  ],
+  "decisions": [
+    "DEC-149",
+    "DEC-150"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market (trial): larger dice and trays where the screen has room, clearer buttons (raised trays and rival rows, Undo with its word), a full-width shelf rack"
+    ],
+    "fixed": [
+      "Dice Market: on mid-size phones a tray's price tag could be cut off; tomorrow's lorry name was cut short"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: larger dice and trays, clearer buttons and a full-width shelf; a tray's price is never cut off on a smaller phone"
+  ]
+}

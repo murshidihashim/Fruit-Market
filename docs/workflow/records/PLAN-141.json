@@ -70,9 +70,9 @@
     "evidence": "Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\". Approves these three screen changes in the trial mode. Publishing is a separate approval.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.37.0 (candidate)",
-  "build": "branch claude/mark-1.36.0-published-179696520511918",
+  "delivery": "released",
+  "release": "1.37.0",
+  "build": "main 9756462 (1.37.0)",
   "reports": [
     "REP-163"
   ],

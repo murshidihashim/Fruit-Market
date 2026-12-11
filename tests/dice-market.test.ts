@@ -6,14 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { aiStep, autoplay, dicePlanCrate } from '../src/engine/ai';
 import { CUSTOMER_CARDS, EVENT_CARDS } from '../src/engine/data';
 import {
-  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, endBuyTurn, finishReveal, newGame, openStall, publicView,
+  buyLimit, DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, endBuyTurn, finishReveal, newGame, openStall, publicView,
   type Crate,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { rushLine } from '../src/engine/story';
 import { gemSides, rackPieces, rackWords } from '../src/ui/gem';
 import { startingCrate } from '../src/ui/panel';
-import { diceStallWord, trayDice } from '../src/ui/table';
+import { diceStallWord, diceTonight, ownWord, trayDice } from '../src/ui/table';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 
@@ -337,6 +337,21 @@ describe('Dice Market: the table for the mode (PLAN-141)', () => {
     }
     s = aiStepsUntil(s, (x) => x.phase === 'reveal');
     s.players.forEach((_, p) => expect(diceStallWord(s, p, 0)).toMatch(/^(\d+ out|none out)$/));
+  });
+  // PLAN-142: your own row carries no rack (your shelf is drawn large under the list)
+  it('your own row says how far your buying is on your turn, and where your dice are the rest of the day', () => {
+    let s = newGame(config(3, 14));
+    for (let i = 0; i < 50 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+    const [first, second] = s.order;
+    expect(ownWord(s, first)).toBe(`bought 0 of ${buyLimit(s.players[first])}`);
+    expect(ownWord(s, second)).toBe('your dice are below');
+    s = aiStepsUntil(s, (x) => x.phase === 'stall' || x.phase === 'reveal');
+    s.players.forEach((_, p) => expect(ownWord(s, p)).toBe('your dice are below'));
+  });
+  it('the line beside "Your shelf" says what the night does to a die; an event\'s or a Shade Cloth\'s line is kept', () => {
+    expect(diceTonight('After tonight')).toBe('Every die drops 1 tonight');
+    expect(diceTonight("After tonight's Heatwave")).toBe("After tonight's Heatwave");
+    expect(diceTonight("After tonight's Heatwave · Shade Cloth on mangoes")).toBe('Shade Cloth on mangoes');
   });
 });
 

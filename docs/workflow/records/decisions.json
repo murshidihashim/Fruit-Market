@@ -3680,12 +3680,64 @@
         "evidence": "Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-141",
       "reviewTrigger": "After the owner has seen it on a phone.",
       "reports": [
         "REP-163"
       ]
+    },
+    {
+      "id": "DEC-149",
+      "title": "Dice Market trial: read at the top, tap at the bottom",
+      "question": "In what order should the Dice Market's table stack its rows, and how should it share a phone's height?",
+      "choice": "Customers, then the stalls with their racks, then the Wholesale Market, then your shelf and the main button. The market's row keeps a least height (two rows of dice and the price tags where the screen allows, one row otherwise) and the stall rows flex between 44 and 27 px. What can be tapped is raised; what cannot lies flat.",
+      "rationale": "Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation. The builder's choices inside that: the trays are the tap targets of the buying turn, so they stand in the thumb's reach beside your shelf; the rivals' racks are read against the customers' cards, so they stand under them, and the choosing sheet then covers only your own shelf. This differs, for this mode only, from the standard game's order (stalls under the market, PLAN-128, the owner's choice there); it is one rule in dice.css and can be put back.",
+      "impact": {
+        "player": "Dice Market only. The trays are nearer the thumb and never lose their price tag on a mid-size phone; rivals' racks stay visible while choosing on phones taller than 760 px.",
+        "technical": "Row order and heights in src/ui/dice.css (.dice-table, --mk-min, flex rows); class set in tableClass (Game.tsx); the sheets follow by measuring (game/reach.ts, unchanged). No engine change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "superseded",
+        "evidence": "Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation.",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-142",
+      "reviewTrigger": "When the owner has seen it on a phone: keep the new order of rows, or put the stalls back under the market.",
+      "reports": [
+        "REP-164"
+      ],
+      "supersededBy": "DEC-150"
+    },
+    {
+      "id": "DEC-150",
+      "title": "Dice Market trial: the stalls stay under the Wholesale Market",
+      "question": "In a Dice Market, do the stalls stand above the Wholesale Market (DEC-149) or under it, as on the standard table?",
+      "choice": "Under it. The rows are customers, Wholesale Market, stalls with their racks, your shelf, main button, as on the standard table (PLAN-128). The rest of DEC-149 stands: the market's row keeps a least height and the stall rows flex between 44 and 27 px; what can be tapped is raised.",
+      "rationale": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\" The owner's choice, the same as for the standard table.",
+      "impact": {
+        "player": "Dice Market only. The table reads in the same order as the standard game's. The choosing sheet lies over the stalls and the shelf when two or more kinds of fruit are held, as in 1.37.0.",
+        "technical": "src/ui/dice.css: .dice-table sets the rows' heights only, no order of its own; the rule that moved the rush table is gone. No engine change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\"",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-142",
+      "reviewTrigger": "If playtests show players want the rivals' racks in view while they choose what to sell.",
+      "reports": [
+        "REP-165"
+      ],
+      "supersedes": "DEC-149"
     }
   ],
   "history": [
@@ -5376,6 +5428,22 @@
     {
       "at": "2026-12-11 14:05",
       "text": "Owner, asked whether to push release 1.37.0 (the new Dice Market table) to the live game: \"push it live\". Publication of 1.37.0 (PLAN-141) is approved. npm run verify:full passed at commit b8b4496 (E2E OK, leaks: 0). Path: pull request to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-11 14:34",
+      "text": "1.37.0 published (PLAN-141: the Dice Market table redrawn for the mode): PR 48 merged to main 9756462 after CI passed (checks and build, verify:full); Deploy LIVE game run 61 succeeded 2026-12-11 (verify, deploy, smoke test) and tagged v1.37.0 on 9756462. The live page serves the build that carries 1.37.0. Owner: \"push it live\". The record of 1.36.0 as published reached main in the same merge. Still not done: the owner's own look on a phone, the balance assumptions of REP-159 section 3, renumbering against branch ccr-c53ad95e-f5os1z."
+    },
+    {
+      "at": "2026-12-11 16:05",
+      "text": "Owner asked for a designer's redesign of the current screen that keeps the game's look and assets (hierarchy, spacing, tap targets, legibility). Taken as the Dice Market table. PLAN-142 and DEC-149 approved for building; REP-164 holds the rationale; release candidate 1.38.0. Screens only, no rule change. One point for the owner to confirm: in a Dice Market the stalls now stand above the market (the standard game keeps PLAN-128's order). Not published; no pull request. The record of 1.37.0 as published (commit 582746d) is on the same branch and is not on main yet."
+    },
+    {
+      "at": "2026-12-11 17:08",
+      "text": "PLAN-142: npm run verify:full at 39899a8 passed on its second run (E2E OK, BUDGET OK, leaks 0). The first run failed two checks of the standard game, which the package does not change: the solo playthrough found the pricing sheet 11 px off the screen in one random game (three reruns passed), and the performance budget saw long tasks of 273 and 217 ms against 200 ms. Open point: the 11 px case has not been reproduced or explained. Still NOT RUN: the owner's look on a phone. Not published; no pull request."
+    },
+    {
+      "at": "2026-12-11 17:26",
+      "text": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\". Two things: the stalls go back under the Wholesale Market in a Dice Market (DEC-150, supersedes DEC-149; done in dice.css, checked in a browser at nine screen sizes and in two-day games, REP-165), and publication of 1.38.0 (PLAN-142) is approved. Path: full tests on the final code, pull request to main, CI, merge, Deploy LIVE game."
     }
   ]
 }
