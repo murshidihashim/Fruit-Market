@@ -1230,6 +1230,19 @@ function customersArrive(s: GameState) {
   s.stalls = empty.map((e) => (e ? {} : null));
   s.crates = empty.map((e) => (e ? {} : null));
   s.bids = s.players.map(() => null);
+  // PLAN-139, Dice Market: a stall sells straight from its rack. There is no crate to fill: every ripe piece a stall
+  // owns is out, so the rush starts as soon as the last stall has bought.
+  if (diceOn(s.config)) {
+    s.crates = s.players.map((pl) => {
+      const c: Crate = {};
+      for (const f of FRUITS) {
+        const t = pl.stock[f].map((n, i) => (i < FRUIT[f].ripe.length ? n : 0));
+        if (t.some((n) => n > 0)) c[f] = t;
+      }
+      return c;
+    });
+    s.stalls = s.crates.map((c) => crateCounts(c ?? {}));
+  }
   if (s.stalls.every((x) => x !== null)) startPricing(s);
 }
 

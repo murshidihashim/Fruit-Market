@@ -286,9 +286,9 @@ export const DICE_DAYS = 7;
 export interface DiceChoice { perks: boolean; upgrades: boolean }
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
-  'Each fruit is a die. Its number is the days it has left; every night it drops by one.',
+  'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Every rack is open to the table.',
   'A customer buys their whole card from one stall, or nothing. That stall is paid the card\'s prices.',
-  'No price to set. If two stalls can fill a card, the fresher dice win, then the earlier buyer.',
+  'No price to set and no crate to fill: you sell straight from your rack. If two stalls can fill a card, the fresher dice win, then the earlier buyer.',
   'The lorry takes unsold fruit away each night. 7 days. Start with $15.',
 ];
 

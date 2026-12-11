@@ -371,7 +371,7 @@ function lineOf(s: GameState, viewer: number, pre: PreTable) {
   return (
     <span class="rt-bellsay" key="bell">
       <b class="rt-bellhead"><BellIcon size={18} />The bell</b>
-      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>{diceMode() ? 'Every crate is open. Whole cards only.' : 'Every crate and every price is open.'}</span>}
+      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>{diceMode() ? 'Every stall sells from its rack. Whole cards only.' : 'Every crate and every price is open.'}</span>}
     </span>
   );
 }

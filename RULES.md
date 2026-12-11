@@ -464,7 +464,9 @@ edition's direction; every other mode plays by the rules above, and the rules ve
   Favoured Trade, Scout, the Order Book. Premium Display pays $1 for each die showing 3 or more that it sells.
 - **Racks are public (PLAN-138).** A piece is a gemstone die with one side for each day of its fruit (blueberry
   triangle, watermelon square, mango pentagon, apple hexagon), all one size. Each stall's pieces stand on its rack
-  for the whole table to read. What a stall puts in its crate stays shut until the bell.
+  for the whole table to read.
+- **No crate (PLAN-139).** A stall sells straight from its rack: every ripe piece it owns is for sale, and the rush
+  starts when the last stall has bought. The day is morning, buy, rush, evening.
 - A trial game sends no match record, is not counted in the stall's records and earns no stamps.
 
 ## What changed from the paper draft

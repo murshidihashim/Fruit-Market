@@ -199,10 +199,8 @@ export function StallPanelView({ s, p, crate, landed, waiting, onStep }: {
       </div>
       <div class="ds-note">
         <b class="ds-lab">Only the crate sells today</b>
-        {!diceMode() && <span>Your crate is filled from your shelf. Pieces in it still take their shelf space ({count(pl.stock)} of {shelfSize(pl)} used).</span>}
-        {diceMode()
-          ? <span>A customer buys their whole card from one stall, or nothing. If two stalls can fill a card, the fresher dice win. Every shelf is open to the table; what you put in your crate is shown at the bell.</span>
-          : <span>Rivals see how many pieces are in your crate, but not which fruit or your price.</span>}
+        <span>Your crate is filled from your shelf. Pieces in it still take their shelf space ({count(pl.stock)} of {shelfSize(pl)} used).</span>
+        <span>Rivals see how many pieces are in your crate, but not which fruit or your price.</span>
       </div>
     </div>
   );
@@ -220,7 +218,7 @@ export function StallBar({ total, onSubmit, onAuto, stake }: { total: number; on
         )}
         <button type="button" class="btn primary big wide tk-go" onClick={onSubmit}>
           {/* PLAN-123: the step this button leads to is secret pricing, so it says so (it said "Open my stall") */}
-          {total ? <>{diceMode() ? 'Open my stall' : 'Set secret prices'} <small class="btn-sub">{total} out</small></>
+          {total ? <>Set secret prices <small class="btn-sub">{total} out</small></>
             : stake !== undefined ? <>Deliver nothing today <small class="btn-sub">${stake} stake lost</small></>
             : 'Sell nothing today'}
         </button>

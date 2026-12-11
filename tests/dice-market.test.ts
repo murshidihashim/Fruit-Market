@@ -1,11 +1,12 @@
 // PLAN-137, Dice Market (trial): a set-up switch of games against the computers. Fruit pieces are dice (a piece at
 // shelf position p shows p + 1, the days it has left); a customer buys their whole card from one stall or nothing and
-// pays the card's own prices; nobody sets a price; the lorry takes unsold fruit away every night.
+// pays the card's own prices; nobody sets a price or fills a crate (a stall sells straight from its rack, PLAN-139);
+// the lorry takes unsold fruit away every night.
 import { describe, expect, it } from 'vitest';
 import { aiStep, autoplay } from '../src/engine/ai';
 import { CUSTOMER_CARDS, EVENT_CARDS } from '../src/engine/data';
 import {
-  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, finishReveal, newGame, openStall, publicView,
+  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, endBuyTurn, finishReveal, newGame, publicView,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { rushLine } from '../src/engine/story';
@@ -76,6 +77,7 @@ describe('Dice Market: a whole game', () => {
         const { end, phases, mornings } = play(config(n, seed));
         expect(end.phase).toBe('over');
         expect(phases.has('bid')).toBe(false);
+        expect(phases.has('stall')).toBe(false);
         expect(phases.has('tie')).toBe(false);
         expect(phases.has('order')).toBe(false);
         // every customer of the day is face up to every stall
@@ -119,29 +121,26 @@ describe('Dice Market: a whole game', () => {
 });
 
 describe('Dice Market: who fills a card', () => {
-  /** Day 1 at the stalls with two stalls, one customer wanting one apple, and the shelves given. */
-  function atStalls(apples: [number, number], want = 1): GameState {
+  /** Day 1 while stalls buy, with two stalls, one customer wanting apples, and the racks given. */
+  function buying(apples: [number, number], want = 1): GameState {
     let s = newGame(config(2, 3));
-    for (let i = 0; i < 200 && s.phase !== 'stall'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+    for (let i = 0; i < 200 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
     s = structuredClone(s);
     const card = CUSTOMER_CARDS.find((c) => c.wants.length === 1 && c.wants[0].fruit === 'apple')!;
-    s.secondMarket = [];
-    s.firstMarket = [{ id: 900, name: card.name, wants: [{ fruit: 'apple', qty: want, max: 5 }], original: [{ fruit: 'apple', qty: want, max: 5 }], pref: 'bargain' }];
+    s.forecast = { id: 900, name: card.name, wants: [{ fruit: 'apple', qty: want, max: 5 }], original: [{ fruit: 'apple', qty: want, max: 5 }], pref: 'bargain' };
+    s.queue = [];
     s.event = null;
     s.players.forEach((p, i) => {
       for (const f of Object.keys(p.stock) as (keyof typeof p.stock)[]) p.stock[f] = p.stock[f].map(() => 0);
       p.stock.apple[apples[i]] = want;
       p.cash = 10;
     });
-    s.stalls = s.players.map(() => null);
-    s.crates = s.players.map(() => null);
     return s;
   }
+  const atStalls = buying;
+  /** Every stall is done buying: with no crate to fill, the rush follows at once, from the racks. */
   const open = (s: GameState): GameState => {
-    for (let i = 0; i < 2; i++) {
-      const p = activePlayer(s);
-      s = openStall(s, p, { apple: s.players[p].stock.apple.reduce((a, n) => a + n, 0) });
-    }
+    for (let i = 0; i < 2 && s.phase === 'buy'; i++) s = endBuyTurn(s, activePlayer(s));
     return s;
   };
 
@@ -206,21 +205,42 @@ describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', 
     expect(rackPieces(stock)).toEqual([{ f: 'blueberry', pos: 2 }, { f: 'apple', pos: 5 }, { f: 'apple', pos: 1 }, { f: 'apple', pos: 1 }]);
     expect(rackWords(stock)).toBe('1 blueberry showing 3, 1 apple showing 6, 2 apples showing 2');
   });
-  it('every shelf is public in a Dice Market; a crate stays shut until the bell; the standard game still hides shelves', () => {
+  it('every shelf is public in a Dice Market; the standard game still hides shelves', () => {
+    const owns = (s: GameState, p: number) => Object.values(s.players[p].stock).some((t) => t.some((n) => n > 0));
+    // while stalls buy, once a stall has bought something
     const at = (c: GameConfig): GameState => {
       let s = newGame(c);
-      for (let i = 0; i < 300 && !(s.phase === 'stall' && s.stalls.some((x) => x !== null)); i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+      for (let i = 0; i < 300 && !(s.phase === 'buy' && s.players.some((_, p) => owns(s, p))); i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
       return s;
     };
     const dice = at(config(3, 8));
-    const opened = dice.stalls.findIndex((x) => x !== null);
-    const seat = (opened + 1) % 3;
-    const seen = publicView(dice, seat);
+    const seat = dice.players.findIndex((_, p) => !owns(dice, p));
+    const seen = publicView(dice, Math.max(0, seat));
     dice.players.forEach((pl, i) => expect(seen.players[i].stock).toEqual(pl.stock));
-    expect(dice.players.some((pl, i) => i !== seat && Object.values(pl.stock).some((t) => t.some((n) => n > 0)))).toBe(true);
-    expect(seen.crates?.[opened] ?? {}).toEqual({});
+    expect(dice.players.some((_, i) => i !== Math.max(0, seat) && owns(dice, i))).toBe(true);
     const std = at(config(3, 8, { dice: undefined }));
-    const hidden = publicView(std, 0);
-    expect(hidden.players.slice(1).every((pl) => Object.values(pl.stock).every((t) => t.every((n) => n === 0)))).toBe(true);
+    const stdSeat = Math.max(0, std.players.findIndex((_, p) => !owns(std, p)));
+    expect(std.players.some((_, i) => i !== stdSeat && owns(std, i))).toBe(true);
+    const hidden = publicView(std, stdSeat);
+    expect(hidden.players.filter((_, i) => i !== stdSeat).every((pl) => Object.values(pl.stock).every((t) => t.every((n) => n === 0)))).toBe(true);
+  });
+});
+
+describe('Dice Market: a stall sells straight from its rack (PLAN-139)', () => {
+  it('the rush follows the last buyer at once, and every ripe piece on a rack is out', () => {
+    let s = newGame(config(3, 14));
+    for (let i = 0; i < 400 && s.phase !== 'reveal'; i++) {
+      expect(s.phase).not.toBe('stall');
+      s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+    }
+    expect(s.phase).toBe('reveal');
+    // what each stall had out is its whole ripe shelf: what it still owns that is ripe, plus what it sold
+    s.players.forEach((pl, p) => {
+      const out = Object.values(s.stalls[p] ?? {}).reduce((a, n) => a + (n ?? 0), 0);
+      const sold = s.results!.lines.reduce((a, l) => a + l.offers.filter((o) => o.player === p).reduce((x, o) => x + o.sold, 0), 0);
+      const hawked = (s.results!.hawker ?? []).filter((h) => h.player === p).length;
+      const ripeLeft = (Object.keys(pl.stock) as (keyof typeof pl.stock)[]).reduce((a, f) => a + pl.stock[f].slice(0, f === 'mango' ? 3 : pl.stock[f].length).reduce((x, n) => x + n, 0), 0);
+      expect(out).toBe(ripeLeft + sold + hawked);
+    });
   });
 });
