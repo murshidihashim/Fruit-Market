@@ -333,6 +333,7 @@ export function diceRules(c: GameConfig): DiceSettings {
       ...DICE_RULES, ...o, cost,
       supplyShift: { ...DICE_RULES.supplyShift, ...o.supplyShift },
       priceShift: { ...DICE_RULES.priceShift, ...o.priceShift },
+      priceTable: Object.fromEntries(FRUITS.map((f) => [f, { ...DICE_RULES.priceTable[f], ...o.priceTable?.[f] }])),
       guestPay: { ...DICE_RULES.guestPay, ...o.guestPay },
       vp: { ...DICE_RULES.vp, ...o.vp },
       cardVp: { ...DICE_RULES.cardVp, ...o.cardVp },
@@ -852,6 +853,17 @@ export function printedSupply(card: FarmerCard, f: FruitId, shops: number): numb
   return card.table[Math.min(MAX_STALLS, Math.max(MIN_STALLS, shops)) as Stalls][f];
 }
 
+/** What a lorry card unloads of one fruit at a table of `shops` stalls on a day with this event: the printed amount, as
+ *  the event changes it; in a Dice Market the mode's own load on top (`supplyMult`, then `supplyShift`; a fruit the
+ *  lorry did not bring stays away). The one sum for the morning's unloading and for every screen that shows a load. */
+export function lorryLoadOf(c: GameConfig, card: FarmerCard, e: EventCard | null | undefined, f: FruitId, shops: number): number {
+  let n = printedSupply(card, f, shops) + eventSupply(e, f, shops);
+  if (e?.noFruit === f) n = 0;
+  if (e?.supplyMult) n = Math.ceil(n * e.supplyMult);
+  if (diceOn(c) && n > 0) n = Math.ceil(n * diceRules(c).supplyMult) + diceRules(c).supplyShift[f];
+  return Math.max(0, n);
+}
+
 /** Extra fruit an event adds to today's delivery of one fruit (rules 11: per 2 stalls for one fruit, per 4 for all). */
 export function eventSupply(e: EventCard | null | undefined, f: FruitId, shops: number): number {
   let n = 0;
@@ -1312,11 +1324,7 @@ function unloadLorry(s: GameState, card: FarmerCard) {
   const unripe = s.config.unripe && card.unripe ? card.unripe : null;
   s.deliveryUnripe = unripe;
   for (const f of FRUITS) {
-    let n = printedSupply(card, f, shops) + eventSupply(e, f, shops);
-    if (e?.noFruit === f) n = 0;
-    if (e?.supplyMult) n = Math.ceil(n * e.supplyMult);
-    // Dice Market 2.0: the printed load (`supplyMult` is 1; a simulation may try another).
-    if (diceOn(s.config) && n > 0) n = Math.max(0, Math.ceil(n * diceRules(s.config).supplyMult) + diceRules(s.config).supplyShift[f]);
+    const n = lorryLoadOf(s.config, card, e, f, shops);
     if (n <= 0) continue;
     s.delivery[f] = n;
     // Green fruit enters the top of its track; the Seconds Lorry fills each fruit's freshest Okay space.

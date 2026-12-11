@@ -9,7 +9,7 @@
 //   level=normal         every seat's level, or a list per seat: level=hard,normal,easy
 //   profiles=aggressive,premium,-,-   a trading style per seat ("-": the plain computer); see DICE_PROFILES in ai.ts
 //   rotate=on            move levels and profiles one seat round the table each game (default on)
-//   rules='{"startCash":12,"priceShift":{"mango":-1},"supplyMult":1.2,"supplyShift":{"apple":1},"vp":{"rich":4}}'
+//   rules='{"startCash":12,"priceShift":{"mango":-1},"supplyMult":1.2,"supplyShift":{"apple":1},"vp":{"max":4}}'
 //                        Dice Market numbers to use instead of DICE_RULES (GameConfig.diceRules; see DiceSettings)
 //   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
 //   table=off            leave the readable table out (the JSON line is always printed)

@@ -331,7 +331,8 @@ describe('Dice Market: a simulation\'s levers on prices and lorry loads', () => 
     expect(price(plain, 'Bala', 'blueberry')).toBe(3);
     expect(price(moved, 'Bala', 'blueberry')).toBe(9);
     expect(price(plain, 'Aisyah', 'watermelon')).toBe(5);
-    expect(price(moved, 'Aisyah', 'watermelon')).toBe(5); // the replaced table names no watermelon price: 7, less 2
+    expect(price(moved, 'Aisyah', 'watermelon')).toBe(3); // the mode's table still holds for watermelon: 7 to 5, less 2
+    expect(price(moved, 'Hafiz', 'blueberry')).toBe(3); // a blueberry price the replacement does not name keeps the mode's: 4 to 3
     // and a customer in the row pays what its card says
     const g = structuredClone(moved);
     const card = customerCards(g.config).find((c) => c.name === 'Bala')!;

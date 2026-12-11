@@ -26,7 +26,7 @@ export function DiceHowTo() {
       <h3 class="ht-h3">Buy</h3>
       <p>In buying order, each stall buys up to {R.buy} dice. What a die costs, Fresh / Okay / Soft:</p>
       <ul>{LANES.map((f) => <li>{cost(f)}</li>)}</ul>
-      <p>Fruit nobody buys stays at the market, a day older and cheaper. You start with ${R.startCash}; from Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
+      <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. Fruit nobody buys stays at the market, a day older and cheaper. You start with ${R.startCash}; from Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
       <h3 class="ht-h3">Customers</h3>
       <p>One customer for each stall, before events. A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       <h3 class="ht-h3">Offer</h3>

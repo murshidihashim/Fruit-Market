@@ -157,7 +157,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
   // its printed rows and a "Today" row shows what really came.
   const lorry = todaysLorry(s);
   const load = todaysLoad(s);
-  const printed = lorry ? lorryLoad(lorry, null, s.players.length) : null;
+  const printed = lorry ? lorryLoad(lorry, null, s.players.length, s.config) : null;
   const asPrinted = !!printed && LANES.every((f) => printed[f] === load[f]);
 
   // On the table the sheet reaches from under the customers' tickets to your shelf (the approved Morning screen).
