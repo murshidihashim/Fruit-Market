@@ -215,6 +215,8 @@ export interface DiceSettings {
   startCash: number;
   /** ... and what Nest Egg adds to it. */
   nestEgg: number;
+  /** Favour cards the Charmer starts with in this mode. */
+  charmerStart: number;
   /** At dawn from day 2, a stall with less cash than this is brought up to it. */
   topUp: number;
   /** The lorry's printed load is multiplied by this (rounded up). 1: the printed load. */
@@ -228,6 +230,8 @@ export interface DiceSettings {
   /** The mode's own customer prices: for a fruit, what a Dice Market card pays in place of the standard card's price
    *  (standard price to Dice Market price). The cards of a Dice Market game carry these prices (see `customerCards`). */
   priceTable: Partial<Record<FruitId, Record<number, number>>>;
+  /** What a guest an event brings pays for a die of each fruit (fixed: no event changes it). */
+  guestPay: Record<FruitId, number>;
   /** What a die costs at the Wholesale Market, by fruit and freshness (`unripe`: a green die), before today's event
    *  and Bargain Hunter. */
   cost: Record<FruitId, Record<Stage, number>>;
@@ -266,7 +270,8 @@ export interface DiceSettings {
 
 export const DICE_RULES: DiceSettings = {
   startCash: 10,
-  nestEgg: 5,
+  nestEgg: 3,
+  charmerStart: 2,
   topUp: 4,
   supplyMult: 1,
   supplyShift: { blueberry: 1, watermelon: 1, apple: 1, mango: 0 },
@@ -277,6 +282,7 @@ export const DICE_RULES: DiceSettings = {
     apple: { 5: 4, 6: 4, 7: 5, 8: 5 },
     mango: { 10: 6, 11: 7, 12: 7, 13: 8 },
   },
+  guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
   cost: {
     blueberry: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
     watermelon: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
@@ -302,7 +308,8 @@ export const DICE_RULES: DiceSettings = {
 
 /** What a game may replace in DICE_RULES: any top-level number, and any part of the cost table, the stars and the
  *  Sharp Ears tip. */
-export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' | 'sharpEars' | 'supplyShift' | 'priceShift'>> & {
+export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' | 'sharpEars' | 'supplyShift' | 'priceShift' | 'guestPay'>> & {
+  guestPay?: Partial<Record<FruitId, number>>;
   supplyShift?: Partial<Record<FruitId, number>>;
   priceShift?: Partial<Record<FruitId, number>>;
   cost?: Partial<Record<FruitId, Partial<Record<Stage, number>>>>;
@@ -326,6 +333,7 @@ export function diceRules(c: GameConfig): DiceSettings {
       ...DICE_RULES, ...o, cost,
       supplyShift: { ...DICE_RULES.supplyShift, ...o.supplyShift },
       priceShift: { ...DICE_RULES.priceShift, ...o.priceShift },
+      guestPay: { ...DICE_RULES.guestPay, ...o.guestPay },
       vp: { ...DICE_RULES.vp, ...o.vp },
       cardVp: { ...DICE_RULES.cardVp, ...o.cardVp },
       sharpEars: { ...DICE_RULES.sharpEars, ...o.sharpEars },
@@ -337,6 +345,15 @@ export function diceRules(c: GameConfig): DiceSettings {
 }
 const DICE_MERGED = new WeakMap<DiceOverrides, DiceSettings>();
 const DICE_MERGED_BY_TEXT = new Map<string, DiceSettings>();
+
+/** The guest today's event brings, if any, as the card that joins the row: in a Dice Market it pays the mode's own
+ *  guest price for each fruit (DiceSettings.guestPay). */
+export function eventGuest(s: GameState): CustomerCard | undefined {
+  const extra = s.event?.extra;
+  if (!extra || !diceOn(s.config)) return extra;
+  const pay = diceRules(s.config).guestPay;
+  return { ...extra, wants: extra.wants.map((w) => ({ ...w, max: pay[w.fruit] })) };
+}
 
 /** The stars (VP) a customer card prints in a Dice Market (see DiceSettings.vp and cardVp). */
 export function cardVp(rules: DiceSettings, card: CustomerCard): number {
@@ -992,7 +1009,7 @@ function applyTrait(s: GameState, p: number, t: TraitId) {
   const pl = s.players[p];
   pl.trait = t;
   if (t === 'nestegg') pl.cash = diceOn(s.config) ? diceRules(s.config).startCash + diceRules(s.config).nestEgg : (stageCash(s, p) ?? START_CASH) + NEST_EGG_BONUS;
-  if (t === 'charmer' && partOn(s.config, 'favours')) for (let k = 0; k < CHARMER_START_FAVOURS; k++) { const f = drawFavour(s); if (f) pl.favours.push(f); }
+  if (t === 'charmer' && partOn(s.config, 'favours')) for (let k = 0; k < (diceOn(s.config) ? diceRules(s.config).charmerStart : CHARMER_START_FAVOURS); k++) { const f = drawFavour(s); if (f) pl.favours.push(f); }
   s.dayStartCash = s.players.map((x) => x.cash);
   s.log.push(`${pl.name} took the perk ${TRAITS[t].title}`);
 }
@@ -1493,7 +1510,8 @@ function customersArrive(s: GameState) {
   const due = orderDueToday(s);
   const extras = (s.event?.extra && !GUEST_JOINS_FULL_ROW ? 1 : 0) + (due ? 1 : 0);
   while (arriving.length + extras > rowCap(s) && arriving.some((c) => c.walkIn)) underDeck(s, arriving.pop()!);
-  if (s.event?.extra) arriving.push({ ...makeCustomer(s, s.event.extra), ...(diceOn(s.config) ? { guest: true } : {}) });
+  const guest = eventGuest(s);
+  if (guest) arriving.push({ ...makeCustomer(s, guest), ...(diceOn(s.config) ? { guest: true } : {}) });
   // The standing order stands at the front of the row and is served first.
   if (due) {
     const wants: Want[] = [{ fruit: due.fruit, qty: due.qty, max: due.price!, fixed: true }];

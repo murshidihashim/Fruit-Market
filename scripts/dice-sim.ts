@@ -76,6 +76,8 @@ class Tally {
   vp: number[] = []; vpWinner: number[] = []; vpLast: number[] = []; gap: number[] = []; cashEnd = 0;
   leadChanges = 0; lastAt3Wins = 0; lastAt4Wins = 0; sharedWins = 0;
   seatWins: number[]; seatVp: number[];
+  /** Wins, seats and stars by perk (`perk:`) and by upgrade built (`built:`), when those parts are on. */
+  partWins: Record<string, number> = {}; partSeats: Record<string, number> = {}; partVp: Record<string, number> = {};
   profileWins: Record<string, number> = {}; profileSeats: Record<string, number> = {}; profileVp: Record<string, number> = {}; profileCash: Record<string, number> = {};
   firstBuyerWins = 0; firstBuyerGames = 0; firstBuys: number[];
   spoiled = 0; diceLeft = 0; places = 0; prices = 0; passesWithDice = 0;
@@ -270,6 +272,11 @@ function play(o: Options, g: number, t: Tally) {
     t.profileSeats[who] = (t.profileSeats[who] ?? 0) + 1;
     t.profileVp[who] = (t.profileVp[who] ?? 0) + vps[p];
     t.profileCash[who] = (t.profileCash[who] ?? 0) + pl.cash;
+    for (const part of [...(pl.trait ? [`perk:${pl.trait}`] : []), ...pl.upgrades.map((u) => `built:${u}`), ...(s.config.upgrades && pl.upgrades.length === 0 ? ['built:none'] : [])]) {
+      t.partWins[part] = (t.partWins[part] ?? 0) + share;
+      t.partSeats[part] = (t.partSeats[part] ?? 0) + 1;
+      t.partVp[part] = (t.partVp[part] ?? 0) + vps[p];
+    }
     t.cashEnd += pl.cash;
     t.spoiled += pl.stats.spoiled;
     t.diceLeft += count(pl.stock);
@@ -328,6 +335,7 @@ function report(o: Options, t: Tally) {
       winPctBySeat: t.seatWins.map((w) => pct(w, t.games)), vpBySeat: t.seatVp.map((v) => r1(v / t.games)),
       firstBuysBySeat: t.firstBuys.map((v) => r2(v / t.games)),
       mostOftenFirstBuyerWinsPct: pct(t.firstBuyerWins, t.firstBuyerGames), fairSharePct: r1(100 / n),
+      byPart: Object.fromEntries(Object.keys(t.partSeats).sort().map((k) => [k, { seats: t.partSeats[k], winPct: pct(t.partWins[k], t.partSeats[k]), vp: r2(t.partVp[k] / t.partSeats[k]) }])),
       byProfile: Object.fromEntries(Object.keys(t.profileSeats).map((k) => [k, { seats: t.profileSeats[k], winPct: pct(t.profileWins[k], t.profileSeats[k]), vp: r2(t.profileVp[k] / t.profileSeats[k]), cash: r1(t.profileCash[k] / t.profileSeats[k]) }])),
     },
     inventory: {
@@ -384,6 +392,7 @@ function report(o: Options, t: Tally) {
   line('first buys a game by seat', k.firstBuysBySeat.join('  '));
   line('won by the most frequent first buyer', `${k.mostOftenFirstBuyerWinsPct}%  (fair share ${k.fairSharePct}%)`);
   for (const [name, v] of Object.entries(k.byProfile)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  cash $${v.cash}  (${v.seats} seats)`);
+  for (const [name, v] of Object.entries(k.byPart)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  (${v.seats} seats)`);
   console.log(' Inventory and table use (per stall)');
   line('rack use after buying / largest rack', `${inv.rackUsePct}% / ${inv.largestRack} dice`);
   line('dice spoiled a game / left at the end', `${inv.spoiledPerStallGame} / ${inv.leftAtEndPerStall}`);

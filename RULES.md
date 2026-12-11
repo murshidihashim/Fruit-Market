@@ -456,7 +456,7 @@ record, is not counted in the stall's records and earns no stamps.
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; the stall that fills a whole card keeps the card
 and its stars. Level on stars: the most cash. Still level: the win is shared. Dice left at the end are worth nothing.
 
-**Set-up.** 2 to 6 stalls, 7 days. Each stall starts with $10 (Nest Egg: $15). At dawn from Day 2 a stall with less
+**Set-up.** 2 to 6 stalls, 7 days. Each stall starts with $10 (Nest Egg: $13). At dawn from Day 2 a stall with less
 than $4 is topped up to $4. Two switches: perks with favour cards, and upgrades (sold on the evenings of Day 3 and 6).
 
 **Fruit is dice.** A piece is a gemstone die on your rack; its number is the days it has left. A blueberry arrives
@@ -464,7 +464,8 @@ showing 3, a watermelon 4, an apple 6, a mango 5 (5 and 4 are Green and cannot b
 Okay, 1 is Soft. Every night each die drops by one; a die at 1 is gone the next morning. Every rack is open to the
 table. A rack holds 8 dice (10 with a Handcart).
 
-**The Wholesale Market.** Each day's lorry brings the load printed on its card. Fruit nobody buys stays at the market
+**The Wholesale Market.** Each day's lorry brings the load printed on its card, and one more die of each fruit it
+carries except mango. Fruit nobody buys stays at the market
 and grows a day older every night, like the fruit on a rack (an event that changes ageing changes it here too);
 spoiled fruit is taken away, and the next lorry's load is added on top. What a die costs depends on its freshness:
 
@@ -483,12 +484,15 @@ Handcart, 1 more with Big Basket) while it has rack space and cash. Everything b
 6 stalls). An event may add or remove walk-ins; the row never holds more than the number of stalls plus 2, and a
 guest joins the end. Today's walk-ins are face up from dawn. Days 1 and 2 have no customer who wants a mango.
 Premium customers take Fresh dice only, Everyday take Fresh or Okay, Bargain take any die. The deck has 48 cards:
-the 36 of the standard game and 12 of the mode's own. A card a stall has won never comes back; the others are
+the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a blueberry pays $3 or
+$4, a watermelon or an apple $4 or $5, a mango $6 to $8 (standard price to Dice Market price: blueberry 4, 5, 6 to
+3, 3, 4; watermelon and apple 5, 6, 7, 8 to 4, 4, 5, 5; mango 10, 11, 12, 13 to 6, 7, 7, 8). A guest pays a fixed $5
+a blueberry, $6 a watermelon or an apple and $10 a mango. A card a stall has won never comes back; the others are
 shuffled again when the deck runs out. If no card is left, the day has fewer customers.
 
-**Stars on the cards.** 1 star: one kind of fruit, no mango. 2 stars: two kinds without a mango, or exactly one
-mango. 3 stars: two or more mangoes, or a Premium card. Guests: Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel
-Chef 2, Influencer 2.
+**Stars on the cards.** Every card starts at 1 star. Add 1 for a big order (four fruits, or three of one kind), 1 for
+two or more mangoes, and 1 for a Premium (Fresh only) card; never more than 3. That makes 9 cards of 1 star, 30 of 2
+and 9 of 3. Guests: Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel Chef 2, Influencer 2.
 
 **A day:** morning, buy, offer, price, rush, evening, night.
 
@@ -511,7 +515,7 @@ Chef 2, Influencer 2.
 every die drops by one and Green mangoes ripen.
 
 **Perks, upgrades, favour cards and events in this mode.**
-- Haggler: the fourth tie-break above. Nest Egg: start with $15. Tip Jar: $2 for each whole card you fill.
+- Haggler: the fourth tie-break above. Nest Egg: start with $13. Charmer: starts with 2 favour cards. Tip Jar: $2 for each whole card you fill.
   A favour card is drawn for a whole card (the usual limits). Sharp Ears: its tip as in the standard game.
 - Premium Display: the most you may ask rises by $1 for each Fresh die you offered (never for a guest).
   Juice Bar: $1 on top of your asking price for each Okay or Soft die sold, and its juice at night as usual.

@@ -5,7 +5,7 @@ import {
   type EventCard, type FarmerCard, type FruitId, type Stage, type Want,
 } from '../engine/data';
 import {
-  bestCap, count, effectiveMax, eventSupply, isMarketDay, nightOutlook, orderDueToday, printedSupply, rowCustomers, rowStock, walkInsToday,
+  bestCap, count, effectiveMax, eventGuest, eventSupply, isMarketDay, nightOutlook, orderDueToday, printedSupply, rowCustomers, rowStock, walkInsToday,
   type Customer, type GameState, type Standing, type Stock,
 } from '../engine/game';
 
@@ -42,7 +42,7 @@ export function pulse(s: GameState): Pulse[] {
   const before = s.phase === 'morning' || s.phase === 'buy';
   const custs: Customer[] = [...s.secondMarket, ...s.firstMarket];
   if (before && s.forecast) custs.push(s.forecast);
-  const extra = before ? s.event?.extra?.wants ?? [] : [];
+  const extra = before ? eventGuest(s)?.wants ?? [] : [];
   const backs = before && walkInsToday(s) > 0 ? s.queue : [];
   return FRUITS.map((f) => {
     let demand = 0;

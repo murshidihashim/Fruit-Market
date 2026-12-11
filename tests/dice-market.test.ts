@@ -167,7 +167,7 @@ describe('Dice Market 2.0: the mode is a switch, and every other game is unchang
 
 describe('Dice Market 2.0: the settings object', () => {
   it('holds the approved numbers', () => {
-    expect(DICE_RULES).toMatchObject({ startCash: 10, nestEgg: 5, topUp: 4, supplyMult: 1, minCost: 1, buy: 4, handcartBuy: 5, rack: 8, handcartRack: 10, rowExtra: 2, minAsk: 1, premiumAsk: 1, juiceTip: 1, tipJar: 2, hawker: 3, extraCards: true });
+    expect(DICE_RULES).toMatchObject({ startCash: 10, nestEgg: 3, charmerStart: 2, topUp: 4, supplyMult: 1, minCost: 1, buy: 4, handcartBuy: 5, rack: 8, handcartRack: 10, rowExtra: 2, minAsk: 1, premiumAsk: 1, juiceTip: 1, tipJar: 2, hawker: 3, extraCards: true });
     expect(DICE_RULES.vp).toEqual({ base: 1, big: 1, mangoes: 1, fresh: 1, max: 3 });
     expect(DICE_RULES.cardVp).toEqual({ 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 });
   });
@@ -194,11 +194,11 @@ describe('Dice Market 2.0: the settings object', () => {
 });
 
 describe('Dice Market 2.0: set-up, start cash and the dawn top-up', () => {
-  it('starts each stall with $10 (Nest Egg $15) and trims the event and favour decks', () => {
+  it('starts each stall with $10 (Nest Egg $13) and trims the event and favour decks', () => {
     expect(newGame(config(4, 5)).players.map((p) => p.cash)).toEqual([10, 10, 10, 10]);
     const s = newGame(config(4, 5, { core: false, upgrades: true, players: config(4, 5).players.map((p, i) => ({ ...p, avatar: i === 2 ? '🐸' : p.avatar })) }));
     expect(s.players[2].trait).toBe('nestegg');
-    expect(s.players[2].cash).toBe(15);
+    expect(s.players[2].cash).toBe(13);
     expect(s.eventDeck.every((i) => DICE_EVENTS.includes(EVENT_CARDS[i].id))).toBe(true);
     expect(s.eventDeck).toHaveLength(11);
     expect(s.favourDeck.some((f) => DICE_NO_FAVOURS.includes(f))).toBe(false);
@@ -614,9 +614,10 @@ describe('Dice Market 2.0: the Price step (secret asking prices)', () => {
     expect(guest.name).toBe('Gym Club');
     expect(servingCustomers(s)[1]).toBe(guest);
     const t = offer(table(['Hadi'], [{ blueberry: [3, 3, 3, 3] }, {}], {}, (x) => { x.event = event('superfood'); }), { 0: [[101, 'blueberry', 3], [101, 'blueberry', 3], [guest.id, 'blueberry', 3], [guest.id, 'blueberry', 3]] });
-    // Hadi pays $5 a blueberry, $6 on a Superfood day; the Gym Club pays its fixed $8
+    // this Hadi pays $5 a blueberry, $6 on a Superfood day; the Gym Club pays the mode's fixed guest price, $5
+    expect(DICE_RULES.guestPay).toEqual({ blueberry: 5, watermelon: 6, apple: 6, mango: 10 });
     expect(maxAsk(t, 0, 101)).toBe(12);
-    expect(maxAsk(t, 0, guest.id)).toBe(16);
+    expect(maxAsk(t, 0, guest.id)).toBe(10);
   });
   it('Premium Display: the top price rises $1 for each Fresh die offered, never for a guest', () => {
     const make = (premium: boolean) => {
@@ -629,8 +630,8 @@ describe('Dice Market 2.0: the Price step (secret asking prices)', () => {
     const shown = make(true);
     // one Fresh die (the 4) and one Okay die (the 2) on Aisyah: $7 + $1 + $7
     expect(maxAsk(shown.s, 0, 101)).toBe(15);
-    expect(maxAsk(shown.s, 0, shown.guest.id)).toBe(8);
-    expect(validateAsks(shown.s, 0, [{ customer: 101, price: 15 }, { customer: shown.guest.id, price: 8 }])).toBeNull();
+    expect(maxAsk(shown.s, 0, shown.guest.id)).toBe(6);
+    expect(validateAsks(shown.s, 0, [{ customer: 101, price: 15 }, { customer: shown.guest.id, price: 6 }])).toBeNull();
     expect(validateAsks(shown.s, 0, [{ customer: 101, price: 15 }, { customer: shown.guest.id, price: 9 }])).toMatch(/most/);
   });
 });
@@ -803,8 +804,8 @@ describe('Dice Market 2.0: what a sale gives', () => {
     let s = table(['Aisyah'], [{ blueberry: [3, 2] }, {}], {}, (x) => { x.event = event('superfood'); });
     const guest = servingCustomers(s).find((c) => c.guest)!;
     expect(guest.vp).toBe(1);
-    s = price(offer(s, { 0: [[guest.id, 'blueberry', 3], [guest.id, 'blueberry', 2]] }), { 0: { [guest.id]: 16 } });
-    expect(s.results!.rush![1]).toMatchObject({ name: 'Gym Club', guest: true, winner: 0, paid: 16, complete: true, vpAwarded: 1 });
+    s = price(offer(s, { 0: [[guest.id, 'blueberry', 3], [guest.id, 'blueberry', 2]] }), { 0: { [guest.id]: 10 } });
+    expect(s.results!.rush![1]).toMatchObject({ name: 'Gym Club', guest: true, winner: 0, paid: 10, complete: true, vpAwarded: 1 });
     expect(s.players[0].cards).toEqual([{ name: 'Gym Club', vp: 1, day: 1, guest: true }]);
     expect(vpOf(s, 0)).toBe(1);
     // a guest is not a card of the deck: it never goes to the discard

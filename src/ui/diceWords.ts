@@ -2,7 +2,7 @@
 // standard game's (data.ts holds the standard words). The game screen says which game is on the table (diceMode.ts),
 // so the many places that print a card's words need no new parameter. Only words: every number comes from the mode's
 // own settings (engine DICE_RULES), and no rule reads this file.
-import { JUICE_CAP, JUICE_VALUE, TRAITS, UPGRADES, type TraitId, type UpgradeId } from '../engine/data';
+import { CHARMER_DAILY_FAVOURS, FAVOUR_HAND_LIMIT, JUICE_CAP, JUICE_VALUE, TRAITS, UPGRADES, type TraitId, type UpgradeId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { diceMode } from './diceMode';
 
@@ -11,6 +11,7 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
   basket: 'Buy 1 extra die each day.',
   bargain: `Your first die each day costs $1 less (never below $${R.minCost}).`,
   favourite: `A customer whose whole card you fill tips you $${R.tipJar}.`,
+  charmer: `Start with ${R.charmerStart} favour cards. Hold up to ${FAVOUR_HAND_LIMIT + 1}. Earn up to ${CHARMER_DAILY_FAVOURS} a day.`,
   nestegg: `Start with $${R.startCash + R.nestEgg} instead of $${R.startCash}. Buy first on Day 3.`,
   keeper: 'Each night, name 1 fruit. Your dice of it don\'t drop that night.',
   earful: `Each evening, look at one of tomorrow's walk-ins. Once a day, a walk-in you have seen tips you $${R.sharpEars.more} when you sell to them ($${R.sharpEars.two} at 2 stalls).`,

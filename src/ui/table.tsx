@@ -9,7 +9,7 @@ import { Gem, Rack, VpStar, rackWords } from './gem';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
-  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, dieAt, effectiveMax, eveningOpen, forSale, outCount, shelfSize, vpOf,
+  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, dieAt, effectiveMax, eventGuest, eveningOpen, forSale, outCount, shelfSize, vpOf,
   type Customer, type GameState, type Stock,
 } from '../engine/game';
 import { partsOf, stallOf, type LookSet } from '../net/looks';
@@ -977,7 +977,7 @@ export function Street({ s, viewer, onTip, onScout, away, served, night }: {
   const ms = walkMs(night);
   const rush = (c: Customer) => (c.id === away ? 'away' : served?.includes(c.id) ? 'served' : undefined);
   const before = beforeArrival(s);
-  const extra = s.event?.extra;
+  const extra = eventGuest(s);
   // Walk-ins wait face down; a player who played Gossip or Scout on one sees its front.
   const walkIn = (c: Customer) => c.seenBy?.includes(viewer)
     ? <CustomerChar key={c.id} s={s} c={c} kind="today" onTip={onTip} heard />
