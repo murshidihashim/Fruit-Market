@@ -1,0 +1,661 @@
+<title>Fruit Market Gemstones v2</title>
+<meta name="claude:search" content="Interactive 3D showcase of crystal fruit pieces for the Fruit Market board game: three design concepts (Precious Gemstones, Crystal Candy, Botanical Crystals) for watermelon, blueberry, mango and apple tiles in translucent resin, on a light wooden rack. Drag to rotate, compare with the current pieces, see front, back and side, run the freshness countdown, and view a tabletop scene. Includes manufacturing notes and relative cost.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Black&display=swap">
+<style>
+/* Layout: a jeweller's tray. The 3D stage is the page; controls sit under it; notes follow as quiet plates. */
+:root {
+  --paper: #fffdf7; --panel: #f4efe2; --ink: #2b2438; --soft-ink: #5d566b; --rule: #d9d1bd;
+  --emerald: #0f9d58; --violet: #4b3fe0; --citrine: #d99a00; --ruby: #d81e3a; --accent: #2b2438;
+  --f: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1d1826; --panel: #282134; --ink: #f3eee2; --soft-ink: #b9b1c6; --rule: #453c56; --accent: #f3eee2; --citrine: #f5b301; --violet: #8f86ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #1d1826; --panel: #282134; --ink: #f3eee2; --soft-ink: #b9b1c6; --rule: #453c56; --accent: #f3eee2; --citrine: #f5b301; --violet: #8f86ff; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--f); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+.sheet { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+h1 { font-weight: 800; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-weight: 800; font-size: 1.35rem; margin: 0 0 4px; text-wrap: balance; }
+h3 { font-weight: 800; font-size: 1.05rem; margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.lede { font-size: 1.1rem; color: var(--soft-ink); margin-top: 10px; }
+.tag { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--soft-ink); }
+.plate { display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.stage { border-radius: 10px; position: relative; aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; touch-action: pan-y; cursor: grab; background: #e9e4da; }
+.stage:active { cursor: grabbing; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.stage .hint { position: absolute; right: 10px; bottom: 8px; font-size: .78rem; color: #5d566b; background: rgba(255,255,255,.7); border-radius: 4px; padding: 2px 7px; pointer-events: none; }
+.stage .zoom { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 6px; }
+.stage .zoom button { width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; background: rgba(255,255,255,.85); color: #2b2438; box-shadow: none; }
+@media (max-width: 560px) { .stage { aspect-ratio: 1 / 1; } }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group > span { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--soft-ink); margin-right: 2px; }
+button { font: 600 .95rem var(--f); color: var(--ink); background: transparent; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--rule); }
+button[aria-pressed="true"] { background: var(--accent); color: var(--paper); box-shadow: none; }
+button.go { background: var(--accent); color: var(--paper); box-shadow: none; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.readout { font-size: .95rem; color: var(--soft-ink); min-height: 1.5em; }
+.readout b { color: var(--ink); }
+.caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: .85rem; font-weight: 600; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 720px) { .three { grid-template-columns: 1fr; } }
+.concept { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.concept .k { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--soft-ink); }
+.concept ul, .plain { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 5px; max-width: 65ch; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--soft-ink); font-weight: 600; white-space: nowrap; }
+.dot { display: inline-block; width: .7em; height: .7em; border-radius: 2px; margin-right: 6px; transform: rotate(45deg); }
+.note { background: var(--panel); border-radius: 6px; padding: 12px 14px; }
+</style>
+
+<div class="sheet">
+  <header>
+    <div class="tag">Fruit Market · physical components · three concepts, none approved</div>
+    <h1>Fruit Market Crystals</h1>
+    <p class="lede">The fruit pieces as coloured crystal, on a pale wooden rack. Same shapes, same numbers, same turn each night. Pick a concept, drag the scene, and run the countdown.</p>
+  </header>
+
+  <section class="plate" aria-label="3D showcase">
+    <div class="bar">
+      <div class="group" id="g-concept"><span>Concept</span>
+        <button type="button" data-v="A">A · Gemstones</button><button type="button" data-v="B">B · Candy</button><button type="button" data-v="C">C · Botanical</button></div>
+      <div class="group" id="g-view"><span>Scene</span>
+        <button type="button" data-v="rack">Rack</button><button type="button" data-v="close">Close-up</button><button type="button" data-v="compare">Compare</button><button type="button" data-v="table">Tabletop</button><button type="button" data-v="sheet">All sides</button></div>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="3D view of the crystal fruit pieces">
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+      <span class="hint" id="hint">Drag to rotate</span>
+    </div>
+    <div class="caps" id="caps" hidden><div>Current piece</div><div>A · Gemstones</div><div>B · Candy</div><div>C · Botanical</div></div>
+    <div class="bar">
+      <div class="group" id="g-fruit"><span>Fruit</span>
+        <button type="button" data-v="0">Watermelon</button><button type="button" data-v="1">Blueberry</button><button type="button" data-v="2">Mango</button><button type="button" data-v="3">Apple</button></div>
+      <div class="group" id="g-cam"><span>Look from</span>
+        <button type="button" data-v="front">Front</button><button type="button" data-v="back">Back</button><button type="button" data-v="side">Side</button><button type="button" data-v="top">Above</button></div>
+    </div>
+    <div class="bar">
+      <div class="group"><span>Freshness</span>
+        <button type="button" class="go" id="next">Night falls: turn one side</button><button type="button" id="reset">Fresh from the lorry</button></div>
+      <div class="group" id="g-studio"><span>Studio</span>
+        <button type="button" data-v="light">Daylight</button><button type="button" data-v="dark">Dark</button></div>
+    </div>
+    <div class="readout" id="readout" aria-live="polite"></div>
+  </section>
+
+
+  <section class="plate" aria-labelledby="h-size">
+    <div><h2 id="h-size">One circle for every fruit</h2>
+    <p>Every piece is cut from the same 24 mm circle: each corner touches it and nothing reaches past it. So no piece is wider or taller than another, and as a piece is turned through its days it always stays inside the same 24 mm round space. All are 7 mm thick.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Fruit</th><th>Circle</th><th>Side</th><th>Height standing</th></tr></thead>
+      <tbody>
+        <tr><td>Watermelon (triangle)</td><td>24 mm</td><td>20.8 mm</td><td>18.0 mm</td></tr>
+        <tr><td>Blueberry (square)</td><td>24 mm</td><td>17.0 mm</td><td>17.0 mm</td></tr>
+        <tr><td>Mango (pentagon)</td><td>24 mm</td><td>14.1 mm</td><td>21.7 mm</td></tr>
+        <tr><td>Apple (hexagon)</td><td>24 mm</td><td>12.0 mm</td><td>20.8 mm</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Inside one circle, a shape with fewer sides fills less of it, so the triangle has the smallest face and the hexagon the largest. That is the trade for every piece sharing one footprint, one rack slot and one tray pocket.</p>
+  </section>
+  <section class="plate" aria-labelledby="h-con">
+    <div><h2 id="h-con">The three concepts</h2>
+    <p>All three keep the same sizes (below), the 7 mm thickness, the flat standing edges and the number layout. Only the cut, the finish and where the picture sits change.</p></div>
+    <div class="three">
+      <div class="concept"><div class="k">Concept A</div><h3>Precious Gemstones</h3>
+        <p>A flat polished table on the front for the numbers, a narrow crown of facets round it, and a deeper cut on the back that throws light forward through the piece.</p>
+        <ul><li>Each fruit has its own cut (table below).</li><li>Numbers are engraved and filled with colour.</li><li>Fruit picture frosted into the back table.</li><li><b>Making it:</b> one two-part mould per fruit. Facets cost nothing per piece once they are in the mould; the polish of the mould is the cost.</li><li><b>Complexity:</b> medium. <b>Relative cost:</b> middle.</li></ul></div>
+      <div class="concept"><div class="k">Concept B</div><h3>Crystal Candy</h3>
+        <p>Pillow edges and rounded corners, brighter colour, a milky white fruit set inside like the centre of a boiled sweet, and a few tiny bubbles.</p>
+        <ul><li>Corner roundness differs by fruit; the blueberry is the roundest.</li><li>Soft edges hide scratches and feel best in the hand.</li><li><b>Making it:</b> the simplest mould. The milky centre is printed on the back in white, which reads as set inside through 7 mm of clear colour.</li><li><b>Complexity:</b> low. <b>Relative cost:</b> lowest.</li></ul></div>
+      <div class="concept"><div class="k">Concept C</div><h3>Botanical Crystals</h3>
+        <p>Almost clear crystal with a crisp chamfer. A full-colour fruit sits in the middle of the piece, with a frosted wreath of leaves engraved on the back. The colour gathers at the edges.</p>
+        <ul><li>The fruit is seen from both sides, so front and back agree.</li><li><b>Making it:</b> laser-cut clear acrylic with a printed back and laser frosting needs no mould, which suits a first small run. Setting the picture truly inside needs two layers bonded together.</li><li><b>Complexity:</b> low for a small run, high at volume. <b>Relative cost:</b> lowest to start, highest per piece in a large run.</li></ul></div>
+    </div>
+    <div class="note"><p><b>My pick is A.</b> It is the one a person would recognise from across a room, and its look comes from the mould, not from extra steps on each piece. B is the safe, cheap fallback. C is the best way to make the first 20 sets by hand.</p></div>
+  </section>
+
+  <section class="plate" aria-labelledby="h-cut">
+    <div><h2 id="h-cut">A different cut for each fruit (Concept A)</h2></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Fruit</th><th>Shape</th><th>Crystal</th><th>Front</th><th>Back</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:var(--emerald)"></span>Watermelon</td><td>3 sides</td><td>Emerald green</td><td>Two shallow steps, like rind then flesh</td><td>Three large corner facets, the way a slice is cut</td></tr>
+        <tr><td><span class="dot" style="background:var(--violet)"></span>Blueberry</td><td>4 sides</td><td>Violet-blue</td><td>Cut corners, an eight-sided table</td><td>Step cut in two terraces, as sapphires are cut</td></tr>
+        <tr><td><span class="dot" style="background:var(--citrine)"></span>Mango</td><td>5 sides</td><td>Golden yellow</td><td>Single bevel, five clean corners</td><td>Rose cut: ten triangles round a turned pentagon</td></tr>
+        <tr><td><span class="dot" style="background:var(--ruby)"></span>Apple</td><td>6 sides</td><td>Ruby red</td><td>Twelve small facets round the table</td><td>Brilliant cut: a ring of kites round a turned hexagon</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="plate" aria-labelledby="h-num">
+    <div><h2 id="h-num">Numbers without labels</h2>
+    <p>The round stickers are gone. Each number is cut into the front table and filled with colour, with a dark or white edge so it reads on any crystal. The freshness code is unchanged.</p></div>
+    <ul class="plain">
+      <li><b>Fresh</b> (3 or more): white.</li>
+      <li><b>Okay</b> (2): amber, one small diamond under it for $1 off.</li>
+      <li><b>Soft</b> (1): dark brown with a white edge, two diamonds for $2 off.</li>
+      <li><b>Green</b> (a mango's 5 and 4): pale green with a leaf.</li>
+      <li>Only the number at the top stands upright. Turn clockwise one side each night.</li>
+    </ul>
+  </section>
+
+  <section class="plate" aria-labelledby="h-rack">
+    <div><h2 id="h-rack">The rack</h2>
+    <p>Pale maple, one piece, every edge rounded. The front slopes like a greengrocer's display, and the pieces lean back 12° in a groove.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Part</th><th>Size</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Groove</td><td>8.2 mm wide</td><td>Takes every 7 mm piece with a little play</td></tr>
+        <tr><td>Front lip</td><td>2 mm high</td><td>Holds the piece; stays below the lowest number</td></tr>
+        <tr><td>Back wall</td><td>4.8 mm high</td><td>The piece leans on it, so a knock does not tip it out</td></tr>
+        <tr><td>Body</td><td>18.5 mm deep, 7 mm tall</td><td>Low enough to see over, heavy enough to stay put</td></tr>
+        <tr><td>Length</td><td>26 mm for each piece: 216 mm for a shelf of 8</td><td>Room for a finger between pieces to turn them</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="plate" aria-labelledby="h-make">
+    <div><h2 id="h-make">Making them for real</h2></div>
+    <ul class="plain">
+      <li><b>Material.</b> Clear acrylic (hard, glassy, scratches least of the cheap clear plastics) or cast resin (how premium dice are made). Not glass: too heavy, too dear, and it chips.</li>
+      <li><b>Thickness.</b> 7 mm for all four, so one rack fits everything. A solid clear piece this thick is slow to mould and can sink or trap bubbles, so the factory must be one that already makes clear dice or acrylic gems. Ask for samples before tooling.</li>
+      <li><b>Weight.</b> About 1.5 g (watermelon) to 3.1 g (apple) in acrylic; 200 pieces weigh about half a kilogram. Worked from the shapes, not weighed.</li>
+      <li><b>Edges.</b> A 0.3 to 0.5 mm round on every edge in all three concepts. Sharp facets look good in a picture and feel bad in a bag.</li>
+      <li><b>Numbers.</b> Engraved 0.3 mm deep by the mould, then filled with paint and wiped, as dice pips are. Four fill colours. Printing onto the flat table is the cheaper second choice.</li>
+      <li><b>Scratches.</b> Pieces rub in the bag. Engraved numbers sit below the surface and survive; printed ones need a clear coat. A cloth bag for each fruit helps.</li>
+      <li><b>Cost.</b> Ranked only, not quoted: B is cheapest, A is next, C is cheapest for a handful and dearest in bulk. No factory has priced any of this.</li>
+    </ul>
+    <div class="note"><p><b>One thing crystal changes.</b> You can see through it. A rival looking at the back of your rack can read your numbers, mirrored. The current pieces hide them. Today's rules already put the shelf behind a shutter, so this matters only if you want racks in the open. Concept C hides the most (its picture blocks the middle); a frosted back would hide everything but dulls the piece from behind.</p></div>
+    <div class="note"><p><b>Nothing is replaced.</b> The current tile design and the earlier 3D-print files are untouched. This page is a second file beside them, for comparison, until you choose a direction.</p></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function () {
+  var R = 12, T = 7, H = T / 2, PI = Math.PI;
+  var FRUITS = [
+    { id: 'blueberry', name: 'Blueberry', n: 3, R: 12, green: 0, gem: '#4638e0', candy: '#6f76ff', tint: '#d5d6ff', old: '#4f5bd5' },
+    { id: 'watermelon', name: 'Watermelon', n: 4, R: 12, green: 0, gem: '#16b364', candy: '#2fd67c', tint: '#c9f2d9', old: '#2e9e4f' },
+    { id: 'mango', name: 'Mango', n: 5, R: 12, green: 2, gem: '#ffc41f', candy: '#ffd23d', tint: '#ffedb5', old: '#f2b705' },
+    { id: 'apple', name: 'Apple', n: 6, R: 12, green: 0, gem: '#e62a45', candy: '#ff4d62', tint: '#ffd3d6', old: '#e0393e' }
+  ];
+  var WORD = { green: 'Green, not for sale yet', fresh: 'Fresh', okay: 'Okay, $1 off', soft: 'Soft, $2 off' };
+  var FILL = { green: '#bfe6a3', fresh: '#ffffff', okay: '#ffd98a', soft: '#5a3620' };
+  var INK = '#2b2438', PALE = '#f2f5fa', MILK = '#fffaf0';
+  function stateOf(f, v) { return v > f.n - f.green ? 'green' : v >= 3 ? 'fresh' : v === 2 ? 'okay' : 'soft'; }
+  function numberOn(f, k) { return f.n - ((f.n - k) % f.n); }
+  function numberAt(f) { return f.n % 2 === 1 ? R * (f.n === 3 ? 0.5 : 0.58) : R * Math.cos(PI / f.n) - 3.6; }
+  function numberScale(f) { return 0.84; } // one numeral size for the whole set, sized for the hexagon's short side
+
+  var state = { concept: 'A', view: 'rack', fruit: 3, studio: 'light', night: 0 };
+  var stage = document.getElementById('stage');
+  function fail(msg) {
+    stage.textContent = msg; stage.style.cssText = 'aspect-ratio:auto;padding:14px;cursor:default;color:#5d566b';
+  }
+  if (!window.THREE) { fail('The 3D library did not load, so the showcase cannot be drawn here. The notes below still describe the three concepts.'); return; }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- 2D outlines (mm, y up, side 0 flat at the bottom) ----------
+  function poly(n, r, rot) {
+    var out = [];
+    for (var k = 0; k < n; k++) { var a = (-90 + 180 / n + k * 360 / n + (rot || 0)) * PI / 180; out.push([r * Math.cos(a), r * Math.sin(a)]); }
+    return out;
+  }
+  function inset(n, w) { return R - w / Math.cos(PI / n); } // circumradius of the same polygon moved in by w
+  function trunc(n, r, t, rot) { // corners cut off, t mm along each edge
+    var p = poly(n, r, rot), out = [];
+    for (var i = 0; i < n; i++) {
+      var c = p[i], a = p[(i + n - 1) % n], b = p[(i + 1) % n];
+      [a, b].forEach(function (q) { var dx = q[0] - c[0], dy = q[1] - c[1], l = Math.hypot(dx, dy); out.push([c[0] + dx / l * t, c[1] + dy / l * t]); });
+    }
+    return out;
+  }
+  function rounded(n, rc, d, seg) { // flats where the standard polygon has them, corners of radius rc, moved in by d
+    var ri = R - rc / Math.cos(PI / n), out = [], r = Math.max(0.01, rc - d);
+    for (var k = 0; k < n; k++) {
+      var a = (-90 + 180 / n + k * 360 / n) * PI / 180, cx = ri * Math.cos(a), cy = ri * Math.sin(a);
+      for (var s = 0; s <= seg; s++) { var t = a - PI / n + s * (2 * PI / n) / seg; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+    }
+    return out;
+  }
+  // ---------- solids from rings ----------
+  function solid(rings, smooth) { // rings: [{p: [[x,y]...], z}] from the front table to the back table
+    var tris = [];
+    function tri(a, b, c) {
+      var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      if (Math.abs(nx) + Math.abs(ny) + Math.abs(nz) < 1e-9) return;
+      var mx = (a[0] + b[0] + c[0]) / 3, my = (a[1] + b[1] + c[1]) / 3, mz = (a[2] + b[2] + c[2]) / 3;
+      if (nx * mx + ny * my + nz * mz < 0) tris.push(a, c, b); else tris.push(a, b, c); // the solid is convex about its centre
+    }
+    function loop(r) { return r.p.map(function (q) { return [q[0], q[1], r.z]; }); }
+    function ang(q) { return Math.atan2(q[1], q[0]); }
+    function norm(a) { a %= 2 * PI; return a < 0 ? a + 2 * PI : a; }
+    function bridge(A, B) {
+      var a0 = ang(A[0]), j0 = 0, best = 9;
+      B.forEach(function (q, j) { var d = Math.abs(Math.atan2(Math.sin(ang(q) - a0), Math.cos(ang(q) - a0))); if (d < best) { best = d; j0 = j; } });
+      var d0 = Math.atan2(Math.sin(ang(B[j0]) - a0), Math.cos(ang(B[j0]) - a0));
+      function ra(k) { return k < A.length ? norm(ang(A[k]) - a0) : 2 * PI; }
+      function rb(k) { return k < B.length ? d0 + norm(ang(B[(j0 + k) % B.length]) - ang(B[j0])) : d0 + 2 * PI; }
+      var i = 0, j = 0;
+      while (i < A.length || j < B.length) {
+        var pa = A[i % A.length], pb = B[(j0 + j) % B.length];
+        if (j >= B.length || (i < A.length && ra(i + 1) <= rb(j + 1))) { tri(pa, A[(i + 1) % A.length], pb); i++; }
+        else { tri(pa, B[(j0 + j + 1) % B.length], pb); j++; }
+      }
+    }
+    var L = rings.map(loop);
+    for (var k = 0; k + 1 < L.length; k++) bridge(L[k], L[k + 1]);
+    [L[0], L[L.length - 1]].forEach(function (lp) { for (var i = 0; i < lp.length; i++) tri([0, 0, lp[0][2]], lp[i], lp[(i + 1) % lp.length]); });
+    var g = new THREE.BufferGeometry();
+    var pos = new Float32Array(tris.length * 3);
+    tris.forEach(function (q, i) { pos[i * 3] = q[0]; pos[i * 3 + 1] = q[1]; pos[i * 3 + 2] = q[2]; });
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    if (smooth) { // share normals between touching corners
+      var nrm = g.attributes.normal, sum = {};
+      var key = function (i) { return Math.round(pos[i * 3] * 50) + ',' + Math.round(pos[i * 3 + 1] * 50) + ',' + Math.round(pos[i * 3 + 2] * 50); };
+      for (var i = 0; i < nrm.count; i++) { var s = sum[key(i)] || (sum[key(i)] = [0, 0, 0]); s[0] += nrm.getX(i); s[1] += nrm.getY(i); s[2] += nrm.getZ(i); }
+      for (i = 0; i < nrm.count; i++) { s = sum[key(i)]; var l = Math.hypot(s[0], s[1], s[2]) || 1; nrm.setXYZ(i, s[0] / l, s[1] / l, s[2] / l); }
+    }
+    return g;
+  }
+  var G = 1.6; // half the flat standing band of a gemstone piece
+  function ringsFor(f, c) {
+    var n = f.n, r = [];
+    if (c === 'A') {
+      var girdle = trunc(n, R, 0.9);
+      if (f.n === 3) r = [
+        { p: trunc(3, inset(3, 1.5), 0.6), z: H }, { p: trunc(3, inset(3, 0.7), 0.8), z: 2.75 }, { p: girdle, z: G }, { p: girdle, z: -G },
+        { p: trunc(3, inset(3, 0.9), 5.2), z: -H }];
+      else if (f.n === 4) r = [
+        { p: trunc(4, inset(4, 1.6), 2.6), z: H }, { p: girdle, z: G }, { p: girdle, z: -G },
+        { p: trunc(4, inset(4, 0.9), 2.4), z: -2.5 }, { p: trunc(4, inset(4, 2.0), 3.4), z: -H }];
+      else if (f.id === 'mango') r = [
+        { p: trunc(5, inset(5, 1.6), 0.5), z: H }, { p: girdle, z: G }, { p: girdle, z: -G }, { p: poly(5, 8.3, 36), z: -H }];
+      else r = [
+        { p: poly(6, inset(6, 1.9)), z: H }, { p: poly(12, 10.15, 15), z: 2.7 }, { p: girdle, z: G }, { p: girdle, z: -G },
+        { p: poly(12, 9.9, 15), z: -2.6 }, { p: poly(6, 8.5, 30), z: -H }];
+    } else if (c === 'B') {
+      var rc = { watermelon: 2.6, blueberry: 4.2, mango: 3.2, apple: 2.8 }[f.id], fil = 2.0, J = 6, seg = 7, k;
+      for (k = J; k >= 0; k--) { var t = k / J * PI / 2; r.push({ p: rounded(n, rc, fil * (1 - Math.cos(t)), seg), z: H - fil + fil * Math.sin(t) }); }
+      for (k = 0; k <= J; k++) { t = k / J * PI / 2; r.push({ p: rounded(n, rc, fil * (1 - Math.cos(t)), seg), z: -(H - fil + fil * Math.sin(t)) }); }
+    } else {
+      var edge = trunc(n, R, 0.7), face = trunc(n, inset(n, 0.9), 0.5);
+      r = [{ p: face, z: H }, { p: edge, z: H - 0.9 }, { p: edge, z: -(H - 0.9) }, { p: face, z: -H }];
+    }
+    return r;
+  }
+
+  // ---------- pictures: fruit art and numbers, drawn in mm ----------
+  function cut(x, fn) { x.save(); x.globalCompositeOperation = 'destination-out'; fn(); x.restore(); }
+  function star(x, cx, cy, ro, ri) { x.beginPath(); for (var k = 0; k < 10; k++) { var a = -PI / 2 + k * PI / 5, r = k % 2 ? ri : ro; x.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); }
+  function leaf(x, cx, cy, rot, len) { x.save(); x.translate(cx, cy); x.rotate(rot); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len / 2, -len * 0.42, len, 0); x.quadraticCurveTo(len / 2, len * 0.42, 0, 0); x.fill(); x.restore(); }
+  function fruitArt(x, f, mode, s) { // mode: 'etch' frosted, 'milk' white inclusion, 'color' full colour
+    var W = mode === 'color', pale = mode === 'milk' ? MILK : PALE;
+    x.save(); x.scale(s, s); x.lineCap = 'round';
+    if (f.id === 'watermelon') {
+      x.fillStyle = W ? '#1e8f45' : pale; x.beginPath(); x.arc(0, -1.5, 3.4, 0, PI); x.closePath(); x.fill();
+      if (W) { x.fillStyle = '#f4fbe8'; x.beginPath(); x.arc(0, -1.5, 2.95, 0, PI); x.closePath(); x.fill(); x.fillStyle = '#f0506e'; x.beginPath(); x.arc(0, -1.5, 2.55, 0, PI); x.closePath(); x.fill(); }
+      else cut(x, function () { x.lineWidth = 0.42; x.beginPath(); x.arc(0, -1.5, 2.6, 0.02, PI - 0.02); x.stroke(); });
+      var seeds = function () { [[-1.3, -0.75], [0, 0.05], [1.3, -0.75], [-0.6, -0.95], [0.6, -0.95]].forEach(function (p) { x.beginPath(); x.ellipse(p[0], p[1], 0.2, 0.34, 0, 0, 7); x.fill(); }); };
+      if (W) { x.fillStyle = INK; seeds(); } else cut(x, seeds);
+    } else if (f.id === 'blueberry') {
+      x.fillStyle = W ? '#2e9e4f' : pale; leaf(x, 1.6, -2.5, -0.5, 2.4);
+      x.fillStyle = W ? '#4f5bd5' : pale; x.beginPath(); x.arc(0, 0.3, 3.0, 0, 7); x.fill();
+      if (W) { x.fillStyle = '#272c8a'; star(x, 0, -0.2, 1.35, 0.6); x.fill(); x.fillStyle = '#9aa2f5'; x.beginPath(); x.ellipse(-1.7, 0.9, 0.45, 0.8, 0.5, 0, 7); x.fill(); }
+      else cut(x, function () { star(x, 0, -0.2, 1.35, 0.6); x.fill(); });
+    } else if (f.id === 'mango') {
+      x.fillStyle = W ? '#2e9e4f' : pale; leaf(x, 1.6, -2.0, -0.7, 2.6);
+      var body = function () { x.beginPath(); x.ellipse(0, 0.3, 3.4, 2.5, -0.44, 0, 7); };
+      x.fillStyle = W ? '#ffc530' : pale; body(); x.fill();
+      if (W) { x.save(); body(); x.clip(); x.fillStyle = '#f58a1f'; x.beginPath(); x.arc(2.2, 1.9, 2.5, 0, 7); x.fill(); x.restore(); x.strokeStyle = '#6b4423'; x.lineWidth = 0.4; x.beginPath(); x.moveTo(1.5, -1.9); x.lineTo(1.9, -2.6); x.stroke(); }
+      else cut(x, function () { x.lineWidth = 0.32; x.beginPath(); x.ellipse(0.7, 0.7, 1.55, 0.95, -0.44, 0, 7); x.stroke(); x.beginPath(); x.ellipse(0.7, 0.7, 0.7, 0.3, -0.44, 0, 7); x.fill(); });
+    } else {
+      x.fillStyle = W ? '#2e9e4f' : pale; leaf(x, 0.5, -2.7, -0.45, 2.3);
+      x.fillStyle = W ? '#e0393e' : pale; x.beginPath(); x.moveTo(0, -1.7); x.bezierCurveTo(-2.9, -3.5, -4.4, 0.7, -1.8, 2.9); x.bezierCurveTo(-0.9, 3.5, -0.4, 3.1, 0, 3.1); x.bezierCurveTo(0.4, 3.1, 0.9, 3.5, 1.8, 2.9); x.bezierCurveTo(4.4, 0.7, 2.9, -3.5, 0, -1.7); x.fill();
+      if (W) { x.fillStyle = '#f7a3a5'; x.beginPath(); x.ellipse(-1.7, 0, 0.4, 0.95, 0.35, 0, 7); x.fill(); x.strokeStyle = '#6b4423'; x.lineWidth = 0.45; x.beginPath(); x.moveTo(0, -1.6); x.quadraticCurveTo(0.1, -2.5, 0.5, -2.9); x.stroke(); }
+      else cut(x, function () { x.lineWidth = 0.3; x.beginPath(); x.moveTo(0, -0.7); x.bezierCurveTo(-1.6, -1.3, -1.9, 0.9, 0, 2.0); x.bezierCurveTo(1.9, 0.9, 1.6, -1.3, 0, -0.7); x.stroke(); [[-0.55, 0.45, 0.3], [0.55, 0.45, -0.3]].forEach(function (p) { x.beginPath(); x.ellipse(p[0], p[1], 0.24, 0.48, p[2], 0, 7); x.fill(); }); });
+    }
+    x.restore();
+  }
+  function wreath(x, f) { // frosted leaves round the back of a botanical piece
+    var r = R * Math.cos(PI / f.n) * (f.n === 3 ? 0.66 : 0.74), m = f.n === 3 ? 9 : 14;
+    x.strokeStyle = PALE; x.fillStyle = PALE; x.lineWidth = 0.18; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke();
+    for (var k = 0; k < m; k++) { var a = k / m * 2 * PI; leaf(x, r * Math.cos(a), r * Math.sin(a), a + (k % 2 ? 1.0 : 2.2), f.n === 3 ? 1.2 : 1.6); }
+  }
+  function numbers(x, f, weight) { // crate-label numerals: one size, one weight, one inset, baseline toward the centre
+    var sc = numberScale(f), d = numberAt(f), size = 4.6 * sc, base = size * 0.36;
+    for (var k = 0; k < f.n; k++) {
+      var v = numberOn(f, k), st = stateOf(f, v), edge = st === 'soft' ? '#ffffff' : st === 'green' ? '#0f5a2a' : INK;
+      x.save(); x.rotate(k * 2 * PI / f.n); x.translate(0, -d);
+      x.font = "400 " + size + "px 'Archivo Black', Archivo, 'Helvetica Neue', Arial, sans-serif"; x.textAlign = 'center'; x.lineJoin = 'round';
+      x.strokeStyle = edge; x.lineWidth = 0.62 * sc; x.strokeText(String(v), 0, base);
+      x.fillStyle = FILL[st]; x.fillText(String(v), 0, base);
+      var by = base + 0.95 * sc, q = 0.42 * sc;
+      function pip(mx, w) { x.fillStyle = edge; x.fillRect(mx - w / 2 - 0.16, by - q - 0.16, w + 0.32, 2 * q + 0.32); x.fillStyle = FILL[st]; x.fillRect(mx - w / 2, by - q, w, 2 * q); }
+      if (st === 'okay') pip(0, 0.9 * sc);                                   // one pip: $1 off
+      else if (st === 'soft') { pip(-0.85 * sc, 0.9 * sc); pip(0.85 * sc, 0.9 * sc); } // two pips: $2 off
+      else if (st === 'green') { for (var i = -2; i <= 2; i++) { x.fillStyle = edge; x.beginPath(); x.arc(i * 0.72 * sc, by, 0.26 * sc, 0, 7); x.fill(); } x.fillStyle = '#0f5a2a'; leaf(x, 1.25 * sc, base - size * 0.78, -0.6, 1.9 * sc); } // dotted line and a leaf: not ripe
+      else if (v === 6 || v === 9) pip(0, 2.3 * sc);                          // bar under the 6 so it is never read as 9
+      x.restore();
+    }
+  }
+  var texCache = {};
+  function picture(key, draw) {
+    if (texCache[key]) return texCache[key];
+    var c = document.createElement('canvas'); c.width = c.height = 512;
+    var x = c.getContext('2d'); x.translate(256, 256); x.scale(256 / R, 256 / R);
+    draw(x);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return (texCache[key] = t);
+  }
+  function backScale(f) { return { watermelon: 1.0, blueberry: 1.45, mango: 1.6, apple: 1.75 }[f.id]; }
+  function midScale(f) { return { watermelon: 0.95, blueberry: 1.2, mango: 1.3, apple: 1.4 }[f.id]; }
+
+  // ---------- renderer, studio and materials ----------
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { fail('This device did not provide WebGL, so the 3D showcase cannot be drawn here. The notes below still describe the three concepts.'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  var scene = new THREE.Scene();
+  var cam = new THREE.PerspectiveCamera(28, 1, 5, 3000);
+  function studioEnv(room) { // softboxes in a plain room, baked into a lighting map
+    var es = new THREE.Scene();
+    es.add(new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(room, room, room * 0.98), side: THREE.BackSide })));
+    function box(w, h, x, y, z, i, tint) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i * tint[0], i * tint[1], i * tint[2]), side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m);
+    }
+    box(220, 140, 0, 250, 40, 7, [1, 1, 1]);           // overhead
+    box(120, 200, -240, 110, 120, 9, [1, 0.97, 0.92]);  // key, left
+    box(40, 220, 250, 90, -60, 8, [0.92, 0.96, 1]);     // rim strip, right
+    box(90, 60, 60, 60, 270, 3, [1, 1, 1]);             // front fill
+    box(160, 30, -40, 40, -280, 5, [1, 0.95, 0.85]);    // low strip behind, for edge glints
+    var pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(es, 0.02).texture; pm.dispose();
+    return t;
+  }
+  var ENV = { light: studioEnv(0.55), dark: studioEnv(0.035) };
+  var BG = { light: new THREE.Color('#e9e4da'), dark: new THREE.Color('#17141d') };
+  var sun = new THREE.DirectionalLight(0xffffff, 3.2); sun.position.set(-90, 190, 120); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005;
+  var sc = sun.shadow.camera; sc.left = -190; sc.right = 190; sc.top = 190; sc.bottom = -190; sc.near = 10; sc.far = 600;
+  scene.add(sun); scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(900, 48), new THREE.ShadowMaterial({ opacity: 0.2 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  function woodTexture(base, streak, seed) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256; var x = c.getContext('2d');
+    x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+    var r = seed; function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; }
+    for (var i = 0; i < 90; i++) { x.strokeStyle = streak; x.globalAlpha = 0.05 + rnd() * 0.16; x.lineWidth = 0.5 + rnd() * 2.2; var u = rnd() * 256, w = (rnd() - 0.5) * 7; x.beginPath(); x.moveTo(u, 0); x.bezierCurveTo(u + w, 85, u - w, 170, u + w * 0.5, 256); x.stroke(); }
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  var mapleTex = woodTexture('#ecd6ac', '#b98d52', 7); mapleTex.repeat.set(0.035, 0.012);
+  var maple = new THREE.MeshStandardMaterial({ map: mapleTex, roughness: 0.55 });
+  var walnutTex = woodTexture('#cfa271', '#8a5d3b', 11); walnutTex.repeat.set(2, 1.2);
+  var walnut = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.5 });
+  var glowTex = (function () { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+
+  var matCache = {};
+  function crystal(f, c) {
+    var key = f.id + c; if (matCache[key]) return matCache[key];
+    // Light passes through two surfaces (back, then front), so the colour is laid down twice, as in a real piece.
+    var p = c === 'A' ? { col: f.gem, body: 0.1, dist: 3.4, ior: 1.6, rough: 0.02, flat: true }
+      : c === 'B' ? { col: f.candy, body: 0.06, dist: 4.4, ior: 1.5, rough: 0.08, flat: false }
+        : { col: f.tint, body: 0.0, dist: 2.2, ior: 1.49, rough: 0.02, flat: true };
+    return (matCache[key] = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ffffff').lerp(new THREE.Color(p.col), p.body), transmission: 1, thickness: 1.6, ior: p.ior,
+      roughness: p.rough, metalness: 0, attenuationColor: new THREE.Color(p.col), attenuationDistance: p.dist, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5,
+      specularIntensity: 1, flatShading: p.flat, side: THREE.DoubleSide }));
+  }
+  var planeGeo = new THREE.PlaneGeometry(2 * R, 2 * R);
+  function decal(tex, z, flip, rough) {
+    var g = new THREE.Group();
+    if (Math.abs(z) < H) g.add(new THREE.Mesh(planeGeo, new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: rough, side: THREE.DoubleSide }))); // set inside the piece
+    else {
+      g.add(new THREE.Mesh(planeGeo, new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: rough, side: THREE.FrontSide, transparent: true })));
+      g.add(new THREE.Mesh(planeGeo, new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: rough, side: THREE.BackSide })));
+    }
+    g.position.z = z; if (flip) g.rotation.y = PI; return g;
+  }
+  var geoCache = {};
+  function crystalPiece(f, c) {
+    var g = new THREE.Group(), geo = geoCache[f.id + c] || (geoCache[f.id + c] = solid(ringsFor(f, c), c === 'B')), m = crystal(f, c);
+    var outer = new THREE.Mesh(geo, m); g.add(outer); // no hard shadow: a crystal throws coloured light, drawn as a glow
+    var e = 0.04;
+    if (c === 'A') {
+      g.add(decal(picture(f.id + 'Af', function (x) { fruitArt(x, f, 'etch', f.n === 3 ? 0.6 : f.n === 4 ? 0.5 : 0.82); numbers(x, f, 800); }), H + e, false, 0.6));
+      g.add(decal(picture(f.id + 'Ab', function (x) { fruitArt(x, f, 'etch', backScale(f)); }), -H - e, true, 0.9));
+    } else if (c === 'B') {
+      g.add(decal(picture(f.id + 'Bf', function (x) { numbers(x, f, 800); }), H + e, false, 0.5));
+      g.add(decal(picture(f.id + 'Bm', function (x) { fruitArt(x, f, 'milk', midScale(f)); }), -1.2, false, 0.95));
+      var bub = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15, metalness: 0.2 });
+      [[0.55, 0.2, 0.5, 0.5], [-0.5, -0.45, 1.1, 0.38], [0.15, -0.6, -0.2, 0.3], [-0.6, 0.35, 0.3, 0.26]].forEach(function (b) {
+        var a = R * Math.cos(PI / f.n) * 0.7, s = new THREE.Mesh(new THREE.SphereGeometry(b[3], 10, 8), bub); s.position.set(b[0] * a, b[1] * a, b[2]); g.add(s);
+      });
+    } else {
+      g.add(decal(picture(f.id + 'Cf', function (x) { numbers(x, f, 600); }), H + e, false, 0.6));
+      g.add(decal(picture(f.id + 'Cm', function (x) { fruitArt(x, f, 'color', midScale(f)); }), 0, false, 0.8));
+      g.add(decal(picture(f.id + 'Cb', function (x) { wreath(x, f); }), -H - e, true, 0.9));
+    }
+    return g;
+  }
+  function currentPiece(f) { // the opaque tile with round labels, as in the current design
+    var g = new THREE.Group(), bev = 0.7;
+    var shape = new THREE.Shape(poly(f.n, R - bev).map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
+    var geo = new THREE.ExtrudeGeometry(shape, { depth: T - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3 }); geo.translate(0, 0, -(T - 2 * bev) / 2);
+    var body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color(f.old), roughness: 0.55 })); body.castShadow = true; g.add(body);
+    function face(front) {
+      return picture(f.id + 'old' + front, function (x) {
+        x.fillStyle = 'rgba(255,255,255,.9)'; fruitArt(x, f, 'milk', front ? 0.8 : 1.3);
+        if (!front) return;
+        var sc = numberScale(f), d = numberAt(f);
+        for (var k = 0; k < f.n; k++) {
+          var v = numberOn(f, k), st = stateOf(f, v), ink = st === 'soft' ? '#fff' : INK;
+          x.save(); x.rotate(k * 2 * PI / f.n); x.translate(0, -d);
+          x.fillStyle = st === 'soft' ? '#7a4a2b' : FILL[st]; x.strokeStyle = INK; x.lineWidth = 0.3; x.beginPath(); x.arc(0, 0, 2.5 * sc, 0, 7); x.fill(); x.stroke();
+          x.fillStyle = ink; x.font = '800 ' + 3.5 * sc + "px Archivo, Arial, sans-serif"; x.textAlign = 'center'; x.fillText(String(v), 0, (st === 'fresh' || st === 'green' ? 1.25 : 0.85) * sc);
+          var dots = st === 'okay' ? 1 : st === 'soft' ? 2 : 0; for (var i = 0; i < dots; i++) { x.beginPath(); x.arc((i - (dots - 1) / 2) * 1.1 * sc, 1.75 * sc, 0.33 * sc, 0, 7); x.fill(); }
+          x.restore();
+        }
+      });
+    }
+    g.add(decal(face(true), H + 0.03, false, 0.6)); g.add(decal(face(false), -H - 0.03, true, 0.6));
+    return g;
+  }
+
+  // ---------- the rack ----------
+  var LEAN = 12 * PI / 180, SEAT = { y: 2.9 - 0.6 * Math.sin(LEAN), z: -0.6 * Math.cos(LEAN) };
+  function rack(length) {
+    var U = [Math.cos(LEAN), Math.sin(LEAN)], V = [-Math.sin(LEAN), Math.cos(LEAN)], O = [0, 2.9];
+    function C(u, v) { return [O[0] + u * U[0] + v * V[0], O[1] + u * U[1] + v * V[1]]; }
+    var f1 = C(4.1, 2.0), b1 = C(-4.1, 4.8);
+    var pts = [[9, 0, 0.8], [9, 1.9, 1.2], [f1[0] + 1.6, f1[1], 0.8], [f1[0], f1[1], 0.4], C(4.1, 0).concat(0.3), C(-4.1, 0).concat(0.3), [b1[0], b1[1], 0.4], [b1[0] - 2.4, b1[1], 1.2], [-9.5, 0, 0.8]];
+    var s = new THREE.Shape(), n = pts.length;
+    function along(a, b, t) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); t = Math.min(t, l / 2.2); return [a[0] + dx / l * t, a[1] + dy / l * t]; }
+    pts.forEach(function (p, i) { // every corner rounded; shape x runs to the back so the front faces the viewer once turned
+      var a = along(p, pts[(i + n - 1) % n], p[2]), b = along(p, pts[(i + 1) % n], p[2]);
+      if (i === 0) s.moveTo(-a[0], a[1]); else s.lineTo(-a[0], a[1]);
+      s.quadraticCurveTo(-p[0], p[1], -b[0], b[1]);
+    });
+    s.closePath();
+    var g = new THREE.ExtrudeGeometry(s, { depth: length - 2.4, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 0.9, bevelSegments: 4, curveSegments: 6 });
+    g.rotateY(PI / 2); g.translate(-(length - 2.4) / 2, 0, 0);
+    var m = new THREE.Mesh(g, maple); m.castShadow = true; m.receiveShadow = true;
+    var grp = new THREE.Group(); grp.add(m); return grp;
+  }
+
+  // ---------- scenes ----------
+  var root = new THREE.Group(); scene.add(root);
+  var pieces = [], view = { half: 70, tall: 26, target: new THREE.Vector3(0, 9, 0), spin: false };
+  function addPiece(parent, f, concept, opts) {
+    var body = concept === 'old' ? currentPiece(f) : crystalPiece(f, concept);
+    var k = concept === 'old' ? 1 : f.R / R; body.scale.set(k, k, 1); // every piece sits inside the same 24 mm circle
+    var spin = new THREE.Group(); spin.add(body);
+    var lift = new THREE.Group(); lift.add(spin);
+    var lean = new THREE.Group(); lean.add(lift);
+    var turn = new THREE.Group(); turn.add(lean);
+    parent.add(turn);
+    var p = { f: f, start: opts.start || f.n, fixed: !!opts.flat, spin: spin, lift: lift, body: body, r: R * k, angle: 0, target: 0, size: 1, sizeTarget: 1 };
+    if (opts.flat) { turn.position.set(opts.x, opts.y + H, opts.z); turn.rotation.x = -PI / 2; turn.rotation.z = opts.rot || 0; spin.rotation.z = -(f.n - p.start) * 2 * PI / f.n; }
+    else if (opts.free) { turn.position.set(opts.x, opts.y, opts.z || 0); turn.rotation.y = opts.ry || 0; }
+    else { turn.position.x = opts.x; lean.position.set(0, SEAT.y, SEAT.z); lean.rotation.x = -LEAN; }
+    if (opts.flat && concept !== 'old') { // the coloured pool of light under a piece lying on the table
+      var pool = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(f.gem), transparent: true, opacity: 0.55, depthWrite: false }));
+      pool.rotation.x = -PI / 2; pool.position.set(opts.x + 3, opts.y + 0.08, opts.z + 2); parent.add(pool);
+    }
+    if (opts.glow !== false && !opts.flat) {
+      var gl = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(concept === 'old' ? '#000000' : f.candy), transparent: true, opacity: concept === 'old' ? 0 : 0.3, depthWrite: false }));
+      gl.rotation.x = -PI / 2; gl.position.set(opts.x + 7, 0.06, (opts.z || 0) - 17); parent.add(gl);
+    }
+    pieces.push(p); return p;
+  }
+  function card(x, z, rot, name, band, wants) {
+    var c = document.createElement('canvas'); c.width = 252; c.height = 352; var k = c.getContext('2d');
+    k.fillStyle = '#fffdf7'; k.fillRect(0, 0, 252, 352); k.fillStyle = band; k.fillRect(0, 0, 252, 70);
+    k.fillStyle = '#fff'; k.font = "800 30px Archivo, Arial, sans-serif"; k.textAlign = 'center'; k.fillText(name, 126, 46);
+    wants.forEach(function (w, i) { var f = FRUITS[w], cx = 126 + (i - (wants.length - 1) / 2) * 72, cy = 215; k.fillStyle = f.old; k.beginPath(); poly(f.n, 30).forEach(function (p, j) { k[j ? 'lineTo' : 'moveTo'](cx + p[0], cy - p[1]); }); k.closePath(); k.fill(); });
+    k.strokeStyle = '#2b2438'; k.lineWidth = 6; k.strokeRect(3, 3, 246, 346);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var m = new THREE.Mesh(new THREE.BoxGeometry(63, 0.5, 88), [null, null, new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 }), null, null, null].map(function (q) { return q || new THREE.MeshStandardMaterial({ color: 0xf6f1e4, roughness: 0.8 }); }));
+    m.position.set(x, 0.3, z); m.rotation.y = rot; m.receiveShadow = true; m.castShadow = true; root.add(m);
+  }
+  function tag(text, x, y, w) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 96; var k = c.getContext('2d');
+    k.fillStyle = '#8a8296'; k.font = "700 52px Archivo, Arial, sans-serif"; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, 256, 50);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); m.position.set(x, y, 0); root.add(m);
+  }
+  function build() {
+    while (root.children.length) root.remove(root.children[0]);
+    pieces = [];
+    var c = state.concept, f = FRUITS[state.fruit], rk;
+    view.spin = false;
+    cam.fov = state.view === 'sheet' ? 10 : 28; floor.visible = state.view !== 'sheet';
+    if (state.view === 'sheet') { // every fruit from the front, back, side and at an angle
+      var cx = [-51, -17, 17, 51], ry = [0, PI, PI / 2, -0.7];
+      ['Front', 'Back', 'Side', 'Angled'].forEach(function (n, j) { tag(n, cx[j], 112, 26); });
+      FRUITS.forEach(function (q, i) {
+        var y = 84 - i * 28; tag(q.name, -86, y + 11, 30);
+        ry.forEach(function (r, j) { addPiece(root, q, c, { free: true, x: cx[j], y: y, ry: r, glow: false }); });
+      });
+      view.half = 78; view.tall = 62; view.target.set(-20, 56, 0);
+    } else if (state.view === 'rack') {
+      rk = rack(124); root.add(rk);
+      FRUITS.forEach(function (q, i) { addPiece(rk, q, c, { x: -39 + i * 26 }); });
+      view.half = 58; view.tall = 22; view.target.set(0, 11, 0);
+    } else if (state.view === 'close') {
+      var puck = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 2.4, 48), maple); puck.position.y = 1.2; puck.receiveShadow = true; puck.castShadow = true; root.add(puck);
+      addPiece(root, f, c, { free: true, x: 0, y: 2.4 });
+      view.half = 22; view.tall = 19; view.target.set(0, 2.4 + (c === 'old' ? R : f.R) * 0.85, 0); view.spin = !reduce;
+    } else if (state.view === 'compare') {
+      rk = rack(124); root.add(rk);
+      ['old', 'A', 'B', 'C'].forEach(function (k, i) { addPiece(rk, f, k, { x: -39 + i * 26 }); });
+      view.half = 70; view.tall = 24; view.target.set(0, 11, 0);
+    } else {
+      var top = new THREE.Mesh(new THREE.BoxGeometry(520, 6, 420), walnut); top.position.set(0, -3, -60); top.receiveShadow = true; root.add(top);
+      rk = rack(216); root.add(rk);
+      [[3, 6], [3, 4], [1, 3], [2, 5], [2, 4], [0, 3]].forEach(function (t, i) { addPiece(rk, FRUITS[t[0]], c, { x: -91 + i * 26, start: t[1], glow: false }); });
+      var crate = rack(112); crate.position.set(-52, 0, 40); root.add(crate);
+      [[0, 1], [0, 2], [1, 2]].forEach(function (t, i) { addPiece(crate, FRUITS[t[0]], c, { x: -39 + i * 26, start: t[1], glow: false }); });
+      var rival = rack(164); rival.position.set(30, 0, -190); rival.rotation.y = PI; root.add(rival);
+      [[2, 3], [3, 5], [1, 4], [0, 2], [3, 3]].forEach(function (t, i) { addPiece(rival, FRUITS[t[0]], c, { x: -52 + i * 26, start: t[1], glow: false }); });
+      card(-78, -92, 0.05, 'Hadi', '#4f5bd5', [1, 1, 1]); card(0, -96, -0.04, 'Devi', '#f2b705', [2, 2]); card(78, -90, 0.08, 'Farid', '#e0393e', [3, 3, 3]);
+      addPiece(root, FRUITS[3], c, { flat: true, x: 66, y: 0.6, z: -84, start: 5, rot: 0.3 });
+      addPiece(root, FRUITS[3], c, { flat: true, x: 92, y: 0.6, z: -92, start: 4, rot: -0.5 });
+      addPiece(root, FRUITS[2], c, { flat: true, x: 104, y: 0, z: 30, start: 3, rot: 0.9 });
+      addPiece(root, FRUITS[0], c, { flat: true, x: 128, y: 0, z: 8, start: 3, rot: 2.2 });
+      view.half = 150; view.tall = 70; view.target.set(0, 6, -50);
+    }
+    document.getElementById('caps').hidden = state.view !== 'compare';
+    studio(); sync(true); ask();
+  }
+  function studio() {
+    scene.environment = ENV[state.studio];
+    scene.background = BG[state.studio];
+    floor.material.opacity = state.studio === 'dark' ? 0.45 : 0.2; floor.position.y = state.view === 'table' ? -6 : 0;
+    sun.intensity = state.studio === 'dark' ? 2.4 : 3.2;
+    stage.style.background = state.studio === 'dark' ? '#17141d' : '#e9e4da';
+  }
+  function place(p) {
+    if (p.fixed) return;
+    var step = 2 * PI / p.f.n, part = ((p.angle % step) + step) % step;
+    p.spin.rotation.z = -p.angle;
+    p.lift.position.y = p.r * Math.cos(PI / p.f.n - part); // rolls over its corner
+    p.spin.scale.setScalar(Math.max(0.001, p.size));
+  }
+  function sync(now) {
+    var lines = [];
+    pieces.forEach(function (p) {
+      if (p.fixed) return;
+      var v = p.start - state.night;
+      p.target = (p.f.n - Math.max(1, Math.min(p.f.n, v))) * 2 * PI / p.f.n;
+      p.sizeTarget = v >= 1 ? 1 : 0;
+      if (now) { p.angle = p.target; p.size = p.sizeTarget; place(p); }
+    });
+    if (state.view === 'table') lines.push('<b>Tabletop.</b> Your shelf and crate in front, three customers, a rival\'s rack seen from behind. Morning of day ' + (state.night + 1) + '.');
+    else (state.view === 'rack' ? FRUITS : [FRUITS[state.fruit]]).forEach(function (f) {
+      var v = f.n - state.night;
+      lines.push('<b>' + f.name + '</b> ' + (v >= 1 ? v + (v === 1 ? ' day left, ' : ' days left, ') + WORD[stateOf(f, v)] : 'spoiled, back to the tray'));
+    });
+    document.getElementById('readout').innerHTML = lines.join(' · ');
+    document.getElementById('next').disabled = state.night >= 6;
+  }
+
+  // ---------- camera and drawing ----------
+  var orbit = { yaw: -0.3, pitch: 0.17, zoom: 1 }, goal = { yaw: -0.3, pitch: 0.17, zoom: 1 }, raf = 0, drag = null, lastT = 0;
+  function frame() {
+    var w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
+    var v = cam.fov * PI / 360, dist = Math.max(view.half / (Math.tan(v) * cam.aspect), view.tall / Math.tan(v)) / orbit.zoom, t = view.target;
+    cam.position.set(t.x + dist * Math.sin(orbit.yaw) * Math.cos(orbit.pitch), t.y + dist * Math.sin(orbit.pitch), t.z + dist * Math.cos(orbit.yaw) * Math.cos(orbit.pitch));
+    cam.lookAt(t); cam.updateProjectionMatrix();
+  }
+  function draw(time) {
+    raf = 0; var moving = false, dt = Math.min(50, time - lastT || 16); lastT = time;
+    if (view.spin && !drag) { goal.yaw += dt * 0.00045; moving = true; }
+    ['yaw', 'pitch', 'zoom'].forEach(function (k) { var d = goal[k] - orbit[k]; if (Math.abs(d) < 0.0015 || reduce) orbit[k] = goal[k]; else { orbit[k] += d * 0.14; moving = true; } });
+    pieces.forEach(function (p) {
+      [['angle', 'target', 0.15], ['size', 'sizeTarget', 0.18]].forEach(function (q) { var d = p[q[1]] - p[q[0]]; if (Math.abs(d) < 0.002 || reduce) p[q[0]] = p[q[1]]; else { p[q[0]] += d * q[2]; moving = true; } });
+      place(p);
+    });
+    frame(); renderer.render(scene, cam);
+    if (moving) ask();
+  }
+  function ask() { if (!raf) raf = requestAnimationFrame(draw); }
+  stage.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY, yaw: goal.yaw, pitch: goal.pitch }; view.spin = false; stage.setPointerCapture(e.pointerId); document.getElementById('hint').hidden = true; });
+  stage.addEventListener('pointermove', function (e) { if (!drag) return; goal.yaw = drag.yaw - (e.clientX - drag.x) * 0.009; goal.pitch = Math.max(0.02, Math.min(1.45, drag.pitch + (e.clientY - drag.y) * 0.006)); ask(); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function () { drag = null; }); });
+  window.addEventListener('resize', ask);
+  document.getElementById('zin').addEventListener('click', function () { goal.zoom = Math.min(2.6, goal.zoom * 1.25); ask(); });
+  document.getElementById('zout').addEventListener('click', function () { goal.zoom = Math.max(0.6, goal.zoom / 1.25); ask(); });
+
+  // ---------- controls ----------
+  function pressed(id, key) { [].forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === String(state[key]))); }); }
+  function wire(id, key, after) {
+    document.getElementById(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state[key] = key === 'fruit' ? Number(b.dataset.v) : b.dataset.v; pressed(id, key); after(); });
+    pressed(id, key);
+  }
+  wire('g-concept', 'concept', build);
+  wire('g-view', 'view', function () { goal.zoom = 1; goal.pitch = state.view === 'table' ? 0.5 : state.view === 'sheet' ? 0.05 : 0.17; goal.yaw = state.view === 'table' ? -0.35 : state.view === 'sheet' ? -0.14 : -0.3; build(); });
+  wire('g-fruit', 'fruit', function () { if (state.view === 'rack' || state.view === 'table') { state.view = 'close'; pressed('g-view', 'view'); } build(); });
+  wire('g-studio', 'studio', function () { studio(); ask(); });
+  document.getElementById('g-cam').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; view.spin = false;
+    var turns = Math.round(goal.yaw / (2 * PI)) * 2 * PI, to = { front: [0, 0.12], back: [PI, 0.12], side: [PI / 2, 0.06], top: [0, 1.2] }[b.dataset.v];
+    goal.yaw = turns + to[0]; goal.pitch = to[1]; ask();
+  });
+  document.getElementById('next').addEventListener('click', function () { if (state.night < 6) { state.night++; sync(); ask(); } });
+  document.getElementById('reset').addEventListener('click', function () { state.night = 0; sync(); ask(); });
+  build();
+  if (document.fonts && document.fonts.ready) (document.fonts.load("10px 'Archivo Black'").then(function () { return document.fonts.ready; })).then(function () { // redraw the numbers in the page's typeface
+    Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); }); texCache = {}; build();
+  });
+})();
+</script>
