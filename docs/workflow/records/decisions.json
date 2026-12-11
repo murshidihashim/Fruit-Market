@@ -3680,7 +3680,7 @@
         "evidence": "Owner, 2026-12-11, with a picture of the Dice Market buying screen: \"lets go through the main UI/UX, the player box and rival shelves serves similar purpose, combine the info here redesign the wholemarket parket design since its now die based, use actual card back since for tomorrow's customer since we have more space now\".",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-141",
       "reviewTrigger": "After the owner has seen it on a phone.",
       "reports": [
@@ -5376,6 +5376,10 @@
     {
       "at": "2026-12-11 14:05",
       "text": "Owner, asked whether to push release 1.37.0 (the new Dice Market table) to the live game: \"push it live\". Publication of 1.37.0 (PLAN-141) is approved. npm run verify:full passed at commit b8b4496 (E2E OK, leaks: 0). Path: pull request to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-11 14:34",
+      "text": "1.37.0 published (PLAN-141: the Dice Market table redrawn for the mode): PR 48 merged to main 9756462 after CI passed (checks and build, verify:full); Deploy LIVE game run 61 succeeded 2026-12-11 (verify, deploy, smoke test) and tagged v1.37.0 on 9756462. The live page serves the build that carries 1.37.0. Owner: \"push it live\". The record of 1.36.0 as published reached main in the same merge. Still not done: the owner's own look on a phone, the balance assumptions of REP-159 section 3, renumbering against branch ccr-c53ad95e-f5os1z."
     }
   ]
 }

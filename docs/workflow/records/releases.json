@@ -904,13 +904,16 @@
     },
     {
       "version": "1.37.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-141"
       ],
       "notes": [
         "Dice Market has a new table: every stall and its rack in one list, the Wholesale Market as trays of dice, and tomorrow's customers as cards"
-      ]
+      ],
+      "date": "2026-12-11",
+      "commit": "9756462",
+      "tagged": true
     }
   ]
 }
