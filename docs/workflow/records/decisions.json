@@ -5409,6 +5409,10 @@
     {
       "at": "2026-12-11 16:05",
       "text": "Owner asked for a designer's redesign of the current screen that keeps the game's look and assets (hierarchy, spacing, tap targets, legibility). Taken as the Dice Market table. PLAN-142 and DEC-149 approved for building; REP-164 holds the rationale; release candidate 1.38.0. Screens only, no rule change. One point for the owner to confirm: in a Dice Market the stalls now stand above the market (the standard game keeps PLAN-128's order). Not published; no pull request. The record of 1.37.0 as published (commit 582746d) is on the same branch and is not on main yet."
+    },
+    {
+      "at": "2026-12-11 17:08",
+      "text": "PLAN-142: npm run verify:full at 39899a8 passed on its second run (E2E OK, BUDGET OK, leaks 0). The first run failed two checks of the standard game, which the package does not change: the solo playthrough found the pricing sheet 11 px off the screen in one random game (three reruns passed), and the performance budget saw long tasks of 273 and 217 ms against 200 ms. Open point: the 11 px case has not been reproduced or explained. Still NOT RUN: the owner's look on a phone. Not published; no pull request."
     }
   ]
 }

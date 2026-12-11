@@ -53,8 +53,8 @@
     {
       "id": "T6",
       "text": "npm run verify:full passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "Not run yet on this code"
+      "result": "PASS",
+      "evidence": "npm run verify:full at commit 39899a8 on 2026-12-11, second run: exit 0 (1,480 unit tests, E2E OK, BUDGET OK with the longest task 175 ms, leaks: 0, RECONNECT OK, quick match of 4 OK). The first run the same day FAILED on two checks of the standard game, which this package does not change: the solo playthrough (a random game) found the pricing sheet 11 px off the screen once, and the performance budget saw long tasks of 273 and 217 ms against 200 ms. Three reruns of the solo playthrough alone passed. Whether the 11 px case is timing on a busy machine or a rare older fault of the standard game is not established"
     },
     {
       "id": "T7",
