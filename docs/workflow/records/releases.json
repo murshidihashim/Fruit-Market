@@ -888,6 +888,16 @@
       "date": "2026-12-11",
       "commit": "e0a89b9",
       "tagged": true
+    },
+    {
+      "version": "1.36.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-140"
+      ],
+      "notes": [
+        "In Dice Market you now choose which dice go on sale each day. Keep some on your rack for tomorrow; your rivals see your rack but not your choice until the bell"
+      ]
     }
   ]
 }

@@ -1,16 +1,18 @@
 // PLAN-137, Dice Market (trial): a set-up switch of games against the computers. Fruit pieces are dice (a piece at
 // shelf position p shows p + 1, the days it has left); a customer buys their whole card from one stall or nothing and
-// pays the card's own prices; nobody sets a price or fills a crate (a stall sells straight from its rack, PLAN-139);
-// the lorry takes unsold fruit away every night.
+// pays the card's own prices; nobody sets a price; each stall chooses in secret which dice are on sale today and which
+// stay on its rack (PLAN-140; PLAN-139 had put every ripe piece out by itself); the lorry takes unsold fruit away every night.
 import { describe, expect, it } from 'vitest';
-import { aiStep, autoplay } from '../src/engine/ai';
+import { aiStep, autoplay, dicePlanCrate } from '../src/engine/ai';
 import { CUSTOMER_CARDS, EVENT_CARDS } from '../src/engine/data';
 import {
-  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, endBuyTurn, finishReveal, newGame, publicView,
+  DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, endBuyTurn, finishReveal, newGame, openStall, publicView,
+  type Crate,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { rushLine } from '../src/engine/story';
 import { gemSides, rackPieces, rackWords } from '../src/ui/gem';
+import { startingCrate } from '../src/ui/panel';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 
@@ -77,7 +79,6 @@ describe('Dice Market: a whole game', () => {
         const { end, phases, mornings } = play(config(n, seed));
         expect(end.phase).toBe('over');
         expect(phases.has('bid')).toBe(false);
-        expect(phases.has('stall')).toBe(false);
         expect(phases.has('tie')).toBe(false);
         expect(phases.has('order')).toBe(false);
         // every customer of the day is face up to every stall
@@ -138,9 +139,14 @@ describe('Dice Market: who fills a card', () => {
     return s;
   }
   const atStalls = buying;
-  /** Every stall is done buying: with no crate to fill, the rush follows at once, from the racks. */
-  const open = (s: GameState): GameState => {
+  /** Every stall is done buying and puts every apple it owns on sale; `crates` gives a stall's own choice instead. */
+  const open = (s: GameState, crates: Record<number, Crate> = {}): GameState => {
     for (let i = 0; i < 2 && s.phase === 'buy'; i++) s = endBuyTurn(s, activePlayer(s));
+    for (let i = 0; i < 2 && s.phase === 'stall'; i++) {
+      const p = activePlayer(s);
+      const c = crates[p] ?? { apple: [...s.players[p].stock.apple] };
+      s = openStall(s, p, { apple: (c.apple ?? []).reduce((a, n) => a + n, 0) }, c);
+    }
     return s;
   };
 
@@ -226,21 +232,82 @@ describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', 
   });
 });
 
-describe('Dice Market: a stall sells straight from its rack (PLAN-139)', () => {
-  it('the rush follows the last buyer at once, and every ripe piece on a rack is out', () => {
-    let s = newGame(config(3, 14));
-    for (let i = 0; i < 400 && s.phase !== 'reveal'; i++) {
-      expect(s.phase).not.toBe('stall');
-      s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
-    }
-    expect(s.phase).toBe('reveal');
-    // what each stall had out is its whole ripe shelf: what it still owns that is ripe, plus what it sold
-    s.players.forEach((pl, p) => {
-      const out = Object.values(s.stalls[p] ?? {}).reduce((a, n) => a + (n ?? 0), 0);
-      const sold = s.results!.lines.reduce((a, l) => a + l.offers.filter((o) => o.player === p).reduce((x, o) => x + o.sold, 0), 0);
-      const hawked = (s.results!.hawker ?? []).filter((h) => h.player === p).length;
-      const ripeLeft = (Object.keys(pl.stock) as (keyof typeof pl.stock)[]).reduce((a, f) => a + pl.stock[f].slice(0, f === 'mango' ? 3 : pl.stock[f].length).reduce((x, n) => x + n, 0), 0);
-      expect(out).toBe(ripeLeft + sold + hawked);
+describe('Dice Market: a stall chooses what is on sale today (PLAN-140)', () => {
+  /** Day 1 while stalls buy: two stalls, one Bargain customer for one apple at $5, the racks given (apple positions). */
+  function buying(racks: [number[], number[]]): GameState {
+    let s = newGame(config(2, 3));
+    for (let i = 0; i < 200 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
+    s = structuredClone(s);
+    const card = CUSTOMER_CARDS.find((c) => c.wants.length === 1 && c.wants[0].fruit === 'apple')!;
+    s.forecast = { id: 900, name: card.name, wants: [{ fruit: 'apple', qty: 1, max: 5 }], original: [{ fruit: 'apple', qty: 1, max: 5 }], pref: 'bargain' };
+    s.queue = [];
+    s.event = null;
+    s.players.forEach((p, i) => {
+      for (const f of Object.keys(p.stock) as (keyof typeof p.stock)[]) p.stock[f] = p.stock[f].map(() => 0);
+      for (const pos of racks[i]) p.stock.apple[pos]++;
+      p.cash = 10;
     });
+    return s;
+  }
+  const apples = (...at: number[]): Crate => { const t = [0, 0, 0, 0, 0, 0]; for (const i of at) t[i]++; return { apple: t }; };
+  const toStalls = (s: GameState): GameState => { for (let i = 0; i < 2 && s.phase === 'buy'; i++) s = endBuyTurn(s, activePlayer(s)); return s; };
+  const openAll = (s: GameState, crates: [Crate, Crate]): GameState => {
+    s = toStalls(s);
+    for (let i = 0; i < 2 && s.phase === 'stall'; i++) {
+      const p = activePlayer(s);
+      s = openStall(s, p, { apple: (crates[p].apple ?? []).reduce((a, n) => a + n, 0) }, crates[p]);
+    }
+    return s;
+  };
+
+  it('after buying, each stall takes a stocking turn; there is still no price step', () => {
+    const s = toStalls(buying([[2], [4]]));
+    expect(s.phase).toBe('stall');
+    expect(s.stalls).toEqual([null, null]);
+  });
+  it('a die kept back is not sold: it stays on the rack and shows one less tomorrow', () => {
+    // stall 1 has the fresher apple but keeps it; stall 0 sells
+    let s = openAll(buying([[2], [4]]), [apples(2), {}]);
+    expect(s.phase).toBe('reveal');
+    expect(s.players.map((p) => p.cash)).toEqual([15, 10]);
+    expect(s.players[1].stock.apple[4]).toBe(1);
+    for (let i = 0; i < 400 && s.day === 1 && s.phase !== 'over'; i++) s = s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
+    expect(s.day).toBe(2);
+    expect(s.players[1].stock.apple[4]).toBe(0);
+    expect(s.players[1].stock.apple[3]).toBe(1);
+  });
+  it('which dice go out matters: an old die on sale goes first and loses to a fresher one; kept back, the fresh die wins', () => {
+    // stall 0 owns an apple showing 2 and one showing 5; stall 1 one showing 4
+    const both = openAll(buying([[1, 4], [3]]), [apples(1, 4), apples(3)]);
+    expect(both.players.map((p) => p.cash)).toEqual([10, 15]);
+    const freshOnly = openAll(buying([[1, 4], [3]]), [apples(4), apples(3)]);
+    expect(freshOnly.players.map((p) => p.cash)).toEqual([15, 10]);
+    expect(freshOnly.players[0].stock.apple[1]).toBe(1);
+  });
+  it('the choice is secret until the bell: a rival sees the rack, not what is on sale', () => {
+    let s = toStalls(buying([[1, 4], [3]]));
+    const first = activePlayer(s);
+    s = openStall(s, first, { apple: 1 }, first === 0 ? apples(4) : apples(3));
+    expect(s.phase).toBe('stall');
+    const seen = publicView(s, 1 - first);
+    expect(seen.players[first].stock).toEqual(s.players[first].stock);
+    expect(seen.crates?.[first] ?? {}).toEqual({});
+  });
+  it('the screen starts with every ripe die on sale, green mangoes left out', () => {
+    const s = toStalls(buying([[1, 4], [3]]));
+    s.players[0].stock.mango = [1, 0, 0, 2, 1];
+    expect(startingCrate(s, 0)).toMatchObject({ apple: [0, 1, 0, 0, 1, 0], mango: [1, 0, 0, 0, 0] });
+    const std = { ...s, config: { ...s.config, dice: undefined } };
+    expect(Object.values(startingCrate(std, 0)).every((t) => (t ?? []).every((n) => n === 0))).toBe(true);
+  });
+  it('a computer puts out only dice it owns, for cards it can fill', () => {
+    for (const seed of [21, 22, 23]) {
+      let s = newGame(config(3, seed));
+      for (let i = 0; i < 400 && s.phase !== 'stall'; i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
+      if (s.phase !== 'stall') continue;
+      const p = activePlayer(s);
+      const plan = dicePlanCrate(s, p);
+      for (const [f, t] of Object.entries(plan.crate)) t.forEach((n, i) => expect(n).toBeLessThanOrEqual(s.players[p].stock[f as keyof typeof plan.crate][i]));
+    }
   });
 });

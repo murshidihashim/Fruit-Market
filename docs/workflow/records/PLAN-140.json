@@ -1,0 +1,99 @@
+{
+  "id": "PLAN-140",
+  "title": "Dice Market (trial): each stall chooses in secret what is on sale today",
+  "problem": "Since PLAN-139 every ripe die a stall owned was on sale by itself, so the only decision of a day was what to buy. Owner, 2026-12-11: \"I feel like we should be able to decide what we want to sell/offer that day. This version seems like you buy the fruits and all is automatically on sale. Can we have that option to select/ add a limit in the number of fruits you sell that day\". Answers to the two questions asked: how to choose, \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\"; whether rivals see it, \"Secret, all at once\".",
+  "scope": [
+    "In a Dice Market the stocking step is back after buying: each stall chooses which of its ripe dice are on sale today; what it keeps back stays on its rack and still drops by one tonight",
+    "The choice is secret until the bell (racks stay public); Pass & Play hands the phone over for it as in the standard game",
+    "The screen starts with every ripe die on sale; minus keeps one back, plus puts it out again; wording for the mode on the panel, the button, the bell line and the set-up page",
+    "Computers choose what to put out (the dice for the cards they can fill; their freshest when a rival's rack could fill the same card)",
+    "RULES.md note; tests; report REP-162; release candidate 1.36.0"
+  ],
+  "exclusions": [
+    "Any change to the standard game, online play or the room server (rules version stays 20)",
+    "Choosing which customer a die goes to; a separate limit per fruit beyond choosing the dice",
+    "Balance changes (lorry size, starting cash, fruit lives)",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "After buying, each stall takes a stocking turn; there is still no price step",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: stocking-turn test; no bid, tie or order phase in 12 whole computer games"
+    },
+    {
+      "id": "T2",
+      "text": "A die kept back is not sold, stays on the rack and shows one less the next day",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: kept-back test (the stall with the fresher apple keeps it, the rival sells, the apple shows one less on day 2)"
+    },
+    {
+      "id": "T3",
+      "text": "Which dice go out decides a contest: an old die on sale goes first and loses; kept back, the fresh die wins",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: both cases with the same racks"
+    },
+    {
+      "id": "T4",
+      "text": "The choice is secret until the bell: a rival sees the rack but not what is on sale",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: publicView of the other seat during the stocking step"
+    },
+    {
+      "id": "T5",
+      "text": "The screen starts with every ripe die on sale (green mangoes left out); the standard game still starts with an empty crate",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: startingCrate test"
+    },
+    {
+      "id": "T6",
+      "text": "Three days against computers and two days of Pass & Play in a browser at 390x844, keeping a die back each day",
+      "result": "PASS",
+      "evidence": "Scripted games on the local dev server on 2026-12-11; pictures of the choosing screen looked at; no page error"
+    },
+    {
+      "id": "T7",
+      "text": "npm run verify passes",
+      "result": "PASS",
+      "evidence": "npm run verify on 2026-12-11: records check, palette, lint, types, 1,476 unit tests in 141 files and the build all passed (exit 0)"
+    },
+    {
+      "id": "T8",
+      "text": "npm run verify:full passes on the final code",
+      "result": "NOT RUN",
+      "evidence": "Not run yet on this code"
+    },
+    {
+      "id": "T9",
+      "text": "The owner has played it on a phone",
+      "result": "NOT RUN",
+      "evidence": "The branch is not on the preview or live copy"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11: \"I feel like we should be able to decide what we want to sell/offer that day. This version seems like you buy the fruits and all is automatically on sale. Can we have that option to select/ add a limit in the number of fruits you sell that day\". Answers to the two questions asked: how to choose, \"you select which fruit you want to sell, so you can keep it on your shelf to plan for the next day\"; whether rivals see it, \"Secret, all at once\". Approves building this in the trial mode. Publishing is a separate approval.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.36.0 (candidate)",
+  "build": "branch claude/mark-1.35.0-published-179695730118827",
+  "reports": [
+    "REP-162"
+  ],
+  "decisions": [
+    "DEC-147"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market (trial): each stall chooses in secret which dice are on sale today; the rest stay on its rack"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "In Dice Market you now choose which dice go on sale each day. Keep some on your rack for tomorrow; your rivals see your rack but not your choice until the bell"
+  ]
+}
