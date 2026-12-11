@@ -57,20 +57,20 @@
     {
       "id": "T7",
       "text": "npm run verify passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "To be recorded"
+      "result": "PASS",
+      "evidence": "Run on the final code (commit 9a0ecfc) on 2026-12-12: records check, palette, lint, types, 1,582 unit tests in 145 files, build"
     },
     {
       "id": "T8",
       "text": "npm run verify:full passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "To be recorded"
+      "result": "PASS",
+      "evidence": "Third run, on its own, on commit 9a0ecfc, 2026-12-12: exit 0; solo game, performance budget 158 ms (limit 200), online match leaks 0, reconnect 5 cycles, quick match of 4 with leaks 0 and page errors 0. The run before it failed on the performance budget alone (240 and 251 ms). Side by side on this machine the new build measured 151-164 ms and the build before this work 124-150 ms, so the margin is thinner than before; CI on main is the deciding run"
     },
     {
       "id": "T9",
       "text": "A whole 7-day game in a browser on a phone-sized screen, no errors",
       "result": "PASS",
-      "evidence": "Scripted game on the local dev server on 2026-12-12, 390x844, 4 stalls, perks on, final code: 0 page or console errors; Offer, Price and Rush screens read. 6 stalls at 360x640, Pass & Play and desktop were run on the build before the balance pass and not again"
+      "evidence": "Scripted game on the local dev server on 2026-12-12, 390x844, 4 stalls, perks on, final code: 0 page or console errors; Offer, Price and Rush screens read. 6 stalls at 360x640, Pass & Play and desktop were run on the build before the balance pass and not again. After the lorry fix, a second scripted 7-day game (390x844, 3 stalls, perks on, commit 9a0ecfc): 0 errors; the morning lorry card and tomorrow's lorry read from a screenshot"
     },
     {
       "id": "T10",
