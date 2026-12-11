@@ -929,13 +929,17 @@
       "tagged": true
     },
     {
-      "version": "1.39.0",
+      "version": "1.40.0",
       "status": "candidate",
       "plans": [
-        "PLAN-143"
+        "PLAN-143",
+        "PLAN-144"
       ],
       "notes": [
-        "Dice Market: you can now serve a customer without having everything on their card. Each card still goes to one stall: the one it pays the most"
+        "Dice Market is new: collect customer cards for their stars. The most stars wins; cash only breaks ties",
+        "Place your dice on customers one at a time, in the open, then set one secret price for each customer. The most dice wins, then the lowest price",
+        "Fruit is scarcer and money is tight: you start with $10, and fruit nobody buys stays at the market, a day older and cheaper",
+        "A Dice Market game you had not finished starts again under the new rules"
       ]
     }
   ]

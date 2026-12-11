@@ -72,7 +72,7 @@
     "date": "2026-12-11"
   },
   "delivery": "implemented",
-  "release": "1.39.0 (candidate)",
+  "release": "1.40.0 (candidate; 1.39.0 was not published)",
   "build": "branch claude/mark-1.38.0-published-179698144610165",
   "reports": [
     "REP-166"
