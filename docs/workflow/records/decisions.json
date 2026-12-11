@@ -3761,7 +3761,8 @@
       "plan": "PLAN-143",
       "reviewTrigger": "After the owner has played it: the readings of REP-166 section 2, and whether start cash, the top-up and perk prices need retuning now that stalls earn more.",
       "reports": [
-        "REP-166"
+        "REP-166",
+        "REP-167"
       ]
     }
   ],
@@ -5481,6 +5482,10 @@
     {
       "at": "2026-12-11 19:20",
       "text": "PLAN-143: npm run verify:full passed at bd18153 (E2E OK, BUDGET OK, leaks 0, RECONNECT OK, quick match of 4 OK). Still NOT RUN: the owner's own play on a phone. Not published; no pull request; the owner has been asked whether to publish 1.39.0."
+    },
+    {
+      "at": "2026-12-11 21:43",
+      "text": "Owner, 2026-12-11: \"extract all current rules, mechanics for the dice version, phases, information available to players rival, i need this to prep for balance changes/mechanics implementation\". Taken as documentation work: REP-167 sets out the Dice Market as built on the working branch (the rule of DEC-151; the live game 1.38.0 differs in that one rule): set-up, dice, customers, lorry, the day's steps, the selling rule, every way cash moves, events, perks, favour cards, upgrades, who can see what, how the computers play, figures from 150 computer-only games at each of 2 to 6 stalls, and where each number lives in the code. No game change and no approval of one. Facts it records for the balance work: cash limits 2% of buying turns; about half of each lorry is taken away unsold; the computers fill 36% of the mango pieces wanted; an older die sells at full price; perk and upgrade cards still carry the standard game's wording in this mode. Still open with the owner: publishing 1.39.0; cards as the score; prices on the die with private shelves."
     }
   ]
 }
