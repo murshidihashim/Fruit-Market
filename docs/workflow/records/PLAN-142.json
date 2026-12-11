@@ -53,8 +53,8 @@
     {
       "id": "T6",
       "text": "npm run verify:full passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "Passed at commit 39899a8 (second run; the first failed two standard-game checks, see the history of 2026-12-11) before the order of rows was put back; not yet run on the final code"
+      "result": "PASS",
+      "evidence": "GitHub CI on main 2ebb1c3 (the final code), 2026-12-11: \"Verify everything (lint, types, unit tests, build, browser tests)\" succeeded (run 48754710510). Earlier the same day, at 39899a8 before the order of rows was put back: second local run passed; the first failed two standard-game checks (pricing sheet 11 px off the screen once in a random solo game, not reproduced in three reruns; long tasks of 273 and 217 ms against 200 ms). The local run on the final code was stopped at the owner's word (\"skip the full test ifunnecessary\"); the merge and the live deploy did not wait for the CI run, which finished after them"
     },
     {
       "id": "T7",
@@ -68,9 +68,9 @@
     "evidence": "Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation. Taken as approval to build the redesign of the Dice Market table, screens only. Publishing is a separate approval.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.38.0 (candidate)",
-  "build": "branch claude/mark-1.37.0-published-179697085632015",
+  "delivery": "released",
+  "release": "1.38.0",
+  "build": "main 2ebb1c3 (1.38.0)",
   "reports": [
     "REP-164",
     "REP-165"

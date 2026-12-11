@@ -917,13 +917,16 @@
     },
     {
       "version": "1.38.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-142"
       ],
       "notes": [
         "Dice Market: larger dice and trays, clearer buttons and a full-width shelf; a tray's price is never cut off on a smaller phone"
-      ]
+      ],
+      "date": "2026-12-11",
+      "commit": "2ebb1c3",
+      "tagged": true
     }
   ]
 }

@@ -3731,7 +3731,7 @@
         "evidence": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\"",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-142",
       "reviewTrigger": "If playtests show players want the rivals' racks in view while they choose what to sell.",
       "reports": [
@@ -5444,6 +5444,10 @@
     {
       "at": "2026-12-11 17:26",
       "text": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\". Two things: the stalls go back under the Wholesale Market in a Dice Market (DEC-150, supersedes DEC-149; done in dice.css, checked in a browser at nine screen sizes and in two-day games, REP-165), and publication of 1.38.0 (PLAN-142) is approved. Path: full tests on the final code, pull request to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-11 17:54",
+      "text": "1.38.0 published (PLAN-142: the Dice Market table's layout and tap targets, stalls under the market per DEC-150). Owner, while the full tests ran: \"skip the full test ifunnecessary\". The builder's call: the last change since the full pass at 39899a8 was the order of two rows in dice.css, which the browser tests do not exercise, and npm run verify had passed on the final code; so the local full run was stopped and PR 49 was merged to main 2ebb1c3 without waiting for its CI. Deploy LIVE game run 62 succeeded (verify, deploy, smoke test) and tagged v1.38.0 on 2ebb1c3; the live page serves the build that carries 1.38.0. GitHub CI on main 2ebb1c3 (verify:full) then passed. The record of 1.37.0 as published reached main in the same merge. Still open: the owner's own look on a phone; the standard game's pricing sheet 11 px off the screen once in a random solo test game (not reproduced); the balance assumptions of REP-159 section 3; renumbering against branch ccr-c53ad95e-f5os1z."
     }
   ]
 }
