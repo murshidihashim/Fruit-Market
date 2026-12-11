@@ -5368,6 +5368,10 @@
     {
       "at": "2026-12-11 13:29",
       "text": "Owner asked for three changes to the Dice Market's main screen (combine the stall boxes with the rival shelves; redesign the Wholesale Market for dice; card backs for tomorrow's customers). PLAN-141 and DEC-148 approved for building; REP-163; release candidate 1.37.0. Screens only, no rule change. Not published; no pull request. The record of 1.36.0 as published (commit 918f039) is on the same branch and is not on main yet."
+    },
+    {
+      "at": "2026-12-11 13:55",
+      "text": "PLAN-141: npm run verify:full passed at commit b8b4496 (E2E OK, BUDGET OK, leaks: 0, quick match of 4 OK). Still not published; no pull request; the owner has been asked whether to push 1.37.0 live."
     }
   ]
 }
