@@ -1,425 +1,1011 @@
-// PLAN-137, Dice Market (trial): a set-up switch of games against the computers. Fruit pieces are dice (a piece at
-// shelf position p shows p + 1, the days it has left); a customer buys from one stall only, the one whose offer pays the most at
-// the card's own prices, and an offer need not fill the card (PLAN-143); nobody sets a price; each stall chooses in secret which dice are on sale today and which
-// stay on its rack (PLAN-140; PLAN-139 had put every ripe piece out by itself); the lorry takes unsold fruit away every night.
-import { describe, expect, it } from 'vitest';
-import { aiStep, autoplay, dicePlanCrate } from '../src/engine/ai';
-import { CUSTOMER_CARDS, EVENT_CARDS } from '../src/engine/data';
+// Dice Market 2.0 (it replaced the PLAN-137 trial). Fruit is a die (a piece at rack position p shows p + 1, the days it
+// has left). After buying, stalls place dice against customers in the open, one a turn (the Offer step, phase
+// 'stall'); each then sets one secret asking price per customer it offered to (the Price step, phase 'bid'); in the
+// rush a customer buys from one stall: the most dice, then the lowest price, then the fresher dice, the Haggler, the
+// earlier buyer. A whole card gives its stars (VP); the most stars win, then the most cash.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { aiStep, autoplay, diceAction } from '../src/engine/ai';
+import { CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, JUICE_VALUE, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  buyLimit, DICE_EVENTS, DICE_NO_FAVOURS, DICE_START_CASH, activePlayer, beginBuying, dieAt, diceOn, endBuyTurn, finishReveal, newGame, openStall, publicView,
-  type Crate,
-  type GameConfig, type GameState,
+  DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
+  canSubmitAsks, cardVp, count, customerCards, dieAt, diceOn, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, legalCustomers, marketCost, maxAsk,
+  minAsk, newGame, offerCustomers, openStall, passOffer, placeDie, placedBy, places, publicView, ranking, rowCustomers, servingCustomers, shelfSize,
+  staleDiceGame, submitAsks, submitPrices, validateAsks, vpOf, walkInsOn, winners,
+  type Customer, type GameConfig, type GameState,
 } from '../src/engine/game';
-import { rushLine } from '../src/engine/story';
-import { gemSides, rackPieces, rackWords } from '../src/ui/gem';
-import { startingCrate } from '../src/ui/panel';
-import { diceStallWord, diceTonight, ownWord, trayDice } from '../src/ui/table';
+import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
+import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/store';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
 });
 
-/** Plays a game to its end with the computers, noting every phase it passes through. */
-function play(c: GameConfig): { end: GameState; phases: Set<string>; mornings: GameState[] } {
-  let s = newGame(c);
+type Dice = Partial<Record<FruitId, number[]>>;
+const event = (id: EventId) => EVENT_CARDS.find((e) => e.id === id)!;
+const total = (st: Record<FruitId, number[]>) => FRUITS.reduce((a, f) => a + st[f].reduce((x, y) => x + y, 0), 0);
+
+/** Puts these dice (by the number they show) on a stall's rack, replacing what was there. */
+function setRack(s: GameState, p: number, dice: Dice) {
+  const stock = emptyStock(true);
+  for (const f of FRUITS) for (const n of dice[f] ?? []) stock[f][n - 1]++;
+  s.players[p].stock = stock;
+}
+/** The dice on a rack, by the number they show (oldest first). */
+function rackOf(s: GameState, p: number): Dice {
+  const out: Dice = {};
+  for (const f of FRUITS) { const t = s.players[p].stock[f].flatMap((n, pos) => new Array<number>(n).fill(dieAt(pos))); if (t.length) out[f] = t; }
+  return out;
+}
+/** A customer of the Dice Market deck, by name, as the game makes them. */
+function customer(id: number, name: string, n: number, walkIn = false): Customer {
+  const card = DICE_CUSTOMER_CARDS.find((c) => c.name === name)!;
+  const wants = card.wants.map((w) => ({ ...w }));
+  return { id, name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(name), vp: cardVp(DICE_RULES, card), ...(walkIn ? { walkIn: true, seenBy: Array.from({ length: n }, (_, i) => i) } : {}) };
+}
+
+/**
+ * A day-1 table at the Offer step: these customers in the row (ids 101, 102, ...; the first is the regular), these
+ * dice on the racks, the buying order 0, 1, 2, ... and no event unless `tweak` sets one. Nobody buys.
+ */
+function table(names: string[], racks: Dice[], over: Partial<GameConfig> = {}, tweak?: (s: GameState) => void): GameState {
+  const n = racks.length;
+  let s = structuredClone(beginBuying(newGame(config(n, 3, over))));
+  s.order = racks.map((_, i) => i);
+  s.turn = 0;
+  s.event = null;
+  s.forecast = customer(101, names[0], n);
+  s.queue = names.slice(1).map((nm, i) => customer(102 + i, nm, n, true));
+  s.players.forEach((pl) => { pl.trait = null; pl.favours = []; pl.cash = DICE_RULES.startCash; });
+  racks.forEach((r, p) => setRack(s, p, r));
+  tweak?.(s);
+  for (const p of s.order) s = endBuyTurn(s, p);
+  return s;
+}
+
+/** A placement to make: customer id, fruit, the number on the die. */
+type Put = [number, FruitId, number];
+/** Plays the Offer step: each stall, on its turns, makes its next listed placement, and passes when it has none left. */
+function offer(s: GameState, plan: Record<number, Put[]>): GameState {
+  const left: Record<number, Put[]> = Object.fromEntries(Object.entries(plan).map(([p, list]) => [p, [...list]]));
+  for (let i = 0; i < 200 && s.phase === 'stall'; i++) {
+    const p = activePlayer(s);
+    const next = left[p]?.shift();
+    s = next ? placeDie(s, p, next[0], next[1], next[2] - 1) : passOffer(s, p);
+  }
+  return s;
+}
+/** Plays the Price step: each stall's price per customer id. */
+function price(s: GameState, prices: Record<number, Record<number, number>>): GameState {
+  for (const [p, list] of Object.entries(prices)) s = submitAsks(s, Number(p), Object.entries(list).map(([c, pr]) => ({ customer: Number(c), price: pr })));
+  return s;
+}
+/** From the reveal to the next morning, the computers deciding whatever the evening asks. */
+function nextMorning(s: GameState): GameState {
+  if (s.phase === 'reveal') s = finishReveal(s);
+  for (let i = 0; i < 100 && s.phase === 'evening'; i++) s = aiStep(s)!;
+  return s;
+}
+
+interface Played { end: GameState; phases: Set<string>; mornings: GameState[]; steps: GameState[] }
+/** Plays a game to its end with the computers, keeping every state it passes through. */
+function play(c: GameConfig, from?: GameState): Played {
+  let s = from ?? newGame(c);
   const phases = new Set<string>();
   const mornings: GameState[] = [];
-  for (let i = 0; i < 5000 && s.phase !== 'over'; i++) {
+  const steps: GameState[] = [s];
+  for (let i = 0; i < 8000 && s.phase !== 'over'; i++) {
     phases.add(s.phase);
     if (s.phase === 'morning') { mornings.push(s); s = beginBuying(s); }
     else if (s.phase === 'reveal') s = finishReveal(s);
     else { const n = aiStep(s); if (!n) throw new Error(`stuck in ${s.phase}`); s = n; }
+    steps.push(s);
   }
-  return { end: s, phases, mornings };
+  return { end: s, phases, mornings, steps };
 }
 
-describe('Dice Market: the mode is a switch, and the game without it is unchanged', () => {
+// Aisyah: Everyday, 3 watermelons at $7 (1 star). Farid: Bargain, 3 apples at $5 (1). Bala: Everyday, 2 blueberries $5
+// and 1 watermelon $7 (2). Rara Jenab: Premium, 2 mangoes $12 and 1 blueberry $6 (3). John: Everyday, 2 apples $5 and
+// 2 watermelons $6 (2).
+
+describe('Dice Market 2.0: the mode is a switch, and every other game is unchanged', () => {
   it('is off unless the set-up says so', () => {
     expect(diceOn(config(3, 1, { dice: undefined }))).toBe(false);
     expect(diceOn(config(3, 1, { dice: false }))).toBe(false);
     expect(diceOn(config(3, 1))).toBe(true);
-  });
-  it('plays the same game with the switch absent and with it off', () => {
-    const a = autoplay(newGame(config(4, 77, { dice: undefined, core: false, upgrades: true, marketDays: true })));
-    const b = autoplay(newGame(config(4, 77, { dice: false, core: false, upgrades: true, marketDays: true })));
-    expect(b.players.map((p) => p.cash)).toEqual(a.players.map((p) => p.cash));
-    expect(b.history).toEqual(a.history);
-  });
-  it('a die shows its shelf position plus one', () => {
     expect([0, 1, 2, 5].map(dieAt)).toEqual([1, 2, 3, 6]);
   });
-});
-
-describe('Dice Market: set-up', () => {
-  it('starts each stall with its own cash and trims the decks', () => {
-    const s = newGame(config(4, 5, { core: false, upgrades: true }));
-    expect(DICE_START_CASH).toBe(15);
-    expect(newGame(config(4, 5)).players.map((p) => p.cash)).toEqual([15, 15, 15, 15]);
-    expect(s.eventDeck.every((i) => DICE_EVENTS.includes(EVENT_CARDS[i].id))).toBe(true);
-    expect(s.favourDeck.some((f) => DICE_NO_FAVOURS.includes(f))).toBe(false);
+  it('a game without the switch plays exactly as it did before Dice Market 2.0 (values taken from the code before the change)', () => {
+    const std = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
+      players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: ['🦊', '🐻', 'a', 'b', '🐸', 'c'][i] })),
+      days: 10, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed, ...over,
+    });
+    const shape = (e: GameState) => ({ cash: e.players.map((p) => p.cash), sold: e.players.map((p) => p.stats.sold), rng: e.rng, hist: e.history!.map((h) => h.income.join('/')).join(' ') });
+    expect(shape(autoplay(newGame(std(4, 77))))).toEqual({
+      cash: [104, 152, 42, 79], sold: [27, 32, 19, 23], rng: 616683147,
+      hist: '17/17/12/0 24/24/7/11 20/0/21/27 6/10/6/19 13/28/6/6 41/40/9/5 11/7/15/27 17/76/26/21 33/19/0/30 4/26/10/0',
+    });
+    expect(shape(autoplay(newGame(std(6, 1234))))).toEqual({
+      cash: [88, 102, 67, 108, 112, 54], sold: [25, 26, 19, 28, 29, 26], rng: 552743107,
+      hist: '14/14/0/19/20/7 0/0/5/12/10/0 6/5/5/6/0/8 9/15/34/0/4/18 16/14/7/39/47/10 28/39/0/30/0/15 32/41/13/12/17/11 8/16/44/23/51/0 29/0/12/20/22/15 12/37/15/18/12/27',
+    });
+    expect(shape(autoplay(newGame(std(2, 9, { days: 8 }))))).toEqual({
+      cash: [66, 35], sold: [17, 13], rng: 1000330261, hist: '0/12 12/10 4/6 13/0 39/0 7/22 17/18 27/21',
+    });
+    expect(shape(autoplay(newGame(std(3, 31337, { core: true, upgrades: false, marketDays: false, days: 14 }))))).toEqual({
+      cash: [166, 99, 64], sold: [47, 32, 19], rng: 3839833954,
+      hist: '15/4/0 32/0/4 27/18/0 14/15/0 40/16/0 33/18/0 19/19/19 22/22/0 20/22/3 11/14/22 15/4/14 28/18/16 10/14/6 16/12/43',
+    });
+  });
+  it('the standard game keeps its 36 cards, its row of 5 and its own shelves hidden', () => {
+    expect(CUSTOMER_CARDS).toHaveLength(36);
+    const std = newGame(config(6, 4, { dice: undefined }));
+    expect(customerCards(std.config)).toBe(CUSTOMER_CARDS);
+    expect(std.customerDeck.every((i) => i < 36)).toBe(true);
+    expect(walkInsOn(std, 2, null)).toBe(4);
+    expect(walkInsOn(std, 2, event('touristBus'))).toBe(4);
+    expect(std.players.every((p) => p.cards === undefined)).toBe(true);
+    expect(std.diceVersion).toBeUndefined();
   });
   it('the set-up screen makes a seven-day game against the computers with the two switches', () => {
     const me = { name: 'You', avatar: 'rosa' };
     const seats = [{ kind: 'ai' as const, level: 'normal' as const, name: '' }];
-    const base = localGame(me, seats, ['kiki'], [''], 10, 9);
-    expect(base.dice).toBeUndefined();
-    const plain = localGame(me, seats, ['kiki'], [''], 10, 9, { perks: false, upgrades: false });
-    expect(plain).toMatchObject({ dice: true, days: DICE_DAYS, core: true, upgrades: false, marketDays: false, events: true });
-    const full = localGame(me, seats, ['kiki'], [''], 10, 9, { perks: true, upgrades: true });
-    expect(full).toMatchObject({ dice: true, core: false, upgrades: true });
+    expect(localGame(me, seats, ['kiki'], [''], 10, 9).dice).toBeUndefined();
+    expect(localGame(me, seats, ['kiki'], [''], 10, 9, { perks: false, upgrades: false })).toMatchObject({ dice: true, days: DICE_DAYS, core: true, upgrades: false, marketDays: false, events: true });
+    expect(localGame(me, seats, ['kiki'], [''], 10, 9, { perks: true, upgrades: true })).toMatchObject({ dice: true, core: false, upgrades: true });
+  });
+  it('the standard game\'s crate and price actions are refused in a Dice Market', () => {
+    const s = table(['Aisyah'], [{ watermelon: [4] }, {}]);
+    expect(() => openStall(s, 0, { watermelon: 1 })).toThrow(/Place your dice/);
+    const priced = offer(s, { 0: [[101, 'watermelon', 4]] });
+    expect(priced.phase).toBe('bid');
+    expect(() => submitPrices(priced, 0, [{ fruit: 'watermelon', price: 5 }])).toThrow(/asking price/);
   });
 });
 
-describe('Dice Market: a whole game', () => {
-  for (const n of [2, 3, 4, 6]) {
-    it(`${n} computers finish a game with no price step, and every card is sold by one stall at most`, () => {
-      for (const seed of [11, 12, 13]) {
-        const { end, phases, mornings } = play(config(n, seed));
-        expect(end.phase).toBe('over');
-        expect(phases.has('bid')).toBe(false);
-        expect(phases.has('tie')).toBe(false);
-        expect(phases.has('order')).toBe(false);
-        // every customer of the day is face up to every stall
-        for (const m of mornings) for (const c of m.queue.filter((x) => x.walkIn)) expect(c.seenBy).toEqual(m.players.map((_, i) => i));
-        let served = 0;
-        for (const d of end.history ?? []) {
-          const byCustomer = new Map<number, typeof d.lines>();
-          for (const l of d.lines) byCustomer.set(l.customerId, [...(byCustomer.get(l.customerId) ?? []), l]);
-          for (const lines of byCustomer.values()) {
-            const sellers = new Set(lines.flatMap((l) => l.offers.filter((o) => o.sold > 0).map((o) => o.player)));
-            expect(sellers.size).toBeLessThanOrEqual(1);
-            if (sellers.size === 0) continue;
-            served++;
-            // one stall, at the card's price, never more than the card asks; no other stall's offer paid more (PLAN-143)
-            const seller = [...sellers][0];
-            for (const l of lines) {
-              const o = l.offers.find((x) => x.player === seller);
-              if (!o) continue;
-              expect(o.sold).toBe(o.qty);
-              expect(o.sold).toBeLessThanOrEqual(l.want);
-              expect(o.price).toBe(l.max);
-            }
-            const paid = lines.reduce((a, l) => a + l.offers.filter((o) => o.player === seller).reduce((x, o) => x + o.sold * o.price, 0), 0);
-            for (const l of lines) for (const o of l.offers) {
-              if (o.player === seller) expect(o.worth).toBe(paid);
-              else expect(o.worth ?? 0).toBeLessThanOrEqual(paid);
-            }
-          }
-          // a stall's takings are the cards it won (and, on some event days, a leftover piece sold to a passer-by)
-          d.income.forEach((inc, p) => expect(inc).toBeGreaterThanOrEqual(d.lines.reduce((a, l) => a + l.offers.filter((o) => o.player === p).reduce((x, o) => x + o.sold * o.price, 0), 0)));
-        }
-        expect(served).toBeGreaterThan(0);
-      }
-    });
-  }
-  it('finishes with perks, favour cards and upgrades switched on', () => {
-    for (const seed of [21, 22, 23, 24]) {
-      const { end, phases } = play(config(4, seed, { core: false, upgrades: true }));
-      expect(end.phase).toBe('over');
-      expect(phases.has('bid')).toBe(false);
-      expect(end.players.every((p) => !p.upgrades.includes('orderbook') && !p.favours.some((f) => DICE_NO_FAVOURS.includes(f)))).toBe(true);
+describe('Dice Market 2.0: the settings object', () => {
+  it('holds the approved numbers', () => {
+    expect(DICE_RULES).toMatchObject({ startCash: 10, nestEgg: 5, topUp: 4, supplyMult: 1, minCost: 1, buy: 4, handcartBuy: 5, rack: 8, handcartRack: 10, rowExtra: 2, minAsk: 1, premiumAsk: 1, juiceTip: 1, tipJar: 2, hawker: 3, extraCards: true });
+    expect(DICE_RULES.vp).toEqual({ plain: 1, mixed: 2, rich: 3 });
+    expect(DICE_RULES.cardVp).toEqual({ 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 });
+  });
+  it('a game may replace any number through its set-up, and only the parts it names', () => {
+    const c = config(3, 5, { diceRules: { startCash: 12, topUp: 6, cost: { mango: { unripe: 5 } }, vp: { plain: 2 }, cardVp: { John: 5 }, extraCards: false } });
+    const r = diceRules(c);
+    expect(r.startCash).toBe(12);
+    expect(r.cost.mango).toEqual({ fresh: 4, okay: 3, notso: 2, unripe: 5 });
+    expect(r.cost.apple).toEqual(DICE_RULES.cost.apple);
+    expect(r.vp).toEqual({ plain: 2, mixed: 2, rich: 3 });
+    expect(r.cardVp.John).toBe(5);
+    expect(r.cardVp.Influencer).toBe(2);
+    expect(diceRules(config(3, 5))).toBe(DICE_RULES);
+    expect(DICE_RULES.startCash).toBe(10);
+    const s = newGame(c);
+    expect(s.players.map((p) => p.cash)).toEqual([12, 12, 12]);
+    expect(customerCards(c)).toHaveLength(36);
+    expect(marketCost(s, 'mango', s.market.mango.length - 1)).toBe(5);
+    expect(cardVp(r, CUSTOMER_CARDS.find((x) => x.name === 'Aisyah')!)).toBe(2);
+    expect(cardVp(r, CUSTOMER_CARDS.find((x) => x.name === 'John')!)).toBe(5);
+    // the same seed and the same settings give the same game
+    expect(autoplay(newGame(c))).toEqual(autoplay(newGame(c)));
+  });
+});
+
+describe('Dice Market 2.0: set-up, start cash and the dawn top-up', () => {
+  it('starts each stall with $10 (Nest Egg $15) and trims the event and favour decks', () => {
+    expect(newGame(config(4, 5)).players.map((p) => p.cash)).toEqual([10, 10, 10, 10]);
+    const s = newGame(config(4, 5, { core: false, upgrades: true, players: config(4, 5).players.map((p, i) => ({ ...p, avatar: i === 2 ? '🐸' : p.avatar })) }));
+    expect(s.players[2].trait).toBe('nestegg');
+    expect(s.players[2].cash).toBe(15);
+    expect(s.eventDeck.every((i) => DICE_EVENTS.includes(EVENT_CARDS[i].id))).toBe(true);
+    expect(s.eventDeck).toHaveLength(11);
+    expect(s.favourDeck.some((f) => DICE_NO_FAVOURS.includes(f))).toBe(false);
+    expect(s.diceVersion).toBe(DICE_VERSION);
+  });
+  it('from day 2 a stall with less than $4 is topped up to $4 at dawn, whatever is on its rack; never on day 1', () => {
+    let s = table(['Aisyah'], [{ apple: [6, 6] }, {}, {}], {}, (x) => { x.players[0].cash = 1; x.players[1].cash = 4; x.players[2].cash = 0; });
+    expect(s.dayTopUps).toEqual([0, 0, 0]);
+    expect(s.players.map((p) => p.cash)).toEqual([1, 4, 0]);
+    s = nextMorning(offer(s, {}));
+    expect(s.day).toBe(2);
+    expect(s.phase).toBe('morning');
+    expect(s.players.map((p) => p.cash)).toEqual([4, 4, 4]);
+    expect(s.dayTopUps).toEqual([3, 0, 4]);
+    expect(count(s.players[0].stock)).toBe(2);
+  });
+});
+
+describe('Dice Market 2.0: the Wholesale Market', () => {
+  it('the lorry brings its printed load (no multiplier)', () => {
+    for (const n of [2, 4, 6]) {
+      const s = newGame(config(n, 21));
+      for (const f of FRUITS) expect(s.delivery[f] ?? 0).toBe(FARMER_CARDS.find((c) => FRUITS.every((g) => (c.table[n as 2 | 4 | 6][g] || undefined) === s.delivery[g]))!.table[n as 2 | 4 | 6][f]);
+      expect(total(s.market)).toBe(FRUITS.reduce((a, f) => a + (s.delivery[f] ?? 0), 0));
     }
   });
-  it('the same seed gives the same game', () => {
-    const a = play(config(4, 31)).end;
-    const b = play(config(4, 31)).end;
-    expect(b.players.map((p) => p.cash)).toEqual(a.players.map((p) => p.cash));
+  it('unsold fruit stays, ages one step a night, and the new load is added on top', () => {
+    let s = table(['Aisyah'], [{}, {}]);
+    const before = structuredClone(s.market);
+    expect(total(before)).toBeGreaterThan(0);
+    s = nextMorning(offer(s, {}));
+    expect(s.day).toBe(2);
+    const fresh = emptyStock(true);
+    // today's delivery sits where a lorry puts it: Fresh, the Seconds Lorry's Okay, mangoes green
+    for (const f of FRUITS) for (let pos = 0; pos < before[f].length; pos++) fresh[f][pos] = s.market[f][pos] - (before[f][pos + 1] ?? 0);
+    expect(total(fresh)).toBe(FRUITS.reduce((a, f) => a + (s.delivery[f] ?? 0), 0));
+    for (const f of FRUITS) expect(fresh[f].filter((x) => x !== 0).length).toBeLessThanOrEqual(1);
+    for (const f of FRUITS) expect(fresh[f].every((x) => x >= 0)).toBe(true);
   });
-});
-
-describe('Dice Market: who fills a card', () => {
-  /** Day 1 while stalls buy, with two stalls, one customer wanting apples, and the racks given. */
-  function buying(apples: [number, number], want = 1): GameState {
-    let s = newGame(config(2, 3));
-    for (let i = 0; i < 200 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
-    s = structuredClone(s);
-    const card = CUSTOMER_CARDS.find((c) => c.wants.length === 1 && c.wants[0].fruit === 'apple')!;
-    s.forecast = { id: 900, name: card.name, wants: [{ fruit: 'apple', qty: want, max: 5 }], original: [{ fruit: 'apple', qty: want, max: 5 }], pref: 'bargain' };
-    s.queue = [];
+  it('a die on its last day is gone the next morning; green mangoes ripen at the market', () => {
+    let s = table(['Aisyah'], [{}, {}], {}, (x) => {
+      x.market = emptyStock(true);
+      x.market.blueberry[0] = 2; x.market.blueberry[2] = 1; x.market.mango[4] = 3; x.market.mango[3] = 1;
+      x.nextFarmer = { ...FARMER_CARDS[0], table: Object.fromEntries([2, 3, 4, 5, 6].map((k) => [k, { blueberry: 0, watermelon: 0, apple: 0, mango: 0 }])) as typeof FARMER_CARDS[0]['table'] };
+      x.config = { ...x.config, events: false };
+    });
+    s = nextMorning(offer(s, {}));
+    expect(s.market.blueberry).toEqual([0, 1, 0]);
+    expect(s.market.mango).toEqual([0, 0, 1, 3, 0]);
+    // a mango that ripened at the market costs the Fresh mango price
+    expect(marketCost(s, 'mango', 2)).toBe(4);
+  });
+  it('a Heatwave ages the market two steps and a Monsoon none, as on a rack', () => {
+    const night = (id: EventId) => {
+      const s = table(['Aisyah'], [{ apple: [6] }, {}], { events: false }, (x) => {
+        x.market = emptyStock(true); x.market.apple[5] = 2; x.market.watermelon[1] = 1; x.event = event(id);
+        x.nextFarmer = { ...FARMER_CARDS[0], table: Object.fromEntries([2, 3, 4, 5, 6].map((k) => [k, { blueberry: 0, watermelon: 0, apple: 0, mango: 0 }])) as typeof FARMER_CARDS[0]['table'] };
+      });
+      return nextMorning(offer(s, {}));
+    };
+    const hot = night('heatwave');
+    expect(hot.market.apple[3]).toBe(2);
+    expect(total(hot.market)).toBe(2);
+    expect(rackOf(hot, 0)).toEqual({ apple: [4] });
+    const wet = night('monsoon');
+    expect(wet.market.apple[5]).toBe(2);
+    expect(wet.market.watermelon[1]).toBe(1);
+    expect(rackOf(wet, 0)).toEqual({ apple: [6] });
+  });
+  it('costs by freshness: blueberry 2/1/1, watermelon 3/2/1, apple 3/2/1, ripe mango 4/3/2, green mango 4', () => {
+    const s = newGame(config(3, 2));
+    const cost = (f: FruitId) => s.market[f].map((_, pos) => marketCost(s, f, pos));
+    expect(cost('blueberry')).toEqual([1, 1, 2]);
+    expect(cost('watermelon')).toEqual([1, 2, 3, 3]);
+    expect(cost('apple')).toEqual([1, 2, 3, 3, 3, 3]);
+    expect(cost('mango')).toEqual([2, 3, 4, 4, 4]);
+    // the standard game's mango still costs what it did
+    expect(marketCost(newGame(config(3, 2, { dice: undefined })), 'mango', 2)).toBe(FRUIT.mango.cost.fresh);
+  });
+  it('Price Hike adds $1; Bargain Hunter takes $1 off the first die of the day, never below $1', () => {
+    let s = structuredClone(beginBuying(newGame(config(2, 2))));
+    s.event = event('priceHike');
+    expect(marketCost(s, 'blueberry', 0)).toBe(2);
+    expect(marketCost(s, 'mango', 4)).toBe(5);
     s.event = null;
-    s.players.forEach((p, i) => {
-      for (const f of Object.keys(p.stock) as (keyof typeof p.stock)[]) p.stock[f] = p.stock[f].map(() => 0);
-      p.stock.apple[apples[i]] = want;
-      p.cash = 10;
-    });
-    return s;
-  }
-  const atStalls = buying;
-  /** Every stall is done buying and puts every apple it owns on sale; `crates` gives a stall's own choice instead. */
-  const open = (s: GameState, crates: Record<number, Crate> = {}): GameState => {
-    for (let i = 0; i < 2 && s.phase === 'buy'; i++) s = endBuyTurn(s, activePlayer(s));
-    for (let i = 0; i < 2 && s.phase === 'stall'; i++) {
-      const p = activePlayer(s);
-      const c = crates[p] ?? { apple: [...s.players[p].stock.apple] };
-      s = openStall(s, p, { apple: (c.apple ?? []).reduce((a, n) => a + n, 0) }, c);
+    const p = activePlayer(s);
+    s.players[p].trait = 'bargain';
+    s.market = emptyStock(true);
+    s.market.blueberry[0] = 2; s.market.apple[5] = 2;
+    expect(buyCost(s, p, 'blueberry', 0)).toBe(1);
+    expect(buyCost(s, p, 'apple', 5)).toBe(2);
+    s = buy(s, p, 'apple', 5);
+    expect(s.players[p].cash).toBe(8);
+    expect(buyCost(s, p, 'apple', 5)).toBe(3);
+  });
+  it('the Seconds Lorry delivers at Okay and its dice cost the Okay price, with no second discount', () => {
+    let s = table(['Aisyah'], [{}, {}], { events: false }, (x) => { x.market = emptyStock(true); x.nextFarmer = FARMER_CARDS.find((c) => c.okay)!; });
+    s = nextMorning(offer(s, {}));
+    expect(s.market.blueberry).toEqual([0, 3, 0]);
+    expect(s.market.watermelon).toEqual([0, 3, 0, 0]);
+    expect(s.market.apple).toEqual([0, 2, 0, 0, 0, 0]);
+    expect(s.market.mango).toEqual([0, 0, 0, 0, 1]);
+    expect([marketCost(s, 'blueberry', 1), marketCost(s, 'watermelon', 1), marketCost(s, 'apple', 1), marketCost(s, 'mango', 4)]).toEqual([1, 2, 2, 4]);
+  });
+  it('a stall buys at most 4 dice a day and holds 8 (5 and 10 with a Handcart)', () => {
+    let s = structuredClone(beginBuying(newGame(config(2, 2))));
+    const p = activePlayer(s);
+    s.players[p].cash = 99;
+    s.market.apple[5] = 9;
+    for (let i = 0; i < 4; i++) s = buy(s, p, 'apple', 5);
+    expect(() => buy(s, p, 'apple', 5)).toThrow(/only buy 4/);
+    const cart = structuredClone(s);
+    cart.players[p].upgrades = ['barrow'];
+    expect(shelfSize(cart.players[p], cart.config)).toBe(10);
+    expect(buy(cart, p, 'apple', 5).players[p].boughtToday).toBe(5);
+    const full = structuredClone(s);
+    setRack(full, p, { apple: [6, 6, 6, 6, 6, 6, 6, 6] });
+    full.players[p].boughtToday = 0;
+    expect(() => buy(full, p, 'apple', 5)).toThrow(/full/);
+  });
+});
+
+describe('Dice Market 2.0: the customers', () => {
+  it('one customer per stall before events: 1 regular and stalls - 1 walk-ins, for 2 to 6 stalls', () => {
+    for (const n of [2, 3, 4, 5, 6]) {
+      const s = newGame(config(n, 30 + n));
+      expect(walkInsOn(s, 1, null)).toBe(n - 1);
+      expect((s.forecast ? 1 : 0) + s.queue.length).toBe(n);
+      // today's walk-ins are face up from dawn; tomorrow's are not
+      expect(s.queue.every((c) => c.seenBy?.length === n)).toBe(true);
+      expect(s.nextQueue.every((c) => c.seenBy?.length === 0)).toBe(true);
+      expect(s.nextQueue).toHaveLength(n - 1);
     }
+  });
+  it('an event changes the walk-ins within stalls + 2 customers; a guest still joins the end', () => {
+    const six = newGame(config(6, 3));
+    expect(walkInsOn(six, 2, event('festival'))).toBe(7);
+    expect(walkInsOn(six, 2, event('touristBus'))).toBe(7);
+    expect(walkInsOn(six, 2, event('monsoon'))).toBe(3);
+    const two = newGame(config(2, 3));
+    expect(walkInsOn(two, 2, event('touristBus'))).toBe(3);
+    expect(walkInsOn(two, 2, event('monsoon'))).toBe(0);
+    // whole games: the row never passes stalls + 2 before a guest, and reaches more than 5 at 6 stalls
+    let most = 0;
+    for (const seed of [1, 2, 3, 4]) {
+      for (const s of play(config(6, seed)).steps) {
+        if (s.phase !== 'stall' && s.phase !== 'bid' && s.phase !== 'reveal') continue;
+        const row = servingCustomers(s);
+        const cards = row.filter((c) => !c.guest).length;
+        expect(cards).toBeLessThanOrEqual(8);
+        expect(row.filter((c) => c.guest).length).toBe(s.event?.extra ? 1 : 0);
+        if (s.event?.extra) expect(row[row.length - 1].guest).toBe(true);
+        most = Math.max(most, cards);
+      }
+    }
+    expect(most).toBeGreaterThanOrEqual(6);
+  });
+  it('days 1 and 2 have no customer who wants a mango', () => {
+    for (const seed of [5, 6, 7]) {
+      const s = newGame(config(6, seed));
+      for (const c of [s.forecast!, ...s.queue, s.nextForecast!, ...s.nextQueue]) expect(c.wants.some((w) => w.fruit === 'mango')).toBe(false);
+    }
+  });
+  it('the deck has 48 cards: the 36 and the mode\'s own 12, which follow the deck\'s conventions', () => {
+    expect(DICE_EXTRA_CUSTOMERS).toHaveLength(12);
+    expect(DICE_CUSTOMER_CARDS).toHaveLength(48);
+    expect(DICE_CUSTOMER_CARDS.slice(0, 36)).toEqual(CUSTOMER_CARDS);
+    expect(new Set(DICE_CUSTOMER_CARDS.map((c) => c.name)).size).toBe(48);
+    const range: Record<FruitId, [number, number]> = { blueberry: [4, 6], watermelon: [5, 8], apple: [5, 8], mango: [10, 13] };
+    for (const c of DICE_EXTRA_CUSTOMERS) {
+      expect(c.wants.length === 1 || c.wants.length === 2).toBe(true);
+      for (const w of c.wants) { expect(w.max).toBeGreaterThanOrEqual(range[w.fruit][0]); expect(w.max).toBeLessThanOrEqual(range[w.fruit][1]); }
+    }
+    const pieces = DICE_EXTRA_CUSTOMERS.reduce((a, c) => a + c.wants.reduce((x, w) => x + w.qty, 0), 0);
+    expect(pieces / 12).toBeGreaterThan(3.2);
+    expect(pieces / 12).toBeLessThan(3.6);
+    expect(DICE_EXTRA_CUSTOMERS.map((c) => prefOf(c.name)).sort().join()).toBe('bargain,bargain,everyday,everyday,everyday,everyday,everyday,everyday,everyday,everyday,premium,premium');
+    expect(DICE_EXTRA_CUSTOMERS.map((c) => cardVp(DICE_RULES, c)).sort().join('')).toBe('111222222333');
+    const s = newGame(config(4, 9));
+    const inPlay = [s.forecast, ...s.queue, s.nextForecast, ...s.nextQueue].filter(Boolean).length;
+    expect(s.customerDeck.length + inPlay).toBe(48);
+    expect(new Set(s.customerDeck).size).toBe(s.customerDeck.length);
+  });
+  it('the stars on a card: 1 for one fruit kind without mango, 2 for two kinds or one mango, 3 for two mangoes or Premium', () => {
+    const vp = (name: string) => cardVp(DICE_RULES, DICE_CUSTOMER_CARDS.find((c) => c.name === name)!);
+    expect(['Aisyah', 'Farid', 'Hafiz', 'Faizal'].map(vp)).toEqual([1, 1, 1, 1]);
+    expect(['John', 'Mei Ling', 'Robert', 'Grace', 'Esther'].map(vp)).toEqual([2, 2, 2, 2, 2]);
+    expect(['Sarah', 'Kenji', 'Ahmad', 'Rara Jenab', 'Dayang', 'Joyce', 'Ismail'].map(vp)).toEqual([3, 3, 3, 3, 3, 3, 3]);
+    expect(DICE_CUSTOMER_CARDS.every((c) => [1, 2, 3].includes(cardVp(DICE_RULES, c)))).toBe(true);
+    const guests = EVENT_CARDS.filter((e) => e.extra && DICE_EVENTS.includes(e.id)).map((e) => [e.extra!.name, cardVp(DICE_RULES, e.extra!)]);
+    expect(Object.fromEntries(guests)).toEqual({ 'Gym Club': 1, Influencer: 2, 'Hotel Chef': 2, 'Wedding Caterer': 1, Bakery: 1 });
+    // every customer the game makes carries its stars
+    const s = newGame(config(5, 12));
+    for (const c of [s.forecast!, ...s.queue]) expect(c.vp).toBe(vp(c.name));
+  });
+  it('a completed card is kept by its winner and never drawn again; the others go to the discard', () => {
+    for (const [n, seed] of [[6, 11], [6, 12], [4, 13], [2, 14]] as const) {
+      const { end, steps } = play(config(n, seed, { core: false, upgrades: true }));
+      const won = end.players.flatMap((p) => p.cards ?? []).filter((c) => !c.guest).map((c) => c.name);
+      expect(new Set(won).size).toBe(won.length);
+      const cards = customerCards(end.config);
+      const left = [...end.customerDeck, ...(end.customerDiscard ?? [])].map((i) => cards[i].name);
+      expect(new Set(left).size).toBe(left.length);
+      expect(left.some((name) => won.includes(name))).toBe(false);
+      // every card is somewhere: won, or still in the deck or the discard (the last day's row is in the discard)
+      expect(won.length + left.length).toBe(48);
+      // a card won on an earlier day never stands in a later row
+      for (const s of steps) {
+        if (s.phase !== 'stall') continue;
+        const earlier = s.players.flatMap((p) => p.cards ?? []).filter((c) => !c.guest && c.day < s.day).map((c) => c.name);
+        for (const c of [...rowCustomers(s), ...s.queue, ...(s.forecast ? [s.forecast] : [])]) expect(earlier.includes(c.name)).toBe(false);
+      }
+    }
+  });
+  it('when the deck and the discard run dry the day simply has fewer customers', () => {
+    let s = newGame(config(4, 17));
+    for (let i = 0; i < 2000 && !(s.day === 2 && s.phase === 'morning'); i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
+    s = structuredClone(s);
+    s.customerDeck = [];
+    s.customerDiscard = [];
+    // day 2's own row and day 3's (drawn at this dawn) are out already; day 4's is drawn tomorrow from day 2's discard
+    const { end, mornings } = play(s.config, s);
+    expect(end.phase).toBe('over');
+    const size = (m: GameState) => (m.forecast ? 1 : 0) + m.queue.length;
+    expect(mornings.some((m) => size(m) < walkInsOn(m, m.day, m.event) + 1)).toBe(true);
+    const dry = structuredClone(s);
+    dry.customerDeck = [];
+    dry.customerDiscard = [];
+    dry.forecast = null; dry.queue = []; dry.nextForecast = null; dry.nextQueue = [];
+    let x = beginBuying(dry);
+    for (const p of x.order) x = endBuyTurn(x, p);
+    // nobody came (unless today's event brought a guest): the Offer and Price steps have nothing to wait for
+    if (!x.event?.extra) {
+      expect(x.phase).toBe('reveal');
+      expect(x.results?.rush).toEqual([]);
+    }
+    expect(play(x.config, x).end.phase).toBe('over');
+  });
+});
+
+describe('Dice Market 2.0: the Offer step (placing dice in the open)', () => {
+  it('starts with the first stall in the buying order and goes round; a stall with nothing to place is passed', () => {
+    let s = table(['Aisyah', 'Farid'], [{ watermelon: [4, 4] }, { watermelon: [3], apple: [1] }, {}]);
+    expect(s.phase).toBe('stall');
+    expect(activePlayer(s)).toBe(0);
+    expect(canPlaceDie(s, 1, 101, 'watermelon', 2)).toBe('Not your turn');
+    expect(canPassOffer(s, 1)).toBe('Not your turn');
+    s = placeDie(s, 0, 101, 'watermelon', 3);
+    expect(activePlayer(s)).toBe(1);
+    s = placeDie(s, 1, 101, 'watermelon', 2);
+    // stall 2 has no die: it is passed over, for good
+    expect(s.offerPassed).toEqual([false, false, true]);
+    expect(activePlayer(s)).toBe(0);
+    s = placeDie(s, 0, 101, 'watermelon', 3);
+    expect(activePlayer(s)).toBe(1);
+    // placements are public as they happen, for every seat
+    expect(publicView(s, 2).placements).toEqual([
+      { player: 0, customer: 101, fruit: 'watermelon', pos: 3 }, { player: 1, customer: 101, fruit: 'watermelon', pos: 2 }, { player: 0, customer: 101, fruit: 'watermelon', pos: 3 },
+    ]);
+    s = passOffer(s, 1);
+    // stall 0 has no free die left: the step ends
+    expect(s.phase).toBe('bid');
+    expect(s.offerPassed).toEqual([true, true, true]);
+  });
+  it('a pass is final for the day', () => {
+    let s = table(['Aisyah'], [{ watermelon: [4, 4, 4] }, { watermelon: [4, 4, 4] }]);
+    s = passOffer(s, 0);
+    s = placeDie(s, 1, 101, 'watermelon', 3);
+    expect(activePlayer(s)).toBe(1);
+    expect(canPlaceDie(s, 0, 101, 'watermelon', 3)).toBe('Not your turn');
+    s = placeDie(s, 1, 101, 'watermelon', 3);
+    s = placeDie(s, 1, 101, 'watermelon', 3);
+    expect(s.phase).toBe('bid');
+    expect(placedBy(s, 0)).toEqual([]);
+    expect(placedBy(s, 1)).toHaveLength(3);
+  });
+  it('a die must be ripe, wanted, and of a freshness the customer accepts', () => {
+    const s = table(['Rara Jenab', 'Aisyah', 'Farid'], [{ mango: [5, 3, 2], blueberry: [3, 2], watermelon: [1], apple: [1] }, {}]);
+    expect(canPlaceDie(s, 0, 101, 'mango', 4)).toMatch(/green die/);
+    expect(canPlaceDie(s, 0, 101, 'mango', 2)).toBeNull();
+    // Premium: Fresh only
+    expect(canPlaceDie(s, 0, 101, 'mango', 1)).toMatch(/Fresh only/);
+    expect(canPlaceDie(s, 0, 101, 'blueberry', 1)).toMatch(/Fresh only/);
+    expect(canPlaceDie(s, 0, 101, 'blueberry', 2)).toBeNull();
+    // Everyday: Fresh or Okay, so not a die on 1
+    expect(canPlaceDie(s, 0, 102, 'watermelon', 0)).toMatch(/Fresh or Okay/);
+    // Bargain: any
+    expect(canPlaceDie(s, 0, 103, 'apple', 0)).toBeNull();
+    expect(canPlaceDie(s, 0, 102, 'apple', 0)).toMatch(/does not want apples/);
+    expect(canPlaceDie(s, 0, 101, 'apple', 3)).toBe('You have no such die');
+    expect(canPlaceDie(s, 0, 999, 'apple', 0)).toMatch(/not here/);
+    expect(canPlaceDie(s, 0, 101, 'mango', 9)).toBe('No such die');
+    expect(legalCustomers(s, 0, 'blueberry', 2)).toEqual([101]);
+    expect(legalCustomers(s, 0, 'apple', 0)).toEqual([103]);
+    expect(legalCustomers(s, 0, 'mango', 4)).toEqual([]);
+    expect(() => placeDie(s, 0, 101, 'mango', 4)).toThrow(/green die/);
+  });
+  it('a die serves one customer, cannot be moved, and a stall never places more of a fruit than the customer wants', () => {
+    // Bala wants 2 blueberries and 1 watermelon; Aisyah 3 watermelons
+    let s = table(['Bala', 'Aisyah'], [{ watermelon: [4, 3], blueberry: [3, 3, 3] }, {}]);
+    expect(freeDice(s, 0).watermelon).toEqual([0, 0, 1, 1]);
+    s = placeDie(s, 0, 101, 'watermelon', 3);
+    expect(freeDice(s, 0).watermelon).toEqual([0, 0, 1, 0]);
+    expect(canPlaceDie(s, 0, 102, 'watermelon', 3)).toBe('That die is already placed');
+    expect(canPlaceDie(s, 0, 101, 'watermelon', 2)).toMatch(/wants only 1 watermelon/);
+    expect(legalCustomers(s, 0, 'watermelon', 2)).toEqual([102]);
+    s = placeDie(s, 0, 101, 'blueberry', 2);
+    s = placeDie(s, 0, 101, 'blueberry', 2);
+    expect(canPlaceDie(s, 0, 101, 'blueberry', 2)).toMatch(/wants only 2 blueberries/);
+    // the dice stay on the rack, the stall's own, until they are sold
+    expect(rackOf(s, 0)).toEqual({ blueberry: [3, 3, 3], watermelon: [3, 4] });
+    // the last blueberry has nowhere to go: only the watermelon can still be placed
+    expect(canPlaceAny(s, 0)).toBe(true);
+    s = placeDie(s, 0, 102, 'watermelon', 2);
+    expect(s.phase).toBe('bid');
+    expect(offerCustomers(s, 0)).toEqual([101, 102]);
+    // there is no action that takes a placement back
+    expect(() => applyAction(s, 0, { kind: 'place', customer: 101, fruit: 'blueberry', pos: 2 })).toThrow();
+  });
+  it('several stalls may compete for a customer and a stall may compete for several', () => {
+    let s = table(['Aisyah', 'Farid'], [{ watermelon: [4], apple: [5] }, { watermelon: [4], apple: [5] }]);
+    s = offer(s, { 0: [[101, 'watermelon', 4], [102, 'apple', 5]], 1: [[102, 'apple', 5], [101, 'watermelon', 4]] });
+    expect(s.phase).toBe('bid');
+    expect(placedBy(s, 0, 101)).toHaveLength(1);
+    expect(placedBy(s, 1, 101)).toHaveLength(1);
+    expect(offerCustomers(s, 1)).toEqual([101, 102]);
+  });
+  it('with no ripe die anywhere the step is over at once and the rush has nothing to settle', () => {
+    const s = table(['Aisyah'], [{ mango: [5] }, {}]);
+    expect(s.phase).toBe('reveal');
+    expect(s.results?.rush).toEqual([{ customerId: 101, name: 'Aisyah', vp: 1, offers: [], winner: null, reason: null, paid: 0, juice: 0, complete: false, vpAwarded: 0 }]);
+    expect(s.results?.leftAngry).toEqual(['Aisyah']);
+  });
+});
+
+describe('Dice Market 2.0: the Price step (secret asking prices)', () => {
+  const both = () => offer(table(['Aisyah', 'Farid'], [{ watermelon: [4, 4], apple: [5] }, { watermelon: [3, 3] }, { blueberry: [3] }]), {
+    0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [102, 'apple', 5]], 1: [[101, 'watermelon', 3], [101, 'watermelon', 3]],
+  });
+  it('every stall with an offer owes one price per customer it placed dice on; a stall with none is not asked', () => {
+    const s = both();
+    expect(s.phase).toBe('bid');
+    expect(s.asks).toEqual([null, null, []]);
+    expect(activePlayer(s)).toBe(0);
+    expect(offerCustomers(s, 0)).toEqual([101, 102]);
+    expect(canSubmitAsks(s, 2, [])).toBe('Your prices are in');
+    expect(diceAction(s, 2)).toBeNull();
+  });
+  it('a rival\'s price is hidden from every other seat until all are in, then shown together', () => {
+    let s = both();
+    s = submitAsks(s, 1, [{ customer: 101, price: 9 }]);
+    expect(s.phase).toBe('bid');
+    expect(s.asks![1]).toEqual([{ customer: 101, price: 9 }]);
+    for (const seat of [0, 2]) {
+      const v = publicView(s, seat);
+      // that stall 1 has decided is public; what it asked is not
+      expect(v.asks).toEqual([null, [], []]);
+      expect(askOf(v, 1, 101)).toBeNull();
+      expect(JSON.stringify(v.asks)).not.toContain('9');
+    }
+    expect(askOf(publicView(s, 1), 1, 101)).toBe(9);
+    expect(activePlayer(s)).toBe(0);
+    s = submitAsks(s, 0, [{ customer: 101, price: 10 }, { customer: 102, price: 5 }]);
+    expect(s.phase).toBe('reveal');
+    const seen = publicView(s, 2).results!.rush!;
+    expect(seen[0].offers.map((o) => [o.player, o.ask])).toEqual([[1, 9], [0, 10]]);
+  });
+  it('a price is a whole dollar from $1 to the card\'s price for the dice offered, and cannot be changed once in', () => {
+    const s = both();
+    expect(minAsk(s)).toBe(1);
+    expect(maxAsk(s, 0, 101)).toBe(14);
+    expect(maxAsk(s, 0, 102)).toBe(5);
+    expect(maxAsk(s, 2, 101)).toBe(0);
+    const ok = [{ customer: 101, price: 14 }, { customer: 102, price: 1 }];
+    expect(validateAsks(s, 0, ok)).toBeNull();
+    expect(validateAsks(s, 0, [{ customer: 101, price: 15 }, { customer: 102, price: 1 }])).toMatch(/most .* \$14/);
+    expect(validateAsks(s, 0, [{ customer: 101, price: 0 }, { customer: 102, price: 1 }])).toMatch(/start at \$1/);
+    expect(validateAsks(s, 0, [{ customer: 101, price: 7.5 }, { customer: 102, price: 1 }])).toMatch(/Whole dollars/);
+    expect(validateAsks(s, 0, [{ customer: 101, price: 7 }])).toMatch(/Set an asking price/);
+    expect(validateAsks(s, 0, [{ customer: 101, price: 7 }, { customer: 101, price: 8 }, { customer: 102, price: 1 }])).toMatch(/One price per customer/);
+    expect(validateAsks(s, 1, [{ customer: 101, price: 7 }, { customer: 102, price: 1 }])).toMatch(/placed no dice/);
+    expect(() => submitAsks(s, 0, [{ customer: 101, price: 15 }, { customer: 102, price: 1 }])).toThrow(/most/);
+    const sent = submitAsks(s, 0, ok);
+    expect(() => submitAsks(sent, 0, ok)).toThrow(/Your prices are in/);
+  });
+  it('the top price follows today\'s event; a guest\'s price is fixed', () => {
+    const s = offer(table(['Hadi'], [{ blueberry: [3, 3, 3, 3] }, {}], {}, (x) => { x.event = event('superfood'); }), {});
+    const guest = servingCustomers(s).find((c) => c.guest)!;
+    expect(guest.name).toBe('Gym Club');
+    expect(servingCustomers(s)[1]).toBe(guest);
+    const t = offer(table(['Hadi'], [{ blueberry: [3, 3, 3, 3] }, {}], {}, (x) => { x.event = event('superfood'); }), { 0: [[101, 'blueberry', 3], [101, 'blueberry', 3], [guest.id, 'blueberry', 3], [guest.id, 'blueberry', 3]] });
+    // Hadi pays $5 a blueberry, $6 on a Superfood day; the Gym Club pays its fixed $8
+    expect(maxAsk(t, 0, 101)).toBe(12);
+    expect(maxAsk(t, 0, guest.id)).toBe(16);
+  });
+  it('Premium Display: the top price rises $1 for each Fresh die offered, never for a guest', () => {
+    const make = (premium: boolean) => {
+      const s = table(['Aisyah'], [{ watermelon: [4, 3, 2] }, {}], {}, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
+      const guest = servingCustomers(s).find((c) => c.guest)!;
+      return { s: offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 2], [guest.id, 'watermelon', 3]] }), guest };
+    };
+    const plain = make(false);
+    expect(maxAsk(plain.s, 0, 101)).toBe(14);
+    const shown = make(true);
+    // one Fresh die (the 4) and one Okay die (the 2) on Aisyah: $7 + $1 + $7
+    expect(maxAsk(shown.s, 0, 101)).toBe(15);
+    expect(maxAsk(shown.s, 0, shown.guest.id)).toBe(8);
+    expect(validateAsks(shown.s, 0, [{ customer: 101, price: 15 }, { customer: shown.guest.id, price: 8 }])).toBeNull();
+    expect(validateAsks(shown.s, 0, [{ customer: 101, price: 15 }, { customer: shown.guest.id, price: 9 }])).toMatch(/most/);
+  });
+});
+
+describe('Dice Market 2.0: who a customer buys from', () => {
+  /** Two stalls on Aisyah (3 watermelons at $7): their dice, their prices, the buying order. */
+  const duel = (dice: [number[], number[]], prices: [number, number], order = [0, 1], tweak?: (s: GameState) => void) => {
+    let s = table(['Aisyah'], [{ watermelon: dice[0] }, { watermelon: dice[1] }], {}, (x) => { x.order = order; tweak?.(x); });
+    s = offer(s, { 0: dice[0].map((n): Put => [101, 'watermelon', n]), 1: dice[1].map((n): Put => [101, 'watermelon', n]) });
+    return price(s, { 0: { 101: prices[0] }, 1: { 101: prices[1] } });
+  };
+  const result = (s: GameState) => s.results!.rush![0];
+  it('1: the most dice offered wins, whatever the prices', () => {
+    const r = result(duel([[4, 4], [4]], [14, 1]));
+    expect(r.winner).toBe(0);
+    expect(r.reason).toBe('quantity');
+    expect(r.offers.map((o) => [o.player, o.count, o.ask, o.won, o.why])).toEqual([[0, 2, 14, true, 'quantity'], [1, 1, 1, false, 'quantity']]);
+    expect(r.paid).toBe(14);
+  });
+  it('2: equal dice, the lowest asking price wins, whatever the freshness or the order', () => {
+    const r = result(duel([[4, 4], [2, 2]], [10, 9]));
+    expect(r.winner).toBe(1);
+    expect(r.reason).toBe('price');
+    expect(r.paid).toBe(9);
+  });
+  it('3: equal dice and price, the highest total on the dice wins, ahead of the Haggler and the order', () => {
+    const r = result(duel([[3, 3], [4, 3]], [9, 9], [0, 1], (x) => { x.players[0].trait = 'haggler'; }));
+    expect(r.offers.map((o) => o.total)).toEqual([7, 6]);
+    expect(r.winner).toBe(1);
+    expect(r.reason).toBe('freshness');
+  });
+  it('4: all equal, the Haggler wins, ahead of the buying order', () => {
+    const r = result(duel([[3, 3], [3, 3]], [9, 9], [0, 1], (x) => { x.players[1].trait = 'haggler'; }));
+    expect(r.winner).toBe(1);
+    expect(r.reason).toBe('haggler');
+  });
+  it('5: all equal and no Haggler, the stall earlier in today\'s buying order wins', () => {
+    expect(result(duel([[3, 3], [3, 3]], [9, 9], [0, 1]))).toMatchObject({ winner: 0, reason: 'order' });
+    expect(result(duel([[3, 3], [3, 3]], [9, 9], [1, 0]))).toMatchObject({ winner: 1, reason: 'order' });
+  });
+  it('each losing offer says what beat it; an offer with no rival says so', () => {
+    let s = table(['Aisyah'], [{ watermelon: [4, 4] }, { watermelon: [4, 4] }, { watermelon: [4] }, { watermelon: [3, 3] }]);
+    const two: Put[] = [[101, 'watermelon', 4], [101, 'watermelon', 4]];
+    s = offer(s, { 0: two, 1: two, 2: [[101, 'watermelon', 4]], 3: [[101, 'watermelon', 3], [101, 'watermelon', 3]] });
+    s = price(s, { 0: { 101: 8 }, 1: { 101: 9 }, 2: { 101: 1 }, 3: { 101: 8 } });
+    const r = result(s);
+    expect(r.offers.map((o) => [o.player, o.why])).toEqual([[0, 'freshness'], [3, 'freshness'], [1, 'price'], [2, 'quantity']]);
+    const alone = price(offer(table(['Aisyah'], [{ watermelon: [4] }, {}]), { 0: [[101, 'watermelon', 4]] }), { 0: { 101: 7 } });
+    expect(result(alone)).toMatchObject({ winner: 0, reason: 'alone', paid: 7, complete: false });
+  });
+  it('customers are settled in row order, each on its own offers', () => {
+    let s = table(['Farid', 'Aisyah'], [{ watermelon: [4, 4, 4], apple: [5] }, { apple: [5, 5, 5], watermelon: [4] }]);
+    s = offer(s, {
+      0: [[102, 'watermelon', 4], [102, 'watermelon', 4], [102, 'watermelon', 4], [101, 'apple', 5]],
+      1: [[101, 'apple', 5], [101, 'apple', 5], [101, 'apple', 5], [102, 'watermelon', 4]],
+    });
+    s = price(s, { 0: { 101: 1, 102: 21 }, 1: { 101: 15, 102: 1 } });
+    expect(s.results!.rush!.map((r) => [r.name, r.winner, r.complete])).toEqual([['Farid', 1, true], ['Aisyah', 0, true]]);
+    expect(s.players.map((p) => p.cash)).toEqual([31, 25]);
+  });
+});
+
+describe('Dice Market 2.0: what a sale gives', () => {
+  it('a complete order pays the asking price and gives the card and its stars; the dice leave the rack', () => {
+    let s = table(['John'], [{ apple: [6, 5, 2], watermelon: [4, 2] }, {}]);
+    s = offer(s, { 0: [[101, 'apple', 6], [101, 'apple', 2], [101, 'watermelon', 4], [101, 'watermelon', 2]] });
+    expect(maxAsk(s, 0, 101)).toBe(22);
+    s = price(s, { 0: { 101: 20 } });
+    expect(s.phase).toBe('reveal');
+    expect(s.results!.rush![0]).toMatchObject({ winner: 0, paid: 20, juice: 0, complete: true, vp: 2, vpAwarded: 2 });
+    expect(s.players[0].cash).toBe(30);
+    expect(s.players[0].cards).toEqual([{ name: 'John', vp: 2, day: 1 }]);
+    expect(vpOf(s, 0)).toBe(2);
+    expect(rackOf(s, 0)).toEqual({ apple: [5] });
+    expect(s.results!.happy).toEqual(['John']);
+    expect(s.results!.leftAngry).toEqual([]);
+    expect(s.results!.income).toEqual([20, 0]);
+    expect(s.players[0].stats).toMatchObject({ sold: 4, earned: 20 });
+    // the day's lines keep the shape every mode's history has
+    expect(s.results!.lines.map((l) => [l.fruit, l.want, l.max, l.offers.map((o) => [o.player, o.qty, o.sold, o.ask, o.won, o.whole])])).toEqual([
+      ['apple', 2, 5, [[0, 2, 2, 20, true, true]]], ['watermelon', 2, 6, [[0, 2, 2, 20, true, true]]],
+    ]);
+    expect(finishReveal(s).history![0].rush).toEqual(s.results!.rush);
+  });
+  it('a part order pays the asking price only: no card, no stars', () => {
+    let s = table(['John'], [{ apple: [6, 5], watermelon: [4] }, {}]);
+    s = price(offer(s, { 0: [[101, 'apple', 6], [101, 'apple', 5], [101, 'watermelon', 4]] }), { 0: { 101: 16 } });
+    expect(s.results!.rush![0]).toMatchObject({ winner: 0, paid: 16, complete: false, vpAwarded: 0 });
+    expect(s.players[0].cash).toBe(26);
+    expect(s.players[0].cards).toEqual([]);
+    expect(vpOf(s, 0)).toBe(0);
+    expect(s.results!.happy).toEqual([]);
+    expect(s.results!.leftAngry).toEqual(['John']);
+    expect(servingCustomers(s)[0].wants.map((w) => w.qty)).toEqual([0, 1]);
+  });
+  it('the customer buys from one stall only: every losing offer\'s dice stay on their rack and age tonight', () => {
+    let s = table(['Aisyah'], [{ watermelon: [4, 4, 4] }, { watermelon: [4, 3] }, { watermelon: [2] }]);
+    s = offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 4]], 1: [[101, 'watermelon', 4], [101, 'watermelon', 3]], 2: [[101, 'watermelon', 2]] });
+    s = price(s, { 0: { 101: 21 }, 1: { 101: 2 }, 2: { 101: 1 } });
+    expect(s.results!.rush![0].winner).toBe(0);
+    expect(s.players.map((p) => p.cash)).toEqual([31, 10, 10]);
+    expect([rackOf(s, 0), rackOf(s, 1), rackOf(s, 2)]).toEqual([{}, { watermelon: [3, 4] }, { watermelon: [2] }]);
+    expect(s.placements).toEqual([]);
+    const next = nextMorning(s);
+    expect(next.day).toBe(2);
+    // day 1 has no event: every die drops by one
+    expect([rackOf(next, 1), rackOf(next, 2)]).toEqual([{ watermelon: [2, 3] }, { watermelon: [1] }]);
+  });
+  it('Juice Bar: $1 on top of the asking price for each Okay or Soft die sold', () => {
+    let s = table(['Farid'], [{ apple: [6, 2, 1] }, {}], {}, (x) => { x.players[0].upgrades = ['juicebar']; });
+    s = price(offer(s, { 0: [[101, 'apple', 6], [101, 'apple', 2], [101, 'apple', 1]] }), { 0: { 101: 15 } });
+    expect(s.results!.rush![0]).toMatchObject({ paid: 15, juice: 2, complete: true });
+    expect(s.players[0].cash).toBe(27);
+    expect(s.results!.income[0]).toBe(17);
+    expect(s.results!.lines[0].offers[0].juice).toBe(2);
+  });
+  it('Tip Jar: $2 for a complete order, nothing for a part order', () => {
+    const run = (dice: number[]) => {
+      let s = table(['Aisyah'], [{ watermelon: dice }, {}], {}, (x) => { x.players[0].trait = 'favourite'; });
+      s = price(offer(s, { 0: dice.map((n): Put => [101, 'watermelon', n]) }), { 0: { 101: 7 } });
+      return s;
+    };
+    const whole = run([4, 4, 4]);
+    expect(whole.players[0].cash).toBe(19);
+    expect(whole.results!.tipJar).toEqual([{ player: 0, customer: 'Aisyah', tip: 2 }]);
+    const part = run([4, 4]);
+    expect(part.players[0].cash).toBe(17);
+    expect(part.results!.tipJar).toBeUndefined();
+  });
+  it('a favour card is drawn on a complete order only, one a day (two for a Charmer), within the hand limit', () => {
+    const run = (trait: 'charmer' | null, hand: number, wm: number) => {
+      let s = table(['Aisyah', 'Farid', 'Hadi'], [{ watermelon: new Array<number>(wm).fill(4), apple: [5, 5, 5], blueberry: [3, 3, 3] }, {}], { core: false }, (x) => {
+        x.players[0].trait = trait;
+        x.players[0].favours = new Array(hand).fill('gossip');
+      });
+      const put: Put[] = [...new Array<number>(wm).fill(4).map((n): Put => [101, 'watermelon', n]), [102, 'apple', 5], [102, 'apple', 5], [102, 'apple', 5], [103, 'blueberry', 3], [103, 'blueberry', 3], [103, 'blueberry', 3]];
+      s = price(offer(s, { 0: put }), { 0: { 101: 1, 102: 1, 103: 1 } });
+      return s;
+    };
+    const plain = run(null, 0, 3);
+    expect(plain.results!.happy).toEqual(['Aisyah', 'Farid', 'Hadi']);
+    expect(plain.results!.favours.map((f) => f.customer)).toEqual(['Aisyah']);
+    expect(plain.players[0].favours).toHaveLength(1);
+    expect(DICE_NO_FAVOURS.includes(plain.players[0].favours[0])).toBe(false);
+    // a part order draws none: the first complete order of the day is Farid's
+    expect(run(null, 0, 2).results!.favours.map((f) => f.customer)).toEqual(['Farid']);
+    expect(run('charmer', 0, 3).results!.favours.map((f) => f.customer)).toEqual(['Aisyah', 'Farid']);
+    // hand limits: 3, and 4 for a Charmer
+    expect(run(null, 3, 3).results!.favours).toEqual([]);
+    expect(run('charmer', 3, 3).results!.favours).toHaveLength(1);
+    // with perks off there are no favour cards
+    let core = table(['Aisyah'], [{ watermelon: [4, 4, 4] }, {}]);
+    core = price(offer(core, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 4]] }), { 0: { 101: 1 } });
+    expect(core.results!.favours).toEqual([]);
+  });
+  it('Sharp Ears: once a day, $2 on a sale to a walk-in ($1 at 2 stalls), part order or whole', () => {
+    const run = (n: number) => {
+      const racks: Dice[] = [{ watermelon: [4, 4], apple: [5], blueberry: [3] }, ...new Array<Dice>(n - 1).fill({})];
+      let s = table(['Aisyah', 'Farid', 'Hadi'], racks, {}, (x) => { x.players[0].trait = 'earful'; });
+      s = price(offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [102, 'apple', 5], [103, 'blueberry', 3]] }), { 0: { 101: 1, 102: 1, 103: 1 } });
+      return s;
+    };
+    const three = run(3);
+    // the regular (Aisyah) is not a walk-in; Farid is the first walk-in sold to, Hadi the second
+    expect(three.results!.earful).toEqual([{ player: 0, customer: 'Farid', tip: 2 }]);
+    expect(three.players[0].cash).toBe(15);
+    expect(run(2).results!.earful).toEqual([{ player: 0, customer: 'Farid', tip: 1 }]);
+  });
+  it('an event guest gives its stars too', () => {
+    let s = table(['Aisyah'], [{ blueberry: [3, 2] }, {}], {}, (x) => { x.event = event('superfood'); });
+    const guest = servingCustomers(s).find((c) => c.guest)!;
+    expect(guest.vp).toBe(1);
+    s = price(offer(s, { 0: [[guest.id, 'blueberry', 3], [guest.id, 'blueberry', 2]] }), { 0: { [guest.id]: 16 } });
+    expect(s.results!.rush![1]).toMatchObject({ name: 'Gym Club', guest: true, winner: 0, paid: 16, complete: true, vpAwarded: 1 });
+    expect(s.players[0].cards).toEqual([{ name: 'Gym Club', vp: 1, day: 1, guest: true }]);
+    expect(vpOf(s, 0)).toBe(1);
+    // a guest is not a card of the deck: it never goes to the discard
+    const done = finishReveal(s);
+    expect(done.customerDiscard!.map((i) => customerCards(done.config)[i].name)).toEqual(['Aisyah']);
+  });
+});
+
+describe('Dice Market 2.0: Pasar Malam', () => {
+  it('the hawker pays $3 for one die of each fruit a stall offered and did not sell: its oldest such die', () => {
+    let s = table(['Aisyah', 'Farid'], [{ watermelon: [4, 4, 4], apple: [6] }, { watermelon: [4, 2], apple: [5, 3], blueberry: [3] }], {}, (x) => { x.event = event('pasarMalam'); });
+    s = offer(s, {
+      0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 4]],
+      1: [[101, 'watermelon', 4], [101, 'watermelon', 2], [102, 'apple', 5], [102, 'apple', 3]],
+    });
+    s = price(s, { 0: { 101: 21 }, 1: { 101: 1, 102: 10 } });
+    // stall 0 sold all it offered; its apple was never offered. Stall 1 sold its apples and lost its watermelons.
+    expect(s.results!.hawker).toEqual([{ player: 1, fruit: 'watermelon', price: 3, pos: 1 }]);
+    expect(s.players.map((p) => p.cash)).toEqual([31, 23]);
+    expect(rackOf(s, 0)).toEqual({ apple: [6] });
+    expect(rackOf(s, 1)).toEqual({ blueberry: [3], watermelon: [4] });
+    expect(s.results!.income).toEqual([21, 13]);
+  });
+  it('without the event nobody buys what is left', () => {
+    let s = table(['Aisyah'], [{ watermelon: [4, 4] }, { watermelon: [4] }]);
+    s = price(offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4]], 1: [[101, 'watermelon', 4]] }), { 0: { 101: 5 }, 1: { 101: 1 } });
+    expect(s.results!.hawker).toBeUndefined();
+    expect(rackOf(s, 1)).toEqual({ watermelon: [4] });
+  });
+});
+
+describe('Dice Market 2.0: the end', () => {
+  const ended = (score: [number, number][]) => {
+    const s = structuredClone(newGame(config(score.length, 1)));
+    s.phase = 'over';
+    score.forEach(([vp, cash], p) => { s.players[p].cards = vp ? [{ name: 'x', vp, day: 1 }] : []; s.players[p].cash = cash; s.players[p].stats.sold = 10 * p; });
     return s;
   };
-
-  it('equal offers: the fresher dice win, and the card pays its own price', () => {
-    const s = open(atStalls([2, 4]));
-    expect(s.phase).toBe('reveal');
-    expect(s.players.map((p) => p.cash)).toEqual([10, 15]);
-    const line = s.results!.lines[0];
-    expect(line.offers.find((o) => o.player === 1)).toMatchObject({ sold: 1, price: 5, whole: true, worth: 5 });
-    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 0, whole: true, worth: 5 });
-    expect(rushLine(s, line).headline).toContain('won');
-    expect(rushLine(s, line).detail).toContain('fresher dice');
+  it('the most stars win, whatever the cash', () => {
+    const s = ended([[5, 200], [6, 10], [2, 300]]);
+    expect(ranking(s)).toEqual([1, 0, 2]);
+    expect(winners(s)).toEqual([1]);
+    expect(places(s)).toEqual([2, 1, 3]);
   });
-  it('equal offers, equal dice: the stall that bought first wins', () => {
-    const s0 = atStalls([3, 3]);
-    const s = open(s0);
-    const first = s0.order[0];
-    expect(s.players[first].cash).toBe(15);
-    expect(s.players[1 - first].cash).toBe(10);
+  it('level on stars, the most cash wins; still level, the win is shared (fruit sold does not count)', () => {
+    expect(winners(ended([[6, 40], [6, 41], [2, 300]]))).toEqual([1]);
+    const tie = ended([[6, 40], [2, 300], [6, 40]]);
+    expect(winners(tie)).toEqual([0, 2]);
+    expect(places(tie)).toEqual([1, 3, 1]);
   });
-  it('a stall need not fill the card: with no rival it sells what it has (PLAN-143)', () => {
-    const s0 = atStalls([3, 3], 2);
-    s0.players[0].stock.apple[3] = 1; // one apple of the two wanted
-    s0.players[1].stock.apple[3] = 0;
-    const s = open(s0);
-    expect(s.players.map((p) => p.cash)).toEqual([15, 10]);
-    const line = s.results!.lines[0];
-    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 1, qty: 1, worth: 5 });
-    expect(line.offers.find((o) => o.player === 0)?.whole).toBeUndefined();
-    expect(rushLine(s, line)).toMatchObject({ headline: expect.stringContaining('served'), detail: expect.stringContaining('had 1 of the 2 apples') });
-    expect(s.players[0].stock.apple[3]).toBe(0);
-    // the customer did not get everything: no favour card, and they are not among the day's happy customers
-    expect(s.results!.happy).toEqual([]);
-    expect(s.results!.favours).toEqual([]);
+  it('after day 7\'s rush the game is over; dice left on a rack are worth nothing', () => {
+    const { end, mornings } = play(config(3, 44));
+    expect(end.phase).toBe('over');
+    expect(end.day).toBe(7);
+    expect(mornings).toHaveLength(7);
+    const before = end.players.map((p) => p.cash);
+    expect(end.history![6].cash).toEqual(before);
   });
-  it('the card goes to the stall it pays the most, and only to that stall (PLAN-143)', () => {
-    const s0 = atStalls([3, 3], 2);
-    s0.players[0].stock.apple[3] = 1; // one fresh-ish apple: $5
-    s0.players[1].stock.apple[3] = 0;
-    s0.players[1].stock.apple[0] = 2; // two old apples: $10
-    const s = open(s0);
-    expect(s.players.map((p) => p.cash)).toEqual([10, 20]);
-    const line = s.results!.lines[0];
-    expect(line.offers.find((o) => o.player === 1)).toMatchObject({ sold: 2, worth: 10, whole: true });
-    expect(line.offers.find((o) => o.player === 0)).toMatchObject({ sold: 0, worth: 5 });
-    expect(rushLine(s, line).tags).toEqual(['SOLD ×2', 'beaten to it']);
-    expect(rushLine(s, line).detail).toContain('$10');
-  });
-  it('money is counted over the whole card: a stall with one dear fruit beats a stall with one cheap fruit', () => {
-    const s0 = atStalls([3, 3]);
-    s0.forecast!.wants = [{ fruit: 'apple', qty: 1, max: 5 }, { fruit: 'mango', qty: 1, max: 8 }];
-    s0.forecast!.original = structuredClone(s0.forecast!.wants);
-    s0.players[1].stock.apple[3] = 0;
-    s0.players[1].stock.mango[1] = 1;
-    const s = open(s0, { 0: { apple: [...s0.players[0].stock.apple] }, 1: { mango: [...s0.players[1].stock.mango] } });
-    expect(s.players.map((p) => p.cash)).toEqual([10, 18]);
-    const [apples, mangoes] = s.results!.lines;
-    // the apple seller was in the running for the card and lost it: its apple stays, and nobody sold the customer apples
-    expect(apples.offers.map((o) => o.sold)).toEqual([0]);
-    // the card's first line says who won it and why; this line sold nothing, and says so
-    expect(rushLine(s, apples).headline).toContain("won");
-    expect(rushLine(s, apples).detail).toContain('$8');
-    expect(rushLine(s, apples).detail).toContain('no apples; no other stall sells to this customer');
-    expect(rushLine(s, mangoes).headline).toMatch(/sold .+ 1 mango\.$/);
-    expect(mangoes.offers.find((o) => o.player === 1)).toMatchObject({ sold: 1, worth: 8 });
-    expect(s.players[0].stock.apple[3]).toBe(1);
-  });
-  it('a day saved before PLAN-143 still reads: its lines have no offer worth, and `whole` says who was in the running', () => {
-    const s = open(atStalls([2, 4]));
-    const line = structuredClone(s.results!.lines[0]);
-    for (const o of line.offers) delete o.worth;
-    const old = { ...s, results: { ...s.results!, lines: [line] } };
-    expect(rushLine(old, line).tags).toEqual(['SOLD', 'beaten to it']);
-    expect(rushLine(old, line).detail).toBe('The fresher dice win, then the earlier buyer.');
-  });
-  it('nobody has a die the customer takes: nobody is paid', () => {
-    const s0 = atStalls([3, 3], 2);
-    s0.forecast!.pref = 'premium'; // dice showing 3 or more
-    s0.players.forEach((p) => { p.stock.apple[3] = 0; p.stock.apple[0] = 1; });
-    const s = open(s0);
-    expect(s.players.map((p) => p.cash)).toEqual([10, 10]);
-    expect(s.results!.lines[0].offers.every((o) => o.tooOld && o.worth === undefined)).toBe(true);
-  });
-});
-
-describe('Dice Market: a trial game is not counted', () => {
-  it('adds no game, no best cash and no stamps to the stall\'s records', () => {
+  it('a Dice Market game is not counted for the stall\'s records', () => {
     const mem = new Map<string, string>();
-    (globalThis as { localStorage?: unknown }).localStorage = {
-      getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k),
-    };
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) });
     const end = play(config(3, 41)).end;
-    const best = end.players.reduce((a, p, i) => (p.cash > end.players[a].cash ? i : a), 0);
-    const sum = finishGame(end, best);
+    const sum = finishGame(end, winners(end)[0]);
     expect(sum).not.toBeNull();
     expect(sum!.earned).toBe(0);
     expect(sum!.tiers).toEqual([]);
-    expect(sum!.lines).toEqual([]);
     const stats = JSON.parse([...mem.entries()].find(([k]) => k.includes('stats'))?.[1] ?? '{"played":0}') as { played: number };
     expect(stats.played ?? 0).toBe(0);
   });
 });
 
-describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', () => {
-  it('a piece has one side for each day of its fruit', () => {
-    expect((['blueberry', 'watermelon', 'mango', 'apple'] as const).map(gemSides)).toEqual([3, 4, 5, 6]);
+describe('Dice Market 2.0: whole games played by the computers', () => {
+  const START = (s: GameState, p: number) => DICE_RULES.startCash + (s.players[p].trait === 'nestegg' ? DICE_RULES.nestEgg : 0);
+  for (const n of [2, 3, 4, 5, 6]) {
+    for (const full of [false, true]) {
+      it(`${n} stalls${full ? ', perks, favour cards and upgrades on' : ''}: the game finishes and its totals agree`, () => {
+        const c = config(n, 500 + n, full ? { core: false, upgrades: true, players: config(n, 1).players.map((p, i) => ({ ...p, avatar: ['🦊', '🐻', '🐷', '🦜', '🐸', '🐢'][i] })) } : {});
+        const { end, phases, mornings, steps } = play(c);
+        expect(end.phase).toBe('over');
+        expect([...phases].sort()).toEqual(expect.arrayContaining(['bid', 'buy', 'morning', 'reveal', 'stall']));
+        expect(end.history).toHaveLength(7);
+        // cash: every dollar is accounted for
+        end.players.forEach((pl, p) => {
+          const topUps = mornings.reduce((a, m) => a + (m.dayTopUps?.[p] ?? 0), 0);
+          expect(pl.cash).toBe(START(end, p) + topUps + pl.stats.earned - pl.stats.spent);
+          expect(pl.cash).toBeGreaterThanOrEqual(0);
+          expect(end.history!.reduce((a, h) => a + h.income[p], 0)).toBe(pl.stats.earned - (pl.stats.juiced ?? 0) * JUICE_VALUE);
+        });
+        // stars: what the rush awarded is what the stalls hold
+        const rush = end.history!.flatMap((h) => h.rush ?? []);
+        end.players.forEach((pl, p) => {
+          const mine = rush.filter((r) => r.winner === p && r.complete);
+          expect(pl.cards).toHaveLength(mine.length);
+          expect(vpOf(end, p)).toBe(mine.reduce((a, r) => a + r.vpAwarded, 0));
+        });
+        for (const r of rush) {
+          expect(r.offers.filter((o) => o.won)).toHaveLength(r.winner === null ? 0 : 1);
+          if (!r.complete) expect(r.vpAwarded).toBe(0);
+          for (const o of r.offers) { expect(o.ask).toBeGreaterThanOrEqual(1); expect(o.count).toBe(o.dice.length); }
+        }
+        expect(rush.some((r) => r.complete)).toBe(true);
+        // dice: never negative, never more than a rack holds, and never made or lost outside a sale or the night
+        let prev: GameState | null = null;
+        for (const s of steps) {
+          for (const f of FRUITS) {
+            expect(s.market[f].every((x) => Number.isInteger(x) && x >= 0)).toBe(true);
+            s.players.forEach((pl, p) => {
+              expect(pl.stock[f].every((x) => Number.isInteger(x) && x >= 0)).toBe(true);
+              expect(freeDice(s, p)[f].every((x) => x >= 0)).toBe(true);
+            });
+          }
+          s.players.forEach((pl) => expect(count(pl.stock)).toBeLessThanOrEqual(shelfSize(pl, s.config)));
+          if (s.phase === 'bid') for (const seat of s.players.keys()) expect(publicView(s, seat).asks!.every((a, i) => i === seat || a === null || a.length === 0)).toBe(true);
+          if (prev && prev.day === s.day) {
+            const dice = (x: GameState) => total(x.market) + x.players.reduce((a, pl) => a + count(pl.stock), 0);
+            const sold = (x: GameState) => x.players.reduce((a, pl) => a + pl.stats.sold, 0);
+            expect(dice(s) - dice(prev)).toBe(sold(prev) - sold(s));
+          }
+          prev = s;
+        }
+        expect(winners(end).length).toBeGreaterThanOrEqual(1);
+        expect(ranking(end)[0]).toBe(winners(end)[0]);
+      });
+    }
+  }
+  it('the same seed gives the same game', () => {
+    const c = config(4, 99, { core: false, upgrades: true });
+    expect(play(c).end).toEqual(play(c).end);
   });
-  it('a rack holds every piece of a shelf, by fruit, the freshest first', () => {
-    const s = newGame(config(2, 3));
-    const stock = structuredClone(s.players[0].stock);
-    for (const f of Object.keys(stock) as (keyof typeof stock)[]) stock[f] = stock[f].map(() => 0);
-    stock.apple[5] = 1; stock.apple[1] = 2; stock.blueberry[2] = 1;
-    expect(rackPieces(stock)).toEqual([{ f: 'blueberry', pos: 2 }, { f: 'apple', pos: 5 }, { f: 'apple', pos: 1 }, { f: 'apple', pos: 1 }]);
-    expect(rackWords(stock)).toBe('1 blueberry showing 3, 1 apple showing 6, 2 apples showing 2');
+  it('the computer only ever proposes legal moves, from a view that holds no rival price', () => {
+    let s = newGame(config(4, 61, { core: false, upgrades: true }));
+    let seen = 0;
+    for (let i = 0; i < 4000 && s.phase !== 'over'; i++) {
+      if (s.phase === 'morning') { s = beginBuying(s); continue; }
+      if (s.phase === 'reveal') { s = finishReveal(s); continue; }
+      if (s.phase === 'stall') {
+        const p = activePlayer(s);
+        const a = diceAction(s, p)!;
+        if (a.kind === 'place') expect(canPlaceDie(s, p, a.customer, a.fruit, a.pos)).toBeNull();
+        else expect(a.kind).toBe('passOffer');
+        seen++;
+      }
+      if (s.phase === 'bid') {
+        for (const p of s.players.keys()) {
+          const a = diceAction(s, p);
+          if (s.asks![p] !== null) { expect(a).toBeNull(); continue; }
+          expect(a?.kind).toBe('asks');
+          if (a?.kind === 'asks') expect(canSubmitAsks(s, p, a.asks)).toBeNull();
+          // the same answer whether or not the rivals' prices are in the state it is given
+          const blind = structuredClone(s);
+          blind.asks = blind.asks!.map((x, k) => (k === p ? x : x === null ? null : []));
+          expect(diceAction(blind, p)).toEqual(a);
+        }
+      }
+      s = aiStep(s)!;
+    }
+    expect(s.phase).toBe('over');
+    expect(seen).toBeGreaterThan(20);
   });
-  it('every shelf is public in a Dice Market; the standard game still hides shelves', () => {
-    const owns = (s: GameState, p: number) => Object.values(s.players[p].stock).some((t) => t.some((n) => n > 0));
-    // while stalls buy, once a stall has bought something
-    const at = (c: GameConfig): GameState => {
-      let s = newGame(c);
-      for (let i = 0; i < 300 && !(s.phase === 'buy' && s.players.some((_, p) => owns(s, p))); i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
-      return s;
-    };
-    const dice = at(config(3, 8));
-    const seat = dice.players.findIndex((_, p) => !owns(dice, p));
-    const seen = publicView(dice, Math.max(0, seat));
-    dice.players.forEach((pl, i) => expect(seen.players[i].stock).toEqual(pl.stock));
-    expect(dice.players.some((_, i) => i !== Math.max(0, seat) && owns(dice, i))).toBe(true);
-    const std = at(config(3, 8, { dice: undefined }));
-    const stdSeat = Math.max(0, std.players.findIndex((_, p) => !owns(std, p)));
-    expect(std.players.some((_, i) => i !== stdSeat && owns(std, i))).toBe(true);
-    const hidden = publicView(std, stdSeat);
-    expect(hidden.players.filter((_, i) => i !== stdSeat).every((pl) => Object.values(pl.stock).every((t) => t.every((n) => n === 0)))).toBe(true);
-  });
-});
-
-describe('Dice Market: a stall chooses what is on sale today (PLAN-140)', () => {
-  /** Day 1 while stalls buy: two stalls, one Bargain customer for one apple at $5, the racks given (apple positions). */
-  function buying(racks: [number[], number[]]): GameState {
-    let s = newGame(config(2, 3));
-    for (let i = 0; i < 200 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
-    s = structuredClone(s);
-    const card = CUSTOMER_CARDS.find((c) => c.wants.length === 1 && c.wants[0].fruit === 'apple')!;
-    s.forecast = { id: 900, name: card.name, wants: [{ fruit: 'apple', qty: 1, max: 5 }], original: [{ fruit: 'apple', qty: 1, max: 5 }], pref: 'bargain' };
-    s.queue = [];
-    s.event = null;
-    s.players.forEach((p, i) => {
-      for (const f of Object.keys(p.stock) as (keyof typeof p.stock)[]) p.stock[f] = p.stock[f].map(() => 0);
-      for (const pos of racks[i]) p.stock.apple[pos]++;
-      p.cash = 10;
+  it('a view made for a stall hides the decks\' order and the fronts of tomorrow\'s face-down walk-ins', () => {
+    const s = newGame(config(4, 8));
+    const v = publicView(s, 0);
+    expect(v.customerDeck).toEqual([...s.customerDeck].sort((a, b) => a - b));
+    expect(v.farmerDeck).toEqual([...s.farmerDeck].sort((a, b) => a - b));
+    expect(v.eventDeck).toEqual([...s.eventDeck].sort((a, b) => a - b));
+    // today's walk-ins are face up; tomorrow's show only the fruit kinds on their backs
+    expect(v.queue).toEqual(s.queue);
+    v.nextQueue.forEach((c, i) => {
+      expect(c.name).toBe('');
+      expect(c.vp).toBeUndefined();
+      expect(c.pref).toBeUndefined();
+      expect(c.wants.map((w) => w.fruit)).toEqual(s.nextQueue[i].wants.map((w) => w.fruit));
+      expect(c.wants.every((w) => w.qty === 0 && w.max === 0)).toBe(true);
     });
-    return s;
-  }
-  const apples = (...at: number[]): Crate => { const t = [0, 0, 0, 0, 0, 0]; for (const i of at) t[i]++; return { apple: t }; };
-  const toStalls = (s: GameState): GameState => { for (let i = 0; i < 2 && s.phase === 'buy'; i++) s = endBuyTurn(s, activePlayer(s)); return s; };
-  const openAll = (s: GameState, crates: [Crate, Crate]): GameState => {
-    s = toStalls(s);
-    for (let i = 0; i < 2 && s.phase === 'stall'; i++) {
-      const p = activePlayer(s);
-      s = openStall(s, p, { apple: (crates[p].apple ?? []).reduce((a, n) => a + n, 0) }, crates[p]);
-    }
-    return s;
+    expect(v.nextForecast).toEqual(s.nextForecast);
+    // every rack is open
+    v.players.forEach((pl, i) => expect(pl.stock).toEqual(s.players[i].stock));
+  });
+});
+
+describe('Dice Market 2.0: a game saved under the trial\'s rules', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const mem = new Map<string, string>();
+  const store = () => {
+    mem.clear();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) });
+    consumeSaveNotice();
   };
-
-  it('after buying, each stall takes a stocking turn; there is still no price step', () => {
-    const s = toStalls(buying([[2], [4]]));
-    expect(s.phase).toBe('stall');
-    expect(s.stalls).toEqual([null, null]);
+  const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
+  /** A game as the trial saved it: no version mark, none of the new fields. */
+  const trial = (s: GameState): GameState => {
+    const old = structuredClone(s);
+    delete old.diceVersion; delete old.placements; delete old.offerPassed; delete old.asks; delete old.customerDiscard;
+    old.players.forEach((p) => { delete p.cards; });
+    return old;
+  };
+  const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
+  it('is recognised: in progress and without the 2.0 mark', () => {
+    const now = beginBuying(newGame(person(config(3, 7))));
+    expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame(trial(now))).toBe(true);
+    expect(staleDiceGame({ ...trial(now), phase: 'over' })).toBe(false);
+    expect(staleDiceGame(newGame(person(config(3, 7, { dice: undefined }))))).toBe(false);
   });
-  it('a die kept back is not sold: it stays on the rack and shows one less tomorrow', () => {
-    // stall 1 has the fresher apple but keeps it; stall 0 sells
-    let s = openAll(buying([[2], [4]]), [apples(2), {}]);
-    expect(s.phase).toBe('reveal');
-    expect(s.players.map((p) => p.cash)).toEqual([15, 10]);
-    expect(s.players[1].stock.apple[4]).toBe(1);
-    for (let i = 0; i < 400 && s.day === 1 && s.phase !== 'over'; i++) s = s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
-    expect(s.day).toBe(2);
-    expect(s.players[1].stock.apple[4]).toBe(0);
-    expect(s.players[1].stock.apple[3]).toBe(1);
+  it('in progress, it is dropped cleanly when the app loads it, with a notice', () => {
+    store();
+    save(trial(beginBuying(newGame(person(config(3, 7))))));
+    expect(loadGame('play')).toBeNull();
+    expect(mem.has(slotKey('play'))).toBe(false);
+    expect(consumeSaveNotice()).toMatch(/older rules/);
   });
-  it('which dice go out matters: an old die on sale goes first and loses to a fresher one; kept back, the fresh die wins', () => {
-    // stall 0 owns an apple showing 2 and one showing 5; stall 1 one showing 4
-    const both = openAll(buying([[1, 4], [3]]), [apples(1, 4), apples(3)]);
-    expect(both.players.map((p) => p.cash)).toEqual([10, 15]);
-    const freshOnly = openAll(buying([[1, 4], [3]]), [apples(4), apples(3)]);
-    expect(freshOnly.players.map((p) => p.cash)).toEqual([15, 10]);
-    expect(freshOnly.players[0].stock.apple[1]).toBe(1);
-  });
-  it('the choice is secret until the bell: a rival sees the rack, not what is on sale', () => {
-    let s = toStalls(buying([[1, 4], [3]]));
-    const first = activePlayer(s);
-    s = openStall(s, first, { apple: 1 }, first === 0 ? apples(4) : apples(3));
-    expect(s.phase).toBe('stall');
-    const seen = publicView(s, 1 - first);
-    expect(seen.players[first].stock).toEqual(s.players[first].stock);
-    expect(seen.crates?.[first] ?? {}).toEqual({});
-  });
-  it('the screen starts with every ripe die on sale, green mangoes left out', () => {
-    const s = toStalls(buying([[1, 4], [3]]));
-    s.players[0].stock.mango = [1, 0, 0, 2, 1];
-    expect(startingCrate(s, 0)).toMatchObject({ apple: [0, 1, 0, 0, 1, 0], mango: [1, 0, 0, 0, 0] });
-    const std = { ...s, config: { ...s.config, dice: undefined } };
-    expect(Object.values(startingCrate(std, 0)).every((t) => (t ?? []).every((n) => n === 0))).toBe(true);
-  });
-  it('a computer puts out only dice it owns', () => {
-    for (const seed of [21, 22, 23]) {
-      let s = newGame(config(3, seed));
-      for (let i = 0; i < 400 && s.phase !== 'stall'; i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
-      if (s.phase !== 'stall') continue;
-      const p = activePlayer(s);
-      const plan = dicePlanCrate(s, p);
-      for (const [f, t] of Object.entries(plan.crate)) t.forEach((n, i) => expect(n).toBeLessThanOrEqual(s.players[p].stock[f as keyof typeof plan.crate][i]));
-    }
+  it('a Dice Market 2.0 game, a finished trial game and a standard game still load', () => {
+    store();
+    const now = beginBuying(newGame(person(config(3, 7))));
+    save(now);
+    expect(loadGame('play')).toEqual(now);
+    const finished = { ...trial(now), phase: 'over' as const };
+    save(finished);
+    const back = loadGame('play');
+    expect(back).toEqual(finished);
+    // a finished trial game still ranks (no stars anywhere: by cash)
+    expect(winners(back!).length).toBeGreaterThanOrEqual(1);
+    const std = beginBuying(newGame(person(config(3, 7, { dice: undefined }))));
+    save(std);
+    expect(loadGame('play')).toEqual(std);
+    expect(consumeSaveNotice()).toBeNull();
   });
 });
-
-describe('Dice Market: the table for the mode (PLAN-141)', () => {
-  it('a tray draws up to six dice one by one, and says how many more there are', () => {
-    expect(trayDice(3, 0)).toEqual({ here: 3, due: 0, more: 0 });
-    expect(trayDice(6, 0)).toEqual({ here: 6, due: 0, more: 0 });
-    expect(trayDice(10, 0)).toEqual({ here: 5, due: 0, more: 5 });
-    // dice still on the lorry are drawn after the ones in the tray
-    expect(trayDice(2, 3)).toEqual({ here: 2, due: 3, more: 0 });
-    expect(trayDice(0, 9)).toEqual({ here: 0, due: 5, more: 4 });
-    expect(trayDice(0, 0)).toEqual({ here: 0, due: 0, more: 0 });
-  });
-  it('a stall\'s row says where it is in the day: buying, then choosing, then how many dice are out', () => {
-    let s = newGame(config(3, 14));
-    for (let i = 0; i < 50 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
-    const [a, b, c] = s.order;
-    expect([a, b, c].map((p) => diceStallWord(s, p, 0))).toEqual(['buying', 'waiting', 'waiting']);
-    s = aiStepsUntil(s, (x) => x.phase !== 'buy' || x.turn === 1);
-    if (s.phase === 'buy') expect([a, b, c].map((p) => diceStallWord(s, p, 0))).toEqual(['done', 'buying', 'waiting']);
-    s = aiStepsUntil(s, (x) => x.phase === 'stall' || x.phase === 'reveal');
-    if (s.phase === 'stall') {
-      const words = s.players.map((_, p) => diceStallWord(s, p, 0));
-      s.players.forEach((_, p) => expect(words[p]).toBe(s.stalls[p] ? 'ready' : 'choosing'));
-    }
-    s = aiStepsUntil(s, (x) => x.phase === 'reveal');
-    s.players.forEach((_, p) => expect(diceStallWord(s, p, 0)).toMatch(/^(\d+ out|none out)$/));
-  });
-  // PLAN-142: your own row carries no rack (your shelf is drawn large under the list)
-  it('your own row says how far your buying is on your turn, and where your dice are the rest of the day', () => {
-    let s = newGame(config(3, 14));
-    for (let i = 0; i < 50 && s.phase !== 'buy'; i++) s = s.phase === 'morning' ? beginBuying(s) : aiStep(s)!;
-    const [first, second] = s.order;
-    expect(ownWord(s, first)).toBe(`bought 0 of ${buyLimit(s.players[first])}`);
-    expect(ownWord(s, second)).toBe('your dice are below');
-    s = aiStepsUntil(s, (x) => x.phase === 'stall' || x.phase === 'reveal');
-    s.players.forEach((_, p) => expect(ownWord(s, p)).toBe('your dice are below'));
-  });
-  it('the line beside "Your shelf" says what the night does to a die; an event\'s or a Shade Cloth\'s line is kept', () => {
-    expect(diceTonight('After tonight')).toBe('Every die drops 1 tonight');
-    expect(diceTonight("After tonight's Heatwave")).toBe("After tonight's Heatwave");
-    expect(diceTonight("After tonight's Heatwave · Shade Cloth on mangoes")).toBe('Shade Cloth on mangoes');
-  });
-});
-
-/** Lets the computers play on until `stop` holds (or nothing more can be done). */
-function aiStepsUntil(s: GameState, stop: (s: GameState) => boolean): GameState {
-  for (let i = 0; i < 400 && !stop(s); i++) {
-    const n = s.phase === 'morning' ? beginBuying(s) : aiStep(s);
-    if (!n) break;
-    s = n;
-  }
-  return s;
-}

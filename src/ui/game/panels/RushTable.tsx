@@ -17,7 +17,8 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, PREF_INFO, lookOf, prefOf, stageAt, type FavourId, type FruitId } from '../../../engine/data';
-import { tiedPrices, validatePrices, type GameState } from '../../../engine/game';
+import { diceAction } from '../../../engine/ai';
+import { diceOn, tiedPrices, validatePrices, type GameState } from '../../../engine/game';
 import { Face } from '../../art';
 import * as A from '../../anim';
 import { ART_SIZE, CardArt, customerNumber, laneClass } from '../../cards';
@@ -253,7 +254,12 @@ export function RushTable({ s, a, viewer, shared, c, online, from }: {
   const sheet = (pricing || sheetUp) && !leaving ? (
     <div class={`rt-sheet ${pricing ? '' : 'gone'}`} ref={sheetEl} inert={!pricing} aria-hidden={pricing ? undefined : 'true'}>
       <PriceSheetView s={s} p={viewer} vals={vals} notice={notice} onPrice={(f, price) => setVals((v) => ({ ...v, [f]: price }))} onNotice={setNotice} />
-      <PriceBar s={s} p={viewer} vals={vals} sealed={!pricing} onSubmit={(ps) => { fx.card(); c.act({ kind: 'prices', posts: ps }); }} />
+      <PriceBar s={s} p={viewer} vals={vals} sealed={!pricing} onSubmit={(ps) => {
+        fx.card();
+        // Dice Market 2.0 has one asking price per customer (engine `submitAsks`), not a price per fruit. Until the
+        // mode's own screens are built, this button sends the computer's suggested asking prices for the person.
+        c.act(diceOn(s.config) ? diceAction(s, viewer) ?? { kind: 'asks', asks: [] } : { kind: 'prices', posts: ps });
+      }} />
     </div>
   ) : null;
   return (
