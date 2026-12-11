@@ -331,20 +331,24 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
     x.strokeStyle = PALE; x.fillStyle = PALE; x.lineWidth = 0.18; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke();
     for (var k = 0; k < m; k++) { var a = k / m * 2 * PI; leaf(x, r * Math.cos(a), r * Math.sin(a), a + (k % 2 ? 1.0 : 2.2), f.n === 3 ? 1.2 : 1.6); }
   }
-  function numbers(x, f, weight) { // crate-label numerals: one size, one weight, one inset, baseline toward the centre
-    var sc = numberScale(f), d = numberAt(f), size = 4.6 * sc, base = size * 0.36;
+  var TAG = { fresh: '#7fdc9f', okay: '#ffd84a', soft: '#ff8a5c', green: '#d9f2c4' }; // the game's Fresh / Okay / Soft / unripe colours
+  function numbers(x, f, weight) { // each numeral sits on a small crate-label tag in its freshness colour
+    var sc = numberScale(f), d = numberAt(f), size = 4.3 * sc, base = size * 0.2, w = 3.5 * sc, h = 4.9 * sc, top = -2.6 * sc, r = 0.7 * sc;
+    function tag(g) { x.beginPath(); x.moveTo(-w / 2 - g + r, top - g); x.arcTo(w / 2 + g, top - g, w / 2 + g, top + h + g, r); x.arcTo(w / 2 + g, top + h + g, -w / 2 - g, top + h + g, r); x.arcTo(-w / 2 - g, top + h + g, -w / 2 - g, top - g, r); x.arcTo(-w / 2 - g, top - g, w / 2 + g, top - g, r); x.closePath(); }
     for (var k = 0; k < f.n; k++) {
-      var v = numberOn(f, k), st = stateOf(f, v), edge = st === 'soft' ? '#ffffff' : st === 'green' ? '#0f5a2a' : INK;
+      var v = numberOn(f, k), st = stateOf(f, v);
       x.save(); x.rotate(k * 2 * PI / f.n); x.translate(0, -d);
+      x.fillStyle = '#ffffff'; tag(0.34 * sc); x.fill();
+      x.fillStyle = TAG[st]; tag(0); x.fill();
+      if (st === 'green') { x.save(); tag(0); x.clip(); x.strokeStyle = '#3f9d52'; x.lineWidth = 0.34 * sc; for (var i = -8; i <= 8; i++) { x.beginPath(); x.moveTo(i * 0.95 * sc - 3, top + h + 1); x.lineTo(i * 0.95 * sc + 3, top - 1); x.stroke(); } x.restore(); } // unripe: striped, as in the game
       x.font = "400 " + size + "px 'Archivo Black', Archivo, 'Helvetica Neue', Arial, sans-serif"; x.textAlign = 'center'; x.lineJoin = 'round';
-      x.strokeStyle = edge; x.lineWidth = 0.62 * sc; x.strokeText(String(v), 0, base);
-      x.fillStyle = FILL[st]; x.fillText(String(v), 0, base);
-      var by = base + 0.95 * sc, q = 0.42 * sc;
-      function pip(mx, w) { x.fillStyle = edge; x.fillRect(mx - w / 2 - 0.16, by - q - 0.16, w + 0.32, 2 * q + 0.32); x.fillStyle = FILL[st]; x.fillRect(mx - w / 2, by - q, w, 2 * q); }
-      if (st === 'okay') pip(0, 0.9 * sc);                                   // one pip: $1 off
-      else if (st === 'soft') { pip(-0.85 * sc, 0.9 * sc); pip(0.85 * sc, 0.9 * sc); } // two pips: $2 off
-      else if (st === 'green') { for (var i = -2; i <= 2; i++) { x.fillStyle = edge; x.beginPath(); x.arc(i * 0.72 * sc, by, 0.26 * sc, 0, 7); x.fill(); } x.fillStyle = '#0f5a2a'; leaf(x, 1.25 * sc, base - size * 0.78, -0.6, 1.9 * sc); } // dotted line and a leaf: not ripe
-      else if (v === 6 || v === 9) pip(0, 2.3 * sc);                          // bar under the 6 so it is never read as 9
+      if (st === 'green') { x.strokeStyle = TAG.green; x.lineWidth = 0.7 * sc; x.strokeText(String(v), 0, base); }
+      x.fillStyle = INK; x.fillText(String(v), 0, base);
+      var by = base + 1.0 * sc, q = 0.3 * sc;
+      function pip(mx, pw) { x.fillStyle = INK; x.fillRect(mx - pw / 2, by - q, pw, 2 * q); }
+      if (st === 'okay') pip(0, 0.8 * sc);                                             // one pip: $1 off
+      else if (st === 'soft') { pip(-0.7 * sc, 0.8 * sc); pip(0.7 * sc, 0.8 * sc); }   // two pips: $2 off
+      else if (v === 6 || v === 9) pip(0, 2.2 * sc);                                    // bar under the 6 so it is never read as 9
       x.restore();
     }
   }
