@@ -5294,6 +5294,10 @@
     {
       "at": "2026-12-11 09:42",
       "text": "Owner answered REP-160's two questions: keep the fruit lives (\"maintain first the fruit so that we dont need to balance\") and \"sell straight from the rack\". PLAN-139 and DEC-146 approved for building; REP-161. The owner did not answer the question about a pull request, so none was opened."
+    },
+    {
+      "at": "2026-12-11 10:20",
+      "text": "Owner: \"push it live\". Publication of release 1.35.0 (PLAN-137, PLAN-138, PLAN-139: the Dice Market trial) is approved. Path: pull request to main, CI, merge, Deploy LIVE game. Also corrected here: release 1.34.1 was still marked candidate although it was published on 2026-11-28 (Deploy LIVE game run 58 succeeded at main 97b9cb6; tag v1.34.1 exists); it is now marked published."
     }
   ]
 }

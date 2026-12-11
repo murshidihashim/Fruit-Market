@@ -46,7 +46,7 @@
       "id": "T5",
       "text": "A whole Dice Market game is played in a browser at 390x844 with no page error",
       "result": "PASS",
-      "evidence": "Two scripted games against three computers on the local dev server at 390x844, 7 days to the results screen; pictures of each step looked at. No page error; one refused network request in the first run (no game server runs locally)"
+      "evidence": "Two scripted games against three computers on the local dev server at 390x844, 7 days to the results screen; pictures of each step looked at. No page error; one refused network request in the first run (no game server runs locally). Pass & Play: two days with two people on one phone, hand-overs shown, no page error"
     },
     {
       "id": "T6",
