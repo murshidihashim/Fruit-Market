@@ -5477,6 +5477,10 @@
     {
       "at": "2026-12-11 18:54",
       "text": "Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\". Taken as a rule change for the Dice Market trial only: PLAN-143 and DEC-151 approved for building; built and measured (REP-166); release candidate 1.39.0. It replaces the \"whole card or nothing\" rule of PLAN-137 (DEC-144), which the owner says was a misreading of \"all or nothing\". Rules version stays 20. Not published; no pull request."
+    },
+    {
+      "at": "2026-12-11 19:20",
+      "text": "PLAN-143: npm run verify:full passed at bd18153 (E2E OK, BUDGET OK, leaks 0, RECONNECT OK, quick match of 4 OK). Still NOT RUN: the owner's own play on a phone. Not published; no pull request; the owner has been asked whether to publish 1.39.0."
     }
   ]
 }

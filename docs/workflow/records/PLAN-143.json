@@ -44,8 +44,8 @@
     {
       "id": "T5",
       "text": "npm run verify:full passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "Not run yet on this code"
+      "result": "PASS",
+      "evidence": "npm run verify:full at commit bd18153 on 2026-12-11: exit 0 (1,483 unit tests, E2E OK, BUDGET OK with the longest task 196 ms, leaks: 0, RECONNECT OK, quick match of 4 OK)"
     },
     {
       "id": "T6",
