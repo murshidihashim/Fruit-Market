@@ -16,16 +16,16 @@ function box(tris, x0, x1, y0, y1, z0, z1) {
   [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]]
     .forEach((f) => tris.push(p[f[0]], p[f[1]], p[f[2]]));
 }
-function relief(tris, grid, size, thick, back) {
-  const n = Math.round(size / CELL), h = thick / 2;
+function relief(tris, grid, size, thick, back, scale) {
+  const n = Math.round(size / CELL), h = thick / 2, c = CELL * scale; size *= scale;
   for (let j = 0; j < n; j++) {
     let k = 0;
     while (k < n) {
       const v = grid[j * n + k];
       if (!v) { k++; continue; }
       let e = k; while (e < n && grid[j * n + e] === v) e++;
-      let x0 = k * CELL - size / 2, x1 = e * CELL - size / 2;
-      const y1 = size / 2 - j * CELL, y0 = y1 - CELL;
+      let x0 = k * c - size / 2, x1 = e * c - size / 2;
+      const y1 = size / 2 - j * c, y0 = y1 - c;
       if (back) { const t = -x0; x0 = -x1; x1 = t; box(tris, x0, x1, y0, y1, -h - LEVEL[v], -h + SINK); } else box(tris, x0, x1, y0, y1, h - SINK, h + LEVEL[v]);
       k = e;
     }
@@ -57,10 +57,10 @@ function stl(tris) {
   for (let i = 0; i < 4; i++) {
     const d = await page.evaluate(([k, cell]) => window.fruitMarketPrint(k, cell), [i, CELL]);
     const tris = [];
-    for (let q = 0; q < d.tris.length; q += 3) tris.push([d.tris[q], d.tris[q + 1], d.tris[q + 2]]);
+    for (let q = 0; q < d.tris.length; q += 3) tris.push([d.tris[q] * d.scale, d.tris[q + 1] * d.scale, d.tris[q + 2]]); // the model is drawn on one circle and sized here
     const body = tris.length / 3;
-    relief(tris, d.front, d.size, d.thick, false);
-    relief(tris, d.back, d.size, d.thick, true);
+    relief(tris, d.front, d.size, d.thick, false, d.scale);
+    relief(tris, d.back, d.size, d.thick, true, d.scale);
     const file = path.join(outDir, `${d.id}-${d.n}-sides.stl`);
     fs.writeFileSync(file, stl(tris));
     console.log(file, 'body triangles', body, 'all triangles', tris.length / 3);

@@ -90,18 +90,18 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
 
 
   <section class="plate" aria-labelledby="h-size">
-    <div><h2 id="h-size">One circle for every fruit</h2>
-    <p>Every piece is cut from the same 24 mm circle: each corner touches it and nothing reaches past it. So no piece is wider or taller than another, and as a piece is turned through its days it always stays inside the same 24 mm round space. All are 7 mm thick.</p></div>
+    <div><h2 id="h-size">One height for every fruit</h2>
+    <p>Every piece stands exactly 20 mm tall on the rack, on whichever side it rests, and none is wider than 23.1 mm. All are 7 mm thick.</p></div>
     <div class="scroll"><table>
-      <thead><tr><th>Fruit</th><th>Circle</th><th>Side</th><th>Height standing</th></tr></thead>
+      <thead><tr><th>Fruit</th><th>Height standing</th><th>Width</th><th>Side</th></tr></thead>
       <tbody>
-        <tr><td>Watermelon (triangle)</td><td>24 mm</td><td>20.8 mm</td><td>18.0 mm</td></tr>
-        <tr><td>Grape (square)</td><td>24 mm</td><td>17.0 mm</td><td>17.0 mm</td></tr>
-        <tr><td>Mango (pentagon)</td><td>24 mm</td><td>14.1 mm</td><td>21.7 mm</td></tr>
-        <tr><td>Apple (hexagon)</td><td>24 mm</td><td>12.0 mm</td><td>20.8 mm</td></tr>
+        <tr><td>Watermelon (triangle)</td><td>20 mm</td><td>23.1 mm</td><td>24.1 mm before the corners are trimmed</td></tr>
+        <tr><td>Grape (square)</td><td>20 mm</td><td>20.0 mm</td><td>20.0 mm</td></tr>
+        <tr><td>Mango (pentagon)</td><td>20 mm</td><td>21.0 mm</td><td>13.0 mm</td></tr>
+        <tr><td>Apple (hexagon)</td><td>20 mm</td><td>22.2 mm</td><td>11.6 mm</td></tr>
       </tbody>
     </table></div>
-    <p class="note">Inside one circle, a shape with fewer sides fills less of it, so the triangle has the smallest face and the hexagon the largest. That is the trade for every piece sharing one footprint, one rack slot and one tray pocket.</p>
+    <p class="note">Four different shapes with equal sides cannot all be exactly as wide as they are tall, so the height is held equal and the width is capped: the square and pentagon are 2 to 3 mm narrower than the triangle and hexagon.</p>
   </section>
   <section class="plate" aria-labelledby="h-con">
     <div><h2 id="h-con">The three concepts</h2>
@@ -181,10 +181,10 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
 (function () {
   var R = 12, T = 7, H = T / 2, PI = Math.PI;
   var FRUITS = [
-    { id: 'watermelon', name: 'Watermelon', n: 3, R: 12, green: 0, gem: '#16b364', candy: '#2fd67c', tint: '#c9f2d9', old: '#2e9e4f' },
-    { id: 'grape', name: 'Grape', n: 4, R: 12, green: 0, gem: '#8b3fe0', candy: '#a566f5', tint: '#e6d5ff', old: '#7a3fc0' },
-    { id: 'mango', name: 'Mango', n: 5, R: 12, green: 2, gem: '#ffc41f', candy: '#ffd23d', tint: '#ffedb5', old: '#f2b705' },
-    { id: 'apple', name: 'Apple', n: 6, R: 12, green: 0, gem: '#e62a45', candy: '#ff4d62', tint: '#ffd3d6', old: '#e0393e' }
+    { id: 'watermelon', name: 'Watermelon', n: 3, R: 13.94, green: 0, gem: '#16b364', candy: '#2fd67c', tint: '#c9f2d9', old: '#2e9e4f' },
+    { id: 'grape', name: 'Grape', n: 4, R: 14.14, green: 0, gem: '#8b3fe0', candy: '#a566f5', tint: '#e6d5ff', old: '#7a3fc0' },
+    { id: 'mango', name: 'Mango', n: 5, R: 11.33, green: 2, gem: '#ffc41f', candy: '#ffd23d', tint: '#ffedb5', old: '#f2b705' },
+    { id: 'apple', name: 'Apple', n: 6, R: 11.55, green: 0, gem: '#e62a45', candy: '#ff4d62', tint: '#ffd3d6', old: '#e0393e' }
   ];
   var WORD = { green: 'Green, not for sale yet', fresh: 'Fresh', okay: 'Okay, $1 off', soft: 'Soft, $2 off' };
   var FILL = { green: '#bfe6a3', fresh: '#ffffff', okay: '#ffd98a', soft: '#5a3620' };
@@ -192,7 +192,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
   function stateOf(f, v) { return v > f.n - f.green ? 'green' : v >= 3 ? 'fresh' : v === 2 ? 'okay' : 'soft'; }
   function numberOn(f, k) { return f.n - ((f.n - k) % f.n); }
   function numberAt(f) { return f.n % 2 === 1 ? R * (f.n === 3 ? 0.5 : 0.58) : R * Math.cos(PI / f.n) - 3.6; }
-  function numberScale(f) { return 0.84; } // one numeral size for the whole set, sized for the hexagon's short side
+  function numberScale(f) { return 0.84 * R / f.R; } // the model is drawn at R and sized to f.R afterwards, so this keeps every numeral the same printed size // one numeral size for the whole set, sized for the hexagon's short side
 
   var state = { concept: 'A', view: 'rack', fruit: 3, studio: 'light', night: 0 };
   var stage = document.getElementById('stage');
@@ -502,7 +502,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
   var pieces = [], view = { half: 70, tall: 26, target: new THREE.Vector3(0, 9, 0), spin: false };
   function addPiece(parent, f, concept, opts) {
     var body = concept === 'old' ? currentPiece(f) : crystalPiece(f, concept);
-    var k = concept === 'old' ? 1 : f.R / R; body.scale.set(k, k, 1); // every piece sits inside the same 24 mm circle
+    var k = concept === 'old' ? 1 : f.R / R; body.scale.set(k, k, 1); // every piece stands exactly 20 mm tall on any of its sides
     var spin = new THREE.Group(); spin.add(body);
     var lift = new THREE.Group(); lift.add(spin);
     var lean = new THREE.Group(); lean.add(lift);
@@ -657,7 +657,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
       }
       return out;
     }
-    return { id: f.id, n: f.n, size: 2 * R, thick: T, tris: Array.prototype.slice.call(geoCache[f.id + 'A'].attributes.position.array), front: grid(f.id + 'Af'), back: grid(f.id + 'Ab') };
+    return { id: f.id, n: f.n, scale: f.R / R, size: 2 * R, thick: T, tris: Array.prototype.slice.call(geoCache[f.id + 'A'].attributes.position.array), front: grid(f.id + 'Af'), back: grid(f.id + 'Ab') };
   };
   wire('g-concept', 'concept', build);
   wire('g-view', 'view', function () { goal.zoom = 1; goal.pitch = state.view === 'table' ? 0.5 : state.view === 'sheet' ? 0.05 : 0.17; goal.yaw = state.view === 'table' ? -0.35 : state.view === 'sheet' ? -0.14 : -0.3; build(); });

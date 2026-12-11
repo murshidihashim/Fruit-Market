@@ -5206,6 +5206,10 @@
     {
       "at": "2026-12-11 18:56",
       "text": "Owner on the gemstone pieces: numbers colour coded for Fresh, Okay and Soft; \"go with watermelon for triangle in green, and change square to grape purple\"; sizes on one circle; \"then proceed with 3d render and file\". REP-164: final table-set pieces are watermelon (triangle, 3), grape (square, 4), mango (pentagon, 5) and apple (hexagon, 6), each inside one 24 mm circle, Archivo Black numerals on freshness-coloured tags; first print files in print/fruit-gems (four STL files). The rules source still has blueberry 3 and watermelon 4: the table set differs from the game on purpose and the game is unchanged. The existing print kit is untouched; no slicer or real print check yet."
+    },
+    {
+      "at": "2026-12-11 19:02",
+      "text": "Owner on the gemstone pieces: \"why is mango taller than the grape? it should all be capped to the same height and width\". REP-165: the one-circle rule is withdrawn; every piece now stands exactly 20 mm tall on any side and none is wider than 23.1 mm (widths 20.0 to 23.1 mm, since equal-sided shapes cannot match on both). Print files and renders remade. Table set only; the game is unchanged."
     }
   ]
 }
