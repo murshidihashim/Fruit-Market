@@ -22,7 +22,7 @@ import {
   MAX_STALLS, MAX_UPGRADES, MIN_STALLS, ORDER_BOOK_BONUS, ORDER_LEAD, PREF_INFO, RIVALS, TRAITS, UPGRADES, acceptsStage, lookOf, orderQty,
   prefOf,
   type EventCard, type FarmerCard, type FavourDef, type FavourId, type FruitId, type OrderCard as OrderDef, type Pref, type Stalls,
-  type UpgradeId,
+  type TraitId, type UpgradeId,
 } from '../engine/data';
 import { LANES } from './boardModel';
 import { fitTitle } from './cardType';
@@ -347,8 +347,10 @@ export type StallPattern = 'stripes' | 'dots' | 'checks' | 'zigzag' | 'bars' | '
  * took this character (shown as a stamp). `pattern`: the stall sheet this shopkeeper sits at, when that is known (the
  * card then shows it; otherwise it shows the shopkeeper's number).
  */
-export function StallSign({ avatar, pattern, selected, takenBy, eager, class: cls }: {
+export function StallSign({ avatar, pattern, selected, takenBy, eager, perkText, class: cls }: {
   avatar: string; pattern?: StallPattern; selected?: boolean; takenBy?: string; eager?: boolean; class?: string;
+  /** The perk's words when they are not the standard game's (the set-up page with Dice Market chosen). */
+  perkText?: (id: TraitId) => string | undefined;
 }) {
   const i = RIVALS.findIndex((x) => x.avatar === avatar);
   const name = RIVALS[i]?.name ?? 'Shopkeeper';
@@ -360,7 +362,7 @@ export function StallSign({ avatar, pattern, selected, takenBy, eager, class: cl
       <Head label="Shopkeeper" right={right} title={name} />
       <Pic src={shopScene(avatar)} alt={name} size={ART_SIZE.scene} focus={shopFocus(avatar)} eager={eager} tall />
       {trait && <div class="cd-two"><div class="cd-blk cd-blk-y"><small>Perk</small><b>{trait.title}</b></div></div>}
-      {trait && <p class="cd-txt">{trait.text}</p>}
+      {trait && traitId && <p class="cd-txt">{perkText?.(traitId) ?? trait.text}</p>}
       <footer class="cd-ft cd-ft-c"><span>Fruit Market</span></footer>
       {takenBy && <span class="cd-taken">{`Taken by ${takenBy}`}</span>}
     </article>

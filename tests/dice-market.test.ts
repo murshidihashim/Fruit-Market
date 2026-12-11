@@ -893,6 +893,8 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
             });
           }
           s.players.forEach((pl) => expect(count(pl.stock)).toBeLessThanOrEqual(shelfSize(pl, s.config)));
+          // a stall with nothing left to place is shown as passed at once, not when its turn comes round
+          if (s.phase === 'stall') s.players.forEach((_, p) => { if (!canPlaceAny(s, p)) expect(s.offerPassed![p]).toBe(true); });
           if (s.phase === 'bid') for (const seat of s.players.keys()) expect(publicView(s, seat).asks!.every((a, i) => i === seat || a === null || a.length === 0)).toBe(true);
           if (prev && prev.day === s.day) {
             const dice = (x: GameState) => total(x.market) + x.players.reduce((a, pl) => a + count(pl.stock), 0);
@@ -943,7 +945,13 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
   it('a view made for a stall hides the decks\' order and the fronts of tomorrow\'s face-down walk-ins', () => {
     const s = newGame(config(4, 8));
     const v = publicView(s, 0);
-    expect(v.customerDeck).toEqual([...s.customerDeck].sort((a, b) => a - b));
+    // the deck list also holds the cards still face down for this stall, so its contents cannot name them
+    const cards = customerCards(s.config);
+    const down = s.nextQueue.map((c) => cards.findIndex((x) => x.name === c.name));
+    expect(down.length).toBeGreaterThan(0);
+    expect(v.customerDeck).toEqual([...s.customerDeck, ...down].sort((a, b) => a - b));
+    expect(v.rng).toBe(0);
+    expect(s.rng).not.toBe(0);
     expect(v.farmerDeck).toEqual([...s.farmerDeck].sort((a, b) => a - b));
     expect(v.eventDeck).toEqual([...s.eventDeck].sort((a, b) => a - b));
     // today's walk-ins are face up; tomorrow's show only the fruit kinds on their backs

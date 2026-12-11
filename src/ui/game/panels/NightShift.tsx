@@ -3,7 +3,7 @@
 // Heatwave slides two boxes, a Monsoon none. Your own shelf plays the night where it lies, under the market
 // (table.tsx MyStall): a chip whose pieces spoil tips off, the others take tomorrow's letter, and your Shade Cloth
 // fruit stays put. The customer row and the stalls stay above, dimmed (table.css).
-import type { GameState } from '../../../engine/game';
+import { diceOn, type GameState } from '../../../engine/game';
 import { MarketLanes, laneRows } from '../../table';
 import { nightSteps } from '../../tableModel';
 import type { NightSlide } from '../animator';
@@ -14,7 +14,8 @@ import type { NightSlide } from '../animator';
  *  speed from the stylesheet (--mk, motion.ts). */
 export function NightShift({ s, viewer, slide = null }: { s: GameState; viewer: number; slide?: NightSlide }) {
   const steps = nightSteps(s);
-  const sub = steps === 0 ? `No fruit ages tonight${s.event ? ` (${s.event.title})` : ''}.`
+  const sub = diceOn(s.config) ? (steps === 0 ? `No die drops tonight${s.event ? ` (${s.event.title})` : ''}.` : steps === 1 ? 'Every die drops by one.' : `${s.event?.title ?? 'Tonight'}: every die drops by ${steps}.`)
+    : steps === 0 ? `No fruit ages tonight${s.event ? ` (${s.event.title})` : ''}.`
     : steps === 1 ? 'Every piece slides down one box.' : `${s.event?.title ?? 'Tonight'}: every piece slides down ${steps} boxes.`;
   return (
     <div class="mid-panel night-shift tk-night tb-night" data-a="night-shift" style={{ '--rows': laneRows(s), ...(typeof slide === 'number' ? { '--ns-ms': `${Math.round(slide)}ms` } : {}) }}>

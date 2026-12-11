@@ -21,9 +21,11 @@
    little height the rows grow lower (flex, below) so that the trays and their price tags are never the part cut. */
 .dice-table > .seats { min-height: 0 !important; }
 /* should the rows still not fit at their lowest (a full shelf with favour cards under it on a phone), the list
-   scrolls: no stall is cut off out of reach */
-.dice-table > .seats { overflow-y: auto !important; scrollbar-width: none; }
-.dice-table > .seats::-webkit-scrollbar { display: none; }
+   scrolls: no stall is cut off out of reach.
+   The list itself scrolls, never the zone around it: a rival's pop-up hangs from the zone and would be cut off by it.
+   The list's padding keeps the First token (on a row's corner) and a row's raised edge inside the scrolling box. */
+.dice-stalls { overflow-y: auto; scrollbar-width: none; padding: 7px 2px 3px 5px; margin: -7px -2px -3px -5px; }
+.dice-stalls::-webkit-scrollbar { display: none; }
 @media (max-height: 699px) {
   .dice-table { --mk-min: calc(54px + var(--mk-rows, 1) * 50px); }
 }
@@ -41,7 +43,7 @@
 /* a row is 44px where there is room and gives height back, down to 34px, where there is not */
 .dice-stalls { flex: 0 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
 .dice-st {
-  all: unset; flex: 0 1 44px; position: relative; box-sizing: border-box; min-width: 0; min-height: 34px; display: grid;
+  all: unset; flex: 0 1 44px; position: relative; box-sizing: border-box; min-width: 0; min-height: 32px; display: grid;
   grid-template-columns: 18px auto minmax(0, 94px) minmax(0, 1fr) auto; align-items: center; gap: 0 5px; padding: 1px 5px 1px 5px;
   border: 2px solid var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); font: 600 0.6875rem/1.15 var(--tk-txt); text-align: left;
 }
@@ -72,7 +74,11 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
   font: 800 0.625rem/1 var(--tk-txt); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; pointer-events: none;
 }
 /* the First token sits on the row's corner, clear of the zone's label above it */
-.dice-st-top + .dice-stalls { margin-top: 3px; }
+.dice-st-top + .dice-stalls { margin-top: -4px; }
+/* a rival's pop-up: its rack, as open as it is on the table (on a short phone with many stalls it is shown only here) */
+.dice-rd-rack { min-width: 0; align-items: flex-end; }
+.dice-rd-rack .dice-rack { --g: 24px !important; }
+.dice-rd-rack .dice-gem { width: var(--g); height: var(--g); }
 /* five or six stalls: lower rows with their words a size down */
 .dice-stalls.many { gap: 4px; }
 .dice-stalls.many .dice-st { flex-basis: 32px; min-height: 28px; padding-top: 0; padding-bottom: 0; }
@@ -131,6 +137,9 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
 .dice-mk-die.faint { opacity: 0.4; }
 .dice-mk-n { grid-column: 2; grid-row: 2; align-self: center; padding: 0 3px 0 0; font: 800 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); white-space: nowrap; }
 .dice-mk-tray .price { grid-column: 1 / -1; grid-row: 3; height: 17px; display: grid; place-items: center; background: var(--tk-paper); border-top: 2px solid var(--tk-ink); font: 800 0.8125rem/1 var(--tk-txt); }
+/* two cells to a row: the die and its count stand closer, so "×10" is read whole beside its die */
+.dice-mk-cells:not(.c1) > .dice-mk-tray:not(:last-child:nth-child(odd)) .dice-gem { width: 20px; height: 20px; }
+.dice-mk-cells:not(.c1) > .dice-mk-tray:not(:last-child:nth-child(odd)) .dice-mk-n { padding-right: 2px; font-size: 0.625rem; letter-spacing: -0.02em; }
 .dice-mk-tray.pick .price { background: var(--tk-yel); color: var(--tk-ink); }
 .dice-mk-tray.short .price { color: var(--tk-red-d); }
 .dice-mk-cap { grid-column: 1 / -1; grid-row: 1; padding: 2px 3px 0; overflow: hidden; white-space: nowrap; font: 800 0.5625rem/1 var(--tk-txt); font-style: normal; letter-spacing: 0.03em; text-transform: uppercase; color: var(--tk-ink); }
@@ -178,6 +187,9 @@ button.dice-tm-card { cursor: pointer; }
 .dice-tm .dice-tm-card:not(.back) { width: 54px; }
 /* six cards or more: the lorry's name gives its room to the cards */
 .dice-tm.many .dice-tm-lorry { display: none; }
+/* ... and the strip's label goes a size down, so "Tomorrow" is read whole on a narrow phone */
+.dice-tm.many .dice-tm-k { font-size: 0.625rem; letter-spacing: 0.02em; }
+.dice-tm.many .dice-tm-id { margin-right: 0; }
 
 /* ---------- less height (most Android phones are 740 to 800px tall): the rows' words a size down, no perforation ---------- */
 @media (max-height: 819px) {
@@ -243,3 +255,18 @@ button.dice-tm-card { cursor: pointer; }
   .dice-table .dice-stalls.many .dice-st { grid-template-columns: 18px auto minmax(0, 1fr); min-height: 34px; }
   .dice-table .dice-stalls.many .dice-st-rack, .dice-table .dice-stalls.many .dice-st-go, .dice-table .dice-stalls.many .dice-st-own { display: none; }
 }
+
+/* ---------- the first-game coach in the Offer and Price steps ---------- */
+/* On a phone the tip has a row of its own over the board (styles.css .coach-row names eight rows); the Dice Market's
+   own row heights above are for seven, so with a tip up the rows are said again, with the tip's row among them
+   (the ticket table's own list of rows is stronger than a class, so this one says it must win):
+   the tip pushes the board down a little and never lies over the rack, Pass or Lock prices. */
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .dice-table.coach-row {
+    grid-template-areas: "top" "net" "street" "coach" "mid" "rivals" "dock" "act" !important;
+    grid-template-rows: max-content max-content max-content max-content minmax(var(--mk-min), 1fr) minmax(0, auto) max-content max-content !important;
+  }
+  .dice-table.dd-on.coach-row { --mk-min: 220px; }
+  .dice-table.coach-row > .coach { grid-area: coach !important; align-self: stretch !important; margin: 6px auto 4px !important; }
+}
+@media not all and (min-width: 900px) and (min-height: 560px) { @media (max-height: 599px) { .dice-table.coach-row { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto !important; } } }

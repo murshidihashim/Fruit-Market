@@ -11,7 +11,8 @@
 // The look is the Home's (PLAN-124): ink edges, paper, mustard actions, square corners. Styles: setup.css.
 import { useMemo, useRef, useState, type Dispatch, type StateUpdater } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { RIVALS } from '../engine/data';
+import { RIVALS, type TraitId } from '../engine/data';
+import { DICE_TRAIT_TEXT } from './diceWords';
 import { DICE_RULES, type GameConfig, type Level, type PlayerConfig } from '../engine/game';
 import { Face } from './art';
 import { CardArt, StallSign } from './cards';
@@ -100,11 +101,14 @@ export function SbGo({ onClick, disabled, class: cls, a, children }: { onClick: 
  * does not take): the card this player has, marked instead of the middle one. `fixed`: the choice is final, the deck
  * stays put. `name`: the row between the arrows; with `onName` the name can be typed there.
  */
-export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, nameLabel = 'Your name', who = 'your' }: {
+export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, nameLabel = 'Your name', who = 'your', dice }: {
+  /** Dice Market is the game chosen: a perk says what it does in that game (diceWords.ts). */
+  dice?: boolean;
   value: string; taken?: Record<string, string>; chosen?: string; fixed?: boolean; onPick: (avatar: string) => void;
   name: string; onName?: (n: string) => void; nameLabel?: string; who?: string;
 }) {
   const at = Math.max(0, RIVALS.findIndex((r) => r.avatar === value));
+  const perkText = dice ? (id: TraitId) => DICE_TRAIT_TEXT[id] : undefined;
   const [dx, setDx] = useState(0);
   const [drag, setDrag] = useState(false);
   const x0 = useRef(0);
@@ -143,7 +147,7 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
           return (
             <div class={cx('sb-dcard', o === 0 && 'on', !near && 'far')} aria-hidden={o !== 0}
               style={{ transform: `translateX(calc(${o * 100}% + ${o * 10}px + ${dx}px)) scale(${o === 0 ? 1 : 0.86})`, zIndex: 10 - Math.abs(o), transition: drag ? 'none' : undefined }}>
-              <StallSign avatar={r.avatar} selected={chosen === undefined ? o === 0 && !taken[r.avatar] : r.avatar === chosen} takenBy={taken[r.avatar]} eager={near} />
+              <StallSign avatar={r.avatar} selected={chosen === undefined ? o === 0 && !taken[r.avatar] : r.avatar === chosen} takenBy={taken[r.avatar]} eager={near} perkText={perkText} />
             </div>
           );
         })}
@@ -163,7 +167,7 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
       </div>
       {zoom && (
         <CardPop title={shown.name} wide onClose={() => setZoom(false)}>
-          <StallSign avatar={shown.avatar} takenBy={taken[shown.avatar]} eager />
+          <StallSign avatar={shown.avatar} takenBy={taken[shown.avatar]} eager perkText={perkText} />
         </CardPop>
       )}
     </section>
@@ -340,7 +344,7 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
       <Deck value={deckValue} taken={taken} who={editing === null ? 'your' : `${seatName(editing)}'s`}
         onPick={(a) => (editing === null ? setMyChar(a) : setSeat(editing, { avatar: a }))}
         name={editing === null ? name : seats[editing].name} nameLabel={editing === null ? 'Your name' : `Name for stall ${editing + 2}`}
-        onName={(v) => (editing === null ? setName(v) : setSeat(editing, { name: v }))} />
+        onName={(v) => (editing === null ? setName(v) : setSeat(editing, { name: v }))} dice={rules === 'dice'} />
       <section class="sb-sec">
         <SbLabel right={editing !== null ? <button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button> : undefined}>
           {`The table · ${stallsWord(seats.length + 1)}`}

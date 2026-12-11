@@ -94,6 +94,9 @@ export function diceMargin(s: GameState, order: number[], shared: boolean): stri
   return stars > 0 ? `By ${stars} ${stars === 1 ? 'star' : 'stars'}.` : `Level on stars, so cash decided it: by $${s.players[order[0]].cash - s.players[order[1]].cash}.`;
 }
 
+/** What the stamps box says after a Dice Market game (RULES.md: the mode earns no stamps). */
+export const DICE_NO_STAMPS = 'Dice Market games earn no stamps.';
+
 /** Dice Market 2.0: a stall's game in a few numbers, from the days' rush results. */
 export function diceGameNumbers(s: GameState, p: number): { cards: number; part: number; dice: number; lost: number } {
   const days = (s.history ?? []).map((d) => d.rush ?? []);
@@ -129,7 +132,7 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
               {cards.length ? cards.map((c) => <span class={`dice-sc-card ${c.guest ? 'guest' : ''}`} title={`Day ${c.day}`}>{lookOf(c.name).title} <b><VpStars n={c.vp} /></b></span>)
                 : <span class="sbk-sub">No whole card filled.</span>}
             </div>
-            <span class="sbk-sub">{`${n.cards} whole ${n.cards === 1 ? 'card' : 'cards'} · ${n.part} part ${n.part === 1 ? 'order' : 'orders'} · ${n.dice} dice sold · ${n.lost} ${n.lost === 1 ? 'offer' : 'offers'} beaten · ${pl.stats.spoiled} spoiled`}</span>
+            <span class="sbk-sub">{`${n.cards} whole ${n.cards === 1 ? 'card' : 'cards'} · ${n.part} part ${n.part === 1 ? 'order' : 'orders'} · ${n.dice} dice sold · ${n.lost} ${n.lost === 1 ? 'offer' : 'offers'} lost · ${pl.stats.spoiled} spoiled`}</span>
           </div>
         );
       })}
@@ -173,7 +176,7 @@ export const STAMPS_PENDING = 'Adding up…';
  * turns over to the next. Nothing is shown before its moment, a tap hurries it, and with reduced motion the end is
  * shown at once. `onDone` is called when everything has landed.
  */
-function StampsEarned({ sum, onDone }: { sum: GameSummary; onDone: () => void }) {
+function StampsEarned({ sum, onDone, none = 'This game was already counted.' }: { sum: GameSummary; onDone: () => void; /** what the box says when the game gave no stamp */ none?: string }) {
   const start = stampsToReach(sum.before.level) + sum.before.filled;
   const end = Math.max(start, stampsToReach(sum.after.level) + sum.after.filled);
   const still = A.isReduced() || end === start;
@@ -255,7 +258,7 @@ function StampsEarned({ sum, onDone }: { sum: GameSummary; onDone: () => void })
             <b>+{l.stamps}</b><span>{l.text}</span>{l.tier && <Pip tier={l.tier} on fresh />}
           </div>
         ))}
-        {sum.lines.length === 0 && <div class="sbk-earn"><span class="sbk-sub">This game was already counted.</span></div>}
+        {sum.lines.length === 0 && <div class="sbk-earn"><span class="sbk-sub">{none}</span></div>}
       </div>
       <div class="sbk-perf" />
       <div style="padding: 8px 9px; display: flex; flex-direction: column; gap: 6px">
@@ -285,7 +288,7 @@ function BestSaleBox({ s, owner, tag }: { s: GameState; owner: number; tag: stri
         <div class="jp-best-tx">
           <b>{bestSaleDay(b)}</b>
           <span>{bestSaleWords(b)}</span>
-          <span class="jp-best-tag"><PriceTag fruit={b.fruit} price={b.price} tag={tag} tone="sold" big /></span>
+          <span class="jp-best-tag"><PriceTag fruit={b.dice ? undefined : b.fruit} price={b.price} tag={tag} tone="sold" big /></span>
         </div>
       </div>
     </div>
@@ -513,7 +516,8 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const [sum] = useState(() => finishGame(s, owner, !!online));
   // New looks are handed out after the game is counted, so a level reached or a tier earned counts too.
   const [newLooks] = useState(() => syncLooks());
-  const [close] = useState<CloseLine[]>(() => nearlyThere(s.players[owner]?.avatar));
+  // (a Dice Market game counts for no stamp, win or customer met, so it points at none that is "nearly there")
+  const [close] = useState<CloseLine[]>(() => (diceOn(s.config) ? [] : nearlyThere(s.players[owner]?.avatar)));
   const [landed, setLanded] = useState(!sum);
   const cleared = sum?.cleared ?? false;
   const order = ranking(s);
@@ -562,7 +566,7 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
         {!sprint && <MomentBox s={s} owner={owner} named={named} />}
         <BestSaleBox s={s} owner={owner} tag={tagOfLook(myLook)} />
 
-        {sum && <div class="sbk-sec"><StampsEarned sum={sum} onDone={() => setLanded(true)} /></div>}
+        {sum && <div class="sbk-sec"><StampsEarned sum={sum} onDone={() => setLanded(true)} none={diceOn(s.config) ? DICE_NO_STAMPS : undefined} /></div>}
 
         <RewardBox fresh={newLooks} sum={sum} avatar={shownAvatar(s.players, owner)} show={landed} />
 

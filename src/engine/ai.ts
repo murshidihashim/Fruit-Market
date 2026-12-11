@@ -125,6 +125,9 @@ function ripeCount(stock: Stock, f: FruitId): number {
 }
 
 function rand(s: GameState, p: number, salt: number): number {
+  // Dice Market: the game's random state is hidden from every stall (it fixes later shuffles), so the variation comes
+  // from public values only.
+  if (s.config.dice) return diceRand(s, p, salt);
   // Deterministic per game state so replays and tests are stable, without touching game RNG.
   const r = new Rng((s.rng ^ (p * 7919) ^ (s.day * 104729) ^ (salt * 31)) >>> 0);
   r.float();

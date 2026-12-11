@@ -2,7 +2,7 @@
 // a customer's order and the pause menu. (A rival's stall opens below their seat; see table.tsx.)
 import { noteOpen } from '../../../net/recorder';
 import { FAVOURS, ORDER_CARDS, lookOf } from '../../../engine/data';
-import { canPlayFavour, effectiveMax, handLimit } from '../../../engine/game';
+import { canPlayFavour, diceOn, effectiveMax, handLimit } from '../../../engine/game';
 import { track } from '../../../net/telemetry';
 import { FavourCard, OrderCard, TradingCard } from '../../cards';
 import { GUEST_EVENT } from '../../deckArt';
@@ -135,7 +135,7 @@ export function Popovers({ c, coach, onExit, onWear, room }: { c: GameController
       <span>{coach.text}</span>
       <div class="coach-btns">
         <button class="btn small skip" onClick={(e) => { e.stopPropagation(); skipTutorial(); track('tutorial', 'skip'); c.setTipTick((n) => n + 1); }}>Skip tutorial</button>
-        <button class="btn small" onClick={(e) => { e.stopPropagation(); markSeen(coach.id); track('tutorial', coach.id); c.setTipTick((n) => n + 1); }}>Got it</button>
+        <button class="btn small" onClick={(e) => { e.stopPropagation(); markSeen(coach.id); if (!coach.id.startsWith('dice-')) track('tutorial', coach.id); c.setTipTick((n) => n + 1); }}>Got it</button>
       </div>
     </div>
   )}
@@ -172,7 +172,7 @@ export function Popovers({ c, coach, onExit, onWear, room }: { c: GameController
 
 
   {wardrobe && onWear && <div class="wd-overlay"><Wardrobe onBack={() => setWardrobe(false)} onChange={onWear} /></div>}
-  {howto && <div class="wd-overlay ht-overlay" role="dialog" aria-modal="true" aria-label="How to play"><HowTo onDone={() => setHowto(false)} /></div>}
+  {howto && <div class="wd-overlay ht-overlay" role="dialog" aria-modal="true" aria-label="How to play"><HowTo onDone={() => setHowto(false)} dice={diceOn(c.s.config)} /></div>}
   {menu && (
     <div class="modal-bg" onClick={closeMenu}>
       {room && leaving ? (

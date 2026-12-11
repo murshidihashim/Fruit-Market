@@ -566,8 +566,10 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
   const token = buying ? shownToken(s) : null;
   const firstAt = buying ? (token && token.at !== null ? token.at : null) : s.order[0];
   const said = token?.landed ? firstSaid(s, viewer) : null;
+  // Pass & Play: the strip is read by everyone at the phone, so every stall goes by its name.
+  const named = s.players.filter((x) => x.kind === 'human').length > 1;
   return (
-    <div class="seats tb-stalls" role="group" aria-label="The stalls in buying order, each with its shelf, open to the table">
+    <div class="seats tb-stalls" role="group" aria-label="The stalls in buying order, each with its rack, open to the table">
       {/* PLAN-142: the zone has a name, as the market and your shelf have */}
       <div class={`dice-st-top ${list.length > 4 ? 'many' : ''}`} aria-hidden="true"><b class="tk-label">Stalls</b><span class="dice-st-hint">in buying order · tap a rival</span></div>
       <div class={`dice-stalls n${list.length} ${list.length > 4 ? 'many' : ''}`}>
@@ -583,17 +585,17 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
           const board = s.phase === 'stall' || s.phase === 'bid' || s.phase === 'reveal';
           const word = token && !token.landed ? '' : diceStallWord(s, p, viewer, boards[p]);
           const stock = shownStock(p, pl.stock);
-          const label = `${me ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}, ${vp} ${vp === 1 ? 'star' : 'stars'}${word ? `, ${word}` : ''}${me && !board ? '' : `. Shelf: ${rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
+          const label = `${me && !named ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}, ${vp} ${vp === 1 ? 'star' : 'stars'}${word ? `, ${word}` : ''}${me && !board ? '' : `. Rack: ${rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
           const inner = (
             <>
               <i class="dice-st-ord" aria-hidden="true">{k + 1}</i>
               <span class="dice-st-face"><StallFace who={me ? shownAvatar(s.players, p) : pl.avatar} look={pl.look} size={24} /></span>
               <span class="dice-st-id">
-                <span class="dice-st-name">{me ? 'You' : pl.name}</span>
+                <span class="dice-st-name">{me && !named ? 'You' : pl.name}</span>
                 <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b> <b class="dice-st-vp" data-a={`p${p}-vp`}><VpStar />{vp}</b>{word && <span> · {word}</span>}</span>
               </span>
               {me && !board ? <span class="dice-st-own" aria-hidden="true">{ownWord(s, p)}</span>
-                : <span class="dice-st-rack" aria-hidden="true"><Rack stock={stock} slots={shelfSize(pl, s.config)} size={22} label={`${me ? 'Your' : `${pl.name}'s`} shelf`} /></span>}
+                : <span class="dice-st-rack" aria-hidden="true"><Rack stock={stock} slots={shelfSize(pl, s.config)} size={22} label={`${me && !named ? 'Your' : `${pl.name}'s`} rack`} /></span>}
               {!me && <i class="dice-st-go" aria-hidden="true">›</i>}
               {firstAt === p && <i class="dice-st-first" data-a={buying ? 'first-token' : undefined} aria-hidden="true">First</i>}
             </>
@@ -608,6 +610,20 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
         })}
       </div>
       {open !== null && <RivalDrop s={s} p={open} onClose={onClose} mute={mute?.(open) ?? null} />}
+    </div>
+  );
+}
+
+/** Dice Market: a rival's rack in its pop-up, die for die as it stands on the table (on a short phone with five or
+ *  six stalls the rows have no room for racks, so this is where they are read). */
+function RivalRack({ s, p }: { s: GameState; p: number }) {
+  useStockShown();
+  const pl = s.players[p];
+  const stock = shownStock(p, pl.stock);
+  return (
+    <div class="tk-drop-crate dice-rd-rack" aria-label={`Rack: ${rackWords(stock)}`}>
+      <span class="tk-label">Rack</span>
+      <Rack stock={stock} slots={shelfSize(pl, s.config)} size={24} label={`${pl.name}'s rack`} />
     </div>
   );
 }
@@ -651,6 +667,7 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
           The shelf stays secret.
         </span>
       )}
+      {diceOn(s.config) && <RivalRack s={s} p={p} />}
       {buys.length > 0 && (
         <div class="tk-drop-crate tk-drop-buys" aria-label={`Bought today: ${boughtWords(buys)}`}>
           <span class="tk-label">Bought today</span>
@@ -727,7 +744,7 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
       style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
       <Awning p={p} look={pl.look} />
       <div class="tb-dock-head">
-        <b class={`tk-label tk-shelf ${used >= cap ? 'full' : ''}`} aria-label={`Shelf space: ${used} of ${cap} used`}>Your shelf<i> · </i><span>{used} of {cap}</span></b>
+        <b class={`tk-label tk-shelf ${used >= cap ? 'full' : ''}`} aria-label={`${diceMode() ? 'Rack' : 'Shelf'} space: ${used} of ${cap} used`}>{diceMode() ? 'Your rack' : 'Your shelf'}<i> · </i><span>{used} of {cap}</span></b>
         {(pl.trait || pl.upgrades.length > 0) && (
           <span class="tk-dock-marks">
             {pl.trait && <span title={`${TRAITS[pl.trait].title}: ${traitText(pl.trait)}`}><Icon name={TRAIT_ICON[pl.trait]} size={13} /></span>}
@@ -740,7 +757,7 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
         {closing ? <span class="tk-chip warn">{closing}</span> : head && <span class="tb-side" title={head}>{diceMode() ? diceTonight(head) : head.split(' · ').pop()}</span>}
       </div>
       {/* PLAN-142: the rack takes the stall's whole width (dice.css sizes its dice to fit), and an empty place shows */}
-      {diceMode() && <div class="dice-shelf"><Rack cls="mine" size={38} slots={cap} label="Your shelf" stock={rackStock(groups, rest)} /></div>}
+      {diceMode() && <div class="dice-shelf"><Rack cls="mine" size={38} slots={cap} label="Your rack" stock={rackStock(groups, rest)} /></div>}
       <div class={`stk tb-chips ${flashCards ? 'glow' : ''} ${diceMode() ? 'dice-chips' : ''}`}>
         {groups.map(({ f, chips }) => (chips.length && !diceMode()
           ? chips.map((c, i) => (
@@ -985,7 +1002,7 @@ export function Street({ s, viewer, onTip, onScout, away, served, night }: {
   // Five cards fit across a phone; with more, the row scrolls sideways and the next card shows cut off at the edge
   // as a hint. On a desktop the cards stand two by two in the left column (--pairs rows), sized to fit its height.
   return (
-    <div class={`street ${n > 5 ? 'many' : ''}`} style={{ '--pairs': Math.max(1, Math.ceil(n / 2)), '--lines': lines }} aria-label="Today's customers">
+    <div class={`street ${n > 5 ? 'many' : n === 5 ? 'five' : ''}`} style={{ '--pairs': Math.max(1, Math.ceil(n / 2)), '--lines': lines }} aria-label="Today's customers">
       {second.map((c) => <CustomerChar key={c.id} s={s} c={c} kind="waiting" onTip={onTip} rush={rush(c)} gone={fading} />)}
       {fading ? first.map((c) => <CustomerChar key={c.id} s={s} c={c} kind="new" rush={rush(c)} gone />) : first.map(arrived)}
       {before && <CustomerChar key={s.forecast?.id} s={s} c={s.forecast} kind="today" onTip={onTip} />}

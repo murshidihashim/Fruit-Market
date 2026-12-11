@@ -39,7 +39,9 @@ export const LOST_WORD: Record<RushReason, string> = {
 };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const who = (s: GameState, p: number, viewer: number) => (p === viewer ? 'You' : s.players[p]?.name ?? 'A stall');
+/** More than one person plays on this phone (Pass & Play): everything on the shared board names its stall; nobody is "You". */
+export const sharedPhone = (s: GameState): boolean => s.players.filter((p) => p.kind === 'human').length > 1;
+const who = (s: GameState, p: number, viewer: number) => (p === viewer && !sharedPhone(s) ? 'You' : s.players[p]?.name ?? 'A stall');
 const titleOf = (c: { name: string }) => lookOf(c.name).title;
 /** How many pieces a card wants in all. */
 export const cardPieces = (c: Customer): number => (c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0);
@@ -153,7 +155,7 @@ function BoardCard({ s, viewer, c, legal, dim, onPick, rush, stage }: CardProps)
         {wants.map((w) => (
           <span class={`dd-want ${w.fruit}`}>
             <span class="dd-want-pcs">{Array.from({ length: w.qty }, () => <FruitSvg id={w.fruit} size={15} alt="" />)}</span>
-            <b>${priceOf(s, c, w.fruit, w.max)}</b>
+            <b>${priceOf(s, c, w.fruit, w.max)}{w.qty > 1 && <small> each</small>}</b>
           </span>
         ))}
       </span>
@@ -205,14 +207,24 @@ function PriceSheet({ s, viewer, shared, onConfirm }: { s: GameState; viewer: nu
   const asks: Ask[] = rows.map((c) => ({ customer: c.id, price: prices[c.id] ?? maxAsk(s, viewer, c.id) }));
   const why = validateAsks(s, viewer, asks);
   const total = asks.reduce((a, x) => a + x.price, 0);
+  // A row out of sight below must not be missed: while the list can still be scrolled down, a mark says so.
+  const list = useRef<HTMLDivElement>(null);
+  const [below, setBelow] = useState(false);
+  const measure = () => { const el = list.current; if (el) setBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 8); };
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
   const set = (id: number, v: number, max: number) => { fx.tap(); setPrices((p) => ({ ...p, [id]: Math.max(min, Math.min(max, v)) })); };
   return (
-    <div class="dd-sheet" role="group" aria-label="Your asking prices, secret until every stall has set theirs">
+    <div class={`dd-sheet ${rows.length > 2 ? 'tight' : ''}`} role="group" aria-label="Your asking prices, secret until every stall has set theirs">
       <div class="dd-sheet-hd">
         <b class="tk-label">{shared ? `${s.players[viewer]?.name}: your asking prices` : 'Your asking prices'}</b>
-        <span>One total price per customer. Secret until all are in. Most dice wins, then the lowest price.</span>
+        <span>{rows.length > 2 ? `One total price for each of your ${rows.length} customers. Secret until all are in.` : 'One total price per customer. Secret until all are in. Most dice wins, then the lowest price.'}</span>
       </div>
-      <div class="dd-rows">
+      <div class="dd-rows-box">
+      <div class="dd-rows" ref={list} onScroll={measure}>
         {rows.map((c) => {
           const mine = placedBy(s, viewer, c.id);
           const max = maxAsk(s, viewer, c.id);
@@ -251,6 +263,8 @@ function PriceSheet({ s, viewer, shared, onConfirm }: { s: GameState; viewer: nu
             </div>
           );
         })}
+      </div>
+      {below && <span class="dd-more" data-a="dd-more" aria-hidden="true">▼ more below</span>}
       </div>
       <button type="button" class="btn primary big dd-go" data-a="dd-confirm" disabled={!!why} title={why ?? undefined}
         onClick={(e) => { e.stopPropagation(); fx.card(); onConfirm(asks); }}>
@@ -311,7 +325,7 @@ function Totals({ s, viewer }: { s: GameState; viewer: number }) {
         const pl = s.players[t.player];
         const hk = hawker.filter((h) => h.player === t.player).reduce((a, h) => a + h.price, 0);
         return (
-          <div class={`dd-tot ${t.player === viewer ? 'me' : ''}`} role="row">
+          <div class={`dd-tot ${t.player === viewer && !sharedPhone(s) ? 'me' : ''}`} role="row">
             <Swatch p={t.player} who={t.player === viewer ? shownAvatar(s.players, t.player) : pl.avatar} look={pl.look} size={20} />
             <span class="dd-tot-name" role="cell">{who(s, t.player, viewer)}</span>
             <b class="dd-tot-cash" role="cell">+${t.cash}</b>
@@ -330,6 +344,8 @@ export function stepLine(s: GameState, viewer: number, myTurn: boolean, shared: 
   const name = (p: number) => s.players[p]?.name ?? 'A stall';
   if (s.phase === 'stall') {
     if (myTurn) return { step: 'Offer', text: shared ? `${name(viewer)}: tap a die, then a customer` : 'Your turn: tap a die, then a customer' };
+    // (your own turn is about to be handed to you: the board is still showing the last move)
+    if (active === viewer && !shared) return { step: 'Offer', text: 'Your turn next…' };
     return { step: 'Offer', text: active >= 0 ? `${name(active)} is placing…` : 'Placing dice' };
   }
   if (s.phase === 'bid') {

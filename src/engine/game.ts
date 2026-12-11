@@ -1736,8 +1736,19 @@ export function publicView(state: GameState, seat: number, memory: boolean | 'to
  */
 function hideDiceSecrets(s: GameState, seat: number) {
   if (s.phase === 'bid' && s.asks) s.asks = s.asks.map((a, i) => (i === seat || a === null ? a : []));
+  // A card still face down for this stall is folded into the deck list: otherwise the deck's contents alone would
+  // name it (every card that is neither in the deck, in the row, discarded nor collected). The list is then "the
+  // cards this stall has not seen the front of", in no order.
+  const cards = customerCards(s.config);
+  for (const c of [...s.queue, ...s.nextQueue]) {
+    if (!c.walkIn || c.seenBy?.includes(seat)) continue;
+    const i = cards.findIndex((x) => x.name === c.name);
+    if (i >= 0) s.customerDeck.push(i);
+  }
   s.customerDeck.sort((a, b) => a - b);
   s.customerDiscard?.sort((a, b) => a - b);
+  // The game's random state fixes every later shuffle and draw: no view carries it.
+  s.rng = 0;
   s.farmerDeck.sort((a, b) => a - b);
   s.eventDeck.sort((a, b) => a - b);
   s.favourDeck.sort();
@@ -1834,11 +1845,12 @@ function mirrorSteps(s: GameState) {
 function nextOfferTurn(s: GameState, from: number) {
   const n = s.order.length;
   const passed = (s.offerPassed ??= s.players.map(() => false));
+  // Every stall with nothing left to place is passed now, not when its turn comes round: the table sees it at once.
+  s.players.forEach((_, p) => { if (!passed[p] && !canPlaceAny(s, p)) passed[p] = true; });
   for (let k = 1; k <= n; k++) {
     const at = (from + k + n) % n;
     const p = s.order[at];
     if (passed[p]) continue;
-    if (!canPlaceAny(s, p)) { passed[p] = true; continue; }
     s.offerTurn = at;
     mirrorSteps(s);
     return;

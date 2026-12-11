@@ -3,7 +3,7 @@
 // the random seed must never change what they do. Easy, Normal and Hard see the same and differ in skill only. The
 // trading styles (DICE_PROFILES) are for balance simulations: a seat without one plays as the app's seats do.
 import { describe, expect, it } from 'vitest';
-import { DICE_LEVEL, DICE_PROFILES, DICE_PROFILE_IDS, aiStep, autoplay, diceAction, dicePurchase, diceWish } from '../src/engine/ai';
+import { DICE_LEVEL, DICE_PROFILES, DICE_PROFILE_IDS, aiStep, autoplay, diceAction, dicePurchase, diceWish, pickUpgrade } from '../src/engine/ai';
 import { DICE_CUSTOMER_CARDS, FARMER_CARDS, FRUITS, prefOf, type FruitId } from '../src/engine/data';
 import {
   DICE_RULES, activePlayer, beginBuying, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, cardPrice, cardVp, count, diceRules, emptyStock,
@@ -140,6 +140,24 @@ describe('Dice Market computers: legal moves, from public information only', () 
   it('with perks, favour cards and upgrades on as well', () => {
     const r = audit(config(5, 77, { core: false, upgrades: true }));
     expect(r.buys).toBeGreaterThan(50);
+  });
+  it('an upgrade pick never depends on the game\'s hidden random state', () => {
+    let seen = 0, picked = 0;
+    for (const seed of [77, 78, 79]) {
+      let s = newGame(config(5, seed, { core: false, upgrades: true }));
+      for (let i = 0; i < 8000 && s.phase !== 'over'; i++) {
+        if (s.phase === 'evening') for (const p of s.players.keys()) {
+          const u = pickUpgrade(s, p);
+          expect(pickUpgrade(scramble(s, p), p)).toBe(u);
+          seen++;
+          if (u) picked++;
+        }
+        s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
+      }
+      expect(s.phase).toBe('over');
+    }
+    expect(seen).toBeGreaterThan(50);
+    expect(picked).toBeGreaterThan(0);
   });
   it('every trading style plays whole games legally and blind to what is hidden', () => {
     const ids = DICE_PROFILE_IDS;

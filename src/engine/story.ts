@@ -8,7 +8,7 @@ import { FRUIT, JUICE_VALUE, STAGE_WORD, lookOf, prefOf, type FruitId, type Pref
 import {
   diceOn,
   count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, vpOf,
-  type GameState, type LineResult, type NightOutlook, type Offer,
+  type GameState, type LineResult, type NightOutlook, type Offer, type RushOffer,
 } from './game';
 
 export type Tone = 'good' | 'bad' | 'neutral';
@@ -569,9 +569,9 @@ export function heatwaveLine(s: GameState, _p: number): string | null {
  * The morning card's overnight lines, in order: fruit lost, then what the Juice Bar made. One helper for both card
  * layouts (the phone brief and the full card), which each show the loss line today.
  */
-export function overnightLines(lost: number, juice?: NightJuice): { text: string; tone: Tone }[] {
+export function overnightLines(lost: number, juice?: NightJuice, dice = false): { text: string; tone: Tone }[] {
   const out: { text: string; tone: Tone }[] = [];
-  if (lost > 0) out.push({ tone: 'bad', text: `${lost} of your pieces spoiled overnight.` });
+  if (lost > 0) out.push({ tone: 'bad', text: dice ? `${lost} of your dice spoiled overnight.` : `${lost} of your pieces spoiled overnight.` });
   if (juice && juice.pieces > 0) out.push({ tone: 'good', text: `Your Juice Bar made $${juice.dollars} overnight.` });
   return out;
 }
@@ -582,6 +582,7 @@ export interface Recap { best: string[]; worst: string[] }
 
 /** Strongest and weakest moments of the whole game, from the day history. */
 export function gameRecap(s: GameState, viewer: number): Recap {
+  if (diceOn(s.config)) return diceRecap(s, viewer);
   const hist = s.history ?? [];
   const best: { score: number; text: string }[] = [];
   const worst: { score: number; text: string }[] = [];
@@ -627,6 +628,63 @@ export function gameRecap(s: GameState, viewer: number): Recap {
   return { best: best.slice(0, 3).map((x) => x.text), worst: worst.sort((a, b) => b.score - a.score).slice(0, 2).map((x) => x.text) };
 }
 
+/** Why a Dice Market customer bought from `w` and not from the viewer, from the two offers and the rule that decided. */
+function diceLossWords(day: number, who: string, cust: string, w: RushOffer, mine: RushOffer): string {
+  const how = mine.why === 'quantity' ? `offered ${cust} ${w.count} dice to your ${mine.count}`
+    : mine.why === 'price' ? `asked ${cust} for $${w.ask} to your $${mine.ask}`
+    : mine.why === 'freshness' ? `offered ${cust} fresher dice at the same price`
+    : mine.why === 'haggler' ? `was level with you for ${cust} and won as the Haggler`
+    : `was level with you for ${cust} and bought earlier that day`;
+  return `Day ${day}: ${who} ${how} and took the sale.`;
+}
+
+/**
+ * Dice Market 2.0: the same moments from the days' rush results. A customer buys from one stall at its asking price
+ * for all its dice, so a sale is the price paid (never pieces times a price each), and a lost sale is told by the
+ * rule that decided it: more dice, a lower asking price, fresher dice, the Haggler, the earlier buyer.
+ */
+function diceRecap(s: GameState, viewer: number): Recap {
+  const best: { score: number; text: string }[] = [];
+  const worst: { score: number; text: string }[] = [];
+  let bestDay: { day: number; v: number } | null = null;
+  let biggest: { rev: number; day: number; text: string } | null = null;
+  let miss: { lost: number; text: string } | null = null;
+  const h2h = new Map<number, { won: number; lost: number }>();
+  for (const d of s.history ?? []) {
+    const v = d.net?.[viewer] ?? d.income[viewer];
+    if (!bestDay || v > bestDay.v) bestDay = { day: d.day, v };
+    for (const c of d.rush ?? []) {
+      const mine = c.offers.find((o) => o.player === viewer);
+      if (!mine || c.winner === null) continue;
+      const cust = lookOf(c.name).title;
+      if (c.winner === viewer) {
+        const rev = c.paid + c.juice;
+        const kept = c.complete ? ` and kept the card (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : '';
+        if (!biggest || rev > biggest.rev) biggest = { rev, day: d.day, text: `Biggest sale: ${mine.count} ${mine.count === 1 ? 'die' : 'dice'} to ${cust} for $${rev}${kept} (Day ${d.day}).` };
+        for (const o of c.offers) if (o.player !== viewer) { const e = h2h.get(o.player) ?? { won: 0, lost: 0 }; e.won++; h2h.set(o.player, e); }
+      } else {
+        const w = c.offers.find((o) => o.player === c.winner);
+        if (!w) continue;
+        const e = h2h.get(w.player) ?? { won: 0, lost: 0 };
+        e.lost++;
+        h2h.set(w.player, e);
+        if (!miss || mine.ask > miss.lost) miss = { lost: mine.ask, text: diceLossWords(d.day, s.players[w.player].name, cust, w, mine) };
+      }
+    }
+  }
+  if (bestDay && bestDay.v > 0) best.push({ score: bestDay.v, text: `Best day: Day ${bestDay.day}, +$${bestDay.v}.` });
+  if (biggest) best.push({ score: biggest.rev, text: biggest.text });
+  const rivalry = [...h2h.entries()].sort((a, b) => b[1].won - a[1].won)[0];
+  if (rivalry && rivalry[1].won > 0) best.push({ score: rivalry[1].won, text: `You beat ${s.players[rivalry[0]].name} to ${rivalry[1].won} customer${rivalry[1].won > 1 ? 's' : ''}.` });
+  if (miss) worst.push({ score: miss.lost, text: miss.text });
+  const nemesis = [...h2h.entries()].sort((a, b) => b[1].lost - a[1].lost)[0];
+  if (nemesis && nemesis[1].lost >= 2) worst.push({ score: nemesis[1].lost, text: `${s.players[nemesis[0]].name} took ${nemesis[1].lost} customers from you.` });
+  const spoiled = s.players[viewer].stats.spoiled;
+  if (spoiled > 0) worst.push({ score: spoiled, text: `${spoiled} ${spoiled === 1 ? 'die' : 'dice'} spoiled on your rack.` });
+  for (const x of closingLeftovers(s, viewer)) worst.push({ score: x.n, text: x.text });
+  return { best: best.slice(0, 3).map((x) => x.text), worst: worst.sort((a, b) => b.score - a.score).slice(0, 2).map((x) => x.text) };
+}
+
 /**
  * The viewer's fruit still on the shelf when the game ended. Rules 20: it is worth nothing (there is no jam maker),
  * green or ripe.
@@ -634,6 +692,7 @@ export function gameRecap(s: GameState, viewer: number): Recap {
 export function closingLeftovers(s: GameState, viewer: number): { n: number; text: string }[] {
   if (s.phase !== 'over') return [];
   const all = count(s.players[viewer].stock);
+  if (all > 0 && diceOn(s.config)) return [{ n: all, text: `${all} ${all === 1 ? 'die' : 'dice'} left on your rack at the end (worth nothing).` }];
   return all > 0 ? [{ n: all, text: `${all} fruit left unsold at the end (worth $0).` }] : [];
 }
 

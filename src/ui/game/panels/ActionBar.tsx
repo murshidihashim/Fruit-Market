@@ -67,7 +67,7 @@ export function ActionBar({ c, pl, limit, picker, online }: { c: GameController;
           <button class={`btn ghost ${after || dice ? 'undo-after' : ''}`} aria-label={after ? `Undo purchases after ${FAVOURS[after].title}` : 'Undo purchases'} disabled={!canUndo(point, s, active, online)} onClick={c.undo}>↶{after ? <small>after {FAVOURS[after].title}</small> : dice && <small>Undo</small>}</button>
           {/* A free fruit to pick is said on the Done button itself: a hint between the two buttons used to push Done
               along and make it narrower, and they keep their places the whole turn. */}
-          <button class="btn primary big" onClick={() => { fx.tap(); c.endBuy(); }}>{bought ? 'Done buying' : 'Skip buying'} <small class="btn-sub">{freeFruit !== null ? 'pick a free piece' : room === 0 ? 'shelf full' : `${more} more allowed`}</small></button>
+          <button class="btn primary big" onClick={() => { fx.tap(); c.endBuy(); }}>{bought ? 'Done buying' : 'Skip buying'} <small class="btn-sub">{freeFruit !== null ? 'pick a free piece' : room === 0 ? (diceOn(c.s.config) ? 'rack full' : 'shelf full') : `${more} more allowed`}</small></button>
         </>
       )}
       {c.handoffDue && s.phase === 'buy' && <div class="hint-bar" />}
