@@ -28,7 +28,13 @@ export interface PlayerConfig {
   name: string; kind: 'human' | 'ai'; level?: Level; avatar: string; quip?: string;
   /** What this player's shopkeeper and stall wear (slot to look id). Only for show; the rules never read it. */
   look?: Record<string, string>;
+  /** Dice Market 2.0, balance simulations only: the trading style a computer seat plays (see DICE_PROFILES in ai.ts).
+   *  The app never sets it; the rules never read it. */
+  diceProfile?: DiceProfile;
 }
+
+/** The trading styles a Dice Market simulation can give a computer seat (ai.ts says what each does). */
+export type DiceProfile = 'aggressive' | 'premium' | 'discount' | 'mango' | 'diversifier' | 'planner' | 'adaptive' | 'dollar' | 'pauper';
 
 export interface GameConfig {
   players: PlayerConfig[];
@@ -213,6 +219,15 @@ export interface DiceSettings {
   topUp: number;
   /** The lorry's printed load is multiplied by this (rounded up). 1: the printed load. */
   supplyMult: number;
+  /** ... and then this many dice of each fruit are added (or, below 0, taken off; never below none). A simulation's
+   *  lever: 0 by default. A fruit the lorry did not bring stays away. */
+  supplyShift: Record<FruitId, number>;
+  /** Added to what a customer card pays for a die of each fruit (never a guest's fixed price; never below $1). A
+   *  simulation's lever: 0 by default. */
+  priceShift: Record<FruitId, number>;
+  /** A simulation's lever: for a fruit, the price a card pays instead of a printed one (printed price to new price),
+   *  before `priceShift` and the day's event. Empty by default. */
+  priceTable: Partial<Record<FruitId, Record<number, number>>>;
   /** What a die costs at the Wholesale Market, by fruit and freshness (`unripe`: a green die), before today's event
    *  and Bargain Hunter. */
   cost: Record<FruitId, Record<Stage, number>>;
@@ -253,6 +268,9 @@ export const DICE_RULES: DiceSettings = {
   nestEgg: 5,
   topUp: 4,
   supplyMult: 1,
+  supplyShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  priceTable: {},
   cost: {
     blueberry: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
     watermelon: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
@@ -278,7 +296,9 @@ export const DICE_RULES: DiceSettings = {
 
 /** What a game may replace in DICE_RULES: any top-level number, and any part of the cost table, the stars and the
  *  Sharp Ears tip. */
-export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' | 'sharpEars'>> & {
+export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' | 'sharpEars' | 'supplyShift' | 'priceShift'>> & {
+  supplyShift?: Partial<Record<FruitId, number>>;
+  priceShift?: Partial<Record<FruitId, number>>;
   cost?: Partial<Record<FruitId, Partial<Record<Stage, number>>>>;
   vp?: Partial<DiceSettings['vp']>;
   cardVp?: Record<string, number>;
@@ -292,6 +312,8 @@ export function diceRules(c: GameConfig): DiceSettings {
   const cost = Object.fromEntries(FRUITS.map((f) => [f, { ...DICE_RULES.cost[f], ...o.cost?.[f] }])) as DiceSettings['cost'];
   return {
     ...DICE_RULES, ...o, cost,
+    supplyShift: { ...DICE_RULES.supplyShift, ...o.supplyShift },
+    priceShift: { ...DICE_RULES.priceShift, ...o.priceShift },
     vp: { ...DICE_RULES.vp, ...o.vp },
     cardVp: { ...DICE_RULES.cardVp, ...o.cardVp },
     sharpEars: { ...DICE_RULES.sharpEars, ...o.sharpEars },
@@ -636,7 +658,12 @@ export function effectiveMax(s: GameState, w: Want, generous?: boolean): number 
   // An event customer's printed price is final: today's event modifiers are not added a second time (rules 20: nothing
   // is added on the last day either).
   if (w.fixed) return Math.max(1, w.max);
-  const base = s.config.street ? STREET_PRICE[w.fruit] + (generous ? GENEROUS_BONUS : 0) : w.max;
+  let base = s.config.street ? STREET_PRICE[w.fruit] + (generous ? GENEROUS_BONUS : 0) : w.max;
+  // Dice Market 2.0: a simulation may reprice the cards (`priceTable`, `priceShift`); by default nothing changes.
+  if (diceOn(s.config) && s.config.diceRules) {
+    const r = diceRules(s.config);
+    base = (r.priceTable[w.fruit]?.[base] ?? base) + r.priceShift[w.fruit];
+  }
   return Math.max(1, base + priceMod(s, w.fruit));
 }
 
@@ -1245,7 +1272,7 @@ function unloadLorry(s: GameState, card: FarmerCard) {
     if (e?.noFruit === f) n = 0;
     if (e?.supplyMult) n = Math.ceil(n * e.supplyMult);
     // Dice Market 2.0: the printed load (`supplyMult` is 1; a simulation may try another).
-    if (diceOn(s.config)) n = Math.ceil(n * diceRules(s.config).supplyMult);
+    if (diceOn(s.config) && n > 0) n = Math.max(0, Math.ceil(n * diceRules(s.config).supplyMult) + diceRules(s.config).supplyShift[f]);
     if (n <= 0) continue;
     s.delivery[f] = n;
     // Green fruit enters the top of its track; the Seconds Lorry fills each fruit's freshest Okay space.
