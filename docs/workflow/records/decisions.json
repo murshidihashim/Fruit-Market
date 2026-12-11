@@ -3686,6 +3686,31 @@
       "reports": [
         "REP-163"
       ]
+    },
+    {
+      "id": "DEC-149",
+      "title": "Dice Market trial: read at the top, tap at the bottom",
+      "question": "In what order should the Dice Market's table stack its rows, and how should it share a phone's height?",
+      "choice": "Customers, then the stalls with their racks, then the Wholesale Market, then your shelf and the main button. The market's row keeps a least height (two rows of dice and the price tags where the screen allows, one row otherwise) and the stall rows flex between 44 and 27 px. What can be tapped is raised; what cannot lies flat.",
+      "rationale": "Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation. The builder's choices inside that: the trays are the tap targets of the buying turn, so they stand in the thumb's reach beside your shelf; the rivals' racks are read against the customers' cards, so they stand under them, and the choosing sheet then covers only your own shelf. This differs, for this mode only, from the standard game's order (stalls under the market, PLAN-128, the owner's choice there); it is one rule in dice.css and can be put back.",
+      "impact": {
+        "player": "Dice Market only. The trays are nearer the thumb and never lose their price tag on a mid-size phone; rivals' racks stay visible while choosing on phones taller than 760 px.",
+        "technical": "Row order and heights in src/ui/dice.css (.dice-table, --mk-min, flex rows); class set in tableClass (Game.tsx); the sheets follow by measuring (game/reach.ts, unchanged). No engine change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11: \"Act as a senior UI/UX designer and front-end architect. Redesign the current screen/component while strictly preserving the core visual identity, tabletop game aesthetic, and existing assets already in our project.\" Goals named: information hierarchy and grouping; spacing, rhythm and density; interactive affordances and thumb ergonomics; card and token legibility. \"Surgical Evolution, Not a Rebrand.\" Deliverables asked for: a design rationale and layout plan, and the updated implementation.",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-142",
+      "reviewTrigger": "When the owner has seen it on a phone: keep the new order of rows, or put the stalls back under the market.",
+      "reports": [
+        "REP-164"
+      ]
     }
   ],
   "history": [
@@ -5380,6 +5405,10 @@
     {
       "at": "2026-12-11 14:34",
       "text": "1.37.0 published (PLAN-141: the Dice Market table redrawn for the mode): PR 48 merged to main 9756462 after CI passed (checks and build, verify:full); Deploy LIVE game run 61 succeeded 2026-12-11 (verify, deploy, smoke test) and tagged v1.37.0 on 9756462. The live page serves the build that carries 1.37.0. Owner: \"push it live\". The record of 1.36.0 as published reached main in the same merge. Still not done: the owner's own look on a phone, the balance assumptions of REP-159 section 3, renumbering against branch ccr-c53ad95e-f5os1z."
+    },
+    {
+      "at": "2026-12-11 16:05",
+      "text": "Owner asked for a designer's redesign of the current screen that keeps the game's look and assets (hierarchy, spacing, tap targets, legibility). Taken as the Dice Market table. PLAN-142 and DEC-149 approved for building; REP-164 holds the rationale; release candidate 1.38.0. Screens only, no rule change. One point for the owner to confirm: in a Dice Market the stalls now stand above the market (the standard game keeps PLAN-128's order). Not published; no pull request. The record of 1.37.0 as published (commit 582746d) is on the same branch and is not on main yet."
     }
   ]
 }

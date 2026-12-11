@@ -2,7 +2,7 @@
 // While you buy, Undo and Done keep their places the whole time (PLAN-085): they are not taken away while a piece is
 // on its way, and a tap on Done then is kept until the piece has landed.
 import { FAVOURS } from '../../../engine/data';
-import { count, shelfSize, type Player } from '../../../engine/game';
+import { count, diceOn, shelfSize, type Player } from '../../../engine/game';
 import { Face } from '../../art';
 import { fx } from '../../fx';
 import { shownBoughtCount, shownMarket } from '../../tableShown';
@@ -51,6 +51,7 @@ export function ActionBar({ c, pl, limit, picker, online }: { c: GameController;
   const room = pl ? Math.max(0, shelfSize(pl) - count(pl.stock)) : 0;
   const more = Math.min(Math.max(0, limit - bought), room);
   const after = point?.after;
+  const dice = diceOn(s.config);
   return (
     <footer class="actionbar">
       {!quiet && <div class="hint-bar">{beat}</div>}
@@ -62,7 +63,8 @@ export function ActionBar({ c, pl, limit, picker, online }: { c: GameController;
         <>
           {/* S3 (DEC-120): Undo takes back purchases only. After a favour card it says so: it goes back to just after the
               card, which stays played. */}
-          <button class={`btn ghost ${after ? 'undo-after' : ''}`} aria-label={after ? `Undo purchases after ${FAVOURS[after].title}` : 'Undo purchases'} disabled={!canUndo(point, s, active, online)} onClick={c.undo}>↶{after && <small>after {FAVOURS[after].title}</small>}</button>
+          {/* PLAN-142, Dice Market: the arrow alone did not say what the button is, so it carries its word there too */}
+          <button class={`btn ghost ${after || dice ? 'undo-after' : ''}`} aria-label={after ? `Undo purchases after ${FAVOURS[after].title}` : 'Undo purchases'} disabled={!canUndo(point, s, active, online)} onClick={c.undo}>↶{after ? <small>after {FAVOURS[after].title}</small> : dice && <small>Undo</small>}</button>
           {/* A free fruit to pick is said on the Done button itself: a hint between the two buttons used to push Done
               along and make it narrower, and they keep their places the whole turn. */}
           <button class="btn primary big" onClick={() => { fx.tap(); c.endBuy(); }}>{bought ? 'Done buying' : 'Skip buying'} <small class="btn-sub">{freeFruit !== null ? 'pick a free piece' : room === 0 ? 'shelf full' : `${more} more allowed`}</small></button>
