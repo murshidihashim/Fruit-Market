@@ -5372,6 +5372,10 @@
     {
       "at": "2026-12-11 13:55",
       "text": "PLAN-141: npm run verify:full passed at commit b8b4496 (E2E OK, BUDGET OK, leaks: 0, quick match of 4 OK). Still not published; no pull request; the owner has been asked whether to push 1.37.0 live."
+    },
+    {
+      "at": "2026-12-11 14:05",
+      "text": "Owner, asked whether to push release 1.37.0 (the new Dice Market table) to the live game: \"push it live\". Publication of 1.37.0 (PLAN-141) is approved. npm run verify:full passed at commit b8b4496 (E2E OK, leaks: 0). Path: pull request to main, CI, merge, Deploy LIVE game."
     }
   ]
 }
