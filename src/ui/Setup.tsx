@@ -12,7 +12,7 @@
 import { useMemo, useRef, useState, type Dispatch, type StateUpdater } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { RIVALS, type TraitId } from '../engine/data';
-import { DICE_TRAIT_TEXT } from './diceWords';
+import { DICE_TRAIT_TEXT, diceStartWords, diceWinWords } from './diceWords';
 import { DICE_RULES, type GameConfig, type Level, type PlayerConfig } from '../engine/game';
 import { Face } from './art';
 import { CardArt, StallSign } from './cards';
@@ -280,7 +280,8 @@ export function localGame(me: { name: string; avatar: string }, seats: Seat[], k
     }),
   ];
   // PLAN-137: the Dice Market is always DICE_DAYS long, with no standing orders; perks with favour cards, and
-  // upgrades, are its two switches (both off: the plain game the box calls Classic).
+  // upgrades, are its two switches (both off: the plain game the box calls Classic). PLAN-149: the set-up page opens
+  // with both on (DICE_CHOICE).
   if (dice) return { players, days: DICE_DAYS, unripe: true, upgrades: dice.upgrades, events: true, marketDays: false, core: !dice.perks, street: false, pulse: false, seed, dice: true };
   return { players, days, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed };
 }
@@ -288,15 +289,17 @@ export function localGame(me: { name: string; avatar: string }, seats: Seat[], k
 /** PLAN-137: the Dice Market's length (a market week) and its two switches. */
 export const DICE_DAYS = 7;
 export interface DiceChoice { perks: boolean; upgrades: boolean }
+/** PLAN-149: how the Dice Market's switches stand when the set-up page opens: every part of the game on. */
+export const DICE_CHOICE: DiceChoice = { perks: true, upgrades: true };
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',
-  'Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. Equal stars: the most cash.',
+  `Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. ${diceWinWords()}`,
   'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',
   'Price: in secret, set one price for each fruit you offered, the same for every customer. A die priced above a card\'s own price is not sold to that customer. All prices are turned over together.',
   'Rush: each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
   // PLAN-148: nothing stays at the market overnight (unless the mode keeps the older rule).
-  `${DICE_RULES.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} 7 days. Start with $${DICE_RULES.startCash}; from Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
+  `${DICE_RULES.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} 7 days. ${diceStartWords()} From Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
 ];
 
 /**
@@ -313,8 +316,9 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
   const [days, setDays] = useState(days0);
   // PLAN-137: which rules the game is played by (Standard or the Dice Market) and the Dice Market's two switches.
   const [rules, setRules] = useState<'standard' | 'dice'>('standard');
-  const [perks, setPerks] = useState(false);
-  const [upgrades, setUpgrades] = useState(false);
+  // PLAN-149: both start on (the full game); a player may still switch either off.
+  const [perks, setPerks] = useState(DICE_CHOICE.perks);
+  const [upgrades, setUpgrades] = useState(DICE_CHOICE.upgrades);
   // Whose shopkeeper and name the deck shows: you (null), or a person's seat on this phone.
   const [active, setActive] = useState<number | null>(null);
   const order = useMemo(() => RIVALS.map((r) => r.avatar).sort(() => Math.random() - 0.5), []);

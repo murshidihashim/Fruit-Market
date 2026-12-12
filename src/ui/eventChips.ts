@@ -2,6 +2,7 @@
 // morning's news. Worked out from the event's own data (data.ts), so a figure can never disagree with the rule.
 import { FRUIT, type EventCard, type FruitId } from '../engine/data';
 import { LANES } from './boardModel';
+import { diceMode } from './diceMode';
 
 /** Whose money a figure is (PLAN-106): what stalls pay when they buy at the Wholesale Market, or what customers pay. */
 export type Pay = 'market' | 'customer';
@@ -25,7 +26,7 @@ export function newsChips(e: EventCard | null | undefined): NewsChip[] {
   // One fruit's price at the Wholesale Market (Blueberry Glut since rules 18; REP-122 C-06).
   for (const f of LANES) if (e.costFruit?.[f]) out.push({ fruit: f, big: signed(e.costFruit[f]!, true), small: `To buy ${onePiece(f)}`, pay: 'market' });
   if (e.maxPrice) out.push({ big: 'Limit', small: 'On every price', pay: 'customer' });
-  if (e.inspector) out.push({ big: `−$${e.inspector}`, small: 'Per Soft piece' });
+  if (e.inspector) out.push({ big: `−$${e.inspector}`, small: diceMode() ? 'Per Soft die' : 'Per Soft piece' });
   if (e.walkIns) out.push({ big: e.walkIns > 0 ? 'More' : 'Fewer', small: 'Walk-ins today' });
   if (e.extra) out.push({ big: 'Guest', small: 'Joins the row' });
   if (e.noDelivery) out.push({ big: 'No', small: 'Lorry today' });

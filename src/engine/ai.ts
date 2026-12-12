@@ -12,7 +12,7 @@ import {
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
   decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn,
-  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, fruitPricingOn, priceFruits, fruitPriceMax, offerAt,
+  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt,
   type Action, type Ask, type FruitPrices, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
 import { Rng } from './rng';
@@ -745,6 +745,18 @@ export const DICE_AI = {
    *  (the results are public), and the number of such prices it wants to have seen before it does. */
   rivalHabit: 0.5,
   rivalHabitMin: 3,
+  /** PLAN-149, in a game where leftover cash turns into stars at the end (`cashPerStar`): cash is no longer only a
+   *  tie-break, so the allowances above that rest on that are replaced. A star is worth `endVpWorth` dollars, times
+   *  `endVpLate` on the day before the last and `endVpLast` on the last day (in place of `vpWorth`, `vpLate` and
+   *  `vpLast`: the star no longer grows as the end nears) ... (Measured at 4 stalls against the same computer without
+   *  this, 400 games a level: a star at the rule's own $10 lost ground, so it stays at `vpWorth`.) */
+  endVpWorth: 16,
+  endVpLate: 1,
+  endVpLast: 1,
+  /** ... a dollar a stall already has plenty of is worth this much of a dollar (in place of `richCash`) ... */
+  endRichCash: 1,
+  /** ... and a dollar of cost on the last day weighs this much (in place of `lastDayCash`). */
+  endLastDayCash: 1,
 };
 
 /** What a level does with what every stall can see. Information is the same at every level. */
@@ -797,8 +809,11 @@ export interface DiceStyle {
   dollar: boolean;
   /** Spends what it has every day, whatever the dice are worth to it, so that it is the poorest and buys first. */
   spendAll: boolean;
+  /** PLAN-149: does it know that leftover cash turns into stars at the end (in a game where it does)? False: it
+   *  weighs cash as before that rule, as a tie-break only (a simulation's yardstick). */
+  endCash: boolean;
 }
-const DICE_STYLE: DiceStyle = { vp: 1, ask: 1, askFloor: 0, askCap: 1, fresh: false, cheap: false, mango: 1, spread: 0, ahead: 1, reserve: DICE_AI.reserve, dollar: false, spendAll: false };
+const DICE_STYLE: DiceStyle = { vp: 1, ask: 1, askFloor: 0, askCap: 1, fresh: false, cheap: false, mango: 1, spread: 0, ahead: 1, reserve: DICE_AI.reserve, dollar: false, spendAll: false, endCash: true };
 
 /**
  * The trading styles a simulation can seat (never the app: its seats are plain Easy, Normal or Hard).
@@ -806,6 +821,7 @@ const DICE_STYLE: DiceStyle = { vp: 1, ask: 1, askFloor: 0, askCap: 1, fresh: fa
  * mango: goes for mango cards. diversifier: a little of everything, an offer to every customer. planner: buys for
  * tomorrow. adaptive: aggressive when behind on stars, dear when ahead (see `diceStyle`). The last two try to break
  * the game: dollar always asks $1; pauper spends everything and asks little, to stay the poorest and buy first.
+ * tiebreak (PLAN-149): the ordinary computer as it played before leftover cash turned into stars at the end.
  */
 export const DICE_PROFILES: Record<DiceProfile, Partial<DiceStyle>> = {
   aggressive: { vp: 2, ask: 0.6 },
@@ -817,6 +833,7 @@ export const DICE_PROFILES: Record<DiceProfile, Partial<DiceStyle>> = {
   adaptive: {},
   dollar: { dollar: true },
   pauper: { spendAll: true, ask: 0.5, askCap: 0.5, reserve: 0 },
+  tiebreak: { endCash: false },
 };
 export const DICE_PROFILE_IDS = Object.keys(DICE_PROFILES) as DiceProfile[];
 
@@ -955,20 +972,34 @@ function diceRand(v: GameState, p: number, salt: number): number {
   return r.float();
 }
 
+/** PLAN-149: does this seat reckon with leftover cash turning into stars at the end? (The rule is public: it is the
+ *  game's set-up.) */
+const diceCashCounts = (v: GameState, st: DiceStyle): boolean => st.endCash && cashPerStar(v) > 0;
+
 /** What a star is worth to seat `p` today, in dollars. */
 function diceVpWorth(v: GameState, st: DiceStyle): number {
   const left = v.config.days - v.day;
+  if (diceCashCounts(v, st)) return DICE_AI.endVpWorth * st.vp * (left <= 0 ? DICE_AI.endVpLast : left === 1 ? DICE_AI.endVpLate : 1);
   return DICE_AI.vpWorth * st.vp * (left <= 0 ? DICE_AI.vpLast : left === 1 ? DICE_AI.vpLate : 1);
+}
+
+/** Has stall `r` the cash for its next days of buying in hand (cash is public)? On the last day every stall has. */
+function diceRich(v: GameState, r: number): boolean {
+  const left = v.config.days - v.day;
+  return left <= 0 || v.players[r].cash >= DICE_AI.dayBudget * Math.min(2, left);
 }
 
 /** What a further dollar is worth to stall `r` (cash is public): a whole dollar while it is short of its next days'
  *  buying, `richCash` once it has that in hand, in between on the way; on the last day cash only breaks ties. */
-function diceCashWorth(v: GameState, r: number): number {
+function diceCashWorth(v: GameState, r: number, st: DiceStyle): number {
   const left = v.config.days - v.day;
-  if (left <= 0) return DICE_AI.richCash * DICE_AI.lastDayCash;
+  // PLAN-149: where cash turns into stars at the end, a spare dollar keeps `endRichCash` of its worth, last day included.
+  const counts = diceCashCounts(v, st);
+  const rich = counts ? DICE_AI.endRichCash : DICE_AI.richCash;
+  if (left <= 0) return counts ? rich * DICE_AI.endLastDayCash : rich * DICE_AI.lastDayCash;
   const want = DICE_AI.dayBudget * Math.min(2, left);
   const cash = v.players[r].cash;
-  return cash >= want ? DICE_AI.richCash : cash <= want / 2 ? 1 : 1 - (1 - DICE_AI.richCash) * ((cash - want / 2) / (want / 2));
+  return cash >= want ? rich : cash <= want / 2 ? 1 : 1 - (1 - rich) * ((cash - want / 2) / (want / 2));
 }
 
 /** Steps every die ages tonight (today's event is public; later nights are taken as one step each). */
@@ -1065,7 +1096,7 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
   if (buys <= 0 || room <= 0) return null;
   const last = v.day >= v.config.days;
   const vpW = diceVpWorth(v, st);
-  const cashW = last ? DICE_AI.lastDayCash : 1;
+  const cashW = !last ? 1 : diceCashCounts(v, st) ? DICE_AI.endLastDayCash : DICE_AI.lastDayCash;
   const myTurn = v.order.indexOf(p);
   const onRack = (f: FruitId, pos: number): Die => ({ fruit: f, pos: shelfPos(pl, f, pos) });
   // Rivals whose racks already fill a card of today's, and those who may yet buy toward it. With open racks their
@@ -1337,7 +1368,7 @@ function diceAsks(v: GameState, p: number): Ask[] {
     const whole = c.wants.every((w) => mine.filter((x) => x.fruit === w.fruit).length >= w.qty);
     const stars = whole ? c.vp ?? 0 : 0;
     if (!lv.model) {
-      const rich = stars > 0 && diceCashWorth(v, p) <= DICE_AI.richCash;
+      const rich = stars > 0 && diceRich(v, p);
       const share = (DICE_AI.contestedAsk - DICE_AI.contestedVp * stars) * (last ? DICE_AI.contestedLast : rich ? DICE_AI.contestedRich : 1) * st.ask;
       const paid = stars || last ? 0 : mine.reduce((a, x) => a + rules.cost[x.fruit].fresh, 0);
       return fit(Math.max(paid, max * share - 1 + Math.floor(diceRand(v, p, 11 + k) * 3)));
@@ -1352,10 +1383,10 @@ function diceAsks(v: GameState, p: number): Ask[] {
       const h = Number(v.players[p].trait === 'haggler') - Number(v.players[r].trait === 'haggler');
       return h ? h > 0 : v.order.indexOf(p) < v.order.indexOf(r);
     };
-    const dollar = diceCashWorth(v, p);
+    const dollar = diceCashWorth(v, p, st);
     const rivals = counts.map((n, r) => ({ n, r })).filter((x) => x.r !== p && x.n === most).map(({ r }) => {
       const top = maxAsk(v, r, id);
-      const [lo, hi] = last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceCashWorth(v, r) <= DICE_AI.richCash ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp;
+      const [lo, hi] = last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceRich(v, r) ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp;
       return { r, from: Math.max(low, Math.round(top * lo)), to: Math.max(low, Math.round(top * hi)) };
     });
     let pick = { price: cap, gain: -Infinity };
@@ -1446,7 +1477,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     return out;
   }
   // Each rival's offer on each of this stall's customers, under the picture of its prices.
-  const dollar = diceCashWorth(v, p);
+  const dollar = diceCashWorth(v, p, st);
   const vpW = diceVpWorth(v, st);
   const habits = new Map<number, number | null>();
   const habit = (r: number): number | null => { if (!habits.has(r)) habits.set(r, diceHabit(v, r)); return habits.get(r) ?? null; };
@@ -1461,7 +1492,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     let lo = 0;
     let hi = 1;
     if (lv.model) {
-      hi = (last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceCashWorth(v, r) <= DICE_AI.richCash ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp)[1];
+      hi = (last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceRich(v, r) ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp)[1];
       const h = habit(r);
       if (h !== null) { const move = (h - (lo + hi) / 2) * DICE_AI.rivalHabit; lo = Math.max(0, Math.min(1, lo + move)); hi = Math.max(lo, Math.min(1, hi + move)); }
     }

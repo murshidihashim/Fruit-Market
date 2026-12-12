@@ -24,13 +24,17 @@
 //                          N  (no rules)                                         face down, and nothing carried over
 //                        With "marketCarry":false "carried over" is 0 and "spoiled at market" counts the dice the
 //                        lorry took away at night.
+//                        PLAN-149, first step (all part of the game's own rule): "cashPerStar":0 (cash only breaks
+//                        ties), "seatCash":[] (every stall starts with startCash), "fullEvents":false (the 11 events),
+//                        "inspectorFine", "priceControls", "breakdownKeeps". Profile "tiebreak": the computer as it
+//                        weighed cash before. Seats here are table seats, not places in the Day 1 buying order.
 //   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
 //   table=off            leave the readable table out (the JSON line is always printed)
 // Output per configuration: one compact JSON line (prefix "JSON "), then a readable table.
 import { DICE_AI, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
 import { FRUITS, type FruitId } from '../src/engine/data';
 import {
-  activePlayer, beginBuying, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, vpOf, winners,
+  activePlayer, beginBuying, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, cashStars, starsOf, vpOf, winners,
   type DiceOverrides, type DiceProfile, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
 
@@ -106,7 +110,7 @@ class Tally {
   /** Offers; those with a die too dear for the customer; those with no eligible die; those whose placed dice filled
    *  the card; of these, the ones too-dear dice cut to a part order; customers not completed where that happened. */
   offers = 0; offersOut = 0; offersGone = 0; offersWhole = 0; offersCut = 0; cardsCut = 0;
-  vpAll: number[] = []; specialisation: number[] = [];
+  vpAll: number[] = []; cashStars: number[] = []; specialisation: number[] = [];
   notLeadAt3Wins = 0; notLeadAt5Wins = 0;
   levelWins: Record<string, number> = {}; levelSeats: Record<string, number> = {}; levelVp: Record<string, number> = {};
   constructor(n: number) { this.seatWins = new Array<number>(n).fill(0); this.seatVp = new Array<number>(n).fill(0); this.firstBuys = new Array<number>(n).fill(0); }
@@ -327,7 +331,9 @@ function play(o: Options, g: number, t: Tally) {
   }
   if (s.phase !== 'over') throw new Error(`Game did not finish (seed ${cfg.seed})`);
   t.games++;
-  const vps = s.players.map((_, p) => vpOf(s, p));
+  // PLAN-149: a stall's final stars are its customers' stars and one for every whole $10 left (`cashPerStar`).
+  const vps = s.players.map((_, p) => starsOf(s, p));
+  t.cashStars.push(...s.players.map((_, p) => cashStars(s, p)));
   const sorted = [...vps].sort((a, b) => b - a);
   const won = winners(s);
   t.vp.push(sum(vps) / n);
@@ -451,6 +457,8 @@ function report(o: Options, t: Tally) {
       vpByDay: t.vpByDay.map((x) => r1(x / seats)),
       /** PLAN-145. Final stars over every stall of every game; the winner's lead over the second. */
       vp: { mean: r2(mean(t.vpAll)), sd: r2(sd(t.vpAll)), winnerMargin: r2(mean(t.gap)), winnerMarginSd: r2(sd(t.gap)) },
+      /** PLAN-149. Of those final stars, the ones leftover cash gave (a stall's average; 0 with `cashPerStar` 0). */
+      cashStars: r2(mean(t.cashStars)),
       /** The share of a stall's dice sold in the rush that were of its most-sold fruit, averaged over stalls. */
       specialisation: r2(mean(t.specialisation)),
       /** Games won by a stall that was not in the lead after day 3, and after day 5 (a shared win counts by its share). */
@@ -519,6 +527,7 @@ function report(o: Options, t: Tally) {
   line('whole offers cut to part / cards lost so', `${shown(pr.wholeOffersCutToPartPct)} / ${shown(pr.cardsNotCompletedForItPct)} of customers`);
   console.log(' Competition');
   line('final VP: mean / winner / last', `${k.vpMean} / ${k.vpWinner} / ${k.vpLast}`);
+  line('  of which from leftover cash', `${k.cashStars}`);
   line('VP gap first to second', k.gapFirstSecond);
   line('final VP, every stall: mean / sd', `${k.vp.mean} / ${k.vp.sd}   winner's margin ${k.vp.winnerMargin} (sd ${k.vp.winnerMarginSd})`);
   line('specialisation (most-sold fruit, share)', k.specialisation);

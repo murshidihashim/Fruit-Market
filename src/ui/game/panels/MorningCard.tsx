@@ -7,7 +7,7 @@
 // (reach.ts), so nothing needs a scroll on a phone 844 px tall; on a shorter phone it scrolls inside itself.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { EVENT_CARDS, FRUIT, TOP_UP } from '../../../engine/data';
-import { diceOn, diceRules, type GameState } from '../../../engine/game';
+import { count, diceOn, diceRules, type GameState } from '../../../engine/game';
 import { closingNote, overnightLines, type NightJuice } from '../../../engine/story';
 import { hurryUp, resetHurry } from '../../anim';
 import { Fruit } from '../../art';
@@ -54,6 +54,15 @@ export function topUpLine(s: GameState, viewer: number): string | null {
 export function fineLine(s: GameState, viewer: number): string | null {
   if (!s.event?.inspector || !s.dayFines || !s.dayFines.some((x) => x > 0)) return null;
   return s.players.map((pl, i) => (s.dayFines![i] ? `${i === viewer ? 'You were' : `${pl.name} was`} fined $${s.dayFines![i]}` : '')).filter(Boolean).join(' · ');
+}
+
+/** PLAN-149, a Dice Market's Lorry Breakdown: what the market holds on the day no lorry comes (null on any other day
+ *  and in the standard game, whose market always keeps its fruit). */
+export function noLorryLine(s: GameState): string | null {
+  if (!s.event?.noDelivery || !diceOn(s.config)) return null;
+  const left = count(s.market);
+  if (left === 0) return 'The Wholesale Market is empty today.';
+  return `${left} ${left === 1 ? 'die' : 'dice'} from yesterday ${left === 1 ? 'is' : 'are'} still at the Wholesale Market${diceRules(s.config).marketCarry ? '' : ', one step older'}.`;
 }
 
 /** Rules 18: a Mango Windfall's extra mangoes arrive ripe; the rest of the lorry's mangoes are green as always. */
@@ -152,6 +161,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
   const art = s.event ? eventArt(s.event.id) : CALM_ART;
   const ready = useArtReady(art);
   const ripeNote = ripeLine(s);
+  const noLorry = noLorryLine(s);
   const dawn = dawnLines(s, viewer);
   // Today's lorry card. An event may change what it unloads (a Good Harvest, an Apple Blight): the card then keeps
   // its printed rows and a "Today" row shows what really came.
@@ -220,6 +230,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
           ? <b class="tk-label">No lorry today</b>
           : <LorryTicket card={lorry} stalls={s.players.length} today={asPrinted ? undefined : load} green={s.deliveryUnripe} ripeIn={s.deliveryUnripe ? FRUIT[s.deliveryUnripe].unripeSlots : 0} />}
         {ripeNote && <p class="tk-note">{ripeNote}</p>}
+        {noLorry && <p class="tk-note" data-a="no-lorry-note">{noLorry}</p>}
       </div>
       <TomorrowLorry s={s} />
     </div>

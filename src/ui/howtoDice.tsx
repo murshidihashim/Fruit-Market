@@ -5,6 +5,7 @@
 import { FRUIT, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { LANES } from './boardModel';
+import { diceStartWords, diceWinWords } from './diceWords';
 
 /** The number a fruit's die shows when the lorry brings it (its ripe days, and for a fruit that comes Green its green days). */
 const arrives = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
@@ -22,7 +23,7 @@ export function DiceHowTo() {
     <>
       <p>A <b>Dice Market</b> is a 7-day game against the computers or in Pass &amp; Play. Every piece of fruit is a <b>die</b> on your rack.</p>
       <h3 class="ht-h3">Goal</h3>
-      <p><b>The most stars wins.</b> Every customer card prints 1, 2 or 3 stars. Fill a <b>whole</b> card and you keep it, with its stars. Level on stars: the most cash. Dice left at the end are worth nothing.</p>
+      <p><b>The most stars wins.</b> Every customer card prints 1, 2 or 3 stars. Fill a <b>whole</b> card and you keep it, with its stars. {diceWinWords()} Dice left at the end are worth nothing.</p>
       <h3 class="ht-h3">The dice</h3>
       <p>A die's number is the days it has left. {LANES.map((f) => `${FRUIT[f].name} arrives showing ${arrives(f)}`).join(', ')}. 3 or more is Fresh, 2 is Okay, 1 is Soft. A mango showing 5 or 4 is Green and cannot be sold yet.</p>
       <p>Every night each die drops by one. A die at 1 is gone the next morning. Your rack holds {R.rack} dice.</p>
@@ -31,7 +32,7 @@ export function DiceHowTo() {
       <h3 class="ht-h3">Buy</h3>
       <p>In buying order, each stall buys up to {R.buy} dice. {R.marketCarry ? 'What a die costs, Fresh / Okay / Soft:' : 'What a die costs (only the Seconds Lorry brings Okay dice):'}</p>
       <ul>{LANES.map((f) => <li>{R.marketCarry ? cost(f) : costToday(f)}</li>)}</ul>
-      <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} You start with ${R.startCash}; from Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
+      <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} {diceStartWords()} From Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
       <h3 class="ht-h3">Customers</h3>
       <p>One customer for each stall, before events. A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       {R.walkInsDown && <p>Walk-ins are <b>face down</b> while the stalls buy: a card's back shows only which fruits it wants, not how many, the price or the stars. They are turned face up when buying ends.</p>}

@@ -2,7 +2,7 @@
 // sales the game kept (DayRecord), and what to say when the person made no sales at all. Pure: tests read them
 // without a page. Drawn by panels/Results.tsx.
 import { FRUIT, lookOf, type FruitId } from '../../engine/data';
-import { diceOn, winners, type GameState } from '../../engine/game';
+import { cashPerStar, diceOn, winners, type GameState } from '../../engine/game';
 
 const pieces = (f: FruitId, n: number) => `${n} ${(n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}`;
 
@@ -57,8 +57,12 @@ export function decisiveMoment(s: GameState, owner: number): { day: number; text
   const lead = h.map((d) => {
     if (!dice) return leader(d.cash);
     for (const c of d.rush ?? []) if (c.winner !== null) stars[c.winner] += c.vpAwarded;
-    const top = Math.max(...stars);
-    return leader(d.cash.map((c, i) => (stars[i] === top ? c : -1)));
+    // PLAN-149: counted as the end is counted, had the game stopped that evening: every whole $10 one more star, and
+    // the dollars left after that between stalls level on stars.
+    const rate = cashPerStar(s);
+    const all = stars.map((x, i) => x + (rate > 0 ? Math.floor(Math.max(0, d.cash[i]) / rate) : 0));
+    const top = Math.max(...all);
+    return leader(d.cash.map((c, i) => (all[i] === top ? (rate > 0 ? c % rate : c) : -1)));
   });
   let k = h.length - 1;
   if (lead[k] !== w) return null;

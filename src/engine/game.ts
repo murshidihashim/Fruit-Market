@@ -34,7 +34,7 @@ export interface PlayerConfig {
 }
 
 /** The trading styles a Dice Market simulation can give a computer seat (ai.ts says what each does). */
-export type DiceProfile = 'aggressive' | 'premium' | 'discount' | 'mango' | 'diversifier' | 'planner' | 'adaptive' | 'dollar' | 'pauper';
+export type DiceProfile = 'aggressive' | 'premium' | 'discount' | 'mango' | 'diversifier' | 'planner' | 'adaptive' | 'dollar' | 'pauper' | 'tiebreak';
 
 export interface GameConfig {
   players: PlayerConfig[];
@@ -198,8 +198,8 @@ export type Crate = Partial<Record<FruitId, number[]>>;
 export const diceOn = (c: GameConfig): boolean => c.dice === true;
 /** PLAN-137: the number a fruit die shows at a shelf position: the days it has left (1 is its last day). */
 export const dieAt = (pos: number): number => pos + 1;
-/** The events a Dice Market draws from. Price Controls caps a price per fruit (the mode has one asking price per
- *  customer), and the others change supply or fines in ways the mode was not balanced for. */
+/** The 11 events a Dice Market drew from before PLAN-149 (and still does with `fullEvents` off). With `fullEvents` on
+ *  (the rule) the mode draws from all 20: the nine others come as `diceEvent` makes them. */
 export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCraze', 'hotel', 'heatwave', 'priceHike', 'touristBus', 'monsoon', 'kenduri', 'pasarMalam', 'bakeOff'];
 /** Favour cards a Dice Market leaves in the box. Favoured Trade wins tied prices of the standard game, which the mode
  *  does not have. Scout looks at one of today's walk-ins while stalls buy: it was left out when the mode showed them
@@ -209,9 +209,14 @@ export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCr
 export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade', 'scout'];
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  5: PLAN-149 (leftover cash turns into stars at the end, starting cash by Day 1 buying order, all 20 events, and the
+ *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 4;
+export const DICE_VERSION = 5;
+/** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
+ *  under an earlier version keeps the result it ended with. */
+const DICE_CASH_STARS_FROM = 5;
 
 /** Dice Market 2.0: every number of the mode, in one place. A game may replace any of them through
  *  `GameConfig.diceRules` (see `diceRules`); nothing in the mode reads a number from anywhere else, except what a perk,
@@ -219,6 +224,23 @@ export const DICE_VERSION = 4;
 export interface DiceSettings {
   /** Cash each stall starts with ... */
   startCash: number;
+  /** PLAN-149: ... or, when this list is not empty, by its place in the Day 1 buying order (the first entry is the
+   *  first buyer's; a place past the end of the list gets the last entry). Empty: every stall starts with `startCash`. */
+  seatCash: number[];
+  /** PLAN-149: when the game ends, every whole this-many dollars a stall has left counts as one more star; the
+   *  dollars left over after that are the first tie-break. 0: cash is not counted as stars (it only breaks ties). */
+  cashPerStar: number;
+  /** PLAN-149: does the mode draw from all 20 event cards (true) or only from the 11 of `DICE_EVENTS`? */
+  fullEvents: boolean;
+  /** PLAN-149, Health Inspector in this mode: the fine for each Soft die on a rack at dawn. */
+  inspectorFine: number;
+  /** PLAN-149, Price Controls in this mode: every customer card pays this much less for each die that day (never
+   *  below $1). The card's printed limits are standard-game prices and are not used. */
+  priceControls: number;
+  /** PLAN-149, Lorry Breakdown in this mode: no lorry comes, and the dice nobody bought yesterday are still at the
+   *  Wholesale Market, one step older (true). False: as the card prints, which with nothing kept overnight
+   *  (`marketCarry` off) is an empty market. */
+  breakdownKeeps: boolean;
   /** ... and what Nest Egg adds to it. */
   nestEgg: number;
   /** Favour cards the Charmer starts with in this mode. */
@@ -295,6 +317,12 @@ export interface DiceSettings {
 
 export const DICE_RULES: DiceSettings = {
   startCash: 10,
+  seatCash: [10, 11, 12, 12, 13, 13],
+  cashPerStar: 10,
+  fullEvents: true,
+  inspectorFine: 1,
+  priceControls: 1,
+  breakdownKeeps: true,
   nestEgg: 3,
   charmerStart: 2,
   topUp: 4,
@@ -335,6 +363,27 @@ export const DICE_RULES: DiceSettings = {
   fruitPricing: true,
   ceiling: 'out',
 };
+
+/** PLAN-149: what a game sets in `GameConfig.diceRules` to play by the rules before that package's first step (cash
+ *  only breaks ties, every stall starts with `startCash`, 11 events). For tests and simulations. */
+export const DICE_BEFORE_149A = { seatCash: [] as number[], cashPerStar: 0, fullEvents: false } as const;
+
+/** PLAN-149: the cash stall `place` in the Day 1 buying order (0 is the first buyer) starts with. */
+export function diceStartCash(r: DiceSettings, place: number): number {
+  return r.seatCash.length ? r.seatCash[Math.min(Math.max(0, place), r.seatCash.length - 1)] : r.startCash;
+}
+
+/** PLAN-149: an event card as a Dice Market plays it. The Health Inspector fines `inspectorFine` for each Soft die;
+ *  Price Controls takes `priceControls` off what every card pays for a die (its printed limits belong to the standard
+ *  game's prices); every other card is as printed (Lorry Breakdown: see `breakdownKeeps`). */
+export function diceEvent(r: DiceSettings, card: EventCard): EventCard {
+  if (card.id === 'inspector') return { ...card, inspector: r.inspectorFine };
+  if (card.id === 'priceControls') {
+    const { maxPrice: _limits, ...rest } = card;
+    return { ...rest, priceAll: -r.priceControls };
+  }
+  return card;
+}
 
 /** PLAN-145: are the stalls' uncommitted dice hidden from each other in this game? (Never outside a Dice Market.) */
 export const rackHidden = (c: GameConfig): boolean => diceOn(c) && diceRules(c).hiddenRacks;
@@ -1041,9 +1090,13 @@ function eventWalkIns(s: GameState) {
   if (k < 0) for (const c of s.queue.splice(Math.max(0, s.queue.length + k))) underDeck(s, c);
 }
 
+/** Is this event in the game's deck? Every card, except in a Dice Market that keeps to its older 11 (`fullEvents` off). */
+const inEventDeck = (c: GameConfig, id: EventCard['id']): boolean => !diceOn(c) || diceRules(c).fullEvents || DICE_EVENTS.includes(id);
+
 function drawEvent(s: GameState): EventCard {
-  if (s.eventDeck.length === 0) s.eventDeck = withRng(s, (r) => r.shuffle(EVENT_CARDS.map((_, i) => i).filter((i) => !diceOn(s.config) || DICE_EVENTS.includes(EVENT_CARDS[i].id))));
-  return EVENT_CARDS[s.eventDeck.shift()!];
+  if (s.eventDeck.length === 0) s.eventDeck = withRng(s, (r) => r.shuffle(EVENT_CARDS.map((_, i) => i).filter((i) => inEventDeck(s.config, EVENT_CARDS[i].id))));
+  const card = EVENT_CARDS[s.eventDeck.shift()!];
+  return diceOn(s.config) ? diceEvent(diceRules(s.config), card) : card;
 }
 
 /** Next favour card. When the deck runs out, the played cards are shuffled back in (cards still in hands stay there), as on a table. */
@@ -1078,7 +1131,9 @@ function age(stock: Stock, steps: number): number {
 function applyTrait(s: GameState, p: number, t: TraitId) {
   const pl = s.players[p];
   pl.trait = t;
-  if (t === 'nestegg') pl.cash = diceOn(s.config) ? diceRules(s.config).startCash + diceRules(s.config).nestEgg : (stageCash(s, p) ?? START_CASH) + NEST_EGG_BONUS;
+  // PLAN-149: in a Dice Market the Nest Egg's bonus goes on top of the stall's own starting cash (by its place in the
+  // Day 1 buying order).
+  if (t === 'nestegg') pl.cash = diceOn(s.config) ? diceStartCash(diceRules(s.config), s.order.indexOf(p)) + diceRules(s.config).nestEgg : (stageCash(s, p) ?? START_CASH) + NEST_EGG_BONUS;
   if (t === 'charmer' && partOn(s.config, 'favours')) for (let k = 0; k < (diceOn(s.config) ? diceRules(s.config).charmerStart : CHARMER_START_FAVOURS); k++) { const f = drawFavour(s); if (f) pl.favours.push(f); }
   s.dayStartCash = s.players.map((x) => x.cash);
   s.log.push(`${pl.name} took the perk ${TRAITS[t].title}`);
@@ -1165,7 +1220,7 @@ export function newGame(config: GameConfig): GameState {
     market: emptyStock(config.unripe),
     farmerDeck: r.shuffle(FARMER_CARDS.map((_, i) => i)),
     customerDeck: r.shuffle(customerCards(config).map((_, i) => i)),
-    eventDeck: r.shuffle(EVENT_CARDS.map((_, i) => i)).filter((i) => !diceOn(config) || DICE_EVENTS.includes(EVENT_CARDS[i].id)),
+    eventDeck: r.shuffle(EVENT_CARDS.map((_, i) => i)).filter((i) => inEventDeck(config, EVENT_CARDS[i].id)),
     favourDeck: r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !DICE_NO_FAVOURS.includes(f)),
     event: null,
     nextEvent: null,
@@ -1204,6 +1259,12 @@ export function newGame(config: GameConfig): GameState {
   s.forecast = drawCustomer(s, false, 1);
   for (let i = 0; i < walkInsOn(s, 1, null); i++) drawInto(s, s.queue, 1);
   startDay(s);
+  // PLAN-149, Dice Market: Day 1's buying order is now known, and each stall's starting cash goes by its place in it
+  // (the later buyers start with a little more).
+  if (diceOn(config)) {
+    s.order.forEach((p, place) => { s.players[p].cash = diceStartCash(diceRules(config), place); });
+    s.dayStartCash = s.players.map((p) => p.cash);
+  }
   // A character's perk applies at once. Otherwise computer shops pick their trait straight away; people pick on the first morning.
   s.players.forEach((pl, i) => {
     const perk = perks[i];
@@ -1270,6 +1331,9 @@ function startDay(s: GameState) {
   s.phase = 'morning';
   stageDawn(s);
   drawTodaysEvent(s);
+  // PLAN-149: nightfall left yesterday's unsold dice at the market, one step older, in case today is a Lorry Breakdown
+  // (`breakdownKeeps`); on any other day the lorry has taken them away (PLAN-148).
+  if (diceOn(s.config) && !diceRules(s.config).marketCarry && !(s.event?.noDelivery && diceRules(s.config).breakdownKeeps)) for (const f of FRUITS) s.market[f].fill(0);
   // PLAN-147: in a Dice Market today's walk-ins stay face down while stalls buy, as in the standard game. With the
   // switch off they are face up from the morning: every stall has seen each of today's walk-ins.
   if (diceOn(s.config) && !diceRules(s.config).walkInsDown) for (const c of s.queue) c.seenBy = s.players.map((_, i) => i);
@@ -1315,7 +1379,7 @@ function drawTodaysEvent(s: GameState) {
     eventWalkIns(s);
   } else if (s.day > 1 && s.config.events) {
     s.event = drawEvent(s);
-    if (s.day === s.config.days && s.event.inspector) s.event = drawEvent(s);
+    if (s.day === s.config.days && (s.event.inspector || s.event.id === 'inspector')) s.event = drawEvent(s);
     // Rules 18: Mango Craze is never the event of a mango-free day (its guest could not be served): the card goes to
     // the bottom of the deck and another is turned over.
     if (mangoFree(s, s.day) && s.event.id === 'mangoCraze') {
@@ -2275,9 +2339,42 @@ export function askOf(s: GameState, p: number, customerId: number): number | nul
   return s.asks?.[p]?.find((a) => a.customer === customerId)?.price ?? null;
 }
 
-/** A stall's stars: the VP of the customer cards it completed. */
+/** A stall's stars from customers: the VP of the customer cards it completed. */
 export function vpOf(s: GameState, p: number): number {
   return (s.players[p]?.cards ?? []).reduce((a, c) => a + c.vp, 0);
+}
+
+/** PLAN-149: the dollars that make one more star at the end of this game (0: cash is not counted as stars). A game
+ *  finished under the rules before PLAN-149 keeps its result. */
+export function cashPerStar(s: GameState): number {
+  if (!diceOn(s.config)) return 0;
+  if (s.phase === 'over' && (s.diceVersion ?? 0) < DICE_CASH_STARS_FROM) return 0;
+  return Math.max(0, Math.floor(diceRules(s.config).cashPerStar));
+}
+
+/** PLAN-149: the stars stall `p`'s leftover cash is worth: one for every whole `cashPerStar` dollars. Cash is counted
+ *  once, when the game is over: 0 before that (see `cashStarsNow` for "if the game ended now"). */
+export function cashStars(s: GameState, p: number): number {
+  return s.phase === 'over' ? cashStarsNow(s, p) : 0;
+}
+
+/** PLAN-149: the stars stall `p`'s cash would be worth if the game ended now. */
+export function cashStarsNow(s: GameState, p: number): number {
+  const rate = cashPerStar(s);
+  return rate > 0 ? Math.floor(Math.max(0, s.players[p]?.cash ?? 0) / rate) : 0;
+}
+
+/** PLAN-149: the dollars stall `p` has left once its cash has been counted as stars: the first tie-break. Before the
+ *  game is over, all its cash. */
+export function cashLeft(s: GameState, p: number): number {
+  const cash = s.players[p]?.cash ?? 0;
+  const rate = cashPerStar(s);
+  return s.phase === 'over' && rate > 0 ? cash - cashStars(s, p) * rate : cash;
+}
+
+/** PLAN-149: a stall's score in a Dice Market: its stars from customers and, once the game is over, from its cash. */
+export function starsOf(s: GameState, p: number): number {
+  return vpOf(s, p) + cashStars(s, p);
 }
 
 /**
@@ -2957,8 +3054,12 @@ function nightfall(s: GameState): GameState {
   // Fruit nobody bought stays at the market and ages with the night, so tonight's event changes it as it changes a
   // shelf; what falls off the end is gone. PLAN-148: in a Dice Market the lorry takes it all away instead (whatever
   // tonight's event), unless the game keeps the older rule (`marketCarry`).
-  if (diceOn(s.config) && !diceRules(s.config).marketCarry) for (const f of FRUITS) s.market[f].fill(0);
-  else age(s.market, Math.max(0, 1 + heat));
+  // PLAN-149: tomorrow's event is not drawn yet. Should it be a Lorry Breakdown that keeps yesterday's dice
+  // (`breakdownKeeps`), they are needed one step older (whatever tonight's event); `startDay` clears them otherwise.
+  if (diceOn(s.config) && !diceRules(s.config).marketCarry) {
+    if (diceRules(s.config).breakdownKeeps) age(s.market, 1);
+    else for (const f of FRUITS) s.market[f].fill(0);
+  } else age(s.market, Math.max(0, 1 + heat));
   // Shade Cloth: a computer shop (or a person who did not choose) shades the fruit with the most to lose.
   s.players.forEach((pl, p) => { if (pl.trait === 'keeper' && (pl.kind === 'ai' || pl.shade === undefined)) pl.shade = shadePick(s, p); });
   for (const pl of s.players) ageShop(s, pl);
@@ -3036,17 +3137,18 @@ export function notSoCount(stock: Stock): number {
 
 /** The stalls from first to last: most cash, then most fruit sold. Stalls level on both keep their seat order here,
  *  but they are not ranked against each other: see `winners` and `places`. Dice Market 2.0: most stars (VP), then
- *  most cash. */
+ *  most cash. PLAN-149: when the game is over every whole $10 of cash is one more star (`cashStars`) and the dollars
+ *  left after that break ties (`cashLeft`); during the game cash is not counted as stars. */
 export function ranking(s: GameState): number[] {
   const seats = s.players.map((_, i) => i);
-  if (diceOn(s.config)) return seats.sort((a, b) => vpOf(s, b) - vpOf(s, a) || s.players[b].cash - s.players[a].cash);
+  if (diceOn(s.config)) return seats.sort((a, b) => starsOf(s, b) - starsOf(s, a) || cashLeft(s, b) - cashLeft(s, a));
   return seats.sort((a, b) => s.players[b].cash - s.players[a].cash || s.players[b].stats.sold - s.players[a].stats.sold);
 }
 
 /** Are two stalls level at the end: the same cash and the same number of fruit sold? In a Dice Market: the same stars
  *  and the same cash. */
 function level(s: GameState, a: number, b: number): boolean {
-  if (diceOn(s.config)) return vpOf(s, a) === vpOf(s, b) && s.players[a].cash === s.players[b].cash;
+  if (diceOn(s.config)) return starsOf(s, a) === starsOf(s, b) && cashLeft(s, a) === cashLeft(s, b);
   return s.players[a].cash === s.players[b].cash && s.players[a].stats.sold === s.players[b].stats.sold;
 }
 

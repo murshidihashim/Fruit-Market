@@ -92,7 +92,10 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain(`<h2>${DICE_HOWTO_TITLE}</h2>`);
     expect(html).toContain('The most stars wins.');
     expect(html).not.toContain('Most cash wins.');
-    expect(html).toContain(`You start with $${DICE_RULES.startCash}; from Day 2 a stall with less than $${DICE_RULES.topUp} is topped up to $${DICE_RULES.topUp}.`);
+    // PLAN-149: starting cash by Day 1's buying order, and leftover cash counted as stars at the end
+    expect(html).toContain(`Starting cash goes by Day 1's buying order: first $10, second $11, third and fourth $12, fifth and sixth $13. From Day 2 a stall with less than $${DICE_RULES.topUp} is topped up to $${DICE_RULES.topUp}.`);
+    expect(html).toContain('When the game ends, every $10 you have left is 1 more star. Equal stars: the most cash left over after that.');
+    expect(html).not.toContain('Level on stars: the most cash.');
     // PLAN-148: nothing stays at the market overnight, so the page lists what a die costs on the day it arrives
     expect(html).toContain('Blueberry $2 (Okay $1)');
     expect(html).toContain('Mango $4 (arrives Green)');

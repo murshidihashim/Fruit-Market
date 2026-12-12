@@ -7,7 +7,7 @@
 import { FRUIT, JUICE_VALUE, STAGE_WORD, lookOf, prefOf, type FruitId, type Pref } from './data';
 import {
   diceOn,
-  count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, vpOf,
+  count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, starsOf, cashLeft,
   type GameState, type LineResult, type NightOutlook, type Offer, type RushOffer,
 } from './game';
 
@@ -503,8 +503,10 @@ export function standing(s: GameState, viewer: number): Standing {
     const ord = ['1st', '2nd', '3rd', '4th', '5th', '6th'][rank - 1];
     const other = rank === 1 ? order.find((i) => i !== viewer) : order[order.indexOf(viewer) - 1];
     if (other === undefined) return { rank, of: order.length, leader, gap: 0, text: 'Leading' };
-    const stars = Math.abs(vpOf(s, viewer) - vpOf(s, other));
-    const cash = Math.abs(me - s.players[other].cash);
+    // PLAN-149: once the game is over the stars include the ones leftover cash turned into, and the cash is what is
+    // left after that (during the game: customers' stars and all the cash, as before).
+    const stars = Math.abs(starsOf(s, viewer) - starsOf(s, other));
+    const cash = Math.abs(cashLeft(s, viewer) - cashLeft(s, other));
     const by = stars > 0 ? `${stars} ${stars === 1 ? 'star' : 'stars'}` : `level on stars, $${cash}`;
     const text = stars === 0 && cash === 0 ? `Tied with ${s.players[other].name}` : `${ord} · ${by} ${rank === 1 ? 'ahead of' : 'behind'} ${s.players[other].name}`;
     return { rank, of: order.length, leader, gap: stars > 0 ? stars : cash, text };

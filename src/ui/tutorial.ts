@@ -35,7 +35,7 @@ export const DICE_TIPS: Tip[] = [
   { id: `${DICE}bid`, title: 'Secret prices', text: 'Set one price for each fruit you offered. It is the same for every customer, and each customer\'s total is worked out for you. Price a fruit above what a card pays and those dice come back unsold. Rivals see your prices only at the rush.' },
   { id: `${DICE}reveal`, title: 'The rush', text: 'Each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. Fill the whole card and you keep it, with its stars. Dice that lose go back to their rack.' },
   { id: `${DICE}evening`, title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
-  { id: `${DICE}day2`, title: 'From Day 2', text: 'From now on the poorest stall buys first, then the others clockwise. The most stars after the last day wins; level on stars, the most cash.' },
+  { id: `${DICE}day2`, title: 'From Day 2', text: `From now on the poorest stall buys first, then the others clockwise. The most stars after the last day wins.${DICE_RULES.cashPerStar > 0 ? ` Every $${DICE_RULES.cashPerStar} you have left then is 1 more star.` : ' Level on stars, the most cash.'}` },
 ];
 
 function load(): string[] {
