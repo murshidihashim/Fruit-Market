@@ -201,8 +201,11 @@ export const dieAt = (pos: number): number => pos + 1;
 /** The events a Dice Market draws from. Price Controls caps a price per fruit (the mode has one asking price per
  *  customer), and the others change supply or fines in ways the mode was not balanced for. */
 export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCraze', 'hotel', 'heatwave', 'priceHike', 'touristBus', 'monsoon', 'kenduri', 'pasarMalam', 'bakeOff'];
-/** Favour cards a Dice Market leaves in the box: Favoured Trade wins tied prices of the standard game, and Scout looks
- *  at one of today's walk-ins (they are all face up). */
+/** Favour cards a Dice Market leaves in the box. Favoured Trade wins tied prices of the standard game, which the mode
+ *  does not have. Scout looks at one of today's walk-ins while stalls buy: it was left out when the mode showed them
+ *  face up from the morning (as it still does with `walkInsDown` off). With `walkInsDown` on they are face down while
+ *  stalls buy, so that reason no longer holds and the card would have a use; it stays out only because the mode's
+ *  favour deck has not been planned again (whether to put it back is a separate decision, not part of PLAN-148). */
 export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade', 'scout'];
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
@@ -2383,7 +2386,10 @@ function resolveDice(s: GameState) {
     pay(win.player, card.paid + card.juice + premium);
     pl.stats.sold += win.count;
     pl.stats.bestSale = Math.max(pl.stats.bestSale, byFruit ? Math.max(...win.dice.map((d) => linePrice(win, d.fruit))) : perDie(win));
-    // Sharp Ears, as before: once a day, on a sale to a walk-in the stall has seen (every stall sees today's from dawn).
+    // Sharp Ears: once a day, on a sale to a walk-in whose front the stall has seen, as the perk's text says. With
+    // `walkInsDown` off every stall has seen each of today's walk-ins from dawn (`startDay`), so this is its first
+    // sale to any walk-in. With it on (PLAN-147) the walk-ins turn face up for the table when buying ends but that
+    // does not count as "seen": only a walk-in the stall itself looked at (its evening peek, or Gossip) tips it.
     if (c.walkIn && pl.trait === 'earful' && !earTipped.has(win.player) && c.seenBy?.includes(win.player)) {
       earTipped.add(win.player);
       const tip = s.players.length >= 3 ? rules.sharpEars.more : rules.sharpEars.two;
