@@ -9,6 +9,8 @@ import { FirstTimePopup, dismissFirstTime, firstTimeMoment, showFirstTime } from
 import { fx } from '../fx';
 import { HowTo } from '../HowTo';
 import { ReactButton, ReactionBubbles, ReactPicker, useMutes } from '../Reactions';
+import { DiceCustomers, buyLine } from '../diceBuy';
+import { PhaseBar } from '../dicePoster';
 import { Street, Tomorrow } from '../table';
 import { OrderStrip } from './panels/OrderPanel';
 import { Results } from './panels/Results';
@@ -45,6 +47,26 @@ export function StreetRows({ s, c }: { s: GameState; c: GameController }) {
       <Street s={s} viewer={viewer} onTip={(x) => c.setTip(x)} onScout={c.scout !== null && c.activeHuman ? c.pickWalkIn : undefined}
         away={show?.card.customerId} served={show?.served} night={c.night ? c.nightSlide : undefined} />
       <OrderStrip s={s} viewer={viewer} />
+    </section>
+  );
+}
+
+/**
+ * PLAN-146, Dice Market: what lies under the top bar from the morning to the last purchase. The Tomorrow strip at its
+ * full width, the step bar (one fixed height), then today's customers as poster cards. `me`: the stall whose rack the
+ * cards' bands speak of (null: nobody's); `opening`, `mine`, `now`: as `buyLine`.
+ */
+export function DiceBuyTop({ s, c, me, opening, mine, now }: { s: GameState; c: GameController; me: number | null; opening: boolean; mine: boolean; now: number | null }) {
+  const { viewer } = c;
+  const shared = c.humans.length > 1;
+  const line = buyLine(s, viewer, { opening, mine, now, shared });
+  return (
+    <section class="dz-top" data-a="street">
+      <div class="dz-tm"><Tomorrow s={s} viewer={viewer} onTip={(x) => c.setTip(x)} /></div>
+      <PhaseBar step={line.step} text={line.text} turn={line.turn} />
+      <div class="dz-body">
+        <DiceCustomers s={s} me={me} canPick={s.phase === 'buy' && me !== null && !opening && (mine || s.order.indexOf(me) > s.turn)} onScout={c.scout !== null && c.activeHuman ? c.pickWalkIn : undefined} />
+      </div>
     </section>
   );
 }

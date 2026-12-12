@@ -275,3 +275,47 @@ button.dice-tm-card { cursor: pointer; }
   .dice-table.coach-row > .coach { grid-area: coach !important; align-self: stretch !important; margin: 6px auto 4px !important; }
 }
 @media not all and (min-width: 900px) and (min-height: 560px) { @media (max-height: 599px) { .dice-table.coach-row { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto !important; } } }
+
+/* ---------- PLAN-146: the buying side of the day (diceBuy.tsx; its own classes are in diceBuy.css) ----------
+   What is here is what that side changes on parts that belong to other sheets: the table's rows, the market's box,
+   the top bar's rank and cash as a button, and the stalls as a sheet. */
+.dice-table.dz-buy { --mk-min: 232px; grid-template-rows: max-content max-content max-content minmax(var(--mk-min), 1fr) max-content max-content max-content !important; }
+.dice-table.dz-buy.dz-opening { --mk-min: 180px; }
+.dice-table.dz-buy > .centre > .market-stall { padding: 6px 12px 6px !important; gap: 4px !important; justify-content: flex-start; }
+.dice-table.dz-buy.ph-morning > .centre > .market-stall { display: none !important; }
+/* A screen too short for the buying side (under 820px): nothing is squeezed. The table grows to what it holds and the
+   page scrolls; the top bar stays at the top, your rack and the main button stay at the bottom (sticky). */
+@media (max-height: 819px) {
+  .dice-table.dz-buy:not(.ph-morning) {
+    --dz-act: calc(56px + max(8px, env(safe-area-inset-bottom)));
+    height: auto !important; min-height: 100%; overflow: visible !important;
+    grid-template-rows: max-content max-content max-content max-content max-content max-content max-content !important;
+  }
+  .dice-table.dz-buy:not(.ph-morning) > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+  .dice-table.dz-buy:not(.ph-morning) > .actionbar { position: sticky !important; bottom: 0 !important; z-index: 7 !important; box-sizing: border-box !important; height: var(--dz-act) !important; padding: 4px 12px max(8px, env(safe-area-inset-bottom)) !important; }
+  .dice-table.dz-buy:not(.ph-morning) > .actionbar .btn, .dice-table.dz-buy:not(.ph-morning) > .actionbar .hint-bar { min-height: 44px !important; }
+  .dice-table.dz-buy:not(.ph-morning) > .my-stall { position: sticky !important; bottom: var(--dz-act) !important; z-index: 7 !important; }
+  /* (the market's box is a size container on the standard table, which has no height of its own: not here) */
+  .dice-table.dz-buy:not(.ph-morning) > .centre > .market-stall { overflow: visible !important; container-type: normal !important; }
+}
+/* the top bar's rank and cash: a button that opens the stalls */
+.dice-table .dice-peek-btn { all: unset; box-sizing: border-box; min-height: 44px; min-width: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; justify-self: end; padding-right: 10px !important; }
+.dice-table .dice-peek-btn:focus-visible { outline: 3px solid var(--tk-yel); outline-offset: -3px; }
+.dice-peek-chev { flex: none; width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid var(--tk-yel); border-bottom: 0; }
+.dice-peek-chev.up { transform: rotate(180deg); }
+/* the stalls' sheet: it hangs under the top bar, over the table */
+.dice-peek { position: fixed; inset: 0; z-index: 30; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; padding-top: calc(52px + env(safe-area-inset-top)); background: color-mix(in srgb, var(--tk-ink) 45%, transparent); }
+.dice-peek-box { box-sizing: border-box; max-height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; overflow-y: auto; background: var(--tk-paper); color: var(--tk-ink); border-bottom: 3px solid var(--tk-ink); box-shadow: 0 6px 0 color-mix(in srgb, var(--tk-ink) 30%, transparent); }
+.dice-peek-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dice-peek-x { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; box-shadow: inset 0 0 0 2px var(--tk-ink); font: 800 1.125rem/1 var(--tk-txt); }
+.dice-peek-x:focus-visible { outline: 3px solid var(--tk-yel); }
+/* the bar's words while the lorry unloads or a rival buys: two lines, and "Tap to skip" beside the first */
+.dice-table > .actionbar .dz-hint { flex-direction: column !important; gap: 3px !important; align-items: flex-start !important; text-align: left; padding: 0 2px; }
+.dice-table > .actionbar .dz-hint > small { font: 600 0.6875rem/1.2 var(--tk-txt); font-style: normal; color: var(--tk-slate); }
+.dice-table > .actionbar .btn.dz-skip { flex: none !important; padding: 0 16px !important; }
+/* the stalls' list inside the sheet (it is the table's own list, table.tsx): one column, its own label left out */
+.dice-peek-box > .seats { all: unset; position: relative; display: flex !important; flex-direction: column; min-width: 0; }
+.dice-peek-box > .seats > .dice-st-top { display: none; }
+.dice-peek-box .dice-stalls { overflow: visible; }
+.dice-peek-box .dice-st { flex: none; min-height: 44px; }
+.dice-peek-hd > .dice-st-hint { flex: 1 1 auto; }

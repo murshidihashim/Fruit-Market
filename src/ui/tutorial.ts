@@ -13,7 +13,7 @@ export interface Tip { id: string; title: string; text: string }
 export const TIPS: Tip[] = [
   { id: 'morning', title: 'Morning', text: 'Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s. Tap Start buying.' },
   { id: 'buy', title: 'Your turn to buy', text: 'Tap a fruit to buy, freshest at the top. Buy what the customers want. Fresher costs more, but customers pay more for it.' },
-  { id: 'bought', title: 'On your shelf', text: 'It\'s on your shelf. Tap Done buying when you\'re finished.' },
+  { id: 'bought', title: 'On your shelf', text: 'It\'s on your shelf. Tap Done buying when you\'re finished. Your cash, top right, opens the list of stalls.' },
   { id: 'stall', title: 'Fill your crate', text: 'Tap + beside a row to put that piece in your crate. Only pieces in your crate can sell today. Rivals see how many, not which fruit.' },
   { id: 'bid', title: 'Secret prices', text: 'Set a price for each fruit with − and +. You see how many pieces each rival has in their crate, not which fruit. Prices and crates open at the bell. The cheapest stall sells first.' },
   { id: 'reveal', title: 'The rush', text: `Each customer bought from the cheapest stall with fruit fresh enough for their price. Ties: ${TIE_ORDER_CARD} in today's buying.` },
@@ -29,8 +29,8 @@ export const TIPS: Tip[] = [
 const DICE = 'dice-';
 export const DICE_TIPS: Tip[] = [
   { id: `${DICE}morning`, title: 'Morning', text: 'Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s. Tap Start buying.' },
-  { id: `${DICE}buy`, title: 'Your turn to buy', text: 'Tap a die to buy it. Its number is the days it has left; older dice cost less. Buy what today’s customers want: fill a whole card and you win its stars.' },
-  { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack. Rivals saw you buy it; after today they see only how many dice you hold. Tap Done buying when you\'re finished.' },
+  { id: `${DICE}buy`, title: 'Your turn to buy', text: 'Tap a price tag in the market to buy that die. Its number is the days it has left; older dice cost less. Tap a customer to see what the card costs to fill: fill a whole card and you win its stars.' },
+  { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack. Rivals saw you buy it; after today they see only how many dice you hold. Tap Done buying when you\'re finished. Your cash, top right, opens the list of stalls.' },
   { id: `${DICE}stall`, title: 'Offer your dice', text: 'Tap a die on your rack, then a customer that lights up. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
   { id: `${DICE}bid`, title: 'Secret prices', text: 'Set one price for each fruit you offered. It is the same for every customer, and each customer\'s total is worked out for you. Price a fruit above what a card pays and those dice come back unsold. Rivals see your prices only at the rush.' },
   { id: `${DICE}reveal`, title: 'The rush', text: 'Each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. Fill the whole card and you keep it, with its stars. Dice that lose go back to their rack.' },

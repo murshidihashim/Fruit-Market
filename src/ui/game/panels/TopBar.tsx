@@ -32,7 +32,9 @@ export function dayName(day: number, days: number, step: string): string {
   return `Day ${day} of ${days}${left === 1 ? ', last day' : left <= 3 ? `, ${left} days left` : ''}, ${step}`;
 }
 
-export function TopBar({ s, viewer, onMenu, onEvent, night, on }: { s: GameState; viewer: number; onMenu: () => void; onEvent?: () => void;
+export function TopBar({ s, viewer, onMenu, onEvent, night, on, onPeek, peeking }: { s: GameState; viewer: number; onMenu: () => void; onEvent?: () => void;
+  /** PLAN-146, Dice Market: the rank and cash are one button that opens the stalls' sheet (`peeking`: it is open). */
+  onPeek?: () => void; peeking?: boolean;
   /** Night is falling: every step of the day is done. */
   night?: boolean;
   /** What is on the table, when the game has already moved on to its next step. */
@@ -66,10 +68,19 @@ export function TopBar({ s, viewer, onMenu, onEvent, night, on }: { s: GameState
             <span>{s.event ? s.event.title : 'Calm Day'}</span>
           </button>
         ) : <span class="spacer" />}
-        <div class="tk-me">
-          {s.players.length > 1 && <span class={`tk-rank r${st.rank}`} title={st.text} aria-label={`Rank ${st.rank} of ${st.of}. ${st.text}`}>{ORDINAL[st.rank - 1] ?? `#${st.rank}`}</span>}
-          <div class="tk-cash" data-a={`p${viewer}-cash`} aria-label={`Cash $${cash}`}>${cash}</div>
-        </div>
+        {onPeek ? (
+          <button type="button" class="tk-me dice-peek-btn" data-a="dice-peek" aria-expanded={!!peeking} aria-haspopup="dialog"
+            aria-label={`${s.players.length > 1 ? `Rank ${st.rank} of ${st.of}. ${st.text}. ` : ''}Cash $${cash}. Tap to see the stalls`} onClick={(e) => { e.stopPropagation(); onPeek(); }}>
+            {s.players.length > 1 && <span class={`tk-rank r${st.rank}`} aria-hidden="true">{ORDINAL[st.rank - 1] ?? `#${st.rank}`}</span>}
+            <span class="tk-cash" data-a={`p${viewer}-cash`} aria-hidden="true">${cash}</span>
+            <i class={`dice-peek-chev ${peeking ? 'up' : ''}`} aria-hidden="true" />
+          </button>
+        ) : (
+          <div class="tk-me">
+            {s.players.length > 1 && <span class={`tk-rank r${st.rank}`} title={st.text} aria-label={`Rank ${st.rank} of ${st.of}. ${st.text}`}>{ORDINAL[st.rank - 1] ?? `#${st.rank}`}</span>}
+            <div class="tk-cash" data-a={`p${viewer}-cash`} aria-label={`Cash $${cash}`}>${cash}</div>
+          </div>
+        )}
       </div>
     </header>
   );

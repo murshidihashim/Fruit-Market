@@ -1,0 +1,208 @@
+/* PLAN-146, Dice Market: the buying side of the day (diceBuy.tsx), drawn to the approved "revision 4" drawings
+   (buy.html). dz-: the customers' zone, the buying order, the rival strip, the rack's heading. dk-: the Wholesale
+   Market's awning and wooden crates. Colours come from the palette; the wood is the rack's own (setup.css). */
+
+/* ---------- today's customers ---------- */
+.dz-cust { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dz-label { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.dz-label > small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); }
+/* the band under a card (never over the art): tapped = what it costs to fill; after buying = what you hold */
+.dz-banded { --dp-zone-min: 37px; }
+.dz-band {
+  box-sizing: border-box; height: 30px; margin-top: 7px; display: grid; place-items: center; align-content: center; gap: 2px; overflow: hidden;
+  border: 2px solid var(--x-ink); background: var(--c-efe9df); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.02em; text-align: center; text-transform: uppercase; white-space: nowrap;
+}
+.dz-band > i { display: flex; align-items: center; gap: 2px; font-style: normal; }
+.dz-band.tap { background: var(--x-ink); color: var(--x-mustard); box-shadow: 0 0 0 2px var(--x-mustard); }
+.dz-band.tap > i { color: var(--x-paper); }
+.dz-band.part { border-style: dashed; border-color: var(--c-8d8676); color: var(--x-slate); }
+.dz-band.part > i { color: var(--x-ink); }
+.dz-band.whole { background: var(--x-mustard); }
+.dz-band .dice-star { width: 10px; height: 10px; }
+.dz-walk { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--x-ink); background: var(--x-paper); }
+.dz-scout { all: unset; flex: 1 1 auto; display: flex; cursor: pointer; }
+
+/* ---------- the Wholesale Market: a navy awning over four wooden crates ---------- */
+.dk-market { flex: none; min-width: 0; display: flex; flex-direction: column; }
+.dk-awning {
+  position: relative; flex: none; box-sizing: border-box; height: 30px; display: flex; align-items: center; gap: 4px; padding: 0 6px 0 8px; margin-bottom: 11px;
+  border: 2px solid var(--x-ink); color: var(--x-paper); white-space: nowrap;
+  background: repeating-linear-gradient(90deg, var(--x-ink) 0 15px, var(--c-2c383d) 15px 30px);
+}
+.dk-awning > .tb-lorry { flex: 0 100 auto; min-width: 0; overflow: hidden; }
+.dk-awning > b { flex: none; font: 400 0.8125rem/1 var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; }
+/* the scalloped edge under the awning */
+.dk-awning::after {
+  content: ''; position: absolute; left: -2px; right: -2px; top: 100%; height: 8px; pointer-events: none;
+  background: radial-gradient(circle at 50% 0, var(--x-ink) 0 7px, transparent 7.5px) 0 0 / 30px 8px repeat-x, radial-gradient(circle at 50% 0, var(--c-2c383d) 0 7px, transparent 7.5px) 15px 0 / 30px 8px repeat-x;
+}
+.dk-awn-pill {
+  flex: 0 1 auto; min-width: 0; margin-left: auto; box-sizing: border-box; height: 22px; white-space: nowrap; display: flex; align-items: center; gap: 4px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis;
+  border: 2px solid var(--x-ink); border-radius: 999px; background: var(--x-mustard); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase;
+}
+.dk-awn-pill.soon { border-radius: 0; border-color: var(--x-mustard); margin-right: -4px; padding: 0 6px; font: 400 0.75rem/1 var(--f-display); letter-spacing: 0.03em; }
+.dk-awn-pill.wait { background: var(--x-cream); }
+.dk-awn-pill.chip { background: var(--x-paper); text-transform: none; letter-spacing: 0; }
+.dk-lock { flex: none; display: block; }
+.dk-crates { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+.dk-crate {
+  --lane: var(--c-23365f); position: relative; min-width: 0; display: flex; flex-direction: column; border: 2px solid var(--x-ink); box-shadow: 0 3px 0 var(--x-ink);
+  background: repeating-linear-gradient(180deg, var(--c-e3c995) 0 11px, var(--c-b39256) 11px 12.5px), var(--c-e3c995);
+}
+/* the crate's corner posts */
+.dk-crate::before, .dk-crate::after { content: ''; position: absolute; top: 0; bottom: 0; width: 3px; background: var(--c-c9a96f); box-shadow: inset -1px 0 0 var(--c-b39256); pointer-events: none; }
+.dk-crate::before { left: 0; }
+.dk-crate::after { right: 0; transform: scaleX(-1); }
+.dk-crate.need { outline: 3px solid var(--x-mustard); outline-offset: 0; z-index: 1; }
+/* how many are wanted today: its own button (it opens today's demand) */
+.dk-pill {
+  all: unset; position: relative; z-index: 1; flex: none; box-sizing: border-box; height: 20px; margin: 4px 3px 0; padding: 0 2px; display: flex; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 999px; background: var(--lane); color: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.03em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+}
+.dk-pill:disabled { cursor: default; }
+.dk-pill > i { flex: none; width: 14px; height: 14px; display: grid; place-items: center; border-radius: 50%; background: var(--x-paper); }
+.dk-pill.zero, .dk-crate.mango > .dk-pill { background: var(--c-6f7440); }
+.dk-pill:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: 1px; }
+/* the compartments: one for a crate of one kind of die; two side by side (then two to a row) when the dice differ */
+.dk-comps { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 5px 5px; }
+.dk-crate.split > .dk-comps { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 1px 5px; }
+.dk-crate.split > .dk-comps > .dk-comp:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dk-comp { all: unset; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; color: var(--x-ink); font-family: var(--f-label); -webkit-tap-highlight-color: transparent; }
+.dk-comp.pick { cursor: pointer; }
+.dk-comp:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: -2px; }
+.dk-comp i { font-style: normal; }
+.dk-in {
+  flex: 1 1 auto; box-sizing: border-box; margin-top: 4px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: 0 1px; padding: 3px 2px 6px 3px; overflow: hidden;
+  border: 2px solid var(--c-7a5a26); background: var(--c-f8f0dc); box-shadow: inset 0 4px 0 rgb(122 90 38 / 0.22);
+}
+.dk-lab { grid-column: 1 / -1; justify-self: start; margin: 2px 0; padding: 2px 4px; background: var(--x-ink); color: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.dk-comp.green .dk-lab { background: var(--c-6f7440); }
+.dk-stack { position: relative; display: grid; place-items: center; min-height: clamp(30px, calc((100vh - 600px) * 0.2), 46px); padding: 3px 0 0 3px; }
+/* more than one die: two faint ones stand behind the first */
+.dk-stack.more::before, .dk-stack.more::after { content: ''; position: absolute; left: 50%; top: 50%; width: 60%; aspect-ratio: 1; border-radius: 4px; background: var(--c-b39256); opacity: 0.28; transform: translate(-62%, -60%) rotate(-8deg); }
+.dk-stack.more::after { opacity: 0.2; transform: translate(-54%, -54%) rotate(-3deg); }
+.dk-stack > .dice-gem { position: relative; z-index: 1; }
+.dk-n { display: grid; justify-items: center; gap: 2px; padding-right: 1px; }
+.dk-n > b { font: 400 1.125rem/1 var(--f-display); letter-spacing: -0.03em; }
+.dk-n.wide > b { font-size: 0.875rem; letter-spacing: -0.06em; }
+.dk-n > small { font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.02em; text-transform: uppercase; color: var(--x-slate); }
+/* the price tag pinned to the crate's front (44px tall) */
+.dk-tag {
+  position: relative; flex: none; box-sizing: border-box; height: 44px; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  border: 2px solid var(--x-ink); border-radius: 2px 2px 7px 7px; background: var(--x-mustard); color: var(--x-ink); font: 400 1.25rem/1 var(--f-display); box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+.dk-tag::before { content: ''; position: absolute; left: 50%; top: -5px; box-sizing: border-box; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--x-red); border: 1.5px solid var(--x-ink); }
+.dk-plus { flex: none; width: 19px; height: 19px; display: grid; place-items: center; padding-bottom: 1px; border-radius: 50%; background: var(--x-ink); color: var(--x-mustard); font: 800 1rem/1 var(--f-label); }
+.dk-comp.pick:active > .dk-tag { transform: translateY(2px); box-shadow: none; }
+.dk-comp.lock > .dk-tag { background: var(--c-4b5457); color: var(--c-e4dfd5); }
+.dk-comp.lock > .dk-tag::before { background: var(--c-8d9396); }
+.dk-comp.none > .dk-tag { border: 2px dashed var(--c-7a5a26); border-radius: 2px; background: var(--c-c9a96f); color: var(--c-4f3a14); box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.16); font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.05em; text-transform: uppercase; }
+.dk-comp.none > .dk-tag::before { display: none; }
+.dk-comp.none > .dk-in { background: var(--c-e6dcc4); }
+.dk-comp.none .dk-n > b { color: var(--x-slate); }
+.dk-comp.due .dice-gem { opacity: 0.55; }
+/* dice left from an earlier day stand on tan */
+.dk-comp.old > .dk-in { background: var(--c-dcbb7e); }
+/* a split crate: each compartment narrower, its die over its count */
+.dk-crate.split .dk-in { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 0 5px; border-width: 1.5px; }
+.dk-crate.split .dk-comp + .dk-comp:nth-child(even) > .dk-in { border-left-width: 0; }
+.dk-crate.split .dk-lab { align-self: stretch; margin: 0 0 1px; padding: 3px 0; text-align: center; letter-spacing: -0.05em; font-weight: 700; }
+.dk-crate.split .dk-n > b { font-size: 1rem; }
+.dk-crate.split .dk-n { grid-auto-flow: column; align-items: baseline; gap: 2px; }
+.dk-crate.split .dk-n > small { display: none; }
+.dk-crate.split .dk-tag { margin: 6px 1px 0; font-size: 0.8125rem; gap: 1px; }
+.dk-crate.split .dk-plus { width: 14px; height: 14px; font-size: 0.75rem; }
+.dk-crate.split .dk-lock { width: 8px; height: 10px; }
+/* the lorry is still unloading: the crates are shut */
+.dk-market.shut .dk-crate { filter: saturate(0.35); }
+.dk-market.shut .dk-pill, .dk-market.shut .dk-lab { background: var(--x-slate); }
+.dk-market.shut .dice-gem { opacity: 0.6; }
+.dk-market.shut .dk-in { background: var(--c-efe9df); }
+.dk-market.shut .dk-tag { background: var(--c-d9d4ca); color: var(--x-slate); box-shadow: none; }
+.dk-market.shut .dk-tag::before { background: var(--c-8d9396); }
+
+/* ---------- the buying order (only while the lorry unloads) ---------- */
+.dz-order { box-sizing: border-box; min-width: 0; padding: 7px 6px 8px; border: 2px solid var(--x-ink); background: var(--x-ink); color: var(--x-paper); box-shadow: 0 3px 0 var(--c-000000); font-family: var(--f-label); }
+.dz-order > h3 { all: unset; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; white-space: nowrap; }
+.dz-order > h3 > b { font: 400 1.25rem/1 var(--f-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--x-mustard); }
+.dz-order > h3 > small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 0.6875rem/1 var(--f-label); color: var(--x-paper); }
+.dz-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+.dz-step { position: relative; min-width: 0; display: grid; justify-items: center; gap: 4px; padding: 6px 1px 7px; border: 2px solid var(--c-4b5457); border-top: 5px solid var(--c-4b5457); background: var(--c-2b3539); }
+/* an arrow from each stall to the next */
+.dz-step + .dz-step::before { content: ''; position: absolute; left: -8px; top: 50%; margin-top: -4px; border: 4px solid transparent; border-left: 6px solid var(--x-mustard); border-right: 0; }
+.dz-step > b { font: 400 1.0625rem/1 var(--f-display); text-transform: uppercase; color: var(--x-mustard); }
+.dz-step > span:not(.tk-swatch) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.04em; text-transform: uppercase; white-space: nowrap; }
+.dz-step > small { font: 700 0.6875rem/1 var(--f-label); color: var(--c-c9c4ba); }
+.dz-step.first { background: var(--x-mustard); color: var(--x-ink); border-color: var(--x-mustard); }
+.dz-step.first > b, .dz-step.first > small { color: var(--x-ink); }
+.dz-step.me { border-style: dashed; border-color: var(--x-paper); border-top-style: solid; }
+.dz-order-ft { display: flex; justify-content: center; margin-top: 7px; }
+.dz-order-ft > span { height: 24px; display: flex; align-items: center; padding: 0 11px; border-radius: 999px; background: var(--x-mustard); color: var(--x-ink); font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+.dz-order.n5 .dz-steps, .dz-order.n6 .dz-steps { gap: 6px; }
+.dz-order.n5 .dz-step > b, .dz-order.n6 .dz-step > b { font-size: 0.875rem; }
+
+/* ---------- the rival activity strip: one 36px line between the crates and your rack ---------- */
+.dz-strip {
+  flex: none; box-sizing: border-box; min-width: 0; height: 36px; display: flex; align-items: center; overflow: hidden;
+  border-top: 2px solid var(--x-ink); background: var(--c-efe9df); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); white-space: nowrap;
+}
+.dz-run { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 12px; padding: 0 9px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.dz-run::-webkit-scrollbar { display: none; }
+.dz-done { flex: none; display: flex; align-items: center; gap: 5px; }
+.dz-ord { flex: none; padding: 3px 4px; background: var(--x-ink); color: var(--x-mustard); font: 400 0.6875rem/1 var(--f-display); font-style: normal; letter-spacing: 0.03em; text-transform: uppercase; }
+.dz-nm { max-width: 92px; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: 0.02em; }
+.dz-picks { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px; border: 1.5px solid var(--c-b9b1a2); background: var(--x-paper); }
+.dz-nopick { font-weight: 600; color: var(--x-slate); }
+.dz-cash { font: 400 0.8125rem/1 var(--f-display); }
+.dz-next { flex: none; margin-left: auto; font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); }
+.dz-next > b { font-weight: 800; text-transform: uppercase; }
+.dz-live { flex: 0 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 5px; padding: 0 8px 0 9px; overflow: hidden; background: var(--x-mustard); border-right: 2px solid var(--x-ink); text-transform: uppercase; letter-spacing: 0.02em; }
+.dz-live::before { content: ''; flex: none; width: 8px; height: 8px; margin-right: 2px; border-radius: 50%; background: var(--c-0e9a58); box-shadow: 0 0 0 2px var(--x-ink); }
+.dz-live > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dz-live .dz-picks { border-color: var(--x-ink); }
+.dz-count { flex: none; font: 400 0.8125rem/1 var(--f-display); }
+.dz-count:empty { display: none; }
+
+/* ---------- your rack's heading while the stalls buy ---------- */
+.dz-rackhd { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.dz-pill { flex: none; box-sizing: border-box; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; border: 2px solid var(--x-ink); border-radius: 999px; background: var(--x-paper); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase; }
+.dz-pill.on { background: var(--x-mustard); }
+.dz-left { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
+.dz-left > b { margin-left: 3px; padding: 2px 5px; background: var(--x-paper); border: 2px solid var(--x-ink); font: 400 0.8125rem/1 var(--f-display); letter-spacing: 0; }
+
+/* ---------- the buying side's own zones on the table (Game.tsx) ---------- */
+/* the top zone: tomorrow's strip, the line of the moment, today's customers. In the table's "street" row. */
+.dz-top { grid-area: street; position: relative; z-index: 4; min-width: 0; display: flex; flex-direction: column; background: var(--x-paper); color: var(--x-ink); }
+.dz-tm { flex: none; min-width: 0; padding: 5px 12px 0; background: var(--c-efe9df); }
+.dz-body { flex: none; min-width: 0; padding: 7px 12px 2px; --dp-bleed: 12px; }
+/* under the market: who buys first (the lorry), then what the rivals bought (one line). In the table's "rivals" row. */
+.dz-mid { grid-area: rivals; position: relative; z-index: 4; min-width: 0; display: flex; flex-direction: column; background: var(--x-paper); }
+.dz-mid > .dz-order { margin: 0 12px 8px; }
+.dz-mid:empty { display: none; }
+/* the market's own box in the middle row: the crates keep their height; a phone too short for them scrolls this box */
+.dk-stall { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.dk-stall::-webkit-scrollbar { display: none; }
+.dk-note { flex: none; align-self: center; max-width: 100%; padding: 3px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 0.6875rem/1.2 var(--f-label); color: var(--x-slate); }
+.dk-note.warn { color: var(--x-ink); background: var(--x-mustard); }
+
+/* a narrow phone: the crates run edge to edge, so that a split crate's two price tags stay 44px wide */
+@media (max-width: 379px) {
+  .dz-left > i { display: none; }
+  .dz-pill { padding: 0 5px; letter-spacing: 0; }
+  .dk-crates { gap: 2px; }
+  .dk-market { margin: 0 -10px; }
+  .dk-awning:has(> .dk-awn-pill) > .tb-lorry { display: none; }
+  .dz-body, .dz-tm { padding-left: 8px; padding-right: 8px; --dp-bleed: 8px; }
+  .dz-mid > .dz-order { margin: 0 8px 6px; }
+}
+/* the pill is 20px high: its tap area reaches 44px (up to the crate's edge, down over the compartment's label) */
+.dk-pill::after { content: ''; position: absolute; inset: -6px 0 -18px; }
+.dz-live > * { flex: none; }
+.dz-live > b { flex: 0 1 auto; }
+.dz-live { max-width: 64%; }
+.dz-left > i { font-style: normal; }
+/* shut crates stand lower (the room goes to the buying order) */
+.dk-market.shut .dk-stack { min-height: 28px; }
+.dk-market.shut .dk-in { padding-bottom: 3px; }
+/* a split crate's label may take two lines ("Ripe" over "D3") */
+.dk-crate.split .dk-lab { white-space: normal; min-height: 24px; display: grid; place-items: center; line-height: 1; }
