@@ -33,7 +33,7 @@ import { C } from './palette';
 import { Icon, LorrySprite, RoofBand } from './icons';
 import { BEAT, FRAME, isReduced, moveMs } from './motion';
 import { firstSaid, seatNo } from './firstBuyer';
-import { DiceCrates, RackBuyHead, awnPill, buyingRow, useDicePick } from './diceBuy';
+import { DiceCrates, RackBuyHead, TagsBelow, awnPill, buyingRow, useDicePick } from './diceBuy';
 import { cardFill } from './dicePoster';
 import { shownToken, tokenOnItsWay } from './firstShown';
 import './table.css';
@@ -244,6 +244,7 @@ function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, lorry, note, 
         why={why && !tokenOnItsWay() ? why : undefined} foot={foot ?? undefined} lorry={lorry !== undefined ? <Lorry here={lorry} /> : undefined}
         pill={awnPill(s, p, shut, !!onPick, sel, now)} />
       {note && <span class={`dk-note ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
+      {onPick && !shut && <TagsBelow />}
     </div>
   );
 }
@@ -617,15 +618,29 @@ export function DicePeek({ s, viewer, boards, open, onOpen, onCloseRival, onClos
   // (the sheet listens for Escape for as long as it is up, with whatever closes it at that moment)
   const away = useRef(onClose);
   away.current = onClose;
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     close.current?.focus();
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') away.current(); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { away.current(); return; }
+      if (e.key !== 'Tab') return;
+      // the sheet is a dialog: Tab goes round what is in it and never to the table under it
+      const stops = [...(box.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]') ?? [])];
+      if (!stops.length) return;
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const to = e.shiftKey ? (at <= 0 ? stops.length - 1 : -1) : at === stops.length - 1 || at < 0 ? 0 : -1;
+      if (to >= 0) { e.preventDefault(); stops[to].focus(); }
+    };
     window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('keydown', key);
+      // put away: the keyboard is back on the button that opened it
+      document.querySelector<HTMLElement>('[data-a="dice-peek"]')?.focus();
+    };
   }, []);
   return (
     <div class="dice-peek" data-a="dice-peek-sheet" onClick={(e) => { e.stopPropagation(); onClose(); }}>
-      <div class="dice-peek-box" role="dialog" aria-modal="true" aria-label="The stalls" onClick={(e) => e.stopPropagation()}>
+      <div class="dice-peek-box" ref={box} role="dialog" aria-modal="true" aria-label="The stalls" onClick={(e) => e.stopPropagation()}>
         <div class="dice-peek-hd">
           <b class="tk-label">The stalls</b><span class="dice-st-hint">in buying order · tap a rival</span>
           <button type="button" class="dice-peek-x" ref={close} onClick={onClose} aria-label="Close the stalls">×</button>

@@ -6,9 +6,9 @@ import { aiStep } from '../src/engine/ai';
 import { FRUIT, FRUITS } from '../src/engine/data';
 import { applyAction, beginBuying, buyCost, buyLimit, canBuy, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
-import { awnPill, bandOf, buyLine, buyingRow, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
+import { DiceCrates, awnPill, bandOf, buyLine, buyingRow, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
 import { CardRow, cardFill, cardHold, posterLines, posterPays, posterPieces, rowLines } from '../src/ui/dicePoster';
-import { DICE_TIPS } from '../src/ui/tutorial';
+import { DICE_TIPS, TIPS } from '../src/ui/tutorial';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
@@ -112,6 +112,31 @@ describe('the crates of the Wholesale Market', () => {
   });
 });
 
+describe('a crate keeps its height whatever it holds (the price tags stay in view)', () => {
+  // a day on which one fruit has dice of three ages and another of two
+  const find = (): GameState => {
+    for (let seed = 1; seed < 60; seed++) for (const day of [3, 4, 5]) {
+      const s = buyingOn(4, seed, day);
+      const n = FRUITS.map((f) => crateComps(s, f, s.market).length);
+      if (n.some((x) => x > 2) && n.some((x) => x === 2)) return s;
+    }
+    throw new Error('no such day');
+  };
+  const s = find();
+  const html = toStaticHtml(DiceCrates({ s, p: s.order[0], market: s.market, onPick: () => undefined }));
+  const crate = (f: string) => html.slice(html.indexOf(`dk-crate ${f} `), html.indexOf('dk-crate ', html.indexOf(`dk-crate ${f} `) + 9) > 0 ? html.indexOf('dk-crate ', html.indexOf(`dk-crate ${f} `) + 9) : undefined);
+  it('two kinds of die stand side by side; three or more are low rows in the same crate, each its own button', () => {
+    for (const f of FRUITS) {
+      const comps = crateComps(s, f, s.market);
+      const own = crate(f);
+      expect(/dk-crate \S+ split /.test(own), f).toBe(comps.length === 2);
+      expect(/dk-crate \S+\s+rows /.test(own), f).toBe(comps.length > 2);
+      for (const c of comps) expect(own).toContain(`data-a="m-${f}-${c.pos}"`);
+      expect((own.match(/class="dk-tag"/g) ?? []).length).toBe(comps.length);
+    }
+  });
+});
+
 describe('the awning, the line of the moment and the bar\'s words', () => {
   const s = buyingOn(4, 1, 1);
   const first = s.order[0];
@@ -187,5 +212,7 @@ describe('the coach names the screens as they are now', () => {
     expect(DICE_TIPS.find((t) => t.id === 'dice-buy')!.text).toContain('price tag');
     expect(DICE_TIPS.find((t) => t.id === 'dice-buy')!.text).not.toMatch(/Tap a die to buy/);
     expect(DICE_TIPS.find((t) => t.id === 'dice-bought')!.text).toContain('list of stalls');
+    // the standard game's cash is not a button: its tip does not say so
+    expect(TIPS.find((t) => t.id === 'bought')!.text).not.toContain('stalls');
   });
 });

@@ -48,8 +48,8 @@
 
 /* ---------- Offer: the rivals' dice on the card, then your tray ---------- */
 .sl-oz { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.sl-rvs { flex: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 0 4px; }
-.sl-rvs.chips { flex-direction: row; flex-wrap: wrap; align-content: flex-end; justify-content: flex-start; gap: 2px 3px; padding-bottom: 3px; }
+.sl-rvs { flex: none; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; padding: 0 4px; }
+.sl-rvs.chips { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: flex-start; gap: 2px 3px; padding-top: 3px; }
 .sl-rv { flex: none; height: 24px; display: flex; align-items: center; gap: 1px; min-width: 0; }
 .sl-rv > .tk-swatch { margin-right: 2px; }
 .sl-rv > .sl-n { margin-left: auto; }
@@ -141,7 +141,8 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 .sl-why { flex: 1 1 auto; align-self: stretch; margin: 2px 0; display: grid; place-items: center; padding: 0 1px; background: var(--c-3b4549); color: var(--x-paper); font: 800 0.6875rem/1.05 var(--f-label); letter-spacing: -0.02em; text-transform: uppercase; text-align: center; }
 .sl-sold.tight .sl-zs { padding: 2px; }
 .sl-sold.tight .sl-rw { height: 19px; margin-top: 0; grid-auto-flow: column; gap: 3px; letter-spacing: -0.05em; }
-.sl-sold.tight .sl-rw.part > span:last-child { display: none; }
+.sl-sold.tight .sl-rw.part > span:last-child, .sl-sold.tight .sl-rw-w > i { display: none; }
+.sl-rw-w > i { font-style: normal; }
 .sl-sold.tight .sl-lose { height: 21px; }
 .sl-sold.tight .sl-why { margin: 1px 0; letter-spacing: -0.05em; white-space: nowrap; }
 .sl-sold.none > .sl-quiet { flex: 0 1 auto; min-height: 34px; }
@@ -161,7 +162,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 .sl-line-it > b { font-weight: 800; }
 .sl-line-it.out { color: var(--x-slate); }
 .sl-line-it.now > b { text-decoration: underline; text-decoration-color: var(--x-mustard); text-decoration-thickness: 3px; text-underline-offset: 3px; }
-.sl-line.brief { flex-wrap: nowrap; gap: 5px 9px; }
+.sl-line.brief { flex-wrap: nowrap; gap: 5px 9px; overflow: hidden; }
 .sl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sl-dots { font: 800 0.8125rem/1 var(--f-label); font-style: normal; margin-left: 1px; }
 .sl-tick { flex: none; width: 6px; height: 11px; margin: -3px 2px 0 3px; border: solid var(--c-0e9a58); border-width: 0 2.5px 2.5px 0; transform: rotate(40deg); }
@@ -288,7 +289,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 
 /* ---------- a screen too short for the cards, a zone and what lies under them: the page scrolls, the dock stays ---------- */
 .sl.sl-long { min-height: 0; }
-.sl.sl-long > .sl-under { flex: none; overflow: visible; }
+.sl.sl-long > .sl-under { flex: 1 0 auto; overflow: visible; }
 .sl.sl-long > .sl-dock { position: sticky; bottom: 0; }
 .sl.sl-long .sl-picked { display: none; }
 
@@ -298,5 +299,8 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
   .sl-pt-row { grid-template-columns: minmax(0, 104px) repeat(4, minmax(0, 1fr)); }
   .sl-res-row { grid-template-columns: minmax(0, 1fr) 96px 78px; gap: 5px; }
   .sl-btn.primary { font-size: 1rem; }
+  /* the price book runs nearer the edges, so that − and + are each 44px wide */
+  .sl-flip, .sl-facts { gap: 2px; margin: 0 -4px; }
+  .sl-fc-btns { margin: 0 -1px; }
 }
 @media (prefers-reduced-motion: reduce) { .sl-zs { animation: none; } }

@@ -167,7 +167,9 @@ export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', chil
   const style = `--dp-n:${items.length};--dp-lines:${Math.max(1, lines)}${typeof zone === 'number' ? `;--dp-zone:${zone}px` : ''}`;
   return (
     <div class={`dp-row n${items.length} ${items.length > 4 ? 'scrolls' : ''} ${typeof zone === 'number' ? 'fixed' : `zone-${zone}`} ${cls}`} style={style} role="group" aria-label={label} ref={rowRef}
-      tabIndex={items.length > 4 ? 0 : undefined}>
+      tabIndex={items.length > 4 ? 0 : undefined}
+      // a card or a tray half out of sight that takes the keyboard is brought into view
+      onFocusCapture={items.length > 4 ? (e) => { const t = e.target as HTMLElement; if (t !== e.currentTarget) t.closest<HTMLElement>('.dp-col')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); } : undefined}>
       {items.map((it) => (
         <div class={`dp-col ${it.cls ?? ''}`} key={it.key}>
           {it.card}

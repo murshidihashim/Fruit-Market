@@ -218,7 +218,8 @@ export function PriceZone({ s, viewer, c, placed, offer, prices, rivals, die, la
           return (
             <>
               <div class={`sl-pz-row ${f} ${dear ? 'dear' : ''}`}>
-                <Dice dice={placed.filter((d) => d.fruit === f)} size={die} dim={dear} />
+                {/* three dice or more of one fruit stand smaller, so the price beside them is read whole */}
+                <Dice dice={placed.filter((d) => d.fruit === f)} size={placed.filter((d) => d.fruit === f).length > 2 ? Math.min(die, 14) : die} dim={dear} />
                 {prices?.[f] !== undefined && <b>${prices[f]}</b>}
               </div>
               {dear && <div class="sl-dtag">${prices?.[f]} &gt; ${cardPrice(s, c, f)} max</div>}
@@ -306,8 +307,8 @@ export function FlipStrip({ s, viewer, shared, mine, prices, low, onSet }: {
 export function PricingLine({ s, viewer, shared }: { s: GameState; viewer: number; shared: boolean }) {
   const others = s.order.filter((p) => p !== viewer);
   if (!others.length) return null;
-  // with five or six stalls the names do not fit one line: each stall's mark with a tick or dots, then how many are left
-  const brief = others.length > 3;
+  // with four stalls or more the names do not fit one line: each stall's mark with a tick or dots, then how many are left
+  const brief = others.length > 2;
   const left = others.filter((p) => s.asks?.[p] === null).length;
   return (
     <div class={`sl-line ${brief ? 'brief' : ''}`} role="status" aria-label="The other stalls' prices">
@@ -420,7 +421,7 @@ export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: G
         {!tight && <span class={`sl-lr sl-paid ${gain > 9 ? 'wide' : ''}`}><b class="sl-sold-w">Sold</b><b class="sl-gain">+${gain}</b></span>}
       </div>
       <div class={`sl-rw ${r.complete ? 'whole' : 'part'}`} aria-hidden="true">
-        {r.complete ? <><span><b>+{r.vpAwarded}</b> <VpStar /></span><span class="sl-rw-w">Whole card</span></> : <><span>Cash only</span><span>no star</span></>}
+        {r.complete ? <><span><b>+{r.vpAwarded}</b> <VpStar /></span><span class="sl-rw-w">Whole<i> card</i></span></> : <><span>Cash only</span><span>no star</span></>}
       </div>
       {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : ''].filter(Boolean).join(' · ')}</div>}
       {lost}

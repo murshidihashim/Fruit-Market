@@ -3,7 +3,8 @@
 //                  each card a band says what your rack holds of it. Nothing is drawn over the art.
 //   DiceCrates     the Wholesale Market as wooden produce crates under a navy awning: how many are wanted on top, the
 //                  dice and how many are left inside, and a price tag pinned at the bottom (mustard: tap to buy one;
-//                  dark with a lock: not now; "sold out"). A fruit with dice of two ages has a compartment for each.
+//                  dark with a lock: not now; "sold out"). A fruit with dice of two ages has a compartment for each,
+//                  side by side; with three ages or more each is a low row, so that no crate grows taller.
 //   BuyingOrder    who buys first today, as a panel under the market while the lorry unloads (and only then).
 //   BuyStrip       one line between the crates and your rack while the stalls buy: what each rival bought this morning
 //                  (a small shape for each die, never a rack) and whose turn it is.
@@ -113,11 +114,12 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
         mark={s.queue.includes(c) ? <i class="dz-walk" title="Walk-in"><Icon name="ear" size={13} /></i> : undefined} />,
     };
   });
+  const lines = rowLines(s, cards.filter(up));
   const hint = !canPick ? 'price is per piece' : anyHeld ? 'yellow ticks = pieces on your rack' : 'tap one to see what it costs to fill';
   return (
     <div class="dz-cust">
       <div class="dz-label"><b class="tk-label">Today's customers</b><small>{hint}</small></div>
-      <CardRow items={items} lines={rowLines(s, cards.filter(up))} zone={zone ? 'auto' : 'none'} label="Today's customers" cls={zone ? 'dz-banded' : ''} />
+      <CardRow items={items} lines={lines} zone={zone ? 'auto' : 'none'} label="Today's customers" cls={`${zone ? 'dz-banded' : ''} ${lines > 2 ? 'tall' : ''}`} />
     </div>
   );
 }
@@ -175,10 +177,11 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
         {LANES.map((f) => {
           const want = pz[FRUITS.indexOf(f)];
           const comps = crateComps(s, f, market, due);
-          const split = comps.length > 1;
+          const rows = comps.length > 2;
+          const split = comps.length === 2;
           const none = comps.every((c) => c.n + c.coming === 0);
           return (
-            <div class={`dk-crate ${f} ${split ? 'split' : ''} ${none ? 'out' : ''} ${lit?.includes(f) ? 'need' : ''} c${Math.min(comps.length, 4)}`}>
+            <div class={`dk-crate ${f} ${split ? 'split' : ''} ${rows ? 'rows' : ''} ${none ? 'out' : ''} ${lit?.includes(f) ? 'need' : ''} c${Math.min(comps.length, 4)}`}>
               <button type="button" class={`dk-pill ${want.demand === 0 && !want.more ? 'zero' : ''}`} data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
                 aria-label={`${FRUIT[f].plural}: ${wantText(want)} wanted today`}>
                 <i><FruitSvg id={f} size={13} alt="" /></i><span>{wantText(want)} wanted</span>
@@ -192,14 +195,14 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                   const stage = shownColumn(s, f).find((x) => x.pos === pos)?.stage ?? 'fresh';
                   const left = coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : n ? `${n} left${c.fresh || c.green ? '' : ', from an earlier day'}` : 'sold out';
                   const no = shut ? 'The market opens in a moment' : !ok && n > 0 ? why?.(f, pos) ?? null : null;
-                  const word = compWord(s, c, split);
+                  const word = compWord(s, c, split || rows);
                   return (
                     <button type="button" class={`dk-comp ${ok ? 'pick' : all > 0 ? 'lock' : 'none'} ${c.green ? 'green' : c.fresh || all === 0 ? 'new' : 'old'} ${n === 0 && coming > 0 ? 'due' : ''}`}
                       data-a={`m-${f}-${pos}`} disabled={!ok} onClick={(e) => { e.stopPropagation(); if (ok) onPick!(f, pos); }}
                       aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${c.green ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}${ok ? '. Tap to buy one' : ''}`} title={no ?? undefined}>
                       <span class="dk-in" aria-hidden="true">
                         <i class="dk-lab">{word}</i>
-                        <span class={`dk-stack ${all > 1 ? 'more' : ''}`}><Gem f={f} pos={pos} size={split ? 26 : 34} ghost={all === 0} /></span>
+                        <span class={`dk-stack ${all > 1 ? 'more' : ''}`}><Gem f={f} pos={pos} size={rows ? 18 : split ? 26 : 34} ghost={all === 0} /></span>
                         <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>×{all}</b><small>left</small></span>
                       </span>
                       <span class="dk-tag" aria-hidden="true">
@@ -215,6 +218,39 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
         })}
       </div>
     </div>
+  );
+}
+
+/**
+ * A phone too short for the whole market (the page scrolls there): while the crates' price tags lie under your rack, a
+ * button over the rack says so and brings them into view. It is drawn only on this stall's buying turn.
+ */
+export function TagsBelow() {
+  const [at, setAt] = useState<{ gap: number; top: number }>({ gap: 0, top: 0 });
+  useEffect(() => {
+    const measure = () => {
+      const crates = document.querySelector('.dk-crates');
+      const rack = document.querySelector('.dice-table > .my-stall');
+      if (!crates || !rack) return;
+      const top = Math.round(rack.getBoundingClientRect().top);
+      const gap = Math.max(0, Math.round(crates.getBoundingClientRect().bottom) - top);
+      setAt((was) => (was.gap === gap && was.top === top ? was : { gap, top }));
+    };
+    measure();
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    const crates = document.querySelector('.dk-crates');
+    const seen = crates && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (crates && seen) seen.observe(crates);
+    return () => { window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); seen?.disconnect(); };
+  }, []);
+  if (at.gap < 12) return null;
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    <button type="button" class="dk-below" data-a="dice-tags-below" style={`top:${at.top - 50}px`}
+      onClick={(e) => { e.stopPropagation(); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? 'auto' : 'smooth' }); }}>
+      <span><i aria-hidden="true">▼</i> Price tags below</span>
+    </button>
   );
 }
 
@@ -316,11 +352,11 @@ export function BuyStrip({ s, viewer, now }: { s: GameState; viewer: number; now
     <div class="dz-strip" role="group" aria-label="What the other stalls bought this morning">
       {live !== null && (
         <span class="dz-live" data-a={`p${live}`} role="status" aria-label={`${s.players[live].name} is buying: ${picksWords(picksOf(s, live))} so far`}>
-          {face(live, 22)}<b>{s.players[live].name} is buying:</b>{picksOf(s, live).length > 0 ? marks(live) : <span class="dz-dots" aria-hidden="true">…</span>}
+          {face(live, 22)}<b>{s.players[live].name}</b><em>is buying:</em>{picksOf(s, live).length > 0 ? marks(live) : <span class="dz-dots" aria-hidden="true">…</span>}
           <span class="dz-count" aria-hidden="true">{shownBoughtCount(live, s.players[live].boughtToday) > 0 && `+${shownBoughtCount(live, s.players[live].boughtToday)}`}</span>
         </span>
       )}
-      <span class="dz-run">
+      <span class="dz-run" role="group" tabIndex={0} aria-label="The stalls that have bought and the stalls still to buy. Scrolls sideways">
         {done.map((p) => (
           <span class="dz-done" data-a={`p${p}`} role="img" aria-label={`${ordOf(s.order.indexOf(p))}, ${s.players[p].name}: bought ${picksWords(picksOf(s, p))}, $${shownCash(p, s.players[p].cash)} left`}>
             <i class="dz-ord">{ordOf(s.order.indexOf(p))}</i>{face(p, 22)}<b class="dz-nm">{s.players[p].name}</b>{marks(p)}<b class="dz-cash" data-a={`p${p}-cash`}>${shownCash(p, s.players[p].cash)}</b>

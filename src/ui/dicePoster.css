@@ -29,7 +29,7 @@
 }
 .dp-row.scrolls::-webkit-scrollbar { display: none; }
 .dp-row.scrolls:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: -3px; }
-.dp-col { flex: none; box-sizing: border-box; width: calc((100cqw - 3 * var(--dp-gap)) / 4); max-width: 132px; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; container: dpcol / inline-size; }
+.dp-col { flex: none; box-sizing: border-box; width: calc((100cqw - 3 * var(--dp-gap)) / 4); max-width: 132px; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-margin-inline: 5px; container: dpcol / inline-size; }
 .dp-row:is(.n1, .n2, .n3) > .dp-col { width: min(132px, calc((100cqw - 2 * var(--dp-gap)) / 3)); }
 /* more than four: four whole cards and a good third of the next */
 .dp-row.scrolls > .dp-col { width: calc((100cqw + var(--dp-bleed, 10px) - 4 * var(--dp-gap)) / 4.36); }
