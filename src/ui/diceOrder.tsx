@@ -404,7 +404,7 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
       <div class={`sl-sold do-sold ${full ? 'full' : 'lost'}`} role="group" aria-label={orderSettleWords(s, result, viewer, shared)} data-a="order-result">
         {n > 0
           ? <div class={`sl-zs ${mine && !shared ? 'me' : ''}`}><span class="sl-lr"><Av s={s} p={holder} viewer={viewer} size={17} /><b class="sl-gain">+${n * result.price}</b></span><span class="do-n-of">{n} of {result.qty}</span></div>
-          : <div class="do-none"><Av s={s} p={holder} viewer={viewer} size={17} /><b>None delivered</b></div>}
+          : <div class="do-none"><Av s={s} p={holder} viewer={viewer} size={17} /><b>None</b></div>}
         {full
           ? <><div class="sl-rw whole" aria-hidden="true"><span><b>+{result.vpAwarded ?? 0}</b> <VpStar /></span><span class="sl-rw-w">All delivered</span></div><div class="sl-extra" aria-hidden="true">+${result.back} stake back</div></>
           : <div class="sl-rw part do-lost" aria-hidden="true"><span>Stake lost</span><span>−${result.stake} · no star</span></div>}

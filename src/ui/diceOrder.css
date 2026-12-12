@@ -93,6 +93,7 @@
 .do-oz-who > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .do-oz-hd > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.6875rem/1.15 var(--f-label); letter-spacing: -0.02em; color: var(--c-2f3a3e); }
 .do-sold { padding: 0; }
+.do-oz .sl-tray-hd { gap: 3px; }
 .do-n-of { text-align: center; font: 800 0.6875rem/1 var(--f-label); }
 .do-none { flex: none; display: flex; align-items: center; gap: 3px; min-width: 0; padding: 5px 2px; letter-spacing: -0.02em; border: 2px solid var(--x-ink); background: var(--x-paper); font: 800 0.6875rem/1.1 var(--f-label); }
 .do-lost.do-lost { background: var(--c-fbd5d2); }
