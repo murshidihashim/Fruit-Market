@@ -17,12 +17,14 @@ export const DICE_HOWTO_TITLE = 'Dice Market';
 export function DiceHowTo() {
   return (
     <>
-      <p>A <b>Dice Market</b> is a 7-day game against the computers or in Pass &amp; Play. Every piece of fruit is a <b>die</b> on your rack, and every rack is open to the table.</p>
+      <p>A <b>Dice Market</b> is a 7-day game against the computers or in Pass &amp; Play. Every piece of fruit is a <b>die</b> on your rack.</p>
       <h3 class="ht-h3">Goal</h3>
       <p><b>The most stars wins.</b> Every customer card prints 1, 2 or 3 stars. Fill a <b>whole</b> card and you keep it, with its stars. Level on stars: the most cash. Dice left at the end are worth nothing.</p>
       <h3 class="ht-h3">The dice</h3>
       <p>A die's number is the days it has left. {LANES.map((f) => `${FRUIT[f].name} arrives showing ${arrives(f)}`).join(', ')}. 3 or more is Fresh, 2 is Okay, 1 is Soft. A mango showing 5 or 4 is Green and cannot be sold yet.</p>
       <p>Every night each die drops by one. A die at 1 is gone the next morning. Your rack holds {R.rack} dice.</p>
+      <h3 class="ht-h3">Hidden racks</h3>
+      <p>Only you see your rack. The other stalls see <b>how many</b> dice you hold, not which fruit or how fresh. Everyone sees the market, each purchase as it is made, cash, stars, perks and upgrades, and every die once it is placed on a customer. In Pass &amp; Play, tap the cover to see your own rack.</p>
       <h3 class="ht-h3">Buy</h3>
       <p>In buying order, each stall buys up to {R.buy} dice. What a die costs, Fresh / Okay / Soft:</p>
       <ul>{LANES.map((f) => <li>{cost(f)}</li>)}</ul>
@@ -30,19 +32,22 @@ export function DiceHowTo() {
       <h3 class="ht-h3">Customers</h3>
       <p>One customer for each stall, before events. A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       <h3 class="ht-h3">Offer</h3>
-      <p>Going round in buying order, the stall whose turn it is places <b>one die</b> on a customer's card, or passes. A pass is final for the day. A placed die cannot be moved or taken back. Everyone sees every die placed.</p>
+      <p>Going round in buying order, the stall whose turn it is places <b>one die</b> on a customer's card, or passes. A pass is final for the day. A placed die cannot be moved or taken back. From the moment it is placed, everyone sees it.</p>
       <h3 class="ht-h3">Price</h3>
-      <p>In secret, set <b>one asking price</b> for each customer you offered to: the total for all your dice there. At least ${R.minAsk}, at most what the card pays for those dice. All prices are turned over together.</p>
+      <p>In secret, set <b>one price for each fruit</b> you offered: whole dollars, at least ${R.minAsk}. The same price goes for every customer. A customer's total is the sum of the prices of your dice on their card. All prices are turned over together.</p>
+      <p><b>Example.</b> You price apples $4 and mangoes $7. Two apples and a mango cost $15. Three apples cost $12.</p>
+      <p><b>Too dear.</b> A card never pays more than its own price for a die. Price a fruit above what a customer's card pays, and your dice of that fruit are not for sale to that customer: they do not count, are not sold, and come back to your rack. If none of your dice count, you have made no offer there.</p>
       <h3 class="ht-h3">Rush</h3>
       <p>Each customer buys from <b>one stall</b>, the one with:</p>
       <ol>
-        <li>the most dice offered;</li>
-        <li>then the lowest asking price;</li>
+        <li>the most dice offered (too-dear dice do not count);</li>
+        <li>then the lowest total;</li>
         <li>then the highest total on its dice (the fresher dice);</li>
         <li>then the Haggler perk;</li>
         <li>then the earlier place in today's buying order.</li>
       </ol>
-      <p>The winner is paid its asking price and its dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other stall's dice stay on their racks.</p>
+      <p>The winner is paid its total and those dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other die goes back to its stall's rack, hidden again.</p>
+      <p>A <b>Premium Display</b> pays ${R.premiumAsk} extra for each Fresh die you sell (never from a guest). A <b>Juice Bar</b> pays ${R.juiceTip} extra for each Okay or Soft die. Both are paid on top and are not part of the total the customer compares.</p>
       <h3 class="ht-h3">Stars</h3>
       <p>Every card starts at {R.vp.base} star. Add {R.vp.big} for a big order (four fruits, or three of one kind), {R.vp.mangoes} for two or more mangoes, and {R.vp.fresh} for a Fresh-only card, up to {R.vp.max} stars. The stars are printed on the card. Guests an event brings: {guests}.</p>
       <h3 class="ht-h3">Evening and night</h3>

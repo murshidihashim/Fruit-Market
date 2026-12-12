@@ -68,11 +68,13 @@ export function decisiveMoment(s: GameState, owner: number): { day: number; text
   const how = h.length === 1 ? 'finished on top' : k === 0 ? 'led from then on' : k === h.length - 1 ? 'took the lead on the last day' : 'took the lead for good';
   if (dice) {
     // the winner's sale that day worth the most stars, then the most money
-    const won = (d.rush ?? []).filter((c) => c.winner === w).sort((a, b) => b.vpAwarded - a.vpAwarded || b.paid + b.juice - (a.paid + a.juice))[0];
+    // (what a sale brought in: its price, the Juice Bar's tip and, PLAN-145, the Premium Display's bonus)
+    const taken = (c: { paid: number; juice: number; premium?: number }) => c.paid + c.juice + (c.premium ?? 0);
+    const won = (d.rush ?? []).filter((c) => c.winner === w).sort((a, b) => b.vpAwarded - a.vpAwarded || taken(b) - taken(a))[0];
     const n = won?.offers.find((o) => o.player === w)?.count ?? 0;
     const kept = won?.complete ? `, kept the card (${won.vpAwarded} ${won.vpAwarded === 1 ? 'star' : 'stars'})` : '';
     return { day: d.day, text: won
-      ? `Day ${d.day}: ${who} sold ${n} ${n === 1 ? 'die' : 'dice'} to ${lookOf(won.name).title} for $${won.paid + won.juice}${kept} and ${how}.`
+      ? `Day ${d.day}: ${who} sold ${n} ${n === 1 ? 'die' : 'dice'} to ${lookOf(won.name).title} for $${taken(won)}${kept} and ${how}.`
       : `Day ${d.day}: ${who} ${how}.` };
   }
   let best: { fruit: FruitId; n: number; total: number; name: string } | null = null;

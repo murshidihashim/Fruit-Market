@@ -18,9 +18,14 @@ import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/store';
 
+// PLAN-145 added two switches to the mode (hidden racks, one price per fruit: tests/dice-prices.test.ts). The tests in
+// this file are the rules both set-ups share and the one-price-per-customer rule with open racks (set-up A: both
+// switches off), which must keep playing exactly as it did; `config` therefore switches both off unless told otherwise.
+const SETUP_A = { hiddenRacks: false, fruitPricing: false } as const;
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...SETUP_A, ...over.diceRules },
 });
 
 type Dice = Partial<Record<FruitId, number[]>>;
@@ -180,7 +185,7 @@ describe('Dice Market 2.0: the settings object', () => {
     expect(r.vp).toEqual({ base: 2, big: 1, mangoes: 1, fresh: 1, max: 3 });
     expect(r.cardVp.John).toBe(5);
     expect(r.cardVp.Influencer).toBe(2);
-    expect(diceRules(config(3, 5))).toBe(DICE_RULES);
+    expect(diceRules(config(3, 5, { diceRules: undefined }))).toBe(DICE_RULES);
     expect(DICE_RULES.startCash).toBe(10);
     const s = newGame(c);
     expect(s.players.map((p) => p.cash)).toEqual([12, 12, 12]);

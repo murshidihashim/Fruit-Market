@@ -250,10 +250,15 @@ button.dice-tm-card { cursor: pointer; }
 /* the stalls' list: stars with the cash; on a short phone many stalls stand two to a row */
 .dice-st-vp { color: var(--c-b98a00); font-weight: 800; white-space: nowrap; }
 .dice-st.active .dice-st-vp { color: var(--tk-ink); }
+/* how many dice a hidden rack holds, as a blank die and a number; only where the rack is not drawn (below) */
+.dice-st-held { display: none; align-items: center; gap: 2px; margin-left: 4px; font-weight: 800; white-space: nowrap; vertical-align: bottom; }
+.dice-st-held::before { content: ''; box-sizing: border-box; width: 9px; height: 9px; border: 1.5px solid var(--tk-ink); background: var(--tk-slate); }
 @media (max-height: 699px) {
   .dice-table .dice-stalls.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .dice-table .dice-stalls.many .dice-st { grid-template-columns: 18px auto minmax(0, 1fr); min-height: 34px; }
   .dice-table .dice-stalls.many .dice-st-rack, .dice-table .dice-stalls.many .dice-st-go, .dice-table .dice-stalls.many .dice-st-own { display: none; }
+  /* ... and a hidden rack, which has no room there, is told by its number of dice beside the stars (PLAN-145) */
+  .dice-table .dice-stalls.many .dice-st-held { display: inline-flex; }
 }
 
 /* ---------- the first-game coach in the Offer and Price steps ---------- */

@@ -145,6 +145,40 @@ export function Rack({ stock, slots, size = 24, label, cls = '' }: { stock: Stoc
   );
 }
 
+/**
+ * PLAN-145, hidden racks: a die standing with its back to the table. One plain shape for every fruit, with no colour
+ * and no number, so it tells nothing but that a die is there.
+ */
+export function BlankGem({ size = 24 }: { size?: number }) {
+  return (
+    <svg class="dice-gem blank" width={size} height={size} viewBox="-14.2 -14.2 28.4 28.4" aria-hidden="true">
+      <rect x="-9.2" y="-5" width="18.4" height="18.4" rx="3.2" fill={C.xPaperShade} stroke={C.xSlate} stroke-width="0.9" />
+      <rect x="-6.6" y="-2.4" width="13.2" height="13.2" rx="2" fill={C.c_ffffff} opacity="0.35" />
+    </svg>
+  );
+}
+
+/** PLAN-145: a hidden rack in words: "5 dice, hidden". */
+export const hiddenRackWords = (n: number): string => (n > 0 ? `${n} ${n === 1 ? 'die' : 'dice'}, hidden` : 'no dice');
+
+/**
+ * PLAN-145, hidden racks: a rival's wooden rack as the table sees it. One blank die for each die the stall holds
+ * (`n`: the public count, nothing else is known here), then the empty places up to `slots`.
+ */
+export function HiddenRack({ n, slots, size = 24, label, cls = '' }: { n: number; slots: number; size?: number; label: string; cls?: string }) {
+  const room = Math.max(slots, n);
+  return (
+    <div class={`dice-rack hidden ${cls}`} style={`--g:${size}px;--slots:${room}`} role="img" aria-label={`${label}: ${hiddenRackWords(n)}`}>
+      <i class="dice-rack-back" aria-hidden="true" />
+      <span class="dice-rack-row" aria-hidden="true">
+        {Array.from({ length: n }, () => <span class="dice-rack-pc" data-a="rack-blank"><BlankGem size={size} /></span>)}
+        {Array.from({ length: room - n }, () => <span class="dice-rack-pc empty" />)}
+      </span>
+      <i class="dice-rack-lip" aria-hidden="true" />
+    </div>
+  );
+}
+
 /** A star of the Dice Market's score, drawn in the colour and at the size of the words it stands in. */
 export function VpStar() {
   return (

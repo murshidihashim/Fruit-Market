@@ -451,7 +451,8 @@ Stages 7 to 11 have no favour cards and no perks. **Expert stages** are harder v
 
 A set-up choice for games against the computers and Pass & Play (Dice Market 2.0; it replaces the trial of PLAN-137 to
 PLAN-143). Every other mode plays by the rules above, and the rules version stays 20. A Dice Market game sends no match
-record, is not counted in the stall's records and earns no stamps.
+record, is not counted in the stall's records and earns no stamps. PLAN-145 hid the racks and changed the Price step
+to one price for each fruit; a Dice Market game left unfinished under the older rules starts again.
 
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; the stall that fills a whole card keeps the card
 and its stars. Level on stars: the most cash. Still level: the win is shared. Dice left at the end are worth nothing.
@@ -461,8 +462,13 @@ than $4 is topped up to $4. Two switches: perks with favour cards, and upgrades 
 
 **Fruit is dice.** A piece is a gemstone die on your rack; its number is the days it has left. A blueberry arrives
 showing 3, a watermelon 4, an apple 6, a mango 5 (5 and 4 are Green and cannot be sold yet). 3 or more is Fresh, 2 is
-Okay, 1 is Soft. Every night each die drops by one; a die at 1 is gone the next morning. Every rack is open to the
-table. A rack holds 8 dice (10 with a Handcart).
+Okay, 1 is Soft. Every night each die drops by one; a die at 1 is gone the next morning. A rack holds 8 dice (10 with
+a Handcart).
+
+**Hidden racks.** Your rack is yours to see. The other stalls see only how many dice it holds, not which fruit or how
+fresh. Everyone sees the Wholesale Market, each purchase as it is made, every stall's cash, stars, perk and upgrades,
+and every die once it is placed on a customer. Dice that lose an offer go back to their owner's hidden rack. In Pass &
+Play the phone covers the rack of the person whose turn it is until they tap it.
 
 **The Wholesale Market.** Each day's lorry brings the load printed on its card, and one more die of each fruit it
 carries except mango. Fruit nobody buys stays at the market
@@ -501,15 +507,25 @@ and 9 of 3. Guests: Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel Chef 2, Influ
    it could place is passed by itself. The step ends when every stall has passed. A placed die cannot be moved or
    taken back, and serves that customer only. A die must be ripe and of a freshness the customer takes, and a stall
    can never place more dice of a fruit than the card wants. Several stalls may offer to the same customer, and a
-   stall may offer to several customers. Every placement is public. A placed die is still its stall's own until sold.
-2. **Price.** Every stall with at least one offer sets, in secret, ONE whole-dollar asking price for each customer it
-   offered to: at least $1, and at most what the card pays today for the dice it placed there (the event's change
-   included; a guest's price is fixed). When every price is in, all are turned over together. No changes after that.
+   stall may offer to several customers. Every placement is public: a die shows its fruit and number to all from the
+   moment it is placed. A placed die is still its stall's own until sold.
+2. **Price.** Every stall with at least one offer sets, in secret, ONE whole-dollar price for each fruit kind it
+   placed today (blueberry, watermelon, apple, mango), and for no other. The same price holds for every customer it
+   offered that fruit to. A price is at least $1 and at most the highest price, among the customers it placed that
+   fruit on, that a card pays today for one die of it (the event's change included; a guest's price is fixed). An
+   offer's total is the sum of the prices of its dice. When every price is in, all are turned over together. No
+   changes after that.
+   **Too dear.** A card never pays more than its own price for a die. If a stall's price for a fruit is above what a
+   customer's card pays for it, that stall's dice of that fruit are not eligible for that customer: they do not count
+   as dice offered, are not in the total, do not help fill the card, are not sold, and go back to the rack. An offer
+   with no eligible die is no offer.
+   *Example.* You price apples $4 and mangoes $7. Two apples and a mango cost a customer $15; three apples cost $12.
+   A customer whose card pays only $3 an apple takes none of your apples.
 3. **Rush.** The customers are settled one at a time in row order. A customer buys from ONE stall, the one with:
-   (1) the most dice offered; (2) the lowest asking price; (3) the highest total of the numbers on its dice;
-   (4) the Haggler perk; (5) the earlier place in today's buying order. The winner is paid its asking price and its
-   offered dice leave its rack. If it filled every piece on the card it also keeps the card, with its stars; a part
-   order pays cash only. Every other stall's dice on that card stay on their racks (and still age tonight).
+   (1) the most eligible dice offered; (2) the lowest total; (3) the highest total of the numbers on those dice;
+   (4) the Haggler perk; (5) the earlier place in today's buying order. The winner is paid its total and those dice
+   leave its rack. If they fill every piece on the card it also keeps the card, with its stars; a part order pays
+   cash only. Every other die on that card goes back to its stall's rack (and still ages tonight).
 
 **Evening and night** are as in the standard game: favour cards, upgrades on Day 3 and Day 6, Shade Cloth; then
 every die drops by one and Green mangoes ripen.
@@ -517,8 +533,9 @@ every die drops by one and Green mangoes ripen.
 **Perks, upgrades, favour cards and events in this mode.**
 - Haggler: the fourth tie-break above. Nest Egg: start with $13. Charmer: starts with 2 favour cards. Tip Jar: $2 for each whole card you fill.
   A favour card is drawn for a whole card (the usual limits). Sharp Ears: its tip as in the standard game.
-- Premium Display: the most you may ask rises by $1 for each Fresh die you offered (never for a guest).
-  Juice Bar: $1 on top of your asking price for each Okay or Soft die sold, and its juice at night as usual.
+- Premium Display: when you win a customer, $1 extra for each Fresh die they buy from you (never from a guest). It is
+  paid on top and is not part of the total the customer compares, like the Juice Bar's tip.
+  Juice Bar: $1 on top of your price for each Okay or Soft die sold, and its juice at night as usual.
 - Pasar Malam: after the rush the night hawker pays $3 for ONE die of each fruit a stall offered today and did not
   sell (its oldest).
 - The events in play: Festival, Superfood Trend, Mango Craze, Hotel Order, Heatwave, Price Hike, Tourist Bus,

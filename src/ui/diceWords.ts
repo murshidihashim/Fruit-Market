@@ -7,7 +7,7 @@ import { DICE_RULES as R } from '../engine/game';
 import { diceMode } from './diceMode';
 
 export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
-  haggler: 'When two offers to a customer are level on dice, asking price and freshness, the customer buys from you.',
+  haggler: 'When two offers to a customer are level on dice, price and freshness, the customer buys from you.',
   basket: 'Buy 1 extra die each day.',
   bargain: `Your first die each day costs $1 less (never below $${R.minCost}).`,
   favourite: `A customer whose whole card you fill tips you $${R.tipJar}.`,
@@ -18,9 +18,12 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
 };
 
 export const DICE_UPGRADE_TEXT: Partial<Record<UpgradeId, string>> = {
-  juicebar: `+$${R.juiceTip} on top of your asking price for each Okay or Soft die a customer buys from you. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each.`,
+  juicebar: `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer buys from you. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each.`,
   barrow: `Buy up to ${R.handcartBuy} dice a day. Your rack holds ${R.handcartRack}.`,
-  premium: `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`,
+  // PLAN-145 (one price for each fruit): the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip.
+  premium: R.fruitPricing
+    ? `+$${R.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`
+    : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`,
 };
 
 export const DICE_EVENT_TEXT: Record<string, string> = {

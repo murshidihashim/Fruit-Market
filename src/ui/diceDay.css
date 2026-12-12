@@ -177,3 +177,51 @@ button.dd-card { cursor: pointer; }
 .dd-more { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 4px 10px; border: 2px solid var(--tk-ink); background: var(--tk-yel); color: var(--tk-ink); box-shadow: 0 2px 0 var(--tk-ink); font: 800 0.6875rem/1 var(--tk-txt); text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 /* ... and the line under the name a size down, so "Fresh only" is read whole beside three stars on a narrow phone */
 .dd.many .dd-sub { font-size: 0.625rem; gap: 3px; }
+
+/* ---------- PLAN-145: one price for each fruit ---------- */
+/* a stall's prices on its chip (the rush, and its own once set): a small fruit with its price */
+.dd-of-unit { display: inline-flex; flex-wrap: wrap; gap: 1px 4px; font: 800 0.6875rem/1 var(--tk-txt); white-space: nowrap; }
+.dd-of-unit > span { display: inline-flex; align-items: center; gap: 1px; }
+/* a die too dear for this customer: faint, struck through; it goes back to the rack */
+.dd-of-out { position: relative; display: inline-grid; opacity: 0.45; }
+.dd-of-out::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; border-top: 2px solid var(--tk-ink); transform: rotate(-20deg); }
+.dd-of.gone { border-style: dashed; }
+/* every stall's prices, turned over together at the rush */
+.dd-units { flex: none; display: flex; flex-wrap: wrap; gap: 3px 4px; min-width: 0; }
+.dd-units .dd-of { animation: none; padding-right: 5px; gap: 2px 4px; }
+/* the day settled with five or six stalls: the strip lies in the board's list (unitStripInBoard), across both columns.
+   It stays in view over the cards; on a short phone it scrolls with them, so the customers have that room. */
+.dd-board > .dd-units { grid-column: 1 / -1; position: sticky; top: 0; z-index: 2; margin: -1px -1px 0; padding: 1px 1px 3px; background: var(--tk-paper); }
+@media (max-height: 699px) { .dd-board > .dd-units { position: static; } }
+
+/* the panel: four places in the fruits' order, two by two, each a price dial */
+.dd-fp { gap: 5px; }
+.dd-dials { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.dd-dial { --lane: var(--tk-ink); min-width: 0; display: grid; gap: 2px; padding: 3px 5px 4px; border: 2px solid var(--tk-ink); border-left: 6px solid var(--lane); background: var(--x-cream, var(--tk-paper)); }
+.dd-dial.blueberry { --lane: var(--tk-berry); } .dd-dial.watermelon { --lane: var(--tk-melon); } .dd-dial.mango { --lane: var(--tk-mango); } .dd-dial.apple { --lane: var(--tk-apple); }
+.dd-dial-hd { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.dd-dial-hd b { font: 800 0.75rem/1.1 var(--tk-txt); text-transform: uppercase; }
+.dd-dial-hd small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 0.625rem/1.1 var(--tk-txt); color: var(--tk-slate); }
+.dd-dial .dd-step { justify-content: space-between; }
+.dd-dial .dd-price { min-width: 40px; font-size: 1.625rem; }
+.dd-dial.off { align-content: center; border-style: dashed; border-left-style: solid; background: var(--tk-tint); opacity: 0.6; }
+.dd-dial-off { font: 600 0.6875rem/1.2 var(--tk-txt); color: var(--tk-slate); }
+/* the customers at these prices */
+.dd-lines { gap: 4px; }
+.dd-line { display: grid; gap: 2px; padding: 4px 6px; border: 2px solid var(--tk-ink); background: var(--tk-paper); }
+.dd-line.none { border-style: dashed; background: var(--tk-tint); }
+.dd-line-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dd-line-txt { flex: 1 1 auto; min-width: 0; font: 600 0.75rem/1.15 var(--tk-txt); }
+.dd-line-txt b { font-weight: 800; }
+.dd-line-sum { flex: none; padding: 2px 5px; background: var(--tk-ink); color: var(--tk-yel); font: 800 0.875rem/1 var(--tk-txt); }
+.dd-line-get { flex: none; font: 700 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); white-space: nowrap; }
+.dd-line-dear { padding: 2px 5px; background: var(--tk-apple); color: var(--tk-paper); font: 700 0.6875rem/1.2 var(--tk-txt); }
+.dd-line-plus { font: 700 0.6875rem/1.2 var(--tk-txt); }
+.dd-cover:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
+/* a short phone: the words over the dials give their room to the customers */
+@media (max-height: 700px) { .dd-fp .dd-sheet-hd > span { display: none; } }
+
+/* ---------- PLAN-145, hidden racks on a shared phone: the rack lies covered until its owner taps it ---------- */
+.dd-cover { all: unset; box-sizing: border-box; width: 100%; min-height: 96px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 8px 10px; border: 2px dashed var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); text-align: center; cursor: pointer; }
+.dd-cover b { font: 800 0.875rem/1.2 var(--tk-txt); }
+.dd-cover small { font: 600 0.6875rem/1.2 var(--tk-txt); color: var(--tk-slate); }

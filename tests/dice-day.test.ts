@@ -5,10 +5,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
-import { DICE_EXTRA_CUSTOMERS, EVENT_CARDS, TRAITS, UPGRADES } from '../src/engine/data';
+import { DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FRUIT, FRUITS, TRAITS, UPGRADES } from '../src/engine/data';
 import {
-  DICE_RULES, activePlayer, applyAction, beginBuying, finishReveal, newGame, offerCustomers, placedBy, publicView, ranking, rowCustomers, vpOf,
-  type GameConfig, type GameState,
+  DICE_RULES, activePlayer, applyAction, beginBuying, cardPrice, count, finishReveal, freeDice, fruitPriceMax, newGame, offerAt, offerCustomers, placedBy, priceFruits,
+  publicView, ranking, rowCustomers, validateFruitPrices, vpOf,
+  type FruitPrices, type GameConfig, type GameState, type RushCard,
 } from '../src/engine/game';
 import { standing } from '../src/engine/story';
 import { toStaticHtml, customerNumber, eventCardText } from '../src/ui/cards';
@@ -16,14 +17,18 @@ import { DICE_PORTRAIT, customerArt } from '../src/ui/deckArt';
 import { setDiceMode } from '../src/ui/diceMode';
 import { setDiceRush } from '../src/ui/diceRushShown';
 import { traitText, upgradeText } from '../src/ui/diceWords';
-import { DiceDay, LOST_WORD, REASON_WORD, cardPieces, offersOn, quickAsks, rushLineOf, rushTotals, stepLine } from '../src/ui/game/panels/DiceDay';
+import { hiddenRackWords } from '../src/ui/gem';
+import {
+  DiceDay, LOST_WORD, REASON_WORD, TOO_DEAR, cardPieces, diceByFruit, offersOn, priceLines, quickAsks, rivalsLine, rushExtras, rushLineOf, rushTotals, startPrices, stepLine,
+  unitWords,
+} from '../src/ui/game/panels/DiceDay';
 import { handOverAsk } from '../src/ui/game/panels/HandOver';
 import { diceGameNumbers, diceMargin, finishWords } from '../src/ui/game/panels/Results';
 import { handOverOf, turnOf } from '../src/ui/game/seats';
 import { layoutOf, type LayoutFacts } from '../src/ui/game/tableLayout';
 import { awaitsHandOver, openOffer } from '../src/ui/game/turn';
 import { DICE_LINES, localGame } from '../src/ui/Setup';
-import { diceMarketRows } from '../src/ui/table';
+import { RivalDrop, Stalls, diceMarketRows, rackNote } from '../src/ui/table';
 import { controller } from './table-controller';
 
 // The screens are drawn here as plain HTML, once, with no page under them: each piece of state is its first value and
@@ -143,9 +148,10 @@ describe('Dice Market 2.0: the Price step is secret', () => {
     expect(html).toContain('price set');
   });
 
-  it('the sheet has one row for each customer this stall offered to, from the least price to the most', () => {
-    const p = activePlayer(price);
-    const view = publicView(price, p);
+  it('with one asking price per customer (PLAN-145 set-up A) the sheet has one row for each customer this stall offered to, from the least price to the most', () => {
+    const old = playTo(config(4, 21, 1, { diceRules: { fruitPricing: false, hiddenRacks: false } }), (s) => s.phase === 'bid' && s.asks?.some((a) => a === null) === true);
+    const p = activePlayer(old);
+    const view = publicView(old, p);
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [p] }) }));
     const rows = offerCustomers(view, p);
     expect(rows.length).toBeGreaterThan(0);
@@ -153,6 +159,8 @@ describe('Dice Market 2.0: the Price step is secret', () => {
     expect((html.match(/class="dd-row"/g) ?? []).length).toBe(rows.length);
     expect(html).toContain('data-a="dd-confirm"');
     expect(html).not.toContain('class="dd-board"');
+    expect(html).not.toContain('dd-dial');
+    expect(stepLine(view, p, true, false).text).toBe('Set one price for each customer');
     expect(quickAsks(1, 12)).toEqual([1, 6, 12]);
     expect(quickAsks(1, 1)).toEqual([1]);
     expect(quickAsks(1, 2)).toEqual([1, 2]);
@@ -170,7 +178,8 @@ describe('Dice Market 2.0: the Price step is secret', () => {
     expect(awaitsHandOver(pricing, otherPerson)).toBe(true);
     expect(handOverOf(pricing, turnOf(pricing, null, false), true, otherPerson, false, false).needHandoff).toBe(true);
     expect(handOverOf(pricing, turnOf(pricing, null, false), true, who, false, false).needHandoff).toBe(false);
-    expect(handOverAsk(pricing)).toMatch(/asking prices/);
+    expect(handOverAsk(pricing)).toBe('Your turn to set your prices. Keep them to yourself.');
+    expect(handOverAsk({ ...pricing, config: { ...pricing.config, diceRules: { fruitPricing: false } } })).toMatch(/asking prices/);
     // a standard game's stocking step is still handed over
     const std = playTo(config(3, 9, 2, { dice: undefined }), (s) => s.phase === 'stall');
     expect(openOffer(std)).toBe(false);
@@ -202,7 +211,7 @@ describe('Dice Market 2.0: the rush on the board', () => {
     expect(turned).not.toContain('class="dd-res');
     expect(turned).not.toContain('data-a="dd-continue"');
     // every asking price is on the table at that moment
-    for (const r of view.results!.rush!) for (const o of r.offers) expect(turned).toContain(`asks $${o.ask}`);
+    for (const r of view.results!.rush!) for (const o of r.offers) expect(turned).toContain(o.count ? `asks $${o.ask}` : TOO_DEAR);
     setDiceRush(null);
     const done = toStaticHtml(h(DiceDay, { s: view, c: { ...c, busy: false } }));
     expect(done).toContain('data-a="dd-continue"');
@@ -228,7 +237,9 @@ describe('Dice Market 2.0: the words of the mode', () => {
     expect(text).toMatch(/most stars/);
     expect(text).toContain(`$${DICE_RULES.startCash}`);
     expect(text).toMatch(/one die/);
-    expect(text).toMatch(/asking price/);
+    expect(text).toMatch(/one price for each fruit/);
+    expect(text).toMatch(/how many dice you hold/);
+    expect(text).not.toMatch(/asking price|open to the table/);
     expect(text).not.toMatch(/most money|go on sale|No price to set|\$15|takes unsold fruit away/);
     const cfg = localGame({ name: 'A', avatar: 'a' }, [{ kind: 'ai', level: 'normal', name: '' }], ['b'], ['B'], 10, 3, { perks: true, upgrades: true });
     expect(cfg).toMatchObject({ dice: true, days: 7 });
@@ -237,10 +248,11 @@ describe('Dice Market 2.0: the words of the mode', () => {
   it('perks, upgrades and events say what they do in a Dice Market, and their standard words elsewhere', () => {
     setDiceMode(true);
     expect(traitText('nestegg')).toContain(`$${DICE_RULES.startCash + DICE_RULES.nestEgg} instead of $${DICE_RULES.startCash}`);
-    expect(traitText('haggler')).toMatch(/level on dice, asking price and freshness/);
+    expect(traitText('haggler')).toMatch(/level on dice, price and freshness/);
     expect(traitText('favourite')).toContain(`whole card you fill tips you $${DICE_RULES.tipJar}`);
-    expect(upgradeText('premium')).toMatch(/ask \$1 more for each Fresh die/);
-    expect(upgradeText('juicebar')).toMatch(/on top of your asking price/);
+    // PLAN-145: the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip
+    expect(upgradeText('premium')).toBe(`+$${DICE_RULES.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`);
+    expect(upgradeText('juicebar')).toMatch(/on top of your price for each Okay or Soft die/);
     expect(upgradeText('ripening')).toBe(UPGRADES.ripening.text);
     const festival = EVENT_CARDS.find((e) => e.id === 'festival')!;
     expect(eventCardText(festival)).not.toMatch(/5 customers/);
@@ -274,5 +286,200 @@ describe('Dice Market 2.0: the end of the game', () => {
       expect(n.dice).toBeGreaterThanOrEqual(n.cards + n.part);
     });
     expect(standing(over, order[0]).text).not.toMatch(/\$\d+ ahead of/);
+  });
+});
+
+// ---------- PLAN-145: hidden racks, and one price for each fruit ----------
+
+/** The same game with every rival's dice that stand on no customer swapped for as many Soft blueberries: what `keep`
+ *  may see of the table must not change. */
+function scrambled(s: GameState, keep: number): { s: GameState; moved: number } {
+  const x = structuredClone(s);
+  let moved = 0;
+  x.players.forEach((pl, i) => {
+    if (i === keep) return;
+    const free = freeDice(x, i);
+    let n = 0;
+    for (const f of FRUITS) free[f].forEach((k, pos) => { n += k; pl.stock[f][pos] -= k; });
+    pl.stock.blueberry[0] += n;
+    moved += n;
+  });
+  return { s: x, moved };
+}
+
+const stallsHtml = (view: GameState, viewer: number) => {
+  setDiceMode(true);
+  const html = toStaticHtml(h(Stalls, { s: view, viewer, boards: {}, open: null, onOpen: () => undefined, onClose: () => undefined, off: [] }));
+  setDiceMode(false);
+  return html;
+};
+const FACE = /data-a="rack-(blueberry|watermelon|apple|mango)-/;
+
+describe('PLAN-145: a rival\'s rack is hidden', () => {
+  it('a hidden rack says how many dice it holds, and nothing else', () => {
+    expect([0, 1, 5].map(hiddenRackWords)).toEqual(['no dice', '1 die, hidden', '5 dice, hidden']);
+    expect(rackNote(offer)).toBe('The rack is hidden: you see how many dice it holds, and each die once it is placed on a customer. Prices stay secret until the rush.');
+    expect(rackNote({ ...offer, config: { ...offer.config, diceRules: { hiddenRacks: false, fruitPricing: false } } })).toBe('The rack is open to all; asking prices stay secret until the rush.');
+  });
+
+  it('the stall list draws one blank die for each die a rival holds; your own rack stays open to you', () => {
+    const view = publicView(offer, 0);
+    const html = stallsHtml(view, 0);
+    offer.players.forEach((pl, p) => {
+      if (p !== 0) expect(html).toContain(`${pl.name}'s rack: ${hiddenRackWords(count(pl.stock))}`);
+    });
+    const rivals = offer.players.reduce((a, pl, p) => a + (p === 0 ? 0 : count(pl.stock)), 0);
+    expect(rivals).toBeGreaterThan(0);
+    expect((html.match(/data-a="rack-blank"/g) ?? []).length).toBe(rivals);
+    // the only dice drawn with a face are this stall's own
+    expect((html.match(new RegExp(FACE.source, 'g')) ?? []).length).toBe(count(offer.players[0].stock));
+    expect(html).toContain('A rival\'s rack is hidden');
+    // with open racks (set-up A) every die is drawn, as before
+    const open: GameState = { ...offer, config: { ...offer.config, diceRules: { hiddenRacks: false } } };
+    const was = stallsHtml(publicView(open, 0), 0);
+    expect(was).not.toContain('rack-blank');
+    expect((was.match(new RegExp(FACE.source, 'g')) ?? []).length).toBe(offer.players.reduce((a, pl) => a + count(pl.stock), 0));
+  });
+
+  it('nothing on the table changes when a rival\'s unplaced dice are other dice: the list, the board, a rival\'s pop-up', () => {
+    const other = scrambled(offer, 0);
+    expect(other.moved).toBeGreaterThan(0);
+    const a = publicView(offer, 0), b = publicView(other.s, 0);
+    expect(stallsHtml(b, 0)).toBe(stallsHtml(a, 0));
+    const board = (v: GameState) => toStaticHtml(h(DiceDay, { s: v, c: controller(v, { viewer: 0, active: activePlayer(offer), activeHuman: false, humans: [0] }) }));
+    expect(board(b)).toBe(board(a));
+    const drop = (v: GameState) => toStaticHtml(h(RivalDrop, { s: v, p: 1, onClose: () => undefined }));
+    expect(drop(b)).toBe(drop(a));
+    expect(drop(a)).toContain(`Rack: ${hiddenRackWords(count(offer.players[1].stock))}`);
+    expect(drop(a)).not.toMatch(FACE);
+    // (the check bites: with open racks the list does change)
+    const open = (s: GameState): GameState => ({ ...s, config: { ...s.config, diceRules: { hiddenRacks: false } } });
+    expect(stallsHtml(publicView(open(other.s), 0), 0)).not.toBe(stallsHtml(publicView(open(offer), 0), 0));
+  });
+
+  it('a shared phone: the rack of the person whose turn it is lies covered until they tap it, and no rack stands open in the list', () => {
+    const two = playTo(config(3, 9, 2), (s) => s.phase === 'stall' && s.players[activePlayer(s)]?.kind === 'human');
+    const p = activePlayer(two);
+    const view = publicView(two, p);
+    const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [0, 1] }) }));
+    expect(html).toContain('data-a="dd-cover"');
+    expect(html).toContain(`${two.players[p].name}: tap to show your rack`);
+    expect(html).not.toContain('class="dd-die');
+    expect(html).not.toContain('data-a="dd-pass"');
+    const list = stallsHtml(view, p);
+    expect(list).not.toMatch(FACE);
+    expect((list.match(/data-a="rack-blank"/g) ?? []).length).toBe(two.players.reduce((a, pl) => a + count(pl.stock), 0));
+    // one person against computers needs no cover; nor does a shared phone with open racks
+    const solo = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [p] }) }));
+    expect(solo).not.toContain('dd-cover');
+    expect(solo).toContain('data-a="dd-pass"');
+    const openView = publicView({ ...two, config: { ...two.config, diceRules: { hiddenRacks: false } } }, p);
+    expect(toStaticHtml(h(DiceDay, { s: openView, c: controller(openView, { viewer: p, active: p, activeHuman: true, humans: [0, 1] }) }))).not.toContain('dd-cover');
+  });
+});
+
+describe('PLAN-145: one price for each fruit', () => {
+  it('the words: dice by kind and prices by fruit, in the fruits\' order', () => {
+    expect(diceByFruit([{ fruit: 'mango', pos: 2 }, { fruit: 'apple', pos: 3 }, { fruit: 'apple', pos: 1 }])).toBe('2 apples + 1 mango');
+    expect(diceByFruit([{ fruit: 'blueberry', pos: 0 }])).toBe('1 blueberry');
+    expect(unitWords({ mango: 7, apple: 4 })).toBe('apple $4, mango $7');
+  });
+
+  it('the panel has four places in the fruits\' order, a dial for each fruit placed, and starts where no die is too dear', () => {
+    const p = activePlayer(price);
+    const view = publicView(price, p);
+    const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [p] }) }));
+    const at = FRUITS.map((f) => html.indexOf(`data-a="dd-dial-${f}"`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    const mine = priceFruits(view, p);
+    expect(mine.length).toBeGreaterThan(0);
+    expect((html.match(/class="dd-dial-off">not offered</g) ?? []).length).toBe(FRUITS.length - mine.length);
+    const start = startPrices(view, p);
+    expect(Object.keys(start).sort()).toEqual([...mine].sort());
+    expect(validateFruitPrices(view, p, start)).toBeNull();
+    for (const f of mine) {
+      expect(html).toContain(`data-a="dd-unit-${f}" aria-live="polite">$${start[f]}<`);
+      expect(html).toContain(`from $${DICE_RULES.minAsk} to $${fruitPriceMax(view, p, f)}`);
+    }
+    const lines = priceLines(view, p, start);
+    expect(lines.map((l) => l.id)).toEqual(offerCustomers(view, p));
+    for (const l of lines) {
+      const o = offerAt(view, p, l.id, start);
+      expect(l.dear).toEqual([]);
+      expect(o.out).toEqual([]);
+      expect(l.text).toBe(`${l.name} · ${diceByFruit(o.dice)} · $${o.ask}`);
+      expect(l.state).toBe(o.complete ? 'whole' : 'part');
+      expect(html).toContain(`data-a="dd-line-${l.id}"`);
+      // a rival's dice are counted on the line; a price of theirs never is
+      expect(rivalsLine(view, p, l.id, o.dice.length)).not.toContain('$');
+    }
+    expect(html).toContain('data-a="dd-confirm"');
+    expect(html).not.toContain('class="dd-board"');
+    expect(html).not.toContain('data-a="dd-row-');
+    expect(stepLine(view, p, true, false).text).toBe('Set one price for each fruit');
+  });
+
+  it('a fruit priced above a card\'s own price: the line says which dice come back, and what is left of the offer', () => {
+    // a stall that placed one fruit on customers who pay different prices for it
+    const split = (s: GameState, p: number) => priceFruits(s, p).find((f) => new Set(placedBy(s, p).filter((x) => x.fruit === f)
+      .map((x) => cardPrice(s, rowCustomers(s).find((c) => c.id === x.customer)!, f))).size > 1);
+    let found: { s: GameState; p: number } | null = null;
+    for (let seed = 1; seed <= 60 && !found; seed++) {
+      try {
+        const s = playTo(config(4, seed), (x) => x.phase === 'bid' && x.players.some((_, p) => x.asks?.[p] === null && !!split(x, p)));
+        found = { s, p: s.players.findIndex((_, p) => s.asks?.[p] === null && !!split(s, p)) };
+      } catch (e) {
+        if (!(e instanceof Error) || e.message !== 'never reached') throw e;
+      }
+    }
+    expect(found).not.toBeNull();
+    const { s, p } = found!;
+    const view = publicView(s, p);
+    const f = split(view, p)!;
+    const prices: FruitPrices = { ...startPrices(view, p), [f]: fruitPriceMax(view, p, f) };
+    expect(validateFruitPrices(view, p, prices)).toBeNull();
+    const lines = priceLines(view, p, prices);
+    const dear = lines.filter((l) => l.dear.length > 0);
+    expect(dear.length).toBeGreaterThan(0);
+    for (const l of dear) {
+      const c = rowCustomers(view).find((x) => x.id === l.id)!;
+      const n = placedBy(view, p, c.id).filter((x) => x.fruit === f).length;
+      expect(l.dear).toEqual([`${FRUIT[f].plural} too dear for ${l.name} (pays $${cardPrice(view, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`]);
+      expect(l.offer.out).toHaveLength(n);
+      expect(l.state).not.toBe('whole');
+      if (l.offer.dice.length === 0) { expect(l.state).toBe('none'); expect(l.text).toBe(`${l.name} · no offer`); }
+    }
+    // the customer who pays the top price still takes the fruit
+    expect(lines.some((l) => l.offer.dice.some((d) => d.fruit === f))).toBe(true);
+  });
+
+  it('the rush turns every stall\'s prices over, marks dice that were too dear, and says the Premium Display\'s bonus like the Juice Bar\'s tip', () => {
+    const view = publicView(rush, 0);
+    const c = controller(view, { viewer: 0, active: -1, activeHuman: false, humans: [0], busy: true });
+    setDiceRush(0);
+    const turned = toStaticHtml(h(DiceDay, { s: view, c }));
+    setDiceRush(null);
+    const priced = view.order.filter((p) => Object.keys(view.fruitAsks?.[p] ?? {}).length > 0);
+    expect(priced.length).toBeGreaterThan(0);
+    for (const p of priced) {
+      expect(turned).toContain(`data-a="dd-units-${p}"`);
+      expect(turned).toContain(`: ${unitWords(view.fruitAsks![p]!)}"`);
+    }
+    for (const r of view.results!.rush!) for (const o of r.offers) expect(turned).toContain(`Prices: ${unitWords(o.unit!)}`);
+    // a customer where one stall's dice were too dear, and the winner had a Premium Display
+    const card = view.results!.rush!.find((r) => r.winner !== null)!;
+    const first = card.offers[0];
+    const made: RushCard = { ...card, premium: 2, offers: [{ ...first, dice: [], count: 0, ask: 0, total: 0, won: false, why: 'quantity', out: first.dice }, ...card.offers.slice(1)] };
+    expect(rushLineOf(view, made, 0)).toContain(`$${card.paid}${card.juice ? ` + $${card.juice} juice` : ''} + $2 Premium Display`);
+    expect(rushLineOf(view, made, 0)).toContain('other dice go back');
+    expect(rushExtras(made)).toBe(card.juice + 2);
+    const shown: GameState = { ...view, results: { ...view.results!, rush: view.results!.rush!.map((r) => (r === card ? made : r)) } };
+    const done = toStaticHtml(h(DiceDay, { s: shown, c: { ...c, busy: false } }));
+    expect(done).toContain('Too dear for this customer, back on the rack');
+    expect(done).toContain('class="dd-of-out"');
+    expect(done).toContain(`back · ${TOO_DEAR}`);
+    expect(done).toContain(`+$${card.paid + card.juice + 2}`);
+    expect(done).toContain('$2 display');
   });
 });

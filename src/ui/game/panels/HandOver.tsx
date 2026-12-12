@@ -2,14 +2,14 @@
 // since they last held the phone. The screen hides the whole table: the last person's crate and price tags go with it
 // (PLAN-099). Nothing of anyone else's is on it.
 import { FAVOURS, type FavourId } from '../../../engine/data';
-import { diceOn, type GameState } from '../../../engine/game';
+import { diceOn, fruitPricingOn, type GameState } from '../../../engine/game';
 import { Face } from '../../art';
 import type { OwnDay } from '../dayWords';
 
 /** What the next person is asked to do, by the step their turn is at (null: nothing to say). */
 export function handOverAsk(s: GameState): string | null {
   // Dice Market 2.0: the Price step is the secret one (the Offer step is played in the open, with no hand-over).
-  if (diceOn(s.config) && s.phase === 'bid') return 'Your turn to set your asking prices. Keep them to yourself.';
+  if (diceOn(s.config) && s.phase === 'bid') return fruitPricingOn(s.config) ? 'Your turn to set your prices. Keep them to yourself.' : 'Your turn to set your asking prices. Keep them to yourself.';
   return s.phase === 'buy' ? 'Your turn to buy fruit.' : s.phase === 'tie' ? 'One of your prices is tied. Play Favoured Trade, or keep it?' : null;
 }
 
