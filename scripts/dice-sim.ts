@@ -42,11 +42,14 @@
 //                        price), how the orders taken were delivered (in full, in part, not at all), how often an
 //                        order's holder won the game next to a fair share, and the win rate by place in the Day 1
 //                        buying order (the place the starting cash goes by: `seatCash`).
+//                        PLAN-149, the baseline measures: mango orders passed over, the games the cash stars
+//                        decided, upgrades by the evening built, each event's day (stars and stalls that bought
+//                        nothing) and the computer's actions a seat (a stand-in for the length of a game).
 //   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
 //   table=off            leave the readable table out (the JSON line is always printed)
 // Output per configuration: one compact JSON line (prefix "JSON "), then a readable table.
 import { DICE_AI, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
-import { FAVOURS, FRUITS, type FavourId, type FruitId } from '../src/engine/data';
+import { FAVOURS, FRUITS, ORDER_LEAD, type FavourId, type FruitId } from '../src/engine/data';
 import {
   activePlayer, beginBuying, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, cashStars, starsOf, vpOf, winners,
   type DiceOverrides, type DiceProfile, type GameConfig, type GameState, type Level,
@@ -134,6 +137,16 @@ class Tally {
   ordersAnnounced = 0; ordersByDay: Record<number, number> = {}; ordersTaken = 0; ordersByFruit: Record<string, { announced: number; taken: number; bid: number; full: number }> = {};
   winningBids: Record<number, number> = {}; bidOfCeiling: number[] = []; bidders = 0; orderFull = 0; orderPart = 0; orderNone = 0;
   holderWins = 0; holders = 0; fullHolderWins = 0; fullHolders = 0; orderStars = 0; orderCash = 0; stakesLost = 0;
+  /** PLAN-149, baseline. Market Days on which a mango order could not be announced (one-day wait, or too few mangoes
+   *  on the lorry), by day; mango cards passed over where the deck was seen before the draw (the second Market Day);
+   *  games whose winners differ when the same final cash is not counted as stars; upgrades by the evening built;
+   *  by event (and `day N` for every day): stall-days, stars won that day, the spread among stalls, stall-days with
+   *  no die bought, and of those with no die on sale it could pay for; computer actions by step. */
+  mangoBarred: Record<number, number> = {}; mangoPassed: Record<number, number> = {}; deckSeen: Record<number, number> = {};
+  cashDecided = 0; cashDecidedSole = 0;
+  builtOn: Record<string, number> = {};
+  events: Record<string, { days: number; stallDays: number; stars: number; spread: number; net: number; noBuy: number; couldNot: number }> = {};
+  actions: Record<string, number> = {};
   /** PLAN-149: wins, final stars and final cash by place in the Day 1 buying order (0: the first buyer). */
   placeWins: number[]; placeVp: number[]; placeCash: number[];
   constructor(n: number) { this.placeWins = new Array<number>(n).fill(0); this.placeVp = new Array<number>(n).fill(0); this.placeCash = new Array<number>(n).fill(0); this.seatWins = new Array<number>(n).fill(0); this.seatVp = new Array<number>(n).fill(0); this.firstBuys = new Array<number>(n).fill(0); }
@@ -184,6 +197,10 @@ function play(o: Options, g: number, t: Tally) {
     t.bidOfCeiling.push(o.price / o.ceiling);
     t.bidders += o.bids.filter((b) => typeof b === 'number').length;
   };
+  let lastDeck: number[] | undefined;
+  let vpDawn = cfg.players.map(() => 0);
+  const eventOf = (key: string) => (t.events[key] ??= { days: 0, stallDays: 0, stars: 0, spread: 0, net: 0, noBuy: 0, couldNot: 0 });
+  const dayKeys = (st: GameState) => [`day ${st.day}`, st.event ? st.event.id : 'no event'];
   let lastAt3 = -1;
   let lastAt4 = -1;
   let leadAt3 = -1;
@@ -212,7 +229,19 @@ function play(o: Options, g: number, t: Tally) {
       firstBuys[s.order[0]]++;
       if (s.day === 1) day1 = [...s.order];
       const fresh = s.standing && s.standing.holder === null ? s.standing : null;
-      if (fresh) { t.ordersAnnounced++; t.ordersByDay[s.day] = (t.ordersByDay[s.day] ?? 0) + 1; orderOf(fresh.fruit).announced++; }
+      if (fresh) {
+        t.ordersAnnounced++; t.ordersByDay[s.day] = (t.ordersByDay[s.day] ?? 0) + 1; orderOf(fresh.fruit).announced++;
+        // A mango order cannot be announced with a one-day wait or when today's lorry brought fewer mangoes than it wants.
+        const barred = diceRules(cfg).marketDays && (fresh.due - s.day < ORDER_LEAD || (s.delivery.mango ?? 0) < fresh.qty);
+        if (barred) t.mangoBarred[s.day] = (t.mangoBarred[s.day] ?? 0) + 1;
+        if (lastDeck && lastDeck.length > 0) {
+          // The deck as it lay before this morning: the cards ahead of the one announced were passed over.
+          t.deckSeen[s.day] = (t.deckSeen[s.day] ?? 0) + 1;
+          const at = lastDeck.indexOf(fresh.card);
+          if (at > 0) t.mangoPassed[s.day] = (t.mangoPassed[s.day] ?? 0) + at;
+        }
+      }
+      vpDawn = s.players.map((_, p) => vpOf(s, p));
       s = beginBuying(s);
       // (An order no stall could pay the stake for is settled here; otherwise when the last bid is in, below.)
       if (fresh && s.phase !== 'order') taken(s);
@@ -286,9 +315,16 @@ function play(o: Options, g: number, t: Tally) {
         if (card.paid + card.juice + (card.premium ?? 0) < cost - 1e-9) t.lossSales++;
         if (card.paid <= diceRules(cfg).minAsk) t.dollarSales++;
       }
+      const keys = dayKeys(s);
+      const nets = s.players.map((_, p) => r.income[p] - r.spent[p]);
       s = finishReveal(s);
       settle(s);
       s.players.forEach((_, p) => { t.vpByDay[d] += vpOf(s, p); });
+      const gained = s.players.map((_, p) => vpOf(s, p) - vpDawn[p]);
+      for (const key of keys) {
+        const e = eventOf(key);
+        e.days++; e.stallDays += n; e.stars += sum(gained); e.spread += Math.max(...gained) - Math.min(...gained); e.net += sum(nets);
+      }
       const rank = ranking(s);
       if (d > 0 && rank[0] !== leader) t.leadChanges++;
       leader = rank[0];
@@ -300,6 +336,11 @@ function play(o: Options, g: number, t: Tally) {
     const p = activePlayer(s);
     const next = aiStep(s);
     if (!next) throw new Error(`Stuck in ${s.phase} (seed ${cfg.seed}, day ${s.day})`);
+    t.actions[s.phase] = (t.actions[s.phase] ?? 0) + 1;
+    if (s.orderDeck) lastDeck = s.orderDeck;
+    if (s.phase === 'evening') next.players.forEach((pl, q) => {
+      for (const u of pl.upgrades) if (!s.players[q].upgrades.includes(u)) t.builtOn[`${u}@${s.day}`] = (t.builtOn[`${u}@${s.day}`] ?? 0) + 1;
+    });
     if (s.phase === 'buy') {
       const pl = s.players[p];
       const after = next.players[p];
@@ -317,6 +358,12 @@ function play(o: Options, g: number, t: Tally) {
         t.rackUse += count(pl.stock);
         t.rackSize += shelfSize(pl, cfg);
         t.maxRack = Math.max(t.maxRack, count(pl.stock));
+        if (after.boughtToday === 0) {
+          // The stall bought nothing today. Could it have: room on the rack, and a die on sale it had the cash for?
+          let cheapest = Infinity;
+          for (const f of FRUITS) s.market[f].forEach((k, pos) => { if (k > 0) cheapest = Math.min(cheapest, buyCost(s, p, f, pos)); });
+          for (const key of dayKeys(s)) { const e = eventOf(key); e.noBuy++; if (room > 0 && cheapest > pl.cash) e.couldNot++; }
+        }
         if (left > 0 && room > 0 && total(s.market) > 0) {
           t.turnsOpen++;
           let cheapest = Infinity;
@@ -398,6 +445,13 @@ function play(o: Options, g: number, t: Tally) {
   if (won.length > 1) t.sharedWins++;
   if (won.includes(lastAt3)) t.lastAt3Wins += 1 / won.length;
   if (won.includes(lastAt4)) t.lastAt4Wins += 1 / won.length;
+  // The same final cards and cash, scored as before PLAN-149 (stars from cards and orders, then all the cash).
+  if (diceRules(cfg).cashPerStar > 0) {
+    const key = (p: number) => vpOf(s, p) * 1e6 + s.players[p].cash;
+    const best = Math.max(...s.players.map((_, p) => key(p)));
+    const plain = s.players.map((_, p) => p).filter((p) => key(p) === best);
+    if (plain.length !== won.length || plain.some((p) => !won.includes(p))) { t.cashDecided++; if (!plain.some((p) => won.includes(p))) t.cashDecidedSole++; }
+  }
   const mostFirst = Math.max(...firstBuys);
   const firsts = firstBuys.map((k, p) => (k === mostFirst ? p : -1)).filter((x) => x >= 0);
   if (firsts.length === 1) { t.firstBuyerGames++; if (won.includes(firsts[0])) t.firstBuyerWins += 1 / won.length; }
@@ -556,6 +610,20 @@ function report(o: Options, t: Tally) {
       holderWinPct: pct(t.holderWins, t.holders), fullHolderWinPct: pct(t.fullHolderWins, t.fullHolders), fairSharePct: r1(100 / n),
       starsPerStallGame: r2(t.orderStars / seats), cashPerStallGame: r2(t.orderCash / seats), stakesLostPerGame: r2(t.stakesLost / t.games),
     },
+    /** PLAN-149, baseline. `mangoBarredByDay`: Market Days on which no mango order could be announced; `mangoPassed`:
+     *  mango cards passed over, counted where the deck was seen before the draw (`deckSeenByDay`; the first Market Day
+     *  shuffles its deck unseen). `cashDecidedPct`: games whose winners are not the same stalls when the same final
+     *  cards and cash are scored without cash stars (`...NewWinnerPct`: none of the same stalls). `builtOn`: upgrades
+     *  built, by evening. `events`: by event and by day: stars a stall won that day, the spread between the stall that
+     *  won most and least, a stall's takings less its buying, stall-days with nothing bought, and of those with rack
+     *  room and no die on sale it could pay for. `actionsPerSeat`: computer actions a seat a game, by step. */
+    baseline: {
+      mangoBarredByDay: t.mangoBarred, mangoPassedByDay: t.mangoPassed, deckSeenByDay: t.deckSeen,
+      cashDecidedPct: pct(t.cashDecided, t.games), cashDecidedNewWinnerPct: pct(t.cashDecidedSole, t.games), cashDecidedGames: t.cashDecided,
+      builtOn: Object.fromEntries(Object.entries(t.builtOn).sort()),
+      events: Object.fromEntries(Object.entries(t.events).sort().map(([k, v]) => [k, { days: v.days, starsPerStall: r2(v.stars / v.stallDays), spread: r2(v.spread / v.days), netPerStall: r2(v.net / v.stallDays), noBuyPct: pct(v.noBuy, v.stallDays), couldNotBuyPct: pct(v.couldNot, v.stallDays), couldNotBuy: v.couldNot }])),
+      actionsPerSeat: { ...Object.fromEntries(Object.entries(t.actions).sort().map(([k, v]) => [k, r1(v / seats)])), all: r1(sum(Object.values(t.actions)) / seats) },
+    },
     inventory: {
       rackUsePct: pct(t.rackUse, t.rackSize), largestRack: t.maxRack, spoiledPerStallGame: r2(t.spoiled / seats), leftAtEndPerStall: r2(t.diceLeft / seats),
       allowanceUsedPct: pct(t.allowanceUsed, t.allowance), boughtPerStallDay: r2(t.allowanceUsed / t.buyTurns),
@@ -641,6 +709,14 @@ function report(o: Options, t: Tally) {
     line('order holder won the game', `${od.holderWinPct}%  (delivered in full: ${od.fullHolderWinPct}%; fair share ${od.fairSharePct}%)`);
     line('per stall a game: stars / cash from orders', `${od.starsPerStallGame} / $${od.cashPerStallGame}   stakes lost a game $${od.stakesLostPerGame}`);
   }
+  const bl = out.baseline;
+  console.log(' Baseline measures (PLAN-149)');
+  line('mango order barred / passed over, by day', `${Object.entries(bl.mangoBarredByDay).map(([d, v]) => `Day ${d}: ${v}`).join('  ') || 'none'}  /  ${Object.entries(bl.mangoPassedByDay).map(([d, v]) => `Day ${d}: ${v} cards (deck seen ${bl.deckSeenByDay[Number(d)]} times)`).join('  ') || 'none seen'}`);
+  line('cash stars changed the winners', `${bl.cashDecidedPct}% of games  (a wholly different winner: ${bl.cashDecidedNewWinnerPct}%)`);
+  line('upgrades built, by evening', Object.entries(bl.builtOn).map(([u, v]) => `${u}: ${v}`).join('  ') || 'none');
+  line('computer actions a seat a game', Object.entries(bl.actionsPerSeat).map(([u, v]) => `${u} ${v}`).join('  '));
+  console.log('  event or day: days, stars a stall, spread, takings less buying, bought nothing, could not buy');
+  for (const [name, v] of Object.entries(bl.events)) line(`  ${name}`, `${v.days}  ${v.starsPerStall}  ${v.spread}  $${v.netPerStall}  ${v.noBuyPct}%  ${v.couldNotBuyPct}% (${v.couldNotBuy})`);
   console.log(' Inventory and table use (per stall)');
   line('rack use after buying / largest rack', `${inv.rackUsePct}% / ${inv.largestRack} dice`);
   line('dice spoiled a game / left at the end', `${inv.spoiledPerStallGame} / ${inv.leftAtEndPerStall}`);
