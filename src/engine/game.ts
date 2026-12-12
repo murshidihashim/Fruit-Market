@@ -160,7 +160,7 @@ export interface Player extends PlayerConfig {
 }
 
 /** Dice Market 2.0: a customer card a stall completed and keeps: the card's name, its stars and the day it was won. */
-export interface WonCard { name: string; vp: number; day: number; guest?: boolean }
+export interface WonCard { name: string; vp: number; day: number; guest?: boolean; /** PLAN-149: a standing order delivered in full (not a customer card). */ order?: boolean }
 
 export interface Customer {
   id: number;
@@ -182,6 +182,12 @@ export interface Customer {
   /** Rules 14: this card is a standing order collected today: who holds it, its bid, the card's ceiling, and
    *  (rules 18) the stake the holder put down when it won. */
   order?: { holder: number; price: number; stake: number; ceiling: number };
+}
+
+/** PLAN-149, a Dice Market's standing order on its due day: the order's card, standing as an extra slot at the end of
+ *  the row (it is not one of `rowCustomers`: it takes no part in the Price step or in any contest). Null: none today. */
+export function diceOrderCard(s: GameState): Customer | null {
+  return diceOn(s.config) ? servingCustomers(s).find((c) => c.order) ?? null : null;
 }
 
 /** One secret price per fruit (the fruit a shop put out for sale). */
@@ -256,6 +262,15 @@ export interface DiceSettings {
   /** ... and what it costs to build in this mode. The rule is the first die at $5; the other choice the owner was
    *  given, every Fresh die at $7, is `DICE_PREMIUM_DEAR`. */
   premiumCost: number;
+  /** PLAN-149: does the mode have Market Days (every third day but the last: Days 3 and 6 of 7), each with a standing
+   *  order to bid for? A game's own switch (`GameConfig.marketDays`) can still turn them off. */
+  marketDays: boolean;
+  /** PLAN-149, standing orders in this mode, by the order's fruit: the highest bid for a die ... */
+  orderCeiling: Record<FruitId, number>;
+  /** ... the stake the winner puts down ... */
+  orderStake: Record<FruitId, number>;
+  /** ... and the stars a full delivery brings. */
+  orderVp: Record<FruitId, number>;
   /** ... and what Nest Egg adds to it. */
   nestEgg: number;
   /** Favour cards the Charmer starts with in this mode. */
@@ -343,6 +358,10 @@ export const DICE_RULES: DiceSettings = {
   earPeeks: 2,
   premiumFirst: true,
   premiumCost: 5,
+  marketDays: true,
+  orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+  orderStake: { blueberry: 2, watermelon: 3, apple: 3, mango: 4 },
+  orderVp: { blueberry: 2, watermelon: 2, apple: 2, mango: 3 },
   nestEgg: 3,
   charmerStart: 2,
   topUp: 4,
@@ -391,6 +410,8 @@ export const DICE_BEFORE_149A = { seatCash: [] as number[], cashPerStar: 0, full
 /** PLAN-149: ... and by the rules before its favour, perk and upgrade step (no Scout, favour hands in every view,
  *  Sharp Ears looks at one walk-in, a Premium Display pays for every Fresh die). */
 export const DICE_BEFORE_149B = { scout: false, hiddenFavours: false, earPeeks: 1, premiumFirst: false, premiumCost: 5 } as const;
+/** PLAN-149: ... and by the rules before its Market Day step (no Market Days and no standing orders). */
+export const DICE_BEFORE_149C = { marketDays: false } as const;
 /** PLAN-149: the other Premium Display the owner was offered, for simulations: $7 to build, paid for every Fresh die. */
 export const DICE_PREMIUM_DEAR = { premiumFirst: false, premiumCost: 7 } as const;
 
@@ -431,8 +452,11 @@ export const fruitPricingOn = (c: GameConfig): boolean => diceOn(c) && diceRules
 
 /** What a game may replace in DICE_RULES: any top-level number, and any part of the cost table, the stars and the
  *  Sharp Ears tip. */
-export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' | 'sharpEars' | 'supplyShift' | 'priceShift' | 'guestPay'>> & {
+export type DiceOverrides = Partial<Omit<DiceSettings, 'cost' | 'vp' | 'cardVp' | 'sharpEars' | 'supplyShift' | 'priceShift' | 'guestPay' | 'orderCeiling' | 'orderStake' | 'orderVp'>> & {
   guestPay?: Partial<Record<FruitId, number>>;
+  orderCeiling?: Partial<Record<FruitId, number>>;
+  orderStake?: Partial<Record<FruitId, number>>;
+  orderVp?: Partial<Record<FruitId, number>>;
   supplyShift?: Partial<Record<FruitId, number>>;
   priceShift?: Partial<Record<FruitId, number>>;
   cost?: Partial<Record<FruitId, Partial<Record<Stage, number>>>>;
@@ -458,6 +482,9 @@ export function diceRules(c: GameConfig): DiceSettings {
       priceShift: { ...DICE_RULES.priceShift, ...o.priceShift },
       priceTable: Object.fromEntries(FRUITS.map((f) => [f, { ...DICE_RULES.priceTable[f], ...o.priceTable?.[f] }])),
       guestPay: { ...DICE_RULES.guestPay, ...o.guestPay },
+      orderCeiling: { ...DICE_RULES.orderCeiling, ...o.orderCeiling },
+      orderStake: { ...DICE_RULES.orderStake, ...o.orderStake },
+      orderVp: { ...DICE_RULES.orderVp, ...o.orderVp },
       vp: { ...DICE_RULES.vp, ...o.vp },
       cardVp: { ...DICE_RULES.cardVp, ...o.cardVp },
       sharpEars: { ...DICE_RULES.sharpEars, ...o.sharpEars },
@@ -622,6 +649,8 @@ export interface Standing {
   price: number | null;
   /** Rules 18: what the holder put down when it won, held on the card until the due day. */
   staked?: number;
+  /** PLAN-149, Dice Market: the stars a full delivery brings. */
+  vp?: number;
 }
 
 export interface OrderResult {
@@ -635,6 +664,11 @@ export interface OrderResult {
   stake: number;
   /** ... and how much of it came back: all of it for a full delivery, nothing otherwise. */
   back: number;
+  /** PLAN-149, Dice Market: the stars the order prints, the stars the holder got (0 unless it delivered every die),
+   *  and the dice it delivered (they left its rack). */
+  vp?: number;
+  vpAwarded?: number;
+  dice?: { fruit: FruitId; pos: number }[];
 }
 
 export interface DayRecord {
@@ -648,6 +682,8 @@ export interface DayRecord {
   net?: number[];
   /** Dice Market 2.0: the day's customers as the rush settled them. */
   rush?: RushCard[];
+  /** PLAN-149, Dice Market: how the standing order due that day was settled. */
+  order?: OrderResult;
 }
 
 /**
@@ -829,7 +865,19 @@ export function marketCost(s: GameState, f: FruitId, pos: number): number {
   return Math.max(1, FRUIT[f].cost[stage] + (s.event?.cost ?? 0) + (s.event?.costFruit?.[f] ?? 0));
 }
 
-export const marketDaysOn = (s: GameState): boolean => s.config.marketDays !== false && !diceOn(s.config) && partOn(s.config, 'orders');
+export const marketDaysOn = (s: GameState): boolean => s.config.marketDays !== false && (!diceOn(s.config) || diceRules(s.config).marketDays) && partOn(s.config, 'orders');
+
+/** The day a standing order announced on `day` is due: two days later; PLAN-149: in a Dice Market never after the
+ *  last day (Day 6's order of a 7-day game is due on Day 7). */
+export function orderDueDay(s: GameState, day = s.day): number {
+  return diceOn(s.config) ? Math.min(day + ORDER_LEAD, s.config.days) : day + ORDER_LEAD;
+}
+
+/** PLAN-149: the stake stall `p` has standing on an order it holds (0: none). In a Dice Market it counts as cash the
+ *  stall has when the dawn top-up is worked out. */
+export function heldStake(s: GameState, p: number): number {
+  return s.standing && s.standing.holder === p ? s.standing.staked ?? 0 : 0;
+}
 
 /** Market Day: every 3rd day (never the last). Rules 14: it brings a standing order; the lorry still comes. */
 export function isMarketDay(s: GameState, day = s.day): boolean {
@@ -1449,10 +1497,13 @@ function inspectAndTopUp(s: GameState) {
     s.players.forEach((pl, i) => {
       if (diceOn(s.config)) {
         // Dice Market 2.0: whatever is on its rack, a stall with less than `topUp` is brought up to it.
+        // PLAN-149: a stake standing on an order is still the stall's money (it comes back with a full delivery), so
+        // it counts as cash here: a stall cannot stake, be topped up and then take the stake back on top.
         const to = diceRules(s.config).topUp;
-        if (pl.cash >= to) return;
-        s.dayTopUps![i] = to - pl.cash;
-        pl.cash = to;
+        const has = pl.cash + heldStake(s, i);
+        if (has >= to) return;
+        s.dayTopUps![i] = to - has;
+        pl.cash += to - has;
         s.log.push(`${pl.name} had less than $${to}: topped up to $${to}`);
         return;
       }
@@ -1525,6 +1576,12 @@ export function beginBuying(state: GameState): GameState {
   if (state.phase !== 'morning') throw new RuleError('Not morning');
   const s = clone(state);
   s.players.forEach((pl, i) => { if (pl.traitOffer?.length && !pl.trait) applyTrait(s, i, pl.traitOffer[0]); });
+  // PLAN-149, Dice Market: a stall without the stake in cash cannot bid: it has passed from the start (cash is public).
+  const o = s.standing;
+  if (diceOn(s.config) && o && o.holder === null) {
+    s.players.forEach((pl, i) => { if (o.bids[i] === null && pl.cash < orderStake(s, i)) o.bids[i] = 'pass'; });
+    if (o.bids.every((b) => b !== null)) { awardOrder(s); return s; }
+  }
   // Rules 14: a standing order announced this morning is bid for before anyone buys.
   s.phase = s.standing && s.standing.holder === null && s.standing.bids.some((b) => b === null) ? 'order' : 'buy';
   s.turn = 0;
@@ -1536,6 +1593,7 @@ export function beginBuying(state: GameState): GameState {
 /** On a Market Day morning a new standing order is announced, when its due day still falls inside the game. */
 function drawStanding(s: GameState) {
   if (s.standing && s.standing.due < s.day) s.standing = null;
+  if (diceOn(s.config)) { drawDiceStanding(s); return; }
   if (s.config.core || !isMarketDay(s) || s.day + ORDER_LEAD > s.config.days || s.standing) return;
   // PLAN-115: a league stage names the order of each Market Day it has one on (the deck is not drawn).
   const script = stageSetup(s.config)?.orders;
@@ -1550,6 +1608,33 @@ function drawStanding(s: GameState) {
   s.standing = { card, fruit: c.fruit, qty: orderQty(s.players.length), ceiling: c.ceiling, stake: c.stake, due: s.day + ORDER_LEAD, bids: s.players.map(() => null), holder: null, price: null };
 }
 
+/**
+ * PLAN-149: a Dice Market's Market Day morning. The next card of the order deck is announced with the mode's own
+ * numbers for its fruit (`orderCeiling`, `orderStake`, `orderVp`) and the standard number of dice (`orderQty`). It is
+ * due two days later, or on the last day when that comes first (Day 6 of 7: the next day). A mango order is passed
+ * over (the card goes under the deck and the next is turned) when it could not be met: with a one-day wait (a green
+ * mango needs two nights), or when today's lorry does not bring as many mangoes as the order wants. Perks and favour
+ * cards have nothing to do with it (the standard game's `core` switch is not read here).
+ */
+function drawDiceStanding(s: GameState) {
+  if (!isMarketDay(s) || s.standing) return;
+  const rules = diceRules(s.config);
+  const n = s.players.length;
+  const qty = orderQty(n);
+  const due = orderDueDay(s);
+  if (!s.orderDeck || s.orderDeck.length === 0) s.orderDeck = withRng(s, (r) => r.shuffle(ORDER_CARDS.map((_, i) => i)));
+  // Today's lorry was announced yesterday, so its load is known before it is unloaded.
+  const lorry = s.event?.noDelivery ? null : scriptedFarmer(s, s.day) ?? s.nextFarmer ?? null;
+  const mangoes = lorry ? lorryLoadOf(s.config, lorry, s.event, 'mango', n) : 0;
+  for (let k = s.orderDeck.length; k > 0; k--) {
+    const card = s.orderDeck.shift()!;
+    const c = ORDER_CARDS[card];
+    if (c.fruit === 'mango' && (due - s.day < ORDER_LEAD || mangoes < qty)) { s.orderDeck.push(card); continue; }
+    s.standing = { card, fruit: c.fruit, qty, ceiling: rules.orderCeiling[c.fruit], stake: rules.orderStake[c.fruit], due, bids: s.players.map(() => null), holder: null, price: null, vp: rules.orderVp[c.fruit] };
+    return;
+  }
+}
+
 /** The standing order a stall must fill today, if it holds one that is due. */
 export function orderDueToday(s: GameState): Standing | null {
   return s.standing && s.standing.holder !== null && s.standing.due === s.day ? s.standing : null;
@@ -1562,7 +1647,7 @@ export function canBidOrder(s: GameState, p: number, price: number | null): stri
   if (o.bids[p] !== null && !o.bids.some((b, i) => i !== p && b === null)) return 'Bidding is closed';
   if (price === null) return null;
   if (!Number.isInteger(price) || price < 1) return 'Bids start at $1';
-  if (price > o.ceiling) return `The highest bid for this order is $${o.ceiling} a piece`;
+  if (price > o.ceiling) return `The highest bid for this order is $${o.ceiling} a ${diceOn(s.config) ? 'die' : 'piece'}`;
   // Rules 18: the winner puts the stake down at once, so a stall may only bid with that much cash. Passing is always allowed.
   const stake = orderStake(s, p);
   if (s.players[p].cash < stake) return `You need $${stake} in cash to put down the stake`;
@@ -1593,15 +1678,17 @@ function awardOrder(s: GameState) {
     s.standing = null;
   } else {
     // Lowest bid wins. Ties: an Order Book, then the earlier stall in today's buying order (the poorer one).
+    // PLAN-149, Dice Market (no Order Book there): ties go to the stall with the fewest stars, then the buying order.
     const book = (p: number) => Number(s.players[p].upgrades.includes('orderbook'));
-    bidders.sort((a, b) => a.b - b.b || book(b.p) - book(a.p) || s.order.indexOf(a.p) - s.order.indexOf(b.p));
+    const stars = (p: number) => (diceOn(s.config) ? vpOf(s, p) : 0);
+    bidders.sort((a, b) => a.b - b.b || book(b.p) - book(a.p) || stars(a.p) - stars(b.p) || s.order.indexOf(a.p) - s.order.indexOf(b.p));
     o.holder = bidders[0].p;
     o.price = bidders[0].b;
     // Rules 18: the winner pays its stake the moment it wins. It is held on the card until the due day.
     const hp = s.players[o.holder];
     o.staked = Math.min(hp.cash, orderStake(s, o.holder));
     hp.cash -= o.staked;
-    s.log.push(`${hp.name} won the standing order for ${ORDER_CARDS[o.card].title} at $${o.price} a piece and put down a $${o.staked} stake.`);
+    s.log.push(`${hp.name} won the standing order for ${ORDER_CARDS[o.card].title} at $${o.price} a ${diceOn(s.config) ? 'die' : 'piece'} and put down a $${o.staked} stake.`);
   }
   s.phase = 'buy';
   s.turn = 0;
@@ -1676,15 +1763,18 @@ function customersArrive(s: GameState) {
   // Rules 14: the row never passes ROW_CAP. A standing order collected today takes the place of the last walk-in (who
   // goes back under the deck). Rules 18: the cap counts the regular and the walk-ins; a guest joins the end of the row
   // even when it is full (the row is then six that day).
+  // PLAN-149, Dice Market: the order's card is extra to the row (only its holder can serve it): no walk-in makes way.
   const due = orderDueToday(s);
-  const extras = (s.event?.extra && !GUEST_JOINS_FULL_ROW ? 1 : 0) + (due ? 1 : 0);
+  const extras = (s.event?.extra && !GUEST_JOINS_FULL_ROW ? 1 : 0) + (due && !diceOn(s.config) ? 1 : 0);
   while (arriving.length + extras > rowCap(s) && arriving.some((c) => c.walkIn)) underDeck(s, arriving.pop()!);
   const guest = eventGuest(s);
   if (guest) arriving.push({ ...makeCustomer(s, guest), ...(diceOn(s.config) ? { guest: true } : {}) });
   // The standing order stands at the front of the row and is served first.
+  // PLAN-149, Dice Market: it stands at the end of the row instead, after any guest, and carries the order's stars.
   if (due) {
     const wants: Want[] = [{ fruit: due.fruit, qty: due.qty, max: due.price!, fixed: true }];
-    arriving.unshift({ id: s.nextId++, name: ORDER_CARDS[due.card].name, wants, original: clone(wants), pref: 'everyday', order: { holder: due.holder!, price: due.price!, stake: due.staked ?? 0, ceiling: due.ceiling } });
+    if (diceOn(s.config)) arriving.push({ id: s.nextId++, name: ORDER_CARDS[due.card].name, wants, original: clone(wants), pref: 'everyday', vp: due.vp ?? 0, order: { holder: due.holder!, price: due.price!, stake: due.staked ?? 0, ceiling: due.ceiling } });
+    else arriving.unshift({ id: s.nextId++, name: ORDER_CARDS[due.card].name, wants, original: clone(wants), pref: 'everyday', order: { holder: due.holder!, price: due.price!, stake: due.staked ?? 0, ceiling: due.ceiling } });
   }
   s.firstMarket = arriving;
   // Tomorrow's queue, drawn this morning (rules 16), moves up: one expected customer face up, the walk-ins face down.
@@ -1970,6 +2060,8 @@ function hideDiceSecrets(s: GameState, seat: number, memory: boolean | 'today') 
   s.rng = 0;
   s.farmerDeck.sort((a, b) => a - b);
   s.eventDeck.sort((a, b) => a - b);
+  // PLAN-149: ... and the order deck's: it would name the next Market Day's standing order.
+  s.orderDeck?.sort((a, b) => a - b);
   if (diceRules(s.config).hiddenFavours) {
     // A rival's cards are folded into the deck list, as a face-down walk-in is: otherwise the deck's contents would
     // name them between them (at two stalls, exactly). The list is then "the favour cards this stall cannot see".
@@ -2143,12 +2235,31 @@ export function rowCustomer(s: GameState, customerId: number): Customer | undefi
   return rowCustomers(s).find((c) => c.id === customerId);
 }
 
+/** PLAN-149: the cards dice can be placed on in the Offer step, in row order: today's customers, then the standing
+ *  order due today (only its holder may place there). */
+export function placeCards(s: GameState): Customer[] {
+  const o = diceOrderCard(s);
+  return o ? [...rowCustomers(s), o] : rowCustomers(s);
+}
+/** One of `placeCards` by its id. */
+export function placeCard(s: GameState, customerId: number): Customer | undefined {
+  return placeCards(s).find((c) => c.id === customerId);
+}
+
+/** PLAN-149: the dice stall `p` has placed on the standing order due today (none unless it holds it). */
+export function orderPlaced(s: GameState, p: number): Placement[] {
+  const o = diceOrderCard(s);
+  return o ? placedBy(s, p, o.id) : [];
+}
+
 /** Why stall `p` may not place a die of fruit `f` at rack position `pos` against this customer, whoever's turn it is
  *  (null: it may). */
 function placeBlock(s: GameState, p: number, customerId: number, f: FruitId, pos: number): string | null {
   const pl = s.players[p];
-  const c = rowCustomer(s, customerId);
+  const c = placeCard(s, customerId);
   if (!pl || !c) return 'That customer is not here today';
+  // PLAN-149: only its holder delivers a standing order.
+  if (c.order && c.order.holder !== p) return `Only ${s.players[c.order.holder]?.name ?? 'its holder'} can deliver this order`;
   if (!FRUITS.includes(f) || !Number.isInteger(pos) || pos < 0 || pos >= pl.stock[f].length) return 'No such die';
   if (freeDice(s, p)[f][pos] <= 0) return pl.stock[f][pos] > 0 ? 'That die is already placed' : 'You have no such die';
   if (pos >= FRUIT[f].ripe.length) return 'A green die can\'t be sold yet';
@@ -2164,13 +2275,13 @@ function placeBlock(s: GameState, p: number, customerId: number, f: FruitId, pos
  *  customer accepts, and the stall has not already placed as many of that fruit as the customer wants. */
 export function legalCustomers(s: GameState, p: number, f: FruitId, pos: number): number[] {
   if (!diceOn(s.config) || s.phase !== 'stall') return [];
-  return rowCustomers(s).filter((c) => placeBlock(s, p, c.id, f, pos) === null).map((c) => c.id);
+  return placeCards(s).filter((c) => placeBlock(s, p, c.id, f, pos) === null).map((c) => c.id);
 }
 
 /** Does stall `p` have any legal placement left today? */
 export function canPlaceAny(s: GameState, p: number): boolean {
   const free = freeDice(s, p);
-  return FRUITS.some((f) => free[f].some((n, pos) => n > 0 && pos < FRUIT[f].ripe.length && rowCustomers(s).some((c) => placeBlock(s, p, c.id, f, pos) === null)));
+  return FRUITS.some((f) => free[f].some((n, pos) => n > 0 && pos < FRUIT[f].ripe.length && placeCards(s).some((c) => placeBlock(s, p, c.id, f, pos) === null)));
 }
 
 export function canPlaceDie(s: GameState, p: number, customerId: number, f: FruitId, pos: number): string | null {
@@ -2205,7 +2316,8 @@ export function passOffer(state: GameState, p: number): GameState {
 /** The Price step opens: a stall with no offer has nothing to price. With no offer at all the rush follows at once. */
 function startAsks(s: GameState) {
   s.phase = 'bid';
-  s.asks = s.players.map((_, p) => (placedBy(s, p).length ? null : []));
+  // (PLAN-149: dice standing on an order are not priced: a stall that placed nowhere else has nothing to decide.)
+  s.asks = s.players.map((_, p) => (offerCustomers(s, p).length ? null : []));
   if (fruitPricingOn(s.config)) s.fruitAsks = s.asks.map((a) => (a === null ? null : {}));
   mirrorSteps(s);
   if (s.asks.every((a) => a !== null)) resolveDice(s);
@@ -2568,6 +2680,8 @@ function resolveDice(s: GameState) {
       }
     }
   }
+  // PLAN-149: the standing order due today is settled after the row (before the hawker: delivered dice are sold).
+  settleDiceOrder(s, res, sold, pay);
   // Pasar Malam: one die of each fruit a stall offered today and did not sell, its oldest such die.
   if (s.event?.hawker) {
     s.players.forEach((pl, p) => {
@@ -2588,6 +2702,38 @@ function resolveDice(s: GameState) {
   delete s.offerTurn;
   s.results = res;
   s.phase = 'reveal';
+}
+
+/**
+ * PLAN-149: a Dice Market's standing order on its due day. The dice its holder placed on the order's card leave the
+ * rack and are paid the winning bid each (no event, Juice Bar or Premium Display changes that). Every die the order
+ * wanted: the stake comes back and the holder keeps the order as a card with its stars (they count like a customer's;
+ * it is not a customer, so no Tip Jar and no favour card). Fewer, or none: the stake is lost and there are no stars.
+ */
+function settleDiceOrder(s: GameState, res: DayResult, sold: Set<Placement>, pay: (p: number, n: number) => void) {
+  const c = diceOrderCard(s);
+  const o = orderDueToday(s);
+  if (!c?.order || !o) return;
+  const holder = c.order.holder;
+  const pl = s.players[holder];
+  const want = c.original[0].qty;
+  const mine = (s.placements ?? []).filter((x) => x.player === holder && x.customer === c.id).slice(0, want);
+  for (const x of mine) { sold.add(x); pl.stock[x.fruit][x.pos]--; }
+  const n = mine.length;
+  c.wants[0].qty = want - n;
+  if (n) { pay(holder, n * c.order.price); pl.stats.sold += n; pl.stats.bestSale = Math.max(pl.stats.bestSale, c.order.price); }
+  const full = n === want;
+  const stake = c.order.stake;
+  // The stake is the holder's own money coming back: cash, but not takings.
+  if (full) pl.cash += stake;
+  const vp = full ? c.vp ?? 0 : 0;
+  if (full) (pl.cards ??= []).push({ name: c.name, vp, day: s.day, order: true });
+  res.order = {
+    name: c.name, fruit: o.fruit, qty: want, holder, price: c.order.price, ceiling: c.order.ceiling,
+    sales: n ? [{ player: holder, n, price: c.order.price }] : [], short: want - n, stake, back: full ? stake : 0,
+    vp: c.vp ?? 0, vpAwarded: vp, dice: mine.map((x) => ({ fruit: x.fruit, pos: x.pos })),
+  };
+  s.log.push(full ? `${pl.name} delivered the standing order in full: $${n * c.order.price}, the $${stake} stake back and ${vp} stars` : `${pl.name} delivered ${n} of ${want} for the standing order and lost the $${stake} stake`);
 }
 
 /** A Dice Market game saved in progress under older rules of the mode: the trial's (no placements, asking prices or
@@ -2918,7 +3064,7 @@ export function finishReveal(state: GameState): GameState {
   const s = clone(state);
   if (s.results) {
     const income = s.results.income;
-    s.history = [...(s.history ?? []), { day: s.day, lines: s.results.lines, income, cash: s.players.map((p) => p.cash), event: s.event?.id, net: s.players.map((_, p) => dayNet(s, p) ?? income[p]), ...(s.results.rush ? { rush: s.results.rush } : {}) }];
+    s.history = [...(s.history ?? []), { day: s.day, lines: s.results.lines, income, cash: s.players.map((p) => p.cash), event: s.event?.id, net: s.players.map((_, p) => dayNet(s, p) ?? income[p]), ...(s.results.rush ? { rush: s.results.rush } : {}), ...(diceOn(s.config) && s.results.order ? { order: s.results.order } : {}) }];
   }
   if (diceOn(s.config)) {
     // Dice Market 2.0: a completed card stays with its winner. Every other card of the deck that came today goes to the
