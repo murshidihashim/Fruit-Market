@@ -1,7 +1,8 @@
 // The first-game coach: one short tip per new situation, shown once, never blocking the board, and the first Market
 // Day evening's pop-up (when it shows is decided here; FirstTime.tsx draws it).
 import { FAVOURS } from '../engine/data';
-import { DICE_RULES, activePlayer, canPlayFavour, canUpgrade, diceOn, isDraftNight, type GameState } from '../engine/game';
+import { DICE_RULES, activePlayer, canPlayFavour, canUpgrade, diceOn, isDraftNight, marketDaysOn, type GameState } from '../engine/game';
+import { diceMarketDays } from './diceWords';
 import { TIE_ORDER_CARD } from './rulesText';
 
 const KEY = 'fm.tutorial';
@@ -28,7 +29,8 @@ export const TIPS: Tip[] = [
 // round; Skip tutorial ends both.
 const DICE = 'dice-';
 export const DICE_TIPS: Tip[] = [
-  { id: `${DICE}morning`, title: 'Morning', text: 'Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s. Tap Start buying.' },
+  // PLAN-149: starting cash goes by Day 1's buying order, which the first morning's tip says where that is so.
+  { id: `${DICE}morning`, title: 'Morning', text: `Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s.${new Set(DICE_RULES.seatCash).size > 1 ? ' Stalls that buy later today start with a little more cash.' : ''} Tap Start buying.` },
   { id: `${DICE}buy`, title: 'Your turn to buy', text: `Tap a price tag in the market to buy that die. Its number is the days it has left${DICE_RULES.marketCarry ? '; older dice cost less' : '. What nobody buys today is gone tomorrow'}. Tap a customer to see what the card costs to fill: fill a whole card and you win its stars.${DICE_RULES.walkInsDown ? ' A walk-in is face down until buying ends: its back shows only the fruits it wants.' : ''}` },
   { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack. Rivals saw you buy it; after today they see only how many dice you hold. Tap Done buying when you\'re finished. Your cash, top right, opens the list of stalls.' },
   { id: `${DICE}stall`, title: 'Offer your dice', text: 'Tap a die on your rack, then a tray that lights up under a customer. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
@@ -71,7 +73,8 @@ export function eveningTip(s: GameState, p: number): string {
   const upgrade = (pl.upgradeOffer ?? []).some((u) => canUpgrade(s, p, u) === null);
   const what = favour && upgrade ? 'Play a favour card or build an upgrade now, or both.'
     : favour ? 'You can play a favour card now, or keep it.'
-    : upgrade ? 'After a Market Day you can build 1 upgrade now.'
+    // (a Dice Market sells upgrades on those evenings whether or not its Market Days are on)
+    : upgrade ? (diceOn(s.config) && !marketDaysOn(s) ? 'You can build 1 upgrade now.' : 'After a Market Day you can build 1 upgrade now.')
     : pl.trait === 'keeper' ? 'Name the fruit your Shade Cloth keeps from ageing tonight.'
     : 'Make your choices for tonight.';
   const steps = Math.max(0, 1 + (s.event?.ageExtra ?? 0));
@@ -79,6 +82,15 @@ export function eveningTip(s: GameState, p: number): string {
     ? (steps === 0 ? 'No die drops tonight.' : `Tonight every die drops by ${steps}.`)
     : steps === 0 ? 'No fruit ages tonight.' : steps === 1 ? 'Tonight all fruit ages one step.' : `Tonight all fruit ages ${steps} steps.`;
   return `${what} Then tap Lights out. ${night}`;
+}
+
+/** PLAN-149: the Day 2 tip of a Dice Market with Market Days on also says when they are and what they bring. */
+export function diceDay2Tip(marketDays: boolean): string {
+  const base = DICE_TIPS.find((t) => t.id === `${DICE}day2`)!.text;
+  if (!marketDays) return base;
+  const md = diceMarketDays();
+  const days = md.map((m) => `Day ${m.day}`).join(' and ');
+  return base.replace('The most stars', `${days} ${md.length === 1 ? 'is a Market Day' : 'are Market Days'}: bid in secret for a standing order, then deliver it on its due day for cash and stars. The most stars`);
 }
 
 /** The mark a phone kept once it had played the guided first sale to the bell (PLAN-113; the owner removed the guided
@@ -107,7 +119,10 @@ export function tipFor(s: GameState, ctx: { myBuyTurn: boolean; boughtToday: num
     const tip = pick('evening');
     return tip && { ...tip, text: eveningTip(s, activePlayer(s)) };
   }
-  if (s.day >= 2 && s.phase === 'morning') return pick('day2');
+  if (s.day >= 2 && s.phase === 'morning') {
+    const tip = pick('day2');
+    return tip && dice ? { ...tip, text: diceDay2Tip(marketDaysOn(s)) } : tip;
+  }
   return null;
 }
 

@@ -12,7 +12,7 @@
 // while the stalls buy and blank afterwards. Pure helpers are exported for tests. Styles: diceBuy.css.
 import { useEffect, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engine/data';
-import { buyCost, buyLimit, count, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
+import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, pulse, shownColumn, wantText } from './boardModel';
 import { shownCash, useCashShown } from './cashShown';
 import { CardRow, PickIcon, PosterBack, PosterCard, cardFill, cardHold, posterLabel, rowLines, type CardFill, type CardHold, type RowItem } from './dicePoster';
@@ -336,10 +336,12 @@ export function BuyingOrder({ s, viewer, named }: { s: GameState; viewer: number
   const token = shownToken(s);
   const list = s.order.filter((p) => !!s.players[p]);
   const first = token.landed ? list[0] : token.at;
+  // PLAN-149: on Day 1 each stall's cash under its place is its starting cash, which goes by the buying order.
+  const seatCash = s.day === 1 && new Set(diceRules(s.config).seatCash.slice(0, list.length)).size > 1;
   const who = token.landed && list.length ? (list[0] === viewer && !named ? 'You buy first' : `${s.players[list[0]].name} buys first`) : 'Who buys first';
   return (
-    <div class={`dz-order n${list.length}`} role="group" aria-label={`Buying order: ${list.map((p, k) => `${ordOf(k)} ${p === viewer && !named ? 'you' : s.players[p].name}`).join(', ')}`}>
-      <h3><b>Buying order</b><small>no. 1 picks first</small></h3>
+    <div class={`dz-order n${list.length}`} role="group" aria-label={`Buying order: ${list.map((p, k) => `${ordOf(k)} ${p === viewer && !named ? 'you' : s.players[p].name}${seatCash ? `, starts with $${s.players[p].cash}` : ''}`).join(', ')}${seatCash ? '. Later buyers start with more cash' : ''}`}>
+      <h3><b>Buying order</b><small>{seatCash ? 'later buyers: more cash' : 'no. 1 picks first'}</small></h3>
       <div class="dz-steps" aria-hidden="true">
         {list.map((p, k) => {
           const pl = s.players[p];

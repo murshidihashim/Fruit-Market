@@ -6,7 +6,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CUSTOMER_CARDS, JUICE_VALUE, lookOf } from '../../../engine/data';
-import { cashLeft, cashPerStar, cashStars, diceOn, places, ranking, starsOf, vpOf, winners, type GameState } from '../../../engine/game';
+import { cashLeft, cashPerStar, cashStars, diceOn, marketDaysOn, places, ranking, starsOf, vpOf, winners, type GameState } from '../../../engine/game';
 import { gameRecap } from '../../../engine/story';
 import { lookById, partsOf, tagOf, titleOf, type Look, type LookSet } from '../../../net/looks';
 import { TIER_NAME, customersServed } from '../../achievements';
@@ -99,6 +99,13 @@ export function diceMargin(s: GameState, order: number[], shared: boolean): stri
   return counted ? `Level on stars, so the cash left over decided it: by $${cash}.` : `Level on stars, so cash decided it: by $${cash}.`;
 }
 
+/** PLAN-149: the stars a stall has from standing orders it delivered in full (they are among its cards' stars). */
+export function orderStars(s: GameState, p: number): number {
+  return (s.players[p]?.cards ?? []).reduce((a, c) => a + (c.order ? c.vp : 0), 0);
+}
+/** PLAN-149: did this game have standing orders to win stars from? (Then every score names that part, even at 0.) */
+export const ordersCounted = (s: GameState): boolean => diceOn(s.config) && (marketDaysOn(s) || s.players.some((_, p) => orderStars(s, p) > 0));
+
 /** PLAN-149: a stall's final stars in words, both parts: "9 stars: 7 from customers, 2 from $24 ($4 left over)". Where
  *  cash is not counted (an older finished game, or the rule switched off): "7 stars, $24". */
 export function diceCount(s: GameState, p: number): string {
@@ -106,7 +113,8 @@ export function diceCount(s: GameState, p: number): string {
   const word = (n: number) => `${n} ${n === 1 ? 'star' : 'stars'}`;
   const cash = s.players[p].cash;
   if (cashPerStar(s) <= 0 || s.phase !== 'over') return `${word(all)}, $${cash}`;
-  return `${word(all)}: ${vpOf(s, p)} from customers, ${cashStars(s, p)} from $${cash} ($${cashLeft(s, p)} left over)`;
+  const orders = orderStars(s, p);
+  return `${word(all)}: ${vpOf(s, p) - orders} from customers, ${ordersCounted(s) ? `${orders} from orders, ` : ''}${cashStars(s, p)} from $${cash} ($${cashLeft(s, p)} left over)`;
 }
 
 /** What the stamps box says after a Dice Market game (RULES.md: the mode earns no stamps). */
@@ -132,7 +140,7 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
   const counted = rate > 0;
   return (
     <div class="sbk-sec dice-scores" data-a="dice-scores">
-      <span class="sbk-lab">{counted ? `Most stars wins · customer cards, and 1 star for every $${rate} left · then the cash left over` : 'Customer cards won · most stars wins, then cash'}</span>
+      <span class="sbk-lab">{counted ? `Most stars wins · customer cards, ${ordersCounted(s) ? 'orders delivered, ' : ''}and 1 star for every $${rate} left · then the cash left over` : 'Customer cards won · most stars wins, then cash'}</span>
       {ranking(s).map((i) => {
         const pl = s.players[i];
         const n = diceGameNumbers(s, i);
@@ -148,11 +156,13 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
             </div>
             {counted && (
               <span class="sbk-sub dice-sc-sum" data-a={`dice-sum-${i}`}>
-                <VpStar /> {vpOf(s, i)} from customers + <VpStar /> {cashStars(s, i)} from ${pl.cash} cash
+                <span><VpStar /> {vpOf(s, i) - orderStars(s, i)} from customers</span>
+                {ordersCounted(s) && <span>+ <VpStar /> {orderStars(s, i)} from orders</span>}
+                <span>+ <VpStar /> {cashStars(s, i)} from ${pl.cash} cash</span>
               </span>
             )}
             <div class="dice-sc-cards">
-              {cards.length ? cards.map((c) => <span class={`dice-sc-card ${c.guest ? 'guest' : ''}`} title={`Day ${c.day}`}>{lookOf(c.name).title} <b><VpStars n={c.vp} /></b></span>)
+              {cards.length ? cards.map((c) => <span class={`dice-sc-card ${c.guest ? 'guest' : ''} ${c.order ? 'order' : ''}`} title={`Day ${c.day}`}>{c.order ? `Order: ${c.name}` : lookOf(c.name).title} <b><VpStars n={c.vp} /></b></span>)
                 : <span class="sbk-sub">No whole card filled.</span>}
             </div>
             <span class="sbk-sub">{`${n.cards} whole ${n.cards === 1 ? 'card' : 'cards'} · ${n.part} part ${n.part === 1 ? 'order' : 'orders'} · ${n.dice} dice sold · ${n.lost} ${n.lost === 1 ? 'offer' : 'offers'} lost · ${pl.stats.spoiled} spoiled`}</span>

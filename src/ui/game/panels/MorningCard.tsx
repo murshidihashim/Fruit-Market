@@ -13,6 +13,7 @@ import { hurryUp, resetHurry } from '../../anim';
 import { Fruit } from '../../art';
 import { LANES, lorryLoad, nextLorry, nextLorryName, todaysLoad, todaysLorry } from '../../boardModel';
 import { EventBack } from '../../cards';
+import { MarketDayNotes } from '../../diceOrder';
 import { holdCash } from '../../cashShown';
 import { CALM_ART, eventArt, eventFocus } from '../../deckArt';
 import { newsChips } from '../../eventChips';
@@ -213,6 +214,8 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
       {night}
       {first && <div class={`mc-loss tk-info ${first.tone}`}>{first.text}</div>}
       {closing && <div class="mc-loss tk-info warn">{closing}</div>}
+      {/* PLAN-149, Dice Market: today is a Market Day (and what is bid for), or an order is due today */}
+      {diceOn(s.config) && <MarketDayNotes s={s} viewer={viewer} shared={!!shared} />}
       <div class={`wc-flip ${ready ? 'go' : ''}`} key={`${s.day}-${card.id}`}>
         <div class="wc-flip-back" aria-hidden="true"><EventBack wide /></div>
         <div class="wc-flip-face">

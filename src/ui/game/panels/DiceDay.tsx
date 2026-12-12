@@ -17,12 +17,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, PREF_INFO, lookOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
 import {
-  askOf, cardPrice, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
+  askOf, cardPrice, diceOrderCard, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
   validateAsks, validateFruitPrices,
   type Ask, type Customer, type FruitPrices, type GameState, type Placement, type PricedOffer, type RushCard, type RushReason,
 } from '../../../engine/game';
 import { customerArt, customerFocus, focusCss, guestArt, guestFocus } from '../../deckArt';
 import { CardRow, PosterCard, posterLabel, posterLines, rowLines, type RowItem } from '../../dicePoster';
+import { OrderLine, OrderPoster, OrderZone, orderLabel, orderSettleWords } from '../../diceOrder';
 import { useDiceRush } from '../../diceRushShown';
 import {
   Dock, FlipStrip, LaneZone, OfferLine, OfferZone, PriceTable, PriceZone, PricingLine, Quiet, RushProgress, SELL, SoldZone, Standings, dieWords, laneMode,
@@ -86,8 +87,8 @@ export function rushTotals(s: GameState): { player: number; cash: number; vp: nu
   const r = s.results;
   return s.order.map((p) => ({
     player: p, cash: r?.income[p] ?? 0,
-    vp: (r?.rush ?? []).reduce((a, c) => a + (c.winner === p ? c.vpAwarded : 0), 0),
-    cards: (r?.rush ?? []).filter((c) => c.winner === p && c.complete).length,
+    vp: (r?.rush ?? []).reduce((a, c) => a + (c.winner === p ? c.vpAwarded : 0), 0) + (r?.order?.holder === p ? r.order.vpAwarded ?? 0 : 0),
+    cards: (r?.rush ?? []).filter((c) => c.winner === p && c.complete).length + (r?.order?.holder === p && (r.order.vpAwarded ?? 0) > 0 ? 1 : 0),
   }));
 }
 
@@ -268,6 +269,7 @@ export function stepLine(s: GameState, viewer: number, myTurn: boolean, shared: 
 export function sellLine(s: GameState, viewer: number, myTurn: boolean, shared: boolean, at: number | null): { step: string; text: string } {
   if (s.phase !== 'reveal') return stepLine(s, viewer, myTurn, shared);
   const n = s.results?.rush?.length ?? 0;
+  if (at !== null && at > n) return { step: 'Rush', text: 'The standing order' };
   return { step: 'Rush', text: at === null ? 'The day is settled' : at === 0 ? 'Every price is turned over' : `Customer ${at} of ${n}` };
 }
 
@@ -427,6 +429,11 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
 
   // ----- sizes: the zones take the height the screen leaves under the cards, the same on every step -----
   const stalls = s.players.length;
+  // PLAN-149: the standing order due today stands as one more card at the end of the row (it is no customer: only its
+  // holder places dice there, it has no price to set, and the rush settles it after the customers).
+  const orderCard = s.phase === 'reveal' ? null : diceOrderCard(s);
+  const orderRes = s.phase === 'reveal' ? s.results?.order ?? null : null;
+  const orderQty = orderCard ? cardPieces(orderCard) : orderRes?.qty ?? 0;
   const pieces = Math.max(1, ...cards.map((x) => cardPieces(x.c)));
   const [fit, setFit] = useState<{ room: number | null; wide: number }>({ room: null, wide: 390 });
   const root = useRef<HTMLDivElement | null>(null);
@@ -445,8 +452,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [s.day, cards.length]);
-  const size = sellSize(fit.room, stalls, pieces);
+  }, [s.day, cards.length, orderQty]);
+  const size = sellSize(fit.room, stalls, Math.max(pieces, orderQty), !!(orderCard || orderRes));
   // (the rivals' lines keep one height all through the Offer step, so a tray never moves as dice are placed)
   const rivalRoom = human ? Math.min(size.zone - SELL.trayHead - Math.ceil(pieces / 2) * SELL.slot - 8, Math.max(1, stalls - 1) * SELL.rival + 4) : size.zone - 4;
   const lanes = laneMode(size.zone, size.die, Math.max(1, ...(rush ?? []).map((r) => r.offers.length)));
@@ -495,7 +502,9 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const head = shared && rackHidden(s.config) ? `${s.players[viewer]?.name}'s rack` : 'Your rack';
   const placedN = placedBy(s, viewer).length;
   const offered = placedN ? ` · ${plural(placedN, 'die', 'dice')} already offered` : '';
-  const note = myTurn ? (sel ? `${dieWords(sel.f, sel.pos)}: tap a lit tray` : `Tap a die to pick it${offered}`)
+  const myOrder = !!orderCard?.order && orderCard.order.holder === viewer && human;
+  const orderLeft = myOrder ? Math.max(0, orderQty - orderPlaced(s, viewer).length) : 0;
+  const note = myTurn ? (sel ? `${dieWords(sel.f, sel.pos)}: tap a lit tray` : orderLeft ? `Your order is the last card: ${orderLeft} to deliver` : `Tap a die to pick it${offered}`)
     : passed ? (shared ? 'Passed for today' : 'You have passed for today') : s.phase === 'stall' ? `Wait for your turn${offered}` : '';
 
   // With one asking price for each customer (the older rule) the Price step is the sheet it was.
@@ -558,6 +567,39 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       ),
     };
   });
+  if (orderCard?.order) {
+    const o = orderCard.order;
+    const f = orderCard.original[0]?.fruit ?? orderCard.wants[0]?.fruit;
+    const placed = orderPlaced(s, o.holder).map(({ fruit, pos }) => ({ fruit, pos }));
+    const ok = legal.includes(orderCard.id);
+    const said = s.standing ? orderLabel(s, s.standing) : orderCard.name;
+    if (f) items.push({
+      key: orderCard.id, cls: `do-col ${ok ? 'lit' : ''} ${sel && !ok ? 'off' : ''}`,
+      card: <OrderPoster name={orderCard.name} fruit={f} qty={orderQty} price={`$${o.price}`} vp={orderCard.vp ?? 0} held={placed.length} id={orderCard.id} anchor="dd-order"
+        onTap={ok ? () => place(orderCard.id) : undefined} state={ok ? 'legal' : ''} label={ok ? `Place the die on your order. ${said}` : said} />,
+      zone: (
+        <div class={`sl-z do-z ${s.phase === 'bid' ? 'price' : 'offer'}`}>
+          <OrderZone s={s} viewer={viewer} shared={shared} holder={o.holder} price={o.price} qty={orderQty} placed={placed} step={s.phase === 'bid' ? 'price' : 'offer'}
+            lit={ok} off={!!sel && !ok} onPlace={ok ? () => place(orderCard.id) : undefined} />
+        </div>
+      ),
+    });
+  }
+  if (orderRes && rush) {
+    const stage = stageOf(rush.length);
+    items.push({
+      key: 'order', cls: `do-col ${stage} ${stage === 'now' ? 'now' : ''}`,
+      card: <OrderPoster name={orderRes.name} fruit={orderRes.fruit} qty={orderRes.qty} price={`$${orderRes.price}`} vp={orderRes.vp ?? 0} held={stage === 'wait' ? orderRes.qty - orderRes.short : 0} anchor="dd-order"
+        label={`Standing order: ${orderRes.name}. ${stage === 'wait' ? 'Settled after the customers.' : orderSettleWords(s, orderRes, viewer, shared)}`} />,
+      zone: (
+        <div class={`sl-z do-z rush ${stage}`}>
+          {stage === 'now' && <div class="sl-now" aria-hidden="true">Settling now</div>}
+          <OrderZone s={s} viewer={viewer} shared={shared} holder={orderRes.holder} price={orderRes.price} qty={orderRes.qty} placed={[]} step="rush" result={orderRes} stage={stage} />
+        </div>
+      ),
+    });
+  }
+  const steps = (rush?.length ?? 0) + (orderRes ? 1 : 0);
   const edgeWord: [string, string] = s.phase === 'bid' ? ['offer of yours', 'offers of yours'] : ['lit tray', 'lit trays'];
   const left = s.phase === 'bid' ? s.order.filter((p) => s.asks?.[p] === null) : [];
   return (
@@ -565,7 +607,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       ref={(el) => { root.current = el; if (el) measure(); }}>
       <div class="sl-cards">
         {items.length
-          ? <CardRow items={items} lines={rowLines(s, cards.map((x) => x.c))} zone={size.zone} label="Today's customers and the dice offered to them" cls={edge.r > 0 ? 'counted' : ''} rowRef={(el) => { row.current = el; }} />
+          ? <CardRow items={items} lines={Math.max(rowLines(s, cards.map((x) => x.c)), orderCard || orderRes ? 1 : 0)} zone={size.zone} label={orderCard || orderRes ? "Today's customers and the dice offered to them, then the standing order due today" : "Today's customers and the dice offered to them"} cls={edge.r > 0 ? 'counted' : ''} rowRef={(el) => { row.current = el; }} />
           : <Quiet a="No customers today" />}
         {edge.l > 0 && <button type="button" class="sl-edge l" data-a="dd-edge-l" aria-label={`${plural(edge.l, ...edgeWord)} to the left: show`} onClick={(e) => { e.stopPropagation(); toLit('l'); }}><i aria-hidden="true">◀</i>{edge.l}</button>}
         {edge.r > 0 && <button type="button" class="sl-edge r" data-a="dd-edge-r" aria-label={`${plural(edge.r, ...edgeWord)} to the right: show`} onClick={(e) => { e.stopPropagation(); toLit('r'); }}>{edge.r}<i aria-hidden="true">▶</i></button>}
@@ -581,6 +623,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         )}
         {s.phase === 'bid' && <PricingLine s={s} viewer={viewer} shared={shared} />}
         {rush && !done && byFruit && <PriceTable s={s} viewer={viewer} shared={shared} />}
+        {done && <OrderLine s={s} viewer={viewer} shared={shared} />}
         {done && <Standings s={s} viewer={viewer} shared={shared} totals={rushTotals(s)} />}
       </div>
       {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} armed={armed} note={note} head={head}
@@ -590,13 +633,13 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
           {pricing
             ? (
               <button type="button" class="sl-btn primary" data-a="dd-confirm" disabled={!!why} title={why ?? undefined} onClick={(e) => { e.stopPropagation(); fx.card(); c.act({ kind: 'prices', prices: dial }); }}>
-                Lock prices<small>{live.length ? `${plural(live.length, 'offer')} · $${live.reduce((a, l) => a + l.offer.ask, 0)} in all` : 'no offer at these prices'}</small>
+                Lock prices<small>{live.length ? `${plural(live.length, 'offer')} · $${live.reduce((a, l) => a + l.offer.ask, 0)} in all` : myOrder && orderPlaced(s, viewer).length ? 'your order needs no price' : 'no offer at these prices'}</small>
               </button>
             )
             : <div class="sl-wait" role="status">{left.length ? `Waiting for ${left.map((p) => who(s, p, viewer)).join(', ')}` : 'Every price is in'}</div>}
         </Dock>
       )}
-      {rush && !done && <Dock><RushProgress at={at} n={rush.length} onAll={at !== null ? () => c.hurry() : undefined} /></Dock>}
+      {rush && !done && <Dock><RushProgress at={at} n={steps} order={!!orderRes} onAll={at !== null ? () => c.hurry() : undefined} /></Dock>}
       {done && (
         <Dock>
           <button type="button" class="sl-btn primary" data-a="dd-continue" onClick={(e) => { e.stopPropagation(); c.proceed(); }}>

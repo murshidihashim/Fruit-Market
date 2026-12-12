@@ -49,10 +49,11 @@ export const SELL = {
 /** The tallest of what lies under the cards on any of the four screens, the dock included: the price book with its
  *  facts, the rivals' line and Lock prices; or, with many stalls, the day's standings and Continue. The zones get the
  *  height this leaves, so they are as tall on every step. */
-export function sellBelow(stalls: number): number {
+export function sellBelow(stalls: number, order = false): number {
   const price = 18 + 116 + 34 + 30 + 68;
   const rush = 30 + 25 * stalls + 8 + 66;
-  const settled = 20 + (stalls > 4 ? 28 : 32) * stalls + 8 + 68;
+  // (PLAN-149: on an order's due day its line stands over the standings)
+  const settled = 20 + (stalls > 4 ? 28 : 32) * stalls + 8 + 68 + (order ? 34 : 0);
   return Math.max(price, rush, settled);
 }
 
@@ -73,9 +74,9 @@ export interface SellSize {
 }
 
 /** The zone's height for a screen that leaves `room` px under the cards (null: not measured yet). */
-export function sellSize(room: number | null, stalls: number, pieces: number): SellSize {
+export function sellSize(room: number | null, stalls: number, pieces: number, order = false): SellSize {
   const least = zoneLeast(stalls, pieces);
-  const free = room === null ? 222 : room - sellBelow(stalls) - SELL.gap;
+  const free = room === null ? 222 : room - sellBelow(stalls, order) - SELL.gap;
   const zone = Math.round(Math.max(least, Math.min(SELL.zoneMax, free)));
   return { zone, long: free < least, die: zone >= 200 ? 20 : zone >= 168 ? 18 : 14 };
 }
@@ -520,12 +521,12 @@ export function Dock({ cls = '', children }: { cls?: string; children: Component
 }
 
 /** The rush's progress: which customer is being settled, as words and as a bar of one piece for each customer. */
-export function RushProgress({ at, n, onAll }: { at: number | null; n: number; onAll?: () => void }) {
+export function RushProgress({ at, n, onAll, order }: { at: number | null; n: number; onAll?: () => void; /** PLAN-149: the last piece is the standing order due today. */ order?: boolean }) {
   const k = at ?? n;
   return (
     <>
       <div class="sl-prog">
-        <b>{at === 0 ? 'Every price is turned over' : at === null ? 'Settling customers' : `Settling customers · ${k} of ${n}`}</b>
+        <b>{at === 0 ? 'Every price is turned over' : at === null ? 'Settling customers' : order && k >= n ? 'Settling the standing order' : `Settling customers · ${k} of ${order ? n - 1 : n}`}</b>
         <span class="sl-bar" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i class={i < k ? 'on' : ''} />)}</span>
       </div>
       {onAll && <button type="button" class="sl-btn" data-a="dd-skip" onClick={(e) => { e.stopPropagation(); onAll(); }}>Settle all</button>}

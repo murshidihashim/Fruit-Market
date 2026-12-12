@@ -2,7 +2,7 @@
 // standard game's (data.ts holds the standard words). The game screen says which game is on the table (diceMode.ts),
 // so the many places that print a card's words need no new parameter. Only words: every number comes from the mode's
 // own settings (engine DICE_RULES), and no rule reads this file.
-import { CHARMER_DAILY_FAVOURS, FAVOUR_HAND_LIMIT, JUICE_CAP, JUICE_VALUE, TRAITS, UPGRADES, type TraitId, type UpgradeId } from '../engine/data';
+import { CHARMER_DAILY_FAVOURS, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, MARKET_DAY_EVERY, ORDER_LEAD, TRAITS, UPGRADES, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { diceMode } from './diceMode';
 
@@ -57,6 +57,42 @@ export function diceStartWords(seat: number[] = R.seatCash, flat: number = R.sta
   });
   return `Starting cash goes by Day 1's buying order: ${groups.map((g) => `${g.places.join(' and ')} $${g.cash}`).join(', ')}.`;
 }
+
+// ---------- PLAN-149: Market Days and standing orders ----------
+
+/** The Dice Market's length (Setup.tsx DICE_DAYS; said here so the words need not load the set-up page). */
+const WEEK = 7;
+/** The Market Days of a game `days` long and the day each one's order is due: Day 3 (due Day 5) and Day 6 (due Day 7). */
+export function diceMarketDays(days: number = WEEK): { day: number; due: number }[] {
+  const out: { day: number; due: number }[] = [];
+  for (let d = MARKET_DAY_EVERY; d < days; d += MARKET_DAY_EVERY) out.push({ day: d, due: Math.min(d + ORDER_LEAD, days) });
+  return out;
+}
+const andList = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+/** A number for each fruit, said by its groups: "$5 for blueberries, $6 for watermelons and apples, $10 for mangoes". */
+function byFruitWords(n: Record<FruitId, number>, unit: (v: number) => string): string {
+  const order: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+  const groups: { v: number; fruits: FruitId[] }[] = [];
+  for (const f of order) { const g = groups.find((x) => x.v === n[f]); if (g) g.fruits.push(f); else groups.push({ v: n[f], fruits: [f] }); }
+  return groups.map((g) => `${unit(g.v)} for ${andList(g.fruits.map((f) => FRUIT[f].plural.toLowerCase()))}`).join(', ');
+}
+/** The stars a full delivery brings, in words: "2 stars (3 for a mango order)". */
+export function diceOrderStarWords(): string {
+  const base = R.orderVp.apple;
+  const odd = (Object.keys(R.orderVp) as FruitId[]).filter((f) => R.orderVp[f] !== base);
+  return `${base} stars${odd.length ? ` (${odd.map((f) => `${R.orderVp[f]} for a ${FRUIT[f].name.toLowerCase()} order`).join(', ')})` : ''}`;
+}
+/** The set-up page's line for the third switch: Market Days and standing orders in three sentences. */
+export function diceMarketDayWords(days: number = WEEK): string {
+  const md = diceMarketDays(days);
+  return `Market Days (${andList(md.map((m) => `Day ${m.day}`))}): a standing order is turned over. Stalls bid for it in secret, a price for each die; the lowest bid wins and puts down a stake. On the due day (${andList(md.map((m) => `Day ${m.due}`))}) the winner alone places dice on the order. All of them: the bid for each die, the stake back and ${diceOrderStarWords()}.`;
+}
+/** How to play, standing orders: the bid ... */
+export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Level bids: the stall with fewer stars, then the earlier in today's buying order. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
+/** ... the delivery ... */
+export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, one a turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, no stars, and the stake is lost.`;
+/** ... and when a mango order is passed over. */
+export const diceOrderMangoWords = (): string => 'A mango order is passed over, and the next card turned, when it could not be met: on the last Market Day (a Green mango needs two nights to ripen), or when that day\'s lorry brings fewer mangoes than the order wants.';
 
 /** What a guest pays for a die of a fruit in this mode (its price is fixed: no event changes it). */
 const G = R.guestPay;

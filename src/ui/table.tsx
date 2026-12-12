@@ -35,6 +35,7 @@ import { BEAT, FRAME, isReduced, moveMs } from './motion';
 import { firstSaid, seatNo } from './firstBuyer';
 import { DiceCrates, RackBuyHead, TagsBelow, awnPill, buyingRow, useDicePick } from './diceBuy';
 import { cardFill } from './dicePoster';
+import { marketDayAhead } from './diceOrder';
 import { shownToken, tokenOnItsWay } from './firstShown';
 import './table.css';
 
@@ -694,6 +695,8 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
   const buys = shownBuys(s, p);
   // A favour card won in the rush counts once it has reached the stall (rushShown.ts).
   const favours = shownFavours(p, pl.favours).length;
+  // PLAN-149, Dice Market: everyone knows who holds the standing order and when it is due.
+  const holds = diceOn(s.config) && s.standing && s.standing.holder === p && s.phase !== 'over' ? s.standing : null;
   return (
     <div class="rival-drop tk-drop" role="dialog" aria-label={`${pl.name}: stall`} onClick={(e) => e.stopPropagation()}>
       <div class="rd-head">
@@ -711,7 +714,7 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
         // Dice Market: nothing of a stall is behind a shutter but its asking prices. What it has won is said here.
         <span class="tk-note">
           {pl.cards?.length
-            ? `${vpOf(s, p)} ${vpOf(s, p) === 1 ? 'star' : 'stars'} from ${pl.cards.length} ${pl.cards.length === 1 ? 'customer' : 'customers'}: ${pl.cards.map((c) => lookOf(c.name).title).join(', ')}. `
+            ? `${vpOf(s, p)} ${vpOf(s, p) === 1 ? 'star' : 'stars'} from ${pl.cards.length} ${pl.cards.length === 1 ? 'card' : 'cards'}: ${pl.cards.map((c) => (c.order ? `${c.name} (an order)` : lookOf(c.name).title)).join(', ')}. `
             : 'No whole customer card yet. '}
           {rackNote(s)}
         </span>
@@ -729,8 +732,9 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
           {buys.map((b) => <span class="tk-dk-n"><Fruit id={b.f} size={22} stage={b.green === b.n ? 'unripe' : 'fresh'} /><b>{b.n}</b></span>)}
         </div>
       )}
-      {(pl.trait || pl.upgrades.length > 0 || favours > 0) && (
+      {(pl.trait || pl.upgrades.length > 0 || favours > 0 || holds) && (
         <div class="rd-extra">
+          {holds && <span class="tk-chip" data-a="rd-order">Holds an order due {holds.due <= s.day ? 'today' : `Day ${holds.due}`}</span>}
           {pl.trait && <span class="tk-chip" title={traitText(pl.trait)}>{TRAITS[pl.trait].title}</span>}
           {pl.upgrades.map((u) => <span class="tk-chip">{UPGRADES[u].title}</span>)}
           {favours > 0 && <span class="tk-chip">{favours} favour card{favours > 1 ? 's' : ''}</span>}
@@ -1170,6 +1174,7 @@ function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
   };
   const lorry = nextLorryName(s);
   const load = nextLorry(s);
+  const ahead = marketDayAhead(s);
   const lorryWords = load ? `Tomorrow's lorry: ${load.map((l) => `${l.n} ${FRUIT[l.f].plural.toLowerCase()}${l.green ? ' (green)' : ''}`).join(', ')}` : undefined;
   const many = (forecast ? 1 : 0) + queue.length + (s.priorityNext !== null ? 1 : 0) >= 6;
   return (
@@ -1179,6 +1184,7 @@ function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
       <span class="dice-tm-id">
         <b class="tk-label dice-tm-k">Tomorrow</b>
         {lorry && load && <span class="dice-tm-lorry" title={lorryWords}><span class="dice-tm-lk">Lorry</span> {lorry}</span>}
+        {ahead && <span class="do-ahead" data-a="tm-market" role="img" aria-label={`Tomorrow is a Market Day: a standing order to bid for, due on Day ${ahead.due}`}>Market Day</span>}
       </span>
       {s.priorityNext !== null && s.players[s.priorityNext] && (
         <span class="tm-first" data-a="tm-first" role="img" aria-label={`${s.priorityNext === viewer ? 'You buy' : `${s.players[s.priorityNext].name} buys`} first tomorrow`}>
