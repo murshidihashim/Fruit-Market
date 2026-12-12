@@ -944,6 +944,19 @@
       "date": "2026-12-12",
       "commit": "0cc07dd",
       "tagged": true
+    },
+    {
+      "version": "1.41.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-145"
+      ],
+      "notes": [
+        "Dice Market: rival racks are now hidden. You see how many dice a stall holds, and each die once it is placed on a customer",
+        "Dice Market: set one secret price per fruit for the day. It applies to every customer you offered that fruit to",
+        "A die priced above what a customer pays is not sold to that customer, so check the totals before you lock",
+        "A Dice Market game you had not finished starts again under the new rules"
+      ]
     }
   ]
 }
