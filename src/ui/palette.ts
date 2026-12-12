@@ -350,4 +350,13 @@ export const C = {
   dkDash: '#8d8676',
   dkStep: '#2b3539',
   dkStepInk: '#c9c4ba',
+  // ... and the selling screens: the tray's dashes and head, a lit tray, a note, the price book's rivets, a losing tag
+  slDash: '#8a6a35',
+  slTrayInk: '#3d2c0c',
+  slLit: '#fff1b8',
+  slLitLow: '#fbe08a',
+  slNote: '#fff4c7',
+  slRivet: '#d7d0c2',
+  slWhy: '#3b4549',
+  slQuiet: '#a9a08f',
 } as const;

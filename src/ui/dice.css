@@ -232,21 +232,6 @@ button.dice-tm-card { cursor: pointer; }
 /* a star of the score, in the colour and at the size of its words */
 .dice-star { flex: none; fill: currentColor; vertical-align: -0.1em; }
 
-/* ---------- the Offer, Price and Rush steps (the board of panels/DiceDay.tsx lies where the market lay) ---------- */
-/* today's row of customer tickets and your own shelf step aside: the board draws the same customers with the dice on
-   them, and your rack under it. As with the stalls' row above, the table's own rules for these parts are stronger than
-   a class, so each of these says it must win. */
-.dice-table.dd-on > .street-wrap > .street { display: none !important; }
-.dice-table.dd-on > .my-stall { display: none !important; }
-.dice-table.dd-on { --mk-min: 300px; }
-/* in the rush the board says what every stall took, so the stalls' row gives it its room */
-.dice-table.dd-on.ph-reveal > .seats { display: none !important; }
-@media (max-height: 699px) {
-  .dice-table.dd-on { --mk-min: 250px; }
-  /* a short phone: tomorrow's strip gives its room to the board (it is back in the evening) */
-  .dice-table.dd-on > .street-wrap { display: none !important; }
-}
-
 /* the stalls' list: stars with the cash; on a short phone many stalls stand two to a row */
 .dice-st-vp { color: var(--c-b98a00); font-weight: 800; white-space: nowrap; }
 .dice-st.active .dice-st-vp { color: var(--tk-ink); }
@@ -271,7 +256,6 @@ button.dice-tm-card { cursor: pointer; }
     grid-template-areas: "top" "net" "street" "coach" "mid" "rivals" "dock" "act" !important;
     grid-template-rows: max-content max-content max-content max-content minmax(var(--mk-min), 1fr) minmax(0, auto) max-content max-content !important;
   }
-  .dice-table.dd-on.coach-row { --mk-min: 220px; }
   .dice-table.coach-row > .coach { grid-area: coach !important; align-self: stretch !important; margin: 6px auto 4px !important; }
 }
 @media not all and (min-width: 900px) and (min-height: 560px) { @media (max-height: 599px) { .dice-table.coach-row { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto !important; } } }
@@ -319,3 +303,32 @@ button.dice-tm-card { cursor: pointer; }
 .dice-peek-box .dice-stalls { overflow: visible; }
 .dice-peek-box .dice-st { flex: none; min-height: 44px; }
 .dice-peek-hd > .dice-st-hint { flex: 1 1 auto; }
+
+/* ---------- PLAN-146: the selling side of the day (the board of panels/DiceDay.tsx; its own classes are in diceSell.css) ----------
+   From the Offer step to the end of the rush the table is one column on every screen: the top bar, the Tomorrow strip
+   with the line of the moment (the heights they have while the stalls buy), then the board, which holds the customers'
+   row, your rack and the main button. Nothing of a height that changes lies over the customers, so their cards stand
+   at one place on all four screens: a first-game tip lies over the foot of the board until it is read (a row of its
+   own would take the height the price book needs). */
+.dice-table.dd-on, .dice-table.dd-on.coach-row {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: "top" "net" "street" "mid" !important;
+  grid-template-rows: max-content max-content max-content minmax(0, 1fr) !important;
+}
+.dice-table.dd-on > .tk-top { grid-column: 1 !important; }
+.dice-table.dd-on > .centre > .sl { grid-area: mid; margin: 0; }
+.dice-table.dd-on > .centre > .tk-sheet { grid-area: mid; }
+.dice-table.dd-on.coach-row > .coach { grid-area: mid !important; grid-row: mid !important; grid-column: 1 !important; align-self: end !important; z-index: 9 !important; margin: 6px auto 8px !important; }
+/* a wide screen: the board keeps a phone's width, in the middle */
+@media (min-width: 620px) {
+  .dice-table.dd-on > .dz-top, .dice-table.dd-on > .centre > .sl { width: 100%; max-width: 560px; justify-self: center; }
+}
+/* A screen too short for the cards, a zone and what lies under them (the board says so: .sl-long): nothing is
+   squeezed. The table grows to what it holds and the page scrolls; the top bar stays at the top, the board's dock at
+   the bottom (diceSell.css), and a first-game tip lies over the dock until it is read. */
+.dice-table.dd-on:has(> .centre > .sl-long) {
+  height: auto !important; min-height: 100%; overflow: visible !important;
+  grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) !important;
+}
+.dice-table.dd-on:has(> .centre > .sl-long) > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+.dice-table.dd-on.coach-row:has(> .centre > .sl-long) > .coach { position: sticky !important; bottom: 4px !important; }

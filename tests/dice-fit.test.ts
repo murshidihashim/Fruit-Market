@@ -3,20 +3,21 @@
 //   line and pushed a customer out of sight left no mark;
 // - with five or six stalls on a short phone the stalls' boxes have no room for a rack, so a hidden rack's number of
 //   dice (the one thing known of it) was a tap away;
-// - on that phone, once the rush is settled, the strip of every stall's prices took room the customers needed.
+// - on that phone, once the rush is settled, the strip of every stall's prices took room the customers needed
+//   (PLAN-146: the prices are one table under the customers during the rush; the standings replace it once settled).
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
 import {
-  activePlayer, applyAction, beginBuying, count, finishReveal, newGame, priceFruits, publicView,
+  activePlayer, applyAction, beginBuying, count, finishReveal, newGame, priceFruits, publicView, rowCustomers,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
 import { setDiceMode } from '../src/ui/diceMode';
 import { setDiceRush } from '../src/ui/diceRushShown';
 import { MORE_BELOW_MIN, moreBelow, useMoreBelow } from '../src/ui/game/moreBelow';
-import { DiceDay, startPrices, unitStripInBoard } from '../src/ui/game/panels/DiceDay';
+import { DiceDay, startPrices } from '../src/ui/game/panels/DiceDay';
 import { Stalls, hiddenCountShown } from '../src/ui/table';
 import { controller } from './table-controller';
 
@@ -115,14 +116,22 @@ describe('the price panel\'s "more below" mark', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it('follows the prices on the panel: every line under a customer comes from them', () => {
+  it('follows the prices on the price book: the zone under every customer comes from them (PLAN-146)', () => {
+    // PLAN-146: the Price step has no list of lines to scroll any more; each customer's line is the zone under its card
     const price = playTo(config(4, 21), (s) => s.phase === 'bid' && s.asks?.some((a) => a === null) === true && s.players.some((_, p) => s.asks?.[p] === null && priceFruits(s, p).length > 0));
     const p = price.players.findIndex((_, i) => price.asks?.[i] === null && priceFruits(price, i).length > 0);
     const view = publicView(price, p);
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [p] }) }));
-    expect(html).toContain('dd-lines');
-    const first = Object.fromEntries(priceFruits(view, p).map((f) => [f, startPrices(view, p)[f]]));
-    expect(effects.some((e) => e.deps?.length === 1 && e.deps[0] === JSON.stringify(first))).toBe(true);
+    expect(html).not.toContain('dd-lines');
+    const first = startPrices(view, p);
+    const cards = rowCustomers(view);
+    expect(cards.length).toBeGreaterThan(0);
+    for (const c of cards) expect(html).toContain(`data-a="dd-line-${c.id}"`);
+    // every fruit this stall placed stands, at the price book's price, in a zone
+    for (const f of priceFruits(view, p)) {
+      expect(html).toContain(`class="sl-pz-row ${f} `);
+      expect(html).toContain(`data-a="dd-unit-${f}" aria-live="polite">$${first[f]}<`);
+    }
   });
 });
 
@@ -161,31 +170,35 @@ describe('a hidden rack\'s number of dice on a stall\'s box', () => {
   });
 });
 
-describe('every stall\'s prices at the rush, with five or six stalls', () => {
-  it('lie in the customers\' own list once the day is settled, and over the board until then', () => {
-    expect(unitStripInBoard(6, true)).toBe(true);
-    expect(unitStripInBoard(5, true)).toBe(true);
-    expect(unitStripInBoard(6, false)).toBe(false);
-    expect(unitStripInBoard(4, true)).toBe(false);
+describe('every stall\'s prices at the rush (PLAN-146: one table over the progress bar, whatever the number of stalls)', () => {
+  it('stand once, a row for each stall that set a price, until the day is settled; then the standings take their place', () => {
     const draw = (n: number, settled: boolean) => {
       const rush = playTo(config(n, 21), (s) => s.phase === 'reveal' && (s.results?.rush ?? []).some((c) => c.winner !== null));
       const view = publicView(rush, 0);
       setDiceRush(settled ? null : 0);
       const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: 0, active: -1, activeHuman: false, humans: [0], busy: !settled }) }));
       setDiceRush(null);
-      // the strip is drawn once, with every stall that set a price
-      expect(html.split('class="dd-units"')).toHaveLength(2);
-      for (const p of view.order.filter((q) => Object.keys(view.fruitAsks?.[q] ?? {}).length > 0)) expect(html).toContain(`data-a="dd-units-${p}"`);
-      return html.indexOf('class="dd-units"') > html.indexOf('class="dd-board"');
+      const priced = view.order.filter((q) => Object.keys(view.fruitAsks?.[q] ?? {}).length > 0);
+      expect(priced.length).toBeGreaterThan(0);
+      if (settled) {
+        expect(html).not.toContain('class="sl-ptab');
+        for (const p of view.order) expect(html).toContain(`data-a="dd-tot-${p}"`);
+        expect(html).toContain('data-a="dd-continue"');
+      } else {
+        expect(html.split('class="sl-ptab')).toHaveLength(2);
+        for (const p of priced) expect(html).toContain(`data-a="dd-units-${p}"`);
+        expect(html).not.toContain('data-a="dd-tot-');
+        // under the customers, over the dock
+        expect(html.indexOf('class="sl-ptab')).toBeGreaterThan(html.indexOf('class="sl-cards"'));
+        expect(html.indexOf('class="sl-ptab')).toBeLessThan(html.indexOf('class="sl-dock'));
+      }
     };
-    expect(draw(6, true)).toBe(true);
-    expect(draw(6, false)).toBe(false);
-    expect(draw(4, true)).toBe(false);
+    for (const n of [4, 6]) { draw(n, false); draw(n, true); }
   });
 
-  it('scroll with the customers on a short phone, and stay in view over them on a taller one', () => {
-    const sheet = css('src/ui/diceDay.css');
-    expect(sheet).toMatch(/\.dd-board > \.dd-units \{[^}]*grid-column: 1 \/ -1;[^}]*position: sticky;/);
-    expect(shortPhoneBlock(sheet, '.dd-board > .dd-units')).toMatch(/\.dd-board > \.dd-units \{ position: static; \}/);
+  it('keep their place on a short phone: the page scrolls there, the top bar and the dock stay', () => {
+    const sheet = css('src/ui/dice.css');
+    expect(sheet).toMatch(/\.dice-table\.dd-on:has\(> \.centre > \.sl-long\)/);
+    expect(css('src/ui/diceSell.css')).toMatch(/\.sl-long[^{]*\.sl-dock[^{]*\{[^}]*position: sticky;/);
   });
 });

@@ -19,8 +19,8 @@ import { setDiceRush } from '../src/ui/diceRushShown';
 import { traitText, upgradeText } from '../src/ui/diceWords';
 import { hiddenRackWords } from '../src/ui/gem';
 import {
-  DiceDay, LOST_WORD, REASON_WORD, TOO_DEAR, cardPieces, diceByFruit, offersOn, priceLines, quickAsks, rivalsLine, rushExtras, rushLineOf, rushTotals, startPrices, stepLine,
-  unitWords,
+  DiceDay, LOST_WORD, REASON_WORD, TOO_DEAR, cardPieces, diceByFruit, offersOn, priceLines, quickAsks, rivalsLine, rushExtras, rushLineOf, rushTotals, sellLine, startPrices,
+  stepLine, unitWords,
 } from '../src/ui/game/panels/DiceDay';
 import { handOverAsk } from '../src/ui/game/panels/HandOver';
 import { diceGameNumbers, diceMargin, finishWords } from '../src/ui/game/panels/Results';
@@ -115,14 +115,17 @@ describe('Dice Market 2.0: the Offer step on the board', () => {
     const view = publicView(mine, 0);
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: 0, active: 0, activeHuman: true, humans: [0] }) }));
     expect(html).toContain('data-a="dd-pass"');
-    expect(html).toContain('Your turn: tap a die, then a customer');
-    expect(html).toMatch(/class="dd-die(?:(?! off)[^"])*"/);
+    // (PLAN-146: the line of the moment is drawn over the board, by the table; a die goes to a lit tray)
+    expect(sellLine(view, 0, true, false, null).text).toBe('Your turn: tap a die, then a lit tray');
+    expect(html).toMatch(/class="sl-die(?![-\w])(?:(?! off)[^"])*"/);
     const rival = playTo(config(4, 21), (s) => s.phase === 'stall' && activePlayer(s) !== 0 && !s.offerPassed?.[0]);
     const rv = publicView(rival, 0);
     const waiting = toStaticHtml(h(DiceDay, { s: rv, c: controller(rv, { viewer: 0, active: activePlayer(rival), activeHuman: false, humans: [0] }) }));
     expect(waiting).not.toContain('data-a="dd-pass"');
-    expect(waiting).toContain(`${rival.players[activePlayer(rival)].name} is placing`);
-    expect(waiting).not.toMatch(/class="dd-die(?:(?! off)[^"])*"/);
+    expect(sellLine(rv, 0, false, false, null).text).toContain(`${rival.players[activePlayer(rival)].name} is placing`);
+    expect(waiting).toContain('placing…');
+    expect(waiting).toMatch(/class="sl-die/);
+    expect(waiting).not.toMatch(/class="sl-die(?![-\w])(?:(?! off)[^"])*"/);
   });
 
   it('a card says its stars, its prices, which dice it takes, and how much of it each stall has filled', () => {
@@ -145,7 +148,8 @@ describe('Dice Market 2.0: the Price step is secret', () => {
     expect(view.asks![done]).toEqual([]);
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: other, active: activePlayer(price), activeHuman: false, humans: [other] }) }));
     for (const a of price.asks![done]!) expect(html).not.toContain(`asks $${a.price}`);
-    expect(html).toContain('price set');
+    // (PLAN-146: the line over the main button says which stalls have set their prices, never a price)
+    expect(html).toContain('aria-label="prices set"');
   });
 
   it('with one asking price per customer (PLAN-145 set-up A) the sheet has one row for each customer this stall offered to, from the least price to the most', () => {
@@ -208,14 +212,18 @@ describe('Dice Market 2.0: the rush on the board', () => {
     setDiceRush(0);
     const turned = toStaticHtml(h(DiceDay, { s: view, c }));
     expect(turned).toContain('Every price is turned over');
-    expect(turned).not.toContain('class="dd-res');
+    expect(turned).not.toContain('data-a="dd-res-');
+    expect(turned).not.toContain('class="sl-lose');
     expect(turned).not.toContain('data-a="dd-continue"');
     // every asking price is on the table at that moment
     for (const r of view.results!.rush!) for (const o of r.offers) expect(turned).toContain(o.count ? `asks $${o.ask}` : TOO_DEAR);
     setDiceRush(null);
     const done = toStaticHtml(h(DiceDay, { s: view, c: { ...c, busy: false } }));
     expect(done).toContain('data-a="dd-continue"');
-    expect((done.match(/class="dd-res /g) ?? []).length).toBe(view.results!.rush!.filter((r) => r.winner !== null).length);
+    expect((done.match(/data-a="dd-res-/g) ?? []).length).toBe(view.results!.rush!.filter((r) => r.winner !== null).length);
+    // PLAN-146: the day's standings, a row for each stall, only once the day is settled
+    expect(turned).not.toContain('class="sl-res');
+    for (const p of view.order) expect(done).toContain(`data-a="dd-tot-${p}"`);
     const totals = rushTotals(view);
     expect(totals.map((t) => t.player)).toEqual(view.order);
     totals.forEach((t) => {
@@ -364,7 +372,7 @@ describe('PLAN-145: a rival\'s rack is hidden', () => {
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [0, 1] }) }));
     expect(html).toContain('data-a="dd-cover"');
     expect(html).toContain(`${two.players[p].name}: tap to show your rack`);
-    expect(html).not.toContain('class="dd-die');
+    expect(html).not.toContain('class="sl-die');
     expect(html).not.toContain('data-a="dd-pass"');
     const list = stallsHtml(view, p);
     expect(list).not.toMatch(FACE);
@@ -394,7 +402,7 @@ describe('PLAN-145: one price for each fruit', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     const mine = priceFruits(view, p);
     expect(mine.length).toBeGreaterThan(0);
-    expect((html.match(/class="dd-dial-off">not offered</g) ?? []).length).toBe(FRUITS.length - mine.length);
+    expect((html.match(/class="sl-fc-flat">not offered</g) ?? []).length).toBe(FRUITS.length - mine.length);
     const start = startPrices(view, p);
     expect(Object.keys(start).sort()).toEqual([...mine].sort());
     expect(validateFruitPrices(view, p, start)).toBeNull();
@@ -477,7 +485,7 @@ describe('PLAN-145: one price for each fruit', () => {
     const shown: GameState = { ...view, results: { ...view.results!, rush: view.results!.rush!.map((r) => (r === card ? made : r)) } };
     const done = toStaticHtml(h(DiceDay, { s: shown, c: { ...c, busy: false } }));
     expect(done).toContain('Too dear for this customer, back on the rack');
-    expect(done).toContain('class="dd-of-out"');
+    expect(done).toContain('>Too dear<');
     expect(done).toContain(`back · ${TOO_DEAR}`);
     expect(done).toContain(`+$${card.paid + card.juice + 2}`);
     expect(done).toContain('$2 display');

@@ -1,105 +1,28 @@
-/* Dice Market 2.0: the board of the Offer, Price and Rush steps (game/panels/DiceDay.tsx). It lies where the Wholesale
-   Market lies while the stalls buy. The customers' cards are the centre of the table: each shows its portrait, what it
-   wants, what it pays, its stars, and every stall's dice on it with that stall's own mark. Colours come from the
-   table's variables; the gems and the stall marks are the table's own. */
+/* Dice Market: what is left of the first board of the selling steps (game/panels/DiceDay.tsx). The Offer, Price, Rush
+   and Settled screens are drawn by diceSell.tsx with diceSell.css (PLAN-146). This sheet keeps the Price step's sheet of
+   the older rule (one asking price for each customer, when `fruitPricing` is off), the stars on a ticket in the row, and
+   each stall's customer cards on the results. Colours come from the table's variables. */
 
-/* How the table shares a phone's height in these steps is with the table's own rules, in dice.css. */
+.dd-pm:focus-visible, .dd-q:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
 
-.tkt > .centre > .dd {
-  all: unset; grid-area: mid; box-sizing: border-box; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 12px 8px;
-  background: var(--tk-paper); color: var(--tk-ink); font: 600 0.75rem/1.2 var(--tk-txt);
-}
-
-/* the step and whose move it is */
-.dd-step-line { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 24px; }
-/* (the rush's Skip is 40px high: the line is as high all through the rush, so the board under it never jumps) */
-.dd-reveal .dd-step-line { min-height: 40px; }
-.dd-step-name { flex: none; padding: 3px 7px; background: var(--tk-ink); color: var(--tk-yel); font: 400 0.8125rem/1 var(--tk-disp); letter-spacing: 0.04em; text-transform: uppercase; }
-.dd-step-line > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 0.75rem/1.2 var(--tk-txt); }
-.dd-step-line.turn > span { font-weight: 800; }
-.dd-step-line.turn .dd-step-name { background: var(--tk-yel); color: var(--tk-ink); }
-.dd-skip { all: unset; flex: none; box-sizing: border-box; min-width: 56px; min-height: 40px; display: grid; place-items: center; padding: 0 10px; border: 2px solid var(--tk-ink); background: var(--tk-paper); box-shadow: 0 2px 0 var(--tk-ink); font: 800 0.6875rem/1 var(--tk-txt); text-transform: uppercase; cursor: pointer; }
-.dd-skip:focus-visible, .dd-card:focus-visible, .dd-die:focus-visible, .dd-pm:focus-visible, .dd-q:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
-
-/* ---------- the customers ---------- */
-.dd-board { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 6px; padding: 1px 1px 3px; }
-.dd.n1 .dd-board, .dd.n2 .dd-board { grid-template-columns: minmax(0, 1fr); }
-.dd-card {
-  all: unset; position: relative; box-sizing: border-box; min-width: 0; min-height: 44px; display: flex; flex-direction: column; gap: 4px; padding: 5px 6px 6px;
-  border: 2px solid var(--tk-ink); background: var(--x-cream, var(--tk-paper)); color: var(--tk-ink); text-align: left;
-}
-.dd-card.guest { background: var(--tk-tint); }
-button.dd-card { cursor: pointer; }
-/* a customer who would take the die picked: gold, raised */
-.dd-card.legal { background: var(--tk-yel); box-shadow: 0 3px 0 var(--tk-ink); animation: dd-lit 0.9s ease-in-out infinite alternate; }
-.dd-card.legal:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tk-ink); }
-.dd-card.dim { opacity: 0.45; }
-@keyframes dd-lit { from { box-shadow: 0 3px 0 var(--tk-ink), 0 0 0 0 var(--tk-yel); } to { box-shadow: 0 3px 0 var(--tk-ink), 0 0 0 3px var(--tk-yel); } }
-.dd-hd { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .dd-face { flex: none; width: var(--s); height: var(--s); overflow: hidden; border: 2px solid var(--tk-ink); background: var(--tk-tint); box-sizing: border-box; }
 .dd-face img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(2.1); transform-origin: 50% 46%; }
-.dd-card.guest .dd-face img, .dd-row .dd-face.guest img { transform: none; }
+.dd-row .dd-face.guest img { transform: none; }
 .dd-id { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
 .dd-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 800 0.75rem/1.1 var(--tk-txt); text-transform: uppercase; letter-spacing: 0.01em; }
 .dd-sub { min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; font: 600 0.6875rem/1.1 var(--tk-txt); letter-spacing: -0.01em; color: var(--tk-slate); }
-.dd-pref { flex: none; min-width: 18px; padding: 1px 3px; box-sizing: border-box; background: var(--tk-ink); color: var(--tk-paper); font: 800 0.6875rem/1.1 var(--tk-txt); font-style: normal; text-align: center; border-radius: 3px; }
-.dd-pref.pref-premium { background: var(--tk-berry); }
-.dd-pref.pref-bargain { background: var(--tk-slate); }
+
 .dd-vp { flex: none; color: var(--c-b98a00); font: 800 0.9375rem/1 var(--tk-txt); letter-spacing: 0.02em; white-space: nowrap; }
 .dd-vp.won { color: var(--tk-ink); text-shadow: 0 0 0 var(--tk-ink); background: var(--tk-yel); padding: 1px 3px; }
-.dd-wants { display: flex; flex-wrap: wrap; gap: 3px 8px; min-width: 0; }
-.dd-want { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px 1px 2px; border-left: 4px solid var(--lane, var(--tk-ink)); background: var(--tk-paper); }
-.dd-want.blueberry { --lane: var(--tk-berry); } .dd-want.watermelon { --lane: var(--tk-melon); } .dd-want.mango { --lane: var(--tk-mango); } .dd-want.apple { --lane: var(--tk-apple); }
-.dd-want-pcs { display: inline-flex; gap: 1px; }
-.dd-want b { font: 800 0.75rem/1 var(--tk-txt); white-space: nowrap; }
-/* a card's price is for one die: where it wants more than one, the price says so */
-.dd-want b small { font: 700 0.625rem/1 var(--tk-txt); color: var(--tk-slate); }
-.dd-offers { display: flex; flex-wrap: wrap; gap: 3px 4px; min-width: 0; min-height: 24px; align-items: center; }
-.dd-none { color: var(--tk-slate); font: 600 0.6875rem/1.2 var(--tk-txt); }
 
-/* a stall's dice on the card: its mark, its colour on the edge, the dice, how much of the card they are */
-.dd-of { --seat: var(--tk-ink); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; min-width: 0; max-width: 100%; padding: 1px 4px 1px 1px; border: 2px solid var(--seat); border-left-width: 5px; background: var(--tk-paper); animation: dd-pop 0.25s ease-out; }
-.dd-of.seat0 { --seat: var(--c-e73c35); } .dd-of.seat1 { --seat: var(--c-0e9a58); } .dd-of.seat2 { --seat: var(--c-b98a00); }
-.dd-of.seat3 { --seat: var(--c-284785); } .dd-of.seat4 { --seat: var(--tk-ink); } .dd-of.seat5 { --seat: var(--c-ef7b86); }
-.dd-of.me { background: var(--tk-tint); }
-.dd-of-dice { display: inline-flex; gap: 1px; }
+  
+
 /* the stars on a customer's ticket in the row (ticket.tsx) */
 .dice-stars { margin-left: auto; color: var(--tk-yel); font: 800 0.8125rem/1 var(--tk-txt); letter-spacing: 0.02em; white-space: nowrap; }
 /* six or more customers stand closer: their stars go a size down so three of them stay inside the ticket */
 .street.many .dice-stars { font-size: 0.5625rem; letter-spacing: 0; }
 /* five tickets: three stars still fit beside the freshness mark */
 .street.five .dice-stars { font-size: 0.6875rem; letter-spacing: 0; }
-.dd-of-n { font: 800 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); }
-.dd-of-ask { padding: 2px 4px; background: var(--tk-ink); color: var(--tk-yel); font: 800 0.75rem/1 var(--tk-txt); }
-.dd-of-ask.hid { background: var(--tk-slate); color: var(--tk-paper); }
-.dd-of-res { font: 800 0.6875rem/1 var(--tk-txt); font-style: normal; white-space: nowrap; }
-.dd-of.won { background: var(--tk-yel); box-shadow: 0 2px 0 var(--tk-ink); }
-.dd-of.lost { opacity: 0.6; }
-.dd-of.lost .dd-of-res { color: var(--tk-slate); }
-@keyframes dd-pop { from { transform: scale(0.6); opacity: 0.2; } to { transform: none; opacity: 1; } }
-
-/* the rush: the customer being settled stands out; one already settled says what happened */
-.dd-card.rs-now { box-shadow: 0 0 0 3px var(--tk-yel), 0 0 0 5px var(--tk-ink); z-index: 1; }
-.dd-card.rs-wait { opacity: 0.75; }
-.dd-card.left { background: var(--tk-tint); }
-.dd-res { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; padding: 3px 5px; background: var(--tk-ink); color: var(--tk-paper); font: 700 0.6875rem/1.1 var(--tk-txt); animation: dd-pop 0.25s ease-out; }
-.dd-res > b { color: var(--tk-yel); font: 800 0.875rem/1 var(--tk-txt); }
-.dd-res.part { background: var(--tk-slate); }
-
-/* ---------- your rack in the Offer step ---------- */
-.dd-hand { flex: none; display: grid; gap: 5px; padding: 6px 8px 7px; border: 2px solid var(--tk-ink); background: var(--tk-kraft); }
-.dd-hand.turn { box-shadow: inset 0 4px 0 var(--tk-yel); }
-.dd-hand-hd { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.dd-hand-note { flex: 1 1 auto; min-width: 0; font: 800 0.75rem/1.2 var(--tk-txt); }
-.dd .dd-pass { all: unset; flex: none; box-sizing: border-box; min-height: 44px; min-width: 88px; display: grid; place-items: center; padding: 0 12px; border: 2px solid var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); box-shadow: 0 2px 0 var(--tk-ink); font: 800 0.75rem/1.1 var(--tk-txt); text-transform: uppercase; text-align: center; cursor: pointer; }
-.dd .dd-pass.armed { background: var(--tk-apple); color: var(--tk-paper); }
-.dd .dd-pass:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
-.dd-hand-dice { display: flex; flex-wrap: wrap; gap: 2px; min-height: 44px; align-items: center; }
-.dd-die { all: unset; box-sizing: border-box; width: 40px; height: 44px; display: grid; place-items: center; border: 2px solid transparent; cursor: pointer; }
-.dd-die.on { border-color: var(--tk-ink); background: var(--tk-yel); box-shadow: 0 2px 0 var(--tk-ink); transform: translateY(-3px); }
-.dd-die.off { opacity: 0.4; cursor: default; }
-.dd-hand:not(.turn) .dd-die.off { opacity: 0.75; }
-.dd-die.green.off { opacity: 0.4; }
 
 /* ---------- the Price step's sheet ---------- */
 .dd-sheet { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -128,29 +51,12 @@ button.dd-card { cursor: pointer; }
 .dd .dd-go:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
 .dd .dd-go-sub { margin-left: 4px; font: 700 0.6875rem/1 var(--tk-txt); color: var(--tk-paper); letter-spacing: 0; text-transform: none; opacity: 0.9; }
 
-/* ---------- the end of the rush ---------- */
-.dd-end { flex: none; display: grid; gap: 6px; }
-.dd-totals { display: grid; gap: 2px; }
-.dd-tot { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px; padding: 2px 5px 2px 2px; border: 2px solid var(--tk-ink); background: var(--tk-paper); font: 600 0.6875rem/1.1 var(--tk-txt); }
-.dd-tot.me { box-shadow: inset 5px 0 0 var(--tk-yel); padding-left: 7px; }
-.dd-tot-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
-.dd-tot-cash { font: 800 0.8125rem/1 var(--tk-txt); }
-.dd-tot-all, .dd-nil { color: var(--tk-slate); white-space: nowrap; }
-
-@media (prefers-reduced-motion: reduce) {
-  .dd-card.legal, .dd-of, .dd-res { animation: none; }
-}
-
 /* ---------- many customers (five or more): closer cards, so three rows of two fit a short phone ---------- */
 .dd-name { overflow-wrap: anywhere; }
-.dd.many .dd-card { gap: 3px; padding: 4px 5px 5px; }
+
 .dd.many .dd-name { font-size: 0.6875rem; }
 .dd.many .dd-face { --s: 26px !important; }
 .dd.many .dd-vp { font-size: 0.8125rem; }
-.dd.many .dd-offers { min-height: 22px; }
-.dd-card.legal .dd-vp { color: var(--tk-ink); }
-/* the note over your rack keeps to one line beside Pass on a narrow phone */
-@media (max-width: 379px) { .dd-hand-note { font-size: 0.6875rem; } .dd-hand-dice { gap: 1px; } .dd-die { width: 38px; } }
 
 /* ---------- the results: each stall's customer cards (panels/Results.tsx) ---------- */
 .sbk .dice-scores { display: grid; gap: 6px; }
@@ -178,50 +84,3 @@ button.dd-card { cursor: pointer; }
 /* ... and the line under the name a size down, so "Fresh only" is read whole beside three stars on a narrow phone */
 .dd.many .dd-sub { font-size: 0.625rem; gap: 3px; }
 
-/* ---------- PLAN-145: one price for each fruit ---------- */
-/* a stall's prices on its chip (the rush, and its own once set): a small fruit with its price */
-.dd-of-unit { display: inline-flex; flex-wrap: wrap; gap: 1px 4px; font: 800 0.6875rem/1 var(--tk-txt); white-space: nowrap; }
-.dd-of-unit > span { display: inline-flex; align-items: center; gap: 1px; }
-/* a die too dear for this customer: faint, struck through; it goes back to the rack */
-.dd-of-out { position: relative; display: inline-grid; opacity: 0.45; }
-.dd-of-out::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; border-top: 2px solid var(--tk-ink); transform: rotate(-20deg); }
-.dd-of.gone { border-style: dashed; }
-/* every stall's prices, turned over together at the rush */
-.dd-units { flex: none; display: flex; flex-wrap: wrap; gap: 3px 4px; min-width: 0; }
-.dd-units .dd-of { animation: none; padding-right: 5px; gap: 2px 4px; }
-/* the day settled with five or six stalls: the strip lies in the board's list (unitStripInBoard), across both columns.
-   It stays in view over the cards; on a short phone it scrolls with them, so the customers have that room. */
-.dd-board > .dd-units { grid-column: 1 / -1; position: sticky; top: 0; z-index: 2; margin: -1px -1px 0; padding: 1px 1px 3px; background: var(--tk-paper); }
-@media (max-height: 699px) { .dd-board > .dd-units { position: static; } }
-
-/* the panel: four places in the fruits' order, two by two, each a price dial */
-.dd-fp { gap: 5px; }
-.dd-dials { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.dd-dial { --lane: var(--tk-ink); min-width: 0; display: grid; gap: 2px; padding: 3px 5px 4px; border: 2px solid var(--tk-ink); border-left: 6px solid var(--lane); background: var(--x-cream, var(--tk-paper)); }
-.dd-dial.blueberry { --lane: var(--tk-berry); } .dd-dial.watermelon { --lane: var(--tk-melon); } .dd-dial.mango { --lane: var(--tk-mango); } .dd-dial.apple { --lane: var(--tk-apple); }
-.dd-dial-hd { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
-.dd-dial-hd b { font: 800 0.75rem/1.1 var(--tk-txt); text-transform: uppercase; }
-.dd-dial-hd small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 0.625rem/1.1 var(--tk-txt); color: var(--tk-slate); }
-.dd-dial .dd-step { justify-content: space-between; }
-.dd-dial .dd-price { min-width: 40px; font-size: 1.625rem; }
-.dd-dial.off { align-content: center; border-style: dashed; border-left-style: solid; background: var(--tk-tint); opacity: 0.6; }
-.dd-dial-off { font: 600 0.6875rem/1.2 var(--tk-txt); color: var(--tk-slate); }
-/* the customers at these prices */
-.dd-lines { gap: 4px; }
-.dd-line { display: grid; gap: 2px; padding: 4px 6px; border: 2px solid var(--tk-ink); background: var(--tk-paper); }
-.dd-line.none { border-style: dashed; background: var(--tk-tint); }
-.dd-line-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.dd-line-txt { flex: 1 1 auto; min-width: 0; font: 600 0.75rem/1.15 var(--tk-txt); }
-.dd-line-txt b { font-weight: 800; }
-.dd-line-sum { flex: none; padding: 2px 5px; background: var(--tk-ink); color: var(--tk-yel); font: 800 0.875rem/1 var(--tk-txt); }
-.dd-line-get { flex: none; font: 700 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); white-space: nowrap; }
-.dd-line-dear { padding: 2px 5px; background: var(--tk-apple); color: var(--tk-paper); font: 700 0.6875rem/1.2 var(--tk-txt); }
-.dd-line-plus { font: 700 0.6875rem/1.2 var(--tk-txt); }
-.dd-cover:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
-/* a short phone: the words over the dials give their room to the customers */
-@media (max-height: 700px) { .dd-fp .dd-sheet-hd > span { display: none; } }
-
-/* ---------- PLAN-145, hidden racks on a shared phone: the rack lies covered until its owner taps it ---------- */
-.dd-cover { all: unset; box-sizing: border-box; width: 100%; min-height: 96px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 8px 10px; border: 2px dashed var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); text-align: center; cursor: pointer; }
-.dd-cover b { font: 800 0.875rem/1.2 var(--tk-txt); }
-.dd-cover small { font: 600 0.6875rem/1.2 var(--tk-txt); color: var(--tk-slate); }

@@ -157,14 +157,16 @@ export interface RowItem { key: string | number; card: ComponentChildren; zone?:
  * rows on any card (the cards keep one height). `zone`: 'none' (no zone), 'auto' (as tall as the tallest zone of the
  * row), or a height in px (every zone exactly that tall: the selling screens, so the cards never move between steps).
  */
-export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', children }: {
+export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', children, rowRef }: {
   items: RowItem[]; lines?: number; zone?: 'none' | 'auto' | number; label: string; cls?: string;
+  /** The scrolling row itself (the selling screens bring a card into view and count the ones out of sight). */
+  rowRef?: (el: HTMLDivElement | null) => void;
   /** Drawn after the last card, inside the scrolling row. */
   children?: ComponentChildren;
 }) {
   const style = `--dp-n:${items.length};--dp-lines:${Math.max(1, lines)}${typeof zone === 'number' ? `;--dp-zone:${zone}px` : ''}`;
   return (
-    <div class={`dp-row n${items.length} ${items.length > 4 ? 'scrolls' : ''} ${typeof zone === 'number' ? 'fixed' : `zone-${zone}`} ${cls}`} style={style} role="group" aria-label={label}
+    <div class={`dp-row n${items.length} ${items.length > 4 ? 'scrolls' : ''} ${typeof zone === 'number' ? 'fixed' : `zone-${zone}`} ${cls}`} style={style} role="group" aria-label={label} ref={rowRef}
       tabIndex={items.length > 4 ? 0 : undefined}>
       {items.map((it) => (
         <div class={`dp-col ${it.cls ?? ''}`} key={it.key}>
