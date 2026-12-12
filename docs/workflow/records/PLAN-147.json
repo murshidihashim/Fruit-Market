@@ -1,0 +1,72 @@
+{
+  "id": "PLAN-147",
+  "title": "Dice Market: today's walk-ins stay face down while stalls buy",
+  "problem": "In the Dice Market today's walk-in customers are face up from the morning (a rule of the mode since PLAN-137). The owner wants them face down until buying ends, as in the standard game.",
+  "scope": [
+    "A switch in DICE_RULES (walkInsDown, on): today's walk-ins show only their backs (which fruits) while stalls buy and turn face up when buying ends",
+    "Tests for the rule and for what a stall's view holds",
+    "A measured comparison in computer-only games against the live rule"
+  ],
+  "exclusions": [
+    "Publishing",
+    "The standard game, online play, saves",
+    "Any change to how the computers plan, until the owner chooses (asked 2026-12-12)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Today's walk-ins are face down in every stall's view until buying ends, then face up",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts (new assertions), 2026-12-12; browser play at 390x844 and 360x640: 3 backs in the morning and while buying, 0 at Offer, 0 errors"
+    },
+    {
+      "id": "T2",
+      "text": "With the switch off the mode plays as release 1.41.0",
+      "result": "PASS",
+      "evidence": "tests/dice-prices.test.ts set-up A (five whole games identical to the recorded ones) with walkInsDown off"
+    },
+    {
+      "id": "T3",
+      "text": "Effect measured in computer-only games",
+      "result": "PASS",
+      "evidence": "scripts/dice-sim.ts, 400 games each at 2, 4 and 6 stalls, seeds 1 to 400, Normal computers, 2026-12-12: whole cards 42.7% / 31.1% / 26.7% (live rule 59.5% / 58.8% / 58.5%); any sale 63% / 61.6% / 58.5% (76.6% / 76.7% / 77.3%); mean stars 6.64 / 4.41 / 3.71 (9.91 / 9.2 / 9.12). 600 games at 3 stalls with mixed levels: Hard wins 45.5%, Normal 42.2%, Easy 12.3%"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify",
+      "result": "FAIL",
+      "evidence": "One test fails at this checkpoint: tests/dice-ai.test.ts expects Hard to collect more stars than Normal over 30 games; they tie at 188. Over 600 games Hard is ahead (T3)"
+    },
+    {
+      "id": "T5",
+      "text": "Played by a person",
+      "result": "NOT RUN",
+      "evidence": "Nobody has played this build"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-12"
+  },
+  "delivery": "in progress",
+  "build": "branch claude/dice-walkins-face-down-179707685112190",
+  "reports": [
+    "REP-171"
+  ],
+  "decisions": [
+    "DEC-155"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market: today's walk-in customers stay face down while stalls buy and turn face up when buying ends (not released)"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: today's walk-in customers stay face down until buying ends. Their backs show which fruits they want"
+  ],
+  "release": "not released"
+}

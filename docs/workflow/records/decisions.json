@@ -3840,6 +3840,31 @@
       "reports": [
         "REP-170"
       ]
+    },
+    {
+      "id": "DEC-155",
+      "title": "Dice Market: today's walk-ins face down while stalls buy",
+      "question": "Should today's walk-in customers stay face down until buying ends in the Dice Market?",
+      "choice": "Build it as a switch on a branch, not live. How the computers should plan with face-down cards is open with the owner.",
+      "rationale": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given. Measured: whole cards filled fall from about 59% to 27-43% in computer-only games because the computers ignore a face-down card.",
+      "impact": {
+        "player": "Dice Market only, not released. Less is known while buying; computer-only games score about half the stars.",
+        "technical": "src/engine/game.ts (walkInsDown in DICE_RULES, startDay), tests. Rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given.",
+        "date": "2026-12-12"
+      },
+      "delivery": "in progress",
+      "plan": "PLAN-147",
+      "reviewTrigger": "The owner's choice between teaching the computers to plan from card backs, keeping it as built, or dropping it; then publishing.",
+      "reports": [
+        "REP-171"
+      ]
     }
   ],
   "history": [
