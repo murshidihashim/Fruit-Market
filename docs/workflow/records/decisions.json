@@ -5222,6 +5222,10 @@
     {
       "at": "2026-12-12 09:33",
       "text": "Owner on the print files: \"resize it for around 18mm please\". REP-167: every gemstone piece now stands exactly 18 mm tall (was 20 mm), widths 18.0 to 20.8 mm, thickness still 7 mm (7.7 mm over the numerals), numerals the same printed size. Print files, plate, notes, zip and renders remade; still not opened in a slicer or printed. No order placed; the game is unchanged."
+    },
+    {
+      "at": "2026-12-12 09:52",
+      "text": "Owner: \"create the full colour 3mf file\". REP-168: print/fruit-gems/colour holds a full-colour 3MF per gemstone piece and a plate with all four (body, white marks, freshness-coloured tags, dark numerals as separate closed parts), with print-shop notes and a zip. Same 18 mm sizes. Checked as closed parts that re-open as 3MF; not yet opened in a print shop's software or printed. A colour print is opaque, so the one-colour resin files remain the route to the crystal look. No order placed; the game is unchanged."
     }
   ]
 }

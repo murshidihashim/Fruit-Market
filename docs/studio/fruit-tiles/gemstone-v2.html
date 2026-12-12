@@ -657,7 +657,7 @@ th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: 
       }
       return out;
     }
-    return { id: f.id, n: f.n, scale: f.R / R, size: 2 * R, thick: T, tris: Array.prototype.slice.call(geoCache[f.id + 'A'].attributes.position.array), front: grid(f.id + 'Af'), back: grid(f.id + 'Ab') };
+    return { id: f.id, n: f.n, scale: f.R / R, size: 2 * R, thick: T, tris: Array.prototype.slice.call(geoCache[f.id + 'A'].attributes.position.array), gem: f.gem, frontPng: texCache[f.id + 'Af'].image.toDataURL('image/png'), front: grid(f.id + 'Af'), back: grid(f.id + 'Ab') };
   };
   wire('g-concept', 'concept', build);
   wire('g-view', 'view', function () { goal.zoom = 1; goal.pitch = state.view === 'table' ? 0.5 : state.view === 'sheet' ? 0.05 : 0.17; goal.yaw = state.view === 'table' ? -0.35 : state.view === 'sheet' ? -0.14 : -0.3; build(); });
