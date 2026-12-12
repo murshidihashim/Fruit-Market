@@ -5590,6 +5590,10 @@
     {
       "at": "2026-12-12 19:16",
       "text": "Release 1.41.0 (PLAN-145, PLAN-146) published on the owner's \"yes resume the fixes and push it live\": pull request 51 checks PASS (full browser suite and Android build, head 0a68e23), squash-merged to main as 5461487, Deploy LIVE game run 64 PASS (verify, deploy, smoke test), tag v1.41.0, the live site's code carries 1.41.0. The live deploy was started right after the merge, before the full suite had repeated on main; the same content had passed it on the pull request. Published without play by a person. Not built from the drawing: the put-back cross on each bought die."
+    },
+    {
+      "at": "2026-12-12 20:25",
+      "text": "Owner: \"extract the rules for dice market\". REP-171 written: the Dice Market rules as release 1.41.0 plays them, read from the code and checked by two independent readers (documentation only; no game change). Also in progress on branch claude/dice-walkins-face-down-179707685112190, not live and not yet a recorded plan: the owner's \"walkin cards should remain face down before players buy\", built as a switch; in 400 computer games per table size whole cards filled fall from about 59% to 27-43%, so the owner was asked how to proceed."
     }
   ]
 }
