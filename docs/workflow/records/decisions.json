@@ -5649,6 +5649,10 @@
     {
       "at": "2026-12-12 22:17",
       "text": "Owner: \"keep face down and teach the computers to plan from card backs\", \"make so that fruits in the wholesale market doesnt carry forward to the next day\", and \"think of what needs to be done to include back market days, favour, standing order, the 9 event cards, and upgrades, all this needs to be enabled by default\". Built on branch claude/dice-walkins-face-down-179707685112190 (commits 1c91d92, e796667, f0462e1; not live): PLAN-147 extended (computers read card backs), PLAN-148 / DEC-156 (no carry-over at the market). Two builders, two independent checkers, one fix round. npm run verify PASS at f0462e1 (1,746 tests); verify:full started, result not read; play by a person NOT RUN. Measured (400 games per table size): whole cards 42-46% against 59% live; mangoes almost never bought. Nothing was retuned; reported in REP-172. The features proposal is REP-173 (PLAN-149, proposed; nothing built)."
+    },
+    {
+      "at": "2026-12-12 22:37",
+      "text": "npm run verify:full PASS on the code of f0462e1 (PLAN-147, PLAN-148): exit 0, E2E OK, performance budget OK (longest task 133 ms). REP-172 lists it as NOT RUN because it was written before the run ended. Play by a person remains NOT RUN; not published."
     }
   ]
 }

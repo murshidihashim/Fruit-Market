@@ -47,8 +47,8 @@
     {
       "id": "T7",
       "text": "npm run verify:full",
-      "result": "NOT RUN",
-      "evidence": "Started at f0462e1 on 2026-12-12; result not read when this record was written"
+      "result": "PASS",
+      "evidence": "npm run verify:full at f0462e1, 2026-12-12: exit 0; E2E OK, performance budget OK (longest task 133 ms)"
     },
     {
       "id": "T5",
