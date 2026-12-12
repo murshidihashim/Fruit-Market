@@ -251,6 +251,8 @@ export function belowSpot(spans: [number, number][], from: number, to: number): 
  */
 export function TagsBelow({ turn }: { turn: string }) {
   const [at, setAt] = useState<{ gap: number; top: number; x: number; form: 'full' | 'short' | 'arrow' }>({ gap: 0, top: 0, x: 0, form: 'full' });
+  // leaving the table (Home, a new game) forgets the turn, so coming back to it brings the page down again
+  useEffect(() => () => { broughtDown = ''; }, []);
   useEffect(() => {
     const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const measure = () => {
@@ -427,7 +429,7 @@ export function RackBuyHead({ s, p, mine }: { s: GameState; p: number; mine: boo
   return (
     <span class={`dz-rackhd ${mine ? 'turn' : ''}`}>
       {full ? <span class="dz-pill on">{bought} / {limit} bought · ${cash} left</span>
-        : <><span class="dz-pill">Bought {bought} of {limit}</span><span class="dz-left" role="img" aria-label={`Cash left: $${cash}`}><b>${cash}</b><em>left</em><i>Cash</i></span></>}
+        : <><span class="dz-pill">Bought {bought} of {limit}</span><span class="dz-left" role="img" aria-label={`Cash left: $${cash}`}><b>${cash}</b><em>Cash</em></span></>}
     </span>
   );
 }

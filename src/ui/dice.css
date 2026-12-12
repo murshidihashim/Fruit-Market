@@ -326,6 +326,9 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table .dice-peek-box .dice-stalls.many .dice-st-own { display: block; }
 .dice-table .dice-peek-box .dice-stalls.many .dice-st-held { display: none; }
 .dice-peek-hd > .dice-st-hint { flex: 1 1 auto; }
+/* a rival's drawer opened from the sheet stands in the list, under the rows, so the sheet scrolls to it (it used to open above the screen) */
+.dice-peek-box .seats .rival-drop { position: relative !important; top: auto !important; bottom: auto !important; left: auto !important; right: auto !important; max-height: none !important; margin-top: 6px; }
+.dice-peek-box .rival-drop .rd-close { width: 44px !important; height: 44px !important; }
 
 /* ---------- PLAN-146: the selling side of the day (the board of panels/DiceDay.tsx; its own classes are in diceSell.css) ----------
    From the Offer step to the end of the rush the table is one column on every screen: the top bar, the Tomorrow strip
@@ -359,4 +362,4 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) { min-width: 0; }
 .dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf { font-size: 0 !important; }
 .dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf span { font-size: 0.75rem; }
-.dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) .tk-dock-marks { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) .tk-dock-marks { flex: 0 1 auto; min-width: 0; overflow-x: clip; overflow-y: visible; }
