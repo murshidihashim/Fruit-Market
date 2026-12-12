@@ -57,14 +57,14 @@
     {
       "id": "T7",
       "text": "npm run verify passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "To be recorded"
+      "result": "PASS",
+      "evidence": "Run on 2026-12-12 on the final source (commit 199e31c plus records): records check, palette, lint, types, 1,669 unit tests, build"
     },
     {
       "id": "T8",
       "text": "npm run verify:full passes on the final code",
-      "result": "NOT RUN",
-      "evidence": "To be recorded"
+      "result": "PASS",
+      "evidence": "Run on 2026-12-12 on the final source, exit 0: solo game, league, one-phone hand-over, performance budget 119 ms (limit 200), online match leaks 0, reconnect 5 cycles, quick match of 4 leaks 0 and page errors 0"
     },
     {
       "id": "T9",

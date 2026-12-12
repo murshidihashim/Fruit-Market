@@ -5553,6 +5553,10 @@
     {
       "at": "2026-12-12 10:40",
       "text": "Owner's brief of 2026-12-12 for hidden player shelves and stall-level fruit pricing, then \"approved, go ahead with not eligible rule\". Built as PLAN-145 / DEC-153 on branch claude/dice-fruit-prices-179704048716075 as release candidate 1.41.0, not published: engine, computers, simulator, screens, two independent reviews (no secrecy or rule fault; four small findings, three fixed, one left as a balance observation). The usual working branch name still holds old merged history on GitHub and could not be overwritten, so a new branch was used. Four-way simulation (REP-169): neither change moves contest or sales by more than about two points; fruit prices push 21-35% of prices to $1; blanket discounting stops being a winning style (28% of wins to 6%); hidden racks cost the computers about three points of whole cards. The release 1.40.0 published record rides on this branch."
+    },
+    {
+      "at": "2026-12-12 11:20",
+      "text": "PLAN-145: npm run verify PASS (1,669 tests) and npm run verify:full PASS (performance budget 119 ms, online leak checks 0) on the final source. Release candidate 1.41.0 stays unpublished; play by a person NOT RUN."
     }
   ]
 }
