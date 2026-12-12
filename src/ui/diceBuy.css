@@ -244,3 +244,6 @@
 .dk-crate.split .dk-lab { white-space: normal; min-height: 24px; display: grid; place-items: center; line-height: 1; }
 /* shut crates cannot be tapped: their rows stand lower, so the buying order under them fits the screen */
 .dk-market.shut .dk-crate.rows > .dk-comps { grid-auto-rows: minmax(38px, 1fr); }
+.dk-market.shut .dk-crate:not(.rows) .dk-tag { height: 30px; }
+.dk-market.shut .dk-crate.rows .dk-tag { min-height: 19px; margin: 1px 2px 2px 0; }
+.dk-market.shut .dk-crate.rows .dk-stack { min-height: 0; padding: 1px 0 1px 2px; }

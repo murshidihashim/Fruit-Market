@@ -1,6 +1,7 @@
 // PLAN-146, Dice Market: the buying side's screens (diceBuy.tsx) and the shared poster kit (dicePoster.tsx). What the
 // cards, the bands under them, the crates, the awning, the rival strip and the line of the moment say, worked out
 // from real games; and that nothing here reads a rival's rack. The rules themselves are tested in dice-market.test.ts.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
 import { FRUIT, FRUITS } from '../src/engine/data';
@@ -73,6 +74,17 @@ describe('the customers\' row: full-size cards that scroll sideways past four', 
     expect(row(4)).toContain('dp-row n4');
     expect(row(4)).not.toContain('scrolls');
     for (const n of [5, 6, 8]) expect(row(n)).toContain(`dp-row n${n} scrolls`);
+  });
+  it('a card is as wide in a row that scrolls as in one that does not; a mark at the edge says more lie that way', () => {
+    const sheet = readFileSync('src/ui/dicePoster.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // one width for the column, and no other for the scrolling row
+    expect(sheet).toMatch(/\.dp-col \{[^}]*width: calc\(\(100cqw - 3 \* var\(--dp-gap\)\) \/ 4\)/);
+    expect(sheet).not.toMatch(/\.dp-row\.scrolls > \.dp-col\s*\{[^}]*width/);
+    expect(row(4)).not.toContain('dp-more');
+    expect(row(6).match(/class="dp-more" aria-hidden="true"/g)).toHaveLength(1);
+    // the mark takes no taps and goes once the last card is in view
+    expect(sheet).toMatch(/\.dp-more \{[^}]*pointer-events: none/);
+    expect(sheet).toMatch(/\.dp-row\[data-more="0"\] > \.dp-more[^{]*\{ display: none/);
   });
   it('every card has its own zone under it, of the height the screen fixes', () => {
     expect(row(6).match(/class="dp-zone"/g)).toHaveLength(6);
@@ -188,6 +200,15 @@ describe('the rival strip shows what was bought in the open, never a rack', () =
     const rivals = s.order.filter((p) => p !== viewer);
     expect([...strip.done, ...(strip.live === null ? [] : [strip.live]), ...strip.next]).toEqual(rivals);
     expect(strip.live).toBe(now === viewer ? null : now);
+  });
+  it('the strip has a name and the keyboard reaches it; the banner keeps "is buying" apart from the name it may cut', () => {
+    // (the strip redraws itself as cash is counted: it is read here as written)
+    const src = readFileSync('src/ui/diceBuy.tsx', 'utf8');
+    expect(src).toMatch(/class="dz-run" role="group" tabIndex=\{0\} aria-label="[^"]+"/);
+    expect(src).toContain('<b>{s.players[live].name}</b><em>is buying:</em>');
+    const sheet = readFileSync('src/ui/diceBuy.css', 'utf8');
+    expect(sheet).toMatch(/\.dz-live > \* \{ flex: none; \}/);
+    expect(sheet).toMatch(/\.dz-live > b \{ flex: 0 1 auto; \}/);
   });
   it('a stall\'s marks are one for each die it bought today, from the view every player is sent', () => {
     const seen = publicView(s, viewer);

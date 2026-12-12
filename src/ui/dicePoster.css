@@ -14,7 +14,8 @@
 
 /* ---------- the row of cards ---------- */
 /* The row is a size container: a card's width is a share of the row's, whatever the number of cards. Up to four share
-   the row; with more, each keeps (nearly) that width, the row scrolls and the fifth shows cut off at the edge.
+   the row; with more, each keeps exactly that width, the row scrolls, the fifth shows its edge and a mark at the
+   screen's edge says that more cards lie that way (until the last one is in view).
    The padding keeps a picked card's outline and a raised card's shadow inside the scrolling box. */
 .dp-row {
   --dp-gap: 4px; --dp-art: clamp(34px, calc((100vh - 560px) * 0.27), 96px);
@@ -29,10 +30,17 @@
 }
 .dp-row.scrolls::-webkit-scrollbar { display: none; }
 .dp-row.scrolls:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: -3px; }
-.dp-col { flex: none; box-sizing: border-box; width: calc((100cqw - 3 * var(--dp-gap)) / 4); max-width: 132px; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-margin-inline: 5px; container: dpcol / inline-size; }
+.dp-col { flex: none; box-sizing: border-box; width: calc((100cqw - 3 * var(--dp-gap)) / 4); max-width: 132px; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; container: dpcol / inline-size; }
 .dp-row:is(.n1, .n2, .n3) > .dp-col { width: min(132px, calc((100cqw - 2 * var(--dp-gap)) / 3)); }
-/* more than four: four whole cards and a good third of the next */
-.dp-row.scrolls > .dp-col { width: calc((100cqw + var(--dp-bleed, 10px) - 4 * var(--dp-gap)) / 4.36); }
+/* more than four: the same cards, and a mark at the edge while some are out of sight to the right (it takes no room
+   and no taps: the row is swiped, or scrolled with the arrow keys) */
+.dp-more {
+  position: sticky; right: 0; z-index: 3; flex: none; align-self: flex-start; box-sizing: border-box; width: 20px; height: 36px; margin: calc(var(--dp-art) - 4px) 0 0 calc(-20px - var(--dp-gap));
+  display: grid; place-items: center; padding-bottom: 3px; border: 2px solid var(--x-ink); border-right: 0; border-radius: 8px 0 0 8px; background: var(--x-mustard); color: var(--x-ink);
+  font: 800 1.25rem/1 var(--f-label); font-style: normal; pointer-events: none;
+}
+/* (not at the row's end, and not where the screen counts what lies that way with a button of its own) */
+.dp-row[data-more="0"] > .dp-more, .dp-row.counted > .dp-more { display: none; }
 .dp-col > .dp-card, .dp-col > button > .dp-card { flex: none; }
 /* what lies under a card: as tall as the tallest of the row, or exactly --dp-zone where the screen fixes it */
 .dp-zone { flex: 1 1 auto; min-width: 0; min-height: var(--dp-zone-min, 0px); display: flex; flex-direction: column; }

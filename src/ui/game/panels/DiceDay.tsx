@@ -554,7 +554,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       ref={(el) => { root.current = el; if (el) measure(); }}>
       <div class="sl-cards">
         {items.length
-          ? <CardRow items={items} lines={rowLines(s, cards.map((x) => x.c))} zone={size.zone} label="Today's customers and the dice offered to them" rowRef={(el) => { row.current = el; }} />
+          ? <CardRow items={items} lines={rowLines(s, cards.map((x) => x.c))} zone={size.zone} label="Today's customers and the dice offered to them" cls={edge.r > 0 ? 'counted' : ''} rowRef={(el) => { row.current = el; }} />
           : <Quiet a="No customers today" />}
         {edge.l > 0 && <button type="button" class="sl-edge l" data-a="dd-edge-l" aria-label={`${plural(edge.l, ...edgeWord)} to the left: show`} onClick={(e) => { e.stopPropagation(); toLit('l'); }}><i aria-hidden="true">◀</i>{edge.l}</button>}
         {edge.r > 0 && <button type="button" class="sl-edge r" data-a="dd-edge-r" aria-label={`${plural(edge.r, ...edgeWord)} to the right: show`} onClick={(e) => { e.stopPropagation(); toLit('r'); }}>{edge.r}<i aria-hidden="true">▶</i></button>}

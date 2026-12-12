@@ -165,11 +165,15 @@ export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', chil
   children?: ComponentChildren;
 }) {
   const style = `--dp-n:${items.length};--dp-lines:${Math.max(1, lines)}${typeof zone === 'number' ? `;--dp-zone:${zone}px` : ''}`;
+  const scrolls = items.length > 4;
+  // (no state of its own: the row marks on itself whether cards still lie to the right, for the mark at its edge)
+  const mark = (el: HTMLDivElement | null) => { if (el && scrolls) el.dataset.more = el.scrollWidth - el.clientWidth - el.scrollLeft > 8 ? '1' : '0'; };
   return (
-    <div class={`dp-row n${items.length} ${items.length > 4 ? 'scrolls' : ''} ${typeof zone === 'number' ? 'fixed' : `zone-${zone}`} ${cls}`} style={style} role="group" aria-label={label} ref={rowRef}
-      tabIndex={items.length > 4 ? 0 : undefined}
+    <div class={`dp-row n${items.length} ${scrolls ? 'scrolls' : ''} ${typeof zone === 'number' ? 'fixed' : `zone-${zone}`} ${cls}`} style={style} role="group" aria-label={label}
+      ref={(el) => { mark(el); rowRef?.(el); }} onScroll={scrolls ? (e) => mark(e.currentTarget) : undefined}
+      tabIndex={scrolls ? 0 : undefined}
       // a card or a tray half out of sight that takes the keyboard is brought into view
-      onFocusCapture={items.length > 4 ? (e) => { const t = e.target as HTMLElement; if (t !== e.currentTarget) t.closest<HTMLElement>('.dp-col')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); } : undefined}>
+      onFocusCapture={scrolls ? (e) => { const t = e.target as HTMLElement; if (t !== e.currentTarget) t.closest<HTMLElement>('.dp-col')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); } : undefined}>
       {items.map((it) => (
         <div class={`dp-col ${it.cls ?? ''}`} key={it.key}>
           {it.card}
@@ -177,6 +181,7 @@ export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', chil
         </div>
       ))}
       {children}
+      {scrolls && <i class="dp-more" aria-hidden="true">›</i>}
     </div>
   );
 }

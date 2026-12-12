@@ -292,8 +292,10 @@ button.dice-tm-card { cursor: pointer; }
 /* the top bar's event and Menu buttons: 44px to tap in a Dice Market (the yellow keeps its height) */
 .dice-table .tk-event { height: 44px !important; border-block-width: 4px !important; }
 .dice-table .tk-menu { width: 44px !important; }
-/* the morning's card does not say tomorrow's lorry again where the strip over it names it */
-.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next { display: none !important; }
+/* the morning's card does not say "Tomorrow" and the lorry's name again where the strip over it does: its line keeps
+   what the strip has no room for, the pieces that lorry brings */
+.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next > :is(.tk-label, .mt-name) { display: none !important; }
+.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next::before { content: 'Next lorry brings'; font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; }
 .dice-table .dice-tm-lk { font-size: 0.6875rem !important; }
 /* the top bar's rank and cash: a button that opens the stalls */
 .dice-table .dice-peek-btn { all: unset; box-sizing: border-box; min-height: 44px; min-width: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; justify-self: end; padding-right: 10px !important; }

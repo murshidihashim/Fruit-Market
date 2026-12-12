@@ -1,6 +1,7 @@
 // PLAN-146, the four selling screens (Offer, Price, Rush, Settled): the row of customer cards stands at the same place
 // on each of them, with a zone of one height under every card; the cards never shrink (the row scrolls sideways); and
 // what lies under the row is the step's own (the rivals' line, the price book, the price table, the standings).
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
@@ -10,7 +11,7 @@ import {
 } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
 import { setDiceRush } from '../src/ui/diceRushShown';
-import { LOST_SHORT, LOST_TAG, SELL, laneMode, lostShort, lostTag, sellBelow, sellSize, soldNeed, standWord, zoneLeast } from '../src/ui/diceSell';
+import { LOST_SHORT, LOST_TAG, PricingLine, SELL, laneMode, lostShort, lostTag, sellBelow, sellSize, soldNeed, standWord, zoneLeast } from '../src/ui/diceSell';
 import { DiceDay, TOO_DEAR, rackPerRow, scrollFor, sellLine } from '../src/ui/game/panels/DiceDay';
 import { controller } from './table-controller';
 
@@ -229,6 +230,21 @@ describe('the words and sums of the selling screens', () => {
       expect(soldNeed({ ...r, offers: [...r.offers, ...r.offers] })).toBeGreaterThanOrEqual(soldNeed(r));
       expect(soldNeed(r, true)).toBeGreaterThanOrEqual(soldNeed(r));
     }
+  });
+});
+
+describe('the rivals\' pricing line is one line that Lock prices never cuts', () => {
+  it('two rivals are named; three or more are their marks with a tick or dots and a count', () => {
+    const at = (n: number) => playTo(config(n, 3), (s) => s.phase === 'bid' && s.asks?.[0] === null);
+    const two = toStaticHtml(h(PricingLine, { s: publicView(at(3), 0), viewer: 0, shared: false }));
+    expect(two).toContain('class="sl-line "');
+    for (const n of [4, 6]) {
+      const html = toStaticHtml(h(PricingLine, { s: publicView(at(n), 0), viewer: 0, shared: false }));
+      expect(html, `${n} stalls`).toContain('class="sl-line brief"');
+      expect(html).toMatch(/still pricing|all set/);
+      expect(count(html, 'class="sl-sr"')).toBe(n - 1);
+    }
+    expect(readFileSync('src/ui/diceSell.css', 'utf8')).toMatch(/\.sl-line\.brief \{[^}]*flex-wrap: nowrap[^}]*overflow: hidden/);
   });
 });
 
