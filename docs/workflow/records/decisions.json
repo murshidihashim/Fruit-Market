@@ -5214,6 +5214,10 @@
     {
       "at": "2026-12-11 19:45",
       "text": "Owner, after seeing the three sizing options side by side (same height, same width, in between): \"okay lets go with 1\". The gemstone pieces keep the REP-165 sizes: every piece 20 mm tall, widths 20.0 to 23.1 mm. No file changes; the print files in print/fruit-gems are already this size. Table set only; the game is unchanged."
+    },
+    {
+      "at": "2026-12-12 08:56",
+      "text": "Owner: \"okay now create a ready to print 3d file to be sent to 3d printer\". REP-166: print/fruit-gems now holds one closed solid per piece (watermelon, grape, mango, apple; 20 mm tall, 7.7 mm thick), a plate with all four, print-shop notes and a zip. Smooth raised numerals on the front, fruit mark cut into the back. Checked as closed single solids; not yet opened in a slicer or printed. No order placed; the game and the older print kit are unchanged."
     }
   ]
 }
