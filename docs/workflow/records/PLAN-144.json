@@ -84,8 +84,8 @@
     "evidence": "Owner, 2026-12-11, brief \"FRUIT MARKET, DICE MARKET 2.0: Rapid Implementation & Balance Optimisation\": \"Once I approve it, proceed autonomously through implementation, simulation, refinement and UI development. Do not stop for further approvals unless a material change to the approved core gameplay rules is necessary. Do not publish to the live production site without explicit approval.\" Then, on the proposal: \"straight into replacing current dice market mode, guest giving stars\". Taken as approval to build Dice Market 2.0 in place of the Dice Market, with guests giving stars. Publishing is a separate approval and has not been given.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.40.0 (candidate)",
+  "delivery": "released",
+  "release": "1.40.0",
   "build": "branch claude/mark-1.38.0-published-179698144610165",
   "reports": [
     "REP-168"

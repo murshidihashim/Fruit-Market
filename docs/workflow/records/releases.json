@@ -930,7 +930,7 @@
     },
     {
       "version": "1.40.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-143",
         "PLAN-144"
@@ -940,7 +940,10 @@
         "Place your dice on customers one at a time, in the open, then set one secret price for each customer. The most dice wins, then the lowest price",
         "Fruit is scarcer and money is tight: you start with $10, and fruit nobody buys stays at the market, a day older and cheaper",
         "A Dice Market game you had not finished starts again under the new rules"
-      ]
+      ],
+      "date": "2026-12-12",
+      "commit": "0cc07dd",
+      "tagged": true
     }
   ]
 }
