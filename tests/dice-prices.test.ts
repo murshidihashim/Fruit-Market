@@ -24,7 +24,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
 });
 /** The four set-ups a simulation compares: A is the mode as it was. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false },
   B: { hiddenRacks: true, fruitPricing: false },
   C: { hiddenRacks: false, fruitPricing: true },
   D: { hiddenRacks: true, fruitPricing: true },

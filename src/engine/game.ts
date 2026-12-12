@@ -271,6 +271,10 @@ export interface DiceSettings {
   /** PLAN-145: a stall's dice are hidden from the other stalls until it places them on a customer (how many it holds
    *  stays public). False: every rack stands open, as before. Only what a view holds changes (see `publicView`). */
   hiddenRacks: boolean;
+  /** PLAN-147: today's walk-ins stay face down while the stalls buy (the back shows which fruits, not how many, the
+   *  prices or the stars) and turn face up when buying ends, as in the standard game. False: face up from the morning,
+   *  as before. */
+  walkInsDown: boolean;
   /** PLAN-145: in the Price step a stall sets one secret unit price for each fruit kind it placed today (`submitPrices`
    *  with `FruitPrices`); an offer's total is the sum of the unit prices of its dice. False: one asking price per
    *  customer (`submitAsks`), as before. */
@@ -318,6 +322,7 @@ export const DICE_RULES: DiceSettings = {
   cardVp: { 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 },
   extraCards: true,
   hiddenRacks: true,
+  walkInsDown: true,
   fruitPricing: true,
   ceiling: 'out',
 };
@@ -1256,9 +1261,9 @@ function startDay(s: GameState) {
   s.phase = 'morning';
   stageDawn(s);
   drawTodaysEvent(s);
-  // In a Dice Market today's customers are all face up while stalls buy (tomorrow's walk-ins stay face down): every
-  // stall has seen each of today's walk-ins.
-  if (diceOn(s.config)) for (const c of s.queue) c.seenBy = s.players.map((_, i) => i);
+  // PLAN-147: in a Dice Market today's walk-ins stay face down while stalls buy, as in the standard game. With the
+  // switch off they are face up from the morning: every stall has seen each of today's walk-ins.
+  if (diceOn(s.config) && !diceRules(s.config).walkInsDown) for (const c of s.queue) c.seenBy = s.players.map((_, i) => i);
   drawStanding(s);
   inspectAndTopUp(s);
   s.delivery = {};

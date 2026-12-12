@@ -21,7 +21,7 @@ import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/st
 // PLAN-145 added two switches to the mode (hidden racks, one price per fruit: tests/dice-prices.test.ts). The tests in
 // this file are the rules both set-ups share and the one-price-per-customer rule with open racks (set-up A: both
 // switches off), which must keep playing exactly as it did; `config` therefore switches both off unless told otherwise.
-const SETUP_A = { hiddenRacks: false, fruitPricing: false } as const;
+const SETUP_A = { hiddenRacks: false, fruitPricing: false, walkInsDown: false } as const;
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
@@ -335,8 +335,17 @@ describe('Dice Market 2.0: the customers', () => {
       const s = newGame(config(n, 30 + n));
       expect(walkInsOn(s, 1, null)).toBe(n - 1);
       expect((s.forecast ? 1 : 0) + s.queue.length).toBe(n);
-      // today's walk-ins are face up from dawn; tomorrow's are not
+      // before PLAN-147 (the switch off, as in this file's set-up): today's walk-ins are face up from dawn; tomorrow's are not
       expect(s.queue.every((c) => c.seenBy?.length === n)).toBe(true);
+      // PLAN-147, the game's rule: today's walk-ins stay face down while the stalls buy, and a stall's view holds only their backs
+      const down = newGame(config(n, 30 + n, { diceRules: { walkInsDown: true } }));
+      expect(down.queue.every((c) => c.seenBy?.length === 0)).toBe(true);
+      expect(publicView(down, 0).queue.every((c) => c.name === '' && c.pref === undefined && c.vp === undefined)).toBe(true);
+      // ... and turn face up for everyone when buying ends
+      let b = beginBuying(down);
+      for (let i = 0; i < 400 && b.phase === 'buy'; i++) b = aiStep(b);
+      expect(b.phase).not.toBe('buy');
+      expect(rowCustomers(publicView(b, 0)).filter((c) => c.walkIn).every((c) => c.name !== '')).toBe(true);
       expect(s.nextQueue.every((c) => c.seenBy?.length === 0)).toBe(true);
       expect(s.nextQueue).toHaveLength(n - 1);
     }

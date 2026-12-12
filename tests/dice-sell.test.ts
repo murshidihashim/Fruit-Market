@@ -181,7 +181,8 @@ describe('the same row of cards on all four steps', () => {
       }
       expect(rush.html).not.toContain(`data-a="dd-res-${r.customerId}"`);
       expect(settled.html.includes(`data-a="dd-res-${r.customerId}"`)).toBe(r.winner !== null);
-      for (const o of r.offers.filter((x) => !x.won)) expect(settled.html).toContain(`>${lostTag(o)}<`);
+      // (a crowded zone writes the short form of the reason; the full words are the tag's title)
+      for (const o of r.offers.filter((x) => !x.won)) expect(settled.html.includes(`>${lostTag(o)}<`) || settled.html.includes(`>${lostShort(o)}<`)).toBe(true);
     }
     // nothing of who won before the customer is settled
     expect(rush.html).not.toContain('class="sl-lose');
