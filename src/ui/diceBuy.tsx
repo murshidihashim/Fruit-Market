@@ -78,6 +78,16 @@ export function bandOf(hold: CardHold | null, fill: CardFill | null): Band | nul
 }
 
 /**
+ * Whether a card of today's row is drawn face up for stall `me` (null: nobody's stall, as on a shared phone before it
+ * is handed over). A walk-in is face up for the stall looking, or once every stall has seen it (buying has ended; with
+ * `walkInsDown` off, from the morning). With nobody looking only the second counts: the view then holds the card's
+ * back alone, and drawing a front from it would show numbers the card does not have.
+ */
+export function cardUp(s: GameState, c: Customer, me: number | null): boolean {
+  return !s.queue.includes(c) || (me !== null && !!c.seenBy?.includes(me)) || c.seenBy?.length === s.players.length;
+}
+
+/**
  * Today's customers while the stalls buy. `me`: the stall whose rack the bands and ticks speak of (null: nobody's, as
  * on a shared phone before it is handed over). `canPick`: a tap on a card picks it (the buying step).
  */
@@ -85,7 +95,7 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   useStockShown();
   const pick = useDicePick();
   const cards = buyingRow(s);
-  const up = (c: Customer) => !s.queue.includes(c) || me === null || !!c.seenBy?.includes(me) || c.seenBy?.length === s.players.length;
+  const up = (c: Customer) => cardUp(s, c, me);
   const stock: Stock | null = me !== null && s.players[me] ? shownStock(me, s.players[me].stock) : null;
   const sel = canPick ? cards.find((c) => c.id === pick && up(c)) ?? null : null;
   // a pick does not outlive its screen

@@ -7,7 +7,7 @@ import { aiStep } from '../src/engine/ai';
 import { FRUIT, FRUITS } from '../src/engine/data';
 import { applyAction, beginBuying, buyCost, buyLimit, canBuy, count, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
-import { DiceCrates, awnPill, bandOf, belowSpot, buyLine, buyingRow, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
+import { DiceCrates, awnPill, bandOf, belowSpot, buyLine, buyingRow, cardUp, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
 import { CardRow, cardFill, cardHold, posterLines, posterPays, posterPieces, rowLines } from '../src/ui/dicePoster';
 import { DICE_TIPS, TIPS } from '../src/ui/tutorial';
 
@@ -31,6 +31,46 @@ function buyingOn(n: number, seed: number, day: number, over: Partial<GameConfig
   throw new Error('never got there');
 }
 const empty = (s: GameState) => { const t = structuredClone(s.players[0].stock); for (const f of FRUITS) t[f] = t[f].map(() => 0); return t; };
+
+// PLAN-148: on a shared phone (Pass & Play) nobody's stall is looking from the morning until the phone is handed to
+// the first buyer. The screen is drawn from a stall's view, which holds only the backs of today's walk-ins; they must
+// be drawn as backs, not as fronts made up from a back.
+describe('today\'s walk-ins on the buying screens: face up or face down', () => {
+  const human = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => {
+    const c = config(n, seed, over);
+    return { ...c, players: c.players.map((p) => ({ ...p, kind: 'human' as const })) };
+  };
+  it('Pass & Play morning, the game\'s rule: every walk-in is a back for nobody\'s stall and for each stall, and a front once buying has ended', () => {
+    for (const n of [2, 4, 6]) {
+      const s = newGame(human(n, 60 + n));
+      expect(s.phase).toBe('morning');
+      for (const at of [s, beginBuying(s)]) {
+        const v = publicView(at, 0);
+        const walk = buyingRow(v).filter((c) => v.queue.includes(c));
+        expect(walk.length).toBe(n - 1);
+        // the view holds no front to draw
+        expect(walk.every((c) => c.name === '' && c.wants.every((w) => w.qty === 0))).toBe(true);
+        for (const me of [null, ...at.players.map((_, p) => p)]) expect(walk.some((c) => cardUp(v, c, me))).toBe(false);
+        // every other card of the row is face up
+        expect(buyingRow(v).filter((c) => !v.queue.includes(c)).every((c) => cardUp(v, c, null))).toBe(true);
+      }
+      let b = beginBuying(newGame(config(n, 60 + n)));
+      for (let i = 0; i < 400 && b.phase === 'buy'; i++) { const next = aiStep(b); if (!next) break; b = next; }
+      expect(b.phase).not.toBe('buy');
+      const after = publicView(b, 0);
+      // they have joined the row, front up for everyone
+      const arrived = [...after.secondMarket, ...after.firstMarket].filter((c) => c.walkIn);
+      expect(arrived.length).toBe(n - 1);
+      expect(arrived.every((c) => c.name !== '' && cardUp(after, c, null))).toBe(true);
+    }
+  });
+  it('with walk-ins face up from the morning (the older rule) they are fronts for nobody\'s stall too', () => {
+    const s = newGame(human(4, 64, { diceRules: { walkInsDown: false } }));
+    const v = publicView(s, 0);
+    expect(v.queue.length).toBe(3);
+    expect(v.queue.every((c) => c.name !== '' && cardUp(v, c, null) && cardUp(v, c, 2))).toBe(true);
+  });
+});
 
 describe('the poster card and what a rack holds of it', () => {
   const s = buyingOn(4, 1, 1);

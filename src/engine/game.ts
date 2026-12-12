@@ -1869,7 +1869,8 @@ function hideDiceSecrets(s: GameState, seat: number, memory: boolean | 'today') 
   s.favourDeck.sort();
   const back = (c: Customer): Customer => {
     if (!c.walkIn || c.seenBy?.includes(seat)) return c;
-    const wants = c.wants.map((w) => ({ fruit: w.fruit, qty: 0, max: 0 }));
+    // In the fixed order of the fruits, not the card's own: the printed order would narrow which card it is.
+    const wants = FRUITS.filter((f) => c.wants.some((w) => w.fruit === f)).map((fruit) => ({ fruit, qty: 0, max: 0 }));
     return { id: c.id, name: '', wants, original: wants.map((w) => ({ ...w })), walkIn: true, seenBy: c.seenBy };
   };
   s.queue = s.queue.map(back);

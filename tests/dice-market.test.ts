@@ -1014,6 +1014,21 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
     expect(down.length).toBeGreaterThan(0);
     expect(v.customerDeck).toEqual([...s.customerDeck, ...down].sort((a, b) => a - b));
     expect(v.rng).toBe(0);
+    // a back names its fruit kinds in the fixed order of the fruits, never the card's printed order (which would
+    // narrow which card it is: every two-fruit back has cards printed either way round)
+    let two = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = newGame(config(6, seed, { diceRules: { walkInsDown: true } }));
+      const w = publicView(g, 0);
+      [...g.queue, ...g.nextQueue].forEach((c, i) => {
+        const back = [...w.queue, ...w.nextQueue][i];
+        expect(back.name).toBe('');
+        expect(back.wants.map((x) => x.fruit)).toEqual(FRUITS.filter((f) => c.wants.some((x) => x.fruit === f)));
+        expect(back.original).toEqual(back.wants);
+        if (c.wants.length > 1 && FRUITS.indexOf(c.wants[0].fruit) > FRUITS.indexOf(c.wants[1].fruit)) two++;
+      });
+    }
+    expect(two).toBeGreaterThan(0);
     expect(s.rng).not.toBe(0);
     expect(v.farmerDeck).toEqual([...s.farmerDeck].sort((a, b) => a - b));
     expect(v.eventDeck).toEqual([...s.eventDeck].sort((a, b) => a - b));

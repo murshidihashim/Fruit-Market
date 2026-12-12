@@ -60,10 +60,13 @@
 .dk-crate.need { outline: 3px solid var(--x-mustard); outline-offset: 0; z-index: 1; }
 /* how many are wanted today: its own button (it opens today's demand) */
 .dk-pill {
-  all: unset; position: relative; z-index: 1; flex: none; box-sizing: border-box; height: 20px; margin: 4px 2px 0; padding: 0 4px 0 3px; display: flex; align-items: center; justify-content: center; gap: 2px; overflow: hidden;
+  all: unset; position: relative; z-index: 2; flex: none; box-sizing: border-box; height: 20px; margin: 4px 2px 0; padding: 0 1px 0 0; display: flex; align-items: center; justify-content: center; gap: 2px;
   border-radius: 999px; background: var(--c-23365f); color: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.04em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
 .dk-pill:disabled { cursor: default; }
+/* the words are cut at the pill's end, not the pill itself: its tap area (::after, below) reaches past its edge, and
+   lies over the compartments (z-index 2 against their 1) */
+.dk-pill > span { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .dk-pill > i { flex: none; width: 14px; height: 14px; display: grid; place-items: center; border-radius: 50%; background: var(--x-paper); }
 .dk-pill.zero, .dk-crate.mango > .dk-pill { background: var(--c-6f7440); }
 .dk-pill:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: 1px; }
@@ -233,6 +236,7 @@
 .dk-below:focus-visible > span { outline: 3px solid var(--x-paper); outline-offset: 1px; }
 /* the pill is 20px high: its tap area reaches 44px (up to the crate's edge, down over the compartment's label) */
 .dk-pill::after { content: ''; position: absolute; inset: -6px 0 -18px; }
+.dk-pill:disabled::after { display: none; }
 .dz-live > * { flex: none; }
 .dz-live > b { flex: 0 1 auto; }
 .dz-live { max-width: 74%; }
