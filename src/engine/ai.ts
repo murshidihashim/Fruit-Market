@@ -1858,7 +1858,7 @@ export function diceUpgradeWorth(v: GameState, p: number, u: UpgradeId): number 
  */
 export function diceUpgrade(s: GameState, p: number): UpgradeId | null {
   const v = publicView(s, p, true);
-  if (!diceCashCounts(v, diceStyle(v, p))) return pickUpgrade(s, p);
+  if (!diceCashCounts(v, diceStyle(v, p))) return pickUpgrade(v, p);
   const pl = v.players[p];
   const lv = level(v, p);
   if (lv === 'easy' && diceRand(v, p, 99) < 0.6) return null;

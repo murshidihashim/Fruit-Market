@@ -88,14 +88,17 @@
 /* ---------- the due day: under the order's card ---------- */
 .do-z.do-z { background: var(--c-fff1b8); }
 .do-oz { padding: 0; }
-.do-oz-hd { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 4px 4px 2px; overflow: hidden; }
+.do-oz-hd { flex: none; min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 4px 4px 2px; overflow: hidden; }
 .do-oz-who { display: flex; align-items: center; gap: 4px; min-width: 0; padding-left: 3px; border-left: 4px solid var(--seat); font: 800 0.6875rem/1.1 var(--f-label); }
 .do-oz-who > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.do-oz-hd > small { font: 600 0.6875rem/1.15 var(--f-label); letter-spacing: -0.02em; color: var(--c-2f3a3e); }
+.do-oz-hd > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.6875rem/1.15 var(--f-label); letter-spacing: -0.02em; color: var(--c-2f3a3e); }
 .do-sold { padding: 0; }
 .do-n-of { text-align: center; font: 800 0.6875rem/1 var(--f-label); }
 .do-none { flex: none; display: flex; align-items: center; gap: 3px; min-width: 0; padding: 5px 2px; letter-spacing: -0.02em; border: 2px solid var(--x-ink); background: var(--x-paper); font: 800 0.6875rem/1.1 var(--f-label); }
 .do-lost.do-lost { background: var(--c-fbd5d2); }
+/* the order's column is one of four or five across a phone: the stake's line wraps, and the lost stake's words stand a size smaller, so neither is cut */
+.do-sold .sl-extra { white-space: normal; text-wrap: balance; }
+.do-sold .do-lost { font-size: 0.625rem; letter-spacing: -0.04em; }
 
 /* the order's line under the day's standings */
 .do-line { flex: none; display: flex; align-items: center; gap: 6px; min-height: 28px; margin: 0 0 4px; padding: 3px 6px; border: 2px solid var(--x-ink); border-left: 5px solid var(--seat); background: var(--c-fff1b8); font: 700 0.6875rem/1.2 var(--f-label); }
@@ -111,7 +114,7 @@
 }
 /* a short phone: the facts and lines stand closer, so the bid fits without scrolling */
 @media (max-height: 699px) {
-  .do-main { gap: 6px; padding-top: 6px; }
+  .do-main { gap: 4px; padding-top: 6px; }
   .do-facts > div { padding: 1px 0; }
   .do-bidders > li { min-height: 30px; }
   .do-get { padding: 4px 6px; }

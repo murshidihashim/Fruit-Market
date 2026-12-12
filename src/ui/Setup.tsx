@@ -303,6 +303,12 @@ export const DICE_LINES = [
   // PLAN-149: what the third switch adds.
   diceMarketDayWords(),
 ];
+/** The lines the page shows as its switches stand: with Market Days switched off, their line gives way to one that
+ *  says the game has none (it would otherwise describe a rule the game about to start does not play). */
+export const DICE_NO_MARKET_DAYS = 'Market Days are off: no standing orders in this game.';
+export function diceLines(marketDays: boolean): string[] {
+  return marketDays ? DICE_LINES : [...DICE_LINES.filter((l) => l !== diceMarketDayWords()), DICE_NO_MARKET_DAYS];
+}
 
 /**
  * PLAN-125: the set-up for a game on this phone, on one page. `mode` 'computer' starts with three computers; 'phone'
@@ -365,7 +371,7 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
         <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most stars' }]} value={rules} onPick={setRules} />
         {rules === 'dice' && (
           <>
-            <ul class="sb-dice-how">{DICE_LINES.map((l) => <li>{l}</li>)}</ul>
+            <ul class="sb-dice-how">{diceLines(marketDays).map((l) => <li>{l}</li>)}</ul>
             <SbLabel>Perks and favour cards</SbLabel>
             <Seg label="Perks and favour cards" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={perks ? 1 : 0} onPick={(v) => setPerks(v === 1)} />
             <SbLabel>Upgrades</SbLabel>

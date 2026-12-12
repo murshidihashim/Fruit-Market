@@ -22,7 +22,8 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
 });
-/** The four set-ups a simulation compares: A is the mode as it was. */
+/** The four set-ups a simulation compares: A is the mode as it was before PLAN-145 (and so before every later rule:
+ *  it alone turns PLAN-148 and PLAN-149 back). B, C and D are today's rules with only the two PLAN-145 switches set. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
   A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
   B: { hiddenRacks: true, fruitPricing: false },

@@ -151,7 +151,7 @@ export function bidLines(s: GameState, p: number, o: Standing, bid: number): { k
   const stars = plural(o.vp ?? 0, 'star');
   return [
     { k: 'If you win', v: `You put down the $${stake} stake now. You have $${s.players[p].cash}.` },
-    { k: `All ${o.qty} delivered`, v: `$${bid * o.qty}, the $${stake} back and ${stars}.` },
+    { k: `All ${o.qty}`, v: `$${bid * o.qty}, the $${stake} back and ${stars}.` },
     { k: 'Fewer', v: `$${bid} for each die. No stars, and the $${stake} is lost.` },
   ];
 }
@@ -244,7 +244,7 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
                 <li class={`${seat(i)} st-${st} ${won ? 'won' : ''} ${i === p && !shared ? 'me' : ''}`} data-a={`ob-p${i}`}>
                   <Av s={s} p={i} viewer={p} />
                   <span class="do-who"><b>{nameOf(s, i, p, shared)}</b>
-                    {open ? <span>{typeof b === 'number' ? <><b class="do-n">${b}</b>{won ? ' wins' : ''}</> : stakeMissed(s, i, o) ? 'short of the stake' : 'passed'}</span> : <span>{STATE_WORD[st]}</span>}
+                    {open ? <span>{typeof b === 'number' ? <><b class="do-n">${b}</b>{won ? ' wins' : ''}</> : stakeMissed(s, i, o) ? 'no stake' : 'passed'}</span> : <span>{STATE_WORD[st]}</span>}
                   </span>
                 </li>
               );
@@ -427,7 +427,8 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
     <div class={`sl-oz do-oz ${off ? 'off' : ''} ${step}`}>
       <div class="do-oz-hd">
         <span class={`do-oz-who ${seat(holder)}`}>{mine && !shared ? <b>Your order</b> : <><Av s={s} p={holder} viewer={viewer} size={17} /><b>{s.players[holder]?.name}</b></>}</span>
-        <small>{step === 'offer' ? (mine && !shared ? 'Only you deliver' : mine ? `Only ${s.players[holder]?.name} delivers` : 'Only they deliver') : step === 'price' ? `No price to set · $${price} a die` : 'Settled after the customers'}</small>
+        {/* one short line: the column is a quarter or a fifth of a phone wide, and a second line pushed into the tray */}
+        <small>{step === 'offer' ? (mine && !shared ? 'Only you' : 'Holder only') : step === 'price' ? 'Fixed price' : 'Settled last'}</small>
       </div>
       {step === 'offer' && mine && lit && onPlace
         ? <button type="button" class="sl-tray lit" data-a="dd-tray-order" aria-label={`${orderName(s.standing ?? { card: -1 })}: place the picked die on your order. ${dice.length} of ${qty} placed`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>

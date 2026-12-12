@@ -157,7 +157,7 @@ describe('PLAN-149 screens: the bid', () => {
   });
   it('what a bid means: the stake now, all delivered, fewer', () => {
     const lines = bidLines(s, 0, o, 4);
-    expect(lines.map((l) => l.k)).toEqual(['If you win', `All ${o.qty} delivered`, 'Fewer']);
+    expect(lines.map((l) => l.k)).toEqual(['If you win', `All ${o.qty}`, 'Fewer']);
     expect(lines[0].v).toBe(`You put down the $${o.stake} stake now. You have $20.`);
     expect(lines[1].v).toBe(`$${4 * o.qty}, the $${o.stake} back and ${o.vp} stars.`);
     expect(lines[2].v).toBe(`$4 for each die. No stars, and the $${o.stake} is lost.`);
@@ -264,11 +264,14 @@ describe('PLAN-149 screens: the order while it is held, and on its due day', () 
     const mine = toStaticHtml(h(OrderZone, { ...base, viewer: 0, step: 'offer', lit: true, onPlace: () => undefined }));
     expect(mine).toContain('<button');
     expect(mine).toContain('Your order');
-    expect(mine).toContain('Only you deliver');
+    expect(mine).toContain('Only you');
     const rival = toStaticHtml(h(OrderZone, { ...base, viewer: 1, step: 'offer', lit: true, onPlace: () => undefined }));
     expect(rival).not.toContain('<button');
-    expect(rival).toContain('Only they deliver');
-    expect(text(h(OrderZone, { ...base, viewer: 0, step: 'price' }))).toContain(`No price to set · $${o.price} a die`);
+    expect(rival).toContain('Holder only');
+    // (the words under the order's card are one short line each: the full sentence is the tray's spoken label)
+    const priced = toStaticHtml(h(OrderZone, { ...base, viewer: 0, step: 'price' }));
+    expect(priced).toContain('Fixed price');
+    expect(priced).toContain(`It pays $${o.price} a die, with no price to set.`);
     // the holder's rivals have no legal move onto the order
     const after = placeDie(s, 0, card.id, 'apple', 5);
     expect(text(h(OrderZone, { ...base, s: after, viewer: 0, step: 'offer', placed: [{ fruit: 'apple', pos: 5 }] }))).toContain('1 of 4');
@@ -287,7 +290,7 @@ describe('PLAN-149 screens: the order while it is held, and on its due day', () 
     const zone = text(h(OrderZone, { s: full, viewer: 0, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: r, stage: 'done' }));
     for (const part of ['+$12', '4 of 4', 'All delivered', `+$${r.stake} stake back`]) expect(zone).toContain(part);
     // while the customers are settled the dice still lie on the order
-    expect(text(h(OrderZone, { s: full, viewer: 0, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: r, stage: 'wait' }))).toContain('Settled after the customers');
+    expect(text(h(OrderZone, { s: full, viewer: 0, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: r, stage: 'wait' }))).toContain('Settled last');
     const line = toStaticHtml(h(OrderLine, { s: full, viewer: 0, shared: false }));
     expect(line).toContain('data-a="order-line"');
     expect(line).toContain('full');
