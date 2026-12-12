@@ -1,14 +1,23 @@
 {
   "id": "PLAN-149",
-  "title": "Dice Market: bring back Market Days, favour cards, standing orders, the nine events and upgrades, on by default (proposal)",
+  "title": "Dice Market: Market Days, standing orders, favour cards, the full event deck and upgrades on by default, with economy changes",
   "problem": "Owner, 2026-12-12: \"think of what needs to be done to include back market days, favour, standing order, the 9 event cards, and upgrades, all this needs to be enabled by default\". Favour cards with perks and upgrades exist in the mode but start switched off; Market Days and standing orders were removed; nine of the 20 event cards are left out.",
   "scope": [
-    "Proposal only (REP-173): what each feature needs, the decisions for the owner, a build order in four packages"
+    "Proposal (REP-173), then by the owner's brief:",
+    "Mangoes unchanged",
+    "End of game: every $10 of cash becomes 1 star; the dollars left over break ties",
+    "Starting cash by Day 1 buying order: $10, $11, $12, $12, $13, $13",
+    "Perks with favour cards, upgrades, and Market Days with standing orders all start On in set-up",
+    "Market Days on Day 3 (order due Day 5) and Day 6 (due Day 7); secret per-die bids $1 to the ceiling ($5/$6/$6/$10), lowest wins (then fewest stars, then buying order); stake $2/$3/$3/$4, counted as cash for the top-up; full delivery pays the bid per die, returns the stake and gives 2 stars (3 for mango); part delivery pays cash only and loses the stake; mango orders skipped when the lorry is short or on Day 6; the order is an extra slot in the row for its holder, outside the Price step; computers bid and deliver",
+    "All 20 event cards: Lorry Breakdown keeps yesterday's unsold dice a step older; Price Controls lowers card price ceilings by $1; Health Inspector fines $1 a Soft die; guest texts corrected",
+    "Scout back in the favour deck (10 cards; Favoured Trade stays out), computers play it; rival favour hands hidden in the rules; Sharp Ears peeks at 2 walk-ins; Premium Display reduced (lead's choice: bonus on the first Fresh die per customer; the $7 option kept as a switch); computers value upgrades in stars",
+    "A baseline simulation at 2, 4 and 6 stalls"
   ],
   "exclusions": [
-    "Building any of it",
     "Publishing",
-    "The standard game and online play"
+    "The standard game and online play",
+    "Favoured Trade, Order Book",
+    "Any retune the brief does not name"
   ],
   "acceptance": [
     {
@@ -19,22 +28,24 @@
     },
     {
       "id": "T2",
-      "text": "Balance of the proposed rules",
+      "text": "Built, checked and measured as the brief asks",
       "result": "NOT RUN",
-      "evidence": "No simulation was run for the proposal"
+      "evidence": "Build started 2026-12-12 23:16"
     }
   ],
   "approval": {
-    "status": "proposed",
-    "evidence": "The owner asked for the thinking, not the build. Awaiting the owner's decisions in REP-173 section 6.",
+    "status": "approved",
+    "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-12"
   },
-  "delivery": "not started",
-  "build": "none",
+  "delivery": "in progress",
+  "build": "branch claude/dice-walkins-face-down-179707685112190",
   "reports": [
     "REP-173"
   ],
-  "decisions": [],
+  "decisions": [
+    "DEC-157"
+  ],
   "changes": {
     "added": [],
     "changed": [],
