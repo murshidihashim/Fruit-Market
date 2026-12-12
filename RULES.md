@@ -453,6 +453,8 @@ A set-up choice for games against the computers and Pass & Play (Dice Market 2.0
 PLAN-143). Every other mode plays by the rules above, and the rules version stays 20. A Dice Market game sends no match
 record, is not counted in the stall's records and earns no stamps. PLAN-145 hid the racks and changed the Price step
 to one price for each fruit; a Dice Market game left unfinished under the older rules starts again.
+PLAN-147 and PLAN-148 turned today's walk-ins face down while buying and ended the market's carry-over (not released
+yet); an unfinished game again starts over.
 
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; the stall that fills a whole card keeps the card
 and its stars. Level on stars: the most cash. Still level: the win is shared. Dice left at the end are worth nothing.
@@ -471,9 +473,9 @@ and every die once it is placed on a customer. Dice that lose an offer go back t
 Play the phone covers the rack of the person whose turn it is until they tap it.
 
 **The Wholesale Market.** Each day's lorry brings the load printed on its card, and one more die of each fruit it
-carries except mango. Fruit nobody buys stays at the market
-and grows a day older every night, like the fruit on a rack (an event that changes ageing changes it here too);
-spoiled fruit is taken away, and the next lorry's load is added on top. What a die costs depends on its freshness:
+carries except mango. Fruit nobody buys is taken away at night, whatever the night's event: each morning the market
+holds only that day's lorry load (PLAN-148). So every die at the market is as fresh as it arrived; only the Seconds
+Lorry brings Okay dice, and every mango is bought Green. What a die costs depends on its freshness:
 
 | | Fresh | Okay | Soft |
 |---|---|---|---|
@@ -488,7 +490,7 @@ Handcart, 1 more with Big Basket) while it has rack space and cash. Everything b
 
 **Customers.** One for each stall before events: 1 expected customer and one walk-in for every other stall (so 6 at
 6 stalls). An event may add or remove walk-ins; the row never holds more than the number of stalls plus 2, and a
-guest joins the end. Today's walk-ins are face up from dawn. Days 1 and 2 have no customer who wants a mango.
+guest joins the end. Today's walk-ins lie face down while the stalls buy: a back shows which fruits the card wants, not how many, how fresh, the price or the stars. They turn face up when buying ends (PLAN-147). A walk-in you were shown (an evening peek, Gossip) stays face up for you. Days 1 and 2 have no customer who wants a mango.
 Premium customers take Fresh dice only, Everyday take Fresh or Okay, Bargain take any die. The deck has 48 cards:
 the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a blueberry pays $3 or
 $4, a watermelon or an apple $4 or $5, a mango $6 to $8 (standard price to Dice Market price: blueberry 4, 5, 6 to

@@ -3845,11 +3845,11 @@
       "id": "DEC-155",
       "title": "Dice Market: today's walk-ins face down while stalls buy",
       "question": "Should today's walk-in customers stay face down until buying ends in the Dice Market?",
-      "choice": "Build it as a switch on a branch, not live. How the computers should plan with face-down cards is open with the owner.",
-      "rationale": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given. Measured: whole cards filled fall from about 59% to 27-43% in computer-only games because the computers ignore a face-down card.",
+      "choice": "Built as a switch on a branch, not live. The computers plan their buying from card backs, using only what a person at the table could know.",
+      "rationale": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given. Measured: whole cards filled fall from about 59% to 27-43% in computer-only games because the computers ignore a face-down card. Later the same day: \"keep face down and teach the computers to plan from card backs\". With that, whole cards filled are 52-55% (carry-over on) against 59% live.",
       "impact": {
         "player": "Dice Market only, not released. Less is known while buying; computer-only games score about half the stars.",
-        "technical": "src/engine/game.ts (walkInsDown in DICE_RULES, startDay), tests. Rules version stays 20.",
+        "technical": "src/engine/game.ts (walkInsDown, startDay, hideDiceSecrets), src/engine/ai.ts (dicePool, diceBackWorth and others), src/ui/diceBuy.tsx, tests. Rules version stays 20.",
         "data": "None."
       },
       "cost": "RM0.",
@@ -3859,11 +3859,37 @@
         "evidence": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given.",
         "date": "2026-12-12"
       },
-      "delivery": "in progress",
+      "delivery": "implemented",
       "plan": "PLAN-147",
-      "reviewTrigger": "The owner's choice between teaching the computers to plan from card backs, keeping it as built, or dropping it; then publishing.",
+      "reviewTrigger": "The owner's word to publish; play by a person.",
       "reports": [
-        "REP-171"
+        "REP-171",
+        "REP-172"
+      ]
+    },
+    {
+      "id": "DEC-156",
+      "title": "Dice Market: unsold market fruit does not carry over",
+      "question": "Should fruit nobody buys stay at the Wholesale Market for the next day?",
+      "choice": "No. The market is emptied every night; each morning holds only that day's lorry load. Built as a switch on a branch, not live. Nothing was retuned.",
+      "rationale": "Owner, 2026-12-12: \"keep face down and teach the computers to plan from card backs\" and \"make so that fruits in the wholesale market doesnt carry forward to the next day\". Built on a branch as the owner asked earlier (\"a version which doesnt need to be live\"); publishing is a separate approval and has not been given. Measured in 400 computer games per table size: whole cards filled 42-46% (59% live), mean stars 6.0-7.1 (9.1-9.9), 36-44% of delivered dice carted away, mangoes almost never bought because they arrive Green and can no longer ripen at the market.",
+      "impact": {
+        "player": "Dice Market only, not released. Scarcer fruit, later buyers find fruit sold out about twice as often, mango cards are rarely filled. An unfinished Dice Market game starts again.",
+        "technical": "src/engine/game.ts (marketCarry in DICE_RULES, nightfall, DICE_VERSION 4), wording in src/ui, tests, RULES.md. Rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12: \"keep face down and teach the computers to plan from card backs\" and \"make so that fruits in the wholesale market doesnt carry forward to the next day\". Built on a branch as the owner asked earlier (\"a version which doesnt need to be live\"); publishing is a separate approval and has not been given.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-148",
+      "reviewTrigger": "The owner's answer on mangoes (REP-172 section 6); the owner's word to publish.",
+      "reports": [
+        "REP-172"
       ]
     }
   ],
@@ -5619,6 +5645,10 @@
     {
       "at": "2026-12-12 20:25",
       "text": "Owner: \"extract the rules for dice market\". REP-171 written: the Dice Market rules as release 1.41.0 plays them, read from the code and checked by two independent readers (documentation only; no game change). Also in progress on branch claude/dice-walkins-face-down-179707685112190, not live and not yet a recorded plan: the owner's \"walkin cards should remain face down before players buy\", built as a switch; in 400 computer games per table size whole cards filled fall from about 59% to 27-43%, so the owner was asked how to proceed."
+    },
+    {
+      "at": "2026-12-12 22:17",
+      "text": "Owner: \"keep face down and teach the computers to plan from card backs\", \"make so that fruits in the wholesale market doesnt carry forward to the next day\", and \"think of what needs to be done to include back market days, favour, standing order, the 9 event cards, and upgrades, all this needs to be enabled by default\". Built on branch claude/dice-walkins-face-down-179707685112190 (commits 1c91d92, e796667, f0462e1; not live): PLAN-147 extended (computers read card backs), PLAN-148 / DEC-156 (no carry-over at the market). Two builders, two independent checkers, one fix round. npm run verify PASS at f0462e1 (1,746 tests); verify:full started, result not read; play by a person NOT RUN. Measured (400 games per table size): whole cards 42-46% against 59% live; mangoes almost never bought. Nothing was retuned; reported in REP-172. The features proposal is REP-173 (PLAN-149, proposed; nothing built)."
     }
   ]
 }

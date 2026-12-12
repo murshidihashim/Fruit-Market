@@ -1,0 +1,46 @@
+{
+  "id": "PLAN-149",
+  "title": "Dice Market: bring back Market Days, favour cards, standing orders, the nine events and upgrades, on by default (proposal)",
+  "problem": "Owner, 2026-12-12: \"think of what needs to be done to include back market days, favour, standing order, the 9 event cards, and upgrades, all this needs to be enabled by default\". Favour cards with perks and upgrades exist in the mode but start switched off; Market Days and standing orders were removed; nine of the 20 event cards are left out.",
+  "scope": [
+    "Proposal only (REP-173): what each feature needs, the decisions for the owner, a build order in four packages"
+  ],
+  "exclusions": [
+    "Building any of it",
+    "Publishing",
+    "The standard game and online play"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Proposal written and checked against the code",
+      "result": "PASS",
+      "evidence": "REP-173; 15 claims spot-checked against the working tree, one corrected"
+    },
+    {
+      "id": "T2",
+      "text": "Balance of the proposed rules",
+      "result": "NOT RUN",
+      "evidence": "No simulation was run for the proposal"
+    }
+  ],
+  "approval": {
+    "status": "proposed",
+    "evidence": "The owner asked for the thinking, not the build. Awaiting the owner's decisions in REP-173 section 6.",
+    "date": "2026-12-12"
+  },
+  "delivery": "not started",
+  "build": "none",
+  "reports": [
+    "REP-173"
+  ],
+  "decisions": [],
+  "changes": {
+    "added": [],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [],
+  "release": "not released"
+}
