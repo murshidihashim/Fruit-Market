@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { DICE_LEVEL, DICE_PROFILES, DICE_PROFILE_IDS, aiStep, autoplay, diceAction, dicePool, dicePurchase, diceWish, pickUpgrade } from '../src/engine/ai';
 import { DICE_CUSTOMER_CARDS, FARMER_CARDS, FRUITS, prefOf, type CustomerCard, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_RULES, activePlayer, beginBuying, boughtStock, buy, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, diceRules, emptyStock,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_RULES, activePlayer, beginBuying, boughtStock, buy, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, diceRules, emptyStock,
   finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, minAsk, newGame, offerAt, offerCustomers, placeDie, passOffer, placedBy, priceFruits, publicView, rackHidden, rowCustomer, customerCards, shelfSize, vpOf,
   type Customer, type DiceOverrides, type DiceProfile, type FruitPrices, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
@@ -15,9 +15,9 @@ import {
 // PLAN-145: the four set-ups of the two new switches. D is the game's own rule (DICE_RULES) and what `config` gives;
 // A is the rule before PLAN-145 (open racks, one asking price per customer), which the tests of that rule name.
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A },
-  B: { hiddenRacks: true, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A },
-  C: { hiddenRacks: false, fruitPricing: true, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
+  B: { hiddenRacks: true, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
+  C: { hiddenRacks: false, fruitPricing: true, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
   D: { hiddenRacks: true, fruitPricing: true },
 };
 const SETUP_A = { diceRules: SETUPS.A };
@@ -538,7 +538,7 @@ describe('Dice Market computers: buying', () => {
   };
   // The older set-ups (walk-ins face up from the morning, dice staying at the market): unchanged by PLAN-148. "live"
   // is the game as 1.41.0 plays it: set-up D's two switches (hidden racks, one price per fruit) with the two older ones.
-  const OLDER: [string, DiceOverrides][] = [['A', SETUPS.A], ['B', SETUPS.B], ['C', SETUPS.C], ['live 1.41.0', { ...SETUPS.D, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A }]];
+  const OLDER: [string, DiceOverrides][] = [['A', SETUPS.A], ['B', SETUPS.B], ['C', SETUPS.C], ['live 1.41.0', { ...SETUPS.D, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B }]];
   for (const [name, rules] of OLDER) {
     it(`over a run of games the better level collects more stars (Hard over Normal over Easy), set-up ${name}`, () => {
       const stars = levelStars(rules);

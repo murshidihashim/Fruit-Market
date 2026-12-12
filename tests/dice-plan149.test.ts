@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DICE_PROFILES, aiStep, diceAction, dicePurchase } from '../src/engine/ai';
 import { CHARACTER_TRAIT, EVENT_CARDS, FRUITS, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_EVENTS, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, buyCost, canSubmitPrices, cardPrice, cashLeft, cashPerStar, cashStars,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_EVENTS, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, buyCost, canSubmitPrices, cardPrice, cashLeft, cashPerStar, cashStars,
   cashStarsNow, count, diceEvent, diceRules, diceStartCash, emptyStock, eventGuest, finishReveal, fruitPriceMax, marketCost, newGame, pickTrait, places, priceFruits,
   printedSupply, ranking, rowCustomers, staleDiceGame, starsOf, validateFruitPrices, vpOf, winners,
   type DiceOverrides, type GameConfig, type GameState,
@@ -77,7 +77,7 @@ describe('PLAN-149: every new switch turned back, the mode plays the game it pla
   });
   for (const [n, seed, full, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}${full ? ', perks and upgrades on' : ''}: the same game to the last field`, () => {
-      const c = config(n, seed, { ...(full ? { core: false, upgrades: true } : {}), diceRules: DICE_BEFORE_149A });
+      const c = config(n, seed, { ...(full ? { core: false, upgrades: true } : {}), diceRules: { ...DICE_BEFORE_149A, ...DICE_BEFORE_149B } });
       const end = play(c);
       expect(end.phase).toBe('over');
       expect(end.players.map((p) => p.cash)).toEqual(cash);

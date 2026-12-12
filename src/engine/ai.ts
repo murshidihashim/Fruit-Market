@@ -11,7 +11,7 @@ import {
   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
-  decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn,
+  decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn, handLimit, upgradeCost,
   applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt,
   type Action, type Ask, type FruitPrices, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
@@ -757,6 +757,19 @@ export const DICE_AI = {
   endRichCash: 1,
   /** ... and a dollar of cost on the last day weighs this much (in place of `lastDayCash`). */
   endLastDayCash: 1,
+  /** PLAN-149, Scout: Normal and Hard play it on a face-down walk-in when a look would change what they buy today
+   *  for at least this share of the cards the back may be. */
+  scoutChange: 0.3,
+  /** PLAN-149, upgrades by stars: the days of selling left on the evening the table `DICE_UPGRADE_STARS_AT` was
+   *  measured for (Day 3 of 7); an upgrade built with fewer days left is worth that share of it ... */
+  upgradeDays: 4,
+  /** ... rivals who have built the same upgrade divide it by 1 + this times their share of the rivals (measured
+   *  roughly, for the Ripening Room only: with every rival building one when it could, a build added 0.25 stars at
+   *  4 stalls in place of 0.84, and 0.54 at 2 stalls in place of 0.65) ... */
+  upgradeCrowd: 1.5,
+  /** ... and the cash a stall keeps for tomorrow's buying when it builds (the table was measured for stalls that
+   *  kept at least this much; with less in hand the same builds lost stars). */
+  upgradeKeep: 6,
 };
 
 /** What a level does with what every stall can see. Information is the same at every level. */
@@ -1578,13 +1591,144 @@ function dicePrices(v: GameState, p: number): FruitPrices {
   return out;
 }
 
+/** The upgrades a Dice Market offers (the Order Book is not in the mode). */
+export type DiceUpgradeId = Exclude<UpgradeId, 'orderbook'>;
+
+/**
+ * PLAN-149: the stars an upgrade adds to a stall's final score when it is built on the evening of Day 3 of a 7-day
+ * Dice Market in which every $10 left is a star at the end, before its cost: cards' stars and leftover cash together.
+ * Measured with computer-only games, 400 seeds a table size at Normal: the same game played twice from the same
+ * evening, once with the build forced on one stall and once without, no rival building, counted over the stalls that
+ * kept $6 or more after paying (each number is good to about 0.15 of a star either way). `premium`: the Premium
+ * Display that pays for the first Fresh die of a customer; `premiumAll`: for every Fresh die (the other choice).
+ * An upgrade costs 0.4 to 0.7 of a star, so by these numbers only the Ripening Room earns its cost back from Day 3,
+ * and nothing does from Day 6 (measured too: every build on Day 6 lost 0.3 to 0.6 of a star). One table for every
+ * level: Hard was measured at 4 stalls only (Ripening Room 0.40, the others 0.21 to 0.28).
+ * The standard game's dollar-a-day table (`UPGRADE_RATE`) is not used in the mode.
+ */
+export const DICE_UPGRADE_STARS_AT: Record<2 | 4 | 6, Record<DiceUpgradeId | 'premiumAll', number>> = {
+  2: { juicebar: 0.32, barrow: 0.48, premium: 0.24, premiumAll: 0.74, ripening: 0.65 },
+  4: { juicebar: 0.16, barrow: 0.27, premium: 0.14, premiumAll: 0.81, ripening: 0.84 },
+  6: { juicebar: 0.19, barrow: 0.08, premium: 0.12, premiumAll: 0.52, ripening: 0.65 },
+};
+
+/** The table above for a table of `stalls` (3 and 5 stalls: midway between their neighbours), with the Premium
+ *  Display this game plays (`first`: it pays for the first Fresh die of a customer only). */
+export function diceUpgradeStars(stalls: number, first = true): Record<DiceUpgradeId, number> {
+  const at = (n: number) => DICE_UPGRADE_STARS_AT[n <= 2 ? 2 : n >= 6 ? 6 : 4];
+  const lo = at(stalls % 2 ? stalls - 1 : stalls), hi = at(stalls % 2 ? stalls + 1 : stalls);
+  const mid = (k: DiceUpgradeId | 'premiumAll'): number => (lo[k] + hi[k]) / 2;
+  return { juicebar: mid('juicebar'), barrow: mid('barrow'), premium: mid(first ? 'premium' : 'premiumAll'), ripening: mid('ripening') };
+}
+
+/**
+ * PLAN-149: what building this upgrade tonight is worth to stall `p`, in stars at the end of the game: the stars it
+ * adds over the days of selling left (`diceUpgradeStars`, in proportion to those days; less the more of its rivals
+ * have built the same one, which is public), less its cost at the rule's own rate (`cashPerStar` dollars a star). A
+ * Ripening Room built with fewer than two days left ripens nothing in time. Only for a game where leftover cash turns
+ * into stars. `v`: the stall's own view. Exported for tests.
+ */
+export function diceUpgradeWorth(v: GameState, p: number, u: UpgradeId): number {
+  const per = cashPerStar(v);
+  const cost = per > 0 ? upgradeCost(v.config, u) / per : 0;
+  const left = v.config.days - v.day;
+  if (u === 'orderbook' || left <= 0) return -cost;
+  if (u === 'ripening' && (!v.config.unripe || left < 2)) return -cost;
+  const same = v.players.filter((o, i) => i !== p && o.upgrades.includes(u)).length;
+  const stars = diceUpgradeStars(v.players.length, diceRules(v.config).premiumFirst)[u];
+  const crowd = 1 + (DICE_AI.upgradeCrowd * same) / Math.max(1, v.players.length - 1);
+  return (stars * Math.min(1, left / DICE_AI.upgradeDays)) / crowd - cost;
+}
+
+/**
+ * PLAN-149: the upgrade a computer stall builds this evening in a Dice Market (null: none). Where leftover cash turns
+ * into stars it builds the one worth the most stars to it (`diceUpgradeWorth`), if that is more than nothing and it
+ * keeps `upgradeKeep` dollars for tomorrow's buying. Easy passes most evenings by and misjudges the rest a little, as
+ * it did. Where cash only breaks ties (the rules before PLAN-149) it chooses as before (`pickUpgrade`). It works
+ * from its own view: the day, its cash, and the upgrades on show.
+ */
+export function diceUpgrade(s: GameState, p: number): UpgradeId | null {
+  const v = publicView(s, p, true);
+  if (!diceCashCounts(v, diceStyle(v, p))) return pickUpgrade(s, p);
+  const pl = v.players[p];
+  const lv = level(v, p);
+  if (lv === 'easy' && diceRand(v, p, 99) < 0.6) return null;
+  let best: { u: UpgradeId; worth: number } | null = null;
+  (Object.keys(UPGRADES) as UpgradeId[]).forEach((u, k) => {
+    if (canUpgrade(v, p, u)) return;
+    if (pl.cash - upgradeCost(v.config, u) < DICE_AI.upgradeKeep) return;
+    const worth = diceUpgradeWorth(v, p, u) + (lv === 'easy' ? (diceRand(v, p, 7 + k * 3) - 0.5) * 0.6 : 0);
+    if (worth > 0 && (!best || worth > best.worth)) best = { u, worth };
+  });
+  return (best as { u: UpgradeId; worth: number } | null)?.u ?? null;
+}
+
+/** The dice stall `p` would buy with the rest of this buying turn, as it sees things in `v` (its own view), as one
+ *  word: its plan, to tell two plans apart. Nothing is bought: each die is taken on a copy of the view. */
+function dicePlanKey(v: GameState, p: number): string {
+  const dice: string[] = [];
+  let cur = v;
+  for (let k = 0; k < 12; k++) {
+    const die = diceBuy(cur, p);
+    if (!die || canBuy(cur, p, die.f, die.pos)) break;
+    dice.push(`${die.f}${die.pos}`);
+    cur = buy(cur, p, die.f, die.pos);
+  }
+  return dice.sort().join(' ');
+}
+
+/**
+ * PLAN-149: the face-down walk-in a computer stall turns over with Scout in its buying turn, or null to keep the card.
+ * It works from its own view only: a back shows the fruit kinds, and the cards it may be are the printed cards with
+ * those kinds that are not publicly somewhere else (`dicePool`), each as likely as the next. For each such card it
+ * works out what it would buy today if the walk-in were that card, and compares that with what it would buy without
+ * looking. It plays Scout on the back where looking most often changes its buying, when that is at least
+ * `DICE_AI.scoutChange` of the cards the back may be. Easy does not weigh it: with dice still to buy it looks at the
+ * first back. A full hand (no room for the card a whole order would bring) plays it at once at any level.
+ */
+function diceScout(s: GameState, p: number): number | null {
+  const v = publicView(s, p, true);
+  const pl = v.players[p];
+  const backs = v.queue.filter((c) => c.walkIn && !c.seenBy?.includes(p));
+  if (!backs.length) return null;
+  if (pl.favours.length >= handLimit(pl)) return backs[0].id;
+  // Once it can buy no more today there is nothing left for the look to change: the walk-ins turn over when buying ends.
+  if (buyLimit(pl, v.config) - pl.boughtToday <= 0 || shelfSize(pl, v.config) - count(pl.stock) <= 0) return null;
+  if (level(v, p) === 'easy') return backs[0].id;
+  const rules = diceRules(v.config);
+  const pool = dicePool(v);
+  const blind = dicePlanKey(v, p);
+  let best: { id: number; share: number } | null = null;
+  for (const c of backs) {
+    const key = backKey(c.wants);
+    const fronts = pool.filter((card) => backKey(card.wants) === key);
+    if (fronts.length < 2) continue;
+    let changed = 0;
+    for (const card of fronts) {
+      // The view with this walk-in face up as that card, as Scout would show it.
+      const wants = card.wants.map((w) => ({ ...w }));
+      const shown: Customer = { id: c.id, name: card.name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(card.name), vp: cardVp(rules, card), walkIn: true, seenBy: [...(c.seenBy ?? []), p] };
+      const seen: GameState = { ...v, queue: v.queue.map((q) => (q.id === c.id ? shown : q)) };
+      if (dicePlanKey(seen, p) !== blind) changed++;
+    }
+    const share = changed / fronts.length;
+    if (share >= DICE_AI.scoutChange && (!best || share > best.share)) best = { id: c.id, share };
+  }
+  return best ? best.id : null;
+}
+
 /** A favour card a Dice Market computer plays in its buying turn (null: none): Free Fruit for the die it would buy
- *  next (else the dearest die it could use later), a Fridge when it holds old dice. Planned on its public view. */
+ *  next (else the dearest die it could use later), a Fridge when it holds old dice, Scout when a look at one of
+ *  today's face-down walk-ins is likely to change what it buys (`diceScout`). Planned on its public view. */
 function diceFavour(s: GameState, p: number): GameState | null {
   const pl = s.players[p];
   for (let i = 0; i < pl.favours.length; i++) {
     const id = pl.favours[i];
     if (canPlayFavour(s, p, i)) continue;
+    if (id === 'scout') {
+      const customer = diceScout(s, p);
+      if (customer !== null) return playFavour(s, p, i, { customer });
+    }
     if (id === 'freeFruit' && count(pl.stock) < shelfSize(pl, s.config)) {
       const die = diceWish(s, p);
       if (die) return playFavour(s, p, i, { fruit: die.f, pos: die.pos });
@@ -1699,7 +1843,7 @@ export function aiActFor(s: GameState, p: number): GameState | null {
     if (pi >= 0 && !canPlayFavour(s, p, pi) && !ahead) return playFavour(s, p, pi);
     const gi = pl.favours.indexOf('gossip');
     if (gi >= 0 && !canPlayFavour(s, p, gi) && level(s, p) !== 'easy') return playFavour(s, p, gi);
-    const u = pickUpgrade(s, p);
+    const u = diceOn(s.config) ? diceUpgrade(s, p) : pickUpgrade(s, p);
     if (u) return buyUpgrade(s, p, u);
     return endEvening(s, p);
   }

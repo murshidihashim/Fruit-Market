@@ -111,7 +111,7 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain('<b>one price for each fruit</b>');
     expect(html).toContain('You price apples $4 and mangoes $7. Two apples and a mango cost $15. Three apples cost $12.');
     expect(html).toMatch(/they do not count, are not sold, and come back to your rack/);
-    expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for each Fresh die you sell (never from a guest)`);
+    expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);
     expect(html).not.toMatch(/asking price|open to the table/);
   });
   it('the standard book keeps its seven pages and links to the Dice Market page from its first', () => {

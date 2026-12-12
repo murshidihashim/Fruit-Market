@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, diceAction } from '../src/engine/ai';
 import { EVENT_CARDS, FRUITS, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
   dieAt, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, fruitAskOf, fruitPriceMax, fruitPricingOn, newGame, offerAt, offerCustomers, passOffer,
   placeDie, placedBy, priceFruits, publicView, rackHidden, rowCustomers, servingCustomers, staleDiceGame, submitAsks, submitPrices, validateFruitPrices, vpOf,
   type Customer, type DiceOverrides, type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -24,7 +24,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
 });
 /** The four set-ups a simulation compares: A is the mode as it was. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
   B: { hiddenRacks: true, fruitPricing: false },
   C: { hiddenRacks: false, fruitPricing: true },
   D: { hiddenRacks: true, fruitPricing: true },
@@ -343,10 +343,10 @@ describe('PLAN-145, one price per fruit: who a customer buys from, and what a sa
     expect(rackOf(s, 0)).toEqual({ apple: [6, 6], mango: [3] });
     expect(rackOf(s, 1)).toEqual({});
   });
-  it('Premium Display: $1 on top for each Fresh die sold, never from a guest, and not counted in the comparison', () => {
+  it('Premium Display paid for every Fresh die (the rule before PLAN-149, `premiumFirst` off): $1 on top for each Fresh die sold, never from a guest, and not counted in the comparison', () => {
     // watermelon dice 4 and 3 are Fresh, 2 is Okay
     const make = (premium: boolean) => {
-      const s = table(['Aisyah'], [{ watermelon: [4, 3, 2, 4] }, { watermelon: [4, 4, 4] }], {}, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
+      const s = table(['Aisyah'], [{ watermelon: [4, 3, 2, 4] }, { watermelon: [4, 4, 4] }], { diceRules: { premiumFirst: false } }, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
       const guest = servingCustomers(s).find((c) => c.guest)!;
       return { s: offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 3], [101, 'watermelon', 2], [guest.id, 'watermelon', 4]], 1: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 4]] }), guest };
     };

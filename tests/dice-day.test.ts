@@ -260,7 +260,7 @@ describe('Dice Market 2.0: the words of the mode', () => {
     expect(traitText('haggler')).toMatch(/level on dice, price and freshness/);
     expect(traitText('favourite')).toContain(`whole card you fill tips you $${DICE_RULES.tipJar}`);
     // PLAN-145: the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip
-    expect(upgradeText('premium')).toBe(`+$${DICE_RULES.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`);
+    expect(upgradeText('premium')).toBe(`+$${DICE_RULES.premiumAsk} on top of your price for the first Fresh die each customer buys from you. Never from a guest.`);
     expect(upgradeText('juicebar')).toMatch(/on top of your price for each Okay or Soft die/);
     expect(upgradeText('ripening')).toBe(UPGRADES.ripening.text);
     const festival = EVENT_CARDS.find((e) => e.id === 'festival')!;

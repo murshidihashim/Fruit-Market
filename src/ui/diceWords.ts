@@ -15,17 +15,29 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
   // PLAN-149: starting cash goes by Day 1's buying order, so the Nest Egg is said as what it adds.
   nestegg: R.seatCash.length ? `Start with $${R.nestEgg} more. Buy first on Day 3.` : `Start with $${R.startCash + R.nestEgg} instead of $${R.startCash}. Buy first on Day 3.`,
   keeper: 'Each night, name 1 fruit. Your dice of it don\'t drop that night.',
-  earful: `Each evening, look at one of tomorrow's walk-ins. Once a day, a walk-in you have seen tips you $${R.sharpEars.more} when you sell to them ($${R.sharpEars.two} at 2 stalls).`,
+  // PLAN-149: Sharp Ears looks at `earPeeks` walk-ins an evening in the mode.
+  earful: `Each evening, look at ${R.earPeeks === 1 ? 'one' : R.earPeeks} of tomorrow's walk-ins. Once a day, a walk-in you have seen tips you $${R.sharpEars.more} when you sell to them ($${R.sharpEars.two} at 2 stalls).`,
 };
 
 export const DICE_UPGRADE_TEXT: Partial<Record<UpgradeId, string>> = {
   juicebar: `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer buys from you. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each.`,
   barrow: `Buy up to ${R.handcartBuy} dice a day. Your rack holds ${R.handcartRack}.`,
   // PLAN-145 (one price for each fruit): the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip.
+  // PLAN-149 (`premiumFirst`): for the first Fresh die of each customer only.
   premium: R.fruitPricing
-    ? `+$${R.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`
-    : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`,
+    ? (R.premiumFirst
+      ? `+$${R.premiumAsk} on top of your price for the first Fresh die each customer buys from you. Never from a guest.`
+      : `+$${R.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`)
+    : (R.premiumFirst
+      ? `You may ask $${R.premiumAsk} more of a customer you offer a Fresh die. Never of a guest.`
+      : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`),
 };
+
+/** PLAN-149: what the How to play page says of the Premium Display and the Juice Bar in the Rush. */
+export const diceExtrasWords = (): string => `A Premium Display pays $${R.premiumAsk} extra for ${R.premiumFirst ? 'the first Fresh die a customer buys from you' : 'each Fresh die you sell'} (never from a guest). A Juice Bar pays $${R.juiceTip} extra for each Okay or Soft die. Both are paid on top and are not part of the total the customer compares.`;
+
+/** PLAN-149: what the How to play page says of favour cards in the mode. */
+export const diceFavourWords = (): string => `With perks and favour cards on: fill a customer's whole card and you draw a favour card (1 a day; hold up to ${FAVOUR_HAND_LIMIT}). ${R.hiddenFavours ? 'Your cards are secret: the other stalls see how many you hold, not which. ' : ''}Each card says when it is played${R.scout && R.walkInsDown ? ". Scout, on your buying turn, turns one of today's face-down walk-ins over for you alone" : ''}.`;
 
 /** PLAN-149: how the game is won, in one or two sentences: the stars, what leftover cash adds, the tie-break. */
 export const diceWinWords = (): string => (R.cashPerStar > 0
@@ -79,5 +91,11 @@ export const DICE_EVENT_TEXT: Record<string, string> = {
 export const traitText = (id: TraitId): string => (diceMode() ? DICE_TRAIT_TEXT[id] : undefined) ?? TRAITS[id].text;
 /** An upgrade's words for the game on the table. */
 export const upgradeText = (id: UpgradeId): string => (diceMode() ? DICE_UPGRADE_TEXT[id] : undefined) ?? UPGRADES[id].text;
+/** What an upgrade costs to build in the game on the table (engine `upgradeCost`, by the mode's own rule). */
+export const upgradePrice = (id: UpgradeId): number => (diceMode() && id === 'premium' ? R.premiumCost : UPGRADES[id].cost);
+/** The two big words on an upgrade's card for the game on the table, where the mode's differ (undefined: as printed). */
+export const upgradeFigure = (id: UpgradeId): { big: string; small: string } | undefined => (diceMode() && id === 'premium'
+  ? { big: `+$${R.premiumAsk}`, small: R.premiumFirst ? 'First Fresh die of a customer' : 'Each Fresh die sold' }
+  : undefined);
 /** An event's words for the game on the table. */
 export const eventText = (e: { id?: string; text: string }): string => (diceMode() && e.id ? DICE_EVENT_TEXT[e.id] : undefined) ?? e.text;

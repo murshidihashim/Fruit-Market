@@ -14,7 +14,7 @@
 // every length in cards.css is a number of those units. Names, numbers and text come from the game data (data.ts),
 // never from the art. The smaller versions the phone shows are in phoneCards.tsx and ticket.tsx. Styles: cards.css.
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
-import { eventText } from './diceWords';
+import { eventText, upgradeFigure, upgradePrice, upgradeText } from './diceWords';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { isValidElement } from 'preact';
 import {
@@ -406,16 +406,16 @@ const WORDS = ['none', 'one', 'two', 'three', 'four'];
 /** A stall upgrade's card. The label is "Upgrade" (DEC-091). */
 export function UpgradeCard({ id, eager, class: cls }: { id: UpgradeId; eager?: boolean; class?: string }) {
   const d = UPGRADES[id];
-  const fig = UPGRADE_FIGURE[id];
+  const fig = upgradeFigure(id) ?? UPGRADE_FIGURE[id];
   return (
     <article class={cx('cd', 'cd-a', 'cd-upgrade', cls)}>
       <Head label="Upgrade" right={<span>Build once</span>} title={d.title} />
       <Pic src={upgradeArt(id)} alt="" size={ART_SIZE.small} focus={upgradeFocus(id)} eager={eager} />
       <div class="cd-two">
-        <div class="cd-blk cd-blk-y cd-blk-cost"><b>{`$${d.cost}`}</b><small>To build</small></div>
+        <div class="cd-blk cd-blk-y cd-blk-cost"><b>{`$${upgradePrice(id)}`}</b><small>To build</small></div>
         <div class="cd-blk cd-blk-k"><b>{fig.big}</b><small>{fig.small}</small></div>
       </div>
-      <p class="cd-txt">{d.text}</p>
+      <p class="cd-txt">{upgradeText(id)}</p>
       <footer class="cd-ft"><span>After a Market Day</span><span>{`Room for ${WORDS[MAX_UPGRADES] ?? MAX_UPGRADES}`}</span></footer>
     </article>
   );

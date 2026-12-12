@@ -18,7 +18,7 @@ import { ART_SIZE, CardArt, UpgradeCard } from './cards';
 import { upgradeArt, upgradeFocus } from './deckArt';
 import { STAGE_LETTER, STAGE_WORD } from './ticket';
 import { diceMode, pieceMark } from './diceMode';
-import { upgradeText } from './diceWords';
+import { upgradePrice, upgradeText } from './diceWords';
 import { Gem } from './gem';
 import { Icon, type IconName } from './icons';
 import { FavourMini } from './phoneCards';
@@ -388,12 +388,12 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
 export function offersTonight(s: GameState, p: number): UpgradeId[] {
   const pl = s.players[p];
   const offers = pl.upgradeOffer ?? (Object.keys(UPGRADES) as UpgradeId[]).filter((u) => !pl.upgrades.includes(u));
-  return [...offers].sort((a, b) => UPGRADES[a].cost - UPGRADES[b].cost);
+  return [...offers].sort((a, b) => upgradePrice(a) - upgradePrice(b));
 }
 
 /** Under the row of offers: which ones lie past the first two, to the right ("Swipe for Premium Display $5 and Handcart $6"). */
 export function swipeHint(offers: UpgradeId[]): string {
-  const more = offers.slice(2).map((u) => `${UPGRADES[u].title} $${UPGRADES[u].cost}`);
+  const more = offers.slice(2).map((u) => `${UPGRADES[u].title} $${upgradePrice(u)}`);
   const list = more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more[more.length - 1]}` : more[0];
   return `${list ? `Swipe for ${list}. ` : ''}A stall has room for ${inWords(MAX_UPGRADES)}.`;
 }
@@ -409,11 +409,11 @@ function UpgradePick({ id, chosen, why, onPick, onOpen }: { id: UpgradeId; chose
   return (
     <button type="button" class={`uo uo-pick ${chosen ? 'sel' : ''}`} data-up={id} aria-pressed={chosen} disabled={why ? !onOpen : !onPick}
       aria-disabled={why ? 'true' : undefined} onClick={why ? onOpen : onPick}
-      aria-label={`Upgrade: ${d.title}, $${d.cost}. ${upgradeText(d.id)}${why ? ` ${why}.` : ''}`}>
+      aria-label={`Upgrade: ${d.title}, $${upgradePrice(d.id)}. ${upgradeText(d.id)}${why ? ` ${why}.` : ''}`}>
       <span class="uo-kind">Upgrade</span>
       <CardArt class="uo-pic" src={upgradeArt(id)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(id)} />
       <b class="uo-nm">{d.title}</b>
-      <span class="uo-cost">{`$${d.cost}`}</span>
+      <span class="uo-cost">{`$${upgradePrice(d.id)}`}</span>
       <span class="uo-tx">{upgradeText(d.id)}</span>
       <span class="uo-ft">{why ?? 'Build once'}</span>
     </button>
@@ -648,7 +648,7 @@ export function EveningBar({ chosen, onBuild, onDone }: { chosen: UpgradeId | nu
     <div class="pp-lock ev-lock" data-two={chosen ? '' : undefined}>
       {chosen ? (
         <>
-          <button type="button" class="btn primary wide big" onClick={onBuild}>Build {UPGRADES[chosen].title} · ${UPGRADES[chosen].cost}</button>
+          <button type="button" class="btn primary wide big" onClick={onBuild}>Build {UPGRADES[chosen].title} · ${upgradePrice(chosen)}</button>
           <button type="button" class="ev-out" onClick={onDone}>Lights out without building</button>
         </>
       ) : <button type="button" class="btn primary wide big" onClick={onDone}>Lights out <small class="btn-sub">next day</small></button>}

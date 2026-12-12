@@ -5,7 +5,7 @@
 import { FRUIT, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { LANES } from './boardModel';
-import { diceStartWords, diceWinWords } from './diceWords';
+import { diceExtrasWords, diceFavourWords, diceStartWords, diceWinWords } from './diceWords';
 
 /** The number a fruit's die shows when the lorry brings it (its ripe days, and for a fruit that comes Green its green days). */
 const arrives = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
@@ -28,7 +28,7 @@ export function DiceHowTo() {
       <p>A die's number is the days it has left. {LANES.map((f) => `${FRUIT[f].name} arrives showing ${arrives(f)}`).join(', ')}. 3 or more is Fresh, 2 is Okay, 1 is Soft. A mango showing 5 or 4 is Green and cannot be sold yet.</p>
       <p>Every night each die drops by one. A die at 1 is gone the next morning. Your rack holds {R.rack} dice.</p>
       <h3 class="ht-h3">Hidden racks</h3>
-      <p>Only you see your rack. The other stalls see <b>how many</b> dice you hold, not which fruit or how fresh. Everyone sees the market, each purchase as it is made, cash, stars, perks and upgrades, and every die once it is placed on a customer. In Pass &amp; Play, tap the cover to see your own rack.</p>
+      <p>Only you see your rack. The other stalls see <b>how many</b> dice you hold, not which fruit or how fresh. Everyone sees the market, each purchase as it is made, cash, stars, perks and upgrades,{R.hiddenFavours ? ' how many favour cards each stall holds (not which),' : ''} and every die once it is placed on a customer. In Pass &amp; Play, tap the cover to see your own rack.</p>
       <h3 class="ht-h3">Buy</h3>
       <p>In buying order, each stall buys up to {R.buy} dice. {R.marketCarry ? 'What a die costs, Fresh / Okay / Soft:' : 'What a die costs (only the Seconds Lorry brings Okay dice):'}</p>
       <ul>{LANES.map((f) => <li>{R.marketCarry ? cost(f) : costToday(f)}</li>)}</ul>
@@ -52,11 +52,13 @@ export function DiceHowTo() {
         <li>then the earlier place in today's buying order.</li>
       </ol>
       <p>The winner is paid its total and those dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other die goes back to its stall's rack, hidden again.</p>
-      <p>A <b>Premium Display</b> pays ${R.premiumAsk} extra for each Fresh die you sell (never from a guest). A <b>Juice Bar</b> pays ${R.juiceTip} extra for each Okay or Soft die. Both are paid on top and are not part of the total the customer compares.</p>
+      <p>{diceExtrasWords()}</p>
       <h3 class="ht-h3">Stars</h3>
       <p>Every card starts at {R.vp.base} star. Add {R.vp.big} for a big order (four fruits, or three of one kind), {R.vp.mangoes} for two or more mangoes, and {R.vp.fresh} for a Fresh-only card, up to {R.vp.max} stars. The stars are printed on the card. Guests an event brings: {guests}.</p>
       <h3 class="ht-h3">Evening and night</h3>
       <p>Play a favour card or build an upgrade if you can (upgrades are sold on Day 3 and Day 6). Then every die drops by one and Green mangoes ripen.</p>
+      <h3 class="ht-h3">Favour cards</h3>
+      <p>{diceFavourWords()}</p>
     </>
   );
 }

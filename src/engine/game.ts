@@ -201,12 +201,12 @@ export const dieAt = (pos: number): number => pos + 1;
 /** The 11 events a Dice Market drew from before PLAN-149 (and still does with `fullEvents` off). With `fullEvents` on
  *  (the rule) the mode draws from all 20: the nine others come as `diceEvent` makes them. */
 export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCraze', 'hotel', 'heatwave', 'priceHike', 'touristBus', 'monsoon', 'kenduri', 'pasarMalam', 'bakeOff'];
-/** Favour cards a Dice Market leaves in the box. Favoured Trade wins tied prices of the standard game, which the mode
- *  does not have. Scout looks at one of today's walk-ins while stalls buy: it was left out when the mode showed them
- *  face up from the morning (as it still does with `walkInsDown` off). With `walkInsDown` on they are face down while
- *  stalls buy, so that reason no longer holds and the card would have a use; it stays out only because the mode's
- *  favour deck has not been planned again (whether to put it back is a separate decision, not part of PLAN-148). */
-export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade', 'scout'];
+/** The favour card every Dice Market leaves in the box: Favoured Trade wins tied prices of the standard game, which
+ *  the mode does not have. (PLAN-149: Scout is back in the deck, see `diceFavourOut`.) */
+export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
+/** The stand-in for a favour card a view does not show (PLAN-149, `hiddenFavours`): a rival's hand in a view is this
+ *  card as many times as the rival holds cards. Only the number means anything; the online room sends the same. */
+export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
  *  5: PLAN-149 (leftover cash turns into stars at the end, starting cash by Day 1 buying order, all 20 events, and the
@@ -241,6 +241,21 @@ export interface DiceSettings {
    *  Wholesale Market, one step older (true). False: as the card prints, which with nothing kept overnight
    *  (`marketCarry` off) is an empty market. */
   breakdownKeeps: boolean;
+  /** PLAN-149: is Scout in the favour deck (10 cards with it, 8 without)? It looks at one of today's walk-ins while
+   *  stalls buy, so it is only ever in the deck when those are face down then (`walkInsDown`). */
+  scout: boolean;
+  /** PLAN-149: a rival's favour cards are secret: a view made for one stall (`publicView`) holds how many cards each
+   *  rival has, never which, and no favour card a rival won today. False: the hands stand in every view, as before
+   *  (only the screens kept them back). */
+  hiddenFavours: boolean;
+  /** PLAN-149, Sharp Ears: how many of tomorrow's walk-ins the stall looks at each evening (the standard game: 1). */
+  earPeeks: number;
+  /** PLAN-149, Premium Display: does it pay `premiumAsk` for the first Fresh die a customer buys from the stall only
+   *  (true), or for every Fresh die (false)? ... */
+  premiumFirst: boolean;
+  /** ... and what it costs to build in this mode. The rule is the first die at $5; the other choice the owner was
+   *  given, every Fresh die at $7, is `DICE_PREMIUM_DEAR`. */
+  premiumCost: number;
   /** ... and what Nest Egg adds to it. */
   nestEgg: number;
   /** Favour cards the Charmer starts with in this mode. */
@@ -323,6 +338,11 @@ export const DICE_RULES: DiceSettings = {
   inspectorFine: 1,
   priceControls: 1,
   breakdownKeeps: true,
+  scout: true,
+  hiddenFavours: true,
+  earPeeks: 2,
+  premiumFirst: true,
+  premiumCost: 5,
   nestEgg: 3,
   charmerStart: 2,
   topUp: 4,
@@ -367,6 +387,24 @@ export const DICE_RULES: DiceSettings = {
 /** PLAN-149: what a game sets in `GameConfig.diceRules` to play by the rules before that package's first step (cash
  *  only breaks ties, every stall starts with `startCash`, 11 events). For tests and simulations. */
 export const DICE_BEFORE_149A = { seatCash: [] as number[], cashPerStar: 0, fullEvents: false } as const;
+
+/** PLAN-149: ... and by the rules before its favour, perk and upgrade step (no Scout, favour hands in every view,
+ *  Sharp Ears looks at one walk-in, a Premium Display pays for every Fresh die). */
+export const DICE_BEFORE_149B = { scout: false, hiddenFavours: false, earPeeks: 1, premiumFirst: false, premiumCost: 5 } as const;
+/** PLAN-149: the other Premium Display the owner was offered, for simulations: $7 to build, paid for every Fresh die. */
+export const DICE_PREMIUM_DEAR = { premiumFirst: false, premiumCost: 7 } as const;
+
+/** PLAN-149: the favour cards this Dice Market leaves in the box: Favoured Trade always; Scout unless the rule has
+ *  it and today's walk-ins are face down while stalls buy (face up it would have nothing to look at). */
+export function diceFavourOut(r: DiceSettings): FavourId[] {
+  return r.scout && r.walkInsDown ? DICE_NO_FAVOURS : [...DICE_NO_FAVOURS, 'scout'];
+}
+
+/** What an upgrade costs to build in this game: as its card prints, but for a Dice Market's Premium Display
+ *  (`premiumCost`). */
+export function upgradeCost(c: GameConfig, u: UpgradeId): number {
+  return diceOn(c) && u === 'premium' ? diceRules(c).premiumCost : UPGRADES[u].cost;
+}
 
 /** PLAN-149: the cash stall `place` in the Day 1 buying order (0 is the first buyer) starts with. */
 export function diceStartCash(r: DiceSettings, place: number): number {
@@ -1102,8 +1140,9 @@ function drawEvent(s: GameState): EventCard {
 /** Next favour card. When the deck runs out, the played cards are shuffled back in (cards still in hands stay there), as on a table. */
 function drawFavour(s: GameState): FavourId | null {
   if (s.favourDeck.length === 0) {
-    // A Dice Market leaves two kinds of card in the box (DICE_NO_FAVOURS).
-    const pool = favourDeckFor(s.players.length).filter((f) => !diceOn(s.config) || !DICE_NO_FAVOURS.includes(f));
+    // A Dice Market leaves some kinds of card in the box (`diceFavourOut`).
+    const out = diceOn(s.config) ? diceFavourOut(diceRules(s.config)) : [];
+    const pool = favourDeckFor(s.players.length).filter((f) => !out.includes(f));
     for (const held of s.players.flatMap((p) => p.favours)) {
       const k = pool.indexOf(held);
       if (k >= 0) pool.splice(k, 1);
@@ -1221,7 +1260,7 @@ export function newGame(config: GameConfig): GameState {
     farmerDeck: r.shuffle(FARMER_CARDS.map((_, i) => i)),
     customerDeck: r.shuffle(customerCards(config).map((_, i) => i)),
     eventDeck: r.shuffle(EVENT_CARDS.map((_, i) => i)).filter((i) => inEventDeck(config, EVENT_CARDS[i].id)),
-    favourDeck: r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !DICE_NO_FAVOURS.includes(f)),
+    favourDeck: r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !diceFavourOut(diceRules(config)).includes(f)),
     event: null,
     nextEvent: null,
     delivery: {},
@@ -1909,6 +1948,7 @@ export function publicView(state: GameState, seat: number, memory: boolean | 'to
  * cards are public. Secret: a rival's asking prices until every price is in (who has decided is public: a rival's
  * list is null while it decides and empty once it has); the order of every deck; and the front of a walk-in still
  * face down for this stall (only the fruit kinds on its back stay: no name, numbers, prices, type or stars).
+ * PLAN-149 (`hiddenFavours`): and which favour cards a rival holds or won today (how many is public: `FAVOUR_BACK`).
  */
 function hideDiceSecrets(s: GameState, seat: number, memory: boolean | 'today') {
   if (s.phase === 'bid' && s.asks) s.asks = s.asks.map((a, i) => (i === seat || a === null ? a : []));
@@ -1930,6 +1970,16 @@ function hideDiceSecrets(s: GameState, seat: number, memory: boolean | 'today') 
   s.rng = 0;
   s.farmerDeck.sort((a, b) => a - b);
   s.eventDeck.sort((a, b) => a - b);
+  if (diceRules(s.config).hiddenFavours) {
+    // A rival's cards are folded into the deck list, as a face-down walk-in is: otherwise the deck's contents would
+    // name them between them (at two stalls, exactly). The list is then "the favour cards this stall cannot see".
+    s.players.forEach((pl, i) => {
+      if (i === seat) return;
+      s.favourDeck.push(...pl.favours);
+      pl.favours = pl.favours.map(() => FAVOUR_BACK);
+    });
+    if (s.results) s.results.favours = s.results.favours.map((f) => (f.player === seat ? f : { ...f, favour: FAVOUR_BACK }));
+  }
   s.favourDeck.sort();
   const back = (c: Customer): Customer => {
     if (!c.walkIn || c.seenBy?.includes(seat)) return c;
@@ -2184,8 +2234,11 @@ export function minAsk(s: GameState): number {
 export function maxAsk(s: GameState, p: number, customerId: number): number {
   const c = rowCustomer(s, customerId);
   if (!c) return 0;
-  const display = !c.guest && s.players[p].upgrades.includes('premium') ? diceRules(s.config).premiumAsk : 0;
-  return placedBy(s, p, customerId).reduce((a, x) => a + cardPrice(s, c, x.fruit) + (stageAt(x.fruit, x.pos) === 'fresh' ? display : 0), 0);
+  const rules = diceRules(s.config);
+  const display = !c.guest && s.players[p].upgrades.includes('premium') ? rules.premiumAsk : 0;
+  const mine = placedBy(s, p, customerId);
+  const fresh = mine.filter((x) => stageAt(x.fruit, x.pos) === 'fresh').length;
+  return mine.reduce((a, x) => a + cardPrice(s, c, x.fruit), 0) + display * (rules.premiumFirst ? Math.min(1, fresh) : fresh);
 }
 
 /** Checks a stall's asking prices: one whole-dollar price for each customer it placed dice on, from `minAsk` to
@@ -2298,7 +2351,8 @@ export function offerAt(s: GameState, p: number, customerId: number, prices: Fru
     if (rules.ceiling === 'out' && unit > top) { offer.out.push(die); continue; }
     offer.dice.push(die);
     offer.ask += Math.min(unit, top);
-    if (stageAt(x.fruit, x.pos) === 'fresh') offer.premium += display;
+    // PLAN-149 (`premiumFirst`): the display pays for the first Fresh die of the offer only.
+    if (stageAt(x.fruit, x.pos) === 'fresh' && !(rules.premiumFirst && offer.premium > 0)) offer.premium += display;
   }
   const wants = c.wants.filter((w) => w.qty > 0);
   offer.complete = offer.dice.length > 0 && wants.every((w) => offer.dice.filter((d) => d.fruit === w.fruit).length === w.qty);
@@ -2888,10 +2942,14 @@ export function finishReveal(state: GameState): GameState {
   s.turn = 0;
   // Sharp Ears (rules 18): in the evening (or just before the night when no evening is held) the stall secretly peeks
   // at one of tomorrow's walk-ins it has not seen: the first in the queue. Before, it peeked when buying ended.
+  // PLAN-149: in a Dice Market at `earPeeks` of them (the first ones in the queue).
+  const peeks = diceOn(s.config) ? diceRules(s.config).earPeeks : 1;
   s.players.forEach((pl, p) => {
     if (pl.trait !== 'earful') return;
-    const c = s.queue.find((q) => !q.seenBy?.includes(p));
-    if (c) c.seenBy = [...(c.seenBy ?? []), p];
+    for (let k = 0; k < peeks; k++) {
+      const c = s.queue.find((q) => !q.seenBy?.includes(p));
+      if (c) c.seenBy = [...(c.seenBy ?? []), p];
+    }
   });
   if (isDraftNight(s)) dealUpgrades(s);
   // Rules 19: every stall with something to decide does so now, at the same time; a stall with nothing to decide is
@@ -2910,7 +2968,7 @@ export function finishReveal(state: GameState): GameState {
 export function eveningChoice(s: GameState, p: number): boolean {
   const pl = s.players[p];
   if (s.phase !== 'evening' || !pl) return false;
-  if (isDraftNight(s) && pl.upgrades.length < MAX_UPGRADES && (pl.upgradeOffer ?? []).some((u) => pl.cash >= UPGRADES[u].cost)) return true;
+  if (isDraftNight(s) && pl.upgrades.length < MAX_UPGRADES && (pl.upgradeOffer ?? []).some((u) => pl.cash >= upgradeCost(s.config, u))) return true;
   if (pl.favours.some((id, i) => FAVOURS[id].when === 'evening' && favourBlock(s, p, i) === null)) return true;
   return pl.trait === 'keeper' && pl.kind === 'human' && shelfSteps(s, pl) > 0 && count(pl.stock) > 0;
 }
@@ -2969,7 +3027,7 @@ export function canUpgrade(s: GameState, p: number, u: UpgradeId): string | null
   if (pl.upgrades.includes(u)) return 'Already built';
   if (pl.upgrades.length >= MAX_UPGRADES) return `Your stall has room for ${MAX_UPGRADES} upgrades`;
   if (pl.upgradeOffer && !pl.upgradeOffer.includes(u)) return 'Not on offer tonight';
-  if (pl.cash < UPGRADES[u].cost) return 'Not enough cash';
+  if (pl.cash < upgradeCost(s.config, u)) return 'Not enough cash';
   return null;
 }
 
@@ -2979,8 +3037,9 @@ export function buyUpgrade(state: GameState, p: number, u: UpgradeId): GameState
   const s = clone(state);
   holdEvening(s);
   const pl = s.players[p];
-  pl.cash -= UPGRADES[u].cost;
-  pl.stats.spent += UPGRADES[u].cost;
+  const cost = upgradeCost(s.config, u);
+  pl.cash -= cost;
+  pl.stats.spent += cost;
   pl.upgrades.push(u);
   // Ripening Room: green mangoes already on the shelf move up to one night from ripe.
   if (u === 'ripening') for (const f of FRUITS) {

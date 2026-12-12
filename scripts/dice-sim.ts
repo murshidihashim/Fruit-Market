@@ -28,11 +28,17 @@
 //                        ties), "seatCash":[] (every stall starts with startCash), "fullEvents":false (the 11 events),
 //                        "inspectorFine", "priceControls", "breakdownKeeps". Profile "tiebreak": the computer as it
 //                        weighed cash before. Seats here are table seats, not places in the Day 1 buying order.
+//                        PLAN-149, favour cards, perks and upgrades (all part of the game's own rule): "scout":false
+//                        (no Scout in the favour deck), "hiddenFavours":false, "earPeeks":1, and the Premium Display:
+//                        "premiumFirst":true with "premiumCost":5 is the rule; '{"premiumFirst":false,"premiumCost":7}'
+//                        the other choice. The table prints, for every perk and every upgrade built, the share of
+//                        seats that had it and how often those seats won, and the favour cards played a game.
+//                        A seat with a perk or an upgrade is not a fair comparison by itself (a richer stall builds).
 //   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
 //   table=off            leave the readable table out (the JSON line is always printed)
 // Output per configuration: one compact JSON line (prefix "JSON "), then a readable table.
 import { DICE_AI, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
-import { FRUITS, type FruitId } from '../src/engine/data';
+import { FAVOURS, FRUITS, type FavourId, type FruitId } from '../src/engine/data';
 import {
   activePlayer, beginBuying, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, cashStars, starsOf, vpOf, winners,
   type DiceOverrides, type DiceProfile, type GameConfig, type GameState, type Level,
@@ -95,6 +101,8 @@ class Tally {
   seatWins: number[]; seatVp: number[];
   /** Wins, seats and stars by perk (`perk:`) and by upgrade built (`built:`), when those parts are on. */
   partWins: Record<string, number> = {}; partSeats: Record<string, number> = {}; partVp: Record<string, number> = {};
+  /** PLAN-149: favour cards played, by card (from the game's own log, where every play is said aloud). */
+  favourPlays: Record<string, number> = {};
   profileWins: Record<string, number> = {}; profileSeats: Record<string, number> = {}; profileVp: Record<string, number> = {}; profileCash: Record<string, number> = {};
   firstBuyerWins = 0; firstBuyerGames = 0; firstBuys: number[];
   spoiled = 0; diceLeft = 0; places = 0; prices = 0; passesWithDice = 0;
@@ -369,6 +377,11 @@ function play(o: Options, g: number, t: Tally) {
       t.partSeats[part] = (t.partSeats[part] ?? 0) + 1;
       t.partVp[part] = (t.partVp[part] ?? 0) + vps[p];
     }
+    for (const id of Object.keys(FAVOURS) as FavourId[]) {
+      const said = `${pl.name} played ${FAVOURS[id].title}`;
+      const k = s.log.filter((l) => l === said).length;
+      if (k) t.favourPlays[id] = (t.favourPlays[id] ?? 0) + k;
+    }
     t.cashEnd += pl.cash;
     t.spoiled += pl.stats.spoiled;
     t.diceLeft += count(pl.stock);
@@ -469,7 +482,8 @@ function report(o: Options, t: Tally) {
       winPctBySeat: t.seatWins.map((w) => pct(w, t.games)), vpBySeat: t.seatVp.map((v) => r1(v / t.games)),
       firstBuysBySeat: t.firstBuys.map((v) => r2(v / t.games)),
       mostOftenFirstBuyerWinsPct: pct(t.firstBuyerWins, t.firstBuyerGames), fairSharePct: r1(100 / n),
-      byPart: Object.fromEntries(Object.keys(t.partSeats).sort().map((k) => [k, { seats: t.partSeats[k], winPct: pct(t.partWins[k], t.partSeats[k]), vp: r2(t.partVp[k] / t.partSeats[k]) }])),
+      favourPlaysAGame: Object.fromEntries(Object.keys(t.favourPlays).sort().map((k) => [k, r2(t.favourPlays[k] / t.games)])),
+      byPart: Object.fromEntries(Object.keys(t.partSeats).sort().map((k) => [k, { seats: t.partSeats[k], pickPct: pct(t.partSeats[k], t.games * n), winPct: pct(t.partWins[k], t.partSeats[k]), vp: r2(t.partVp[k] / t.partSeats[k]) }])),
       byProfile: Object.fromEntries(Object.keys(t.profileSeats).map((k) => [k, { seats: t.profileSeats[k], winPct: pct(t.profileWins[k], t.profileSeats[k]), vp: r2(t.profileVp[k] / t.profileSeats[k]), cash: r1(t.profileCash[k] / t.profileSeats[k]) }])),
     },
     inventory: {
@@ -540,7 +554,8 @@ function report(o: Options, t: Tally) {
   line('first buys a game by seat', k.firstBuysBySeat.join('  '));
   line('won by the most frequent first buyer', `${k.mostOftenFirstBuyerWinsPct}%  (fair share ${k.fairSharePct}%)`);
   for (const [name, v] of Object.entries(k.byProfile)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  cash $${v.cash}  (${v.seats} seats)`);
-  for (const [name, v] of Object.entries(k.byPart)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  (${v.seats} seats)`);
+  for (const [name, v] of Object.entries(k.byPart)) line(`  ${name}`, `picked ${v.pickPct}% of seats  win ${v.winPct}%  VP ${v.vp}  (${v.seats} seats; fair win share ${k.fairSharePct}%)`);
+  if (Object.keys(k.favourPlaysAGame).length) line('favour cards played a game (all stalls)', Object.entries(k.favourPlaysAGame).map(([id, v]) => `${id} ${v}`).join('  '));
   console.log(' Inventory and table use (per stall)');
   line('rack use after buying / largest rack', `${inv.rackUsePct}% / ${inv.largestRack} dice`);
   line('dice spoiled a game / left at the end', `${inv.spoiledPerStallGame} / ${inv.leftAtEndPerStall}`);
