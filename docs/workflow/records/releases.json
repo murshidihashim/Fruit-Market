@@ -947,7 +947,7 @@
     },
     {
       "version": "1.41.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-145",
         "PLAN-146"
@@ -960,7 +960,10 @@
         "Dice Market: set one secret price per fruit for the day. It applies to every customer you offered that fruit to",
         "A die priced above what a customer pays is not sold to that customer, so check the totals before you lock",
         "A Dice Market game you had not finished starts again under the new rules"
-      ]
+      ],
+      "date": "2026-12-12",
+      "commit": "5461487",
+      "tagged": true
     }
   ]
 }
