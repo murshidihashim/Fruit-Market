@@ -11,6 +11,7 @@
 // it before the rush, nor its dice that stand on no customer). The board that puts these together, and the words they
 // share, are in game/panels/DiceDay.tsx. Styles: diceSell.css.
 import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
   cardPrice, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
@@ -157,23 +158,56 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
   );
 }
 
-/** The line under the cards in the Offer step: what each other stall has done ("Pak Din placed 2 · Benny passed"). */
-export function OfferLine({ s, viewer, shared, placed }: { s: GameState; viewer: number; shared: boolean; placed: (p: number) => number }) {
+/** What a stall has done in the Offer step, in words. */
+function offerSaid(n: number, passed: boolean, turn: boolean): string {
+  return passed ? (n ? `placed ${n} · passed` : 'passed') : n ? `placed ${n}` : turn ? 'placing…' : 'no dice yet';
+}
+
+/**
+ * The line under the cards in the Offer step: what each other stall has done ("Pak Din placed 2 · Benny passed"). It
+ * is one line on every screen: where the names do not fit it (five or six stalls; four on a narrow phone, or long
+ * names) each stall is its mark with the number of dice it has placed and a tick once it has passed, then how many
+ * stalls are still placing. `wide`: the board's width (the line is measured again when it changes).
+ */
+export function OfferLine({ s, viewer, shared, placed, wide }: { s: GameState; viewer: number; shared: boolean; placed: (p: number) => number; wide?: number }) {
   const turn = s.order[s.offerTurn ?? -1];
   const others = s.order.filter((p) => p !== viewer);
+  // The names are written out where they fit one line. Whether they do is reckoned from their length first (so the
+  // line is drawn right the first time), then measured: a line found too long stays short for the rest of the step.
+  const words = others.map((p) => `${who(s, p, viewer, shared)} ${offerSaid(placed(p), !!s.offerPassed?.[p], p === turn)}`);
+  const reckoned = words.reduce((a, w) => a + 21 + 5.6 * w.length, 14 * (others.length - 1)) > (wide ?? 390) - 24;
+  const key = `${wide ?? 0}|${s.day}`;
+  const said = words.join('|');
+  const line = useRef<HTMLDivElement | null>(null);
+  const [tight, setTight] = useState<string | null>(null);
+  const brief = others.length > 3 || reckoned || tight === key;
+  useEffect(() => {
+    const el = line.current;
+    if (!el || brief || typeof getComputedStyle !== 'function') return;
+    let need = 0;
+    for (const it of Array.from(el.children)) need += it.getBoundingClientRect().width;
+    const cs = getComputedStyle(el);
+    const room = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - (parseFloat(cs.columnGap) || 0) * (el.children.length - 1);
+    if (need > room + 0.5) setTight(key);
+  }, [brief, key, said]);
   if (!others.length) return null;
+  const left = others.filter((p) => !s.offerPassed?.[p]).length;
   return (
-    <div class="sl-line" role="status" aria-label="The other stalls">
+    <div class={`sl-line one ${brief ? 'brief' : ''}`} ref={line} role="status" aria-label="The other stalls">
       {others.map((p) => {
         const n = placed(p);
         const passed = !!s.offerPassed?.[p];
+        const name = who(s, p, viewer, shared);
         return (
           <span class={`sl-line-it ${passed ? 'out' : ''} ${p === turn ? 'now' : ''}`} data-a={`dd-st-${p}`}>
-            <Av s={s} p={p} viewer={viewer} /><b>{who(s, p, viewer, shared)}</b>{' '}
-            {passed ? (n ? `placed ${n} · passed` : 'passed') : n ? `placed ${n}` : p === turn ? 'placing…' : 'no dice yet'}
+            <Av s={s} p={p} viewer={viewer} />
+            {brief
+              ? <><span class="sl-sr">{name} {offerSaid(n, passed, p === turn)}</span><b aria-hidden="true">×{n}</b>{passed ? <i class="sl-tick" aria-hidden="true" /> : p === turn && <i class="sl-dots" aria-hidden="true">…</i>}</>
+              : <><b>{name}</b>{' '}{offerSaid(n, passed, p === turn)}</>}
           </span>
         );
       })}
+      {brief && <span class="sl-line-it" aria-hidden="true"><b>{left ? `${left} placing` : 'all passed'}</b></span>}
     </div>
   );
 }

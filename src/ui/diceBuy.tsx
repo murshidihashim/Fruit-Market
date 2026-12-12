@@ -69,7 +69,7 @@ export function buyingRow(s: GameState): Customer[] {
 export interface Band { kind: 'tap' | 'part' | 'whole'; top: string; low: string; stars?: boolean }
 export function bandOf(hold: CardHold | null, fill: CardFill | null): Band | null {
   if (fill) {
-    if (fill.need === 0) return { kind: 'tap', top: 'You hold it all', low: `Pays $${fill.pays}` };
+    if (fill.need === 0) return { kind: 'tap', top: 'All held', low: `Pays $${fill.pays}` };
     if (fill.short > 0) return { kind: 'tap', top: fill.short === fill.need ? 'None to buy' : `${fill.short} sold out`, low: `Pays $${fill.pays}` };
     return { kind: 'tap', top: `Fill from $${fill.cost}`, low: `Pays $${fill.pays}` };
   }
@@ -221,35 +221,78 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
   );
 }
 
+/** The turns whose page has been brought down to the price tags (once each: after that the page is the player's). */
+let broughtDown = '';
+
+/** Where "price tags below" stands over your rack so that it covers no price tag in view: `spans` are the tags in the
+ *  band it would lie in, as [left, right]; `from`..`to` is the market's width. The widest free stretch takes it: the
+ *  whole pill where 190px are free, a shorter one from 92px, the arrow alone from 48px (the pill's middle, and how much
+ *  of it is drawn). With no free stretch that wide the whole pill stands in the middle, as it did. */
+export function belowSpot(spans: [number, number][], from: number, to: number): { x: number; form: 'full' | 'short' | 'arrow' } {
+  const mid = Math.round((from + to) / 2);
+  if (!spans.length) return { x: mid, form: 'full' };
+  const cut = [...spans].sort((a, b) => a[0] - b[0]);
+  let at = from;
+  let best: [number, number] = [from, from];
+  for (const [l, r] of [...cut, [to, to] as [number, number]]) {
+    if (l - 4 - at > best[1] - best[0]) best = [at, l - 4];
+    at = Math.max(at, r + 4);
+  }
+  const wide = best[1] - best[0];
+  if (wide < 48) return { x: mid, form: 'full' };
+  return { x: Math.round((best[0] + best[1]) / 2), form: wide >= 190 ? 'full' : wide >= 92 ? 'short' : 'arrow' };
+}
+
 /**
- * A phone too short for the whole market (the page scrolls there): while the crates' price tags lie under your rack, a
- * button over the rack says so and brings them into view. It is drawn only on this stall's buying turn.
+ * A screen too short for the whole market (the page scrolls there). As this stall's buying turn starts the page is
+ * brought down once, so that every price tag and the line of what the rivals bought are in view (`turn` names the
+ * turn). If the page is scrolled back up, a button over the rack says that price tags lie under it and brings them
+ * back; it stands where it covers no price tag. It is drawn only on this stall's buying turn.
  */
-export function TagsBelow() {
-  const [at, setAt] = useState<{ gap: number; top: number }>({ gap: 0, top: 0 });
+export function TagsBelow({ turn }: { turn: string }) {
+  const [at, setAt] = useState<{ gap: number; top: number; x: number; form: 'full' | 'short' | 'arrow' }>({ gap: 0, top: 0, x: 0, form: 'full' });
   useEffect(() => {
+    const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const measure = () => {
       const crates = document.querySelector('.dk-crates');
       const rack = document.querySelector('.dice-table > .my-stall');
       if (!crates || !rack) return;
+      const box = crates.getBoundingClientRect();
       const top = Math.round(rack.getBoundingClientRect().top);
-      const gap = Math.max(0, Math.round(crates.getBoundingClientRect().bottom) - top);
-      setAt((was) => (was.gap === gap && was.top === top ? was : { gap, top }));
+      const gap = Math.max(0, Math.round(box.bottom) - top);
+      const spans: [number, number][] = [];
+      for (const tag of crates.querySelectorAll('.dk-tag')) {
+        const r = tag.getBoundingClientRect();
+        if (r.bottom > top - 50 && r.top < top - 6) spans.push([r.left, r.right]);
+      }
+      const spot = belowSpot(spans, box.left, box.right);
+      setAt((was) => (was.gap === gap && was.top === top && was.x === spot.x && was.form === spot.form ? was : { gap, top, ...spot }));
     };
     measure();
+    // the turn starts: down to the tags, once (the table has settled by the next frame)
+    const down = () => {
+      if (broughtDown === turn) return;
+      broughtDown = turn;
+      const page = document.documentElement;
+      if (page.scrollHeight - window.innerHeight > 4) window.scrollTo({ top: page.scrollHeight, behavior: calm() ? 'auto' : 'smooth' });
+    };
+    const soon = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(down) : 0;
     window.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     const crates = document.querySelector('.dk-crates');
     const seen = crates && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     if (crates && seen) seen.observe(crates);
-    return () => { window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); seen?.disconnect(); };
-  }, []);
+    return () => {
+      if (soon && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(soon);
+      window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); seen?.disconnect();
+    };
+  }, [turn]);
   if (at.gap < 12) return null;
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
-    <button type="button" class="dk-below" data-a="dice-tags-below" style={`top:${at.top - 50}px`}
+    <button type="button" class={`dk-below ${at.form}`} data-a="dice-tags-below" style={`top:${at.top - 50}px;left:${at.x}px`} aria-label="Price tags below: show them"
       onClick={(e) => { e.stopPropagation(); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? 'auto' : 'smooth' }); }}>
-      <span><i aria-hidden="true">▼</i> Price tags below</span>
+      <span><i aria-hidden="true">▼</i>{at.form !== 'arrow' && (at.form === 'full' ? ' Price tags below' : ' Tags')}</span>
     </button>
   );
 }
@@ -384,7 +427,7 @@ export function RackBuyHead({ s, p, mine }: { s: GameState; p: number; mine: boo
   return (
     <span class={`dz-rackhd ${mine ? 'turn' : ''}`}>
       {full ? <span class="dz-pill on">{bought} / {limit} bought · ${cash} left</span>
-        : <><span class="dz-pill">Bought {bought} of {limit}</span><span class="dz-left"><i>Cash </i>left <b>${cash}</b></span></>}
+        : <><span class="dz-pill">Bought {bought} of {limit}</span><span class="dz-left" role="img" aria-label={`Cash left: $${cash}`}><b>${cash}</b><em>left</em><i>Cash</i></span></>}
     </span>
   );
 }

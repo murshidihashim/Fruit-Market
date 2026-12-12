@@ -1,7 +1,7 @@
 // The game table: lays out the street, the stalls and the market, and the panels for each phase.
 // State and turn logic live in game/useGameController; what is laid out when in game/tableLayout; its parts with a
 // job of their own in game/tableParts; animations in game/animator.
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { canBuy, diceOn, publicView, type GameState } from '../engine/game';
 import { setDiceMode } from './diceMode';
 import type { OnlineClient } from '../net/client';
@@ -85,6 +85,13 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   const rx = useReactions(online, s, viewer);
   // PLAN-146, Dice Market: the stalls' sheet, opened from the top bar's rank and cash button.
   const [peek, setPeek] = useState(false);
+  // The sheet does not outlive the screen it was opened on: it is put away when the phone is handed over or another
+  // stall's screen comes up (it used to lie over the next person's buying screen).
+  useEffect(() => { setPeek(false); }, [c.needHandoff, viewer]);
+  // A Dice Market's buying screen may be a page that scrolls (a short phone); the screens after it start at the top.
+  const dice = diceOn(s.config);
+  const dicePage = dice && (s.phase === 'buy' || s.phase === 'order');
+  useEffect(() => { if (dice && !dicePage && typeof window !== 'undefined' && window.scrollY > 0) window.scrollTo(0, 0); }, [dice, dicePage]);
 
   if (c.needHandoff) {
     // The hand-over screen hides the whole table: the last person's crate and price tags go with it (PLAN-099).

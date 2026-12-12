@@ -187,11 +187,14 @@
 .dz-count:empty { display: none; }
 
 /* ---------- your rack's heading while the stalls buy ---------- */
-.dz-rackhd { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.dz-rackhd { flex: 0 1 auto; margin: -3px 0 -3px auto; padding: 3px 0; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .dz-pill { flex: none; box-sizing: border-box; height: 20px; display: inline-flex; align-items: center; padding: 0 7px; border: 2px solid var(--x-ink); border-radius: 999px; background: var(--x-paper); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase; }
 .dz-pill.on { background: var(--x-mustard); }
-.dz-left { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
-.dz-left > b { margin-left: 3px; padding: 2px 5px; background: var(--x-paper); border: 2px solid var(--x-ink); font: 400 0.8125rem/1 var(--f-display); letter-spacing: 0; }
+/* (the cash is written from the right: where the heading has no room the words go, "Cash" first, and the figure stays) */
+.dz-left { flex: 0 1 auto; min-width: 0; height: 22px; display: flex; flex-flow: row-reverse wrap; justify-content: flex-start; align-items: center; align-content: flex-start; gap: 0 4px; overflow: hidden; font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
+.dz-left > * { flex: none; height: 22px; box-sizing: border-box; display: flex; align-items: center; }
+.dz-left > em { font-style: normal; }
+.dz-left > b { margin-left: 2px; padding: 2px 5px; background: var(--x-paper); border: 2px solid var(--x-ink); font: 400 0.8125rem/1 var(--f-display); letter-spacing: 0; }
 
 /* ---------- the buying side's own zones on the table (Game.tsx) ---------- */
 /* the top zone: tomorrow's strip, the line of the moment, today's customers. In the table's "street" row. */
@@ -224,7 +227,7 @@
   .dk-market { margin: 0 -12px; }
 }
 /* "price tags below": over your rack while the page can still be scrolled to them (a 44px button, a lower pill in it) */
-.dk-below { all: unset; position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); box-sizing: border-box; height: 44px; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dk-below { all: unset; position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); box-sizing: border-box; min-width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dk-below > span { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border: 2px solid var(--x-ink); border-radius: 999px; background: var(--x-mustard); color: var(--x-ink); box-shadow: 0 3px 0 var(--x-ink); font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .dk-below i { font-style: normal; font-size: 0.6875rem; }
 .dk-below:focus-visible > span { outline: 3px solid var(--x-paper); outline-offset: 1px; }
@@ -247,3 +250,31 @@
 .dk-market.shut .dk-crate:not(.rows) .dk-tag { height: 30px; }
 .dk-market.shut .dk-crate.rows .dk-tag { min-height: 19px; margin: 1px 2px 2px 0; }
 .dk-market.shut .dk-crate.rows .dk-stack { min-height: 0; padding: 1px 0 1px 2px; }
+
+/* "price tags below" where the whole pill would cover a price tag: a shorter one, or the arrow alone, beside the tags */
+.dk-below:is(.short, .arrow) > span { padding: 0 10px; }
+.dk-below.arrow > span { width: 30px; box-sizing: border-box; justify-content: center; padding: 0; }
+/* a crate with four kinds of die: its rows are 44px, no more, and on such a day the portraits stand lower, so the
+   market still fits a 390x844 phone */
+.dk-crate.c4 > .dk-comps { gap: 1px; padding: 2px 3px 2px; }
+.dk-crate.c4 .dk-lab { padding: 1px 3px 2px; }
+.dk-crate.c4 .dk-tag { min-height: 24px; margin: 1px 2px 2px 0; }
+.dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, calc((100vh - 560px) * 0.27 - 28px), 96px); }
+.dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, calc((100vh - 600px) * 0.27 - 32px), 84px); }
+@supports (height: 100dvh) {
+  .dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, calc((100dvh - 560px) * 0.27 - 28px), 96px); }
+  .dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, calc((100dvh - 600px) * 0.27 - 32px), 84px); }
+}
+/* While the lorry unloads on a phone (under 900px of height) the buying order must fit under the crates: the bands
+   under the cards wait for the buying turn (your rack is not on this screen either), the shut crates and the order's
+   own frame stand a little lower. */
+@media (max-height: 899px) {
+  .dice-table.dz-opening .dz-cust .dp-zone { display: none; }
+  .dk-market.shut .dk-crate:not(.rows) .dk-tag { height: 26px; }
+  .dk-market.shut .dk-crate.rows > .dk-comps { grid-auto-rows: minmax(34px, 1fr); }
+  .dk-market.shut .dk-crate.rows .dk-lab { padding-top: 0; padding-bottom: 0; }
+  .dice-table.dz-opening .dz-order { padding: 5px 6px 6px; }
+  .dice-table.dz-opening .dz-order > h3 { margin-bottom: 4px; }
+  .dice-table.dz-opening .dz-order-ft { margin-top: 5px; }
+  .dice-table.dz-opening .dz-step { gap: 3px; padding: 5px 1px 5px; }
+}

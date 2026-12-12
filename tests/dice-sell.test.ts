@@ -11,8 +11,8 @@ import {
 } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
 import { setDiceRush } from '../src/ui/diceRushShown';
-import { LOST_SHORT, LOST_TAG, PricingLine, SELL, laneMode, lostShort, lostTag, sellBelow, sellSize, soldNeed, standWord, zoneLeast } from '../src/ui/diceSell';
-import { DiceDay, TOO_DEAR, rackPerRow, scrollFor, sellLine } from '../src/ui/game/panels/DiceDay';
+import { LOST_SHORT, LOST_TAG, OfferLine, PricingLine, SELL, laneMode, lostShort, lostTag, sellBelow, sellSize, soldNeed, standWord, zoneLeast } from '../src/ui/diceSell';
+import { DiceDay, TOO_DEAR, rackPerRow, rackTwoRails, scrollFor, sellLine } from '../src/ui/game/panels/DiceDay';
 import { controller } from './table-controller';
 
 vi.mock('preact/hooks', async (original) => ({
@@ -245,6 +245,40 @@ describe('the rivals\' pricing line is one line that Lock prices never cuts', ()
       expect(count(html, 'class="sl-sr"')).toBe(n - 1);
     }
     expect(readFileSync('src/ui/diceSell.css', 'utf8')).toMatch(/\.sl-line\.brief \{[^}]*flex-wrap: nowrap[^}]*overflow: hidden/);
+  });
+});
+
+describe('the Offer step\'s line of rivals is one line on every screen', () => {
+  const at = (n: number) => publicView(playTo(config(n, 3), (s) => s.phase === 'stall' && activePlayer(s) === 0), 0);
+  const draw = (n: number, wide: number) => toStaticHtml(h(OfferLine, { s: at(n), viewer: 0, shared: false, placed: () => 1, wide }));
+  it('the names are written out where they fit; otherwise each stall is its mark, its dice and a count of who still places', () => {
+    const two = draw(3, 390);
+    expect(two).toContain('class="sl-line one "');
+    expect(two).toContain('placed 1');
+    // four stalls on a narrow phone, and five or six stalls anywhere: the short form
+    for (const [n, wide] of [[4, 344], [5, 366], [6, 366], [6, 536]] as const) {
+      const html = draw(n, wide);
+      expect(html, `${n} stalls at ${wide}`).toContain('class="sl-line one brief"');
+      expect(count(html, 'class="sl-sr"')).toBe(n - 1);
+      expect(html).toMatch(/\d placing|all passed/);
+      expect(count(html, '×1')).toBe(n - 1);
+    }
+    expect(readFileSync('src/ui/diceSell.css', 'utf8')).toMatch(/\.sl-line\.one \{ flex-wrap: nowrap; overflow: hidden; \}/);
+  });
+});
+
+describe('the Offer step\'s rack takes the room the zones leave', () => {
+  it('two rails of larger dice where the screen has the room and the rack the places', () => {
+    expect(rackTwoRails(true, 8, 366)).toBe(4);
+    expect(rackTwoRails(true, 10, 366)).toBe(5);
+    // a short screen (the page scrolls there), or a rack of four: one rail as before
+    expect(rackTwoRails(false, 8, 366)).toBe(0);
+    expect(rackTwoRails(true, 4, 366)).toBe(0);
+    // every place of a rail is a full tap target
+    for (const [slots, wide] of [[8, 344], [10, 344], [12, 366], [14, 344]] as const) {
+      const per = rackTwoRails(true, slots, wide);
+      if (per) expect((wide - 12) / per).toBeGreaterThanOrEqual(44);
+    }
   });
 });
 

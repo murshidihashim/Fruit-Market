@@ -274,14 +274,24 @@ export function sellLine(s: GameState, viewer: number, myTurn: boolean, shared: 
 /** How many dice stand side by side on a rack `wide` px wide (each die's button is 44px and never narrower). */
 export const rackPerRow = (wide: number): number => Math.max(4, Math.floor((wide - 36) / 45));
 
+/** With room to spare the rack stands on two rails with larger dice: how many places a rail has (0: one rail, as on a
+ *  short screen, or a rack too long for two rails of 58px places). */
+export function rackTwoRails(roomy: boolean, slots: number, wide: number): number {
+  const per = Math.ceil(slots / 2);
+  return roomy && slots > 4 && per * 58 <= wide - 12 ? per : 0;
+}
+
 /**
  * The dock of the Offer step: your rack and Pass. Every free die is a button on your turn (a picked die stands on
  * mustard); the places still empty show as far as the first row has room. `cover` (PLAN-145, hidden racks on a shared
  * phone): the rack lies covered until the person whose rack it is taps it.
  */
-function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wide, cover, onShow }: {
+function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wide, cover, onShow, roomy }: {
   s: GameState; viewer: number; myTurn: boolean; sel: { f: FruitId; pos: number } | null; onSel: (d: { f: FruitId; pos: number } | null) => void;
   onPass: () => void; armed: boolean; note: string; head: string; wide: number; cover?: boolean; onShow?: () => void;
+  /** The screen has room to spare under the cards in this step (the zones are sized for the Price step's book): the
+   *  rack takes it. Every place of the rack is drawn, on two rails, and the dice are larger. */
+  roomy?: boolean;
 }) {
   if (cover) {
     const name = s.players[viewer]?.name ?? 'Next stall';
@@ -301,9 +311,10 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wi
   const placed = placedBy(s, viewer).length;
   const passed = !!s.offerPassed?.[viewer];
   const slots = shelfSize(s.players[viewer], s.config);
-  const empty = Math.max(0, Math.min(slots - placed, rackPerRow(wide)) - dice.length);
+  const two = rackTwoRails(!!roomy, slots, wide);
+  const empty = Math.max(0, (two ? slots : Math.min(slots - placed, rackPerRow(wide))) - dice.length);
   return (
-    <Dock cls={`rack ${myTurn ? 'turn' : ''}`}>
+    <Dock cls={`rack ${myTurn ? 'turn' : ''} ${two ? 'roomy' : ''}`}>
       <div class="sl-rk-hd">
         <span class="sl-rk-lbl"><b class="tk-label">{head} · {dice.length} of {slots}</b><small role="status">{note}</small></span>
         {myTurn && (
@@ -313,7 +324,7 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wi
           </button>
         )}
       </div>
-      <div class="sl-rack" role="group" aria-label={`${head}: ${dice.length ? plural(dice.length, 'die', 'dice') : 'no dice'} not placed, ${placed} placed`}>
+      <div class="sl-rack" style={two ? `--rc:${two}` : undefined} role="group" aria-label={`${head}: ${dice.length ? plural(dice.length, 'die', 'dice') : 'no dice'} not placed, ${placed} placed`}>
         {dice.map((d) => {
           const green = stageAt(d.f, d.pos) === 'unripe';
           const takers = myTurn && !green ? legalCustomers(s, viewer, d.f, d.pos).length : 0;
@@ -324,7 +335,7 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wi
             <button type="button" key={`${d.f}-${d.pos}-${d.k}`} class={`sl-die ${on ? 'on' : ''} ${green ? 'green' : ''} ${off ? 'off' : ''}`} data-a={`dd-die-${d.f}-${d.pos}`}
               aria-pressed={on} aria-disabled={off} aria-label={`${dieWords(d.f, d.pos)}: ${why}`}
               onClick={(e) => { e.stopPropagation(); if (off) return; fx.tap(); onSel(on ? null : { f: d.f, pos: d.pos }); }}>
-              <Gem f={d.f} pos={d.pos} size={40} stand />
+              <Gem f={d.f} pos={d.pos} size={two ? 54 : 40} stand />
             </button>
           );
         })}
@@ -560,7 +571,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         {edge.r > 0 && <button type="button" class="sl-edge r" data-a="dd-edge-r" aria-label={`${plural(edge.r, ...edgeWord)} to the right: show`} onClick={(e) => { e.stopPropagation(); toLit('r'); }}>{edge.r}<i aria-hidden="true">▶</i></button>}
       </div>
       <div class="sl-under">
-        {s.phase === 'stall' && <OfferLine s={s} viewer={viewer} shared={shared} placed={(p) => placedBy(s, p).length} />}
+        {s.phase === 'stall' && <OfferLine s={s} viewer={viewer} shared={shared} placed={(p) => placedBy(s, p).length} wide={fit.wide} />}
         {s.phase === 'stall' && myTurn && sel && (
           <div class="sl-picked" aria-hidden="true"><Gem f={sel.f} pos={sel.pos} size={26} /><span>{FRUIT[sel.f].name} {sel.pos + 1} picked · tap a lit tray</span></div>
         )}
@@ -573,7 +584,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         {done && <Standings s={s} viewer={viewer} shared={shared} totals={rushTotals(s)} />}
       </div>
       {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} armed={armed} note={note} head={head}
-        wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} />}
+        wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} roomy={!size.long && fit.room !== null} />}
       {s.phase === 'bid' && (
         <Dock>
           {pricing

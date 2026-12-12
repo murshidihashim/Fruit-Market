@@ -354,3 +354,9 @@ button.dice-tm-card { cursor: pointer; }
   grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) !important;
 }
 .dice-table.dd-on:has(> .centre > .sl-long) > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+/* your rack's heading while the stalls buy, with a perk's or an upgrade's mark in it: the words "Your rack" give their
+   room to the marks (the count stays, and the rack is right under it), so the cash left is never pushed off the screen */
+.dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) { min-width: 0; }
+.dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf { font-size: 0 !important; }
+.dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf span { font-size: 0.75rem; }
+.dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) .tk-dock-marks { flex: 0 1 auto; min-width: 0; overflow: hidden; }

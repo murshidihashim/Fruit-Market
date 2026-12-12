@@ -163,6 +163,9 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 .sl-line-it.out { color: var(--x-slate); }
 .sl-line-it.now > b { text-decoration: underline; text-decoration-color: var(--x-mustard); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 .sl-line.brief { flex-wrap: nowrap; gap: 5px 9px; overflow: hidden; }
+/* the Offer step's line never takes a second line (it turns to the short form where the names do not fit) */
+.sl-line.one { flex-wrap: nowrap; overflow: hidden; }
+.sl-line.one.brief .sl-tick { margin-left: 1px; }
 .sl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sl-dots { font: 800 0.8125rem/1 var(--f-label); font-style: normal; margin-left: 1px; }
 .sl-tick { flex: none; width: 6px; height: 11px; margin: -3px 2px 0 3px; border: solid var(--c-0e9a58); border-width: 0 2.5px 2.5px 0; transform: rotate(40deg); }
@@ -266,8 +269,14 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 /* the dice stand on a wooden rail: each die is a button 44px wide; more than a row holds go to a second rail */
 .sl-rack {
   --rk: 50px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 1px; min-height: var(--rk); padding: 0 6px;
-  background: repeating-linear-gradient(180deg, transparent 0 36px, var(--c-d9bd8a) 36px 40px, var(--c-f3e2bd) 40px 44px, var(--c-e3c995) 44px 49px, var(--c-b39256) 49px 50px, transparent 50px 56px);
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--rk) - 14px), var(--c-d9bd8a) calc(var(--rk) - 14px) calc(var(--rk) - 10px), var(--c-f3e2bd) calc(var(--rk) - 10px) calc(var(--rk) - 6px), var(--c-e3c995) calc(var(--rk) - 6px) calc(var(--rk) - 1px), var(--c-b39256) calc(var(--rk) - 1px) var(--rk), transparent var(--rk) calc(var(--rk) + 6px));
 }
+/* a screen with room to spare in the Offer step: the rack on two rails of larger dice (--rc places to a rail) */
+.sl-dock.rack.roomy .sl-rack { --rk: 64px; display: grid; grid-template-columns: repeat(var(--rc), minmax(0, 1fr)); gap: 6px 0; justify-items: center; }
+.sl-dock.rack.roomy .sl-die, .sl-dock.rack.roomy .sl-die-none { width: 100%; max-width: 72px; }
+.sl-dock.rack.roomy .sl-die-none { padding-top: 14px; }
+.sl-dock.rack.roomy .sl-die-none::after { width: 30px; height: 30px; }
+.sl-dock.rack.roomy { gap: 8px; padding-top: 8px; }
 .sl-die { all: unset; position: relative; box-sizing: border-box; flex: none; width: 44px; height: var(--rk); display: grid; place-items: start center; padding-top: 1px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sl-die > .dice-gem { position: relative; z-index: 1; display: block; }
 .sl-die.on::before { content: ''; position: absolute; inset: 0 1px 7px; border: 2px solid var(--x-ink); background: var(--x-mustard); box-shadow: 0 2px 0 var(--x-ink); }

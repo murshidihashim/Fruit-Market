@@ -244,7 +244,7 @@ function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, lorry, note, 
         why={why && !tokenOnItsWay() ? why : undefined} foot={foot ?? undefined} lorry={lorry !== undefined ? <Lorry here={lorry} /> : undefined}
         pill={awnPill(s, p, shut, !!onPick, sel, now)} />
       {note && <span class={`dk-note ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
-      {onPick && !shut && <TagsBelow />}
+      {onPick && !shut && <TagsBelow turn={`${s.day}:${p}`} />}
     </div>
   );
 }

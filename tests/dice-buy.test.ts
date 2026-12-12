@@ -7,7 +7,7 @@ import { aiStep } from '../src/engine/ai';
 import { FRUIT, FRUITS } from '../src/engine/data';
 import { applyAction, beginBuying, buyCost, buyLimit, canBuy, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
-import { DiceCrates, awnPill, bandOf, buyLine, buyingRow, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
+import { DiceCrates, awnPill, bandOf, belowSpot, buyLine, buyingRow, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
 import { CardRow, cardFill, cardHold, posterLines, posterPays, posterPieces, rowLines } from '../src/ui/dicePoster';
 import { DICE_TIPS, TIPS } from '../src/ui/tutorial';
 
@@ -63,7 +63,7 @@ describe('the poster card and what a rack holds of it', () => {
   it('the bands after buying: "You hold n of m", and "Whole card" once every piece is on the rack', () => {
     expect(bandOf({ by: {}, have: 2, of: 4, whole: false }, null)).toEqual({ kind: 'part', top: 'You hold', low: '2 of 4' });
     expect(bandOf({ by: {}, have: 3, of: 3, whole: true }, null)).toMatchObject({ kind: 'whole', top: 'Whole card', stars: true });
-    expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top).toBe('You hold it all');
+    expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top).toBe('All held');
     expect(bandOf(null, { cost: 2, need: 3, short: 1, pays: 9, fruits: [] })!.top).toBe('1 sold out');
   });
 });
@@ -235,5 +235,38 @@ describe('the coach names the screens as they are now', () => {
     expect(DICE_TIPS.find((t) => t.id === 'dice-bought')!.text).toContain('list of stalls');
     // the standard game's cash is not a button: its tip does not say so
     expect(TIPS.find((t) => t.id === 'bought')!.text).not.toContain('stalls');
+  });
+});
+
+describe('a screen the buying page does not fit', () => {
+  const sheet = readFileSync('src/ui/diceBuy.css', 'utf8');
+  it('"price tags below" stands where it covers no price tag in view', () => {
+    // no tag in its band: the whole pill, in the middle of the market
+    expect(belowSpot([], 0, 360)).toEqual({ x: 180, form: 'full' });
+    // tags at the right of every crate (a crate of rows): the widest free stretch takes a shorter pill or the arrow
+    const rows: [number, number][] = [[55, 88], [143, 176], [231, 264], [319, 352]];
+    const spot = belowSpot(rows, 0, 360);
+    expect(spot.form).toBe('arrow');
+    for (const [l, r] of rows) expect(spot.x + 22 <= l || spot.x - 22 >= r, `${spot.x} against ${l}..${r}`).toBe(true);
+    // one crate's tags only: the pill moves beside them, whole
+    const one = belowSpot([[300, 352]], 0, 360);
+    expect(one.form).toBe('full');
+    expect(one.x + 95).toBeLessThanOrEqual(300);
+    expect(belowSpot([[120, 240]], 0, 360).form).toBe('short');
+    // tags all the way across: nothing better than the middle
+    expect(belowSpot([[0, 88], [90, 178], [180, 268], [270, 360]], 0, 360)).toEqual({ x: 180, form: 'full' });
+  });
+  it('the cash left keeps its figure where the rack\'s heading has no room: the words wrap out of sight first', () => {
+    expect(sheet).toMatch(/\.dz-left \{[^}]*flex-flow: row-reverse wrap[^}]*overflow: hidden/);
+    expect(sheet).toMatch(/\.dz-rackhd \{[^}]*flex: 0 1 auto[^}]*overflow: hidden/);
+    expect(readFileSync('src/ui/diceBuy.tsx', 'utf8')).toMatch(/class="dz-left"[^>]*aria-label=\{`Cash left: \$\$\{cash\}`\}><b>/);
+  });
+  it('a crate of four kinds of die keeps rows of 44px, and the lorry\'s screen gives the buying order its room', () => {
+    expect(sheet).toMatch(/\.dk-crate\.rows > \.dk-comps \{[^}]*grid-auto-rows: minmax\(44px, 1fr\)/);
+    expect(sheet).toMatch(/:has\(\.dk-crate\.c4\) \.dz-cust > \.dp-row \{ --dp-art:/);
+    expect(sheet).toMatch(/@media \(max-height: 899px\) \{\s*\.dice-table\.dz-opening \.dz-cust \.dp-zone \{ display: none; \}/);
+  });
+  it('a card your rack fills says so in words that fit its band', () => {
+    expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top.length).toBeLessThanOrEqual(12);
   });
 });
