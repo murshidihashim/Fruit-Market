@@ -290,11 +290,11 @@ export const DICE_DAYS = 7;
 export interface DiceChoice { perks: boolean; upgrades: boolean }
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
-  'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Every rack is open to the table.',
+  'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',
   'Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. Equal stars: the most cash.',
-  'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is. Everyone sees it.',
-  'Price: in secret, set one total asking price for each customer you offered to. All prices are turned over together.',
-  'Rush: each customer buys from one stall: the most dice, then the lowest price, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
+  'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',
+  'Price: in secret, set one price for each fruit you offered, the same for every customer. A die priced above a card\'s own price is not sold to that customer. All prices are turned over together.',
+  'Rush: each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
   `Fruit nobody buys stays at the market, a day older and cheaper. 7 days. Start with $${DICE_RULES.startCash}; from Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
 ];
 

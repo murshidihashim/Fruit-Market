@@ -1,0 +1,119 @@
+{
+  "id": "PLAN-145",
+  "title": "Dice Market: hidden racks and one secret price per fruit",
+  "problem": "REP-168 left the Dice Market with little contest (16-28% of customers fought over) and prices with little bite. The owner asked to test two changes on their own and together: hide each stall's uncommitted fruit, and replace the asking price per customer with one secret unit price per fruit kind per stall per day.",
+  "scope": [
+    "Hidden racks: a rival sees how many dice a stall holds, not which fruit or freshness; a die turns public when placed on a customer; losing dice go back hidden. Market, purchases, cash, stars, perks and upgrades stay public",
+    "Fruit prices: after the Offer step each stall sets one secret whole-dollar price per fruit kind it placed, from $1 to the highest card price among the customers it placed that fruit on; an offer costs the sum of its dice; the winner order is unchanged",
+    "Ceiling rule (owner: not eligible): a die priced above what a card pays for that fruit is not sold to that customer and returns to the rack",
+    "Both changes are switches in DICE_RULES (hiddenRacks, fruitPricing; ceiling out or cap) so the four set-ups A to D run from the same code; the game ships with both on",
+    "Computers plan from their own view only and may use what was publicly seen (dice placed, today's purchases, counts, past results)",
+    "Pass & Play: a cover over the rack of the person whose turn it is",
+    "A four-fruit price panel with each customer's total before confirming; rival racks drawn as blank dice",
+    "Simulator measures for pricing, margins, comebacks and bookkeeping; four-way comparison against REP-168"
+  ],
+  "exclusions": [
+    "Customer counts, the cash-to-stars rule, wholesale capacity and every other Dice Market number",
+    "The standard game, online play, the Market League, the daily game (rules version stays 20)",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Fruit prices, the not-eligible rule, the worked example (apples $4, mangoes $7: $15 and $12) and the unchanged winner order are built and tested",
+      "result": "PASS",
+      "evidence": "tests/dice-prices.test.ts (42 tests) in the full unit run, 2026-12-12; an independent review re-settled 32,727 customers in 1,000 computer games with its own implementation of the rule: 0 mismatches"
+    },
+    {
+      "id": "T2",
+      "text": "A rival's uncommitted dice and its fruit prices never reach another seat or a computer",
+      "result": "PASS",
+      "evidence": "tests/dice-prices.test.ts, tests/dice-ai.test.ts, tests/dice-day.test.ts (identical screens when rivals' unplaced dice are swapped); an independent review compared 899,745 views and 585,594 computer decisions against scrambled hidden state in 240 games: 0 differences"
+    },
+    {
+      "id": "T3",
+      "text": "With both switches off the Dice Market plays exactly as release 1.40.0; the standard game is unchanged",
+      "result": "PASS",
+      "evidence": "Seeded replay fingerprints captured before the change (tests/dice-prices.test.ts); the review replayed standard set-ups and set-up A against the previous commit"
+    },
+    {
+      "id": "T4",
+      "text": "An unfinished 1.40.0 Dice Market game is dropped cleanly; other saves load",
+      "result": "PASS",
+      "evidence": "DICE_VERSION 3 and the staleDiceGame tests; checked by the secrecy review"
+    },
+    {
+      "id": "T5",
+      "text": "Four-way simulations A to D are run and the counts reported",
+      "result": "PASS",
+      "evidence": "REP-169: 1,200 screening games and about 46,000 validation and comparison games, computer-only"
+    },
+    {
+      "id": "T6",
+      "text": "The changes raise contest and sales toward the REP-168 targets",
+      "result": "FAIL",
+      "evidence": "REP-169 section 2: customers fought over 17-30% (before 16-28%, target 30-60%); customers with any sale 76-78% (before 77-81%, target 85-95%); whole cards 58-60% (before 61-64%)"
+    },
+    {
+      "id": "T7",
+      "text": "npm run verify passes on the final code",
+      "result": "PASS",
+      "evidence": "Run on 2026-12-12 on the final source (commit 199e31c plus records): records check, palette, lint, types, 1,669 unit tests, build"
+    },
+    {
+      "id": "T8",
+      "text": "npm run verify:full passes on the final code",
+      "result": "PASS",
+      "evidence": "Run on 2026-12-12 on the final source, exit 0: solo game, league, one-phone hand-over, performance budget 119 ms (limit 200), online match leaks 0, reconnect 5 cycles, quick match of 4 leaks 0 and page errors 0"
+    },
+    {
+      "id": "T9",
+      "text": "Played in a browser at phone size: full game, 6 stalls on a small phone, Pass & Play, a too-dear case; no errors",
+      "result": "PASS",
+      "evidence": "Scripted plays by the builder and again by a reviewer on 2026-12-12 (390x844 4 stalls full game; 360x640 6 stalls; Pass & Play 2 people): 0 page or console errors; Offer, Price and Rush screenshots read. After the review fixes the small-phone screens were re-checked; the tall phone with 6 stalls after the fixes was not"
+    },
+    {
+      "id": "T10",
+      "text": "Played by a person",
+      "result": "NOT RUN",
+      "evidence": "No person has played this build"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-12, brief for two changes to the Dice Market (hidden player shelves; stall-level fruit pricing): \"Present a concise approval proposal before implementation, highlighting any material ambiguity in customer price ceilings. After approval, implement, simulate, refine and deliver a playable release candidate without unnecessary intermediate reporting.\" On the proposal (both changes as switches, release candidate 1.41.0 not published, the not-eligible ceiling rule): \"approved, go ahead with not eligible rule\". Publishing is a separate approval and has not been given.",
+    "date": "2026-12-12"
+  },
+  "delivery": "implemented",
+  "release": "1.41.0 (candidate)",
+  "build": "branch claude/dice-fruit-prices-179704048716075",
+  "reports": [
+    "REP-169"
+  ],
+  "decisions": [
+    "DEC-153"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: a price panel with one price per fruit and each customer's total before you lock",
+      "Dice Market: rival racks are hidden (blank dice show how many); a cover for your rack in Pass & Play",
+      "Simulator: set-ups A to D and measures for pricing, margins, comebacks and table bookkeeping"
+    ],
+    "changed": [
+      "Dice Market: one secret price per fruit kind for the day instead of one asking price per customer",
+      "Dice Market: a die priced above what a card pays for that fruit is not sold to that customer",
+      "Dice Market: Premium Display pays $1 on top for each Fresh die sold, instead of raising the highest asking price",
+      "Computer players plan without seeing rivals' racks"
+    ],
+    "fixed": [],
+    "removed": [
+      "Dice Market: the asking-price sheet per customer (kept in code behind the switch for comparison)"
+    ]
+  },
+  "playerNotes": [
+    "Dice Market: rival racks are now hidden. You see how many dice a stall holds, and each die once it is placed on a customer",
+    "Dice Market: set one secret price per fruit for the day. It applies to every customer you offered that fruit to",
+    "A die priced above what a customer pays is not sold to that customer, so check the totals before you lock",
+    "A Dice Market game you had not finished starts again under the new rules"
+  ]
+}

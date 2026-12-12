@@ -9,6 +9,7 @@ import { shownBoughtCount, shownMarket } from '../../tableShown';
 import { lorryDue } from '../../table';
 import { tokenOnItsWay } from '../../firstShown';
 import { eveningWaitLine } from '../evening';
+import { thenBuys } from '../../diceBuy';
 import { canUndo } from '../turn';
 import type { GameController } from '../useGameController';
 
@@ -54,7 +55,11 @@ export function ActionBar({ c, pl, limit, picker, online }: { c: GameController;
   const dice = diceOn(s.config);
   return (
     <footer class="actionbar">
-      {!quiet && <div class="hint-bar">{beat}</div>}
+      {/* PLAN-146, Dice Market: while the lorry unloads the bar also offers to skip the unloading (a tap anywhere on the
+          table does the same, as before) */}
+      {!quiet && (dice && unloading && !night
+        ? <><div class="hint-bar dz-hint">{drawing ? 'The lorry unloads · who buys first…' : 'The lorry unloads…'}</div><button class="btn ghost dz-skip" onClick={c.hurry}>Tap to skip</button></>
+        : <div class="hint-bar">{beat}</div>)}
       {!busy && s.phase === 'morning' && (votedMe
         ? <div class="hint-bar waiting-dots">Waiting for {waitingFor(humansNotVoted)}</div>
         : picker >= 0 ? <div class="hint-bar">Pick a perk to start buying</div>
@@ -67,11 +72,13 @@ export function ActionBar({ c, pl, limit, picker, online }: { c: GameController;
           <button class={`btn ghost ${after || dice ? 'undo-after' : ''}`} aria-label={after ? `Undo purchases after ${FAVOURS[after].title}` : 'Undo purchases'} disabled={!canUndo(point, s, active, online)} onClick={c.undo}>↶{after ? <small>after {FAVOURS[after].title}</small> : dice && <small>Undo</small>}</button>
           {/* A free fruit to pick is said on the Done button itself: a hint between the two buttons used to push Done
               along and make it narrower, and they keep their places the whole turn. */}
-          <button class="btn primary big" onClick={() => { fx.tap(); c.endBuy(); }}>{bought ? 'Done buying' : 'Skip buying'} <small class="btn-sub">{freeFruit !== null ? 'pick a free piece' : room === 0 ? (diceOn(c.s.config) ? 'rack full' : 'shelf full') : `${more} more allowed`}</small></button>
+          <button class="btn primary big" onClick={() => { fx.tap(); c.endBuy(); }}>{bought ? 'Done buying' : 'Skip buying'} <small class="btn-sub">{freeFruit !== null ? 'pick a free piece' : room === 0 ? (dice ? 'rack full' : 'shelf full') : dice ? `· ${more} left` : `${more} more allowed`}</small></button>
         </>
       )}
       {c.handoffDue && s.phase === 'buy' && <div class="hint-bar" />}
-      {quiet && rivalBuy && <div class="hint-bar">{buyer && <Face who={buyer.avatar} size={22} />} {buyer?.name} is buying…</div>}
+      {quiet && rivalBuy && (dice && buyer
+        ? <div class="hint-bar dz-hint"><span>Waiting for {buyer.name}…</span><small>{thenBuys(s, rivalBeat && c.mover !== null ? c.mover : active)}</small></div>
+        : <div class="hint-bar">{buyer && <Face who={buyer.avatar} size={22} />} {buyer?.name} is buying…</div>)}
       {quiet && s.phase === 'order' && <div class={`hint-bar ${online ? 'waiting-dots' : ''}`}>{online ? `Your bid is in. Waiting for ${waitingFor(humansMissingBids) || 'the others'}` : 'Rivals are bidding for the standing order…'}</div>}
       {quiet && s.phase === 'stall' && <div class={`hint-bar ${online ? 'waiting-dots' : ''}`}>{online ? `${nothingRipe ? 'Nothing ripe to sell' : 'Stall open'}. Waiting for ${waitingFor(humansMissingBids) || 'the others'}` : 'Rivals are filling their crates…'}</div>}
       {quiet && s.phase === 'bid' && <div class={`hint-bar ${online ? 'waiting-dots' : ''}`}>{online ? `Prices sealed. Waiting for ${waitingFor(humansMissingBids) || 'the others'}` : 'Rivals are setting secret prices…'}</div>}

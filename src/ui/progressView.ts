@@ -39,7 +39,7 @@ export function bestSale(s: GameState, viewer: number): BestSale | null {
   if (diceOn(s.config)) {
     for (const d of s.history ?? []) for (const c of d.rush ?? []) {
       const mine = c.winner === viewer ? c.offers.find((o) => o.player === viewer) : undefined;
-      const total = c.paid + c.juice;
+      const total = c.paid + c.juice + (c.premium ?? 0);
       if (!mine || (best && total <= best.total)) continue;
       best = {
         day: d.day,

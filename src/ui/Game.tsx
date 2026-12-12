@@ -1,14 +1,17 @@
 // The game table: lays out the street, the stalls and the market, and the panels for each phase.
 // State and turn logic live in game/useGameController; what is laid out when in game/tableLayout; its parts with a
 // job of their own in game/tableParts; animations in game/animator.
-import { useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { canBuy, diceOn, publicView, type GameState } from '../engine/game';
 import { setDiceMode } from './diceMode';
 import type { OnlineClient } from '../net/client';
 import * as A from './anim';
 import { BEAT } from './motion';
 import { EveningSheet } from './panel';
-import { Market, MyStall, Stalls, diceMarketRows } from './table';
+import { DicePeek, Market, MyStall, Stalls, diceMarketRows, lorryDue } from './table';
+import { BuyStrip, BuyingOrder } from './diceBuy';
+import { tokenOnItsWay } from './firstShown';
+import { heldBuyer, shownMarket } from './tableShown';
 import { fx } from './fx';
 import { useGameController, type GameController } from './game/useGameController';
 import { useStockShown } from './stockShown';
@@ -28,7 +31,7 @@ import { OrderPanel } from './game/panels/OrderPanel';
 import { NightShift } from './game/panels/NightShift';
 import { EventPop, Popovers } from './game/panels/Popovers';
 import { layoutOf, type Layout } from './game/tableLayout';
-import { GameOver, NetStrips, StreetRows, eveningNote, useFirstTime, useReactions, useUnderSheet } from './game/tableParts';
+import { DiceBuyTop, DiceSellTop, GameOver, NetStrips, StreetRows, eveningNote, useFirstTime, useReactions, useUnderSheet } from './game/tableParts';
 import { ReactButton, reactionsOn } from './Reactions';
 
 interface Props {
@@ -80,6 +83,15 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   const crateFrom = useRef<A.Box | null>(null);
   const first = useFirstTime(s, !!online, c.votedMe);
   const rx = useReactions(online, s, viewer);
+  // PLAN-146, Dice Market: the stalls' sheet, opened from the top bar's rank and cash button.
+  const [peek, setPeek] = useState(false);
+  // The sheet does not outlive the screen it was opened on: it is put away when the phone is handed over or another
+  // stall's screen comes up (it used to lie over the next person's buying screen).
+  useEffect(() => { setPeek(false); }, [c.needHandoff, viewer]);
+  // A Dice Market's buying screen may be a page that scrolls (a short phone); the screens after it start at the top.
+  const dice = diceOn(s.config);
+  const dicePage = dice && (s.phase === 'buy' || s.phase === 'order');
+  useEffect(() => { if (dice && !dicePage && typeof window !== 'undefined' && window.scrollY > 0) window.scrollTo(0, 0); }, [dice, dicePage]);
 
   if (c.needHandoff) {
     // The hand-over screen hides the whole table: the last person's crate and price tags go with it (PLAN-099).
@@ -100,6 +112,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   tableWas.current = t.tableOn;
   const mid = middle(t, s, c, !!online);
   covered.current = t.covered;
+  const d = diceNow(s, c, t);
   // A tap on the table hurries what is playing until your next decision (PLAN-081), the rivals' turns included. Not a
   // tap on a button (PLAN-076: Lights out used to skip the whole night when you were the last stall to close). A market
   // box that cannot be bought from lets the tap through (ticket.css), so the lanes count as the table. While a
@@ -111,24 +124,35 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     else c.hurry();
   };
   return (
-    <div class={tableClass(s, t, c.night)} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
-      <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)} />
+    <div class={`${tableClass(s, t, c.night)}${d.buying ? ` dz-buy ${d.opening ? 'dz-opening' : ''}` : ''}`} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
+      <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)}
+        onPeek={d.on && s.players.length > 1 ? () => { fx.tap(); setPeek(!peek); } : undefined} peeking={peek} />
       {c.eventInfo && <EventPop c={c} viewer={viewer} shared={t.together} />}
       {online && <NetStrips c={c} />}
-      <StreetRows s={s} c={c} />
+      {d.buying ? <DiceBuyTop s={s} c={c} me={d.me} opening={d.opening} mine={d.mine} now={d.now} /> : t.dice ? <DiceSellTop s={s} c={c} /> : <StreetRows s={s} c={c} />}
       <div class={`centre ${mid ? 'covered' : ''}`} ref={sheet.centre}>
         {/* Dice Market 2.0: from the Offer step to the end of the rush the customers' board lies here */}
-        {t.dice ? <DiceDay s={s} c={c} /> : market(s, c, t)}
+        {t.dice ? <DiceDay s={s} c={c} /> : market(s, c, t, d.opening)}
         {/* where the picture of a panel that has just left slides off (sheet.ts) */}
         <div class="tk-sheet" ref={sheet.host} aria-hidden="true" />
         {mid}
       </div>
       {/* The stalls: in buying order while they buy (you among them), your rivals the rest of the day (PLAN-085). PLAN-128
           (the owner): under the Wholesale Market, above your shelf, in the page's order as on the screen. */}
-      {t.rivals.length > 0 && <Stalls s={s} viewer={viewer} boards={t.boards} open={t.openRival} off={c.offline.map((x) => x.seat)}
+      {/* PLAN-146, Dice Market: no stalls' row from the morning to the end of the rush. Under the market: who buys first
+          while the lorry unloads, then one line of what the rivals bought. The stalls are a sheet from the top bar.
+          From the Offer step to the end of the rush the board (DiceDay) holds your rack and the main button too. */}
+      {d.buying && s.phase === 'buy' && (
+        <div class="dz-mid">
+          {d.opening ? <BuyingOrder s={s} viewer={viewer} named={c.humans.length > 1} /> : t.rivals.length > 0 && <BuyStrip s={s} viewer={viewer} now={d.now} />}
+        </div>
+      )}
+      {d.on && peek && <DicePeek s={s} viewer={viewer} boards={t.boards} open={t.openRival} off={c.offline.map((x) => x.seat)}
+        onOpen={(p) => c.setRival(t.openRival === p ? null : p)} onCloseRival={() => c.setRival(null)} onClose={() => { c.setRival(null); setPeek(false); }} />}
+      {t.rivals.length > 0 && !d.noRow && <Stalls s={s} viewer={viewer} boards={t.boards} open={t.openRival} off={c.offline.map((x) => x.seat)}
         onOpen={(p) => c.setRival(t.openRival === p ? null : p)} onClose={() => c.setRival(null)}
         mute={online ? (p) => (s.players[p]?.kind === 'human' && reactionsOn() ? { on: rx.mutes.muted(p, s.players[p].name), toggle: () => rx.mutes.toggle(p, s.players[p].name) } : null) : undefined} />}
-      <MyStall s={s} p={viewer} night={c.night ? c.nightSlide : undefined} onCard={c.activeHuman ? c.playCard : undefined} flashCards={c.freeFruit !== null} hidden={t.together} />
+      {!d.noRack && <MyStall s={s} p={viewer} night={c.night ? c.nightSlide : undefined} onCard={c.activeHuman ? c.playCard : undefined} flashCards={c.freeFruit !== null} hidden={t.together} />}
       {/* PLAN-112: the reaction button sits on your shelf's top corner. Not while stocking and pricing (phase 'stall'),
           where it stood over the last row's + button (PLAN-113), and not while a sheet with its own buttons lies over
           the shelf (the standing order's bid, a tie, the evening's choices; PLAN-116, REP-133 B-02). */}
@@ -151,10 +175,10 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
 }
 
 /** The Wholesale Market. The farmer's lorry parks at the market's sign from the morning delivery until buying ends. */
-function market(s: GameState, c: GameController, t: Layout) {
+function market(s: GameState, c: GameController, t: Layout, opening: boolean) {
   const { busy, viewer } = c;
   return (
-    <Market s={s} p={viewer} lorry={t.lorryHere} mover={busy ? c.mover : null}
+    <Market s={s} p={viewer} lorry={t.lorryHere} mover={busy ? c.mover : null} opening={opening}
       note={s.phase === 'evening' && c.activeHuman && !t.eveningChoices ? eveningNote(s, t.evP) : undefined}
       onPick={s.phase === 'buy' && c.activeHuman && !c.handoffDue && (!busy || c.ownBeat) ? c.pickMarket : undefined}
       canPick={(f, pos) => c.freeFruit !== null || !canBuy(s, c.active, f, pos)}
@@ -163,10 +187,42 @@ function market(s: GameState, c: GameController, t: Layout) {
   );
 }
 
+/** PLAN-146: what the Dice Market's own screens need to know of the moment (all false in a standard game). */
+interface DiceNow {
+  /** A Dice Market is on the table. */
+  on: boolean;
+  /** Its buying side is on screen: the morning, the lorry, the stalls' purchases (not at night). */
+  buying: boolean;
+  /** The lorry is still unloading, or the First token is on its way: the market is shut. */
+  opening: boolean;
+  /** The stall on this phone may buy now. */
+  mine: boolean;
+  /** The stall buying, as the table shows it (one whose dice are still travelling counts as buying). */
+  now: number | null;
+  /** The stall whose rack the customers' cards speak of (null: nobody's). */
+  me: number | null;
+  /** No stalls' row on the table (they are a sheet from the top bar), and no rack (the morning, while the lorry
+   *  unloads, and the selling steps, where the board has your rack in its own dock). */
+  noRow: boolean; noRack: boolean;
+}
+function diceNow(s: GameState, c: GameController, t: Layout): DiceNow {
+  const on = diceOn(s.config);
+  const buying = on && !c.night && (s.phase === 'morning' || s.phase === 'order' || s.phase === 'buy');
+  // the selling steps: the board draws the customers, your rack and the main button itself
+  if (!buying) return { on, buying, opening: false, mine: false, now: null, me: null, noRow: on && t.dice, noRack: on && t.dice };
+  const buy = s.phase === 'buy';
+  const opening = buy && (tokenOnItsWay() || (c.busy && !!lorryDue(s, shownMarket(s.market))));
+  const rivalBeat = c.busy && buy && c.mover !== null && !c.ownBeat;
+  const mine = buy && !opening && c.activeHuman && !c.handoffDue && !rivalBeat && (!c.busy || c.ownBeat);
+  const now = buy ? (c.busy ? c.mover : null) ?? heldBuyer() ?? s.order[s.turn] ?? null : null;
+  const person = s.players[c.viewer]?.kind === 'human' && !t.together && !c.handoffDue;
+  return { on, buying, opening, mine, now, me: person ? c.viewer : null, noRow: true, noRack: s.phase === 'morning' || opening };
+}
+
 /** The table's classes: the phase, the first-game tip's room, the round table, the night, the last days. */
 function tableClass(s: GameState, t: Layout, night: boolean): string {
   // PLAN-142: a Dice Market's table shares a phone's height its own way (dice.css: the market keeps a least height)
-  return `game gx tkt ${diceOn(s.config) ? `dice-table ${s.players.length > 4 ? 'dice-many' : ''} ${t.dice ? 'dd-on' : ''}` : ''} ph-${s.phase} ${t.coach && (s.phase === 'stall' || s.phase === 'bid') ? 'coach-row' : ''} ${t.tableOn ? 'table-up' : ''}${night ? 'is-night' : ''} ${s.config.days - s.day < 3 ? 'finale' : ''} ${s.day === s.config.days ? 'final-day' : ''}`;
+  return `game gx tkt ${diceOn(s.config) ? `dice-table ${s.players.length > 4 ? 'dice-many' : ''} ${t.dice ? 'dd-on' : ''}` : ''} ph-${s.phase} ${t.coach && (s.phase === 'stall' || s.phase === 'bid' || t.dice) ? 'coach-row' : ''} ${t.tableOn ? 'table-up' : ''}${night ? 'is-night' : ''} ${s.config.days - s.day < 3 ? 'finale' : ''} ${s.day === s.config.days ? 'final-day' : ''}`;
 }
 
 /** The middle of the table: the Wholesale Market, with the card or decision of the moment on top of it (the morning

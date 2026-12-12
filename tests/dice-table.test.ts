@@ -24,7 +24,7 @@ describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', 
     expect(rackPieces(stock)).toEqual([{ f: 'blueberry', pos: 2 }, { f: 'apple', pos: 5 }, { f: 'apple', pos: 1 }, { f: 'apple', pos: 1 }]);
     expect(rackWords(stock)).toBe('1 blueberry showing 3, 1 apple showing 6, 2 apples showing 2');
   });
-  it('every shelf is public in a Dice Market; the standard game still hides shelves', () => {
+  it('with open racks (PLAN-145 set-up A) every shelf is public in a Dice Market; hidden racks, the rule now, blank a rival\'s; the standard game still hides shelves', () => {
     const owns = (s: GameState, p: number) => Object.values(s.players[p].stock).some((t) => t.some((n) => n > 0));
     // while stalls buy, once a stall has bought something
     const at = (c: GameConfig): GameState => {
@@ -32,11 +32,18 @@ describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', 
       for (let i = 0; i < 300 && !(s.phase === 'buy' && s.players.some((_, p) => owns(s, p))); i++) s = s.phase === 'morning' ? beginBuying(s) : s.phase === 'reveal' ? finishReveal(s) : aiStep(s)!;
       return s;
     };
-    const dice = at(config(3, 8));
+    const dice = at(config(3, 8, { diceRules: { hiddenRacks: false } }));
     const seat = dice.players.findIndex((_, p) => !owns(dice, p));
     const seen = publicView(dice, Math.max(0, seat));
     dice.players.forEach((pl, i) => expect(seen.players[i].stock).toEqual(pl.stock));
     expect(dice.players.some((_, i) => i !== Math.max(0, seat) && owns(dice, i))).toBe(true);
+    // PLAN-145, the rule by default: a rival's rack is blank, and how many dice it holds is public
+    const shut = at(config(3, 8));
+    const me = Math.max(0, shut.players.findIndex((_, p) => !owns(shut, p)));
+    expect(shut.players.some((_, i) => i !== me && owns(shut, i))).toBe(true);
+    const view = publicView(shut, me);
+    view.players.forEach((pl, i) => { if (i !== me) expect(owns(view, i)).toBe(false); else expect(pl.stock).toEqual(shut.players[i].stock); });
+    expect(view.rackCount).toEqual(shut.players.map((pl) => Object.values(pl.stock).reduce((a, t) => a + t.reduce((x, y) => x + y, 0), 0)));
     const std = at(config(3, 8, { dice: undefined }));
     const stdSeat = Math.max(0, std.players.findIndex((_, p) => !owns(std, p)));
     expect(std.players.some((_, i) => i !== stdSeat && owns(std, i))).toBe(true);

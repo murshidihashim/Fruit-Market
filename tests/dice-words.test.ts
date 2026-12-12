@@ -48,7 +48,11 @@ describe('the first-game coach in a Dice Market', () => {
     expect(DICE_TIPS.map((t) => t.id)).toEqual(TIPS.map((t) => `dice-${t.id}`));
     for (const t of DICE_TIPS) expect(`${t.title} ${t.text}`, t.id).not.toMatch(OLD);
     expect(DICE_TIPS.find((t) => t.id === 'dice-day2')!.text).toContain('most stars');
-    expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('most dice, then the lowest asking price');
+    expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('most dice, then the lowest total');
+    // PLAN-145: hidden racks and one price for each fruit
+    expect(DICE_TIPS.find((t) => t.id === 'dice-bid')!.text).toMatch(/one price for each fruit/);
+    expect(DICE_TIPS.find((t) => t.id === 'dice-bought')!.text).toMatch(/only how many dice you hold/);
+    for (const t of DICE_TIPS) expect(`${t.title} ${t.text}`, t.id).not.toMatch(/asking price|every stall can see/);
   });
   it('shows the mode\'s tips in a Dice Market game and the standard ones in a standard game', () => {
     const dice = newGame(config(4, 3));
@@ -95,6 +99,14 @@ describe('How to play for a Dice Market', () => {
     for (const step of ['Offer', 'Price', 'Rush']) expect(html).toContain(`<h3 class="ht-h3">${step}</h3>`);
     expect(html).toContain('Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel Chef 2, Influencer 2');
     expect(toStaticHtml(h(DiceHowTo, {}))).not.toMatch(/crate|cheapest/i);
+    // PLAN-145: hidden racks, one price for each fruit with the worked example, the too-dear rule, Premium Display
+    expect(html).toContain('<h3 class="ht-h3">Hidden racks</h3>');
+    expect(html).toMatch(/see <b>how many<\/b> dice you hold, not which fruit or how fresh/);
+    expect(html).toContain('<b>one price for each fruit</b>');
+    expect(html).toContain('You price apples $4 and mangoes $7. Two apples and a mango cost $15. Three apples cost $12.');
+    expect(html).toMatch(/they do not count, are not sold, and come back to your rack/);
+    expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for each Fresh die you sell (never from a guest)`);
+    expect(html).not.toMatch(/asking price|open to the table/);
   });
   it('the standard book keeps its seven pages and links to the Dice Market page from its first', () => {
     expect(PAGES).toHaveLength(7);

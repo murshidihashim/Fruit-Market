@@ -71,8 +71,8 @@
     "evidence": "Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\" Taken as approval to build this rule for the Dice Market trial. Publishing is a separate approval.",
     "date": "2026-12-11"
   },
-  "delivery": "implemented",
-  "release": "1.40.0 (candidate; 1.39.0 was not published)",
+  "delivery": "released",
+  "release": "1.40.0 (1.39.0 was not published)",
   "build": "branch claude/mark-1.38.0-published-179698144610165",
   "reports": [
     "REP-166"

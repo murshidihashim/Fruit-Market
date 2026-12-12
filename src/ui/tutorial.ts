@@ -29,11 +29,11 @@ export const TIPS: Tip[] = [
 const DICE = 'dice-';
 export const DICE_TIPS: Tip[] = [
   { id: `${DICE}morning`, title: 'Morning', text: 'Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s. Tap Start buying.' },
-  { id: `${DICE}buy`, title: 'Your turn to buy', text: 'Tap a die to buy it. Its number is the days it has left; older dice cost less. Buy what today’s customers want: fill a whole card and you win its stars.' },
-  { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack, where every stall can see it. Tap Done buying when you\'re finished.' },
-  { id: `${DICE}stall`, title: 'Offer your dice', text: 'Tap a die on your rack, then a customer that lights up. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
-  { id: `${DICE}bid`, title: 'Secret asking prices', text: 'Set one asking price for each customer you offered dice to: the total for all your dice there. Rivals see it only at the rush. When two stalls offer as many dice, the lower price wins.' },
-  { id: `${DICE}reveal`, title: 'The rush', text: 'Each customer buys from one stall: the most dice, then the lowest asking price, then the fresher dice. Fill the whole card and you keep it, with its stars. Dice that lose go back to their rack.' },
+  { id: `${DICE}buy`, title: 'Your turn to buy', text: 'Tap a price tag in the market to buy that die. Its number is the days it has left; older dice cost less. Tap a customer to see what the card costs to fill: fill a whole card and you win its stars.' },
+  { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack. Rivals saw you buy it; after today they see only how many dice you hold. Tap Done buying when you\'re finished. Your cash, top right, opens the list of stalls.' },
+  { id: `${DICE}stall`, title: 'Offer your dice', text: 'Tap a die on your rack, then a tray that lights up under a customer. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
+  { id: `${DICE}bid`, title: 'Secret prices', text: 'Set one price for each fruit you offered. It is the same for every customer, and each customer\'s total is worked out for you. Price a fruit above what a card pays and those dice come back unsold. Rivals see your prices only at the rush.' },
+  { id: `${DICE}reveal`, title: 'The rush', text: 'Each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. Fill the whole card and you keep it, with its stars. Dice that lose go back to their rack.' },
   { id: `${DICE}evening`, title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
   { id: `${DICE}day2`, title: 'From Day 2', text: 'From now on the poorest stall buys first, then the others clockwise. The most stars after the last day wins; level on stars, the most cash.' },
 ];

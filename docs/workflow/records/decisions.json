@@ -3784,11 +3784,61 @@
         "evidence": "Owner, 2026-12-11, brief \"FRUIT MARKET, DICE MARKET 2.0: Rapid Implementation & Balance Optimisation\": \"Once I approve it, proceed autonomously through implementation, simulation, refinement and UI development. Do not stop for further approvals unless a material change to the approved core gameplay rules is necessary. Do not publish to the live production site without explicit approval.\" Then, on the proposal: \"straight into replacing current dice market mode, guest giving stars\"",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-144",
       "reviewTrigger": "After the owner or other people have played it; and before publishing. Open for the owner (REP-168 section 7): price has little bite because cash only breaks ties; only 16-28% of customers are fought over; the leader after Day 3 nearly always wins. Each fix offered there changes a core rule and needs the owner's decision.",
       "reports": [
         "REP-168"
+      ]
+    },
+    {
+      "id": "DEC-153",
+      "title": "Dice Market: hidden racks and one secret price per fruit, with a not-eligible ceiling",
+      "question": "Should a stall's uncommitted fruit be hidden, and should price be set per fruit kind for the whole stall instead of per customer?",
+      "choice": "Both, as two switches that default on. Hidden racks: rivals see the count only; a die is public once placed on a customer; losing dice go back hidden. Fruit prices: one secret whole-dollar price per fruit kind a stall placed today, from $1 to the highest card price among its customers for that fruit; an offer costs the sum of its dice; winner order unchanged (most dice, lowest total, fresher dice, Haggler, buying order). Ceiling: a die priced above what a card pays for that fruit is not eligible for that customer and returns to the rack. Premium Display pays $1 on top per Fresh die sold in place of raising a ceiling.",
+      "rationale": "Owner, 2026-12-12: \"approved, go ahead with not eligible rule\", on a proposal that named three ceiling rules (not eligible, capped, whole offer refused). Measured in about 46,000 computer-only games (REP-169): the capped rule gives the same results as not eligible to within a point; the not-eligible rule touches under 1% of offers.",
+      "impact": {
+        "player": "Dice Market only. Less to read on the table, one to four prices a day in place of one per customer. An unfinished Dice Market game restarts. In computer-only games: whole cards 58-60% (before 61-64%), cash at the end $21-33 (before $26-38), prices at the $1 floor 21-35% (before 4-6%).",
+        "technical": "src/engine/game.ts (hiddenRacks, fruitPricing, ceiling in DICE_RULES; offerAt, submitPrices with unit prices, hideRacks; DICE_VERSION 3), src/engine/ai.ts (dicePrices, estimates of unseen dice), src/ui (PricePanel, HiddenRack, Pass & Play cover), scripts/dice-sim.ts. Rules version stays 20.",
+        "data": "None. A Dice Market game sends no match record."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12, brief for two changes to the Dice Market (hidden player shelves; stall-level fruit pricing): \"Present a concise approval proposal before implementation, highlighting any material ambiguity in customer price ceilings. After approval, implement, simulate, refine and deliver a playable release candidate without unnecessary intermediate reporting.\" On the proposal (both changes as switches, release candidate 1.41.0 not published, the not-eligible ceiling rule): \"approved, go ahead with not eligible rule\". Publishing is a separate approval and has not been given.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-145",
+      "reviewTrigger": "After the owner has played it, and before publishing. Open for the owner (REP-169 section 4): neither change lifts contest or sales; computers price a contested fruit at $1 or at the top; the Hard computer is no stronger than Normal; Premium Display is stronger than before.",
+      "reports": [
+        "REP-169"
+      ]
+    },
+    {
+      "id": "DEC-154",
+      "title": "Dice Market screens rebuilt to the owner's fourth drawing, and published in 1.41.0",
+      "question": "Should the Dice Market screens be rebuilt to the fourth round of drawings and published together with the hidden racks and fruit prices of PLAN-145?",
+      "choice": "Yes. Build the drawings (screens only), let customer cards scroll sideways at full size when there are more than fit, and publish as 1.41.0. Departures from the drawing, decided by the builder and reported: no put-back cross on each die (Undo stays); days with three or more ages of a fruit show rows inside a crate; on a small phone the buying page scrolls down to the price tags.",
+      "rationale": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved. The put-back cross would be a new ability, which is a rule change outside this approval.",
+      "impact": {
+        "player": "Dice Market only. Every screen of a Dice Market day looks different; what a player can do is the same. Hidden racks and one price per fruit (PLAN-145) reach players in the same release.",
+        "technical": "src/ui: new diceBuy, dicePoster, diceSell (tsx and css); changes in table.tsx, Game.tsx, DiceDay.tsx, dice.css, tutorial.ts and four test files. No engine, server or network change; rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-146",
+      "reviewTrigger": "After the owner has played it on a phone. Open: the put-back cross; evening rows under 44 px; five-age crates; text under 11 px in the TOMORROW strip; the balance questions of REP-169 section 4.",
+      "reports": [
+        "REP-170"
       ]
     }
   ],
@@ -5520,6 +5570,22 @@
     {
       "at": "2026-12-12 04:40",
       "text": "PLAN-144 close-out. An independent review of the finished build found three defects, all fixed with tests in commit 9a0ecfc: the morning lorry card could be missing or name the wrong lorry in a Dice Market at 2 and 3 stalls, tomorrow's lorry was shown one die short per fruit, and a partial price-table override in the simulator dropped the default table. It found nothing that changes a game outside the Dice Market. npm run verify: PASS (1,582 tests). npm run verify:full: the first clean run FAILED on the performance budget alone (240 and 251 ms against 200); a later run on its own PASSED (158 ms; online leak checks 0). Side by side on this machine the new build's slowest moment is 151-164 ms and the previous build's 124-150 ms; no single cause was found in the shared screens or styles, so the margin on this noisy machine is thinner and CI on main decides. A second browser game after the fix: 0 errors. The branch's commits were re-made with the owner as author and a verifiable committer (same content) and pushed. Not published; no pull request. Still not run: play by a person, a real phone."
+    },
+    {
+      "at": "2026-12-12 08:20",
+      "text": "Owner: \"push it live\", then \"whats taking so long, just push it live\". Release 1.40.0 (PLAN-143, PLAN-144) published: pull request 50 checks PASS (full suite and Android build), squash-merged to main as 0cc07dd, Deploy LIVE game run 63 PASS (verify and smoke test), tag v1.40.0, the live site serves 1.40.0. The live deploy was started on the owner's second instruction before the full suite on main had finished; the same content had passed it on the pull request. The Android build on main failed once on a download server's rate limit (status 429) and was re-run. Published without play by a person and with three balance targets missed (REP-168)."
+    },
+    {
+      "at": "2026-12-12 10:40",
+      "text": "Owner's brief of 2026-12-12 for hidden player shelves and stall-level fruit pricing, then \"approved, go ahead with not eligible rule\". Built as PLAN-145 / DEC-153 on branch claude/dice-fruit-prices-179704048716075 as release candidate 1.41.0, not published: engine, computers, simulator, screens, two independent reviews (no secrecy or rule fault; four small findings, three fixed, one left as a balance observation). The usual working branch name still holds old merged history on GitHub and could not be overwritten, so a new branch was used. Four-way simulation (REP-169): neither change moves contest or sales by more than about two points; fruit prices push 21-35% of prices to $1; blanket discounting stops being a winning style (28% of wins to 6%); hidden racks cost the computers about three points of whole cards. The release 1.40.0 published record rides on this branch."
+    },
+    {
+      "at": "2026-12-12 11:20",
+      "text": "PLAN-145: npm run verify PASS (1,669 tests) and npm run verify:full PASS (performance budget 119 ms, online leak checks 0) on the final source. Release candidate 1.41.0 stays unpublished; play by a person NOT RUN."
+    },
+    {
+      "at": "2026-12-12 18:55",
+      "text": "Owner on the fourth drawings: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\"; after a restart stopped the work: \"yes resume the fixes and push it live\". Built as PLAN-146 / DEC-154 (screens only) on branch claude/dice-fruit-prices-179704048716075, commits f1479cd to 2e81525: two builders, two independent reviews, two fix rounds, two further independent checks, and four last small fixes. npm run verify PASS at 2e81525 (1,712 tests). The standard game compared identical to the build before this work. Not built from the drawing: the put-back cross on each die. verify:full and play by a person NOT RUN at this entry. Release 1.41.0 now carries PLAN-145 and PLAN-146."
     }
   ]
 }

@@ -36,7 +36,8 @@ export async function playDiceRush(g: GameState): Promise<void> {
     setDiceRush(i + 1);
     if (card.winner !== null) {
       fx.coin();
-      void payCash(card.winner, card.paid + card.juice);
+      // (the Juice Bar's tip and, PLAN-145, the Premium Display's bonus are paid on top of the price)
+      void payCash(card.winner, card.paid + card.juice + (card.premium ?? 0));
     }
     if (!A.hurried()) await A.hold(card.offers.length ? DICE_RUSH.customer : DICE_RUSH.empty);
   }

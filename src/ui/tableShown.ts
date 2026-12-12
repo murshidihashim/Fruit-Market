@@ -103,6 +103,14 @@ export function shownShelf(player: number, real: Stock): Stock {
   return Object.fromEntries((Object.keys(real) as FruitId[]).map((f) => [f, real[f].map((n, pos) => Math.max(0, n + (m.get(at(f, pos)) ?? 0)))])) as Stock;
 }
 
+/** How many more pieces a stall's shelf is drawn with than it holds, in all (negative while bought pieces are still on
+ *  their way). PLAN-145: a hidden rack is drawn from its count alone. */
+export function shelfShift(player: number): number {
+  let by = 0;
+  for (const n of held?.shelf.get(player)?.values() ?? []) by += n;
+  return by;
+}
+
 /** A stall's "bought today" marks are drawn with `by` more pieces of a fruit than it bought (fewer when negative). */
 export function shiftBought(player: number, f: FruitId, by: number): void {
   if (!by) return;

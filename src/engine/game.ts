@@ -58,9 +58,10 @@ export interface GameConfig {
    *  and the server's leaderboard, never by the rules. */
   sprint?: boolean;
   /** Dice Market 2.0 (it replaced the PLAN-137 trial): fruit is a die whose number is the days it has left (the shelf
-   *  position plus one). Stalls place dice against customers in the open, one a turn, then each sets one secret asking
-   *  price for every customer it offered to; a customer buys from one stall, and the stall with the most customer
-   *  stars (VP) wins. Offline only. Absent or false, the game plays as it always has. */
+   *  position plus one). Stalls place dice against customers in the open, one a turn, then each sets its secret prices
+   *  (PLAN-145: one unit price per fruit kind it placed; before, one asking price per customer); a customer buys from
+   *  one stall, and the stall with the most customer stars (VP) wins. Offline only. Absent or false, the game plays as
+   *  it always has. */
   dice?: boolean;
   /** Dice Market 2.0: numbers to use instead of DICE_RULES for this game (a balance simulation's lever). Only the
    *  parts given are replaced; read through `diceRules`. Ignored outside a Dice Market. */
@@ -204,8 +205,9 @@ export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCr
  *  at one of today's walk-ins (they are all face up). */
 export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade', 'scout'];
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
- *  progress without it was played under the trial's rules and cannot be continued: see `staleDiceGame`. */
-export const DICE_VERSION = 2;
+ *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
+export const DICE_VERSION = 3;
 
 /** Dice Market 2.0: every number of the mode, in one place. A game may replace any of them through
  *  `GameConfig.diceRules` (see `diceRules`); nothing in the mode reads a number from anywhere else, except what a perk,
@@ -266,6 +268,17 @@ export interface DiceSettings {
   cardVp: Record<string, number>;
   /** Is the mode's own set of 12 extra customer cards in the deck (48 cards) or not (36)? */
   extraCards: boolean;
+  /** PLAN-145: a stall's dice are hidden from the other stalls until it places them on a customer (how many it holds
+   *  stays public). False: every rack stands open, as before. Only what a view holds changes (see `publicView`). */
+  hiddenRacks: boolean;
+  /** PLAN-145: in the Price step a stall sets one secret unit price for each fruit kind it placed today (`submitPrices`
+   *  with `FruitPrices`); an offer's total is the sum of the unit prices of its dice. False: one asking price per
+   *  customer (`submitAsks`), as before. */
+  fruitPricing: boolean;
+  /** PLAN-145, with `fruitPricing`: a card pays at most its own price for a die. 'out' (the rule): dice of a fruit the
+   *  stall priced above the card's price are not eligible for that customer. 'cap' (simulations only): every die is
+   *  eligible and is paid the lower of the unit price and the card's price. */
+  ceiling: 'out' | 'cap';
 }
 
 export const DICE_RULES: DiceSettings = {
@@ -304,7 +317,16 @@ export const DICE_RULES: DiceSettings = {
   vp: { base: 1, big: 1, mangoes: 1, fresh: 1, max: 3 },
   cardVp: { 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 },
   extraCards: true,
+  hiddenRacks: true,
+  fruitPricing: true,
+  ceiling: 'out',
 };
+
+/** PLAN-145: are the stalls' uncommitted dice hidden from each other in this game? (Never outside a Dice Market.) */
+export const rackHidden = (c: GameConfig): boolean => diceOn(c) && diceRules(c).hiddenRacks;
+/** PLAN-145: does this game price by fruit kind (one unit price per fruit) in the Price step? False: one asking price
+ *  per customer. (Never outside a Dice Market.) */
+export const fruitPricingOn = (c: GameConfig): boolean => diceOn(c) && diceRules(c).fruitPricing;
 
 /** What a game may replace in DICE_RULES: any top-level number, and any part of the cost table, the stars and the
  *  Sharp Ears tip. */
@@ -391,6 +413,9 @@ const DICE_PRICED = new WeakMap<DiceSettings, CustomerCard[]>();
 export interface Placement { player: number; customer: number; fruit: FruitId; pos: number }
 /** Dice Market 2.0, the Price step: a stall's one asking price for everything it offered a customer. */
 export interface Ask { customer: number; price: number }
+/** PLAN-145, the Price step with `fruitPricing`: a stall's secret unit prices, one whole-dollar price for each fruit
+ *  kind it placed today. The same price holds for every customer it offered that fruit to. */
+export type FruitPrices = Partial<Record<FruitId, number>>;
 
 /** What decided who a Dice Market customer bought from, in the order the rule looks: the most dice, the lowest asking
  *  price, the highest total on the dice, the Haggler, the earlier stall in today's buying order. 'alone': one offer. */
@@ -401,6 +426,15 @@ export interface RushOffer {
   player: number; dice: { fruit: FruitId; pos: number }[]; count: number; ask: number;
   /** The total of the numbers on the offered dice. */
   total: number; won: boolean; why: RushReason;
+  /** PLAN-145 (`fruitPricing`): the dice placed here that were too dear for this customer (the stall's unit price for
+   *  the fruit is above the card's price). They are not in `dice`, `count`, `ask` or `total`, were not sold and went
+   *  back to the rack. Absent when there are none. An offer with no eligible die at all is still listed (`count` 0,
+   *  `ask` 0, never `won`; its `why` is 'quantity' behind a winner, 'alone' when nobody won) so a screen can say so. */
+  out?: { fruit: FruitId; pos: number }[];
+  /** PLAN-145 (`fruitPricing`): the stall's unit price for each fruit kind it placed on this customer, as it set it
+   *  (`ask` is the sum over the eligible dice; under the 'cap' rule each die counts the lower of this and the card's
+   *  price). */
+  unit?: FruitPrices;
 }
 /** A Dice Market customer's whole result in the rush, in row order (`DayResult.rush`). */
 export interface RushCard {
@@ -418,6 +452,9 @@ export interface RushCard {
   paid: number;
   /** ... and what its Juice Bar added on top. */
   juice: number;
+  /** PLAN-145 (`fruitPricing`): what the winner's Premium Display added on top (`premiumAsk` for each Fresh die sold;
+   *  never from a guest). Absent when nothing. */
+  premium?: number;
   /** Every piece on the card was filled by the winner: it keeps the card and its stars. */
   complete: boolean;
   /** Stars the winner got (0 for a part order). */
@@ -617,6 +654,13 @@ export interface GameState {
    *  deciding; a stall with no offer has an empty list from the start). Secret: in a view made for one stall
    *  (publicView) a rival's list is emptied until every price is in. */
   asks?: (Ask[] | null)[];
+  /** PLAN-145, the Price step with `fruitPricing`: each stall's unit prices (null: still deciding; a stall with no
+   *  offer has an empty set from the start). Secret exactly like `asks`: in a view made for one stall a rival's set is
+   *  emptied until every price is in. `asks` is then worked out from it (each customer's total). */
+  fruitAsks?: (FruitPrices | null)[];
+  /** PLAN-145, hidden racks: how many dice each stall holds (green ones included). Public. Only set on a view made
+   *  for one stall (publicView), where a rival's shelf shows just the dice it has placed. */
+  rackCount?: number[];
   /** Dice Market 2.0: customer cards (indexes into `customerCards`) that came and were not completed. When the deck
    *  runs out they are shuffled to make a new one; a completed card is in neither (its winner keeps it). */
   customerDiscard?: number[];
@@ -1768,7 +1812,8 @@ export function publicView(state: GameState, seat: number, memory: boolean | 'to
   if (s.tieAsk) s.tieAsk = s.tieAsk.slice(0, 1);
   s.players.forEach((pl, i) => {
     if (i === seat) return;
-    // Dice Market: every stall's rack stands open on the table, so every shelf is public.
+    // Dice Market: every stall's rack stands open on the table, so every shelf is public (PLAN-145: unless the racks
+    // are hidden; `hideDiceSecrets` then blanks them).
     if (diceOn(s.config)) { /* the shelf is kept */ }
     else if (memory === 'today') pl.stock = boughtStock(pl);
     else if (!memory) for (const f of FRUITS) pl.stock[f] = pl.stock[f].map(() => 0);
@@ -1777,7 +1822,7 @@ export function publicView(state: GameState, seat: number, memory: boolean | 'to
       if (s.crates?.[i]) s.crates[i] = {};
     }
   });
-  if (diceOn(s.config)) hideDiceSecrets(s, seat);
+  if (diceOn(s.config)) hideDiceSecrets(s, seat, memory);
   return s;
 }
 
@@ -1787,8 +1832,11 @@ export function publicView(state: GameState, seat: number, memory: boolean | 'to
  * list is null while it decides and empty once it has); the order of every deck; and the front of a walk-in still
  * face down for this stall (only the fruit kinds on its back stay: no name, numbers, prices, type or stars).
  */
-function hideDiceSecrets(s: GameState, seat: number) {
+function hideDiceSecrets(s: GameState, seat: number, memory: boolean | 'today') {
   if (s.phase === 'bid' && s.asks) s.asks = s.asks.map((a, i) => (i === seat || a === null ? a : []));
+  if (s.phase === 'bid' && s.fruitAsks) s.fruitAsks = s.fruitAsks.map((a, i) => (i === seat || a === null ? a : {}));
+  if (rackHidden(s.config)) hideRacks(s, seat, memory);
+  else delete s.rackCount;
   // A card still face down for this stall is folded into the deck list: otherwise the deck's contents alone would
   // name it (every card that is neither in the deck, in the row, discarded nor collected). The list is then "the
   // cards this stall has not seen the front of", in no order.
@@ -1812,6 +1860,31 @@ function hideDiceSecrets(s: GameState, seat: number) {
   };
   s.queue = s.queue.map(back);
   s.nextQueue = s.nextQueue.map(back);
+}
+
+/**
+ * PLAN-145, hidden racks: a rival's dice are secret until it places them on a customer. In a view made for `seat`,
+ * every other stall's shelf holds only the dice it has standing on customers (the Offer and Price steps; once the
+ * rush is settled the dice that did not sell are back on its hidden rack, and what sold is in the results), and
+ * `rackCount` says how many dice each stall really holds. Buying is done in the open: while stalls buy, what a rival
+ * took today stays on show (`boughtFruit`); a view with `memory` keeps it all day and adds those dice to the shelf
+ * (the larger of the two counts in each space), as a stall that watched today's buying would know them. Nothing older
+ * is ever kept. The Shade Cloth's fruit is blanked too: it names a fruit the stall holds.
+ */
+function hideRacks(s: GameState, seat: number, memory: boolean | 'today') {
+  s.rackCount = s.players.map((pl) => count(pl.stock));
+  const offering = s.phase === 'stall' || s.phase === 'bid';
+  s.players.forEach((pl, i) => {
+    if (i === seat) return;
+    const known = memory ? boughtStock(pl) : null;
+    for (const f of FRUITS) pl.stock[f] = pl.stock[f].map((_, pos) => known?.[f][pos] ?? 0);
+    if (offering) {
+      const mine = (s.placements ?? []).filter((x) => x.player === i);
+      for (const f of FRUITS) pl.stock[f] = pl.stock[f].map((n, pos) => Math.max(n, mine.filter((x) => x.fruit === f && x.pos === pos).length));
+    }
+    if (!memory && s.phase !== 'buy') delete pl.boughtFruit;
+    if (pl.shade !== undefined) pl.shade = null;
+  });
 }
 
 /** Fruit a shop has out for sale today. */
@@ -1844,8 +1917,14 @@ export function validatePrices(s: GameState, p: number, posts: Post[]): string |
   return null;
 }
 
-export function submitPrices(state: GameState, p: number, posts: Post[]): GameState {
-  // A Dice Market has no price per fruit: its 'bid' step is one asking price per customer (submitAsks).
+/** The Price step. Standard game: a shop's secret price per fruit it put out (`posts`). Dice Market with
+ *  `fruitPricing` (PLAN-145): a stall's secret unit price per fruit kind it placed (`FruitPrices`; see
+ *  `submitFruitPrices`). */
+export function submitPrices(state: GameState, p: number, posts: Post[] | FruitPrices): GameState {
+  if (!Array.isArray(posts)) return submitFruitPrices(state, p, posts);
+  // A Dice Market takes no list of posts: its 'bid' step is one unit price per fruit kind placed (`FruitPrices`) or,
+  // with `fruitPricing` off, one asking price per customer (submitAsks).
+  if (fruitPricingOn(state.config)) throw new RuleError('Set a price for each fruit you offered');
   if (diceOn(state.config)) throw new RuleError('Set an asking price for each customer');
   requireActive(state, p, 'bid');
   const s = clone(state);
@@ -1860,7 +1939,10 @@ export function submitPrices(state: GameState, p: number, posts: Post[]): GameSt
 // After buying, the phases keep the standard game's names so the app's flow is the same:
 //   'stall'  the Offer step. In today's buying order, round and round, the stall whose turn it is places ONE die from
 //            its rack against one customer, or passes (final for the day). Everything is public as it happens.
-//   'bid'    the Price step. Every stall with an offer secretly sets one whole-dollar asking price per customer.
+//   'bid'    the Price step. Every stall with an offer secretly sets its prices. PLAN-145 (`fruitPricing`): one
+//            whole-dollar unit price per fruit kind it placed, the same for every customer; a die priced above a
+//            card's own price is not eligible for that customer (`ceiling` 'out'). With `fruitPricing` off: one
+//            whole-dollar asking price per customer.
 //   'reveal' the rush. Customers are settled one at a time in row order; each buys from one stall.
 
 /** Empties the day's offer state (at dawn and when the reveal is finished). */
@@ -1869,6 +1951,7 @@ function clearOffers(s: GameState) {
   s.offerPassed = s.players.map(() => false);
   delete s.offerTurn;
   delete s.asks;
+  delete s.fruitAsks;
 }
 
 /** The Offer step opens: nobody has placed or passed; the first stall in today's buying order that can place is up. */
@@ -1994,6 +2077,7 @@ export function passOffer(state: GameState, p: number): GameState {
 function startAsks(s: GameState) {
   s.phase = 'bid';
   s.asks = s.players.map((_, p) => (placedBy(s, p).length ? null : []));
+  if (fruitPricingOn(s.config)) s.fruitAsks = s.asks.map((a) => (a === null ? null : {}));
   mirrorSteps(s);
   if (s.asks.every((a) => a !== null)) resolveDice(s);
 }
@@ -2010,13 +2094,14 @@ export function cardPrice(s: GameState, c: Customer, f: FruitId): number {
   return w ? effectiveMax(s, w, c.generous) : 0;
 }
 
-/** The lowest asking price for a customer. */
+/** The lowest asking price for a customer (PLAN-145, `fruitPricing`: the lowest unit price for a fruit). */
 export function minAsk(s: GameState): number {
   return diceRules(s.config).minAsk;
 }
 
 /** The highest price stall `p` may ask this customer for what it has offered: the card's price today for each die
- *  placed; a Premium Display adds `premiumAsk` for each Fresh die (never for a guest). 0 with no offer. */
+ *  placed; a Premium Display adds `premiumAsk` for each Fresh die (never for a guest). 0 with no offer. Only the
+ *  one-price-per-customer rule (`fruitPricing` off) reads it; with `fruitPricing` see `fruitPriceMax` and `offerAt`. */
 export function maxAsk(s: GameState, p: number, customerId: number): number {
   const c = rowCustomer(s, customerId);
   if (!c) return 0;
@@ -2045,11 +2130,12 @@ export function validateAsks(s: GameState, p: number, asks: Ask[]): string | nul
 
 export function canSubmitAsks(s: GameState, p: number, asks: Ask[]): string | null {
   if (!diceOn(s.config) || s.phase !== 'bid' || !s.asks || !s.players[p]) return 'Not now';
+  if (fruitPricingOn(s.config)) return 'Set a price for each fruit you offered';
   if (s.asks[p] !== null) return 'Your prices are in';
   return validateAsks(s, p, asks);
 }
 
-/** The Price step: stall `p`'s asking prices, in secret. They cannot be changed. Every stall still deciding may send
+/** The Price step (with `fruitPricing` off): stall `p`'s asking prices, in secret. They cannot be changed. Every stall still deciding may send
  *  its prices, in any order; when the last is in, all are shown together and the rush is settled. */
 export function submitAsks(state: GameState, p: number, asks: Ask[]): GameState {
   const why = canSubmitAsks(state, p, asks);
@@ -2059,6 +2145,114 @@ export function submitAsks(state: GameState, p: number, asks: Ask[]): GameState 
   mirrorSteps(s);
   if (s.asks!.every((a) => a !== null)) resolveDice(s);
   return s;
+}
+
+// ----- PLAN-145: one unit price per fruit kind (`fruitPricing`) -----
+
+/** The fruit kinds stall `p` has placed on customers today, in FRUITS order: it owes one unit price for each. */
+export function priceFruits(s: GameState, p: number): FruitId[] {
+  const mine = placedBy(s, p).filter((x) => rowCustomer(s, x.customer));
+  return FRUITS.filter((f) => mine.some((x) => x.fruit === f));
+}
+
+/** The highest unit price stall `p` may set for a fruit: the highest price today among the customers it placed that
+ *  fruit on (above a customer's own price its dice are not eligible there). 0 when it placed none. */
+export function fruitPriceMax(s: GameState, p: number, f: FruitId): number {
+  let top = 0;
+  for (const x of placedBy(s, p)) {
+    const c = x.fruit === f ? rowCustomer(s, x.customer) : undefined;
+    if (c) top = Math.max(top, cardPrice(s, c, f));
+  }
+  return top;
+}
+
+/** Checks a stall's unit prices: one whole-dollar price for each fruit kind it placed today and for no other, from
+ *  `minAsk` to `fruitPriceMax`. Returns an error message or null. */
+export function validateFruitPrices(s: GameState, p: number, prices: FruitPrices): string | null {
+  const mine = priceFruits(s, p);
+  for (const [key, price] of Object.entries(prices)) {
+    if (price === undefined) continue;
+    const f = FRUITS.find((x) => x === key);
+    if (!f) return 'Unknown fruit';
+    const plural = FRUIT[f].plural.toLowerCase();
+    if (!mine.includes(f)) return `You offered no ${plural} today`;
+    if (typeof price !== 'number' || !Number.isInteger(price)) return 'Whole dollars only';
+    if (price < minAsk(s)) return `Prices start at $${minAsk(s)}`;
+    const max = fruitPriceMax(s, p, f);
+    if (price > max) return `Nobody you offered ${plural} to pays more than $${max} for one`;
+  }
+  for (const f of mine) if (prices[f] === undefined) return `Set a price for your ${FRUIT[f].plural.toLowerCase()}`;
+  return null;
+}
+
+/** What stall `p`'s offer to one customer comes to under a set of unit prices (see `offerAt`). */
+export interface PricedOffer {
+  /** The eligible dice: they count for quantity, total, freshness and filling the card, and are sold if the stall wins. */
+  dice: { fruit: FruitId; pos: number }[];
+  /** The dice too dear for this customer ('out' rule): not part of the offer; they go back to the rack. */
+  out: { fruit: FruitId; pos: number }[];
+  /** The offer's total: what the eligible dice cost the customer. */
+  ask: number;
+  /** What a Premium Display adds for the stall if it wins (not part of the total the customer compares). */
+  premium: number;
+  /** The eligible dice fill every piece on the card. */
+  complete: boolean;
+}
+
+/**
+ * PLAN-145: stall `p`'s offer to a customer under these unit prices, from the dice it has placed there. A die of a
+ * fruit priced above what the card pays for it today is not eligible (`ceiling` 'out'); under 'cap' every die is
+ * eligible and counts the lower of the two prices. A fruit with no price given counts at its top price
+ * (`fruitPriceMax`). Changes nothing: the screens and the computers use it to try prices out, and the rush settles by it.
+ */
+export function offerAt(s: GameState, p: number, customerId: number, prices: FruitPrices): PricedOffer {
+  const offer: PricedOffer = { dice: [], out: [], ask: 0, premium: 0, complete: false };
+  const c = rowCustomer(s, customerId);
+  const pl = s.players[p];
+  if (!c || !pl) return offer;
+  const rules = diceRules(s.config);
+  const display = !c.guest && pl.upgrades.includes('premium') ? rules.premiumAsk : 0;
+  for (const x of placedBy(s, p, customerId)) {
+    const top = cardPrice(s, c, x.fruit);
+    const unit = prices[x.fruit] ?? fruitPriceMax(s, p, x.fruit);
+    const die = { fruit: x.fruit, pos: x.pos };
+    if (rules.ceiling === 'out' && unit > top) { offer.out.push(die); continue; }
+    offer.dice.push(die);
+    offer.ask += Math.min(unit, top);
+    if (stageAt(x.fruit, x.pos) === 'fresh') offer.premium += display;
+  }
+  const wants = c.wants.filter((w) => w.qty > 0);
+  offer.complete = offer.dice.length > 0 && wants.every((w) => offer.dice.filter((d) => d.fruit === w.fruit).length === w.qty);
+  return offer;
+}
+
+export function canSubmitPrices(s: GameState, p: number, prices: FruitPrices): string | null {
+  if (!diceOn(s.config) || s.phase !== 'bid' || !s.asks || !s.players[p]) return 'Not now';
+  if (!fruitPricingOn(s.config)) return 'Set an asking price for each customer';
+  if (s.asks[p] !== null) return 'Your prices are in';
+  return validateFruitPrices(s, p, prices);
+}
+
+/** The Price step with `fruitPricing`: stall `p`'s unit prices, in secret. They cannot be changed. Every stall still
+ *  deciding may send its prices, in any order; when the last is in, all are shown together and the rush is settled.
+ *  `asks[p]` is filled with each customer's total (0 when no die is eligible there), so "who has decided" reads as
+ *  it always has. */
+function submitFruitPrices(state: GameState, p: number, prices: FruitPrices): GameState {
+  const why = canSubmitPrices(state, p, prices);
+  if (why) throw new RuleError(why);
+  const s = clone(state);
+  const mine: FruitPrices = {};
+  for (const f of priceFruits(s, p)) mine[f] = prices[f];
+  (s.fruitAsks ??= s.players.map(() => null))[p] = mine;
+  s.asks![p] = offerCustomers(s, p).map((id) => ({ customer: id, price: offerAt(s, p, id, mine).ask }));
+  mirrorSteps(s);
+  if (s.asks!.every((a) => a !== null)) resolveDice(s);
+  return s;
+}
+
+/** Stall `p`'s unit price for a fruit (null: none, or hidden in this view). */
+export function fruitAskOf(s: GameState, p: number, f: FruitId): number | null {
+  return s.fruitAsks?.[p]?.[f] ?? null;
 }
 
 /** Stall `p`'s asking price for a customer (null: none, or hidden in this view). */
@@ -2079,6 +2273,11 @@ export function vpOf(s: GameState, p: number): number {
  * rack. When the winner filled every piece on the card it also keeps the card and its stars, a Tip Jar pays, and it
  * draws a favour card (within the daily and hand limits). Every other offer's dice stay on their owner's rack. Then,
  * on Pasar Malam, the hawker buys one die of each fruit a stall offered and did not sell: its oldest such die.
+ *
+ * PLAN-145 (`fruitPricing`): an offer is what `offerAt` makes of the stall's unit prices. Only its eligible dice count
+ * (for quantity, total, freshness and filling the card) and are sold; dice too dear for the customer stay on the rack,
+ * and an offer with no eligible die never wins. A Premium Display pays `premiumAsk` on top for each Fresh die sold
+ * (never from a guest), outside the comparison like the Juice Bar's tip. A line of the record carries the unit price.
  */
 function resolveDice(s: GameState) {
   const rules = diceRules(s.config);
@@ -2105,14 +2304,27 @@ function resolveDice(s: GameState) {
   ];
   const compare = (a: RushOffer, b: RushOffer) => { for (const [, t] of tests) { const d = t(a, b); if (d) return d; } return 0; };
   const decidedBy = (a: RushOffer, b: RushOffer): RushReason => tests.find(([, t]) => t(a, b) !== 0)?.[0] ?? 'order';
+  const byFruit = fruitPricingOn(s.config);
 
   for (const c of rowCustomers(s)) {
     const wants = c.wants.filter((w) => w.qty > 0);
     const filled = (o: RushOffer) => wants.every((w) => o.dice.filter((d) => d.fruit === w.fruit).length === w.qty);
     const offers: RushOffer[] = [];
+    /** `fruitPricing`: what each stall's Premium Display would add if it won this customer. */
+    const premiums = new Map<number, number>();
     s.players.forEach((_, p) => {
       const mine = placements.filter((x) => x.player === p && x.customer === c.id);
       if (!mine.length) return;
+      if (byFruit) {
+        // A price is always in by now; a fruit without one counts at its top price, so a broken state still settles.
+        const set = s.fruitAsks?.[p] ?? {};
+        const unit: FruitPrices = {};
+        for (const f of FRUITS) if (mine.some((x) => x.fruit === f)) unit[f] = set[f] ?? fruitPriceMax(s, p, f);
+        const o = offerAt(s, p, c.id, unit);
+        offers.push({ player: p, dice: o.dice, count: o.dice.length, ask: o.ask, total: o.dice.reduce((a, d) => a + dieAt(d.pos), 0), won: false, why: 'alone', ...(o.out.length ? { out: o.out } : {}), unit });
+        if (o.premium) premiums.set(p, o.premium);
+        return;
+      }
       const dice = mine.map((x) => ({ fruit: x.fruit, pos: x.pos }));
       // A price is always in by now (the Price step waits for every stall with an offer); the top price stands in for
       // one that is missing, so a broken state still settles.
@@ -2121,10 +2333,14 @@ function resolveDice(s: GameState) {
     offers.sort(compare);
     const card: RushCard = { customerId: c.id, name: c.name, vp: c.vp ?? 0, ...(c.guest ? { guest: true } : {}), offers, winner: null, reason: null, paid: 0, juice: 0, complete: false, vpAwarded: 0 };
     res.rush!.push(card);
-    const win = offers[0];
+    // An offer with no eligible die (`fruitPricing`: every die too dear) is listed last and never wins.
+    const win = offers[0]?.count ? offers[0] : undefined;
     const complete = !!win && filled(win);
     // The lines of the day's record, one per fruit on the card, in the shape every mode's history has.
     const perDie = (o: RushOffer) => Math.max(1, Math.round(o.ask / o.count));
+    /** What a line shows as an offer's price for a fruit: with `fruitPricing` the stall's unit price (what a die is
+     *  paid: under 'cap' never above the card's price); otherwise the asking price shared over the dice. */
+    const linePrice = (o: RushOffer, f: FruitId) => (byFruit ? Math.min(o.unit?.[f] ?? 0, rules.ceiling === 'cap' ? cardPrice(s, c, f) : Infinity) : perDie(o));
     for (const w of wants) {
       const line: LineResult = { customerId: c.id, name: c.name, fruit: w.fruit, want: w.qty, max: effectiveMax(s, w, c.generous), offers: [] };
       for (const o of offers) {
@@ -2132,7 +2348,7 @@ function resolveDice(s: GameState) {
         if (!mine.length) continue;
         const juice = o === win && s.players[o.player].upgrades.includes('juicebar') ? rules.juiceTip * mine.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh').length : 0;
         line.offers.push({
-          player: o.player, qty: mine.length, price: perDie(o), sold: o === win ? mine.length : 0, freshness: Math.max(...mine.map((d) => d.pos)),
+          player: o.player, qty: mine.length, price: linePrice(o, w.fruit), sold: o === win ? mine.length : 0, freshness: Math.max(...mine.map((d) => d.pos)),
           ask: o.ask, won: o === win, ...(filled(o) ? { whole: true } : {}), ...(juice ? { juice } : {}),
         });
       }
@@ -2140,6 +2356,8 @@ function resolveDice(s: GameState) {
     }
     if (!win) continue;
     const pl = s.players[win.player];
+    const premium = premiums.get(win.player) ?? 0;
+    if (premium) card.premium = premium;
     win.won = true;
     win.why = offers.length > 1 ? decidedBy(win, offers[1]) : 'alone';
     for (const o of offers.slice(1)) o.why = decidedBy(win, o);
@@ -2147,12 +2365,13 @@ function resolveDice(s: GameState) {
     card.reason = win.why;
     card.paid = win.ask;
     card.juice = pl.upgrades.includes('juicebar') ? rules.juiceTip * win.dice.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh').length : 0;
-    for (const x of placements) if (x.player === win.player && x.customer === c.id) sold.add(x);
+    // The winner's dice that sold: all it placed here, less (`fruitPricing`) the fruit kinds too dear for this customer.
+    for (const x of placements) if (x.player === win.player && x.customer === c.id && !win.out?.some((d) => d.fruit === x.fruit && d.pos === x.pos)) sold.add(x);
     for (const d of win.dice) pl.stock[d.fruit][d.pos]--;
     for (const w of wants) w.qty -= win.dice.filter((d) => d.fruit === w.fruit).length;
-    pay(win.player, card.paid + card.juice);
+    pay(win.player, card.paid + card.juice + premium);
     pl.stats.sold += win.count;
-    pl.stats.bestSale = Math.max(pl.stats.bestSale, perDie(win));
+    pl.stats.bestSale = Math.max(pl.stats.bestSale, byFruit ? Math.max(...win.dice.map((d) => linePrice(win, d.fruit))) : perDie(win));
     // Sharp Ears, as before: once a day, on a sale to a walk-in the stall has seen (every stall sees today's from dawn).
     if (c.walkIn && pl.trait === 'earful' && !earTipped.has(win.player) && c.seenBy?.includes(win.player)) {
       earTipped.add(win.player);
@@ -2202,9 +2421,10 @@ function resolveDice(s: GameState) {
   s.phase = 'reveal';
 }
 
-/** A Dice Market game saved in progress under the trial's rules (before Dice Market 2.0). Its state has no placements,
- *  asking prices or stars and its crates mean nothing now, so it cannot be continued; the app drops such a save when
- *  it loads (store.ts). A finished game, and every game of another mode, is not affected. */
+/** A Dice Market game saved in progress under older rules of the mode: the trial's (no placements, asking prices or
+ *  stars, and its crates mean nothing now) or Dice Market 2.0 before PLAN-145 (its prices and racks follow other
+ *  rules). It cannot be continued; the app drops such a save when it loads (store.ts). A finished game, and every
+ *  game of another mode, is not affected. */
 export function staleDiceGame(g: GameState): boolean {
   return diceOn(g.config) && g.phase !== 'over' && g.diceVersion !== DICE_VERSION;
 }
@@ -2837,7 +3057,10 @@ export type Action =
   | { kind: 'endBuy' }
   | { kind: 'favour'; idx: number; args?: FavourArgs }
   | { kind: 'stall'; stall: Stall; crate?: Crate }
-  | { kind: 'prices'; posts: Post[] }
+  // Standard game: a price per fruit put out (`posts`). Dice Market with `fruitPricing` (PLAN-145): a unit price per
+  // fruit kind placed (`prices`). One or the other.
+  | { kind: 'prices'; posts: Post[]; prices?: undefined }
+  | { kind: 'prices'; prices: FruitPrices; posts?: undefined }
   | { kind: 'tie'; play: boolean }
   | { kind: 'finish' }
   | { kind: 'upgrade'; upgrade: UpgradeId }
@@ -2845,7 +3068,7 @@ export type Action =
   | { kind: 'trait'; trait: TraitId }
   | { kind: 'shade'; fruit: FruitId | null }
   | { kind: 'order'; price: number | null }
-  // Dice Market 2.0: place one die against a customer; pass for the day; the secret asking prices.
+  // Dice Market 2.0: place one die against a customer; pass for the day; the secret asking prices (`fruitPricing` off).
   | { kind: 'place'; customer: number; fruit: FruitId; pos: number }
   | { kind: 'passOffer' }
   | { kind: 'asks'; asks: Ask[] };
@@ -2857,7 +3080,7 @@ export function applyAction(s: GameState, p: number, a: Action): GameState {
     case 'endBuy': return endBuyTurn(s, p);
     case 'favour': return playFavour(s, p, a.idx, a.args ?? {});
     case 'stall': return openStall(s, p, a.stall, a.crate);
-    case 'prices': return submitPrices(s, p, a.posts);
+    case 'prices': return submitPrices(s, p, a.prices ?? a.posts);
     case 'tie': return decideTie(s, p, a.play);
     case 'finish': return finishReveal(s);
     case 'upgrade': return buyUpgrade(s, p, a.upgrade);

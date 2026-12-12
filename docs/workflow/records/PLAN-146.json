@@ -1,0 +1,136 @@
+{
+  "id": "PLAN-146",
+  "title": "Dice Market: the screens rebuilt to the owner's drawings (buying and selling)",
+  "problem": "The owner looked at the 1.41.0 candidate before publishing and asked for a redesign of the Dice Market screens: the buying screen was crowded, customer boxes changed shape and place between the selling steps, and prices were set on a sheet that covered the customers. Four rounds of drawings were made; the owner approved the fourth for building and publishing.",
+  "scope": [
+    "A TOMORROW strip under the top bar on every Dice Market screen",
+    "Customers as physical poster cards (name band, portrait, pips with printed prices, freshness badge, stars) in one row; more cards than fit scroll sideways at full size (owner: scroll, do not compress)",
+    "Wholesale market as wooden crates under an awning: demand pill, die and count, a 44 px price tag; days with several ages of a fruit split the crate or stack rows",
+    "BUYING ORDER panel on the lorry step only; one line of rival purchases during buying turns; rank and cash at the top right opens a sheet of all stalls",
+    "Selling: the card row pinned at the same place on Offer, Price, Rush and Settled with a zone of fixed height under each card (trays; dice, prices and subtotal; revealed offers; SOLD and the reason a stall lost)",
+    "A four-page price book above LOCK PRICES; a PRICE EACH table on Rush; standings on Settled only",
+    "Screens only"
+  ],
+  "exclusions": [
+    "Rules, balance, computers, saves format, server, online play, the standard game (rules version stays 20)",
+    "A put-back cross on each bought die (shown in the drawing): it would be a new ability; Undo takes back the turn's purchases as before",
+    "The evening screen and the How to play pages"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Screens only: nothing changed in the rules, computers, server, network code or package versions",
+      "result": "PASS",
+      "evidence": "git diff 911074b..2e81525 touches 21 files under src/ui and tests only; checked by two independent reviewers and again by me, 2026-12-12"
+    },
+    {
+      "id": "T2",
+      "text": "The standard game is unchanged",
+      "result": "PASS",
+      "evidence": "Old build (911074b) against the new one from identical saves: 56 screens at 390x844 identical in structure, boxes, styles and pixels (second independent check); repeated on the last fix round by a third checker at 390x844 and 360x640, which also found the new page-scroll code does nothing outside a Dice Market. One tutorial tip changed by the first build was restored"
+    },
+    {
+      "id": "T3",
+      "text": "Rival racks and rival prices stay hidden until Rush on the new screens",
+      "result": "PASS",
+      "evidence": "868 screens before Rush read for text and spoken labels, including the stalls sheet with every rival opened: no rival die or price (final check, 2026-12-12). Unit test in tests/dice-sell.test.ts"
+    },
+    {
+      "id": "T4",
+      "text": "The card row stands at the same place on Offer, Price, Rush and Settled",
+      "result": "PASS",
+      "evidence": "Measured on every day of the checked games: card top 170 px at 390x844 (96 on the last day, which has no TOMORROW strip), 143 at 360x640, 163 at 1280x800, with 2, 4 and 6 stalls and in Pass & Play. On a small phone it holds when the page stands at the top; a page scrolled by hand during Price keeps its scroll into Rush"
+    },
+    {
+      "id": "T5",
+      "text": "With more cards than fit, the row scrolls sideways and cards keep their size",
+      "result": "PASS",
+      "evidence": "Same card width with 4 cards and with 5 to 8: 89 px at 390, 83 at 360, 94 at 412, 121 at 1280; a mark at the edge shows more cards lie to the right"
+    },
+    {
+      "id": "T6",
+      "text": "Every price tag can be seen and tapped; nothing slides sideways",
+      "result": "PASS",
+      "evidence": "0 sideways page scroll in 1,602 screens (360, 390, 412, 1280 wide; perks on and off). At 390x844 every tag is in view on days with up to four ages of a fruit. At 360x640 the page is taller than the screen: it moves down to the tags when your buying turn starts, and a Price tags below button brings them back. Left: a crate with five ages (seen once, 6 stalls Day 6) makes the page 37 px taller than a 390x844 screen"
+    },
+    {
+      "id": "T7",
+      "text": "Tap targets at least 44 by 44 px on the new screens",
+      "result": "PASS",
+      "evidence": "None smaller on morning, lorry, buying, Offer, Price, Rush and Settled in the final check. Not part of this package and still smaller: the evening screen's stall rows (27 to 38 px high), the Fridge chip (78x26)"
+    },
+    {
+      "id": "T8",
+      "text": "Whole games play without errors at phone sizes, in Pass & Play and with reduced motion",
+      "result": "PASS",
+      "evidence": "Final check: 390x844 4 stalls with perks to the end screen, 6 stalls 4 days, 360x640 with 4 and 6 stalls, Pass & Play 2 days, 1280x800 3 days, reduced motion; 0 page or console errors. Earlier checks: about 3,000 measured screens in 29 runs"
+    },
+    {
+      "id": "T9",
+      "text": "Saves made before this change load",
+      "result": "PASS",
+      "evidence": "A Dice Market save and a standard save made on the old build loaded on the new one and played a step (final check)"
+    },
+    {
+      "id": "T10",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "Exit 0 at 2e81525 on 2026-12-12: 149 test files, 1,712 tests, lint, types, records, build"
+    },
+    {
+      "id": "T11",
+      "text": "npm run verify:full (browser tests)",
+      "result": "NOT RUN",
+      "evidence": "Runs in GitHub CI on the pull request to main; recorded in the decision history when it finishes"
+    },
+    {
+      "id": "T12",
+      "text": "Played by a person on a real phone",
+      "result": "NOT RUN",
+      "evidence": "No person has played this build; all play was scripted in a desktop browser at phone sizes"
+    },
+    {
+      "id": "T13",
+      "text": "Online play on the new screens",
+      "result": "NOT APPLICABLE",
+      "evidence": "The Dice Market is offered for Computer and Pass & Play games only"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved.",
+    "date": "2026-12-12"
+  },
+  "delivery": "implemented",
+  "release": "1.41.0 (candidate)",
+  "build": "branch claude/dice-fruit-prices-179704048716075",
+  "reports": [
+    "REP-170"
+  ],
+  "decisions": [
+    "DEC-154"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: a TOMORROW strip under the top bar on every screen",
+      "Dice Market: a line of what each rival bought this morning, and a sheet of all stalls from the rank and cash button",
+      "Dice Market: a four-page price book and a PRICE EACH table on Rush"
+    ],
+    "changed": [
+      "Dice Market: customers are poster cards in one row that keeps its place through Offer, Price, Rush and Settled; extra cards scroll sideways",
+      "Dice Market: the wholesale market is a row of wooden crates with price tags",
+      "Dice Market: the buying order shows as a panel while the lorry unloads"
+    ],
+    "fixed": [],
+    "removed": [
+      "Dice Market: the list of stalls under the market and the price panel that covered the customers (the old panel stays in code behind the fruitPricing switch)"
+    ]
+  },
+  "playerNotes": [
+    "Dice Market has new screens. Customers are poster cards in one row that stays in the same place while you offer, price and watch the rush",
+    "With more customers than fit, swipe the row sideways to see the rest at full size",
+    "The wholesale market is a row of wooden crates under an awning, each with a price tag to tap. Tomorrow's lorry and customers show under the top bar",
+    "A line under the crates shows what each rival bought this morning. Tap your rank and cash at the top right to see every stall",
+    "Set prices on a four-page price book above Lock prices; each customer shows your total as you change it"
+  ]
+}

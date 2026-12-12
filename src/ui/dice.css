@@ -232,28 +232,18 @@ button.dice-tm-card { cursor: pointer; }
 /* a star of the score, in the colour and at the size of its words */
 .dice-star { flex: none; fill: currentColor; vertical-align: -0.1em; }
 
-/* ---------- the Offer, Price and Rush steps (the board of panels/DiceDay.tsx lies where the market lay) ---------- */
-/* today's row of customer tickets and your own shelf step aside: the board draws the same customers with the dice on
-   them, and your rack under it. As with the stalls' row above, the table's own rules for these parts are stronger than
-   a class, so each of these says it must win. */
-.dice-table.dd-on > .street-wrap > .street { display: none !important; }
-.dice-table.dd-on > .my-stall { display: none !important; }
-.dice-table.dd-on { --mk-min: 300px; }
-/* in the rush the board says what every stall took, so the stalls' row gives it its room */
-.dice-table.dd-on.ph-reveal > .seats { display: none !important; }
-@media (max-height: 699px) {
-  .dice-table.dd-on { --mk-min: 250px; }
-  /* a short phone: tomorrow's strip gives its room to the board (it is back in the evening) */
-  .dice-table.dd-on > .street-wrap { display: none !important; }
-}
-
 /* the stalls' list: stars with the cash; on a short phone many stalls stand two to a row */
 .dice-st-vp { color: var(--c-b98a00); font-weight: 800; white-space: nowrap; }
 .dice-st.active .dice-st-vp { color: var(--tk-ink); }
+/* how many dice a hidden rack holds, as a blank die and a number; only where the rack is not drawn (below) */
+.dice-st-held { display: none; align-items: center; gap: 2px; margin-left: 4px; font-weight: 800; white-space: nowrap; vertical-align: bottom; }
+.dice-st-held::before { content: ''; box-sizing: border-box; width: 9px; height: 9px; border: 1.5px solid var(--tk-ink); background: var(--tk-slate); }
 @media (max-height: 699px) {
   .dice-table .dice-stalls.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .dice-table .dice-stalls.many .dice-st { grid-template-columns: 18px auto minmax(0, 1fr); min-height: 34px; }
   .dice-table .dice-stalls.many .dice-st-rack, .dice-table .dice-stalls.many .dice-st-go, .dice-table .dice-stalls.many .dice-st-own { display: none; }
+  /* ... and a hidden rack, which has no room there, is told by its number of dice beside the stars (PLAN-145) */
+  .dice-table .dice-stalls.many .dice-st-held { display: inline-flex; }
 }
 
 /* ---------- the first-game coach in the Offer and Price steps ---------- */
@@ -266,7 +256,110 @@ button.dice-tm-card { cursor: pointer; }
     grid-template-areas: "top" "net" "street" "coach" "mid" "rivals" "dock" "act" !important;
     grid-template-rows: max-content max-content max-content max-content minmax(var(--mk-min), 1fr) minmax(0, auto) max-content max-content !important;
   }
-  .dice-table.dd-on.coach-row { --mk-min: 220px; }
   .dice-table.coach-row > .coach { grid-area: coach !important; align-self: stretch !important; margin: 6px auto 4px !important; }
 }
 @media not all and (min-width: 900px) and (min-height: 560px) { @media (max-height: 599px) { .dice-table.coach-row { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto !important; } } }
+
+/* ---------- PLAN-146: the buying side of the day (diceBuy.tsx; its own classes are in diceBuy.css) ----------
+   What is here is what that side changes on parts that belong to other sheets: the table's rows, the market's box,
+   the top bar's rank and cash as a button, and the stalls as a sheet. */
+/* (--mk-min: the morning's and the lorry's rows; once the stalls buy the market is as tall as its crates) */
+.dice-table.dz-buy { --mk-min: 232px; grid-template-rows: max-content max-content max-content minmax(var(--mk-min), 1fr) max-content max-content max-content !important; }
+.dice-table.dz-buy.dz-opening { --mk-min: 180px; }
+.dice-table.dz-buy > .centre > .market-stall { padding: 4px 12px 4px !important; gap: 4px !important; justify-content: flex-start; }
+.dice-table.dz-buy.ph-morning > .centre > .market-stall { display: none !important; }
+/* Nothing on the buying side is squeezed and nothing scrolls inside the market: the table is as tall as the screen
+   when what it holds fits (the market takes the spare height), and grows past it when it does not (a short phone, or
+   a day with many kinds of dice). Then the page scrolls; the top bar stays at the top, your rack and the main button
+   stay at the bottom (sticky). */
+.dice-table.dz-buy:not(.ph-morning) {
+  --dz-act: calc(56px + max(8px, env(safe-area-inset-bottom)));
+  height: auto !important; min-height: 100%; overflow: visible !important;
+  grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) max-content max-content max-content !important;
+}
+.dice-table.dz-buy:not(.ph-morning) > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+.dice-table.dz-buy:not(.ph-morning) > .actionbar { position: sticky !important; bottom: 0 !important; z-index: 7 !important; box-sizing: border-box !important; height: var(--dz-act) !important; padding: 4px 12px max(8px, env(safe-area-inset-bottom)) !important; }
+.dice-table.dz-buy:not(.ph-morning) > .actionbar .btn, .dice-table.dz-buy:not(.ph-morning) > .actionbar .hint-bar { min-height: 44px !important; }
+.dice-table.dz-buy:not(.ph-morning) > .my-stall { position: sticky !important; bottom: var(--dz-act) !important; z-index: 7 !important; }
+/* (the market's box is a size container on the standard table, which has no height of its own: not here) */
+.dice-table.dz-buy:not(.ph-morning) > .centre > .market-stall { overflow: visible !important; container-type: normal !important; }
+/* a first-game tip while the stalls buy lies over the customers' cards (the foot of their zone), never over the
+   crates' price tags, your rack or the main button it speaks of */
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .dice-table.dz-buy:not(.ph-morning) { grid-template-areas: "top" "net" "street" "mid" "rivals" "dock" "act" !important; }
+  .dice-table.dz-buy:not(.ph-morning) > .coach { max-height: none !important; grid-area: street !important; grid-row: street !important; grid-column: 1 !important; align-self: end !important; z-index: 9 !important; margin: 0 auto 6px !important; }
+}
+/* the top bar's event and Menu buttons: 44px to tap in a Dice Market (the yellow keeps its height) */
+.dice-table .tk-event { height: 44px !important; border-block-width: 4px !important; }
+.dice-table .tk-menu { width: 44px !important; }
+/* the morning's card does not say "Tomorrow" and the lorry's name again where the strip over it does: its line keeps
+   what the strip has no room for, the pieces that lorry brings */
+.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next > :is(.tk-label, .mt-name) { display: none !important; }
+.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next::before { content: 'Next lorry brings'; font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; }
+.dice-table .dice-tm-lk { font-size: 0.6875rem !important; }
+/* the top bar's rank and cash: a button that opens the stalls */
+.dice-table .dice-peek-btn { all: unset; box-sizing: border-box; min-height: 44px; min-width: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; justify-self: end; padding-right: 10px !important; }
+.dice-table .dice-peek-btn:focus-visible { outline: 3px solid var(--tk-yel); outline-offset: -3px; }
+.dice-peek-chev { flex: none; width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid var(--tk-yel); border-bottom: 0; }
+.dice-peek-chev.up { transform: rotate(180deg); }
+/* the stalls' sheet: it hangs under the top bar, over the table */
+.dice-peek { position: fixed; inset: 0; z-index: 30; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; padding-top: calc(52px + env(safe-area-inset-top)); background: color-mix(in srgb, var(--tk-ink) 45%, transparent); }
+.dice-peek-box { box-sizing: border-box; max-height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; overflow-y: auto; background: var(--tk-paper); color: var(--tk-ink); border-bottom: 3px solid var(--tk-ink); box-shadow: 0 6px 0 color-mix(in srgb, var(--tk-ink) 30%, transparent); }
+.dice-peek-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dice-peek-x { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; box-shadow: inset 0 0 0 2px var(--tk-ink); font: 800 1.125rem/1 var(--tk-txt); }
+.dice-peek-x:focus-visible { outline: 3px solid var(--tk-yel); }
+/* the bar's words while the lorry unloads or a rival buys: two lines, and "Tap to skip" beside the first */
+.dice-table > .actionbar .dz-hint { flex-direction: column !important; gap: 3px !important; align-items: flex-start !important; text-align: left; padding: 0 2px; }
+.dice-table > .actionbar .dz-hint > small { font: 600 0.6875rem/1.2 var(--tk-txt); font-style: normal; color: var(--tk-slate); }
+.dice-table > .actionbar .btn.dz-skip { flex: none !important; padding: 0 16px !important; }
+/* the stalls' list inside the sheet (it is the table's own list, table.tsx): one column, its own label left out */
+.dice-peek-box > .seats { all: unset; position: relative; display: flex !important; flex-direction: column; min-width: 0; }
+.dice-peek-box > .seats > .dice-st-top { display: none; }
+/* (every row is 44px tall or more and its words 11px or more, with five or six stalls and on a short phone too:
+   the sheet's box scrolls when the rows do not fit) */
+.dice-table .dice-peek-box .dice-stalls, .dice-table .dice-peek-box .dice-stalls.many { display: flex; flex-direction: column; gap: 4px; overflow: visible; }
+.dice-table .dice-peek-box .dice-stalls .dice-st { flex: none; min-height: 44px; grid-template-columns: 18px auto minmax(0, 94px) minmax(0, 1fr) auto; border-width: 2px; }
+.dice-table .dice-peek-box .dice-stalls .dice-st-name { font-size: 0.75rem; line-height: 1.1; }
+.dice-table .dice-peek-box .dice-stalls .dice-st-sub { font-size: 0.6875rem; line-height: 1.1; }
+.dice-table .dice-peek-box .dice-stalls .dice-st-first { top: -7px; height: 16px; padding: 0 5px; border-width: 2px; font-size: 0.6875rem; }
+.dice-table .dice-peek-box .dice-stalls.many .dice-st-rack, .dice-table .dice-peek-box .dice-stalls.many .dice-st-go { display: block; }
+.dice-table .dice-peek-box .dice-stalls.many .dice-st-own { display: block; }
+.dice-table .dice-peek-box .dice-stalls.many .dice-st-held { display: none; }
+.dice-peek-hd > .dice-st-hint { flex: 1 1 auto; }
+/* a rival's drawer opened from the sheet stands in the list, under the rows, so the sheet scrolls to it (it used to open above the screen) */
+.dice-peek-box .seats .rival-drop { position: relative !important; top: auto !important; bottom: auto !important; left: auto !important; right: auto !important; max-height: none !important; margin-top: 6px; }
+.dice-peek-box .rival-drop .rd-close { width: 44px !important; height: 44px !important; }
+
+/* ---------- PLAN-146: the selling side of the day (the board of panels/DiceDay.tsx; its own classes are in diceSell.css) ----------
+   From the Offer step to the end of the rush the table is one column on every screen: the top bar, the Tomorrow strip
+   with the line of the moment (the heights they have while the stalls buy), then the board, which holds the customers'
+   row, your rack and the main button. Nothing of a height that changes lies over the customers, so their cards stand
+   at one place on all four screens: a first-game tip lies over the customers' cards until it is read (a row of its own
+   would take the height the price book needs), so the trays, your rack and the main button it speaks of stay in view. */
+.dice-table.dd-on, .dice-table.dd-on.coach-row {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: "top" "net" "street" "mid" !important;
+  grid-template-rows: max-content max-content max-content minmax(0, 1fr) !important;
+}
+.dice-table.dd-on > .tk-top { grid-column: 1 !important; }
+.dice-table.dd-on > .centre > .sl { grid-area: mid; margin: 0; }
+.dice-table.dd-on > .centre > .tk-sheet { grid-area: mid; }
+.dice-table.dd-on.coach-row > .coach { grid-area: mid !important; grid-row: mid !important; grid-column: 1 !important; align-self: start !important; z-index: 9 !important; margin: 8px auto 0 !important; }
+/* a wide screen: the board keeps a phone's width, in the middle */
+@media (min-width: 620px) {
+  .dice-table.dd-on > .dz-top, .dice-table.dd-on > .centre > .sl { width: 100%; max-width: 560px; justify-self: center; }
+}
+/* A screen too short for the cards, a zone and what lies under them (the board says so: .sl-long): nothing is
+   squeezed. The table grows to what it holds and the page scrolls; the top bar stays at the top, the board's dock at
+   the bottom (diceSell.css). */
+.dice-table.dd-on:has(> .centre > .sl-long) {
+  height: auto !important; min-height: 100%; overflow: visible !important;
+  grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) !important;
+}
+.dice-table.dd-on:has(> .centre > .sl-long) > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+/* your rack's heading while the stalls buy, with a perk's or an upgrade's mark in it: the words "Your rack" give their
+   room to the marks (the count stays, and the rack is right under it), so the cash left is never pushed off the screen */
+.dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) { min-width: 0; }
+.dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf { font-size: 0 !important; }
+.dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf span { font-size: 0.75rem; }
+.dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) .tk-dock-marks { flex: 0 1 auto; min-width: 0; overflow-x: clip; overflow-y: visible; }

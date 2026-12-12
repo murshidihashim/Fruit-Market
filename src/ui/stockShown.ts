@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { FRUITS, type FruitId } from '../engine/data';
 import type { DayResult, Stock } from '../engine/game';
-import { shownShelf } from './tableShown';
+import { shelfShift, shownShelf } from './tableShown';
 
 type Sold = Record<FruitId, number>;
 interface Hold { final: Stock[]; delta: Stock[]; sold: Sold[] }
@@ -77,6 +77,15 @@ export const stockHeld = (): boolean => held !== null;
 export function shownStock(player: number, real: Stock): Stock {
   if (!held || !held.final[player]) return shownShelf(player, real);
   return shownShelf(player, shelfAt(held.final[player], held.delta[player], held.sold[player]));
+}
+
+/** PLAN-145, hidden racks: how many dice to draw on a stall's rack right now, when only the count is known (`real`:
+ *  the public count). Like `shownStock`: held back during the rush, and without a bought die still on its way. Only a
+ *  number leaves here, never which dice they are. */
+export function shownRackCount(player: number, real: number): number {
+  const h = held && held.final[player] ? shelfAt(held.final[player], held.delta[player], held.sold[player]) : null;
+  const n = h ? FRUITS.reduce((a, f) => a + h[f].reduce((x, y) => x + y, 0), 0) : real;
+  return Math.max(0, n + shelfShift(player));
 }
 
 /** Pieces of a fruit a stall has sold so far as drawn (all of today's sales when nothing is held back). */

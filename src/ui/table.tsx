@@ -5,11 +5,11 @@
 // lifts off or lands (tableShown.ts). Styles: table.css (loaded here, so after the older table styles).
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
 import { traitText } from './diceWords';
-import { Gem, Rack, VpStar, rackWords } from './gem';
+import { Gem, HiddenRack, Rack, VpStar, hiddenRackWords, rackWords } from './gem';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
-  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, dieAt, effectiveMax, eventGuest, eveningOpen, forSale, outCount, shelfSize, vpOf,
+  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, effectiveMax, eventGuest, eveningOpen, forSale, fruitPricingOn, outCount, rackHidden, shelfSize, vpOf,
   type Customer, type GameState, type Stock,
 } from '../engine/game';
 import { partsOf, stallOf, type LookSet } from '../net/looks';
@@ -21,7 +21,7 @@ import { marketChipFruit, marketChips } from './eventChips';
 import { FruitSvg } from './fruitIcons';
 import { Lamp, STAGE_LETTER, STAGE_WORD, Swatch, Ticket, TicketBack, type TicketLine } from './ticket';
 import { shownCash, useCashShown } from './cashShown';
-import { shownSold, shownStock, useStockShown } from './stockShown';
+import { shownRackCount, shownSold, shownStock, useStockShown } from './stockShown';
 import { shownFavours, shownWants } from './rushShown';
 import { cardShown, heldBuyer, shownBought, shownBoughtCount, shownMarket } from './tableShown';
 import { TRAIT_ICON, UP_ICON } from './panel';
@@ -33,6 +33,8 @@ import { C } from './palette';
 import { Icon, LorrySprite, RoofBand } from './icons';
 import { BEAT, FRAME, isReduced, moveMs } from './motion';
 import { firstSaid, seatNo } from './firstBuyer';
+import { DiceCrates, RackBuyHead, TagsBelow, awnPill, buyingRow, useDicePick } from './diceBuy';
+import { cardFill } from './dicePoster';
 import { shownToken, tokenOnItsWay } from './firstShown';
 import './table.css';
 
@@ -149,64 +151,6 @@ export function trayDice(n: number, coming: number): { here: number; due: number
   return { here, due, more: all - here - due };
 }
 
-/**
- * Dice Market 2.0: the Wholesale Market as trays of dice. Fruit nobody buys stays at the market and grows a day older
- * every night, so a fruit's tray can hold dice showing different numbers: each number is one cell (the die with its
- * number, how many there are, and what one costs today). Today's delivery stands on the tray's wood; dice left from
- * earlier days stand on grey and cost less. Tap a cell to buy one die. On top: how many pieces of that fruit are wanted
- * today. The names other parts of the screen find a box by (`m-fruit-pos`, `mk-fruit`) are kept.
- */
-function DiceTrays({ s, p, market, onPick, canPick, onPulse, due, why, foot }: {
-  s: GameState; p: number; market: Stock; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
-  onPulse?: () => void; due?: Stock; why?: (f: FruitId, pos: number) => string | null; foot?: preact.ComponentChildren;
-}) {
-  const pz = pulse(s);
-  const view = market === s.market ? s : { ...s, market };
-  const today = new Set(deliveryBoxes(s).map((c) => `${c.f}-${c.pos}`));
-  return (
-    <div class="dice-mk">
-      {LANES.map((f) => {
-        const want = wantText(pz[FRUITS.indexOf(f)]);
-        const boxes = laneBoxes(view, f, true, due);
-        return (
-          <div class={`dice-mk-col ${f}`}>
-            {/* PLAN-142: the head is the tray's tab (one framed piece), still its own button: it opens today's demand */}
-            <button type="button" class="dice-mk-head" data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
-              aria-label={`${FRUIT[f].plural}: ${want} wanted today`}>
-              <i class="dice-mk-ico"><Fruit id={f} size={14} /></i>
-              <span>{want}<span class="dice-mk-w"> wanted</span></span>
-            </button>
-            <div class={`dice-mk-cells c${boxes.length}`}>
-              {boxes.map(({ pos, stage, n }) => {
-                const ok = !!onPick && n > 0 && (!canPick || canPick(f, pos));
-                const cost = buyCost(s, p, f, pos);
-                const coming = due?.[f]?.[pos] ?? 0;
-                const fresh = today.has(`${f}-${pos}`);
-                const left = coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : n ? `${n} left${fresh ? '' : ', from an earlier day'}` : 'sold out';
-                const no = !ok && n > 0 ? why?.(f, pos) ?? null : null;
-                // PLAN-142: on your own turn a die you cannot pay for says so with its price (red), not only by lying flat
-                const short = !ok && n > 0 && s.phase === 'buy' && s.order[s.turn] === p && (s.players[p]?.cash ?? 0) < cost;
-                return (
-                  <button type="button" class={`dice-mk-tray st-${stage} ${ok ? 'pick' : ''} ${short ? 'short' : ''} ${n > 0 ? 'has' : coming ? 'due' : 'none'} ${fresh || n + coming === 0 ? 'new' : 'old'}`}
-                    data-a={`m-${f}-${pos}`} disabled={!ok} onClick={() => ok && onPick!(f, pos)}
-                    aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${stage === 'unripe' ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}`} title={no ?? undefined}>
-                    {/* what the cell holds, in a word: today's delivery, dice left from an earlier day, or green mangoes */}
-                    <i class="dice-mk-cap" aria-hidden="true">{n + coming === 0 ? 'none' : stage === 'unripe' ? 'green' : fresh ? 'today' : 'older'}</i>
-                    <span class={`dice-mk-die ${n > 0 ? '' : 'faint'}`} aria-hidden="true"><Gem f={f} pos={pos} size={24} ghost={n + coming === 0} /></span>
-                    <span class="dice-mk-n" aria-hidden="true">{n > 0 ? `×${n + coming}` : coming ? `×${coming}` : '0'}</span>
-                    <b class="price" aria-hidden="true">${cost}</b>
-                  </button>
-                );
-              })}
-            </div>
-            {foot && f === LANES[0] && <span class="dice-sr" role="status">{foot}</span>}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Dice Market 2.0: how many rows of cells the fullest tray needs (two numbers to a row; a tray with one number has
  *  one cell). The table keeps that much height for the market (dice.css --mk-rows). */
 export function diceMarketRows(s: GameState): number {
@@ -221,9 +165,11 @@ export const laneRows = (s: GameState): number => (diceMode() ? 1 : Math.max(...
  * lanes show the market as it stood before the lorry (tableModel.marketBefore), and a box's number drops as a piece
  * lifts out of it (tableShown.ts).
  */
-export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why }: {
+export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why, opening }: {
   s: GameState; p: number; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
   onPulse?: () => void;
+  /** PLAN-146, Dice Market: the lorry is still unloading (or the First token is on its way): the crates are shut. */
+  opening?: boolean;
   /** A line under the market's label (the evening's warning: what spoils tonight). */
   note?: { text: string; good: boolean };
   /** The lorry stands beside the market's label from the delivery until the last stall has bought. */
@@ -247,6 +193,11 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
     : now === p ? <>Your turn · <span class="tb-nw">{shownBoughtCount(p, me.boughtToday)} of {buyLimit(me)}</span><span class="tk-side-w"> bought</span></>
     : waitLine(s, p, now);
   const lorryLine = (s.phase === 'morning' || s.phase === 'order') && due ? 'Lorry unloads as buying starts' : null;
+  // PLAN-146, Dice Market: the market is an awning over wooden crates (its own component: it keeps a hook, and the
+  // standard market stays free of them for the print kit's static render).
+  if (diceMode()) {
+    return <DiceMarket s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} lorry={lorry} note={note} why={why} opening={opening} now={now} foot={turn} />;
+  }
   return (
     <div class="market-stall tk-market tb-market" style={{ '--rows': laneRows(s) }}>
       <div class="tk-label-row tb-mk-head">
@@ -261,19 +212,39 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
           : lorryLine ? <span class="tk-side">{lorryLine}</span>
           : note && <span class={`tk-side ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
       </div>
-      {diceMode()
-        ? <DiceTrays s={s} p={p} market={market} onPick={onPick} canPick={canPick} onPulse={onPulse} due={due ?? undefined}
-          why={why && !tokenOnItsWay() ? why : undefined} foot={turn ?? undefined} />
-        : <MarketLanes s={s} p={p} market={market} onPick={onPick} canPick={canPick} onPulse={onPulse} due={due ?? undefined}
-          why={why && !tokenOnItsWay() ? why : undefined} foot={turn ?? undefined} />}
+      <MarketLanes s={s} p={p} market={market} onPick={onPick} canPick={canPick} onPulse={onPulse} due={due ?? undefined}
+        why={why && !tokenOnItsWay() ? why : undefined} foot={turn ?? undefined} />
       {/* Shown where the lanes leave room for it (table.css): the letters, and tomorrow's lorry. PLAN-141: not in a
           Dice Market, whose dice carry numbers, not letters, and whose Tomorrow strip names the lorry. */}
-      <div class="tb-mk-foot" hidden={diceMode()}>
+      <div class="tb-mk-foot">
         <div class="tk-legend" role="note" aria-label="The letters on the boxes: G is green and not ripe yet, F is fresh, O is okay, S is soft">
           {(['unripe', 'fresh', 'okay', 'notso'] as Stage[]).map((st) => <span><Lamp stage={st} size={14} />{STAGE_WORD[st]}</span>)}
         </div>
         <NextLorry s={s} />
       </div>
+    </div>
+  );
+}
+
+/** PLAN-146, Dice Market: the Wholesale Market as an awning over wooden crates (diceBuy.tsx). A customer picked in the
+ * row lights the crates of the fruit it still needs. */
+function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, lorry, note, why, opening, now, foot }: {
+  s: GameState; p: number; market: GameState['market']; due: ReturnType<typeof lorryDue>;
+  onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean; onPulse?: () => void;
+  lorry?: boolean; note?: { text: string; good: boolean }; why?: (f: FruitId, pos: number) => string | null;
+  opening?: boolean; now: number | null; foot: preact.ComponentChildren;
+}) {
+  const pick = useDicePick();
+  const sel = onPick && pick !== null ? buyingRow(s).find((c) => c.id === pick) ?? null : null;
+  const lit = sel && s.players[p] ? cardFill(s, p, sel, shownStock(p, s.players[p].stock), market).fruits : undefined;
+  const shut = s.phase !== 'buy' || !!opening;
+  return (
+    <div class="market-stall dk-stall">
+      <DiceCrates s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} shut={shut} lit={lit}
+        why={why && !tokenOnItsWay() ? why : undefined} foot={foot ?? undefined} lorry={lorry !== undefined ? <Lorry here={lorry} /> : undefined}
+        pill={awnPill(s, p, shut, !!onPick, sel, now)} />
+      {note && <span class={`dk-note ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
+      {onPick && !shut && <TagsBelow turn={`${s.config.seed}:${s.day}:${p}`} />}
     </div>
   );
 }
@@ -568,8 +539,11 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
   const said = token?.landed ? firstSaid(s, viewer) : null;
   // Pass & Play: the strip is read by everyone at the phone, so every stall goes by its name.
   const named = s.players.filter((x) => x.kind === 'human').length > 1;
+  // PLAN-145, hidden racks: a rival's rack is drawn from how many dice it holds, and nothing else. On a shared phone
+  // nobody's rack stands open in the list (the person whose turn it is shows their own, see DiceDay's cover).
+  const hidden = rackHidden(s.config);
   return (
-    <div class="seats tb-stalls" role="group" aria-label="The stalls in buying order, each with its rack, open to the table">
+    <div class="seats tb-stalls" role="group" aria-label={hidden ? 'The stalls in buying order. A rival\'s rack is hidden: only how many dice it holds is shown' : 'The stalls in buying order, each with its rack, open to the table'}>
       {/* PLAN-142: the zone has a name, as the market and your shelf have */}
       <div class={`dice-st-top ${list.length > 4 ? 'many' : ''}`} aria-hidden="true"><b class="tk-label">Stalls</b><span class="dice-st-hint">in buying order · tap a rival</span></div>
       <div class={`dice-stalls n${list.length} ${list.length > 4 ? 'many' : ''}`}>
@@ -585,17 +559,27 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
           const board = s.phase === 'stall' || s.phase === 'bid' || s.phase === 'reveal';
           const word = token && !token.landed ? '' : diceStallWord(s, p, viewer, boards[p]);
           const stock = shownStock(p, pl.stock);
-          const label = `${me && !named ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}, ${vp} ${vp === 1 ? 'star' : 'stars'}${word ? `, ${word}` : ''}${me && !board ? '' : `. Rack: ${rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
+          const secret = hidden && (!me || named);
+          const held = secret ? shownRackCount(p, s.rackCount?.[p] ?? count(pl.stock)) : 0;
+          // Where the box has no room for the rack (five or six stalls on a short phone: dice.css), the number of dice
+          // a hidden rack holds stands with the cash and the stars: it is all a rival's rack tells, so it is at a glance.
+          const counted = hiddenCountShown(secret, me, board);
+          const label = `${me && !named ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}, ${vp} ${vp === 1 ? 'star' : 'stars'}${word ? `, ${word}` : ''}${me && !board ? '' : `. Rack: ${secret ? hiddenRackWords(held) : rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
           const inner = (
             <>
               <i class="dice-st-ord" aria-hidden="true">{k + 1}</i>
               <span class="dice-st-face"><StallFace who={me ? shownAvatar(s.players, p) : pl.avatar} look={pl.look} size={24} /></span>
               <span class="dice-st-id">
                 <span class="dice-st-name">{me && !named ? 'You' : pl.name}</span>
-                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b> <b class="dice-st-vp" data-a={`p${p}-vp`}><VpStar />{vp}</b>{word && <span> · {word}</span>}</span>
+                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b> <b class="dice-st-vp" data-a={`p${p}-vp`}><VpStar />{vp}</b>{counted && <b class="dice-st-held" data-a={`p${p}-held`}>{held}</b>}{word && <span> · {word}</span>}</span>
               </span>
               {me && !board ? <span class="dice-st-own" aria-hidden="true">{ownWord(s, p)}</span>
-                : <span class="dice-st-rack" aria-hidden="true"><Rack stock={stock} slots={shelfSize(pl, s.config)} size={22} label={`${me && !named ? 'Your' : `${pl.name}'s`} rack`} /></span>}
+                : (
+                  <span class="dice-st-rack" aria-hidden="true">
+                    {secret ? <HiddenRack n={held} slots={shelfSize(pl, s.config)} size={22} label={`${pl.name}'s rack`} />
+                      : <Rack stock={stock} slots={shelfSize(pl, s.config)} size={22} label={`${me && !named ? 'Your' : `${pl.name}'s`} rack`} />}
+                  </span>
+                )}
               {!me && <i class="dice-st-go" aria-hidden="true">›</i>}
               {firstAt === p && <i class="dice-st-first" data-a={buying ? 'first-token' : undefined} aria-hidden="true">First</i>}
             </>
@@ -614,12 +598,83 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
   );
 }
 
+/** Dice Market, hidden racks (PLAN-145): does a stall's box carry the number of dice on its rack as a figure? It does
+ *  wherever the box would draw the hidden rack (a rival's all day; your own on a shared phone from the Offer step to
+ *  the rush). The figure shows only where the rack itself has no room (dice.css: `.dice-st-held`). */
+export function hiddenCountShown(secret: boolean, me: boolean, board: boolean): boolean {
+  return secret && !(me && !board);
+}
+
+/**
+ * PLAN-146, Dice Market: the stalls as a sheet that drops from the top bar's rank and cash button (the owner: no rivals
+ * row on the table). It is the list the table drew before (`DiceStalls`): every stall in buying order with its cash,
+ * its stars and what it is doing; a rival's rack stays hidden as the game's rules have it. A tap outside, Close or
+ * Escape puts it away.
+ */
+export function DicePeek({ s, viewer, boards, open, onOpen, onCloseRival, onClose, off }: {
+  s: GameState; viewer: number; boards: Record<number, Board>; open: number | null; onOpen: (p: number) => void; onCloseRival: () => void; onClose: () => void; off: number[];
+}) {
+  const close = useRef<HTMLButtonElement>(null);
+  // (the sheet listens for Escape for as long as it is up, with whatever closes it at that moment)
+  const away = useRef(onClose);
+  away.current = onClose;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    close.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { away.current(); return; }
+      if (e.key !== 'Tab') return;
+      // the sheet is a dialog: Tab goes round what is in it and never to the table under it
+      const stops = [...(box.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]') ?? [])];
+      if (!stops.length) return;
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const to = e.shiftKey ? (at <= 0 ? stops.length - 1 : -1) : at === stops.length - 1 || at < 0 ? 0 : -1;
+      if (to >= 0) { e.preventDefault(); stops[to].focus(); }
+    };
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('keydown', key);
+      // put away: the keyboard is back on the button that opened it
+      document.querySelector<HTMLElement>('[data-a="dice-peek"]')?.focus();
+    };
+  }, []);
+  return (
+    <div class="dice-peek" data-a="dice-peek-sheet" onClick={(e) => { e.stopPropagation(); onClose(); }}>
+      <div class="dice-peek-box" ref={box} role="dialog" aria-modal="true" aria-label="The stalls" onClick={(e) => e.stopPropagation()}>
+        <div class="dice-peek-hd">
+          <b class="tk-label">The stalls</b><span class="dice-st-hint">in buying order · tap a rival</span>
+          <button type="button" class="dice-peek-x" ref={close} onClick={onClose} aria-label="Close the stalls">×</button>
+        </div>
+        <DiceStalls s={s} viewer={viewer} boards={boards} open={open} onOpen={onOpen} onClose={onCloseRival} off={off} />
+      </div>
+    </div>
+  );
+}
+
+/** Dice Market: what a rival's pop-up says of its rack and its prices, by the game's rules (PLAN-145). */
+export function rackNote(s: GameState): string {
+  const prices = fruitPricingOn(s.config) ? 'Prices' : 'Asking prices';
+  return rackHidden(s.config)
+    ? `The rack is hidden: you see how many dice it holds, and each die once it is placed on a customer. ${prices} stay secret until the rush.`
+    : `The rack is open to all; ${prices.toLowerCase()} stay secret until the rush.`;
+}
+
 /** Dice Market: a rival's rack in its pop-up, die for die as it stands on the table (on a short phone with five or
  *  six stalls the rows have no room for racks, so this is where they are read). */
 function RivalRack({ s, p }: { s: GameState; p: number }) {
   useStockShown();
   const pl = s.players[p];
   const stock = shownStock(p, pl.stock);
+  // PLAN-145, hidden racks: a rival's dice are not in what this stall is given; the rack is drawn from their number.
+  if (rackHidden(s.config)) {
+    const n = shownRackCount(p, s.rackCount?.[p] ?? count(stock));
+    return (
+      <div class="tk-drop-crate dice-rd-rack" aria-label={`Rack: ${hiddenRackWords(n)}`}>
+        <span class="tk-label">Rack</span>
+        <HiddenRack n={n} slots={shelfSize(pl, s.config)} size={24} label={`${pl.name}'s rack`} />
+      </div>
+    );
+  }
   return (
     <div class="tk-drop-crate dice-rd-rack" aria-label={`Rack: ${rackWords(stock)}`}>
       <span class="tk-label">Rack</span>
@@ -658,7 +713,7 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
           {pl.cards?.length
             ? `${vpOf(s, p)} ${vpOf(s, p) === 1 ? 'star' : 'stars'} from ${pl.cards.length} ${pl.cards.length === 1 ? 'customer' : 'customers'}: ${pl.cards.map((c) => lookOf(c.name).title).join(', ')}. `
             : 'No whole customer card yet. '}
-          The rack is open to all; asking prices stay secret until the rush.
+          {rackNote(s)}
         </span>
       ) : (
         <span class="tk-note">
@@ -754,7 +809,10 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
         {/* With a Shade Cloth the line has two parts ("After tonight's Heatwave · Shade Cloth on mangoes") and no room
             for both: the Shade Cloth's is shown, as nothing else on the table says which fruit it is on (the event is
             named in the top bar); the whole line is the hover text. */}
-        {closing ? <span class="tk-chip warn">{closing}</span> : head && <span class="tb-side" title={head}>{diceMode() ? diceTonight(head) : head.split(' · ').pop()}</span>}
+        {/* PLAN-146, Dice Market: while the stalls buy, the line says how many of today's dice you bought and your cash left */}
+        {closing ? <span class="tk-chip warn">{closing}</span>
+          : diceMode() && s.phase === 'buy' ? <RackBuyHead s={s} p={p} mine={active} />
+          : head && <span class="tb-side" title={head}>{diceMode() ? diceTonight(head) : head.split(' · ').pop()}</span>}
       </div>
       {/* PLAN-142: the rack takes the stall's whole width (dice.css sizes its dice to fit), and an empty place shows */}
       {diceMode() && <div class="dice-shelf"><Rack cls="mine" size={38} slots={cap} label="Your rack" stock={rackStock(groups, rest)} /></div>}
