@@ -295,7 +295,8 @@ export const DICE_LINES = [
   'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',
   'Price: in secret, set one price for each fruit you offered, the same for every customer. A die priced above a card\'s own price is not sold to that customer. All prices are turned over together.',
   'Rush: each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
-  `Fruit nobody buys stays at the market, a day older and cheaper. 7 days. Start with $${DICE_RULES.startCash}; from Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
+  // PLAN-148: nothing stays at the market overnight (unless the mode keeps the older rule).
+  `${DICE_RULES.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} 7 days. Start with $${DICE_RULES.startCash}; from Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
 ];
 
 /**

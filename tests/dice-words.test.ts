@@ -93,8 +93,11 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain('The most stars wins.');
     expect(html).not.toContain('Most cash wins.');
     expect(html).toContain(`You start with $${DICE_RULES.startCash}; from Day 2 a stall with less than $${DICE_RULES.topUp} is topped up to $${DICE_RULES.topUp}.`);
-    expect(html).toContain('Blueberry $2 / $1 / $1');
-    expect(html).toContain('Mango $4 / $3 / $2 (Green $4)');
+    // PLAN-148: nothing stays at the market overnight, so the page lists what a die costs on the day it arrives
+    expect(html).toContain('Blueberry $2 (Okay $1)');
+    expect(html).toContain('Mango $4 (arrives Green)');
+    expect(html).toContain('Fruit nobody buys is taken away at night');
+    expect(html).not.toMatch(/stays at the market|older and cheaper|\$\d \/ \$\d \/ \$\d/);
     expect(html).toContain('Blueberry arrives showing 3, Watermelon arrives showing 4, Mango arrives showing 5, Apple arrives showing 6');
     for (const step of ['Offer', 'Price', 'Rush']) expect(html).toContain(`<h3 class="ht-h3">${step}</h3>`);
     expect(html).toContain('Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel Chef 2, Influencer 2');

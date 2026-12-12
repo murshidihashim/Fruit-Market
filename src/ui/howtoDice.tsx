@@ -9,6 +9,9 @@ import { LANES } from './boardModel';
 /** The number a fruit's die shows when the lorry brings it (its ripe days, and for a fruit that comes Green its green days). */
 const arrives = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
 const cost = (f: FruitId): string => `${FRUIT[f].name} $${R.cost[f].fresh} / $${R.cost[f].okay} / $${R.cost[f].notso}${FRUIT[f].unripeSlots ? ` (Green $${R.cost[f].unripe})` : ''}`;
+/** PLAN-148, nothing stays at the market overnight: a die is bought on the day it arrives, so Fresh (or Green), or Okay
+ *  from the one lorry that brings its ripe fruit Okay. */
+const costToday = (f: FruitId): string => (FRUIT[f].unripeSlots ? `${FRUIT[f].name} $${R.cost[f].unripe} (arrives Green)` : `${FRUIT[f].name} $${R.cost[f].fresh} (Okay $${R.cost[f].okay})`);
 /** The stars of the guests an event brings, from the mode's settings. */
 const guests = Object.entries(R.cardVp).map(([name, vp]) => `${name} ${vp}`).join(', ');
 
@@ -26,9 +29,9 @@ export function DiceHowTo() {
       <h3 class="ht-h3">Hidden racks</h3>
       <p>Only you see your rack. The other stalls see <b>how many</b> dice you hold, not which fruit or how fresh. Everyone sees the market, each purchase as it is made, cash, stars, perks and upgrades, and every die once it is placed on a customer. In Pass &amp; Play, tap the cover to see your own rack.</p>
       <h3 class="ht-h3">Buy</h3>
-      <p>In buying order, each stall buys up to {R.buy} dice. What a die costs, Fresh / Okay / Soft:</p>
-      <ul>{LANES.map((f) => <li>{cost(f)}</li>)}</ul>
-      <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. Fruit nobody buys stays at the market, a day older and cheaper. You start with ${R.startCash}; from Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
+      <p>In buying order, each stall buys up to {R.buy} dice. {R.marketCarry ? 'What a die costs, Fresh / Okay / Soft:' : 'What a die costs (only the Seconds Lorry brings Okay dice):'}</p>
+      <ul>{LANES.map((f) => <li>{R.marketCarry ? cost(f) : costToday(f)}</li>)}</ul>
+      <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} You start with ${R.startCash}; from Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
       <h3 class="ht-h3">Customers</h3>
       <p>One customer for each stall, before events. A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       <h3 class="ht-h3">Offer</h3>

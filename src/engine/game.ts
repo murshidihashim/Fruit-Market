@@ -206,8 +206,9 @@ export const DICE_EVENTS: EventCard['id'][] = ['festival', 'superfood', 'mangoCr
 export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade', 'scout'];
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 3;
+export const DICE_VERSION = 4;
 
 /** Dice Market 2.0: every number of the mode, in one place. A game may replace any of them through
  *  `GameConfig.diceRules` (see `diceRules`); nothing in the mode reads a number from anywhere else, except what a perk,
@@ -275,6 +276,10 @@ export interface DiceSettings {
    *  prices or the stars) and turn face up when buying ends, as in the standard game. False: face up from the morning,
    *  as before. */
   walkInsDown: boolean;
+  /** PLAN-148: do the dice nobody bought stay at the Wholesale Market overnight (a day older, at that age's price)?
+   *  False (the rule): the lorry takes them away each night, so a morning's market holds that day's delivery only.
+   *  True: they stay and age with the night, as before. Nothing else changes: not the loads, the prices or the cash. */
+  marketCarry: boolean;
   /** PLAN-145: in the Price step a stall sets one secret unit price for each fruit kind it placed today (`submitPrices`
    *  with `FruitPrices`); an offer's total is the sum of the unit prices of its dice. False: one asking price per
    *  customer (`submitAsks`), as before. */
@@ -323,6 +328,7 @@ export const DICE_RULES: DiceSettings = {
   extraCards: true,
   hiddenRacks: true,
   walkInsDown: true,
+  marketCarry: false,
   fruitPricing: true,
   ceiling: 'out',
 };
@@ -2941,9 +2947,11 @@ function nightfall(s: GameState): GameState {
   const back = settlePriority(s);
   delete s.eveningDone;
   const heat = s.event?.ageExtra ?? 0;
-  // Fruit nobody bought stays at the market and ages with the night (in a Dice Market too, since 2.0), so tonight's
-  // event changes it as it changes a shelf; what falls off the end is gone.
-  age(s.market, Math.max(0, 1 + heat));
+  // Fruit nobody bought stays at the market and ages with the night, so tonight's event changes it as it changes a
+  // shelf; what falls off the end is gone. PLAN-148: in a Dice Market the lorry takes it all away instead (whatever
+  // tonight's event), unless the game keeps the older rule (`marketCarry`).
+  if (diceOn(s.config) && !diceRules(s.config).marketCarry) for (const f of FRUITS) s.market[f].fill(0);
+  else age(s.market, Math.max(0, 1 + heat));
   // Shade Cloth: a computer shop (or a person who did not choose) shades the fruit with the most to lose.
   s.players.forEach((pl, p) => { if (pl.trait === 'keeper' && (pl.kind === 'ai' || pl.shade === undefined)) pl.shade = shadePick(s, p); });
   for (const pl of s.players) ageShop(s, pl);

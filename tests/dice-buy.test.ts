@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
 import { FRUIT, FRUITS } from '../src/engine/data';
-import { applyAction, beginBuying, buyCost, buyLimit, canBuy, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
+import { applyAction, beginBuying, buyCost, buyLimit, canBuy, count, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
 import { DiceCrates, awnPill, bandOf, belowSpot, buyLine, buyingRow, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
 import { CardRow, cardFill, cardHold, posterLines, posterPays, posterPieces, rowLines } from '../src/ui/dicePoster';
@@ -15,9 +15,11 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
 });
+/** The rule before PLAN-148: dice nobody bought stay at the market overnight (several ages in one crate). */
+const CARRY: Partial<GameConfig> = { diceRules: { marketCarry: true } };
 /** A game played by the computers up to the start of buying on `day`. */
-function buyingOn(n: number, seed: number, day: number): GameState {
-  let s = newGame(config(n, seed));
+function buyingOn(n: number, seed: number, day: number, over: Partial<GameConfig> = {}): GameState {
+  let s = newGame(config(n, seed, over));
   for (let i = 0; i < 20000; i++) {
     if (s.phase === 'over') throw new Error('the game ended first');
     if (s.phase === 'morning') { s = beginBuying(s); if (s.day === day) return s; continue; }
@@ -103,10 +105,26 @@ describe('the crates of the Wholesale Market', () => {
       expect(compWord(s, c, false)).toBe(c.n === 0 ? 'None' : c.green ? 'Green' : 'Today');
     }
   });
-  it('a later day: a crate with dice of two ages splits, the older side says "Older", green mangoes say the day they ripen', () => {
+  it('a later day, PLAN-148 (nothing stays overnight): every crate is as on Day 1, one compartment, never "Older"', () => {
+    for (const seed of [1, 2, 3, 4, 5]) for (const day of [2, 3, 5]) {
+      const s = buyingOn(4, seed, day);
+      const html = toStaticHtml(DiceCrates({ s, p: s.order[0], market: s.market, onPick: () => undefined }));
+      expect(html).not.toMatch(/Older|from an earlier day|dk-comp [a-z]+ old/);
+      expect(html).not.toMatch(/dk-crate \S+ split |dk-crate \S+\s+rows /);
+      for (const f of FRUITS) {
+        const comps = crateComps(s, f, s.market);
+        expect(comps.length, `${f} seed ${seed} day ${day}`).toBe(1);
+        const c = comps[0];
+        expect(compWord(s, c, false)).toBe(c.n === 0 ? 'None' : c.green ? 'Green' : 'Today');
+        // what stands in the crate is what the lorry brought this morning, nothing more
+        expect(count(s.market, f)).toBe(s.delivery[f] ?? 0);
+      }
+    }
+  });
+  it('a later day, the older rule (marketCarry): a crate with dice of two ages splits, the older side says "Older", green mangoes say the day they ripen', () => {
     let split = 0;
     for (const seed of [1, 2, 3, 4, 5]) for (const day of [2, 3]) {
-      const s = buyingOn(4, seed, day);
+      const s = buyingOn(4, seed, day, CARRY);
       for (const f of FRUITS) {
         const comps = crateComps(s, f, s.market);
         // one compartment for every number the crate's dice show
@@ -125,10 +143,10 @@ describe('the crates of the Wholesale Market', () => {
 });
 
 describe('a crate keeps its height whatever it holds (the price tags stay in view)', () => {
-  // a day on which one fruit has dice of three ages and another of two
+  // a day on which one fruit has dice of three ages and another of two (the older rule: dice stay at the market)
   const find = (): GameState => {
     for (let seed = 1; seed < 60; seed++) for (const day of [3, 4, 5]) {
-      const s = buyingOn(4, seed, day);
+      const s = buyingOn(4, seed, day, CARRY);
       const n = FRUITS.map((f) => crateComps(s, f, s.market).length);
       if (n.some((x) => x > 2) && n.some((x) => x === 2)) return s;
     }

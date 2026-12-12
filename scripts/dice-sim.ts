@@ -16,6 +16,14 @@
 //                          B  rules='{"hiddenRacks":true,"fruitPricing":false}'    hidden racks only
 //                          C  rules='{"hiddenRacks":false,"fruitPricing":true}'    one price per fruit only
 //                          D  rules='{"hiddenRacks":true,"fruitPricing":true}'     both; add "ceiling":"cap" to compare
+//                        PLAN-147 and PLAN-148, two more switches (both part of the game's own rule):
+//                          "walkInsDown":false   today's walk-ins face up from the morning, as in 1.41.0
+//                          "marketCarry":true    unsold market dice stay overnight, a day older, as in 1.41.0
+//                          L  rules='{"walkInsDown":false,"marketCarry":true}'   the live game 1.41.0
+//                          F  rules='{"marketCarry":true}'                       face-down walk-ins only
+//                          N  (no rules)                                         face down, and nothing carried over
+//                        With "marketCarry":false "carried over" is 0 and "spoiled at market" counts the dice the
+//                        lorry took away at night.
 //   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
 //   table=off            leave the readable table out (the JSON line is always printed)
 // Output per configuration: one compact JSON line (prefix "JSON "), then a readable table.
@@ -483,8 +491,8 @@ function report(o: Options, t: Tally) {
   line('top-ups a game (all stalls) / cash given', `${e.topUpsPerGame} / $${e.topUpCashPerGame}`);
   console.log(' Wholesale');
   line('delivered / bought / carried over, a day', `${w.deliveredPerDay} / ${w.boughtPerDay} / ${w.carriedPerDay}`);
-  line('bought / spoiled at market / left at end', `${w.boughtPct}% / ${w.spoiledPct}% / ${w.leftAtEndPct}%`);
-  line('spoiled at market by fruit', FRUITS.map((f) => `${f} ${w.spoiledPctByFruit[f]}%`).join('  '));
+  line('bought / spoiled or taken away at market / left at end', `${w.boughtPct}% / ${w.spoiledPct}% / ${w.leftAtEndPct}%`);
+  line('spoiled or taken away at market by fruit', FRUITS.map((f) => `${f} ${w.spoiledPctByFruit[f]}%`).join('  '));
   line('sold out by end of buying (share of days)', FRUITS.map((f) => `${f} ${w.stockOutPctByFruit[f]}%`).join('  '));
   line('whole market empty after buying', `${w.emptyMarketDaysPct}% of days`);
   line('largest market stock seen', `${w.maxMarket} dice  (${FRUITS.map((f) => `${f} ${w.maxByFruit[f]}`).join(', ')})`);

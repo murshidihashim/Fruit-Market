@@ -29,6 +29,8 @@ export const DICE_UPGRADE_TEXT: Partial<Record<UpgradeId, string>> = {
 export const DICE_EVENT_TEXT: Record<string, string> = {
   festival: `Every customer pays $1 more for each die. Add 1 walk-in (2 at 4 to 6 stalls). The row holds at most ${R.rowExtra} customers more than there are stalls.`,
   touristBus: `Add 2 walk-ins (3 at 4 stalls, 4 at 5 or 6 stalls). The row holds at most ${R.rowExtra} customers more than there are stalls.`,
+  // PLAN-148: nothing stays at the Wholesale Market overnight, so the Monsoon's night is about the racks only.
+  ...(R.marketCarry ? {} : { monsoon: 'Remove 1 walk-in (2 at 4 to 6 stalls). No fruit ages tonight.' }),
   pasarMalam: `After the rush, the night hawker pays $${R.hawker} for one die of each fruit a stall offered today and did not sell (its oldest).`,
 };
 

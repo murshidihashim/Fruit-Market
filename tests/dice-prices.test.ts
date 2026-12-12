@@ -24,7 +24,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
 });
 /** The four set-ups a simulation compares: A is the mode as it was. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true },
   B: { hiddenRacks: true, fruitPricing: false },
   C: { hiddenRacks: false, fruitPricing: true },
   D: { hiddenRacks: true, fruitPricing: true },
@@ -670,21 +670,25 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   };
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 3, and a version-2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(3);
+  it('the mode\'s version is 4 (PLAN-147, PLAN-148), and a version-3 or version-2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(4);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(3);
+    expect(now.diceVersion).toBe(4);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 3 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 3, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 2 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 2, phase: 'over' })).toBe(false);
   });
   it('it is dropped cleanly when the app loads it, with a notice; a game of today\'s rules and a finished older one still load', () => {
     store();
     const now = beginBuying(newGame(person(config(3, 7))));
-    save({ ...now, diceVersion: 2 });
-    expect(loadGame('play')).toBeNull();
-    expect(mem.has(slotKey('play'))).toBe(false);
-    expect(consumeSaveNotice()).toMatch(/older rules/);
+    for (const v of [2, 3]) {
+      save({ ...now, diceVersion: v });
+      expect(loadGame('play')).toBeNull();
+      expect(mem.has(slotKey('play'))).toBe(false);
+      expect(consumeSaveNotice()).toMatch(/older rules/);
+    }
     save(now);
     expect(loadGame('play')).toEqual(now);
     const finished = { ...now, diceVersion: 2, phase: 'over' as const };

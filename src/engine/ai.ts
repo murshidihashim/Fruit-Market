@@ -990,6 +990,8 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
     const trial = cloneStock(rack);
     const { got, missing } = diceTake(v, trial, card);
     if (missing.length === 0) { for (const f of FRUITS) rack[f] = trial[f]; continue; }
+    // (Whatever stands at the market now: with `marketCarry` off that is today's delivery only, and the plan never
+    // counts on a die being there, or cheaper, on a later day.)
     // The dice to buy for it: for each missing piece the cheapest die at the market that the customer will accept
     // on its day (a Fresh-only style takes the freshest; of equals, the fresher).
     const market = cloneStock(v.market);

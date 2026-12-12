@@ -15,9 +15,9 @@ import {
 // PLAN-145: the four set-ups of the two new switches. D is the game's own rule (DICE_RULES) and what `config` gives;
 // A is the rule before PLAN-145 (open racks, one asking price per customer), which the tests of that rule name.
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false },
-  B: { hiddenRacks: true, fruitPricing: false, walkInsDown: false },
-  C: { hiddenRacks: false, fruitPricing: true, walkInsDown: false },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true },
+  B: { hiddenRacks: true, fruitPricing: false, walkInsDown: false, marketCarry: true },
+  C: { hiddenRacks: false, fruitPricing: true, walkInsDown: false, marketCarry: true },
   D: { hiddenRacks: true, fruitPricing: true },
 };
 const SETUP_A = { diceRules: SETUPS.A };
