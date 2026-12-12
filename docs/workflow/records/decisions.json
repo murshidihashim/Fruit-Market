@@ -3910,11 +3910,12 @@
         "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
         "date": "2026-12-12"
       },
-      "delivery": "in progress",
+      "delivery": "implemented",
       "plan": "PLAN-149",
       "reviewTrigger": "The baseline simulation; the owner's word to publish.",
       "reports": [
-        "REP-173"
+        "REP-173",
+        "REP-174"
       ]
     }
   ],
@@ -5682,6 +5683,10 @@
     {
       "at": "2026-12-12 23:16",
       "text": "Owner approved building PLAN-149 with seven decisions (DEC-157): mangoes unchanged; $10 of cash = 1 star at the end; starting cash by Day 1 seat; all features on by default; Market Days and secret-bid standing orders; the full event deck with the REP-173 adaptations; Scout, hidden hands, Sharp Ears, Premium Display. Lead's readings told to the owner: Premium Display bonus on the first Fresh die per customer (the $7 option as a switch), leftover dollars after conversion break ties, Nest Egg's $3 on top of seat cash, set-up keeps its switches. Build started on the same branch; not published."
+    },
+    {
+      "at": "2026-12-13 07:09",
+      "text": "PLAN-149 built on the branch (REP-174): the owner's seven decisions, RULES.md, 215 new tests, baseline simulation of 2,000 games per table size. npm run verify PASS (1,889 tests). npm run verify:full FAIL on the performance budget alone in the lead's run (252 ms against 200); the previous build passed 2 of 3 runs of that check on the same machine and this build 0 of 3, cause not found. Secrecy, identity, saves, browser play PASS; play by a person NOT RUN. Measured: seat cash moves the first buyer's edge 4 to 5 points only; every upgrade loses stars on a same-seed test; mango standing orders nearly never happen. Nothing retuned; not published."
     }
   ]
 }

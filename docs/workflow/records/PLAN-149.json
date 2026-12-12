@@ -28,9 +28,51 @@
     },
     {
       "id": "T2",
-      "text": "Built, checked and measured as the brief asks",
+      "text": "The seven decisions built as the brief says",
+      "result": "PASS",
+      "evidence": "Independent rule check through the engine: 124 checks, none broken (REP-174 section 2). 215 new tests in tests/dice-plan149*.test.ts"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "Exit 0 on the final commit inside the lead's verify:full run: 154 files, 1,889 tests, build"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify:full",
+      "result": "FAIL",
+      "evidence": "Lead's run on the final commit: exit 1, performance budget only (long task 252 and 253 ms against 200); every other step passed, leaks 0. Speed check alone, alternating with the previous build 73f653a on the same machine: previous build OK, 240 ms, OK; this build 253 and 313 ms (and 290 ms once before). An earlier run by the re-check agent on 205913d exited 0 with the budget passing on its retry (first attempt 221 ms). A slowdown from this package is not ruled out; cause not found. Blocks a readiness claim."
+    },
+    {
+      "id": "T5",
+      "text": "No stall's view or computer's decision depends on hidden information",
+      "result": "PASS",
+      "evidence": "0 leaks in 413,930 view comparisons and 0 changed decisions in 82,330; again 0 in 246,178 and 41,901 after the fixes (independent harness)"
+    },
+    {
+      "id": "T6",
+      "text": "Standard game, old switches and saves unchanged",
+      "result": "PASS",
+      "evidence": "60 standard games identical to main; 50 Dice Market games with the switches back identical to 73f653a; saves checked; nothing under server/ or src/net/; rules version 20"
+    },
+    {
+      "id": "T7",
+      "text": "Browser play at phone sizes, 2 to 6 stalls, Pass & Play",
+      "result": "PASS",
+      "evidence": "Whole games to the end at 390x844, 360x640, 412x915; 0 page errors, 0 sideways scroll; cut-off words fixed and re-measured"
+    },
+    {
+      "id": "T8",
+      "text": "Baseline simulation at 2, 4 and 6 stalls",
+      "result": "PASS",
+      "evidence": "2,000 games per table size per column, 41 runs; REP-174 section 3"
+    },
+    {
+      "id": "T9",
+      "text": "Play by a person on a phone",
       "result": "NOT RUN",
-      "evidence": "Build started 2026-12-12 23:16"
+      "evidence": "Not done"
     }
   ],
   "approval": {
@@ -38,18 +80,30 @@
     "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-12"
   },
-  "delivery": "in progress",
+  "delivery": "implemented",
   "build": "branch claude/dice-walkins-face-down-179707685112190",
   "reports": [
-    "REP-173"
+    "REP-173",
+    "REP-174"
   ],
   "decisions": [
     "DEC-157"
   ],
   "changes": {
-    "added": [],
-    "changed": [],
-    "fixed": [],
+    "added": [
+      "Dice Market: Market Days on Day 3 and Day 6 with secret-bid standing orders",
+      "Dice Market: every $10 of cash left is 1 star at the end",
+      "Dice Market: all 20 event cards; Scout back in the favour deck"
+    ],
+    "changed": [
+      "Dice Market: starting cash by Day 1 buying order ($10 to $13)",
+      "Dice Market: perks, upgrades and Market Days start On in set-up",
+      "Dice Market: Sharp Ears looks at 2 walk-ins; Premium Display pays on the first Fresh die per customer",
+      "Dice Market: rival favour hands are hidden by the rules, and computers choose upgrades by stars"
+    ],
+    "fixed": [
+      "Dice Market: guest event texts print the mode's prices"
+    ],
     "removed": []
   },
   "playerNotes": [],
