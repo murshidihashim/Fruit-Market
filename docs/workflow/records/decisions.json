@@ -5218,6 +5218,10 @@
     {
       "at": "2026-12-12 08:56",
       "text": "Owner: \"okay now create a ready to print 3d file to be sent to 3d printer\". REP-166: print/fruit-gems now holds one closed solid per piece (watermelon, grape, mango, apple; 20 mm tall, 7.7 mm thick), a plate with all four, print-shop notes and a zip. Smooth raised numerals on the front, fruit mark cut into the back. Checked as closed single solids; not yet opened in a slicer or printed. No order placed; the game and the older print kit are unchanged."
+    },
+    {
+      "at": "2026-12-12 09:33",
+      "text": "Owner on the print files: \"resize it for around 18mm please\". REP-167: every gemstone piece now stands exactly 18 mm tall (was 20 mm), widths 18.0 to 20.8 mm, thickness still 7 mm (7.7 mm over the numerals), numerals the same printed size. Print files, plate, notes, zip and renders remade; still not opened in a slicer or printed. No order placed; the game is unchanged."
     }
   ]
 }
