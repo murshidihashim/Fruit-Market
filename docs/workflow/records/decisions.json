@@ -3815,6 +3815,31 @@
       "reports": [
         "REP-169"
       ]
+    },
+    {
+      "id": "DEC-154",
+      "title": "Dice Market screens rebuilt to the owner's fourth drawing, and published in 1.41.0",
+      "question": "Should the Dice Market screens be rebuilt to the fourth round of drawings and published together with the hidden racks and fruit prices of PLAN-145?",
+      "choice": "Yes. Build the drawings (screens only), let customer cards scroll sideways at full size when there are more than fit, and publish as 1.41.0. Departures from the drawing, decided by the builder and reported: no put-back cross on each die (Undo stays); days with three or more ages of a fruit show rows inside a crate; on a small phone the buying page scrolls down to the price tags.",
+      "rationale": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved. The put-back cross would be a new ability, which is a rule change outside this approval.",
+      "impact": {
+        "player": "Dice Market only. Every screen of a Dice Market day looks different; what a player can do is the same. Hidden racks and one price per fruit (PLAN-145) reach players in the same release.",
+        "technical": "src/ui: new diceBuy, dicePoster, diceSell (tsx and css); changes in table.tsx, Game.tsx, DiceDay.tsx, dice.css, tutorial.ts and four test files. No engine, server or network change; rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-146",
+      "reviewTrigger": "After the owner has played it on a phone. Open: the put-back cross; evening rows under 44 px; five-age crates; text under 11 px in the TOMORROW strip; the balance questions of REP-169 section 4.",
+      "reports": [
+        "REP-170"
+      ]
     }
   ],
   "history": [
@@ -5557,6 +5582,10 @@
     {
       "at": "2026-12-12 11:20",
       "text": "PLAN-145: npm run verify PASS (1,669 tests) and npm run verify:full PASS (performance budget 119 ms, online leak checks 0) on the final source. Release candidate 1.41.0 stays unpublished; play by a person NOT RUN."
+    },
+    {
+      "at": "2026-12-12 18:55",
+      "text": "Owner on the fourth drawings: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\"; after a restart stopped the work: \"yes resume the fixes and push it live\". Built as PLAN-146 / DEC-154 (screens only) on branch claude/dice-fruit-prices-179704048716075, commits f1479cd to 2e81525: two builders, two independent reviews, two fix rounds, two further independent checks, and four last small fixes. npm run verify PASS at 2e81525 (1,712 tests). The standard game compared identical to the build before this work. Not built from the drawing: the put-back cross on each die. verify:full and play by a person NOT RUN at this entry. Release 1.41.0 now carries PLAN-145 and PLAN-146."
     }
   ]
 }

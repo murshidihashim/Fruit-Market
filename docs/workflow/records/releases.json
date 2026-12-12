@@ -949,9 +949,13 @@
       "version": "1.41.0",
       "status": "candidate",
       "plans": [
-        "PLAN-145"
+        "PLAN-145",
+        "PLAN-146"
       ],
       "notes": [
+        "Dice Market has new screens. Customers are poster cards in one row that stays in the same place while you offer, price and watch the rush",
+        "With more customers than fit, swipe the row sideways to see the rest at full size",
+        "The wholesale market is a row of wooden crates under an awning, each with a price tag to tap. Tomorrow's lorry and customers show under the top bar",
         "Dice Market: rival racks are now hidden. You see how many dice a stall holds, and each die once it is placed on a customer",
         "Dice Market: set one secret price per fruit for the day. It applies to every customer you offered that fruit to",
         "A die priced above what a customer pays is not sold to that customer, so check the totals before you lock",
