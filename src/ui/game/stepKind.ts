@@ -54,7 +54,7 @@ export function ownDaysAfter(days: Record<number, OwnDay>, prev: GameState, next
   if (kind.newDay) {
     for (const p of humans) {
       const d = out[p];
-      if (d && d.day === prev.day) out[p] = { ...d, night: overnightLines(overnightLoss(prev, next, p), overnightJuice(prev, next, p)).map((l) => l.text) };
+      if (d && d.day === prev.day) out[p] = { ...d, night: overnightLines(overnightLoss(prev, next, p), overnightJuice(prev, next, p), !!next.config.dice).map((l) => l.text) };
     }
   }
   if (kind.rush && next.results && shared) {

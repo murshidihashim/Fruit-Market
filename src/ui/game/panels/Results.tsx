@@ -6,7 +6,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CUSTOMER_CARDS, JUICE_VALUE, lookOf } from '../../../engine/data';
-import { places, ranking, winners, type GameState } from '../../../engine/game';
+import { diceOn, places, ranking, vpOf, winners, type GameState } from '../../../engine/game';
 import { gameRecap } from '../../../engine/story';
 import { lookById, partsOf, tagOf, titleOf, type Look, type LookSet } from '../../../net/looks';
 import { TIER_NAME, customersServed } from '../../achievements';
@@ -24,6 +24,7 @@ import { cardSize, closeLines, nextReward, rankOf, rewardAt, rewardBuilt, stamps
 import { Awning, SEAT_COLOURS } from '../../table';
 import { Ticket } from '../../ticket';
 import { StageEnd } from '../../StageMoment';
+import { VpStar, VpStars } from '../../gem';
 import { DailyResult } from './DailyResult';
 import { SprintResult } from '../../Sprint';
 import { LEAGUE_TO_SPRINT } from '../../playMenu';
@@ -78,11 +79,65 @@ export function finishWords(s: GameState, viewer: number, named = false): { win:
     win, shared,
     // The plain form, no exclamation mark (PLAN-090): the page's own style sets the headline in capitals.
     headline: shared ? (win ? `You share the win with ${others.join(' and ')}` : `${both} share the win`) : win ? 'You win' : `${champ.name} wins`,
-    margin: shared ? 'Level on cash and on fruit sold.' : gap === 0 ? 'Tied on cash, so fruit sold decided it.' : `By $${gap}.`,
+    margin: diceOn(s.config) ? diceMargin(s, order, shared) : shared ? 'Level on cash and on fruit sold.' : gap === 0 ? 'Tied on cash, so fruit sold decided it.' : `By $${gap}.`,
     medals: place.map((k) => RANKS[k - 1]),
     mine: named ? (shared ? `${both} shared the win` : `${champ.name} won`)
       : win ? (shared ? 'I shared the win' : 'I won') : `I came ${RANKS[place[viewer] - 1].toLowerCase()}`,
   };
+}
+
+/** Dice Market 2.0: how the game was decided, in the mode's own count: stars first, then cash; then the win is shared. */
+export function diceMargin(s: GameState, order: number[], shared: boolean): string {
+  if (shared) return 'Level on stars and on cash.';
+  if (order.length < 2) return '';
+  const stars = vpOf(s, order[0]) - vpOf(s, order[1]);
+  return stars > 0 ? `By ${stars} ${stars === 1 ? 'star' : 'stars'}.` : `Level on stars, so cash decided it: by $${s.players[order[0]].cash - s.players[order[1]].cash}.`;
+}
+
+/** What the stamps box says after a Dice Market game (RULES.md: the mode earns no stamps). */
+export const DICE_NO_STAMPS = 'Dice Market games earn no stamps.';
+
+/** Dice Market 2.0: a stall's game in a few numbers, from the days' rush results. */
+export function diceGameNumbers(s: GameState, p: number): { cards: number; part: number; dice: number; lost: number } {
+  const days = (s.history ?? []).map((d) => d.rush ?? []);
+  let cards = 0, part = 0, dice = 0, lost = 0;
+  for (const day of days) for (const c of day) {
+    const mine = c.offers.find((o) => o.player === p);
+    if (!mine) continue;
+    if (c.winner === p) { dice += mine.count; if (c.complete) cards++; else part++; } else lost++;
+  }
+  return { cards, part, dice, lost };
+}
+
+/** Dice Market 2.0: every stall's customer cards (its score), its cash and a few numbers, in finishing order. */
+function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: boolean }) {
+  const place = places(s);
+  return (
+    <div class="sbk-sec dice-scores" data-a="dice-scores">
+      <span class="sbk-lab">Customer cards won · most stars wins, then cash</span>
+      {ranking(s).map((i) => {
+        const pl = s.players[i];
+        const n = diceGameNumbers(s, i);
+        const name = i === owner && !named ? 'You' : pl.name;
+        const cards = pl.cards ?? [];
+        return (
+          <div class={`dice-sc ${i === owner && !named ? 'me' : ''}`} role="group" aria-label={`${name}: ${vpOf(s, i)} stars from ${cards.length} cards, $${pl.cash}`}>
+            <div class="dice-sc-hd">
+              <i class="dice-sc-pl" aria-hidden="true">{place[i]}</i>
+              <b class="dice-sc-nm">{name}</b>
+              <b class="dice-sc-vp"><VpStar /> {vpOf(s, i)}</b>
+              <span class="dice-sc-cash">${pl.cash}</span>
+            </div>
+            <div class="dice-sc-cards">
+              {cards.length ? cards.map((c) => <span class={`dice-sc-card ${c.guest ? 'guest' : ''}`} title={`Day ${c.day}`}>{lookOf(c.name).title} <b><VpStars n={c.vp} /></b></span>)
+                : <span class="sbk-sub">No whole card filled.</span>}
+            </div>
+            <span class="sbk-sub">{`${n.cards} whole ${n.cards === 1 ? 'card' : 'cards'} · ${n.part} part ${n.part === 1 ? 'order' : 'orders'} · ${n.dice} dice sold · ${n.lost} ${n.lost === 1 ? 'offer' : 'offers'} lost · ${pl.stats.spoiled} spoiled`}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /** A stamp on its way from its line to its place on the card. Position and size only; it ends by itself. */
@@ -121,7 +176,7 @@ export const STAMPS_PENDING = 'Adding up…';
  * turns over to the next. Nothing is shown before its moment, a tap hurries it, and with reduced motion the end is
  * shown at once. `onDone` is called when everything has landed.
  */
-function StampsEarned({ sum, onDone }: { sum: GameSummary; onDone: () => void }) {
+function StampsEarned({ sum, onDone, none = 'This game was already counted.' }: { sum: GameSummary; onDone: () => void; /** what the box says when the game gave no stamp */ none?: string }) {
   const start = stampsToReach(sum.before.level) + sum.before.filled;
   const end = Math.max(start, stampsToReach(sum.after.level) + sum.after.filled);
   const still = A.isReduced() || end === start;
@@ -203,7 +258,7 @@ function StampsEarned({ sum, onDone }: { sum: GameSummary; onDone: () => void })
             <b>+{l.stamps}</b><span>{l.text}</span>{l.tier && <Pip tier={l.tier} on fresh />}
           </div>
         ))}
-        {sum.lines.length === 0 && <div class="sbk-earn"><span class="sbk-sub">This game was already counted.</span></div>}
+        {sum.lines.length === 0 && <div class="sbk-earn"><span class="sbk-sub">{none}</span></div>}
       </div>
       <div class="sbk-perf" />
       <div style="padding: 8px 9px; display: flex; flex-direction: column; gap: 6px">
@@ -233,7 +288,7 @@ function BestSaleBox({ s, owner, tag }: { s: GameState; owner: number; tag: stri
         <div class="jp-best-tx">
           <b>{bestSaleDay(b)}</b>
           <span>{bestSaleWords(b)}</span>
-          <span class="jp-best-tag"><PriceTag fruit={b.fruit} price={b.price} tag={tag} tone="sold" big /></span>
+          <span class="jp-best-tag"><PriceTag fruit={b.dice ? undefined : b.fruit} price={b.price} tag={tag} tone="sold" big /></span>
         </div>
       </div>
     </div>
@@ -360,13 +415,14 @@ function Podium({ s, owner, named, medals, lookOfSeat }: { s: GameState; owner: 
         return (
           <li class={`jp-pod ${you ? 'me' : ''} ${place[i] === 1 ? 'first' : ''}`}
             title={`Sold ${pl.stats.sold} · spoiled ${pl.stats.spoiled} · best sale $${pl.stats.bestSale}${pl.stats.juiced ? ` · juice +$${pl.stats.juiced * JUICE_VALUE}` : ''}`}>
-            <span class="jp-sr">{`${medals[i]}: ${name}${sub ? `, ${sub}` : ''}, $${pl.cash}`}</span>
+            <span class="jp-sr">{`${medals[i]}: ${name}${sub ? `, ${sub}` : ''}${diceOn(s.config) ? `, ${vpOf(s, i)} stars` : ''}, $${pl.cash}`}</span>
             <i class="jp-pl" aria-hidden="true">{place[i]}</i>
             <Awning p={i} look={look} thin />
             <span class="jp-pod-face" aria-hidden="true"><FramedFace who={shownAvatar(s.players, i)} size={place[i] === 1 ? 46 : 38} look={look} /></span>
             <b class="jp-pod-nm" aria-hidden="true">{name}</b>
             {look?.stamp && <span class="sbk-stamp" aria-hidden="true">Sold out</span>}
-            <strong class="jp-pod-cs" aria-hidden="true">${pl.cash}</strong>
+            {diceOn(s.config) && <strong class="jp-pod-cs jp-pod-vp" aria-hidden="true"><VpStar /> {vpOf(s, i)}</strong>}
+            <strong class={`jp-pod-cs ${diceOn(s.config) ? 'second' : ''}`} aria-hidden="true">${pl.cash}</strong>
           </li>
         );
       })}
@@ -414,7 +470,8 @@ export function resultsHead(s: GameState, owner: number, named: boolean, words: 
   const champSeat = words.win ? owner : order[0];
   const second = order.length > 1 && !words.shared ? order[1] : -1;
   const gap = second >= 0 ? s.players[champSeat].cash - s.players[second].cash : 0;
-  const margin = gap > 0 ? `By $${gap} over ${second === owner && !named ? 'you' : s.players[second].name}.` : words.margin;
+  // (a Dice Market is counted in stars: finishWords has said by how many)
+  const margin = gap > 0 && !diceOn(s.config) ? `By $${gap} over ${second === owner && !named ? 'you' : s.players[second].name}.` : words.margin;
   const headline = words.win || named || order.length < 2 ? words.headline : `${words.headline}\u00a0· You are ${placeWord(place[owner])}`;
   return { headline, margin, champSeat };
 }
@@ -459,7 +516,8 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const [sum] = useState(() => finishGame(s, owner, !!online));
   // New looks are handed out after the game is counted, so a level reached or a tier earned counts too.
   const [newLooks] = useState(() => syncLooks());
-  const [close] = useState<CloseLine[]>(() => nearlyThere(s.players[owner]?.avatar));
+  // (a Dice Market game counts for no stamp, win or customer met, so it points at none that is "nearly there")
+  const [close] = useState<CloseLine[]>(() => (diceOn(s.config) ? [] : nearlyThere(s.players[owner]?.avatar)));
   const [landed, setLanded] = useState(!sum);
   const cleared = sum?.cleared ?? false;
   const order = ranking(s);
@@ -478,7 +536,7 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const mode = modeName ? ` · ${modeName}` : '';
   // REP-140 B-18: with no share sheet (a computer), the link is copied and the page says so, or says it could not be.
   const [shareSaid, setShareSaid] = useState<string | null>(null);
-  const share = () => shareResult(`Fruit Market: ${words.mine} with $${s.players[named ? champSeat : owner].cash} after ${s.config.days} days.`, setShareSaid);
+  const share = () => shareResult(`Fruit Market: ${words.mine} with ${diceOn(s.config) ? `${vpOf(s, named ? champSeat : owner)} stars and ` : ''}$${s.players[named ? champSeat : owner].cash} after ${s.config.days} days.`, setShareSaid);
   // A tap on the page (not on a button) hurries the stamps.
   const hurry = (e: MouseEvent) => { if (!landed && !(e.target as Element).closest?.('button')) A.hurryUp(); };
   // The board's words: "Rematch" and "Home" (the owner, 2026-11-13; the board said "Main menu").
@@ -499,6 +557,7 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
         {/* PLAN-123: the places at this table, apart from any board's (the Daily market and the Sprint have their own) */}
         {order.length > 1 && <span class="sbk-lab jp-pods-lab">Places at this table</span>}
         <Podium s={s} owner={owner} named={named} medals={words.medals} lookOfSeat={lookOfSeat} />
+        {diceOn(s.config) && <DiceScores s={s} owner={owner} named={named} />}
 
         {league !== undefined && <StageEnd s={s} owner={owner} cleared={cleared} fresh={sum?.stars ?? []} />}
         {league !== undefined && cleared && onSprint && <button type="button" class="jp-sec jp-to-sprint" data-a="league-sprint" onClick={onSprint}>{LEAGUE_TO_SPRINT}</button>}
@@ -507,7 +566,7 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
         {!sprint && <MomentBox s={s} owner={owner} named={named} />}
         <BestSaleBox s={s} owner={owner} tag={tagOfLook(myLook)} />
 
-        {sum && <div class="sbk-sec"><StampsEarned sum={sum} onDone={() => setLanded(true)} /></div>}
+        {sum && <div class="sbk-sec"><StampsEarned sum={sum} onDone={() => setLanded(true)} none={diceOn(s.config) ? DICE_NO_STAMPS : undefined} /></div>}
 
         <RewardBox fresh={newLooks} sum={sum} avatar={shownAvatar(s.players, owner)} show={landed} />
 

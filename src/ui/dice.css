@@ -11,17 +11,24 @@
    customers, the Wholesale Market, the stalls with their racks, your own shelf, the main button. What is the mode's
    own is how the rows share a phone's height: the market keeps a least height and the stalls' rows give way first. */
 .dice-table {
-  /* the least height the market's row keeps: two rows of dice and the price tags (142px), or one row (104px) */
-  --mk-min: 142px;
+  /* Dice Market 2.0: the least height the market's row keeps is what its trays need: the label, the tabs and a row of
+     cells for every two numbers the fullest tray holds (--mk-rows, set by Game.tsx from the market itself) */
+  --mk-min: calc(66px + var(--mk-rows, 1) * 56px);
   /* every row but two keeps its own height (max-content): the stalls' row gives way first, then the market's down to its least */
   grid-template-rows: max-content max-content max-content minmax(var(--mk-min), 1fr) minmax(0, auto) max-content max-content !important;
 }
 /* The stalls' row takes what the market's least height leaves, and no more than its rows ask for: on a phone with
    little height the rows grow lower (flex, below) so that the trays and their price tags are never the part cut. */
 .dice-table > .seats { min-height: 0 !important; }
-.dice-table.dice-many { --mk-min: 104px; }
-@media (min-height: 880px) { .dice-table.dice-many { --mk-min: 142px; } }
-@media (max-height: 819px) { .dice-table { --mk-min: 104px; } .dice-table.dice-many { --mk-min: 84px; } }
+/* should the rows still not fit at their lowest (a full shelf with favour cards under it on a phone), the list
+   scrolls: no stall is cut off out of reach.
+   The list itself scrolls, never the zone around it: a rival's pop-up hangs from the zone and would be cut off by it.
+   The list's padding keeps the First token (on a row's corner) and a row's raised edge inside the scrolling box. */
+.dice-stalls { overflow-y: auto; scrollbar-width: none; padding: 7px 2px 3px 5px; margin: -7px -2px -3px -5px; }
+.dice-stalls::-webkit-scrollbar { display: none; }
+@media (max-height: 699px) {
+  .dice-table { --mk-min: calc(54px + var(--mk-rows, 1) * 50px); }
+}
 /* a very short screen (under 600px): no row is held, as on the standard table, so the main button is never pushed off */
 @media (max-height: 599px) { .dice-table { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto !important; } }
 @media (max-height: 479px), (min-width: 900px) and (max-height: 559px) {
@@ -34,9 +41,9 @@
 @media (min-height: 840px) { .dice-st-top:not(.many) { display: flex; } }
 .dice-st-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); }
 /* a row is 44px where there is room and gives height back, down to 34px, where there is not */
-.dice-stalls { flex: 0 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.dice-stalls { flex: 0 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
 .dice-st {
-  all: unset; flex: 0 1 44px; position: relative; box-sizing: border-box; min-width: 0; min-height: 34px; display: grid;
+  all: unset; flex: 0 1 44px; position: relative; box-sizing: border-box; min-width: 0; min-height: 32px; display: grid;
   grid-template-columns: 18px auto minmax(0, 94px) minmax(0, 1fr) auto; align-items: center; gap: 0 5px; padding: 1px 5px 1px 5px;
   border: 2px solid var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); font: 600 0.6875rem/1.15 var(--tk-txt); text-align: left;
 }
@@ -67,7 +74,11 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
   font: 800 0.625rem/1 var(--tk-txt); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; pointer-events: none;
 }
 /* the First token sits on the row's corner, clear of the zone's label above it */
-.dice-st-top + .dice-stalls { margin-top: 3px; }
+.dice-st-top + .dice-stalls { margin-top: -4px; }
+/* a rival's pop-up: its rack, as open as it is on the table (on a short phone with many stalls it is shown only here) */
+.dice-rd-rack { min-width: 0; align-items: flex-end; }
+.dice-rd-rack .dice-rack { --g: 24px !important; }
+.dice-rd-rack .dice-gem { width: var(--g); height: var(--g); }
 /* five or six stalls: lower rows with their words a size down */
 .dice-stalls.many { gap: 4px; }
 .dice-stalls.many .dice-st { flex-basis: 32px; min-height: 28px; padding-top: 0; padding-bottom: 0; }
@@ -80,6 +91,8 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
 /* your shelf's row of chips is not drawn in a Dice Market (the rack shows every die): with no favour card in it,
    its place goes to the table */
 .dice-chips:not(:has(.favchip)) { height: 0 !important; padding-top: 0 !important; overflow: visible !important; transform: translateY(-26px); }
+/* with favour cards held, their one row takes its own height and no more (the standard table keeps room for two) */
+.dice-chips:has(.favchip) { height: auto !important; max-height: 57px; padding-bottom: 5px !important; }
 /* (on a short phone the shelf's box is a grid of two columns, table.css: the rack takes both) */
 .dice-shelf { grid-column: 1 / -1; container-type: inline-size; margin: 0 12px; }
 /* as long as the stall is wide, and its dice as large as the places allow (the same gutter as the labels above it) */
@@ -91,8 +104,8 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
 /* ---------- the Wholesale Market: a tray of dice for each fruit ---------- */
 /* The market's panel is a size container (styles.css: container market / size), so the trays read its height: they
    stretch to the room there is, up to the height three rows of large dice need. */
-.dice-mk { flex: 1 1 0; min-height: 0; max-height: 112px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 6px; }
-.dice-mk-col { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); --lane: var(--tk-berry); }
+.dice-mk { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: start; }
+.dice-mk-col { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto; --lane: var(--tk-berry); }
 .dice-mk-col.watermelon { --lane: var(--c-0a7443); }
 .dice-mk-col.mango { --lane: var(--c-b98a00); }
 .dice-mk-col.apple { --lane: var(--tk-red-d); }
@@ -104,53 +117,42 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
 .dice-mk-head:disabled { cursor: default; pointer-events: none; }
 .dice-mk-col.mango .dice-mk-head { color: var(--tk-ink); }
 .dice-mk-ico { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: var(--tk-paper); }
+/* Dice Market 2.0: a tray holds a cell for each number its dice show: two cells to a row */
+.dice-mk-cells { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; border: 2px solid var(--tk-ink); background: var(--tk-ink); }
+.dice-mk-cells.c1 { grid-template-columns: minmax(0, 1fr); }
 .dice-mk-tray {
-  all: unset; position: relative; box-sizing: border-box; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
-  border: 2px solid var(--tk-ink); background: linear-gradient(var(--c-f3e2bd), var(--c-e3c995)); color: var(--tk-ink);
+  all: unset; position: relative; box-sizing: border-box; min-width: 0; min-height: 54px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; align-items: center;
+  background: linear-gradient(var(--c-f3e2bd), var(--c-e3c995)); color: var(--tk-ink);
 }
-.dice-mk-tray.pick { box-shadow: 0 3px 0 var(--tk-ink); cursor: pointer; }
-.dice-mk-tray.pick:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tk-ink); }
+/* an odd last cell takes the whole row */
+.dice-mk-cells:not(.c1) > .dice-mk-tray:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dice-mk-tray.pick { cursor: pointer; }
+.dice-mk-tray.pick:active { filter: brightness(0.92); }
 .dice-mk-tray.none { background: var(--tk-tint); }
 .dice-mk-tray.st-unripe { background: var(--c-cfeedd); }
-/* the dice: two rows of three; --d is one die's side, no wider than a third of the tray */
-.dice-mk-dice {
-  --d: min(22px, calc(((100cqw - 18px) / 4 - 16px) / 3));
-  min-height: 0; overflow: hidden; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, var(--d)); grid-auto-rows: var(--d); gap: 4px;
-  justify-content: center; align-content: center; padding: 4px 2px;
-}
-.dice-mk-dice .dice-gem { width: var(--d); height: var(--d); }
-.dice-mk-due { display: block; opacity: 0.4; }
-.dice-mk-more { display: grid; place-items: center; font: 800 0.75rem/1 var(--tk-txt); }
-.dice-mk-tag { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; height: 24px; padding: 0 5px; background: var(--tk-paper); border-top: 2px solid var(--tk-ink); font: 600 0.6875rem/1 var(--tk-txt); }
-.dice-mk-tray.pick .dice-mk-tag { background: var(--tk-yel); }
-.dice-mk-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dice-mk-tag .price { flex: none; font: 800 0.9375rem/1 var(--tk-txt); }
-.dice-mk-tray.short .dice-mk-tag .price { color: var(--tk-red-d); }
+/* left from an earlier day: on grey, and its lower price in green */
+.dice-mk-tray.old { background: repeating-linear-gradient(135deg, var(--tk-tint) 0 6px, var(--c-eadcbd) 6px 8px); }
+.dice-mk-tray.old .price { color: var(--c-0a7443); }
+.dice-mk-die { grid-column: 1; grid-row: 2; display: grid; place-items: center; padding: 3px 0 1px; }
+.dice-mk-die.faint { opacity: 0.4; }
+.dice-mk-n { grid-column: 2; grid-row: 2; align-self: center; padding: 0 3px 0 0; font: 800 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); white-space: nowrap; }
+.dice-mk-tray .price { grid-column: 1 / -1; grid-row: 3; height: 17px; display: grid; place-items: center; background: var(--tk-paper); border-top: 2px solid var(--tk-ink); font: 800 0.8125rem/1 var(--tk-txt); }
+/* two cells to a row: the die and its count stand closer, so "×10" is read whole beside its die */
+.dice-mk-cells:not(.c1) > .dice-mk-tray:not(:last-child:nth-child(odd)) .dice-gem { width: 20px; height: 20px; }
+.dice-mk-cells:not(.c1) > .dice-mk-tray:not(:last-child:nth-child(odd)) .dice-mk-n { padding-right: 2px; font-size: 0.625rem; letter-spacing: -0.02em; }
+.dice-mk-tray.pick .price { background: var(--tk-yel); color: var(--tk-ink); }
+.dice-mk-tray.short .price { color: var(--tk-red-d); }
+.dice-mk-cap { grid-column: 1 / -1; grid-row: 1; padding: 2px 3px 0; overflow: hidden; white-space: nowrap; font: 800 0.5625rem/1 var(--tk-txt); font-style: normal; letter-spacing: 0.03em; text-transform: uppercase; color: var(--tk-ink); }
+.dice-mk-tray.old .dice-mk-cap, .dice-mk-tray.none .dice-mk-cap { color: var(--tk-slate); }
+.dice-mk-tray.st-unripe .dice-mk-cap { color: var(--c-0a7443); }
 .dice-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* room to spare (a tall phone, up to four stalls): three rows of two large dice */
-@container market (min-height: 172px) {
-  .dice-mk { max-height: 178px; }
-  .dice-mk-dice { --d: clamp(26px, min(calc((100cqh - 90px) / 3), calc(((100cqw - 18px) / 4 - 18px) / 2)), 34px); grid-template-columns: repeat(2, var(--d)); gap: 4px 6px; }
-  .dice-mk-more { font-size: 0.875rem; }
-}
-/* little room (a short phone, or six stalls): one row of dice, and the tag says how many there are */
-@container market (max-height: 131px) {
+/* little room (a short phone, or six stalls): lower cells and tabs */
+@media (max-height: 699px) {
   .dice-mk { gap: 4px; }
   .dice-mk-head { height: 18px; }
   .dice-mk-ico { width: 14px; height: 14px; }
-  .dice-mk-dice { --d: min(20px, calc(((100cqw - 12px) / 4 - 14px) / 3)); grid-auto-rows: var(--d); gap: 3px; padding: 3px 2px; align-content: start; }
-  .dice-mk-tag { height: 19px; }
-  /* the tray's own green says it there */
-  .dice-mk-g { display: none; }
-  .dice-mk-tag .price { font-size: 0.8125rem; }
-  .dice-mk-tray.pick { box-shadow: 0 2px 0 var(--tk-ink); }
-}
-/* least room of all (six stalls on a small phone): one whole row of dice, never a row cut in half */
-@container market (max-height: 104px) {
-  .dice-mk-head { height: 16px; }
-  .dice-mk-tray { align-self: start; max-height: 100%; }
-  .dice-mk-dice { --d: 16px; padding: 2px; max-height: calc(var(--d) + 4px); }
-  .dice-mk-tag { height: 17px; }
+  .dice-mk-tray { min-height: 48px; }
+  .dice-mk-die .dice-gem { width: 20px; height: 20px; }
 }
 
 /* ---------- tomorrow's customers as small cards ---------- */
@@ -185,6 +187,9 @@ button.dice-tm-card { cursor: pointer; }
 .dice-tm .dice-tm-card:not(.back) { width: 54px; }
 /* six cards or more: the lorry's name gives its room to the cards */
 .dice-tm.many .dice-tm-lorry { display: none; }
+/* ... and the strip's label goes a size down, so "Tomorrow" is read whole on a narrow phone */
+.dice-tm.many .dice-tm-k { font-size: 0.625rem; letter-spacing: 0.02em; }
+.dice-tm.many .dice-tm-id { margin-right: 0; }
 
 /* ---------- less height (most Android phones are 740 to 800px tall): the rows' words a size down, no perforation ---------- */
 @media (max-height: 819px) {
@@ -223,3 +228,45 @@ button.dice-tm-card { cursor: pointer; }
   .dice-tm-wants { height: 14px; }
   .dice-tm-sqs { grid-template-columns: repeat(2, 14px); grid-auto-rows: 14px; gap: 2px; }
 }
+
+/* a star of the score, in the colour and at the size of its words */
+.dice-star { flex: none; fill: currentColor; vertical-align: -0.1em; }
+
+/* ---------- the Offer, Price and Rush steps (the board of panels/DiceDay.tsx lies where the market lay) ---------- */
+/* today's row of customer tickets and your own shelf step aside: the board draws the same customers with the dice on
+   them, and your rack under it. As with the stalls' row above, the table's own rules for these parts are stronger than
+   a class, so each of these says it must win. */
+.dice-table.dd-on > .street-wrap > .street { display: none !important; }
+.dice-table.dd-on > .my-stall { display: none !important; }
+.dice-table.dd-on { --mk-min: 300px; }
+/* in the rush the board says what every stall took, so the stalls' row gives it its room */
+.dice-table.dd-on.ph-reveal > .seats { display: none !important; }
+@media (max-height: 699px) {
+  .dice-table.dd-on { --mk-min: 250px; }
+  /* a short phone: tomorrow's strip gives its room to the board (it is back in the evening) */
+  .dice-table.dd-on > .street-wrap { display: none !important; }
+}
+
+/* the stalls' list: stars with the cash; on a short phone many stalls stand two to a row */
+.dice-st-vp { color: var(--c-b98a00); font-weight: 800; white-space: nowrap; }
+.dice-st.active .dice-st-vp { color: var(--tk-ink); }
+@media (max-height: 699px) {
+  .dice-table .dice-stalls.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .dice-table .dice-stalls.many .dice-st { grid-template-columns: 18px auto minmax(0, 1fr); min-height: 34px; }
+  .dice-table .dice-stalls.many .dice-st-rack, .dice-table .dice-stalls.many .dice-st-go, .dice-table .dice-stalls.many .dice-st-own { display: none; }
+}
+
+/* ---------- the first-game coach in the Offer and Price steps ---------- */
+/* On a phone the tip has a row of its own over the board (styles.css .coach-row names eight rows); the Dice Market's
+   own row heights above are for seven, so with a tip up the rows are said again, with the tip's row among them
+   (the ticket table's own list of rows is stronger than a class, so this one says it must win):
+   the tip pushes the board down a little and never lies over the rack, Pass or Lock prices. */
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .dice-table.coach-row {
+    grid-template-areas: "top" "net" "street" "coach" "mid" "rivals" "dock" "act" !important;
+    grid-template-rows: max-content max-content max-content max-content minmax(var(--mk-min), 1fr) minmax(0, auto) max-content max-content !important;
+  }
+  .dice-table.dd-on.coach-row { --mk-min: 220px; }
+  .dice-table.coach-row > .coach { grid-area: coach !important; align-self: stretch !important; margin: 6px auto 4px !important; }
+}
+@media not all and (min-width: 900px) and (min-height: 560px) { @media (max-height: 599px) { .dice-table.coach-row { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto !important; } } }

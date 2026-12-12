@@ -7,7 +7,7 @@
 // (reach.ts), so nothing needs a scroll on a phone 844 px tall; on a shorter phone it scrolls inside itself.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { EVENT_CARDS, FRUIT, TOP_UP } from '../../../engine/data';
-import type { GameState } from '../../../engine/game';
+import { diceOn, diceRules, type GameState } from '../../../engine/game';
 import { closingNote, overnightLines, type NightJuice } from '../../../engine/story';
 import { hurryUp, resetHurry } from '../../anim';
 import { Fruit } from '../../art';
@@ -42,6 +42,11 @@ function useArtReady(src: string | null): boolean {
 /** Rules 18, out of cash: who the market topped up at dawn, in words (null when nobody was). */
 export function topUpLine(s: GameState, viewer: number): string | null {
   if (!s.dayTopUps || !s.dayTopUps.some((x) => x > 0)) return null;
+  // Dice Market 2.0: the top-up is for any stall under the mode's floor, whatever its rack holds.
+  if (diceOn(s.config)) {
+    const to = diceRules(s.config).topUp;
+    return s.players.map((pl, i) => (s.dayTopUps![i] ? `${i === viewer ? `You had less than $${to}, so the market topped you up` : `${pl.name} had less than $${to} and was topped up`} to $${to} (+$${s.dayTopUps![i]})` : '')).filter(Boolean).join(' · ');
+  }
   return s.players.map((pl, i) => (s.dayTopUps![i] ? `${i === viewer ? 'Your shelf was empty, so the market topped you up' : `${pl.name} had an empty shelf and was topped up`} to $${TOP_UP} (+$${s.dayTopUps![i]})` : '')).filter(Boolean).join(' · ');
 }
 
@@ -75,6 +80,7 @@ export function dawnLines(s: GameState, viewer: number): DawnLine[] {
     const n = s.dayTopUps?.[p] ?? 0;
     if (n > 0) out.push({ p, kind: 'up', amount: n, text: p === viewer
       ? 'from the Market'
+      : diceOn(s.config) ? `${s.players[p].name} had less than $${diceRules(s.config).topUp}: topped up to $${diceRules(s.config).topUp}`
       : `${s.players[p].name} had an empty shelf and was topped up to $${TOP_UP}` });
   }
   return out;
@@ -133,7 +139,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
   const viewer = shared ? -1 : holder;
   const rem = s.config.days - s.day + 1;
   // Overnight: fruit lost, then what the Juice Bar made; on the final day, what leftovers are worth.
-  const night = (shared ? [] : overnightLines(lost, juice)).map((l) => <div class={`mc-loss tk-info ${l.tone === 'good' ? 'good' : 'warn'}`}>{l.text}</div>);
+  const night = (shared ? [] : overnightLines(lost, juice, diceOn(s.config))).map((l) => <div class={`mc-loss tk-info ${l.tone === 'good' ? 'good' : 'warn'}`}>{l.text}</div>);
   const closing = shared ? null : closingNote(s, viewer)?.morning;
   // Rules 19: several stalls played Priority last evening; the earliest in the line-up buys first, the rest came back.
   const first = priorityBackLine(s, viewer);
@@ -151,7 +157,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
   // its printed rows and a "Today" row shows what really came.
   const lorry = todaysLorry(s);
   const load = todaysLoad(s);
-  const printed = lorry ? lorryLoad(lorry, null, s.players.length) : null;
+  const printed = lorry ? lorryLoad(lorry, null, s.players.length, s.config) : null;
   const asPrinted = !!printed && LANES.every((f) => printed[f] === load[f]);
 
   // On the table the sheet reaches from under the customers' tickets to your shelf (the approved Morning screen).

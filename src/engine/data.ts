@@ -218,9 +218,37 @@ export const CUSTOMER_CARDS: CustomerCard[] = RAW_CUSTOMERS.map((c) => ({
 
 export const PREMIUM_CUSTOMERS = ['Rara Jenab', 'Ravi', 'Ahmad', 'Anna', 'Devi', 'Lina', 'Influencer'];
 export const BARGAIN_CUSTOMERS = ['Kumar', 'Hafiz', 'Farid', 'Mei Ling', 'Grace', 'Wei Jie'];
-/** A customer's freshness preference. Premium: six regulars and the Influencer; Bargain: six regulars; everyone else is Everyday. */
+
+// Dice Market 2.0: 12 more customers, in a Dice Market only. A completed card is kept by the stall that filled it (it
+// is that stall's score) and never comes back, so 36 cards cannot cover 6 stalls for 7 days. They follow the deck's
+// conventions: one or two fruits, 41 pieces in all (3.4 a card), prices in the deck's ranges, two Premium, two Bargain
+// and eight Everyday, four with a mango. They are a separate list on purpose: CUSTOMER_CARDS (the standard game, online
+// play, the League, the Daily market and every deck shuffle of those games) is not touched.
+export const DICE_EXTRA_CUSTOMERS: CustomerCard[] = [
+  { name: 'Aiman', wants: [{ fruit: 'apple', qty: 3, max: 6 }] },
+  { name: 'Bala', wants: [{ fruit: 'blueberry', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 1, max: 7 }] },
+  { name: 'Chong', wants: [{ fruit: 'watermelon', qty: 2, max: 5 }, { fruit: 'apple', qty: 1, max: 5 }] },
+  { name: 'Dayang', wants: [{ fruit: 'watermelon', qty: 2, max: 8 }, { fruit: 'blueberry', qty: 1, max: 6 }] },
+  { name: 'Esther', wants: [{ fruit: 'apple', qty: 2, max: 6 }, { fruit: 'mango', qty: 1, max: 11 }] },
+  { name: 'Faizal', wants: [{ fruit: 'blueberry', qty: 4, max: 5 }] },
+  { name: 'Gopal', wants: [{ fruit: 'watermelon', qty: 3, max: 5 }] },
+  { name: 'Hana', wants: [{ fruit: 'watermelon', qty: 2, max: 7 }, { fruit: 'mango', qty: 1, max: 12 }] },
+  { name: 'Ismail', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'watermelon', qty: 2, max: 6 }] },
+  { name: 'Joyce', wants: [{ fruit: 'apple', qty: 2, max: 8 }, { fruit: 'blueberry', qty: 2, max: 6 }] },
+  { name: 'Kamal', wants: [{ fruit: 'blueberry', qty: 2, max: 5 }, { fruit: 'apple', qty: 2, max: 6 }] },
+  { name: 'Leela', wants: [{ fruit: 'blueberry', qty: 3, max: 5 }, { fruit: 'mango', qty: 1, max: 12 }] },
+];
+/** The Dice Market's deck: the 36 cards and its own 12, in that order (so a card's number in the 36 is the same). */
+export const DICE_CUSTOMER_CARDS: CustomerCard[] = [...CUSTOMER_CARDS, ...DICE_EXTRA_CUSTOMERS];
+/** Which of the Dice Market's own cards are Premium (Fresh only) and which Bargain (any freshness). */
+export const DICE_PREMIUM_CUSTOMERS = ['Dayang', 'Joyce'];
+export const DICE_BARGAIN_CUSTOMERS = ['Chong', 'Gopal'];
+
+/** A customer's freshness preference. Premium: six regulars and the Influencer; Bargain: six regulars; everyone else is
+ *  Everyday. The Dice Market's own cards have their own two lists. */
 export function prefOf(name: string): Pref {
-  return PREMIUM_CUSTOMERS.includes(name) ? 'premium' : BARGAIN_CUSTOMERS.includes(name) ? 'bargain' : 'everyday';
+  return PREMIUM_CUSTOMERS.includes(name) || DICE_PREMIUM_CUSTOMERS.includes(name) ? 'premium'
+    : BARGAIN_CUSTOMERS.includes(name) || DICE_BARGAIN_CUSTOMERS.includes(name) ? 'bargain' : 'everyday';
 }
 /** Would a customer with this preference buy fruit at this freshness? (An unripe fruit can never be sold.) */
 export function acceptsStage(pref: Pref | undefined, stage: Stage): boolean {
@@ -521,6 +549,19 @@ export const CUSTOMER_LOOKS: Record<string, Look> = {
   'Hotel Chef': { icon: '👨‍🍳', title: 'The Hotel Chef', quirk: 'Buying for the hotel breakfast.' },
   'Wedding Caterer': { icon: '💍', title: 'The Wedding Caterer', quirk: 'Cooking for a kenduri tonight.' },
   Bakery: { icon: '🥧', title: 'The Bakery', quirk: 'Needs apples for the pies.' },
+  // Dice Market 2.0: the mode's own 12 customers (DICE_EXTRA_CUSTOMERS).
+  Aiman: { icon: '🧑', title: 'Coach Aiman', quirk: 'Apples for the football team.' },
+  Bala: { icon: '🧑', title: 'Busker Bala', quirk: 'Plays guitar by the gate.' },
+  Chong: { icon: '🧑', title: 'Trader Chong', quirk: 'Never pays full price.' },
+  Dayang: { icon: '🧑', title: 'Chef Dayang', quirk: 'Only the freshest for her kitchen.' },
+  Esther: { icon: '🧑', title: 'Nurse Esther', quirk: 'Buys fruit after the night shift.' },
+  Faizal: { icon: '🧑', title: 'Farmer Faizal', quirk: 'Grows everything but blueberries.' },
+  Gopal: { icon: '🧑', title: 'Driver Gopal', quirk: 'Keeps watermelon in the lorry cab.' },
+  Hana: { icon: '🧑', title: 'Teacher Hana', quirk: 'A treat for the staff room.' },
+  Ismail: { icon: '🧑', title: 'Captain Ismail', quirk: 'Stocking the ferry kitchen.' },
+  Joyce: { icon: '🧑', title: 'Pastry Joyce', quirk: 'Bakes tarts for the cafe.' },
+  Kamal: { icon: '🧑', title: 'Kamal the Tailor', quirk: 'Snacks while he sews.' },
+  Leela: { icon: '🧑', title: 'Auntie Leela', quirk: 'Making mango lassi tonight.' },
   // Standing orders (rules 14): on their due day they stand at the front of the row like a customer.
   ...Object.fromEntries(ORDER_CARDS.map((c) => [c.name, { icon: '📒', title: c.title, quirk: c.quirk }])),
 };

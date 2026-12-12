@@ -371,7 +371,7 @@ function lineOf(s: GameState, viewer: number, pre: PreTable) {
   return (
     <span class="rt-bellsay" key="bell">
       <b class="rt-bellhead"><BellIcon size={18} />The bell</b>
-      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>{diceMode() ? 'Every stall shows what it put on sale. Whole cards only.' : 'Every crate and every price is open.'}</span>}
+      {pre.tied ? <span data-a="bell-ties">Your prices are tied: {pre.tied}.</span> : <span>Every crate and every price is open.</span>}
     </span>
   );
 }
@@ -429,7 +429,7 @@ function Customer({ c, at, stage, el }: { c: RushCard; at: number; stage: RushSt
         );
       })}
       <footer class="rt-ft" role="img" aria-label={c.kind === 'order' ? 'Takes Fresh or Okay fruit' : `${PREF_INFO[pref].title}: ${PREF_INFO[pref].text}`}>
-        {diceMode() && c.kind !== 'order' ? <><i class="rt-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice · whole card</span></> : <>
+        {diceMode() && c.kind !== 'order' ? <><i class="rt-lamp dice-sq dice-wide">{PREF_DIE[pref]}</i><span>dice</span></> : <>
           <i class="rt-lamp">F</i>
           <i class={`rt-lamp ${okay ? '' : 'off'}`}>O</i>
           <i class={`rt-lamp ${soft ? '' : 'off'}`}>S</i>

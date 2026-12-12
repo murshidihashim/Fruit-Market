@@ -1,0 +1,418 @@
+// Dice Market 2.0 balance simulator: seeded, computer-only games, measured for economy, competition and table use.
+//
+// Run:  npx vite-node scripts/dice-sim.ts [key=value ...]
+//   stalls=2,3,4,5,6     table sizes to run, one configuration each (default 4)
+//   games=150            games per configuration (seeds seed, seed+1, ...)
+//   seed=1               first seed
+//   perks=off            perks and favour cards on or off (default off)
+//   upgrades=off         upgrades on or off (default off)
+//   level=normal         every seat's level, or a list per seat: level=hard,normal,easy
+//   profiles=aggressive,premium,-,-   a trading style per seat ("-": the plain computer); see DICE_PROFILES in ai.ts
+//   rotate=on            move levels and profiles one seat round the table each game (default on)
+//   rules='{"startCash":12,"priceShift":{"mango":-1},"supplyMult":1.2,"supplyShift":{"apple":1},"vp":{"max":4}}'
+//                        Dice Market numbers to use instead of DICE_RULES (GameConfig.diceRules; see DiceSettings)
+//   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
+//   table=off            leave the readable table out (the JSON line is always printed)
+// Output per configuration: one compact JSON line (prefix "JSON "), then a readable table.
+import { DICE_AI, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
+import { FRUITS, type FruitId } from '../src/engine/data';
+import {
+  activePlayer, beginBuying, buyCost, buyLimit, count, diceRules, finishReveal, maxAsk, newGame, ranking, shelfSize, vpOf, winners,
+  type DiceOverrides, type DiceProfile, type GameConfig, type GameState, type Level,
+} from '../src/engine/game';
+
+const DAYS = 7;
+const args = new Map(process.argv.slice(2).filter((a) => a.includes('=')).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] as [string, string]));
+const arg = (k: string, d: string): string => args.get(k) ?? d;
+const on = (k: string, d = false): boolean => (args.has(k) ? ['on', 'true', '1', 'yes'].includes(arg(k, '')) : d);
+const LEVELS: Level[] = ['easy', 'normal', 'hard'];
+
+interface Options {
+  stalls: number; games: number; seed: number; perks: boolean; upgrades: boolean; rotate: boolean;
+  levels: Level[]; profiles: (DiceProfile | null)[]; rules?: DiceOverrides;
+}
+
+function seatList<T>(raw: string, n: number, parse: (x: string) => T): T[] {
+  const list = raw.split(',').map((x) => parse(x.trim()));
+  return Array.from({ length: n }, (_, i) => list[i % list.length]);
+}
+
+function options(stalls: number): Options {
+  const level = (x: string): Level => { if (!LEVELS.includes(x as Level)) throw new Error(`Unknown level "${x}"`); return x as Level; };
+  const profile = (x: string): DiceProfile | null => {
+    if (x === '-' || x === '' || x === 'none' || x === 'plain') return null;
+    if (!DICE_PROFILE_IDS.includes(x as DiceProfile)) throw new Error(`Unknown profile "${x}" (known: ${DICE_PROFILE_IDS.join(', ')})`);
+    return x as DiceProfile;
+  };
+  return {
+    stalls, games: Number(arg('games', '150')), seed: Number(arg('seed', '1')), perks: on('perks'), upgrades: on('upgrades'), rotate: on('rotate', true),
+    levels: seatList(arg('level', 'normal'), stalls, level), profiles: seatList(arg('profiles', '-'), stalls, profile),
+    rules: args.has('rules') ? (JSON.parse(arg('rules', '{}')) as DiceOverrides) : undefined,
+  };
+}
+
+const zeroFruit = (): Record<FruitId, number> => Object.fromEntries(FRUITS.map((f) => [f, 0])) as Record<FruitId, number>;
+const sum = (xs: number[]): number => xs.reduce((a, b) => a + b, 0);
+const total = (st: Record<FruitId, number[]>, f?: FruitId): number => count(st, f);
+
+/** Everything counted over one configuration's games. */
+class Tally {
+  games = 0;
+  stallDays = 0;
+  cashDawn = Array.from({ length: DAYS }, () => 0);
+  spend = Array.from({ length: DAYS }, () => 0);
+  revenue = Array.from({ length: DAYS }, () => 0);
+  topUps = 0; topUpCash = 0;
+  buyTurns = 0; turnsOpen = 0; cashNoDie = 0; cashWanted = 0;
+  allowance = 0; allowanceUsed = 0; rackUse = 0; rackSize = 0;
+  delivered = zeroFruit(); bought = zeroFruit(); marketSpoiled = zeroFruit(); marketLeft = zeroFruit(); carried = 0; marketDays = 0;
+  stockOuts = zeroFruit(); fruitDays = zeroFruit(); emptyMarkets = 0;
+  maxMarket = 0; maxFruit = zeroFruit(); maxRack = 0;
+  customers = 0; complete = 0; partial = 0; unserved = 0; contested = 0; guests = 0; guestComplete = 0;
+  mangoWanted = 0; mangoSold = 0; piecesWanted = 0; piecesSold = 0;
+  asks = 0; askShare = 0; dollarAsks = 0; contestedAsks = 0; contestedShare = 0;
+  sales = 0; diceSold = 0; paid = 0; costSold = 0; lossSales = 0; dollarSales = 0;
+  reasons: Record<string, number> = {};
+  vp: number[] = []; vpWinner: number[] = []; vpLast: number[] = []; gap: number[] = []; cashEnd = 0;
+  leadChanges = 0; lastAt3Wins = 0; lastAt4Wins = 0; sharedWins = 0;
+  seatWins: number[]; seatVp: number[];
+  /** Wins, seats and stars by perk (`perk:`) and by upgrade built (`built:`), when those parts are on. */
+  partWins: Record<string, number> = {}; partSeats: Record<string, number> = {}; partVp: Record<string, number> = {};
+  profileWins: Record<string, number> = {}; profileSeats: Record<string, number> = {}; profileVp: Record<string, number> = {}; profileCash: Record<string, number> = {};
+  firstBuyerWins = 0; firstBuyerGames = 0; firstBuys: number[];
+  spoiled = 0; diceLeft = 0; places = 0; prices = 0; passesWithDice = 0;
+  cards: Record<string, { seen: number; complete: number; partial: number; vp: number }> = {};
+  vpByDay = Array.from({ length: DAYS }, () => 0);
+  constructor(n: number) { this.seatWins = new Array<number>(n).fill(0); this.seatVp = new Array<number>(n).fill(0); this.firstBuys = new Array<number>(n).fill(0); }
+}
+
+function config(o: Options, g: number): GameConfig {
+  const n = o.stalls;
+  const shift = o.rotate ? g % n : 0;
+  return {
+    players: Array.from({ length: n }, (_, i) => {
+      const profile = o.profiles[(i + shift) % n];
+      return { name: `P${i}`, kind: 'ai' as const, level: o.levels[(i + shift) % n], avatar: '', ...(profile ? { diceProfile: profile } : {}) };
+    }),
+    days: DAYS, unripe: true, upgrades: o.upgrades, events: true, marketDays: false, core: !o.perks, street: false, pulse: false,
+    seed: o.seed + g, dice: true, ...(o.rules ? { diceRules: o.rules } : {}),
+  };
+}
+
+function play(o: Options, g: number, t: Tally) {
+  const cfg = config(o, g);
+  const n = o.stalls;
+  let s: GameState = newGame(cfg);
+  // What each stall paid for the dice of each fruit it still holds (an average per die: dice of a fruit are pooled).
+  const basis = cfg.players.map(() => zeroFruit());
+  const held = cfg.players.map(() => zeroFruit());
+  const settle = (st: GameState) => st.players.forEach((pl, p) => {
+    for (const f of FRUITS) {
+      const now = total(pl.stock, f);
+      if (held[p][f] > 0 && now !== held[p][f]) basis[p][f] *= now / held[p][f];
+      if (held[p][f] === 0 && now === 0) basis[p][f] = 0;
+      held[p][f] = now;
+    }
+  });
+  let marketEnd: Record<FruitId, number> | null = null;
+  const firstBuys = new Array<number>(n).fill(0);
+  let leader = -1;
+  let lastAt3 = -1;
+  let lastAt4 = -1;
+  for (let guard = 0; guard < 20000 && s.phase !== 'over'; guard++) {
+    if (s.phase === 'morning') {
+      settle(s);
+      const d = s.day - 1;
+      s.players.forEach((pl) => { t.cashDawn[d] += pl.cash; });
+      for (const up of s.dayTopUps ?? []) if (up > 0) { t.topUps++; t.topUpCash += up; }
+      t.marketDays++;
+      for (const f of FRUITS) {
+        const got = s.delivery[f] ?? 0;
+        const now = total(s.market, f);
+        t.delivered[f] += got;
+        if (marketEnd) { t.marketSpoiled[f] += marketEnd[f] - (now - got); t.carried += now - got; }
+        t.maxFruit[f] = Math.max(t.maxFruit[f], now);
+        if (now > 0) t.fruitDays[f]++;
+      }
+      t.maxMarket = Math.max(t.maxMarket, total(s.market));
+      firstBuys[s.order[0]]++;
+      s = beginBuying(s);
+      continue;
+    }
+    if (s.phase === 'reveal') {
+      const r = s.results!;
+      const d = s.day - 1;
+      const row = [...s.secondMarket, ...s.firstMarket];
+      r.income.forEach((x, p) => { t.revenue[d] += x; t.spend[d] += r.spent[p]; });
+      t.stallDays += n;
+      for (const card of r.rush ?? []) {
+        const c = row.find((x) => x.id === card.customerId);
+        const wants = c?.original ?? [];
+        const wanted = sum(wants.map((w) => w.qty));
+        const mango = sum(wants.filter((w) => w.fruit === 'mango').map((w) => w.qty));
+        t.customers++;
+        t.piecesWanted += wanted;
+        t.mangoWanted += mango;
+        if (card.offers.length >= 2) t.contested++;
+        const rec = (t.cards[card.name] ??= { seen: 0, complete: 0, partial: 0, vp: card.vp });
+        rec.seen++;
+        if (card.guest) t.guests++;
+        if (card.winner === null) { t.unserved++; continue; }
+        const win = card.offers[0];
+        if (card.complete) { t.complete++; rec.complete++; if (card.guest) t.guestComplete++; } else { t.partial++; rec.partial++; }
+        t.reasons[card.reason ?? 'none'] = (t.reasons[card.reason ?? 'none'] ?? 0) + 1;
+        t.piecesSold += win.count;
+        t.mangoSold += win.dice.filter((x) => x.fruit === 'mango').length;
+        let cost = 0;
+        for (const x of win.dice) {
+          const each = held[win.player][x.fruit] > 0 ? basis[win.player][x.fruit] / held[win.player][x.fruit] : 0;
+          cost += each;
+          basis[win.player][x.fruit] -= each;
+          held[win.player][x.fruit]--;
+        }
+        t.sales++;
+        t.diceSold += win.count;
+        t.paid += card.paid + card.juice;
+        t.costSold += cost;
+        if (card.paid + card.juice < cost - 1e-9) t.lossSales++;
+        if (card.paid <= diceRules(cfg).minAsk) t.dollarSales++;
+      }
+      s = finishReveal(s);
+      settle(s);
+      s.players.forEach((_, p) => { t.vpByDay[d] += vpOf(s, p); });
+      const rank = ranking(s);
+      if (d > 0 && rank[0] !== leader) t.leadChanges++;
+      leader = rank[0];
+      if (d === 2) lastAt3 = rank[n - 1];
+      if (d === 3) lastAt4 = rank[n - 1];
+      continue;
+    }
+    const p = activePlayer(s);
+    const next = aiStep(s);
+    if (!next) throw new Error(`Stuck in ${s.phase} (seed ${cfg.seed}, day ${s.day})`);
+    if (s.phase === 'buy') {
+      const pl = s.players[p];
+      const after = next.players[p];
+      for (const f of FRUITS) {
+        const more = total(after.stock, f) - total(pl.stock, f);
+        if (more > 0) { t.bought[f] += more; basis[p][f] += pl.cash - after.cash; held[p][f] += more; }
+      }
+      if (next.phase !== 'buy' || next.turn !== s.turn) {
+        // The turn ends here. Did it end for lack of cash: buys and rack room left, and a die it could not pay for?
+        const left = buyLimit(pl, cfg) - pl.boughtToday;
+        const room = shelfSize(pl, cfg) - count(pl.stock);
+        t.buyTurns++;
+        t.allowance += buyLimit(pl, cfg);
+        t.allowanceUsed += Math.min(pl.boughtToday, buyLimit(pl, cfg));
+        t.rackUse += count(pl.stock);
+        t.rackSize += shelfSize(pl, cfg);
+        t.maxRack = Math.max(t.maxRack, count(pl.stock));
+        if (left > 0 && room > 0 && total(s.market) > 0) {
+          t.turnsOpen++;
+          let cheapest = Infinity;
+          for (const f of FRUITS) s.market[f].forEach((k, pos) => { if (k > 0) cheapest = Math.min(cheapest, buyCost(s, p, f, pos)); });
+          if (cheapest > pl.cash) t.cashNoDie++;
+          const wish = diceWish(s, p);
+          if (wish && buyCost(s, p, wish.f, wish.pos) > pl.cash) t.cashWanted++;
+        }
+      }
+      if (next.phase !== 'buy') {
+        marketEnd = zeroFruit();
+        let empty = true;
+        for (const f of FRUITS) {
+          marketEnd[f] = total(next.market, f);
+          if (marketEnd[f] > 0) empty = false;
+          else if ((s.delivery[f] ?? 0) > 0) t.stockOuts[f]++;
+        }
+        if (empty) t.emptyMarkets++;
+        if (next.day === DAYS) for (const f of FRUITS) t.marketLeft[f] += marketEnd[f];
+      }
+    } else if (s.phase === 'stall') {
+      const placed = (next.placements?.length ?? 0) - (s.placements?.length ?? 0);
+      if (placed > 0) t.places += placed;
+    } else if (s.phase === 'bid') {
+      const mine = next.asks?.[p] ?? [];
+      const tied = (id: number) => {
+        const k = (q: number) => (s.placements ?? []).filter((x) => x.player === q && x.customer === id).length;
+        return s.players.some((_, q) => q !== p && k(q) === k(p));
+      };
+      for (const a of mine) {
+        const max = maxAsk(s, p, a.customer);
+        t.asks++;
+        t.prices++;
+        t.askShare += max > 0 ? a.price / max : 1;
+        if (a.price <= diceRules(cfg).minAsk && max > diceRules(cfg).minAsk) t.dollarAsks++;
+        if (tied(a.customer)) { t.contestedAsks++; t.contestedShare += max > 0 ? a.price / max : 1; }
+      }
+    }
+    s = next;
+  }
+  if (s.phase !== 'over') throw new Error(`Game did not finish (seed ${cfg.seed})`);
+  t.games++;
+  const vps = s.players.map((_, p) => vpOf(s, p));
+  const sorted = [...vps].sort((a, b) => b - a);
+  const won = winners(s);
+  t.vp.push(sum(vps) / n);
+  t.vpWinner.push(sorted[0]);
+  t.vpLast.push(sorted[n - 1]);
+  t.gap.push(sorted[0] - sorted[1]);
+  if (won.length > 1) t.sharedWins++;
+  if (won.includes(lastAt3)) t.lastAt3Wins += 1 / won.length;
+  if (won.includes(lastAt4)) t.lastAt4Wins += 1 / won.length;
+  const mostFirst = Math.max(...firstBuys);
+  const firsts = firstBuys.map((k, p) => (k === mostFirst ? p : -1)).filter((x) => x >= 0);
+  if (firsts.length === 1) { t.firstBuyerGames++; if (won.includes(firsts[0])) t.firstBuyerWins += 1 / won.length; }
+  s.players.forEach((pl, p) => {
+    const share = won.includes(p) ? 1 / won.length : 0;
+    const who = `${pl.diceProfile ?? 'plain'}/${pl.level ?? 'normal'}`;
+    t.seatWins[p] += share;
+    t.seatVp[p] += vps[p];
+    t.firstBuys[p] += firstBuys[p];
+    t.profileWins[who] = (t.profileWins[who] ?? 0) + share;
+    t.profileSeats[who] = (t.profileSeats[who] ?? 0) + 1;
+    t.profileVp[who] = (t.profileVp[who] ?? 0) + vps[p];
+    t.profileCash[who] = (t.profileCash[who] ?? 0) + pl.cash;
+    for (const part of [...(pl.trait ? [`perk:${pl.trait}`] : []), ...pl.upgrades.map((u) => `built:${u}`), ...(s.config.upgrades && pl.upgrades.length === 0 ? ['built:none'] : [])]) {
+      t.partWins[part] = (t.partWins[part] ?? 0) + share;
+      t.partSeats[part] = (t.partSeats[part] ?? 0) + 1;
+      t.partVp[part] = (t.partVp[part] ?? 0) + vps[p];
+    }
+    t.cashEnd += pl.cash;
+    t.spoiled += pl.stats.spoiled;
+    t.diceLeft += count(pl.stock);
+  });
+}
+
+const r1 = (x: number): number => Math.round(x * 10) / 10;
+const r2 = (x: number): number => Math.round(x * 100) / 100;
+const pct = (a: number, b: number): number => (b > 0 ? r1((100 * a) / b) : 0);
+const mean = (xs: number[]): number => (xs.length ? sum(xs) / xs.length : 0);
+
+function report(o: Options, t: Tally) {
+  const n = o.stalls;
+  const seats = t.games * n;
+  const perDay = (xs: number[]) => xs.map((x) => r1(x / seats));
+  const all = (x: Record<FruitId, number>) => sum(FRUITS.map((f) => x[f]));
+  const delivered = all(t.delivered);
+  const out = {
+    config: { stalls: n, games: t.games, seed: o.seed, perks: o.perks, upgrades: o.upgrades, rotate: o.rotate, levels: o.levels, profiles: o.profiles.map((x) => x ?? '-'), rules: o.rules ?? null },
+    economy: {
+      cashAtDawn: perDay(t.cashDawn), spend: perDay(t.spend), revenue: perDay(t.revenue),
+      surplus: t.revenue.map((x, d) => r1((x - t.spend[d]) / seats)),
+      surplusPerDay: r2((sum(t.revenue) - sum(t.spend)) / t.stallDays),
+      cashAtEnd: r1(t.cashEnd / seats),
+      buyTurnsCashEndedPct: pct(t.cashWanted, t.buyTurns), buyTurnsNoDieAffordablePct: pct(t.cashNoDie, t.buyTurns),
+      buyTurnsWithRoomLeftPct: pct(t.turnsOpen, t.buyTurns),
+      topUpsPerGame: r2(t.topUps / t.games), topUpCashPerGame: r2(t.topUpCash / t.games),
+    },
+    wholesale: {
+      deliveredPerDay: r1(delivered / t.marketDays), boughtPerDay: r1(all(t.bought) / t.marketDays), carriedPerDay: r1(t.carried / t.marketDays),
+      spoiledPct: pct(all(t.marketSpoiled), delivered), leftAtEndPct: pct(all(t.marketLeft), delivered), boughtPct: pct(all(t.bought), delivered),
+      spoiledPctByFruit: Object.fromEntries(FRUITS.map((f) => [f, pct(t.marketSpoiled[f], t.delivered[f])])),
+      boughtPctByFruit: Object.fromEntries(FRUITS.map((f) => [f, pct(t.bought[f], t.delivered[f])])),
+      stockOutPctByFruit: Object.fromEntries(FRUITS.map((f) => [f, pct(t.stockOuts[f], t.marketDays)])),
+      stockOutsPerGame: r2(all(t.stockOuts) / t.games), emptyMarketDaysPct: pct(t.emptyMarkets, t.marketDays),
+      maxMarket: t.maxMarket, maxByFruit: t.maxFruit,
+    },
+    customers: {
+      perDay: r2(t.customers / t.marketDays), completePct: pct(t.complete, t.customers), partialPct: pct(t.partial, t.customers),
+      unservedPct: pct(t.unserved, t.customers), anySalePct: pct(t.complete + t.partial, t.customers), contestedPct: pct(t.contested, t.customers),
+      guestCompletePct: pct(t.guestComplete, t.guests), piecesFilledPct: pct(t.piecesSold, t.piecesWanted),
+      mangoWantedPerGame: r1(t.mangoWanted / t.games), mangoSoldPerGame: r1(t.mangoSold / t.games), mangoFilledPct: pct(t.mangoSold, t.mangoWanted),
+      decidedBy: Object.fromEntries(Object.entries(t.reasons).map(([k, v]) => [k, pct(v, t.sales)])),
+    },
+    pricing: {
+      askPctOfMax: pct(t.askShare, t.asks), contestedAskPctOfMax: pct(t.contestedShare, t.contestedAsks), tiedOnDiceAsksPct: pct(t.contestedAsks, t.asks),
+      dollarAsksPct: pct(t.dollarAsks, t.asks), dollarSalesPct: pct(t.dollarSales, t.sales),
+      paidPerDie: r2(t.paid / Math.max(1, t.diceSold)), costPerDie: r2(t.costSold / Math.max(1, t.diceSold)),
+      marginPerDie: r2((t.paid - t.costSold) / Math.max(1, t.diceSold)), lossSalesPct: pct(t.lossSales, t.sales),
+    },
+    competition: {
+      vpMean: r2(mean(t.vp)), vpWinner: r2(mean(t.vpWinner)), vpLast: r2(mean(t.vpLast)), gapFirstSecond: r2(mean(t.gap)),
+      vpByDay: t.vpByDay.map((x) => r1(x / seats)),
+      leadChangesPerGame: r2(t.leadChanges / t.games), sharedWinsPct: pct(t.sharedWins, t.games),
+      lastAtDay3WinsPct: pct(t.lastAt3Wins, t.games), lastAtDay4WinsPct: pct(t.lastAt4Wins, t.games),
+      winPctBySeat: t.seatWins.map((w) => pct(w, t.games)), vpBySeat: t.seatVp.map((v) => r1(v / t.games)),
+      firstBuysBySeat: t.firstBuys.map((v) => r2(v / t.games)),
+      mostOftenFirstBuyerWinsPct: pct(t.firstBuyerWins, t.firstBuyerGames), fairSharePct: r1(100 / n),
+      byPart: Object.fromEntries(Object.keys(t.partSeats).sort().map((k) => [k, { seats: t.partSeats[k], winPct: pct(t.partWins[k], t.partSeats[k]), vp: r2(t.partVp[k] / t.partSeats[k]) }])),
+      byProfile: Object.fromEntries(Object.keys(t.profileSeats).map((k) => [k, { seats: t.profileSeats[k], winPct: pct(t.profileWins[k], t.profileSeats[k]), vp: r2(t.profileVp[k] / t.profileSeats[k]), cash: r1(t.profileCash[k] / t.profileSeats[k]) }])),
+    },
+    inventory: {
+      rackUsePct: pct(t.rackUse, t.rackSize), largestRack: t.maxRack, spoiledPerStallGame: r2(t.spoiled / seats), leftAtEndPerStall: r2(t.diceLeft / seats),
+      allowanceUsedPct: pct(t.allowanceUsed, t.allowance), boughtPerStallDay: r2(t.allowanceUsed / t.buyTurns),
+    },
+    table: { placementsPerStallDay: r2(t.places / t.stallDays), pricesPerStallDay: r2(t.prices / t.stallDays) },
+    cards: Object.fromEntries(Object.entries(t.cards).sort((a, b) => a[1].complete / a[1].seen - b[1].complete / b[1].seen)
+      .map(([k, v]) => [k, { vp: v.vp, seen: v.seen, completePct: pct(v.complete, v.seen), partialPct: pct(v.partial, v.seen) }])),
+  };
+  console.log(`JSON ${JSON.stringify(out)}`);
+  if (arg('table', 'on') === 'off') return;
+  const line = (label: string, value: string | number) => console.log(`  ${label.padEnd(46)} ${value}`);
+  const e = out.economy; const w = out.wholesale; const c = out.customers; const pr = out.pricing; const k = out.competition; const inv = out.inventory;
+  console.log(`\n=== ${n} stalls, ${t.games} games (seeds ${o.seed}..${o.seed + t.games - 1}), perks ${o.perks ? 'on' : 'off'}, upgrades ${o.upgrades ? 'on' : 'off'}, levels ${o.levels.join('/')}, profiles ${out.config.profiles.join('/')}${o.rules ? `, rules ${JSON.stringify(o.rules)}` : ''} ===`);
+  console.log(' Economy (per stall)');
+  line('cash at dawn, days 1-7', e.cashAtDawn.join('  '));
+  line('spend, days 1-7', e.spend.join('  '));
+  line('revenue, days 1-7', e.revenue.join('  '));
+  line('operating surplus, days 1-7', e.surplus.join('  '));
+  line('operating surplus, average a day', `$${e.surplusPerDay}`);
+  line('cash at the end', `$${e.cashAtEnd}`);
+  line('buying turns ended for lack of cash', `${e.buyTurnsCashEndedPct}%  (wanted a die it could not pay for)`);
+  line('  ... with no die at all it could pay for', `${e.buyTurnsNoDieAffordablePct}%`);
+  line('top-ups a game (all stalls) / cash given', `${e.topUpsPerGame} / $${e.topUpCashPerGame}`);
+  console.log(' Wholesale');
+  line('delivered / bought / carried over, a day', `${w.deliveredPerDay} / ${w.boughtPerDay} / ${w.carriedPerDay}`);
+  line('bought / spoiled at market / left at end', `${w.boughtPct}% / ${w.spoiledPct}% / ${w.leftAtEndPct}%`);
+  line('spoiled at market by fruit', FRUITS.map((f) => `${f} ${w.spoiledPctByFruit[f]}%`).join('  '));
+  line('sold out by end of buying (share of days)', FRUITS.map((f) => `${f} ${w.stockOutPctByFruit[f]}%`).join('  '));
+  line('whole market empty after buying', `${w.emptyMarketDaysPct}% of days`);
+  line('largest market stock seen', `${w.maxMarket} dice  (${FRUITS.map((f) => `${f} ${w.maxByFruit[f]}`).join(', ')})`);
+  console.log(' Customers');
+  line('customers a day', c.perDay);
+  line('complete / partial / unserved', `${c.completePct}% / ${c.partialPct}% / ${c.unservedPct}%`);
+  line('any sale', `${c.anySalePct}%`);
+  line('contested (2+ stalls offered)', `${c.contestedPct}%`);
+  line('mango pieces wanted / sold a game', `${c.mangoWantedPerGame} / ${c.mangoSoldPerGame}  (${c.mangoFilledPct}% filled)`);
+  line('all pieces filled', `${c.piecesFilledPct}%`);
+  line('guests completed', `${c.guestCompletePct}%`);
+  line('sale decided by', Object.entries(c.decidedBy).map(([a, b]) => `${a} ${b}%`).join('  '));
+  console.log(' Pricing');
+  line('average ask, share of the maximum', `${pr.askPctOfMax}%  (tied on dice: ${pr.contestedAskPctOfMax}%, which is ${pr.tiedOnDiceAsksPct}% of asks)`);
+  line('$1 asks / $1 sales', `${pr.dollarAsksPct}% / ${pr.dollarSalesPct}%`);
+  line('paid / cost / margin per die sold', `$${pr.paidPerDie} / $${pr.costPerDie} / $${pr.marginPerDie}`);
+  line('loss-making sales', `${pr.lossSalesPct}%`);
+  console.log(' Competition');
+  line('final VP: mean / winner / last', `${k.vpMean} / ${k.vpWinner} / ${k.vpLast}`);
+  line('VP gap first to second', k.gapFirstSecond);
+  line('VP per stall at end of days 1-7', k.vpByDay.join('  '));
+  line('lead changes a game / shared wins', `${k.leadChangesPerGame} / ${k.sharedWinsPct}%`);
+  line('won by the stall last after day 3 / day 4', `${k.lastAtDay3WinsPct}% / ${k.lastAtDay4WinsPct}%  (fair share ${k.fairSharePct}%)`);
+  line('win rate by seat', `${k.winPctBySeat.join('  ')}  (fair share ${k.fairSharePct}%)`);
+  line('first buys a game by seat', k.firstBuysBySeat.join('  '));
+  line('won by the most frequent first buyer', `${k.mostOftenFirstBuyerWinsPct}%  (fair share ${k.fairSharePct}%)`);
+  for (const [name, v] of Object.entries(k.byProfile)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  cash $${v.cash}  (${v.seats} seats)`);
+  for (const [name, v] of Object.entries(k.byPart)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  (${v.seats} seats)`);
+  console.log(' Inventory and table use (per stall)');
+  line('rack use after buying / largest rack', `${inv.rackUsePct}% / ${inv.largestRack} dice`);
+  line('dice spoiled a game / left at the end', `${inv.spoiledPerStallGame} / ${inv.leftAtEndPerStall}`);
+  line('buying allowance used', `${inv.allowanceUsedPct}%  (${inv.boughtPerStallDay} dice a day)`);
+  line('placements / prices entered a day', `${out.table.placementsPerStallDay} / ${out.table.pricesPerStallDay}`);
+  const cards = Object.entries(out.cards);
+  console.log(' Customer cards: completed share (lowest and highest 8; all are in the JSON)');
+  const show = (xs: typeof cards) => xs.map(([name, v]) => `${name} ${v.vp}VP ${v.completePct}%`).join(', ');
+  line('least completed', show(cards.slice(0, 8)));
+  line('most completed', show(cards.slice(-8)));
+  const band = [1, 2, 3].map((vp) => { const xs = cards.filter(([, v]) => v.vp === vp); return `${vp}VP ${pct(sum(xs.map(([, v]) => v.completePct * v.seen)) / 100, sum(xs.map(([, v]) => v.seen)))}%`; });
+  line('completed by printed VP', band.join('  '));
+  console.log('');
+}
+
+if (args.has('ai')) Object.assign(DICE_AI, JSON.parse(arg('ai', '{}')) as Partial<typeof DICE_AI>);
+for (const stalls of arg('stalls', '4').split(',').map(Number)) {
+  if (!(stalls >= 2 && stalls <= 6)) throw new Error('stalls must be 2 to 6');
+  const o = options(stalls);
+  const t = new Tally(stalls);
+  for (let g = 0; g < o.games; g++) play(o, g, t);
+  report(o, t);
+}

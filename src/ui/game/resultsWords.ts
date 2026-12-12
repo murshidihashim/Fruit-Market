@@ -2,7 +2,7 @@
 // sales the game kept (DayRecord), and what to say when the person made no sales at all. Pure: tests read them
 // without a page. Drawn by panels/Results.tsx.
 import { FRUIT, lookOf, type FruitId } from '../../engine/data';
-import { winners, type GameState } from '../../engine/game';
+import { diceOn, winners, type GameState } from '../../engine/game';
 
 const pieces = (f: FruitId, n: number) => `${n} ${(n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}`;
 
@@ -51,12 +51,30 @@ export function decisiveMoment(s: GameState, owner: number): { day: number; text
   const first = winners(s);
   if (s.players.length < 2 || first.length !== 1 || !h.length) return null;
   const w = first[0];
+  const dice = diceOn(s.config);
+  // Dice Market 2.0: the lead is on stars, then cash, as the game is counted (the stars each day's rush gave).
+  const stars = s.players.map(() => 0);
+  const lead = h.map((d) => {
+    if (!dice) return leader(d.cash);
+    for (const c of d.rush ?? []) if (c.winner !== null) stars[c.winner] += c.vpAwarded;
+    const top = Math.max(...stars);
+    return leader(d.cash.map((c, i) => (stars[i] === top ? c : -1)));
+  });
   let k = h.length - 1;
-  if (leader(h[k].cash) !== w) return null;
-  while (k > 0 && leader(h[k - 1].cash) === w) k--;
+  if (lead[k] !== w) return null;
+  while (k > 0 && lead[k - 1] === w) k--;
   const d = h[k];
   const who = w === owner ? 'You' : s.players[w].name;
   const how = h.length === 1 ? 'finished on top' : k === 0 ? 'led from then on' : k === h.length - 1 ? 'took the lead on the last day' : 'took the lead for good';
+  if (dice) {
+    // the winner's sale that day worth the most stars, then the most money
+    const won = (d.rush ?? []).filter((c) => c.winner === w).sort((a, b) => b.vpAwarded - a.vpAwarded || b.paid + b.juice - (a.paid + a.juice))[0];
+    const n = won?.offers.find((o) => o.player === w)?.count ?? 0;
+    const kept = won?.complete ? `, kept the card (${won.vpAwarded} ${won.vpAwarded === 1 ? 'star' : 'stars'})` : '';
+    return { day: d.day, text: won
+      ? `Day ${d.day}: ${who} sold ${n} ${n === 1 ? 'die' : 'dice'} to ${lookOf(won.name).title} for $${won.paid + won.juice}${kept} and ${how}.`
+      : `Day ${d.day}: ${who} ${how}.` };
+  }
   let best: { fruit: FruitId; n: number; total: number; name: string } | null = null;
   for (const l of d.lines) {
     const o = l.offers.find((x) => x.player === w);

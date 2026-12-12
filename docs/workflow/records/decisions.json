@@ -3731,13 +3731,65 @@
         "evidence": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\"",
         "date": "2026-12-11"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-142",
       "reviewTrigger": "If playtests show players want the rivals' racks in view while they choose what to sell.",
       "reports": [
         "REP-165"
       ],
       "supersedes": "DEC-149"
+    },
+    {
+      "id": "DEC-151",
+      "title": "Dice Market trial: a card goes to the one stall it pays the most; an offer need not fill the card",
+      "question": "In a Dice Market, must a stall fill a customer's whole card to sell to them, and who gets a card that several stalls could serve?",
+      "choice": "No. Any stall with a die on sale that the customer takes makes an offer: its oldest dice that suit, up to the number wanted of each fruit. The card goes to one stall, the one whose offer pays the most at the card's own prices. Offers that pay the same: the fresher dice, then the Haggler, then the earlier buyer. The winner sells what it has; the rest of the card goes unsold and no other stall sells that customer anything. Favour cards and the Tip Jar still need the whole order. Perk extras are paid but not counted when offers are compared.",
+      "rationale": "Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\" The builder's readings inside that (REP-166 section 2): money is pieces times the card's prices; ties keep the earlier order; the last sentence describes the rule's effect and adds no score.",
+      "impact": {
+        "player": "Dice Market only. About nine customers in ten buy something in computer-only games (before: fewer than half) and a stall ends a game with about $17 to $21 more. A stall races for the cards that pay it most; a single right die can take a card nobody else serves.",
+        "technical": "src/engine/game.ts serveDiceCard (was serveWholeCard), Offer.worth; src/engine/ai.ts dicePickPurchase and dicePlanCrate; src/engine/story.ts; screen wording. Rules version stays 20 (the trial is offline and sends no match record). Older saved days still read.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "superseded",
+        "evidence": "Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\"",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-143",
+      "reviewTrigger": "After the owner has played it: the readings of REP-166 section 2, and whether start cash, the top-up and perk prices need retuning now that stalls earn more.",
+      "reports": [
+        "REP-166",
+        "REP-167"
+      ],
+      "supersededBy": "DEC-152"
+    },
+    {
+      "id": "DEC-152",
+      "title": "Dice Market 2.0 replaces the Dice Market: stars win, offers are open, prices are secret",
+      "question": "What should the Dice Market be after REP-167 showed that cash never binds, half the fruit goes unsold and cards are not a score?",
+      "choice": "Dice Market 2.0, in place of the old mode (no third set-up choice). Most stars from customer cards wins; cash breaks ties; fruit left over is worth nothing. Start $10, top-up to $4 at dawn. The market keeps its unsold fruit, which ages and gets cheaper (Fresh/Okay/Soft: blueberry $2/$1/$1, watermelon and apple $3/$2/$1, mango $4/$3/$2, Green $4). Buy 4, rack 8, one customer per stall up to 6, 7 days. Offer: one die a turn placed on a customer in the open, a pass is final. Price: one secret whole-dollar asking price per customer, from $1 to what the card pays for those dice. A customer buys from one stall: most dice, lowest price, fresher dice, Haggler, buying order. A whole card gives the card and its stars; a part order gives cash only. Event guests give stars. Numbers set by simulation inside those rules: a card pays $3-$4 a blueberry, $4-$5 a watermelon or apple, $6-$8 a mango; a guest $5, $6, $6, $10; each lorry brings one more die of each fruit it carries except mango; stars are 1, plus 1 for a big order, plus 1 for two mangoes, plus 1 for Fresh only, at most 3; Nest Egg $13 and Charmer 2 cards in this mode.",
+      "rationale": "Owner, 2026-12-11, brief \"FRUIT MARKET, DICE MARKET 2.0: Rapid Implementation & Balance Optimisation\": \"Once I approve it, proceed autonomously through implementation, simulation, refinement and UI development. Do not stop for further approvals unless a material change to the approved core gameplay rules is necessary. Do not publish to the live production site without explicit approval.\" Then, on the proposal: \"straight into replacing current dice market mode, guest giving stars\". The numbers inside the rules were chosen from about 35,000 computer-only games (REP-168): the brief's indicative price ceilings met its surplus target; the printed lorry load alone left half of all days sold out of blueberries, watermelons and apples; the first star rule gave 1 star to the cards that were hardest to fill; Nest Egg at $15 won 49.5% of 3-stall games.",
+      "impact": {
+        "player": "Dice Market only. A different game from the old mode: stars instead of money, two new steps a day, tight cash. A half-played old Dice Market game is dropped. In computer-only games a stall ends with about $29 (before: $75) and fills 61-64% of cards at every table size.",
+        "technical": "src/engine/game.ts (DICE_RULES, placeDie, passOffer, submitAsks, the rush, customerCards, eventGuest), src/engine/data.ts (12 cards), src/engine/ai.ts (dice computers, DICE_AI, DICE_PROFILES), src/engine/story.ts, src/ui (DiceDay.tsx, howtoDice.tsx, diceWords.ts, table.tsx, dice.css and others), scripts/dice-sim.ts, tests. Rules version stays 20 (the mode is offline and sends no match record). No new dependency.",
+        "data": "None. A Dice Market game still sends no match record and is not counted in the stall's records."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-11, brief \"FRUIT MARKET, DICE MARKET 2.0: Rapid Implementation & Balance Optimisation\": \"Once I approve it, proceed autonomously through implementation, simulation, refinement and UI development. Do not stop for further approvals unless a material change to the approved core gameplay rules is necessary. Do not publish to the live production site without explicit approval.\" Then, on the proposal: \"straight into replacing current dice market mode, guest giving stars\"",
+        "date": "2026-12-11"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-144",
+      "reviewTrigger": "After the owner or other people have played it; and before publishing. Open for the owner (REP-168 section 7): price has little bite because cash only breaks ties; only 16-28% of customers are fought over; the leader after Day 3 nearly always wins. Each fix offered there changes a core rule and needs the owner's decision.",
+      "reports": [
+        "REP-168"
+      ]
     }
   ],
   "history": [
@@ -5444,6 +5496,30 @@
     {
       "at": "2026-12-11 17:26",
       "text": "Owner, 2026-12-11, shown the redesign and asked whether to open the pull request and push release 1.38.0 to the live game: \"stall shluld be below the wholesale market,  push it livr\". Two things: the stalls go back under the Wholesale Market in a Dice Market (DEC-150, supersedes DEC-149; done in dice.css, checked in a browser at nine screen sizes and in two-day games, REP-165), and publication of 1.38.0 (PLAN-142) is approved. Path: full tests on the final code, pull request to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-11 17:54",
+      "text": "1.38.0 published (PLAN-142: the Dice Market table's layout and tap targets, stalls under the market per DEC-150). Owner, while the full tests ran: \"skip the full test ifunnecessary\". The builder's call: the last change since the full pass at 39899a8 was the order of two rows in dice.css, which the browser tests do not exercise, and npm run verify had passed on the final code; so the local full run was stopped and PR 49 was merged to main 2ebb1c3 without waiting for its CI. Deploy LIVE game run 62 succeeded (verify, deploy, smoke test) and tagged v1.38.0 on 2ebb1c3; the live page serves the build that carries 1.38.0. GitHub CI on main 2ebb1c3 (verify:full) then passed. The record of 1.37.0 as published reached main in the same merge. Still open: the owner's own look on a phone; the standard game's pricing sheet 11 px off the screen once in a random solo test game (not reproduced); the balance assumptions of REP-159 section 3; renumbering against branch ccr-c53ad95e-f5os1z."
+    },
+    {
+      "at": "2026-12-11 18:54",
+      "text": "Owner, 2026-12-11: \"the rule is wrong, by all or nothing, players should still be able to serve customers even if they dont have all fruits, partial demand will still be okay. what i meant by all or nothing is that, if 2 players fulfill order for the same card, the card should go to the players which gets the most money out of the customer card. players are now incentivised to collect customer cards\". Taken as a rule change for the Dice Market trial only: PLAN-143 and DEC-151 approved for building; built and measured (REP-166); release candidate 1.39.0. It replaces the \"whole card or nothing\" rule of PLAN-137 (DEC-144), which the owner says was a misreading of \"all or nothing\". Rules version stays 20. Not published; no pull request."
+    },
+    {
+      "at": "2026-12-11 19:20",
+      "text": "PLAN-143: npm run verify:full passed at bd18153 (E2E OK, BUDGET OK, leaks 0, RECONNECT OK, quick match of 4 OK). Still NOT RUN: the owner's own play on a phone. Not published; no pull request; the owner has been asked whether to publish 1.39.0."
+    },
+    {
+      "at": "2026-12-11 21:43",
+      "text": "Owner, 2026-12-11: \"extract all current rules, mechanics for the dice version, phases, information available to players rival, i need this to prep for balance changes/mechanics implementation\". Taken as documentation work: REP-167 sets out the Dice Market as built on the working branch (the rule of DEC-151; the live game 1.38.0 differs in that one rule): set-up, dice, customers, lorry, the day's steps, the selling rule, every way cash moves, events, perks, favour cards, upgrades, who can see what, how the computers play, figures from 150 computer-only games at each of 2 to 6 stalls, and where each number lives in the code. No game change and no approval of one. Facts it records for the balance work: cash limits 2% of buying turns; about half of each lorry is taken away unsold; the computers fill 36% of the mango pieces wanted; an older die sells at full price; perk and upgrade cards still carry the standard game's wording in this mode. Still open with the owner: publishing 1.39.0; cards as the score; prices on the die with private shelves."
+    },
+    {
+      "at": "2026-12-12 02:30",
+      "text": "Owner's brief for Dice Market 2.0 (2026-12-11) and, on the proposal, \"straight into replacing current dice market mode, guest giving stars\". Taken as approval to build (PLAN-144, DEC-152); DEC-151's rule is superseded by DEC-152. Built on the working branch as release candidate 1.40.0, which takes the place of the unpublished candidate 1.39.0: rules engine, computer players, simulator, screens, two independent reviews and their fixes, then a balance pass. Numbers chosen by simulation inside the brief's rules: customer prices at the brief's ceilings, one more die of each non-mango fruit per lorry, stars by how hard an order is, Nest Egg $13 and Charmer 2 cards in this mode. Measured in 10,000 validation games (REP-168): cash limits 20-30% of buying turns, daily surplus $1.89-$3.78, 61-64% of cards filled at every table size, seats fair. Missed: customers with any sale 77-81%, customers fought over 16-28%. Always asking $1 and staying poor both lose; pricing low when contested is the strongest habit found. Self-assessed 74/100 against the owner's rubric (target 85). NOT RUN: play by a person, a real phone. Not published; no pull request."
+    },
+    {
+      "at": "2026-12-12 04:40",
+      "text": "PLAN-144 close-out. An independent review of the finished build found three defects, all fixed with tests in commit 9a0ecfc: the morning lorry card could be missing or name the wrong lorry in a Dice Market at 2 and 3 stalls, tomorrow's lorry was shown one die short per fruit, and a partial price-table override in the simulator dropped the default table. It found nothing that changes a game outside the Dice Market. npm run verify: PASS (1,582 tests). npm run verify:full: the first clean run FAILED on the performance budget alone (240 and 251 ms against 200); a later run on its own PASSED (158 ms; online leak checks 0). Side by side on this machine the new build's slowest moment is 151-164 ms and the previous build's 124-150 ms; no single cause was found in the shared screens or styles, so the margin on this noisy machine is thinner and CI on main decides. A second browser game after the fix: 0 errors. The branch's commits were re-made with the owner as author and a verifiable committer (same content) and pushed. Not published; no pull request. Still not run: play by a person, a real phone."
     }
   ]
 }

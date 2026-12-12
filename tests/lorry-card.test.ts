@@ -3,21 +3,21 @@ import { aiActFor } from '../src/engine/ai';
 import { EVENT_CARDS, FARMER_CARDS, FRUITS, type FarmerCard } from '../src/engine/data';
 import { activePlayer, applyAction, newGame, type GameConfig, type GameState } from '../src/engine/game';
 import { redact } from '../server/room';
-import { lorryLoad, todaysLoad, todaysLorry } from '../src/ui/boardModel';
+import { lorryLoad, nextLorry, todaysLoad, todaysLorry } from '../src/ui/boardModel';
 
 // The morning's lorry card (PLAN-083). The game keeps what today's lorry unloaded, not which card it was, so the
 // screen works the card out from the load. It must never name the wrong lorry: when it cannot tell, it says nothing.
-function cfg(n: number, seed: number): GameConfig {
+function cfg(n: number, seed: number, dice = false): GameConfig {
   return {
     players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'x' })),
-    days: 10, unripe: true, upgrades: true, events: true, seed,
+    days: dice ? 7 : 10, unripe: true, upgrades: true, events: true, seed, ...(dice ? { dice: true, marketDays: false } : {}),
   };
 }
 
 /** Every morning of a game, with the lorry card the engine really used that day. */
-function mornings(n: number, seed: number): { s: GameState; card: FarmerCard }[] {
+function mornings(n: number, seed: number, dice = false): { s: GameState; card: FarmerCard }[] {
   const out: { s: GameState; card: FarmerCard }[] = [];
-  let s = newGame(cfg(n, seed));
+  let s = newGame(cfg(n, seed, dice));
   // Day 1's card is the one card missing from the deck that is not tomorrow's.
   const first = FARMER_CARDS.find((c, i) => !s.farmerDeck.includes(i) && c.name !== s.nextFarmer?.name)!;
   let announced: FarmerCard = first;
@@ -39,6 +39,26 @@ function mornings(n: number, seed: number): { s: GameState; card: FarmerCard }[]
 }
 
 describe('the morning\'s lorry card (boardModel.todaysLorry)', () => {
+  it('in a Dice Market the screen\'s load is the mode\'s own (one more die of each fruit but mango), and the card is never wrong', () => {
+    let told = 0;
+    let seen = 0;
+    for (const n of [2, 3, 4, 5, 6]) {
+      for (let seed = 1; seed <= 8; seed++) {
+        for (const { s, card } of mornings(n, seed, true)) {
+          seen++;
+          if (!s.event?.noDelivery) expect(lorryLoad(card, s.event, n, s.config), `${n} stalls, seed ${seed}, day ${s.day}`).toEqual(todaysLoad(s));
+          const found = todaysLorry(s);
+          if (found) { told++; expect(found.name, `${n} stalls, seed ${seed}, day ${s.day}`).toBe(card.name); }
+        }
+      }
+    }
+    expect(told / seen).toBeGreaterThan(0.6);
+    // tomorrow's lorry shows what will arrive
+    const s = newGame(cfg(4, 3, true));
+    const next = nextLorry(s)!;
+    for (const l of next) expect(l.n).toBe(lorryLoad(s.nextFarmer!, null, 4, s.config)[l.f]);
+    expect(next.some((l) => l.n === s.nextFarmer!.table[4][l.f] + 1)).toBe(true);
+  });
   it('names today\'s lorry only when it is certain, at every table size, with events, and never names the wrong one', () => {
     let seen = 0;
     let told = 0;

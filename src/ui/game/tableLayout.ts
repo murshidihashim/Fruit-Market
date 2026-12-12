@@ -1,7 +1,7 @@
 // What the game table lays out at each drawing (Game.tsx): which sheet lies in the middle of the table, whether the
 // round table is up, what is out of reach under them, the bottom bar, the price boards on the seats and the first-game
 // tip. Worked out from the game as this stall may see it and the controller's state; pure, so tests read it directly.
-import { buyLimit, eveningChoice, type GameState } from '../../engine/game';
+import { buyLimit, diceOn, eveningChoice, type GameState } from '../../engine/game';
 import { seats, type Board } from '../table';
 import { tipFor, type Tip } from '../tutorial';
 import { dayStep } from './daySheet';
@@ -52,6 +52,9 @@ export interface Layout {
   together: boolean;
   /** The bottom bar is drawn (a sheet's own buttons, or the round table's foot, take its place otherwise). */
   bar: boolean;
+  /** Dice Market 2.0: the board of the Offer, Price and Rush steps lies where the Wholesale Market does
+   *  (panels/DiceDay.tsx); the stocking sheet, the round table and the takings sheet are never drawn there. */
+  dice: boolean;
 }
 
 /** `rushDay`: the day on which a customer's card was last up in the rush (until then the bell is on the table);
@@ -79,8 +82,9 @@ export function layoutOf(s: GameState, c: LayoutFacts, online: boolean, firstUp:
   const tying = s.phase === 'tie' && activeHuman && !busy;
   // The day's sheet (PLAN-085): while this stall fills its crate, and for the takings. On a shared phone it is drawn
   // only for the person the phone was handed to (game/daySheet.ts). Between them the round table lies over the table.
-  const step = dayStep(dayNow(s, viewer, c, online));
-  const tableOn = !!c.show || tableStepNow(s, viewer, c, online) !== null;
+  const dice = diceOn(s.config) && (s.phase === 'stall' || s.phase === 'bid' || s.phase === 'reveal') && !c.night;
+  const step = diceOn(s.config) ? null : dayStep(dayNow(s, viewer, c, online));
+  const tableOn = !diceOn(s.config) && (!!c.show || tableStepNow(s, viewer, c, online) !== null);
   // Rules 19: every stall decides at the same time, so online the sheet is this phone's own seat (offline, the person
   // the phone has been handed to).
   const evP = c.actor;
@@ -96,7 +100,7 @@ export function layoutOf(s: GameState, c: LayoutFacts, online: boolean, firstUp:
     : null;
   return {
     picker, coach, rivals, openRival: c.rival !== null && c.rival !== viewer ? c.rival : null,
-    lorryHere: s.phase === 'buy' && !s.event?.noDelivery, boards, limit: pl ? buyLimit(pl) : 4,
+    lorryHere: s.phase === 'buy' && !s.event?.noDelivery, boards, limit: pl ? buyLimit(pl, s.config) : 4,
     orderUp, orderSeat: c.myBidTurn ? (online ? viewer : active) : viewer, ordering: s.phase === 'order' && c.myBidTurn, tying, tableOn,
     // the standing order while its bids are turned over (the game is at buying by then), and the bell until the first
     // customer's card is up (the game is at the rush)
@@ -104,6 +108,7 @@ export function layoutOf(s: GameState, c: LayoutFacts, online: boolean, firstUp:
     evP, eveningChoices, evSheet, middle,
     covered: middle !== null || tableOn,
     together: !online && c.humans.length > 1 && (s.phase === 'morning' || s.phase === 'reveal' || !!c.night),
-    bar: !pricing && !stalling && !orderUp && !tying && !evSheet && !tableOn,
+    bar: !pricing && !stalling && !orderUp && !tying && !evSheet && !tableOn && !dice,
+    dice,
   };
 }

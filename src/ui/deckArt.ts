@@ -22,13 +22,22 @@ export const GUEST_EVENT: Record<string, string> = {
 export const ART_COMING: ReadonlySet<string> = new Set<string>([]);
 const slug = (key: string) => key.toLowerCase().replace(/ /g, '-');
 const CUSTOMER_KEYS = new Set(CUSTOMER_CARDS.map((c) => c.name));
+/**
+ * Dice Market 2.0: the mode's own 12 customers have no picture of their own yet. Until they are drawn, each borrows
+ * the portrait of one of the 36 (its own name and title still print on the card), so that no card stands without a face.
+ */
+export const DICE_PORTRAIT: Record<string, string> = {
+  Aiman: 'Hadi', Bala: 'Vijay', Chong: 'Tan', Dayang: 'Aisyah', Esther: 'Grace', Faizal: 'Farid',
+  Gopal: 'Kumar', Hana: 'Nurul', Ismail: 'Osman', Joyce: 'Hui Min', Kamal: 'Marcus', Leela: 'Lakshmi',
+};
 // Standing orders (rules 14) stand in the row like customers, so they have a card picture too: their client's place.
 const ORDER_KEYS = new Set(ORDER_CARDS.map((c) => c.name));
 const EVENT_IDS = new Set<string>(EVENT_CARDS.map((e) => e.id).filter((id) => !ART_COMING.has(id)));
 
 /** A customer's card picture, or a standing-order client's; null for anyone without one (guests, the walk-in). */
 export function customerArt(key: string): string | null {
-  return CUSTOMER_KEYS.has(key) ? `${BASE}customers/${slug(key)}.svg` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
+  const face = DICE_PORTRAIT[key] ?? key;
+  return CUSTOMER_KEYS.has(face) ? `${BASE}customers/${slug(face)}.svg` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
 }
 
 /** A shopkeeper's art file key ('rosa', 'benny', ...) by avatar, or null for anyone else. */

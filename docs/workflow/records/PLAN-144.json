@@ -1,0 +1,119 @@
+{
+  "id": "PLAN-144",
+  "title": "Dice Market 2.0: stars, open offers, secret prices, a scarcer market",
+  "problem": "REP-167 measured the Dice Market as built: cash limits 2% of buying turns, about half of every lorry is never bought, a stall ends with about $75, mango orders are filled 36% of the time and cards are not a score. The owner's brief asks for a version in which cash is working capital, customer cards are the score, fruit is scarce, freshness is a clock, placement is public and price is secret, fair from 2 to 6 stalls.",
+  "scope": [
+    "Replace the Dice Market rules (Computer and Pass & Play games only) with the brief's rule table: most stars wins, cash breaks ties; start $10, top-up to $4; no lorry multiplier; market fruit stays and ages; cost by freshness; buy 4, rack 8; one customer per stall up to 6; Offer step (one die a turn, in the open, pass is final); Price step (one secret whole-dollar asking price per customer); the customer buys from one stall by most dice, lowest price, fresher dice, Haggler, buying order; a whole card gives the card and its stars, a part order cash only; 7 days",
+    "Event guests give stars (owner)",
+    "All Dice Market numbers in one settings object that a game can override",
+    "Computer players for the new steps, from public information only; simulation-only trading styles; a balance simulator",
+    "Balance by simulation within the brief's rules: customer prices, lorry stock, stars per card, perk values in this mode",
+    "Screens for Offer, Price and Rush, stars, the mode's rules page and tips, the end screen",
+    "RULES.md section, tests, report REP-168, release candidate 1.40.0"
+  ],
+  "exclusions": [
+    "The standard game, online play, the Market League, the daily game (rules version stays 20; a Dice Market game still sends no match record)",
+    "Any change to the brief's core rules: section 7 of REP-168 lists options and none is built",
+    "New portraits for the 12 new customer cards",
+    "Publishing; a pull request"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The brief's rule table is built and tested: start cash, top-up, costs, buying, the Offer and Price steps, the five-step winner rule, whole and part orders, stars, ranking, one customer per stall, 7 days",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts (74 tests) and tests/dice-day.test.ts, passed 2026-12-12 in the full unit run"
+    },
+    {
+      "id": "T2",
+      "text": "Rivals' asking prices, face-down cards, deck order and the random seed never reach another seat or a computer",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts (the view) and tests/dice-ai.test.ts (computers give the same moves on a scrambled hidden state, at 4 and 6 stalls, with parts on, for every trading style), passed 2026-12-12"
+    },
+    {
+      "id": "T3",
+      "text": "The standard game plays exactly as before",
+      "result": "PASS",
+      "evidence": "tests/dice-market.test.ts: a game without the switch replays to values taken before the change; an independent review replayed 670 standard set-ups on the build and on commit 6931ca3 with identical results (before the balance pass)"
+    },
+    {
+      "id": "T4",
+      "text": "An old Dice Market save in progress is dropped cleanly; other saves load",
+      "result": "PASS",
+      "evidence": "staleDiceGame tests; the review loaded 218 old in-progress states, each dropped with the older-rules notice, none threw"
+    },
+    {
+      "id": "T5",
+      "text": "Simulation stages A to D are run and the counts reported",
+      "result": "PASS",
+      "evidence": "REP-168 sections 3 to 5: 750, about 17,700, 6,600 and 10,000 computer-only games; raw output of the validation run kept in the session scratchpad"
+    },
+    {
+      "id": "T6",
+      "text": "Balance targets of the brief",
+      "result": "FAIL",
+      "evidence": "REP-168 section 3: met for cash-limited turns (20-30%), daily surplus ($1.89-$3.78), whole cards (61-64%), mangoes (57-66%), allowance use (80-82%), player spoilage (1.5-1.6), seat fairness. Missed: customers with any sale 77-81% (target 85-95%), customers fought over 16-28% (target 30-60%), wholesale spoilage alone 4-10% (target 15-30%)"
+    },
+    {
+      "id": "T7",
+      "text": "npm run verify passes on the final code",
+      "result": "PASS",
+      "evidence": "Run on the final code (commit 9a0ecfc) on 2026-12-12: records check, palette, lint, types, 1,582 unit tests in 145 files, build"
+    },
+    {
+      "id": "T8",
+      "text": "npm run verify:full passes on the final code",
+      "result": "PASS",
+      "evidence": "Third run, on its own, on commit 9a0ecfc, 2026-12-12: exit 0; solo game, performance budget 158 ms (limit 200), online match leaks 0, reconnect 5 cycles, quick match of 4 with leaks 0 and page errors 0. The run before it failed on the performance budget alone (240 and 251 ms). Side by side on this machine the new build measured 151-164 ms and the build before this work 124-150 ms, so the margin is thinner than before; CI on main is the deciding run"
+    },
+    {
+      "id": "T9",
+      "text": "A whole 7-day game in a browser on a phone-sized screen, no errors",
+      "result": "PASS",
+      "evidence": "Scripted game on the local dev server on 2026-12-12, 390x844, 4 stalls, perks on, final code: 0 page or console errors; Offer, Price and Rush screens read. 6 stalls at 360x640, Pass & Play and desktop were run on the build before the balance pass and not again. After the lorry fix, a second scripted 7-day game (390x844, 3 stalls, perks on, commit 9a0ecfc): 0 errors; the morning lorry card and tomorrow's lorry read from a screenshot"
+    },
+    {
+      "id": "T10",
+      "text": "Played by a person",
+      "result": "NOT RUN",
+      "evidence": "No person has played Dice Market 2.0"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-11, brief \"FRUIT MARKET, DICE MARKET 2.0: Rapid Implementation & Balance Optimisation\": \"Once I approve it, proceed autonomously through implementation, simulation, refinement and UI development. Do not stop for further approvals unless a material change to the approved core gameplay rules is necessary. Do not publish to the live production site without explicit approval.\" Then, on the proposal: \"straight into replacing current dice market mode, guest giving stars\". Taken as approval to build Dice Market 2.0 in place of the Dice Market, with guests giving stars. Publishing is a separate approval and has not been given.",
+    "date": "2026-12-11"
+  },
+  "delivery": "implemented",
+  "release": "1.40.0 (candidate)",
+  "build": "branch claude/mark-1.38.0-published-179698144610165",
+  "reports": [
+    "REP-168"
+  ],
+  "decisions": [
+    "DEC-152"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market 2.0: the Offer step (place one die at a time on a customer, in the open) and the Price step (one secret asking price for each customer)",
+      "Dice Market 2.0: stars on every customer card; the most stars wins and cash breaks ties",
+      "Dice Market 2.0: 12 more customer cards, the mode's own customer and guest prices, a rules page and first-game tips for the mode",
+      "A balance simulator for the mode (scripts/dice-sim.ts)"
+    ],
+    "changed": [
+      "Dice Market: a customer buys from the stall with the most dice, then the lowest asking price, then the fresher dice, the Haggler, the earlier buyer",
+      "Dice Market: fruit nobody buys stays at the Wholesale Market, a day older and cheaper; start with $10, topped up to $4; one customer for each stall up to 6",
+      "Dice Market: computer players play the new steps; Nest Egg starts with $13 and the Charmer with 2 favour cards in this mode"
+    ],
+    "fixed": [],
+    "removed": [
+      "Dice Market: the old rule (a card goes to the stall it pays the most), the secret choice of dice on sale, the larger lorry loads and the nightly clearing of the market"
+    ]
+  },
+  "playerNotes": [
+    "Dice Market is new: collect customer cards for their stars. The most stars wins; cash only breaks ties",
+    "Place your dice on customers one at a time, in the open, then set one secret price for each customer. The most dice wins, then the lowest price",
+    "Fruit is scarcer and money is tight: you start with $10, and fruit nobody buys stays at the market, a day older and cheaper",
+    "A Dice Market game you had not finished starts again under the new rules"
+  ]
+}

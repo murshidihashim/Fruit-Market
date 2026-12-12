@@ -1,7 +1,7 @@
 // The first-game coach: one short tip per new situation, shown once, never blocking the board, and the first Market
 // Day evening's pop-up (when it shows is decided here; FirstTime.tsx draws it).
 import { FAVOURS } from '../engine/data';
-import { activePlayer, canPlayFavour, canUpgrade, isDraftNight, type GameState } from '../engine/game';
+import { activePlayer, canPlayFavour, canUpgrade, diceOn, isDraftNight, type GameState } from '../engine/game';
 import { TIE_ORDER_CARD } from './rulesText';
 
 const KEY = 'fm.tutorial';
@@ -20,6 +20,22 @@ export const TIPS: Tip[] = [
   // The words for a stall that is not known; tipFor says what this evening offers the stall deciding (eveningTip).
   { id: 'evening', title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
   { id: 'day2', title: 'From Day 2', text: 'From now on the poorest stall buys first, then the others clockwise. Most cash after the last day wins.' },
+];
+
+// Dice Market 2.0 has its own coach: the day's steps (Offer, Price, Rush) and the goal (stars) are not the standard
+// game's, so none of the tips above would be true there. Each tip is kept under its own id ('dice-' + the moment), so
+// a phone that has finished the standard coach still gets these in its first Dice Market game, and the other way
+// round; Skip tutorial ends both.
+const DICE = 'dice-';
+export const DICE_TIPS: Tip[] = [
+  { id: `${DICE}morning`, title: 'Morning', text: 'Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s. Tap Start buying.' },
+  { id: `${DICE}buy`, title: 'Your turn to buy', text: 'Tap a die to buy it. Its number is the days it has left; older dice cost less. Buy what today’s customers want: fill a whole card and you win its stars.' },
+  { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack, where every stall can see it. Tap Done buying when you\'re finished.' },
+  { id: `${DICE}stall`, title: 'Offer your dice', text: 'Tap a die on your rack, then a customer that lights up. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
+  { id: `${DICE}bid`, title: 'Secret asking prices', text: 'Set one asking price for each customer you offered dice to: the total for all your dice there. Rivals see it only at the rush. When two stalls offer as many dice, the lower price wins.' },
+  { id: `${DICE}reveal`, title: 'The rush', text: 'Each customer buys from one stall: the most dice, then the lowest asking price, then the fresher dice. Fill the whole card and you keep it, with its stars. Dice that lose go back to their rack.' },
+  { id: `${DICE}evening`, title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
+  { id: `${DICE}day2`, title: 'From Day 2', text: 'From now on the poorest stall buys first, then the others clockwise. The most stars after the last day wins; level on stars, the most cash.' },
 ];
 
 function load(): string[] {
@@ -59,7 +75,9 @@ export function eveningTip(s: GameState, p: number): string {
     : pl.trait === 'keeper' ? 'Name the fruit your Shade Cloth keeps from ageing tonight.'
     : 'Make your choices for tonight.';
   const steps = Math.max(0, 1 + (s.event?.ageExtra ?? 0));
-  const night = steps === 0 ? 'No fruit ages tonight.' : steps === 1 ? 'Tonight all fruit ages one step.' : `Tonight all fruit ages ${steps} steps.`;
+  const night = diceOn(s.config)
+    ? (steps === 0 ? 'No die drops tonight.' : `Tonight every die drops by ${steps}.`)
+    : steps === 0 ? 'No fruit ages tonight.' : steps === 1 ? 'Tonight all fruit ages one step.' : `Tonight all fruit ages ${steps} steps.`;
   return `${what} Then tap Lights out. ${night}`;
 }
 
@@ -74,8 +92,9 @@ export function tipFor(s: GameState, ctx: { myBuyTurn: boolean; boughtToday: num
   if (seen.includes('off')) return null;
   // On a phone that had a guided first sale (FIRST_SALE_DONE) the tips for the steps it did on Day 1 (buying, the
   // shelf, the crate, prices) are still to come, each at its moment from Day 2 on; otherwise the Day 2 tip is the last.
-  if (seen.includes('day2') && !seen.includes(FIRST_SALE_DONE)) return null;
-  const pick = (id: string) => (seen.includes(id) ? null : TIPS.find((t) => t.id === id)!);
+  const dice = diceOn(s.config);
+  if (dice ? seen.includes(`${DICE}day2`) : seen.includes('day2') && !seen.includes(FIRST_SALE_DONE)) return null;
+  const pick = (id: string) => (dice ? (seen.includes(DICE + id) ? null : DICE_TIPS.find((t) => t.id === DICE + id)!) : seen.includes(id) ? null : TIPS.find((t) => t.id === id)!);
   if (ctx.picker) return null;
   if (s.phase === 'morning' && s.day === 1) return pick('morning');
   if (s.phase === 'buy' && ctx.myBuyTurn) return ctx.boughtToday > 0 ? pick('bought') : pick('buy');
@@ -104,7 +123,8 @@ export const MARKET_DAY_SEEN = 'marketday';
  * else: every stall decides its evening at the same time.
  */
 export function marketDayIntro(s: GameState, p: number): boolean {
-  if (s.phase !== 'evening' || !s.players[p] || !isDraftNight(s)) return false;
+  // (a Dice Market has no Market Days: its upgrade evenings are covered by its own evening tip)
+  if (s.phase !== 'evening' || !s.players[p] || !isDraftNight(s) || diceOn(s.config)) return false;
   const seen = load();
   return !seen.includes('off') && !seen.includes(MARKET_DAY_SEEN);
 }

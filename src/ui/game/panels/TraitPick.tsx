@@ -3,6 +3,7 @@ import { TRAITS, type TraitId } from '../../../engine/data';
 import type { GameState } from '../../../engine/game';
 import { Icon } from '../../icons';
 import { TRAIT_ICON } from '../../panel';
+import { traitText } from '../../diceWords';
 
 export function TraitPick({ s, p, onPick }: { s: GameState; p: number; onPick: (t: TraitId) => void }) {
   const pl = s.players[p];
@@ -15,7 +16,7 @@ export function TraitPick({ s, p, onPick }: { s: GameState; p: number; onPick: (
         {(pl.traitOffer ?? []).map((t) => (
           <button type="button" class="trait-card" onClick={() => onPick(t)}>
             <Icon name={TRAIT_ICON[t]} size={30} />
-            <span><b>{TRAITS[t].title}</b><small>{TRAITS[t].text}</small></span>
+            <span><b>{TRAITS[t].title}</b><small>{traitText(t)}</small></span>
           </button>
         ))}
       </div>

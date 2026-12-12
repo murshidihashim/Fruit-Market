@@ -184,9 +184,10 @@ function blockOf(s: GameState, told: GameState, c: Customer, l: LineResult, view
   // The reasons on the crates are the same for every stall at the table (the stalls' own names).
   const story = rushLine(s, l);
   let rank = 0;
-  // PLAN-137: in a Dice Market only a stall that can fill the whole card is in the running.
+  // Dice Market (PLAN-143): a stall with dice of this fruit the customer takes is in the running for the card (its
+  // offer need not fill it). Results saved before PLAN-143 have no `worth`: there only a whole offer was.
   const dice = diceOn(s.config) && !c.order;
-  const ok = (o: Offer) => (dice ? o.whole === true : !o.tooOld);
+  const ok = (o: Offer) => (dice ? !o.tooOld && (o.worth ?? (o.whole ? 1 : 0)) > 0 : !o.tooOld);
   const rows = l.offers.map((o, i): RushRow => {
     const mine = o.player === viewer;
     const paid = o.sold * o.price + (o.juice ?? 0);
@@ -199,7 +200,7 @@ function blockOf(s: GameState, told: GameState, c: Customer, l: LineResult, view
   });
   return {
     line: l, fruit: l.fruit, want: l.want, rows,
-    heading: `Wants ${l.want} ${fruitWord(l.fruit, l.want)} · ${c.order ? 'Fresh or Okay' : diceOn(s.config) ? 'whole card from one stall' : 'cheapest first'}`,
+    heading: `Wants ${l.want} ${fruitWord(l.fruit, l.want)} · ${c.order ? 'Fresh or Okay' : 'cheapest first'}`,
     got: rows.reduce((a, x) => a + x.sold, 0),
     none: l.offers.length ? null : story.headline,
     story: saleWords(told, l, me, rushLine(told, l), had),

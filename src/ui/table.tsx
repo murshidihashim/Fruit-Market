@@ -4,11 +4,12 @@
 // data-a attributes are animation anchors (see anim.ts). What is drawn of a piece on its way is held back until it
 // lifts off or lands (tableShown.ts). Styles: table.css (loaded here, so after the older table styles).
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
-import { Gem, Rack, rackWords } from './gem';
+import { traitText } from './diceWords';
+import { Gem, Rack, VpStar, rackWords } from './gem';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
-  buyCost, buyLimit, count, dieAt, effectiveMax, eveningOpen, forSale, outCount, shelfSize,
+  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, dieAt, effectiveMax, eventGuest, eveningOpen, forSale, outCount, shelfSize, vpOf,
   type Customer, type GameState, type Stock,
 } from '../engine/game';
 import { partsOf, stallOf, type LookSet } from '../net/looks';
@@ -149,10 +150,11 @@ export function trayDice(n: number, coming: number): { here: number; due: number
 }
 
 /**
- * PLAN-141, Dice Market: the Wholesale Market as trays of dice. The lorry leaves every night, so there is no lane of
- * ageing boxes: each fruit has a tray, the dice in it are drawn one by one (each shows the number it arrives with),
- * and a tag says what one costs. Tap a tray to buy one die. On top: how many pieces of that fruit are wanted today.
- * The names other parts of the screen find a box by (`m-fruit-pos`, `mk-fruit`) are kept.
+ * Dice Market 2.0: the Wholesale Market as trays of dice. Fruit nobody buys stays at the market and grows a day older
+ * every night, so a fruit's tray can hold dice showing different numbers: each number is one cell (the die with its
+ * number, how many there are, and what one costs today). Today's delivery stands on the tray's wood; dice left from
+ * earlier days stand on grey and cost less. Tap a cell to buy one die. On top: how many pieces of that fruit are wanted
+ * today. The names other parts of the screen find a box by (`m-fruit-pos`, `mk-fruit`) are kept.
  */
 function DiceTrays({ s, p, market, onPick, canPick, onPulse, due, why, foot }: {
   s: GameState; p: number; market: Stock; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
@@ -160,10 +162,12 @@ function DiceTrays({ s, p, market, onPick, canPick, onPulse, due, why, foot }: {
 }) {
   const pz = pulse(s);
   const view = market === s.market ? s : { ...s, market };
+  const today = new Set(deliveryBoxes(s).map((c) => `${c.f}-${c.pos}`));
   return (
     <div class="dice-mk">
       {LANES.map((f) => {
         const want = wantText(pz[FRUITS.indexOf(f)]);
+        const boxes = laneBoxes(view, f, true, due);
         return (
           <div class={`dice-mk-col ${f}`}>
             {/* PLAN-142: the head is the tray's tab (one framed piece), still its own button: it opens today's demand */}
@@ -172,38 +176,41 @@ function DiceTrays({ s, p, market, onPick, canPick, onPulse, due, why, foot }: {
               <i class="dice-mk-ico"><Fruit id={f} size={14} /></i>
               <span>{want}<span class="dice-mk-w"> wanted</span></span>
             </button>
-            {laneBoxes(view, f, true, due).map(({ pos, stage, n }) => {
-              const ok = !!onPick && n > 0 && (!canPick || canPick(f, pos));
-              const cost = buyCost(s, p, f, pos);
-              const coming = due?.[f]?.[pos] ?? 0;
-              const d = trayDice(n, coming);
-              const left = coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : `${n} left`;
-              const no = !ok && n > 0 ? why?.(f, pos) ?? null : null;
-              // PLAN-142: on your own turn a tray you cannot pay for says so with its price (red), not only by lying flat
-              const short = !ok && n > 0 && s.phase === 'buy' && s.order[s.turn] === p && (s.players[p]?.cash ?? 0) < cost;
-              return (
-                <button type="button" class={`dice-mk-tray st-${stage} ${ok ? 'pick' : ''} ${short ? 'short' : ''} ${n > 0 ? 'has' : coming ? 'due' : 'none'}`}
-                  data-a={`m-${f}-${pos}`} disabled={!ok} onClick={() => ok && onPick!(f, pos)}
-                  aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${stage === 'unripe' ? ', green' : ''}, $${cost}, ${left}${no ? `. ${no}` : ''}`} title={no ?? undefined}>
-                  <span class="dice-mk-dice" aria-hidden="true">
-                    {Array.from({ length: d.here }, () => <Gem f={f} pos={pos} size={22} />)}
-                    {Array.from({ length: d.due }, () => <span class="dice-mk-due"><Gem f={f} pos={pos} size={22} /></span>)}
-                    {d.more > 0 && <b class="dice-mk-more">+{d.more}</b>}
-                    {n + coming === 0 && <Gem f={f} pos={pos} size={22} ghost />}
-                  </span>
-                  <span class="dice-mk-tag" aria-hidden="true">
-                    <span class="dice-mk-n">{n > 0 ? `×${n}` : coming ? 'on lorry' : 'sold out'}{stage === 'unripe' && n + coming > 0 && <span class="dice-mk-g"> green</span>}</span>
-                    <b class="price">${cost}</b>
-                  </span>
-                </button>
-              );
-            })}
+            <div class={`dice-mk-cells c${boxes.length}`}>
+              {boxes.map(({ pos, stage, n }) => {
+                const ok = !!onPick && n > 0 && (!canPick || canPick(f, pos));
+                const cost = buyCost(s, p, f, pos);
+                const coming = due?.[f]?.[pos] ?? 0;
+                const fresh = today.has(`${f}-${pos}`);
+                const left = coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : n ? `${n} left${fresh ? '' : ', from an earlier day'}` : 'sold out';
+                const no = !ok && n > 0 ? why?.(f, pos) ?? null : null;
+                // PLAN-142: on your own turn a die you cannot pay for says so with its price (red), not only by lying flat
+                const short = !ok && n > 0 && s.phase === 'buy' && s.order[s.turn] === p && (s.players[p]?.cash ?? 0) < cost;
+                return (
+                  <button type="button" class={`dice-mk-tray st-${stage} ${ok ? 'pick' : ''} ${short ? 'short' : ''} ${n > 0 ? 'has' : coming ? 'due' : 'none'} ${fresh || n + coming === 0 ? 'new' : 'old'}`}
+                    data-a={`m-${f}-${pos}`} disabled={!ok} onClick={() => ok && onPick!(f, pos)}
+                    aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${stage === 'unripe' ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}`} title={no ?? undefined}>
+                    {/* what the cell holds, in a word: today's delivery, dice left from an earlier day, or green mangoes */}
+                    <i class="dice-mk-cap" aria-hidden="true">{n + coming === 0 ? 'none' : stage === 'unripe' ? 'green' : fresh ? 'today' : 'older'}</i>
+                    <span class={`dice-mk-die ${n > 0 ? '' : 'faint'}`} aria-hidden="true"><Gem f={f} pos={pos} size={24} ghost={n + coming === 0} /></span>
+                    <span class="dice-mk-n" aria-hidden="true">{n > 0 ? `×${n + coming}` : coming ? `×${coming}` : '0'}</span>
+                    <b class="price" aria-hidden="true">${cost}</b>
+                  </button>
+                );
+              })}
+            </div>
             {foot && f === LANES[0] && <span class="dice-sr" role="status">{foot}</span>}
           </div>
         );
       })}
     </div>
   );
+}
+
+/** Dice Market 2.0: how many rows of cells the fullest tray needs (two numbers to a row; a tray with one number has
+ *  one cell). The table keeps that much height for the market (dice.css --mk-rows). */
+export function diceMarketRows(s: GameState): number {
+  return Math.max(1, ...FRUITS.map((f) => Math.ceil(s.market[f].filter((n) => n > 0).length / 2)));
 }
 
 /** How many boxes the longest lane has (the apple's six), for the height of a box. */
@@ -522,7 +529,11 @@ export function diceStallWord(s: GameState, p: number, viewer: number, board?: B
     const state = buyState(s, p, heldBuyer());
     return s.phase !== 'buy' || state === 'waiting' ? 'waiting' : state === 'now' ? 'buying' : 'done';
   }
-  if (s.phase === 'stall') return p === viewer ? (s.stalls[p] ? 'ready' : 'choosing') : board ? (board.state === 'thinking' ? 'choosing' : 'ready') : s.stalls[p] ? 'ready' : 'choosing';
+  void board; void viewer;
+  // Dice Market 2.0: the Offer step (whose turn, who has passed), the Price step (whose price is in) and the rush.
+  if (s.phase === 'stall') return s.offerPassed?.[p] ? 'passed' : activePlayer(s) === p ? 'placing' : 'waiting';
+  if (s.phase === 'bid') return !(s.placements ?? []).some((x) => x.player === p) ? 'no offer' : s.asks?.[p] === null ? 'pricing' : 'price in';
+  if (s.phase === 'reveal') return '';
   const active = s.phase === 'evening' ? eveningOpen(s, p) : false;
   return rivalNote(s, p, active);
 }
@@ -539,7 +550,7 @@ export function diceStallWord(s: GameState, p: number, viewer: number, board?: B
  *  the choosing sheet that lies over it). */
 export function ownWord(s: GameState, p: number): string {
   const pl = s.players[p];
-  if (s.phase === 'buy' && pl && s.order[s.turn] === p) return `bought ${shownBoughtCount(p, pl.boughtToday)} of ${buyLimit(pl)}`;
+  if (s.phase === 'buy' && pl && s.order[s.turn] === p) return `bought ${shownBoughtCount(p, pl.boughtToday)} of ${buyLimit(pl, s.config)}`;
   return 'your dice are below';
 }
 
@@ -555,8 +566,10 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
   const token = buying ? shownToken(s) : null;
   const firstAt = buying ? (token && token.at !== null ? token.at : null) : s.order[0];
   const said = token?.landed ? firstSaid(s, viewer) : null;
+  // Pass & Play: the strip is read by everyone at the phone, so every stall goes by its name.
+  const named = s.players.filter((x) => x.kind === 'human').length > 1;
   return (
-    <div class="seats tb-stalls" role="group" aria-label="The stalls in buying order, each with its shelf, open to the table">
+    <div class="seats tb-stalls" role="group" aria-label="The stalls in buying order, each with its rack, open to the table">
       {/* PLAN-142: the zone has a name, as the market and your shelf have */}
       <div class={`dice-st-top ${list.length > 4 ? 'many' : ''}`} aria-hidden="true"><b class="tk-label">Stalls</b><span class="dice-st-hint">in buying order · tap a rival</span></div>
       <div class={`dice-stalls n${list.length} ${list.length > 4 ? 'many' : ''}`}>
@@ -564,20 +577,25 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
           const pl = s.players[p];
           const me = p === viewer;
           const cash = shownCash(p, pl.cash);
-          const active = s.phase === 'evening' ? eveningOpen(s, p) : s.phase === 'buy' && (heldBuyer() ?? s.order[s.turn]) === p && (!token || token.landed);
+          const active = s.phase === 'evening' ? eveningOpen(s, p) : s.phase === 'stall' ? activePlayer(s) === p
+            : s.phase === 'bid' ? s.asks?.[p] === null : s.phase === 'buy' && (heldBuyer() ?? s.order[s.turn]) === p && (!token || token.landed);
+          // Dice Market 2.0: the stars of the customer cards a stall has completed stand with its cash all day.
+          const vp = vpOf(s, p);
+          // From the Offer step to the end of the rush your own rack is in your row too (your shelf is not drawn then).
+          const board = s.phase === 'stall' || s.phase === 'bid' || s.phase === 'reveal';
           const word = token && !token.landed ? '' : diceStallWord(s, p, viewer, boards[p]);
           const stock = shownStock(p, pl.stock);
-          const label = `${me ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}${word ? `, ${word}` : ''}${me ? '' : `. Shelf: ${rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
+          const label = `${me && !named ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}, ${vp} ${vp === 1 ? 'star' : 'stars'}${word ? `, ${word}` : ''}${me && !board ? '' : `. Rack: ${rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
           const inner = (
             <>
               <i class="dice-st-ord" aria-hidden="true">{k + 1}</i>
               <span class="dice-st-face"><StallFace who={me ? shownAvatar(s.players, p) : pl.avatar} look={pl.look} size={24} /></span>
               <span class="dice-st-id">
-                <span class="dice-st-name">{me ? 'You' : pl.name}</span>
-                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b>{word && <span> · {word}</span>}</span>
+                <span class="dice-st-name">{me && !named ? 'You' : pl.name}</span>
+                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b> <b class="dice-st-vp" data-a={`p${p}-vp`}><VpStar />{vp}</b>{word && <span> · {word}</span>}</span>
               </span>
-              {me ? <span class="dice-st-own" aria-hidden="true">{ownWord(s, p)}</span>
-                : <span class="dice-st-rack" aria-hidden="true"><Rack stock={stock} slots={shelfSize(pl)} size={22} label={`${pl.name}'s shelf`} /></span>}
+              {me && !board ? <span class="dice-st-own" aria-hidden="true">{ownWord(s, p)}</span>
+                : <span class="dice-st-rack" aria-hidden="true"><Rack stock={stock} slots={shelfSize(pl, s.config)} size={22} label={`${me && !named ? 'Your' : `${pl.name}'s`} rack`} /></span>}
               {!me && <i class="dice-st-go" aria-hidden="true">›</i>}
               {firstAt === p && <i class="dice-st-first" data-a={buying ? 'first-token' : undefined} aria-hidden="true">First</i>}
             </>
@@ -592,6 +610,20 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
         })}
       </div>
       {open !== null && <RivalDrop s={s} p={open} onClose={onClose} mute={mute?.(open) ?? null} />}
+    </div>
+  );
+}
+
+/** Dice Market: a rival's rack in its pop-up, die for die as it stands on the table (on a short phone with five or
+ *  six stalls the rows have no room for racks, so this is where they are read). */
+function RivalRack({ s, p }: { s: GameState; p: number }) {
+  useStockShown();
+  const pl = s.players[p];
+  const stock = shownStock(p, pl.stock);
+  return (
+    <div class="tk-drop-crate dice-rd-rack" aria-label={`Rack: ${rackWords(stock)}`}>
+      <span class="tk-label">Rack</span>
+      <Rack stock={stock} slots={shelfSize(pl, s.config)} size={24} label={`${pl.name}'s rack`} />
     </div>
   );
 }
@@ -620,6 +652,14 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
           <span class="tk-label">Today's crate</span>
           {crate.map((f) => <span class="tk-dk-n"><Fruit id={f} size={22} /><b>{forSale(s, p, f)}</b></span>)}
         </div>
+      ) : diceOn(s.config) ? (
+        // Dice Market: nothing of a stall is behind a shutter but its asking prices. What it has won is said here.
+        <span class="tk-note">
+          {pl.cards?.length
+            ? `${vpOf(s, p)} ${vpOf(s, p) === 1 ? 'star' : 'stars'} from ${pl.cards.length} ${pl.cards.length === 1 ? 'customer' : 'customers'}: ${pl.cards.map((c) => lookOf(c.name).title).join(', ')}. `
+            : 'No whole customer card yet. '}
+          The rack is open to all; asking prices stay secret until the rush.
+        </span>
       ) : (
         <span class="tk-note">
           {s.phase === 'bid' && out !== null ? `${out ? `${out} ${out === 1 ? 'piece' : 'pieces'}` : 'Nothing'} in the crate today. You'll see which fruit at the bell. ` : open ? 'Nothing in the crate today. ' : ''}
@@ -627,6 +667,7 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
           The shelf stays secret.
         </span>
       )}
+      {diceOn(s.config) && <RivalRack s={s} p={p} />}
       {buys.length > 0 && (
         <div class="tk-drop-crate tk-drop-buys" aria-label={`Bought today: ${boughtWords(buys)}`}>
           <span class="tk-label">Bought today</span>
@@ -635,7 +676,7 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
       )}
       {(pl.trait || pl.upgrades.length > 0 || favours > 0) && (
         <div class="rd-extra">
-          {pl.trait && <span class="tk-chip" title={TRAITS[pl.trait].text}>{TRAITS[pl.trait].title}</span>}
+          {pl.trait && <span class="tk-chip" title={traitText(pl.trait)}>{TRAITS[pl.trait].title}</span>}
           {pl.upgrades.map((u) => <span class="tk-chip">{UPGRADES[u].title}</span>)}
           {favours > 0 && <span class="tk-chip">{favours} favour card{favours > 1 ? 's' : ''}</span>}
         </div>
@@ -703,10 +744,10 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
       style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
       <Awning p={p} look={pl.look} />
       <div class="tb-dock-head">
-        <b class={`tk-label tk-shelf ${used >= cap ? 'full' : ''}`} aria-label={`Shelf space: ${used} of ${cap} used`}>Your shelf<i> · </i><span>{used} of {cap}</span></b>
+        <b class={`tk-label tk-shelf ${used >= cap ? 'full' : ''}`} aria-label={`${diceMode() ? 'Rack' : 'Shelf'} space: ${used} of ${cap} used`}>{diceMode() ? 'Your rack' : 'Your shelf'}<i> · </i><span>{used} of {cap}</span></b>
         {(pl.trait || pl.upgrades.length > 0) && (
           <span class="tk-dock-marks">
-            {pl.trait && <span title={`${TRAITS[pl.trait].title}: ${TRAITS[pl.trait].text}`}><Icon name={TRAIT_ICON[pl.trait]} size={13} /></span>}
+            {pl.trait && <span title={`${TRAITS[pl.trait].title}: ${traitText(pl.trait)}`}><Icon name={TRAIT_ICON[pl.trait]} size={13} /></span>}
             {pl.upgrades.map((u) => <span title={UPGRADES[u].title}><Icon name={UP_ICON[u]} size={13} /></span>)}
           </span>
         )}
@@ -716,7 +757,7 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
         {closing ? <span class="tk-chip warn">{closing}</span> : head && <span class="tb-side" title={head}>{diceMode() ? diceTonight(head) : head.split(' · ').pop()}</span>}
       </div>
       {/* PLAN-142: the rack takes the stall's whole width (dice.css sizes its dice to fit), and an empty place shows */}
-      {diceMode() && <div class="dice-shelf"><Rack cls="mine" size={38} slots={cap} label="Your shelf" stock={rackStock(groups, rest)} /></div>}
+      {diceMode() && <div class="dice-shelf"><Rack cls="mine" size={38} slots={cap} label="Your rack" stock={rackStock(groups, rest)} /></div>}
       <div class={`stk tb-chips ${flashCards ? 'glow' : ''} ${diceMode() ? 'dice-chips' : ''}`}>
         {groups.map(({ f, chips }) => (chips.length && !diceMode()
           ? chips.map((c, i) => (
@@ -845,7 +886,7 @@ export function CustomerChar({ s, c, kind, onTip, later, heard, onPick, rush, tu
   const title = `${c.pref ? `${PREF_INFO[c.pref].title}: ${PREF_INFO[c.pref].text}\n` : ''}${wants.map((w, i) => `${FRUIT[w.fruit].name}: ${w.qty <= 0 ? 'done' : `wants ${w.qty}, pays up to $${lines[i].max} each when Fresh`}`).join('\n')}`;
   const inner = (
     <>
-      <Ticket who={c.name} lines={lines} order={!!c.order} />
+      <Ticket who={c.name} lines={lines} order={!!c.order} vp={diceOn(s.config) && !c.order ? c.vp ?? cardVp(diceRules(s.config), c) : undefined} />
       {(done || special || heard) && (
         <span class="cust-marks">
           {done && <i class="happy-mark"><Icon name="heart" size={13} /></i>}
@@ -889,7 +930,7 @@ export function custLabel(c: Customer, lines: TicketLine[], marks: { special?: b
     if (l.done) return `${what}: done`;
     return c.order ? `${l.qty} ${what} at $${l.max} each` : `${l.qty} ${what} at up to $${l.max} each`;
   };
-  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[prefOf(c.name)]} Buys the whole card from one stall, or nothing.` : prefWords(prefOf(c.name));
+  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[prefOf(c.name)]} Buys from one stall only: the one their card pays the most.` : prefWords(prefOf(c.name));
   const said = [
     `${lookOf(c.name).title}, wants ${lines.map(want).join(' and ')}.`,
     takes,
@@ -936,7 +977,7 @@ export function Street({ s, viewer, onTip, onScout, away, served, night }: {
   const ms = walkMs(night);
   const rush = (c: Customer) => (c.id === away ? 'away' : served?.includes(c.id) ? 'served' : undefined);
   const before = beforeArrival(s);
-  const extra = s.event?.extra;
+  const extra = eventGuest(s);
   // Walk-ins wait face down; a player who played Gossip or Scout on one sees its front.
   const walkIn = (c: Customer) => c.seenBy?.includes(viewer)
     ? <CustomerChar key={c.id} s={s} c={c} kind="today" onTip={onTip} heard />
@@ -961,7 +1002,7 @@ export function Street({ s, viewer, onTip, onScout, away, served, night }: {
   // Five cards fit across a phone; with more, the row scrolls sideways and the next card shows cut off at the edge
   // as a hint. On a desktop the cards stand two by two in the left column (--pairs rows), sized to fit its height.
   return (
-    <div class={`street ${n > 5 ? 'many' : ''}`} style={{ '--pairs': Math.max(1, Math.ceil(n / 2)), '--lines': lines }} aria-label="Today's customers">
+    <div class={`street ${n > 5 ? 'many' : n === 5 ? 'five' : ''}`} style={{ '--pairs': Math.max(1, Math.ceil(n / 2)), '--lines': lines }} aria-label="Today's customers">
       {second.map((c) => <CustomerChar key={c.id} s={s} c={c} kind="waiting" onTip={onTip} rush={rush(c)} gone={fading} />)}
       {fading ? first.map((c) => <CustomerChar key={c.id} s={s} c={c} kind="new" rush={rush(c)} gone />) : first.map(arrived)}
       {before && <CustomerChar key={s.forecast?.id} s={s} c={s.forecast} kind="today" onTip={onTip} />}

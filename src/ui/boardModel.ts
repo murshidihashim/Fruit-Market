@@ -5,8 +5,8 @@ import {
   type EventCard, type FarmerCard, type FruitId, type Stage, type Want,
 } from '../engine/data';
 import {
-  bestCap, count, effectiveMax, eventSupply, isMarketDay, nightOutlook, orderDueToday, printedSupply, rowCustomers, rowStock, walkInsToday,
-  type Customer, type GameState, type Standing, type Stock,
+  bestCap, count, effectiveMax, eventGuest, isMarketDay, lorryLoadOf, nightOutlook, orderDueToday, rowCustomers, rowStock, walkInsToday,
+  type Customer, type GameConfig, type GameState, type Standing, type Stock,
 } from '../engine/game';
 
 export interface Slot { pos: number; stage: Stage; n: number }
@@ -42,7 +42,7 @@ export function pulse(s: GameState): Pulse[] {
   const before = s.phase === 'morning' || s.phase === 'buy';
   const custs: Customer[] = [...s.secondMarket, ...s.firstMarket];
   if (before && s.forecast) custs.push(s.forecast);
-  const extra = before ? s.event?.extra?.wants ?? [] : [];
+  const extra = before ? eventGuest(s)?.wants ?? [] : [];
   const backs = before && walkInsToday(s) > 0 ? s.queue : [];
   return FRUITS.map((f) => {
     let demand = 0;
@@ -63,7 +63,8 @@ export function nextLorry(s: GameState): LorryLine[] | null {
   const card = s.nextFarmer;
   if (!card) return null;
   return LANES.map((f) => {
-    const n = printedSupply(card, f, s.players.length);
+    // The amount that will arrive before tomorrow's event is known: in a Dice Market the mode's own load on top.
+    const n = lorryLoadOf(s.config, card, null, f, s.players.length);
     return { f, plenty: n > s.players.length, green: !!s.config.unripe && card.unripe === f, n };
   });
 }
@@ -75,16 +76,13 @@ export function nextLorryName(s: GameState): string | null {
 
 /** What a lorry card unloads at a table of `stalls` stalls on a day with this event: the card's printed row, changed
  *  as the morning changes it (the same sums as the engine's morning, game.ts). */
-export function lorryLoad(card: FarmerCard, e: EventCard | null | undefined, stalls: number): Record<FruitId, number> {
+export function lorryLoad(card: FarmerCard, e: EventCard | null | undefined, stalls: number, config?: GameConfig): Record<FruitId, number> {
   const out = {} as Record<FruitId, number>;
-  for (const f of FRUITS) {
-    let n = printedSupply(card, f, stalls) + eventSupply(e, f, stalls);
-    if (e?.noFruit === f) n = 0;
-    if (e?.supplyMult) n = Math.ceil(n * e.supplyMult);
-    out[f] = Math.max(0, n);
-  }
+  for (const f of FRUITS) out[f] = lorryLoadOf(config ?? PLAIN, card, e, f, stalls);
   return out;
 }
+/** A game with no mode switch: the card's printed row and the event, nothing else. */
+const PLAIN = {} as GameConfig;
 
 /** What today's lorry unloaded, for every fruit (0 for none). */
 export function todaysLoad(s: GameState): Record<FruitId, number> {
@@ -103,7 +101,7 @@ export function todaysLorry(s: GameState): FarmerCard | null {
   const stalls = s.players.length;
   const load = todaysLoad(s);
   const same = (card: FarmerCard) => {
-    const x = lorryLoad(card, s.event, stalls);
+    const x = lorryLoad(card, s.event, stalls, s.config);
     return FRUITS.every((f) => x[f] === load[f]) && (!s.config.unripe || !s.deliveryUnripe || card.unripe === s.deliveryUnripe);
   };
   let found = FARMER_CARDS.filter(same);

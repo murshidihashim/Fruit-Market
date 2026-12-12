@@ -1,7 +1,7 @@
 // What the progress screens (PLAN-113: the results, the Market League, the stamp book and the Wardrobe) read from a
 // finished game and from what the phone keeps. Words and choices only, no drawing: the screens draw them.
 import { EVENT_CARDS, FRUIT, ORDER_CARDS, RIVALS, lookOf, type FruitId } from '../engine/data';
-import type { GameState, Level } from '../engine/game';
+import { diceOn, type GameState, type Level } from '../engine/game';
 import type { Look } from '../net/looks';
 import type { CardLine } from './cards';
 import { GUEST_EVENT } from './deckArt';
@@ -24,6 +24,9 @@ export interface BestSale {
   total: number;
   /** The customer's whole card that day: every fruit they wanted, how many and the most they paid. */
   wants: CardLine[];
+  /** Dice Market 2.0: the sale was one asking price for `sold` dice (`price` and `total` are that sum, with a Juice
+   *  Bar's extra), and `stars` the stars of the card when it was filled whole (0: a part order). */
+  dice?: { stars: number };
 }
 
 /**
@@ -32,6 +35,23 @@ export interface BestSale {
  */
 export function bestSale(s: GameState, viewer: number): BestSale | null {
   let best: BestSale | null = null;
+  // Dice Market 2.0: a customer buys from one stall for one asking price, so the sale is a customer's, not a fruit's.
+  if (diceOn(s.config)) {
+    for (const d of s.history ?? []) for (const c of d.rush ?? []) {
+      const mine = c.winner === viewer ? c.offers.find((o) => o.player === viewer) : undefined;
+      const total = c.paid + c.juice;
+      if (!mine || (best && total <= best.total)) continue;
+      best = {
+        day: d.day,
+        event: d.event ? EVENT_CARDS.find((e) => e.id === d.event)?.title : undefined,
+        who: c.name, name: lookOf(c.name).title, kind: c.guest ? 'guest' : 'customer',
+        fruit: mine.dice[0]?.fruit ?? 'apple', sold: mine.count, price: total, total,
+        wants: d.lines.filter((x) => x.customerId === c.customerId).map((x) => ({ fruit: x.fruit, qty: x.want, max: x.max })),
+        dice: { stars: c.complete ? c.vpAwarded : 0 },
+      };
+    }
+    return best;
+  }
   for (const d of s.history ?? []) {
     for (const l of d.lines) {
       const mine = l.offers.find((o) => o.player === viewer);
@@ -58,7 +78,9 @@ export function bestSale(s: GameState, viewer: number): BestSale | null {
 export const pieces = (n: number, f: FruitId): string => `${n} ${(n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}`;
 
 /** The sentence under the best sale: "Miss Cha-Cha bought 2 mangoes from you at $9: +$18, your biggest sale." */
-export const bestSaleWords = (b: BestSale): string => `${b.name} bought ${pieces(b.sold, b.fruit)} from you at $${b.price}: +$${b.total}, your biggest sale.`;
+export const bestSaleWords = (b: BestSale): string => b.dice
+  ? `${b.name} bought ${b.sold} ${b.sold === 1 ? 'die' : 'dice'} from you for $${b.total}${b.dice.stars ? `, and you kept the card: ${b.dice.stars} ${b.dice.stars === 1 ? 'star' : 'stars'}` : ''}. Your biggest sale.`
+  : `${b.name} bought ${pieces(b.sold, b.fruit)} from you at $${b.price}: +$${b.total}, your biggest sale.`;
 
 /** The heading over it: "Day 6 · Mango Windfall", or "Day 6" on a day without an event. */
 export const bestSaleDay = (b: BestSale): string => (b.event ? `Day ${b.day} · ${b.event}` : `Day ${b.day}`);
