@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { autoplay } from '../src/engine/ai';
 import { RIVALS, TRAITS, lookOf, type TraitId } from '../src/engine/data';
-import { DICE_RULES, beginBuying, newGame, winners, type GameConfig, type GameState } from '../src/engine/game';
+import { DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, beginBuying, newGame, winners, type GameConfig, type GameState } from '../src/engine/game';
 import { closingLeftovers, gameRecap, overnightLines } from '../src/engine/story';
 import { StallSign, toStaticHtml } from '../src/ui/cards';
 import { DICE_TRAIT_TEXT } from '../src/ui/diceWords';
@@ -40,7 +40,10 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
 });
 const ctx = { myBuyTurn: false, boughtToday: 0, pricing: false, picker: false, evening: false };
 /** Finished Dice Market games played by the computers (seat 0 too). */
-const finished = [11, 12, 13, 14, 15, 16].map((seed) => autoplay(newGame(config(4, seed))));
+// Release 1.42.0's rush (a customer buys from one stall): the words below were written for it ...
+const finished = [11, 12, 13, 14, 15, 16].map((seed) => autoplay(newGame(config(4, seed, { diceRules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } }))));
+// ... and PLAN-150's pooled rush (the game's own rules).
+const finishedPooled = [11, 12, 13, 14, 15, 16].map((seed) => autoplay(newGame(config(4, seed))));
 
 describe('the first-game coach in a Dice Market', () => {
   const OLD = /crate|cheapest|Most cash after|Favoured Trade|customers pay more for it|shelf/i;
@@ -48,7 +51,9 @@ describe('the first-game coach in a Dice Market', () => {
     expect(DICE_TIPS.map((t) => t.id)).toEqual(TIPS.map((t) => `dice-${t.id}`));
     for (const t of DICE_TIPS) expect(`${t.title} ${t.text}`, t.id).not.toMatch(OLD);
     expect(DICE_TIPS.find((t) => t.id === 'dice-day2')!.text).toContain('most stars');
-    expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('most dice, then the lowest total');
+    // PLAN-150: a customer buys from every stall, freshest first; the top seller keeps the card
+    expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('the dice at the lowest price first, then the freshest'); // PLAN-152
+    expect(DICE_TIPS.find((t) => t.id === 'dice-stall')!.text).toContain('Tap Done when you are finished');
     // PLAN-145: hidden racks and one price for each fruit
     expect(DICE_TIPS.find((t) => t.id === 'dice-bid')!.text).toMatch(/one price for each fruit/);
     expect(DICE_TIPS.find((t) => t.id === 'dice-bought')!.text).toMatch(/only how many dice you hold/);
@@ -109,7 +114,10 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain('<h3 class="ht-h3">Hidden racks</h3>');
     expect(html).toMatch(/see <b>how many<\/b> dice you hold, not which fruit or how fresh/);
     expect(html).toContain('<b>one price for each fruit</b>');
-    expect(html).toContain('You price apples $4 and mangoes $7. Two apples and a mango cost $15. Three apples cost $12.');
+    // PLAN-150: the worked example is the pooled rush's
+    // PLAN-152: the lowest price first
+    expect(html).toContain('The customer takes Kiki\'s two 2s (the lowest price), then Raj\'s 4. Kiki gets $8 and the card; Raj gets $5; Rosa\'s dice go back.');
+    expect(html).toContain('Each stall takes <b>one turn</b>');
     expect(html).toMatch(/they do not count, are not sold, and come back to your rack/);
     expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);
     expect(html).not.toMatch(/asking price|open to the table/);
@@ -195,6 +203,22 @@ describe('the end screen of a Dice Market game', () => {
       expect(ok, miss).toBe(true);
     }
     expect(why.has('quantity')).toBe(true);
+  });
+
+  it('PLAN-150: under the pooled rush "where you lost out" names a customer this stall sold nothing to, and who kept the card', () => {
+    let seen = 0;
+    for (const s of finishedPooled) for (const p of s.players.keys()) {
+      const miss = gameRecap(s, p).worst.find((l) => /kept the card\.$/.test(l));
+      if (!miss) continue;
+      const day = Number(/^Day (\d+):/.exec(miss)![1]);
+      const ok = (s.history!.find((d) => d.day === day)!.rush ?? []).some((c) => {
+        const me = c.offers.find((o) => o.player === p);
+        return !!me && !me.won && me.count > 0 && c.winner !== null && c.winner !== p && miss.includes(s.players[c.winner].name) && miss.includes(lookOf(c.name).title);
+      });
+      expect(ok, miss).toBe(true);
+      seen++;
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it('the deciding moment follows the lead on stars then cash, and its sale is one of the winner\'s that day', () => {

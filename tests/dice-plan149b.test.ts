@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DICE_AI, diceUpgradeStars, aiActFor, aiStep, diceAction, dicePool, diceUpgrade, diceUpgradeWorth, pickUpgrade } from '../src/engine/ai';
 import { FAVOURS, FRUITS, UPGRADES, prefOf, type FavourId, type FruitId, type UpgradeId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_NO_FAVOURS, DICE_PREMIUM_DEAR, DICE_RULES, FAVOUR_BACK, activePlayer, beginBuying, buyUpgrade, canPlayFavour, canUpgrade, cardVp,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_151, DICE_NO_FAVOURS, DICE_PREMIUM_DEAR, DICE_RULES, FAVOUR_BACK, activePlayer, beginBuying, buyUpgrade, canPlayFavour, canUpgrade, cardVp,
   customerCards, diceFavourOut, diceRules, emptyStock, endBuyTurn, eveningOpen, finishReveal, maxAsk, newGame, offerAt, passOffer, placeDie, playFavour, publicView,
   servingCustomers, submitPrices, upgradeCost,
   type Customer, type DiceOverrides, type FruitPrices, type GameConfig, type GameState,
@@ -386,7 +386,7 @@ describe('PLAN-149: Sharp Ears looks at two of tomorrow\'s walk-ins each evening
 describe('PLAN-149: the Premium Display pays for the first Fresh die of each customer', () => {
   // Aisyah: Everyday, 3 watermelons $5. Aiman: Everyday, 3 apples $4. A watermelon die showing 4 or 3 is Fresh.
   const make = (rules: DiceOverrides | undefined, upgrade = true) => offer(
-    table(['Aisyah', 'Aiman'], [{ watermelon: [4, 4, 3], apple: [6, 5, 2] }, {}], rules ? { diceRules: rules } : {}, (x) => { if (upgrade) x.players[0].upgrades = ['premium']; }),
+    table(['Aisyah', 'Aiman'], [{ watermelon: [4, 4, 3], apple: [6, 5, 2] }, {}], { diceRules: { ...DICE_BEFORE_151, ...rules } }, (x) => { if (upgrade) x.players[0].upgrades = ['premium']; }), // PLAN-150's card prices
     { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 3], [102, 'apple', 6], [102, 'apple', 5], [102, 'apple', 2]] },
   );
   it('$1 for the customer however many Fresh dice they buy; $1 for each customer', () => {

@@ -8,7 +8,7 @@ import { FRUIT, JUICE_VALUE, STAGE_WORD, lookOf, prefOf, type FruitId, type Pref
 import {
   diceOn,
   count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, starsOf, cashLeft,
-  type GameState, type LineResult, type NightOutlook, type Offer, type RushOffer,
+  type GameState, type LineResult, type NightOutlook, type Offer, type RushOffer, rushSaleOf,
 } from './game';
 
 export type Tone = 'good' | 'bad' | 'neutral';
@@ -640,6 +640,13 @@ function diceLossWords(day: number, who: string, cust: string, w: RushOffer, min
   return `Day ${day}: ${who} ${how} and took the sale.`;
 }
 
+/** PLAN-150: why a customer bought none of the viewer's dice under the pooled rule (`mine.why`: what put the last die
+ *  it bought ahead of the viewer's). */
+function dicePooledLossWords(day: number, who: string, cust: string, mine: RushOffer): string {
+  const how = mine.why === 'price' ? 'cheaper dice' : mine.why === 'haggler' ? 'level dice, and the Haggler' : mine.why === 'order' ? 'level dice, bought earlier that day' : 'fresher dice';
+  return `Day ${day}: ${cust} wanted ${how} than yours; ${who} sold the most and kept the card.`;
+}
+
 /**
  * Dice Market 2.0: the same moments from the days' rush results. A customer buys from one stall at its asking price
  * for all its dice, so a sale is the price paid (never pieces times a price each), and a lost sale is told by the
@@ -659,6 +666,26 @@ function diceRecap(s: GameState, viewer: number): Recap {
       const mine = c.offers.find((o) => o.player === viewer);
       if (!mine || c.winner === null) continue;
       const cust = lookOf(c.name).title;
+      // PLAN-150 (the pooled rule): a sale is the dice this stall sold to the customer, whoever keeps the card; a
+      // lost sale is a customer it offered to and sold nothing, told by what put the other stalls' dice first.
+      if (c.sales) {
+        const sale = rushSaleOf(c, viewer);
+        if (sale) {
+          const rev = sale.paid + sale.juice + sale.premium;
+          const n = sale.dice.length;
+          const kept = c.winner === viewer && c.complete ? ` and kept the card (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : '';
+          if (!biggest || rev > biggest.rev) biggest = { rev, day: d.day, text: `Biggest sale: ${n} ${n === 1 ? 'die' : 'dice'} to ${cust} for $${rev}${kept} (Day ${d.day}).` };
+          if (c.winner === viewer) for (const o of c.offers) if (o.player !== viewer && !o.won) { const e = h2h.get(o.player) ?? { won: 0, lost: 0 }; e.won++; h2h.set(o.player, e); }
+          continue;
+        }
+        const w = c.offers.find((o) => o.player === c.winner)!;
+        const e = h2h.get(w.player) ?? { won: 0, lost: 0 };
+        e.lost++;
+        h2h.set(w.player, e);
+        const lost = mine.dice.reduce((a, x) => a + (mine.unit?.[x.fruit] ?? 0), 0);
+        if (mine.count && (!miss || lost > miss.lost)) miss = { lost, text: dicePooledLossWords(d.day, s.players[w.player].name, cust, mine) };
+        continue;
+      }
       if (c.winner === viewer) {
         const rev = c.paid + c.juice;
         const kept = c.complete ? ` and kept the card (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : '';

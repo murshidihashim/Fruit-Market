@@ -30,6 +30,8 @@ function buyingOn(n: number, seed: number, day: number, over: Partial<GameConfig
   }
   throw new Error('never got there');
 }
+/** PLAN-151: today's walk-ins at a table of `n` stalls (one customer per stall, one fewer from 3 stalls). */
+const walkIns = (n: number) => n - 1 - (n >= 3 ? 1 : 0);
 const empty = (s: GameState) => { const t = structuredClone(s.players[0].stock); for (const f of FRUITS) t[f] = t[f].map(() => 0); return t; };
 
 // PLAN-148: on a shared phone (Pass & Play) nobody's stall is looking from the morning until the phone is handed to
@@ -47,7 +49,7 @@ describe('today\'s walk-ins on the buying screens: face up or face down', () => 
       for (const at of [s, beginBuying(s)]) {
         const v = publicView(at, 0);
         const walk = buyingRow(v).filter((c) => v.queue.includes(c));
-        expect(walk.length).toBe(n - 1);
+        expect(walk.length).toBe(walkIns(n));
         // the view holds no front to draw
         expect(walk.every((c) => c.name === '' && c.wants.every((w) => w.qty === 0))).toBe(true);
         for (const me of [null, ...at.players.map((_, p) => p)]) expect(walk.some((c) => cardUp(v, c, me))).toBe(false);
@@ -60,14 +62,14 @@ describe('today\'s walk-ins on the buying screens: face up or face down', () => 
       const after = publicView(b, 0);
       // they have joined the row, front up for everyone
       const arrived = [...after.secondMarket, ...after.firstMarket].filter((c) => c.walkIn);
-      expect(arrived.length).toBe(n - 1);
+      expect(arrived.length).toBe(walkIns(n));
       expect(arrived.every((c) => c.name !== '' && cardUp(after, c, null))).toBe(true);
     }
   });
   it('with walk-ins face up from the morning (the older rule) they are fronts for nobody\'s stall too', () => {
     const s = newGame(human(4, 64, { diceRules: { walkInsDown: false } }));
     const v = publicView(s, 0);
-    expect(v.queue.length).toBe(3);
+    expect(v.queue.length).toBe(walkIns(4));
     expect(v.queue.every((c) => c.name !== '' && cardUp(v, c, null) && cardUp(v, c, 2))).toBe(true);
   });
 });
@@ -76,7 +78,7 @@ describe('the poster card and what a rack holds of it', () => {
   const s = buyingOn(4, 1, 1);
   const cards = buyingRow(s);
   it('the row is today\'s customers, and a card\'s lines are its wants with the price printed for each piece', () => {
-    expect(cards.length).toBeGreaterThanOrEqual(4);
+    expect(cards.length).toBeGreaterThanOrEqual(3); // PLAN-151: 3 customers a day at 4 stalls
     for (const c of cards) {
       const lines = posterLines(s, c);
       expect(lines.map((l) => l.fruit).sort()).toEqual(c.wants.map((w) => w.fruit).sort());

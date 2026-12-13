@@ -1,7 +1,7 @@
 // What the progress screens (PLAN-113: the results, the Market League, the stamp book and the Wardrobe) read from a
 // finished game and from what the phone keeps. Words and choices only, no drawing: the screens draw them.
 import { EVENT_CARDS, FRUIT, ORDER_CARDS, RIVALS, lookOf, type FruitId } from '../engine/data';
-import { diceOn, type GameState, type Level } from '../engine/game';
+import { diceOn, rushSaleOf, type GameState, type Level } from '../engine/game';
 import type { Look } from '../net/looks';
 import type { CardLine } from './cards';
 import { GUEST_EVENT } from './deckArt';
@@ -38,16 +38,17 @@ export function bestSale(s: GameState, viewer: number): BestSale | null {
   // Dice Market 2.0: a customer buys from one stall for one asking price, so the sale is a customer's, not a fruit's.
   if (diceOn(s.config)) {
     for (const d of s.history ?? []) for (const c of d.rush ?? []) {
-      const mine = c.winner === viewer ? c.offers.find((o) => o.player === viewer) : undefined;
-      const total = c.paid + c.juice + (c.premium ?? 0);
+      // PLAN-150: under the pooled rule a stall may sell to a customer whose card another stall keeps
+      const mine = rushSaleOf(c, viewer);
+      const total = mine ? mine.paid + mine.juice + mine.premium : 0;
       if (!mine || (best && total <= best.total)) continue;
       best = {
         day: d.day,
         event: d.event ? EVENT_CARDS.find((e) => e.id === d.event)?.title : undefined,
         who: c.name, name: lookOf(c.name).title, kind: c.guest ? 'guest' : 'customer',
-        fruit: mine.dice[0]?.fruit ?? 'apple', sold: mine.count, price: total, total,
+        fruit: mine.dice[0]?.fruit ?? 'apple', sold: mine.dice.length, price: total, total,
         wants: d.lines.filter((x) => x.customerId === c.customerId).map((x) => ({ fruit: x.fruit, qty: x.want, max: x.max })),
-        dice: { stars: c.complete ? c.vpAwarded : 0 },
+        dice: { stars: c.complete && c.winner === viewer ? c.vpAwarded : 0 },
       };
     }
     return best;

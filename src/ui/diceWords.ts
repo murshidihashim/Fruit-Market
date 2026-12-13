@@ -90,9 +90,18 @@ export function diceMarketDayWords(days: number = WEEK): string {
 /** How to play, standing orders: the bid ... */
 export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Level bids: the stall with fewer stars, then the earlier in today's buying order. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
 /** ... the delivery ... */
-export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, one a turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, no stars, and the stake is lost.`;
+export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, no stars, and the stake is lost.`;
 /** ... and when a mango order is passed over. */
 export const diceOrderMangoWords = (): string => 'A mango order is passed over, and the next card turned, when it could not be met: on the last Market Day (a Green mango needs two nights to ripen), or when that day\'s lorry brings fewer mangoes than the order wants.';
+
+/** PLAN-151: today's crowd before events, in words: "One customer for each stall, one fewer from 3 stalls (2 customers
+ *  at 2 stalls, 3 at 4, 5 at 6), before events." */
+export function diceCrowdWords(): string {
+  const cut = R.fewerCustomers;
+  if (!cut) return 'One customer for each stall, before events.';
+  const at = (n: number) => n - (n >= R.fewerFrom ? cut : 0);
+  return `One customer for each stall, ${cut === 1 ? 'one' : cut} fewer from ${R.fewerFrom} stalls (${at(2)} customers at 2 stalls, ${at(4)} at 4, ${at(6)} at 6), before events.`;
+}
 
 /** What a guest pays for a die of a fruit in this mode (its price is fixed: no event changes it). */
 const G = R.guestPay;

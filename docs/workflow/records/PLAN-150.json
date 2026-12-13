@@ -1,0 +1,87 @@
+{
+  "id": "PLAN-150",
+  "title": "Dice Market: one Offer turn each in reverse buying order, and customers that buy from several stalls (freshest first, then cheapest)",
+  "problem": "REP-169 and REP-174: in the Dice Market two in three customers face only one offer, price decides about 8% of sales, and the Day 1 first buyer wins 40% of 4-stall games. The owner asked how customers choose and what the rules reward, then chose Option A: place all dice in one turn in the open, buy from several stalls, the top seller keeps the card, offers in reverse buying order.",
+  "scope": [
+    "Switch offerTurns 'once': each stall takes one Offer turn and places every die it wants, then Done; Take back lifts its last die during that turn",
+    "Switch offerOrder 'reverse': the Offer step goes from the last buyer to the first",
+    "Switch selling 'pooled': per fruit the customer takes the freshest dice from every stall, then the lowest price, then Haggler, then earlier buyer; each die pays its own stall (Juice Bar and Premium Display per seller); the stall that sold the most dice keeps a fully filled card (ties: higher numbers sold, lower total paid, later buyer); a part order pays per die and gives no stars",
+    "DICE_BEFORE_150 turns all three back to release 1.42.0; DICE_VERSION 6",
+    "Computers: pooled placing (dicePooledWeigh) and pooled pricing; one tuned knob (pooledKeep)",
+    "Screens: Done and Take back on the rack, 'done' in the rivals line, every seller shown in the rush result, end-of-game words; How to play, set-up summary and coach tips; RULES.md",
+    "Simulation against 1.42.0 at 2, 4 and 6 stalls"
+  ],
+  "exclusions": [
+    "Publishing",
+    "The standard game and online play (rules version stays 20)",
+    "Any other retune"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The three rules built behind switches, on by default",
+      "result": "PASS",
+      "evidence": "tests/dice-plan150.test.ts (13 tests: turn order, Done, Take back, split sale, ties, part order, whole games at 2 to 6 stalls)"
+    },
+    {
+      "id": "T2",
+      "text": "With the switches turned back the mode plays 1.42.0 to the last field",
+      "result": "PASS",
+      "evidence": "Identity hashes of tests/dice-plan149.test.ts and dice-plan149c.test.ts with DICE_BEFORE_150"
+    },
+    {
+      "id": "T3",
+      "text": "Lint, type check and the whole test suite",
+      "result": "PASS",
+      "evidence": "eslint, tsc, vitest 1,903 tests (2 wording tests fixed and rerun alone)"
+    },
+    {
+      "id": "T4",
+      "text": "Computers: the better level wins more",
+      "result": "PASS",
+      "evidence": "3 stalls, 150 games: Hard 50%, Normal 42.7%, Easy 7.3% (before tuning Easy won 41%)"
+    },
+    {
+      "id": "T5",
+      "text": "Phone screen 390x844: place, Take back, Done, split sale shown",
+      "result": "PASS",
+      "evidence": "Headless Chrome on a saved game, no page errors (REP-175)"
+    },
+    {
+      "id": "T6",
+      "text": "npm run verify:full, play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-13: \"ok proceed with building option a and offer in reverse buying order, build this\" (Option A as discussed in chat: one Offer turn each, every die placed in the open; a customer buys from several stalls, freshest dice first then cheapest; the card goes to the stall that sold the most dice to it). Building is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-13"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-pooled-offers",
+  "reports": [
+    "REP-175"
+  ],
+  "decisions": [
+    "DEC-158"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: Take back during your Offer turn"
+    ],
+    "changed": [
+      "Dice Market: one Offer turn each, last buyer first",
+      "Dice Market: a customer buys from every stall, freshest dice first, then the lowest price; the top seller keeps the card"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Offer: one turn each, the last buyer first. Place all the dice you want to offer, then tap Done; Take back lifts your last die",
+    "Rush: a customer buys from every stall, the freshest dice first, then the lowest price. Each die pays its own stall",
+    "The stall that sold the most dice to a filled card keeps it and its stars"
+  ],
+  "release": "1.43.0 (candidate)"
+}

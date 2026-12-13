@@ -215,11 +215,14 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  8: PLAN-152 (a customer takes the cheapest dice first, then the freshest).
+ *  7: PLAN-151 (customer cards and guests pay $2 more a die; one customer fewer a day from 3 stalls).
+ *  6: PLAN-150 (one Offer turn each, in reverse buying order; a customer buys from every stall, freshest first).
  *  5: PLAN-149 (leftover cash turns into stars at the end, starting cash by Day 1 buying order, all 20 events, and the
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 5;
+export const DICE_VERSION = 8;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -283,7 +286,7 @@ export interface DiceSettings {
    *  did not bring stays away. */
   supplyShift: Record<FruitId, number>;
   /** Added to what a customer card pays for a die of each fruit, after `priceTable` (never a guest's fixed price; never
-   *  below $1). A simulation's lever: 0 by default. */
+   *  below $1). PLAN-151: $2 for every fruit (the rule); 0 before it. */
   priceShift: Record<FruitId, number>;
   /** The mode's own customer prices: for a fruit, what a Dice Market card pays in place of the standard card's price
    *  (standard price to Dice Market price). The cards of a Dice Market game carry these prices (see `customerCards`). */
@@ -304,6 +307,11 @@ export interface DiceSettings {
   /** The regular plus the walk-ins never pass the number of stalls plus this, whatever the event (a guest joins the end
    *  all the same). */
   rowExtra: number;
+  /** PLAN-151: walk-ins taken off every day's crowd (before an event's change), at tables of `fewerFrom` stalls or more.
+   *  1 (the rule): one customer fewer than the number of stalls; 0 before it. */
+  fewerCustomers: number;
+  /** PLAN-151: the smallest table `fewerCustomers` applies to. 3 (the rule): a 2-stall table keeps 2 customers a day. */
+  fewerFrom: number;
   /** The lowest asking price for a customer. */
   minAsk: number;
   /** Premium Display: the highest asking price rises by this for each Fresh die offered (never for a guest). */
@@ -343,6 +351,25 @@ export interface DiceSettings {
    *  stall priced above the card's price are not eligible for that customer. 'cap' (simulations only): every die is
    *  eligible and is paid the lower of the unit price and the card's price. */
   ceiling: 'out' | 'cap';
+  /** PLAN-150: how the Offer step goes round. 'once' (the rule): each stall takes one turn and places every die it
+   *  wants to offer in it (on as many cards as it likes), then says it is done. 'rounds': one die a turn, round and
+   *  round until every stall has passed, as before. */
+  offerTurns: 'once' | 'rounds';
+  /** PLAN-150: the order of the Offer step. 'reverse' (the rule): the last stall in today's buying order places first
+   *  and the first buyer last. 'buying': in today's buying order, as before. */
+  offerOrder: 'reverse' | 'buying';
+  /** PLAN-150: how a customer buys. 'pooled' (the rule): for each fruit on the card the customer takes the dice it
+   *  wants from every stall's eligible dice on its card, the freshest first, then the cheapest (then the Haggler, then
+   *  the earlier stall in today's buying order); each die sold pays its own stall that stall's price. The card and its
+   *  stars go to the stall that sold the most dice to it, and only when the card was filled in full. 'one': the
+   *  customer buys from one stall only (most dice, lowest total, ...), as before. */
+  selling: 'pooled' | 'one';
+  /** PLAN-150, with 'pooled': how "freshest" is compared. 'number' (the rule): the number the die shows. 'stage': only
+   *  Fresh, Okay or Soft, so a cheaper day-old Fresh die can come before a dearer new one (simulations). */
+  pooledFresh: 'number' | 'stage';
+  /** PLAN-152, with 'pooled': what a customer compares first between dice of a fruit. 'price' (the rule): the cheapest
+   *  first, then the freshest. 'fresh': the freshest first, then the cheapest (PLAN-150 and PLAN-151). */
+  pooledOrder: 'price' | 'fresh';
 }
 
 export const DICE_RULES: DiceSettings = {
@@ -367,14 +394,14 @@ export const DICE_RULES: DiceSettings = {
   topUp: 4,
   supplyMult: 1,
   supplyShift: { blueberry: 1, watermelon: 1, apple: 1, mango: 0 },
-  priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  priceShift: { blueberry: 2, watermelon: 2, apple: 2, mango: 2 },
   priceTable: {
     blueberry: { 4: 3, 5: 3, 6: 4 },
     watermelon: { 5: 4, 6: 4, 7: 5, 8: 5 },
     apple: { 5: 4, 6: 4, 7: 5, 8: 5 },
     mango: { 10: 6, 11: 7, 12: 7, 13: 8 },
   },
-  guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+  guestPay: { blueberry: 7, watermelon: 8, apple: 8, mango: 12 },
   cost: {
     blueberry: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
     watermelon: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
@@ -387,6 +414,8 @@ export const DICE_RULES: DiceSettings = {
   rack: 8,
   handcartRack: 10,
   rowExtra: 2,
+  fewerCustomers: 1,
+  fewerFrom: 3,
   minAsk: 1,
   premiumAsk: 1,
   juiceTip: 1,
@@ -401,7 +430,28 @@ export const DICE_RULES: DiceSettings = {
   marketCarry: false,
   fruitPricing: true,
   ceiling: 'out',
+  offerTurns: 'once',
+  offerOrder: 'reverse',
+  selling: 'pooled',
+  pooledFresh: 'number',
+  pooledOrder: 'price',
 };
+
+/** PLAN-150: what a game sets in `GameConfig.diceRules` to play the Offer step and the rush as release 1.42.0 does
+ *  (one die a turn in buying order; a customer buys from one stall). For tests and simulations. */
+export const DICE_BEFORE_150 = { offerTurns: 'rounds', offerOrder: 'buying', selling: 'one' } as const;
+
+/** PLAN-152: what a game sets in `GameConfig.diceRules` to let a customer take the freshest dice first, as PLAN-150 and
+ *  PLAN-151 do (the cheapest only breaks a tie). For tests and simulations. */
+export const DICE_BEFORE_152 = { pooledOrder: 'fresh' } as const;
+
+/** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
+ *  guests $2 cheaper a die; one customer per stall at every table). For tests and simulations. */
+export const DICE_BEFORE_151 = {
+  fewerCustomers: 0,
+  priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+} as const;
 
 /** PLAN-149: what a game sets in `GameConfig.diceRules` to play by the rules before that package's first step (cash
  *  only breaks ties, every stall starts with `startCash`, 11 events). For tests and simulations. */
@@ -563,6 +613,9 @@ export interface RushOffer {
    *  (`ask` is the sum over the eligible dice; under the 'cap' rule each die counts the lower of this and the card's
    *  price). */
   unit?: FruitPrices;
+  /** PLAN-150 (`selling` 'pooled'): which of `dice` the customer bought (the rest went back to the rack). `won` is
+   *  true when it is not empty; `why`, for an offer with dice left over, what put other stalls' dice ahead of them. */
+  sold?: { fruit: FruitId; pos: number }[];
 }
 /** A Dice Market customer's whole result in the rush, in row order (`DayResult.rush`). */
 export interface RushCard {
@@ -587,7 +640,26 @@ export interface RushCard {
   complete: boolean;
   /** Stars the winner got (0 for a part order). */
   vpAwarded: number;
+  /** PLAN-150 (`selling` 'pooled'): every stall that sold to this customer, the one that keeps the card (`winner`, most
+   *  dice sold) first, then by dice sold. Each was paid for its own dice: `paid` (its price for each die), `juice` and
+   *  `premium` on top. The card's own `paid`, `juice` and `premium` are the winner's. Absent under the 'one' rule. */
+  sales?: RushSale[];
 }
+
+/** PLAN-150: one stall's sale to a customer under the pooled rule. */
+export interface RushSale { player: number; dice: { fruit: FruitId; pos: number }[]; paid: number; juice: number; premium: number }
+
+/** PLAN-150: what stall `p` sold to a customer of the rush, under either rule (the pooled rule's `sales`; otherwise the
+ *  winner's whole offer). Null when it sold nothing there. */
+export function rushSaleOf(c: RushCard, p: number): RushSale | null {
+  if (c.sales) return c.sales.find((x) => x.player === p) ?? null;
+  if (c.winner !== p) return null;
+  const o = c.offers.find((x) => x.player === p);
+  return { player: p, dice: o?.dice ?? [], paid: c.paid, juice: c.juice, premium: c.premium ?? 0 };
+}
+
+/** PLAN-150: every stall's sale to a customer of the rush (the one that keeps the card first). */
+export const rushSales = (c: RushCard): RushSale[] => c.sales ?? (c.winner === null ? [] : [rushSaleOf(c, c.winner)!]);
 
 export interface Offer {
   /** Dice Market: this stall's offer fills the customer's whole card. */
@@ -1026,8 +1098,13 @@ export function scaledWalkIns(k: number, stalls: number): number {
 export function walkInsOn(s: GameState, day: number, event: EventCard | null): number {
   const n = s.players.length;
   void day;
-  // Dice Market 2.0: one customer per stall at every table (6 at 6 stalls), and an event's change within the row limit.
-  if (diceOn(s.config)) return Math.max(0, Math.min(rowCap(s) - 1, n - 1 + scaledWalkIns(event?.walkIns ?? 0, n)));
+  // Dice Market 2.0: one customer per stall (6 at 6 stalls); PLAN-151: `fewerCustomers` fewer from `fewerFrom` stalls;
+  // then an event's change, within the row limit.
+  if (diceOn(s.config)) {
+    const r = diceRules(s.config);
+    const fewer = n >= r.fewerFrom ? r.fewerCustomers : 0;
+    return Math.max(0, Math.min(rowCap(s) - 1, n - 1 - fewer + scaledWalkIns(event?.walkIns ?? 0, n)));
+  }
   return Math.max(0, Math.min(ROW_CAP - 1, Math.min(n, ROW_CAP) - 1 + scaledWalkIns(event?.walkIns ?? 0, n)));
 }
 
@@ -2204,8 +2281,11 @@ function nextOfferTurn(s: GameState, from: number) {
   const passed = (s.offerPassed ??= s.players.map(() => false));
   // Every stall with nothing left to place is passed now, not when its turn comes round: the table sees it at once.
   s.players.forEach((_, p) => { if (!passed[p] && !canPlaceAny(s, p)) passed[p] = true; });
+  // PLAN-150 (`offerOrder` 'reverse'): the turn goes from the last buyer towards the first. `from` -1 opens the step.
+  const dir = diceRules(s.config).offerOrder === 'reverse' ? -1 : 1;
+  const start = from < 0 ? (dir > 0 ? -1 : n) : from;
   for (let k = 1; k <= n; k++) {
-    const at = (from + k + n) % n;
+    const at = (((start + dir * k) % n) + n) % n;
     const p = s.order[at];
     if (passed[p]) continue;
     s.offerTurn = at;
@@ -2295,6 +2375,9 @@ export function placeDie(state: GameState, p: number, customerId: number, f: Fru
   if (why) throw new RuleError(why);
   const s = clone(state);
   (s.placements ??= []).push({ player: p, customer: customerId, fruit: f, pos });
+  // PLAN-150 (`offerTurns` 'once'): the stall keeps its turn and places as many dice as it likes, then says it is done
+  // (`passOffer`). It keeps the turn with nothing left to place too, so it can still take a die back (`takeBackDie`).
+  if (diceRules(s.config).offerTurns === 'once') { mirrorSteps(s); return s; }
   nextOfferTurn(s, s.offerTurn ?? -1);
   return s;
 }
@@ -2303,7 +2386,27 @@ export function canPassOffer(s: GameState, p: number): string | null {
   return !diceOn(s.config) || s.phase !== 'stall' || activePlayer(s) !== p ? 'Not your turn' : null;
 }
 
-/** The Offer step: the stall whose turn it is passes. It places no more dice today. */
+/** PLAN-150 (`offerTurns` 'once'): may stall `p` take back the die it placed last? Only in its own turn. */
+export function canTakeBackDie(s: GameState, p: number): string | null {
+  if (!diceOn(s.config) || s.phase !== 'stall' || activePlayer(s) !== p) return 'Not your turn';
+  if (diceRules(s.config).offerTurns !== 'once') return 'A placed die stays where it is';
+  return placedBy(s, p).length ? null : 'No die placed yet';
+}
+
+/** PLAN-150 (`offerTurns` 'once'): the stall whose turn it is takes back the die it placed last; it goes back on its
+ *  rack and the stall carries on placing. */
+export function takeBackDie(state: GameState, p: number): GameState {
+  const why = canTakeBackDie(state, p);
+  if (why) throw new RuleError(why);
+  const s = clone(state);
+  const at = s.placements!.map((x) => x.player).lastIndexOf(p);
+  s.placements!.splice(at, 1);
+  mirrorSteps(s);
+  return s;
+}
+
+/** The Offer step: the stall whose turn it is passes. It places no more dice today. (PLAN-150, `offerTurns` 'once':
+ *  this is "Done": the stall's one turn ends, with or without dice placed.) */
 export function passOffer(state: GameState, p: number): GameState {
   const why = canPassOffer(state, p);
   if (why) throw new RuleError(why);
@@ -2608,6 +2711,10 @@ function resolveDice(s: GameState) {
       // one that is missing, so a broken state still settles.
       offers.push({ player: p, dice, count: dice.length, ask: askOf(s, p, c.id) ?? maxAsk(s, p, c.id), total: dice.reduce((a, d) => a + dieAt(d.pos), 0), won: false, why: 'alone' });
     });
+    if (rules.selling === 'pooled') {
+      settlePooled(s, c, offers, premiums, placements, sold, earTipped, res, pay);
+      continue;
+    }
     offers.sort(compare);
     const card: RushCard = { customerId: c.id, name: c.name, vp: c.vp ?? 0, ...(c.guest ? { guest: true } : {}), offers, winner: null, reason: null, paid: 0, juice: 0, complete: false, vpAwarded: 0 };
     res.rush!.push(card);
@@ -2702,6 +2809,150 @@ function resolveDice(s: GameState) {
   delete s.offerTurn;
   s.results = res;
   s.phase = 'reveal';
+}
+
+/** PLAN-150: the rank of a die in the pooled rush, freshest first: its number, or (`pooledFresh` 'stage') only
+ *  Fresh, Okay or Soft. */
+export function pooledFreshness(s: GameState, f: FruitId, pos: number): number {
+  if (diceRules(s.config).pooledFresh === 'number') return dieAt(pos);
+  const st = stageAt(f, pos);
+  return st === 'fresh' ? 3 : st === 'okay' ? 2 : 1;
+}
+
+/**
+ * PLAN-150 (`selling` 'pooled'): one customer of a Dice Market's rush. For each fruit on the card the customer takes,
+ * from every stall's eligible dice on the card (`offers`: dice too dear for this customer are already out), as many as
+ * it wants: the cheapest first (the stall's price for that fruit), then the freshest (`pooledFreshness`; PLAN-152; the
+ * other way round with `pooledOrder` 'fresh'), then the
+ * Haggler's, then the earlier stall in today's buying order. Each die sold leaves its stall's rack and pays that stall
+ * its price; a Juice Bar adds `juiceTip` for each Okay or Soft die it sold, a Premium Display `premiumAsk` for its first
+ * Fresh die sold (each Fresh die with `premiumFirst` off; never from a guest). When the card is filled in full, the
+ * stall that sold the most dice to it keeps the card and its stars (ties: the higher total of the numbers on the dice
+ * it sold, then the lower total it was paid, then the later stall in today's buying order), with the Tip Jar and a
+ * favour card. A part order pays each die and no stars. Sharp Ears tips each stall it applies to.
+ */
+function settlePooled(
+  s: GameState, c: Customer, offers: RushOffer[], premiums: Map<number, number>, placements: Placement[], sold: Set<Placement>,
+  earTipped: Set<number>, res: DayResult, pay: (p: number, n: number) => void,
+) {
+  const rules = diceRules(s.config);
+  const wants = c.wants.filter((w) => w.qty > 0);
+  const card: RushCard = { customerId: c.id, name: c.name, vp: c.vp ?? 0, ...(c.guest ? { guest: true } : {}), offers, winner: null, reason: null, paid: 0, juice: 0, complete: false, vpAwarded: 0 };
+  res.rush!.push(card);
+  const haggler = (p: number) => Number(s.players[p].trait === 'haggler');
+  const price = (o: RushOffer, f: FruitId) => Math.min(o.unit?.[f] ?? cardPrice(s, c, f), rules.ceiling === 'cap' ? cardPrice(s, c, f) : Infinity);
+  for (const o of offers) o.sold = [];
+  /** What decided between two dice of the same fruit (the first is ahead). */
+  type DieTest = [RushReason, (a: { o: RushOffer; pos: number; f: FruitId }, b: { o: RushOffer; pos: number; f: FruitId }) => number];
+  const fresher: DieTest = ['freshness', (a, b) => pooledFreshness(s, b.f, b.pos) - pooledFreshness(s, a.f, a.pos)];
+  const cheaper: DieTest = ['price', (a, b) => price(a.o, a.f) - price(b.o, b.f)];
+  // PLAN-152: the cheapest first, then the freshest ('price', the rule); or the freshest first ('fresh')
+  const dieTests: DieTest[] = [
+    ...(rules.pooledOrder === 'price' ? [cheaper, fresher] : [fresher, cheaper]),
+    ['haggler', (a, b) => haggler(b.o.player) - haggler(a.o.player)],
+    ['order', (a, b) => s.order.indexOf(a.o.player) - s.order.indexOf(b.o.player)],
+  ];
+  const dieCompare = (a: Parameters<(typeof dieTests)[0][1]>[0], b: Parameters<(typeof dieTests)[0][1]>[0]) => {
+    for (const [, t] of dieTests) { const d = t(a, b); if (d) return d; }
+    // the same stall: its fresher die first (a tie here changes nothing)
+    return b.pos - a.pos;
+  };
+  for (const w of wants) {
+    const pool = offers.flatMap((o) => o.dice.filter((d) => d.fruit === w.fruit).map((d) => ({ o, pos: d.pos, f: d.fruit })));
+    pool.sort(dieCompare);
+    const taken = pool.slice(0, w.qty);
+    for (const x of taken) x.o.sold!.push({ fruit: x.f, pos: x.pos });
+    // An offer with dice left over: what put the last die taken from another stall ahead of its first die left.
+    for (const x of pool.slice(w.qty)) {
+      const last = taken.filter((y) => y.o !== x.o).pop();
+      if (!last || x.o.why !== 'alone') continue;
+      x.o.why = dieTests.find(([, t]) => t(last, x) !== 0)?.[0] ?? 'order';
+    }
+    const line: LineResult = { customerId: c.id, name: c.name, fruit: w.fruit, want: w.qty, max: effectiveMax(s, w, c.generous), offers: [] };
+    for (const o of offers) {
+      const mine = o.dice.filter((d) => d.fruit === w.fruit);
+      if (!mine.length) continue;
+      const n = o.sold!.filter((d) => d.fruit === w.fruit).length;
+      const juice = n && s.players[o.player].upgrades.includes('juicebar') ? rules.juiceTip * o.sold!.filter((d) => d.fruit === w.fruit && stageAt(d.fruit, d.pos) !== 'fresh').length : 0;
+      line.offers.push({ player: o.player, qty: mine.length, price: price(o, w.fruit), sold: n, freshness: Math.max(...mine.map((d) => d.pos)), ask: o.ask, won: n > 0, ...(juice ? { juice } : {}) });
+    }
+    res.lines.push(line);
+  }
+  // Each stall's sale: its dice leave the rack and are paid at its prices.
+  const sales: RushSale[] = [];
+  for (const o of offers) {
+    const got = o.sold!;
+    o.won = got.length > 0;
+    if (!got.length) continue;
+    const pl = s.players[o.player];
+    const paid = got.reduce((a, d) => a + price(o, d.fruit), 0);
+    const juice = pl.upgrades.includes('juicebar') ? rules.juiceTip * got.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh').length : 0;
+    const fresh = got.filter((d) => stageAt(d.fruit, d.pos) === 'fresh').length;
+    const display = !c.guest && pl.upgrades.includes('premium') ? rules.premiumAsk : 0;
+    const premium = display * (rules.premiumFirst ? Math.min(1, fresh) : fresh);
+    for (const d of got) {
+      pl.stock[d.fruit][d.pos]--;
+      const x = placements.find((y) => y.player === o.player && y.customer === c.id && y.fruit === d.fruit && y.pos === d.pos && !sold.has(y));
+      if (x) sold.add(x);
+    }
+    for (const w of wants) w.qty -= got.filter((d) => d.fruit === w.fruit).length;
+    pay(o.player, paid + juice + premium);
+    pl.stats.sold += got.length;
+    pl.stats.bestSale = Math.max(pl.stats.bestSale, ...got.map((d) => price(o, d.fruit)));
+    sales.push({ player: o.player, dice: got, paid, juice, premium });
+    // Sharp Ears: once a day, on a sale to a walk-in whose front the stall has seen (as with one seller).
+    if (c.walkIn && pl.trait === 'earful' && !earTipped.has(o.player) && c.seenBy?.includes(o.player)) {
+      earTipped.add(o.player);
+      const tip = s.players.length >= 3 ? rules.sharpEars.more : rules.sharpEars.two;
+      pay(o.player, tip);
+      (res.earful ??= []).push({ player: o.player, customer: c.name, tip });
+    }
+  }
+  premiums.clear();
+  if (!sales.length) return;
+  // The card goes to the stall that sold the most dice to it.
+  const numbers = (x: RushSale) => x.dice.reduce((a, d) => a + dieAt(d.pos), 0);
+  const keepTests: [RushReason, (a: RushSale, b: RushSale) => number][] = [
+    ['quantity', (a, b) => b.dice.length - a.dice.length],
+    ['freshness', (a, b) => numbers(b) - numbers(a)],
+    ['price', (a, b) => a.paid - b.paid],
+    ['order', (a, b) => s.order.indexOf(b.player) - s.order.indexOf(a.player)],
+  ];
+  sales.sort((a, b) => { for (const [, t] of keepTests) { const d = t(a, b); if (d) return d; } return 0; });
+  const top = sales[0];
+  card.sales = sales;
+  card.winner = top.player;
+  card.reason = sales.length > 1 ? keepTests.find(([, t]) => t(top, sales[1]) !== 0)?.[0] ?? 'order' : offers.length > 1 ? 'quantity' : 'alone';
+  card.paid = top.paid;
+  card.juice = top.juice;
+  if (top.premium) card.premium = top.premium;
+  const win = offers.find((o) => o.player === top.player);
+  if (win) win.why = card.reason;
+  // The offers in the order of the result: the stall that keeps the card first, then the other sellers, then the rest.
+  offers.sort((a, b) => {
+    const ra = sales.findIndex((x) => x.player === a.player), rb = sales.findIndex((x) => x.player === b.player);
+    return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb) || s.order.indexOf(a.player) - s.order.indexOf(b.player);
+  });
+  if (!wants.every((w) => w.qty <= 0)) return;
+  // The card is filled in full: the card and its stars, the Tip Jar, a favour card.
+  const pl = s.players[top.player];
+  card.complete = true;
+  card.vpAwarded = card.vp;
+  (pl.cards ??= []).push({ name: c.name, vp: card.vp, day: s.day, ...(c.guest ? { guest: true } : {}) });
+  res.happy.push(c.name);
+  if (pl.trait === 'favourite') {
+    pay(top.player, rules.tipJar);
+    (res.tipJar ??= []).push({ player: top.player, customer: c.name, tip: rules.tipJar });
+  }
+  const daily = pl.trait === 'charmer' ? CHARMER_DAILY_FAVOURS : 1;
+  if (!s.config.core && partOn(s.config, 'favours') && pl.favours.length < handLimit(pl) && res.favours.filter((x) => x.player === top.player).length < daily) {
+    const fav = drawFavour(s);
+    if (fav) {
+      pl.favours.push(fav);
+      pl.stats.favours++;
+      res.favours.push({ player: top.player, customer: c.name, favour: fav });
+    }
+  }
 }
 
 /**
@@ -3398,6 +3649,8 @@ export type Action =
   // Dice Market 2.0: place one die against a customer; pass for the day; the secret asking prices (`fruitPricing` off).
   | { kind: 'place'; customer: number; fruit: FruitId; pos: number }
   | { kind: 'passOffer' }
+  // PLAN-150: take back the die placed last, in the stall's own Offer turn.
+  | { kind: 'takeBack' }
   | { kind: 'asks'; asks: Ask[] };
 
 export function applyAction(s: GameState, p: number, a: Action): GameState {
@@ -3417,6 +3670,7 @@ export function applyAction(s: GameState, p: number, a: Action): GameState {
     case 'order': return bidOrder(s, p, a.price);
     case 'place': return placeDie(s, p, a.customer, a.fruit, a.pos);
     case 'passOffer': return passOffer(s, p);
+    case 'takeBack': return takeBackDie(s, p);
     case 'asks': return submitAsks(s, p, a.asks);
   }
 }

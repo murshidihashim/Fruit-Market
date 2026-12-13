@@ -1,0 +1,74 @@
+{
+  "id": "PLAN-152",
+  "title": "Dice Market: a customer takes the dice at the lowest price first, freshness breaking a level price",
+  "problem": "After PLAN-151 a customer still takes the freshest dice first and price only breaks a tie of freshness, so a stall with fresher dice can price at the top and still sell. The owner asked that customers buy the cheapest fruit first.",
+  "scope": [
+    "New Dice Market setting pooledOrder: 'price' (the rule) puts the lowest price before the freshest in the pooled rush; 'fresh' keeps PLAN-151's order. Then the Haggler, then the earlier buyer, as before; too-dear dice still never bought; the card still goes to the stall that sold the most dice (its ties unchanged)",
+    "DICE_BEFORE_152 turns it back and plays PLAN-151 to the last field; DICE_VERSION 8; rules version stays 20",
+    "Computers: while offering, a rival's die on the same fruit counts as about half ahead whatever its freshness (prices are secret) and the oldest dice it can sell are offered first; while pricing, a rival's die is ahead when cheaper (or level and fresher); one new knob pooledPriceAhead",
+    "Words: RULES.md (rush order and its example), How to play (order and example), set-up page, coach tips",
+    "Tests and simulation at 2, 4 and 6 stalls against PLAN-151"
+  ],
+  "exclusions": [
+    "Publishing, and pushing to main without the owner's word",
+    "The standard game and online play",
+    "Any other retune (prices, customers, cash per star)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The setting built, on by default; DICE_BEFORE_152 plays PLAN-151 to the last field",
+      "result": "PASS",
+      "evidence": "tests/dice-plan152.test.ts (9 tests: setting, the rule book's example both ways, a level price to the fresher die, five whole games pinned against the PLAN-151 code b4ceaf7)"
+    },
+    {
+      "id": "T2",
+      "text": "npm run verify (records, lint, types, unit tests, build)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-14: 1,924 tests"
+    },
+    {
+      "id": "T3",
+      "text": "Price decides more sales than under PLAN-151 at 2, 4 and 6 stalls",
+      "result": "PASS",
+      "evidence": "REP-178: fruits where price decided a die 12% to 20% (2 stalls), 26% to 39% (4), 30% to 43% (6); prices set at the top 63% to 47% at 4 stalls"
+    },
+    {
+      "id": "T4",
+      "text": "The better level wins more (3 stalls)",
+      "result": "FAIL",
+      "evidence": "REP-178: 300 games, Hard 42.2%, Normal 47.5%, Easy 10.3% (PLAN-151 on the same seeds: 41.7 / 41.5 / 16.8)"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify:full, play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "verify:full last run on PLAN-151 (REP-177: every step PASS but the speed budget, which fails on this machine for PLAN-150 too)"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-14: \"after current work  is finished, make it so that customers would buy from the cheapest fruit first\" (given after PLAN-151 was built and reported; read as approval to build the change to the Dice Market rush). Building is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-14"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-151, b4ceaf7)",
+  "reports": [
+    "REP-178"
+  ],
+  "decisions": [
+    "DEC-160"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market: a customer buys the dice at the lowest price first; the freshest only breaks a level price"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Rush: a customer buys the dice at the lowest price first, from every stall; fresher dice win a level price"
+  ],
+  "release": "1.43.0 (candidate)"
+}

@@ -75,7 +75,9 @@ export function decisiveMoment(s: GameState, owner: number): { day: number; text
     // (what a sale brought in: its price, the Juice Bar's tip and, PLAN-145, the Premium Display's bonus)
     const taken = (c: { paid: number; juice: number; premium?: number }) => c.paid + c.juice + (c.premium ?? 0);
     const won = (d.rush ?? []).filter((c) => c.winner === w).sort((a, b) => b.vpAwarded - a.vpAwarded || taken(b) - taken(a))[0];
-    const n = won?.offers.find((o) => o.player === w)?.count ?? 0;
+    // (PLAN-150, the pooled rule: the dice it sold there, perhaps not all it offered)
+    const mine = won?.offers.find((o) => o.player === w);
+    const n = mine?.sold?.length ?? mine?.count ?? 0;
     const kept = won?.complete ? `, kept the card (${won.vpAwarded} ${won.vpAwarded === 1 ? 'star' : 'stars'})` : '';
     return { day: d.day, text: won
       ? `Day ${d.day}: ${who} sold ${n} ${n === 1 ? 'die' : 'dice'} to ${lookOf(won.name).title} for $${taken(won)}${kept} and ${how}.`

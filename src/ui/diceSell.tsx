@@ -14,7 +14,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
-  cardPrice, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
+  cardPrice, diceRules, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
   type Customer, type FruitPrices, type GameState, type PricedOffer, type RushCard, type RushOffer, type RushReason,
 } from '../engine/game';
 import { STAGE_WORD } from '../engine/data';
@@ -160,8 +160,10 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
 }
 
 /** What a stall has done in the Offer step, in words. */
-function offerSaid(n: number, passed: boolean, turn: boolean): string {
-  return passed ? (n ? `placed ${n} · passed` : 'passed') : n ? `placed ${n}` : turn ? 'placing…' : 'no dice yet';
+function offerSaid(n: number, passed: boolean, turn: boolean, once = false): string {
+  // (PLAN-150: with one turn each, a stall that has had its turn is "done")
+  const out = once ? 'done' : 'passed';
+  return passed ? (n ? `placed ${n} · ${out}` : out) : n ? `placed ${n}` : turn ? 'placing…' : once ? 'waiting' : 'no dice yet';
 }
 
 /**
@@ -172,10 +174,11 @@ function offerSaid(n: number, passed: boolean, turn: boolean): string {
  */
 export function OfferLine({ s, viewer, shared, placed, wide }: { s: GameState; viewer: number; shared: boolean; placed: (p: number) => number; wide?: number }) {
   const turn = s.order[s.offerTurn ?? -1];
+  const once = diceRules(s.config).offerTurns === 'once';
   const others = s.order.filter((p) => p !== viewer);
   // The names are written out where they fit one line. Whether they do is reckoned from their length first (so the
   // line is drawn right the first time), then measured: a line found too long stays short for the rest of the step.
-  const words = others.map((p) => `${who(s, p, viewer, shared)} ${offerSaid(placed(p), !!s.offerPassed?.[p], p === turn)}`);
+  const words = others.map((p) => `${who(s, p, viewer, shared)} ${offerSaid(placed(p), !!s.offerPassed?.[p], p === turn, once)}`);
   const reckoned = words.reduce((a, w) => a + 21 + 5.6 * w.length, 14 * (others.length - 1)) > (wide ?? 390) - 24;
   const key = `${wide ?? 0}|${s.day}`;
   const said = words.join('|');
@@ -203,12 +206,12 @@ export function OfferLine({ s, viewer, shared, placed, wide }: { s: GameState; v
           <span class={`sl-line-it ${passed ? 'out' : ''} ${p === turn ? 'now' : ''}`} data-a={`dd-st-${p}`}>
             <Av s={s} p={p} viewer={viewer} />
             {brief
-              ? <><span class="sl-sr">{name} {offerSaid(n, passed, p === turn)}</span><b aria-hidden="true">×{n}</b>{passed ? <i class="sl-tick" aria-hidden="true" /> : p === turn && <i class="sl-dots" aria-hidden="true">…</i>}</>
-              : <><b>{name}</b>{' '}{offerSaid(n, passed, p === turn)}</>}
+              ? <><span class="sl-sr">{name} {offerSaid(n, passed, p === turn, once)}</span><b aria-hidden="true">×{n}</b>{passed ? <i class="sl-tick" aria-hidden="true" /> : p === turn && <i class="sl-dots" aria-hidden="true">…</i>}</>
+              : <><b>{name}</b>{' '}{offerSaid(n, passed, p === turn, once)}</>}
           </span>
         );
       })}
-      {brief && <span class="sl-line-it" aria-hidden="true"><b>{left ? `${left} placing` : 'all passed'}</b></span>}
+      {brief && <span class="sl-line-it" aria-hidden="true"><b>{left ? `${left} placing` : once ? 'all done' : 'all passed'}</b></span>}
     </div>
   );
 }
@@ -435,6 +438,16 @@ export const soldNeed = (r: RushCard, narrow = false): number => (r.winner === n
  */
 export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: GameState; viewer: number; shared: boolean; r: RushCard; of: number; tight: boolean; die: number; label: string }) {
   const losers = r.offers.filter((o) => !o.won);
+  // PLAN-150 (the pooled rule): the other stalls that sold dice to this customer, under the stall that keeps the card.
+  const also = (r.sales ?? []).filter((x) => x.player !== r.winner).map((x) => {
+    const got = x.paid + x.juice + x.premium;
+    return (
+      <div class={`sl-also ${seat(x.player)} ${x.player === viewer && !shared ? 'me' : ''}`} role="img" data-a={`dd-also-${r.customerId}-${x.player}`}
+        aria-label={`${who(s, x.player, viewer, shared)} also sold ${diceWords(x.dice)} for $${got}`}>
+        <Av s={s} p={x.player} viewer={viewer} size={tight ? 15 : 17} />{!tight && <Dice dice={x.dice} size={13} />}<b class="sl-gain">+${got}</b>
+      </div>
+    );
+  });
   const lost = losers.map((o) => (
     <div class={`sl-lose ${seat(o.player)}`} role="img" data-a={`dd-of-${r.customerId}-${o.player}`} aria-label={offerWords(s, viewer, shared, o, of, `back · ${lostTag(o).toLowerCase()}`)}>
       <Av s={s} p={o.player} viewer={viewer} size={tight ? 15 : 17} /><b class="sl-why" title={lostTag(o)}>{tight ? lostShort(o) : lostTag(o)}</b>
@@ -444,7 +457,9 @@ export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: G
     if (!r.offers.length) return <Quiet a="No offers" label={label} />;
     return <div class={`sl-sold none ${tight ? 'tight' : ''}`} role="group" aria-label={label}><Quiet a={r.offers.length ? 'No sale' : 'No offers'} />{lost}</div>;
   }
-  const win = r.offers.find((o) => o.won);
+  const top = r.offers.find((o) => o.player === r.winner);
+  // the dice the stall that keeps the card sold (the pooled rule: perhaps not all it offered)
+  const win = top && (top.sold ? { ...top, dice: top.sold } : top);
   const gain = r.paid + rushExtras(r);
   return (
     <div class={`sl-sold ${tight ? 'tight' : ''}`} role="group" aria-label={label}>
@@ -459,6 +474,7 @@ export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: G
         {r.complete ? <><span><b>+{r.vpAwarded}</b> <VpStar /></span><span class="sl-rw-w">Whole<i> card</i></span></> : <><span>Cash only</span><span>no star</span></>}
       </div>
       {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : ''].filter(Boolean).join(' · ')}</div>}
+      {also}
       {lost}
     </div>
   );
