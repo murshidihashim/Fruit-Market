@@ -83,5 +83,5 @@
     "Rush: a customer buys from every stall, the freshest dice first, then the lowest price. Each die pays its own stall",
     "The stall that sold the most dice to a filled card keeps it and its stars"
   ],
-  "release": "not released"
+  "release": "1.43.0 (candidate)"
 }

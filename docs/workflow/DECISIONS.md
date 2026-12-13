@@ -328,12 +328,12 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-144 | Dice Market 2.0: stars, open offers, secret prices, a scarcer market | Approved (owner, 2026-12-11) | Released | 1.40.0 |
 | PLAN-145 | Dice Market: hidden racks and one secret price per fruit | Approved (owner, 2026-12-12) | Released | 1.41.0 |
 | PLAN-146 | Dice Market: the screens rebuilt to the owner's drawings (buying and selling) | Approved (owner, 2026-12-12) | Released | 1.41.0 |
-| PLAN-147 | Dice Market: today's walk-ins stay face down while stalls buy | Approved (owner, 2026-12-12) | Implemented | 1.42.0 (candidate) |
-| PLAN-148 | Dice Market: nothing stays at the Wholesale Market overnight | Approved (owner, 2026-12-12) | Implemented | 1.42.0 (candidate) |
-| PLAN-149 | Dice Market: Market Days, standing orders, favour cards, the full event deck and upgrades on by default, with economy changes | Approved (owner, 2026-12-12) | Implemented | 1.42.0 (candidate) |
-| PLAN-150 | Dice Market: one Offer turn each in reverse buying order, and customers that buy from several stalls (freshest first, then cheapest) | Approved (owner, 2026-12-13) | Implemented | Not released |
-| PLAN-151 | Dice Market: customer cards pay $2 more for each die, and one customer fewer a day (stronger pricing) | Approved (owner, 2026-12-14) | Implemented | Not released |
-| PLAN-152 | Dice Market: a customer takes the dice at the lowest price first, freshness breaking a level price | Approved (owner, 2026-12-14) | Implemented | Not released |
+| PLAN-147 | Dice Market: today's walk-ins stay face down while stalls buy | Approved (owner, 2026-12-12) | Released | 1.42.0 |
+| PLAN-148 | Dice Market: nothing stays at the Wholesale Market overnight | Approved (owner, 2026-12-12) | Released | 1.42.0 |
+| PLAN-149 | Dice Market: Market Days, standing orders, favour cards, the full event deck and upgrades on by default, with economy changes | Approved (owner, 2026-12-12) | Released | 1.42.0 |
+| PLAN-150 | Dice Market: one Offer turn each in reverse buying order, and customers that buy from several stalls (freshest first, then cheapest) | Approved (owner, 2026-12-13) | Implemented | 1.43.0 (candidate) |
+| PLAN-151 | Dice Market: customer cards pay $2 more for each die, and one customer fewer a day (stronger pricing) | Approved (owner, 2026-12-14) | Implemented | 1.43.0 (candidate) |
+| PLAN-152 | Dice Market: a customer takes the dice at the lowest price first, freshness breaking a level price | Approved (owner, 2026-12-14) | Implemented | 1.43.0 (candidate) |
 
 ## Decision details
 

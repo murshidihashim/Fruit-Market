@@ -967,7 +967,7 @@
     },
     {
       "version": "1.42.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-147",
         "PLAN-148",
@@ -982,6 +982,25 @@
         "Sharp Ears looks at 2 of tomorrow's walk-ins. Premium Display pays its $1 on the first Fresh die each customer buys from you",
         "Dice Market: today's walk-in customers stay face down until buying ends. Their backs show which fruits they want",
         "Dice Market: fruit nobody buys is taken away at night. Each morning the market holds only that day's lorry load",
+        "A Dice Market game you had not finished starts again under the new rules"
+      ],
+      "date": "2026-12-13",
+      "commit": "9326b5f",
+      "tagged": true
+    },
+    {
+      "version": "1.43.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-150",
+        "PLAN-151",
+        "PLAN-152"
+      ],
+      "notes": [
+        "Dice Market Offer: one turn each, the last buyer first. Place all the dice you want to offer, then tap Done; Take back lifts your last die",
+        "Dice Market rush: a customer buys from every stall, the dice at the lowest price first; fresher dice win a level price. Each die pays its own stall",
+        "The stall that sold the most dice to a filled card keeps it and its stars",
+        "Customers pay $2 more for each die, but from 3 stalls there is one customer fewer a day, so your price matters",
         "A Dice Market game you had not finished starts again under the new rules"
       ]
     }

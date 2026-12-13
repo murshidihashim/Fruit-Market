@@ -62,7 +62,7 @@
     "evidence": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-12"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/dice-walkins-face-down-179707685112190",
   "reports": [
     "REP-171",
@@ -83,5 +83,5 @@
   "playerNotes": [
     "Dice Market: today's walk-in customers stay face down until buying ends. Their backs show which fruits they want"
   ],
-  "release": "1.42.0 (candidate)"
+  "release": "1.42.0"
 }
