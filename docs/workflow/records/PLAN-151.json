@@ -1,0 +1,84 @@
+{
+  "id": "PLAN-151",
+  "title": "Dice Market: customer cards pay $2 more for each die, and one customer fewer a day (stronger pricing)",
+  "problem": "After PLAN-150 price still has little bite in the Dice Market (REP-176): at 4 stalls, 68% of the fruits on a customer get no more dice than the customer wants, so every die sells whatever its price; price decides a die on 15% of them; 79% of dice sell at the card's top price. The owner asked for a stronger element of pricing and chose, from the REP-176 trial runs, top prices $2 higher with one customer fewer a day.",
+  "scope": [
+    "New Dice Market setting: every customer card pays $2 more for a die of each fruit (DICE_RULES.priceShift +2 for blueberry, watermelon, apple and mango); a guest's fixed price also +2 so guests keep their place against the cards",
+    "New Dice Market setting: one walk-in fewer every day (customers a day = number of stalls - 1 + the event's change, never below the expected customer), within the row limit",
+    "DICE_BEFORE_151 turns both back to PLAN-150; DICE_VERSION 7 (unfinished Dice Market games start again); rules version stays 20",
+    "Computers: buy for fewer customers (less fruit left to spoil) and price against more rivals; retune only DICE_AI knobs and check the levels still order Hard > Normal > Easy",
+    "Measure $10 against $15 of cash a star, and report it; change cashPerStar only with the owner's word",
+    "Words: RULES.md (Dice Market prices and customers), How to play, set-up summary; screens read the numbers from the rules, so no layout change expected",
+    "Tests for both settings and the switch back; simulation at 2, 4 and 6 stalls against PLAN-150 (REP-176 numbers are a scratch trial, not the build)"
+  ],
+  "exclusions": [
+    "Publishing, and pushing PLAN-150 or this package to main without the owner's word",
+    "The standard game and online play",
+    "Hidden top price, cheapest-first rush and best-deal-keeps-the-card (REP-176 options A, B, C): not built in this package",
+    "Standing order ceilings, stakes and wholesale costs (unchanged)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Both settings built, on by default; DICE_BEFORE_151 plays PLAN-150 to the last field",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T2",
+      "text": "Lint, type check and the whole test suite (npm run verify)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T3",
+      "text": "At 4 stalls (computer-only, 600 games): price decides a die on at least 22% of the fruits offered, and under 70% of dice sell at the top price",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T4",
+      "text": "At 4 stalls the Day 1 first buyer wins no more than under PLAN-150; at 2 and 6 stalls reported, with fruit wasted at the market",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T5",
+      "text": "Computers: the better level wins more (3 stalls, 150 games)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T6",
+      "text": "npm run verify:full, play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "awaiting approval",
+    "evidence": "",
+    "date": ""
+  },
+  "delivery": "not started",
+  "build": "not started (to build on PLAN-150, branch claude/dice-pooled-offers)",
+  "reports": [
+    "REP-176"
+  ],
+  "decisions": [
+    "DEC-159"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market: customer cards pay $2 more for each die",
+      "Dice Market: one customer fewer a day"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Customers pay more for each die, but there is one customer fewer a day: more stalls go after the same customer, so your price matters"
+  ],
+  "release": "not released"
+}
