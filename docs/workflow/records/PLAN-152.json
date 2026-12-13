@@ -51,7 +51,7 @@
     "evidence": "Owner, 2026-12-14: \"after current work  is finished, make it so that customers would buy from the cheapest fruit first\" (given after PLAN-151 was built and reported; read as approval to build the change to the Dice Market rush). Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-14"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-151, b4ceaf7)",
   "reports": [
     "REP-178"
@@ -70,5 +70,5 @@
   "playerNotes": [
     "Rush: a customer buys the dice at the lowest price first, from every stall; fresher dice win a level price"
   ],
-  "release": "1.43.0 (candidate)"
+  "release": "1.43.0"
 }

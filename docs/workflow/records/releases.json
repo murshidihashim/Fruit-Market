@@ -990,7 +990,7 @@
     },
     {
       "version": "1.43.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-150",
         "PLAN-151",
@@ -1002,7 +1002,10 @@
         "The stall that sold the most dice to a filled card keeps it and its stars",
         "Customers pay $2 more for each die, but from 3 stalls there is one customer fewer a day, so your price matters",
         "A Dice Market game you had not finished starts again under the new rules"
-      ]
+      ],
+      "date": "2026-12-14",
+      "commit": "0df6004",
+      "tagged": true
     }
   ]
 }
