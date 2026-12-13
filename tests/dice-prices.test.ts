@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, diceAction } from '../src/engine/ai';
 import { EVENT_CARDS, FRUITS, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
   dieAt, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, fruitAskOf, fruitPriceMax, fruitPricingOn, newGame, offerAt, offerCustomers, passOffer,
   placeDie, placedBy, priceFruits, publicView, rackHidden, rowCustomers, servingCustomers, staleDiceGame, submitAsks, submitPrices, validateFruitPrices, vpOf,
   type Customer, type DiceOverrides, type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -21,11 +21,13 @@ import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/st
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...over.diceRules },
 });
 /** The four set-ups a simulation compares: A is the mode as it was before PLAN-145 (and so before every later rule:
  *  it alone turns PLAN-148 and PLAN-149 back). B, C and D are today's rules with only the two PLAN-145 switches set. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150 },
   B: { hiddenRacks: true, fruitPricing: false },
   C: { hiddenRacks: false, fruitPricing: true },
   D: { hiddenRacks: true, fruitPricing: true },
@@ -675,11 +677,13 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   };
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 5 (PLAN-149), and a version-4, version-3 or version-2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(5);
+  it('the mode\'s version is 6 (PLAN-150), and a version-5, 4, 3 or 2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(6);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(5);
+    expect(now.diceVersion).toBe(6);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 5 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 5, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 4 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 4, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 3 })).toBe(true);
@@ -690,7 +694,7 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   it('it is dropped cleanly when the app loads it, with a notice; a game of today\'s rules and a finished older one still load', () => {
     store();
     const now = beginBuying(newGame(person(config(3, 7))));
-    for (const v of [2, 3, 4]) {
+    for (const v of [2, 3, 4, 5]) {
       save({ ...now, diceVersion: v });
       expect(loadGame('play')).toBeNull();
       expect(mem.has(slotKey('play'))).toBe(false);

@@ -43,21 +43,41 @@ export function DiceHowTo() {
       <p>One customer for each stall, before events. A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       {R.walkInsDown && <p>Walk-ins are <b>face down</b> while the stalls buy: a card's back shows only which fruits it wants, not how many, the price or the stars. They are turned face up when buying ends.</p>}
       <h3 class="ht-h3">Offer</h3>
-      <p>Going round in buying order, the stall whose turn it is places <b>one die</b> on a customer's card, or passes. A pass is final for the day. A placed die cannot be moved or taken back. From the moment it is placed, everyone sees it.</p>
+      {R.offerTurns === 'once'
+        ? <p>Each stall takes <b>one turn</b>, {R.offerOrder === 'reverse' ? <>the <b>last</b> buyer first and the first buyer last</> : 'in buying order'}. In your turn, place every die you want to offer, on as many customers as you like, then tap <b>Done</b>. Until then <b>Take back</b> lifts your last die off again. From the moment a die is placed, everyone sees it.</p>
+        : <p>Going round in buying order, the stall whose turn it is places <b>one die</b> on a customer's card, or passes. A pass is final for the day. A placed die cannot be moved or taken back. From the moment it is placed, everyone sees it.</p>}
       <h3 class="ht-h3">Price</h3>
-      <p>In secret, set <b>one price for each fruit</b> you offered: whole dollars, at least ${R.minAsk}. The same price goes for every customer. A customer's total is the sum of the prices of your dice on their card. All prices are turned over together.</p>
-      <p><b>Example.</b> You price apples $4 and mangoes $7. Two apples and a mango cost $15. Three apples cost $12.</p>
+      <p>In secret, set <b>one price for each fruit</b> you offered: whole dollars, at least ${R.minAsk}. The same price goes for every customer. All prices are turned over together.</p>
       <p><b>Too dear.</b> A card never pays more than its own price for a die. Price a fruit above what a customer's card pays, and your dice of that fruit are not for sale to that customer: they do not count, are not sold, and come back to your rack. If none of your dice count, you have made no offer there.</p>
       <h3 class="ht-h3">Rush</h3>
-      <p>Each customer buys from <b>one stall</b>, the one with:</p>
-      <ol>
-        <li>the most dice offered (too-dear dice do not count);</li>
-        <li>then the lowest total;</li>
-        <li>then the highest total on its dice (the fresher dice);</li>
-        <li>then the Haggler perk;</li>
-        <li>then the earlier place in today's buying order.</li>
-      </ol>
-      <p>The winner is paid its total and those dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other die goes back to its stall's rack, hidden again.</p>
+      {R.selling === 'pooled'
+        ? (
+          <>
+            <p>A customer buys from <b>every stall</b> that offered. For each fruit on the card it takes the dice it wants:</p>
+            <ol>
+              <li>the freshest first (the highest number);</li>
+              <li>then the lowest price (too-dear dice are never bought);</li>
+              <li>then the Haggler perk;</li>
+              <li>then the earlier place in today's buying order.</li>
+            </ol>
+            <p>Each die bought pays its own stall that stall's price and leaves its rack. Dice not bought go back, hidden again.</p>
+            <p><b>The card.</b> When the dice bought fill the whole card, the stall that sold the <b>most dice</b> to that customer keeps the card and its stars. Level: the fresher dice sold, then the lower total paid, then the later buyer. A part order pays for each die and gives no stars.</p>
+            <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $4, Raj a 4 at $5, Kiki three 2s. The customer takes Rosa's 4, Raj's 4, then Rosa's 3. Rosa gets $8 and the card; Raj gets $5.</p>
+          </>
+        )
+        : (
+          <>
+            <p>Each customer buys from <b>one stall</b>, the one with:</p>
+            <ol>
+              <li>the most dice offered (too-dear dice do not count);</li>
+              <li>then the lowest total;</li>
+              <li>then the highest total on its dice (the fresher dice);</li>
+              <li>then the Haggler perk;</li>
+              <li>then the earlier place in today's buying order.</li>
+            </ol>
+            <p>The winner is paid its total and those dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other die goes back to its stall's rack, hidden again.</p>
+          </>
+        )}
       <p>{diceExtrasWords()}</p>
       <h3 class="ht-h3">Events</h3>
       <p>From Day 2 each morning turns over one event card for the day. It may change what the lorry brings, what dice cost, what customers pay, or bring a guest to the row. The card says exactly what it does; the event's name at the top of the screen opens it again.</p>

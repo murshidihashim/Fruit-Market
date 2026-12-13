@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, autoplay, diceAction } from '../src/engine/ai';
 import { CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, JUICE_VALUE, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
   canSubmitAsks, cardVp, count, customerCards, dieAt, diceOn, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, legalCustomers, marketCost, maxAsk,
   minAsk, newGame, offerCustomers, openStall, passOffer, placeDie, placedBy, places, publicView, ranking, rowCustomers, servingCustomers, shelfSize,
   staleDiceGame, submitAsks, submitPrices, validateAsks, vpOf, walkInsOn, winners,
@@ -24,7 +24,7 @@ import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/st
 // switches off), which must keep playing exactly as it did; `config` therefore switches both off unless told otherwise.
 // PLAN-149 added more switches (leftover cash as stars, starting cash by buying order, all 20 events): the older
 // set-up of this file keeps them back too (DICE_BEFORE_149A); tests/dice-plan149.test.ts has the new rules.
-const SETUP_A = { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B } as const;
+const SETUP_A = { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150 } as const;
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
@@ -1162,7 +1162,7 @@ describe('PLAN-148: nothing stays at the Wholesale Market overnight', () => {
   // (Until the computers learned to read card backs these five games were pinned with `marketCarry` alone, against
   // commit 6fad655. With walk-ins face down the computers now buy from the backs, so those games are no longer the
   // same; the comparison that holds, and the stronger one, is with the live game on its own two switches.)
-  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B } });
+  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150 } });
   const BEFORE: [number, number, boolean, number[], number[], string][] = [
     [4, 99, true, [25, 15, 15, 10], [12, 9, 9, 11], '531494ad69065ab2'],
     [3, 7, false, [22, 3, 38], [10, 8, 10], '239ac86ad637e7f3'],

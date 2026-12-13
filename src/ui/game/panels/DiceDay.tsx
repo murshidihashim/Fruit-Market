@@ -17,7 +17,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, PREF_INFO, lookOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
 import {
-  askOf, cardPrice, diceOrderCard, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
+  askOf, canTakeBackDie, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
   validateAsks, validateFruitPrices,
   type Ask, type Customer, type FruitPrices, type GameState, type Placement, type PricedOffer, type RushCard, type RushReason,
 } from '../../../engine/game';
@@ -109,6 +109,13 @@ export function rushLineOf(s: GameState, r: RushCard, viewer: number): string {
   const reason = r.reason && r.reason !== 'alone' ? ` (${REASON_WORD[r.reason]})` : '';
   const got = r.complete ? `whole card: ${plural(r.vpAwarded, 'star')}` : 'part order: no star';
   const back = r.offers.length > 1 || r.offers.some((o) => o.out?.length);
+  // PLAN-150 (the pooled rule): the customer bought from several stalls; the one that sold the most keeps the card.
+  const also = (r.sales ?? []).filter((x) => x.player !== r.winner);
+  if (r.sales) {
+    const rest = also.map((x) => `${who(s, x.player, viewer)} $${x.paid + x.juice + x.premium}`).join(', ');
+    const keeps = r.complete ? `keeps the card: ${plural(r.vpAwarded, 'star')}` : 'part order: no star';
+    return `${name} sold ${plural(r.offers.find((o) => o.player === r.winner)?.sold?.length ?? 0, 'die', 'dice')} for ${paid}${reason}${rest ? ` · also sold: ${rest}` : ''} · ${keeps}`;
+  }
   return `${name} sold for ${paid}${reason} · ${got}${back ? ' · other dice go back' : ''}`;
 }
 
@@ -288,9 +295,9 @@ export function rackTwoRails(roomy: boolean, slots: number, wide: number): numbe
  * mustard); the places still empty show as far as the first row has room. `cover` (PLAN-145, hidden racks on a shared
  * phone): the rack lies covered until the person whose rack it is taps it.
  */
-function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wide, cover, onShow, roomy }: {
+function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, note, head, wide, cover, onShow, roomy }: {
   s: GameState; viewer: number; myTurn: boolean; sel: { f: FruitId; pos: number } | null; onSel: (d: { f: FruitId; pos: number } | null) => void;
-  onPass: () => void; armed: boolean; note: string; head: string; wide: number; cover?: boolean; onShow?: () => void;
+  onPass: () => void; onTakeBack?: () => void; armed: boolean; note: string; head: string; wide: number; cover?: boolean; onShow?: () => void;
   /** The screen has room to spare under the cards in this step (the zones are sized for the Price step's book): the
    *  rack takes it. Every place of the rack is drawn, on two rails, and the dice are larger. */
   roomy?: boolean;
@@ -312,6 +319,7 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wi
   for (const f of FRUITS) for (let pos = free[f].length - 1; pos >= 0; pos--) for (let k = 0; k < free[f][pos]; k++) dice.push({ f, pos, k });
   const placed = placedBy(s, viewer).length;
   const passed = !!s.offerPassed?.[viewer];
+  const once = diceRules(s.config).offerTurns === 'once';
   const slots = shelfSize(s.players[viewer], s.config);
   const two = rackTwoRails(!!roomy, slots, wide);
   const empty = Math.max(0, (two ? slots : Math.min(slots - placed, rackPerRow(wide))) - dice.length);
@@ -319,12 +327,26 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, armed, note, head, wi
     <Dock cls={`rack ${myTurn ? 'turn' : ''} ${two ? 'roomy' : ''}`}>
       <div class="sl-rk-hd">
         <span class="sl-rk-lbl"><b class="tk-label">{head} · {dice.length} of {slots}</b><small role="status">{note}</small></span>
-        {myTurn && (
-          <button type="button" class={`sl-btn sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? 'Confirm: pass, and place no more dice today' : 'Pass: place no more dice today'}
-            onClick={(e) => { e.stopPropagation(); onPass(); }}>
-            {armed ? 'Sure? Pass' : 'Pass'}
+        {myTurn && once && !canTakeBackDie(s, viewer) && (
+          <button type="button" class="sl-btn sl-back" data-a="dd-back" aria-label="Take back the die you placed last"
+            onClick={(e) => { e.stopPropagation(); onTakeBack?.(); }}>
+            Take back
           </button>
         )}
+        {myTurn && (once
+          // PLAN-150: one turn each: the stall places every die it wants, then says it is done
+          ? (
+            <button type="button" class={`sl-btn sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? `Confirm: done, with ${plural(placed, 'die', 'dice')} offered` : 'Done: end your turn and offer these dice'}
+              onClick={(e) => { e.stopPropagation(); onPass(); }}>
+              {armed ? 'Sure? Done' : 'Done'}
+            </button>
+          )
+          : (
+            <button type="button" class={`sl-btn sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? 'Confirm: pass, and place no more dice today' : 'Pass: place no more dice today'}
+              onClick={(e) => { e.stopPropagation(); onPass(); }}>
+              {armed ? 'Sure? Pass' : 'Pass'}
+            </button>
+          ))}
       </div>
       <div class="sl-rack" style={two ? `--rc:${two}` : undefined} role="group" aria-label={`${head}: ${dice.length ? plural(dice.length, 'die', 'dice') : 'no dice'} not placed, ${placed} placed`}>
         {dice.map((d) => {
@@ -498,6 +520,13 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     setArmed(false);
     c.act({ kind: 'passOffer' });
   };
+  // PLAN-150: in its one Offer turn a stall may take back the die it placed last
+  const takeBack = () => {
+    fx.tap();
+    setArmed(false);
+    setSel(null);
+    c.act({ kind: 'takeBack' });
+  };
   const passed = !!s.offerPassed?.[viewer];
   const head = shared && rackHidden(s.config) ? `${s.players[viewer]?.name}'s rack` : 'Your rack';
   const placedN = placedBy(s, viewer).length;
@@ -505,7 +534,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const myOrder = !!orderCard?.order && orderCard.order.holder === viewer && human;
   const orderLeft = myOrder ? Math.max(0, orderQty - orderPlaced(s, viewer).length) : 0;
   const note = myTurn ? (sel ? `${dieWords(sel.f, sel.pos)}: tap a lit tray` : orderLeft ? `Your order is the last card: ${orderLeft} to deliver` : `Tap a die to pick it${offered}`)
-    : passed ? (shared ? 'Passed for today' : 'You have passed for today') : s.phase === 'stall' ? `Wait for your turn${offered}` : '';
+    : passed ? (diceRules(s.config).offerTurns === 'once' ? (shared ? 'Done for today' : 'You are done for today') : shared ? 'Passed for today' : 'You have passed for today') : s.phase === 'stall' ? `Wait for your turn${offered}` : '';
 
   // With one asking price for each customer (the older rule) the Price step is the sheet it was.
   if (pricing && !byFruit) {
@@ -626,7 +655,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         {done && <OrderLine s={s} viewer={viewer} shared={shared} />}
         {done && <Standings s={s} viewer={viewer} shared={shared} totals={rushTotals(s)} />}
       </div>
-      {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} armed={armed} note={note} head={head}
+      {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} onTakeBack={takeBack} armed={armed} note={note} head={head}
         wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} roomy={!size.long && fit.room !== null} />}
       {s.phase === 'bid' && (
         <Dock>

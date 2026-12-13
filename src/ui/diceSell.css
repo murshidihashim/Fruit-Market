@@ -313,3 +313,9 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
   .sl-fc-btns { margin: 0 -1px; }
 }
 @media (prefers-reduced-motion: reduce) { .sl-zs { animation: none; } }
+
+/* PLAN-150: another stall that sold dice to the same customer (the pooled rule), under the stall that keeps the card. */
+.sl-also { display: flex; align-items: center; gap: 4px; min-height: 29px; padding: 2px 6px; margin-top: 4px; border-radius: 8px; background: rgba(255, 214, 80, 0.22); font-size: 12px; }
+.sl-also.me { outline: 2px solid currentColor; }
+.sl-also .sl-gain { margin-left: auto; }
+.sl-btn.sl-back { margin-left: auto; margin-right: 6px; }

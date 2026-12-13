@@ -450,14 +450,15 @@ Stages 7 to 11 have no favour cards and no perks. **Expert stages** are harder v
 ## Dice Market
 
 A set-up choice for games against the computers and Pass & Play (Dice Market 2.0). Every other mode plays by the rules
-above, and the rules version stays 20. A Dice Market game sends no match record, is not counted in the stall's records
+above, and the rules version stays 20 (the mode is not played online). A Dice Market game sends no match record, is not counted in the stall's records
 and earns no stamps. PLAN-147 and PLAN-148 turned today's walk-ins face down while buying and ended the market's
 carry-over. PLAN-149 added cash that counts as stars, starting cash by buying order, Market Days with standing orders,
-all 20 events, Scout and secret favour hands (release 1.42.0). A Dice Market game left unfinished under older rules
+all 20 events, Scout and secret favour hands (release 1.42.0). PLAN-150 gave each stall one Offer turn, last buyer
+first, and let a customer buy from several stalls, freshest dice first. A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
-**Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; the stall that fills a whole card keeps the card
-and its stars. When the game ends, every whole $10 a stall has left is 1 more star (cash is not counted before then).
+**Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; when a card is filled in full, the stall that
+sold the most dice to it keeps the card and its stars. When the game ends, every whole $10 a stall has left is 1 more star (cash is not counted before then).
 Level on stars: the most cash left over after that (the dollars under $10). Still level: the win is shared. Dice left
 at the end are worth nothing.
 
@@ -516,31 +517,36 @@ and 9 of 3. Guests: Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel Chef 2, Influ
 **A day:** morning, bid (Market Days only), buy, offer, price, rush, evening, night. In the morning, in this order:
 the event (from Day 2), a Market Day's standing order, the Health Inspector's fines, the top-up, the lorry.
 
-1. **Offer.** Starting with today's first buyer and going round in buying order, the stall whose turn it is either
-   places ONE die from its rack on one card, or passes. A pass is final for the day; a stall with no die
-   it could place is passed by itself. The step ends when every stall has passed. A placed die cannot be moved or
-   taken back, and serves that card only. A die must be ripe and of a freshness the customer takes, and a stall
-   can never place more dice of a fruit than the card wants. Several stalls may offer to the same customer, and a
-   stall may offer to several customers. Every placement is public: a die shows its fruit and number to all from the
-   moment it is placed. A placed die is still its stall's own until sold.
+1. **Offer.** Each stall takes ONE turn, in reverse buying order: today's last buyer first, the first buyer last. In
+   its turn a stall places every die it wants to offer, on as many cards as it likes, then says it is **Done**. Until
+   then it may take back the die it placed last (and the one before that, and so on); once Done, its dice stay where
+   they are, and each serves that card only. A stall with no die it could place is done by itself. A die must be ripe
+   and of a freshness the customer takes, and a stall can never place more dice of a fruit than the card wants.
+   Several stalls may offer to the same customer, and a stall may offer to several customers. Every placement is
+   public: a die shows its fruit and number to all from the moment it is placed, so a later stall sees what the
+   stalls before it offered. A placed die is still its stall's own until sold.
 2. **Price.** Every stall with at least one offer to a customer sets, in secret, ONE whole-dollar price for each fruit
    kind it placed on customers today (blueberry, watermelon, apple, mango), and for no other. The same price holds for
    every customer it offered that fruit to. A price is at least $1 and at most the highest price, among the customers
    it placed that fruit on, that a card pays today for one die of it (the event's change included; a guest's price is
-   fixed). An offer's total is the sum of the prices of its dice. When every price is in, all are turned over
-   together. No changes after that.
+   fixed). When every price is in, all are turned over together. No changes after that.
    **Too dear.** A card never pays more than its own price for a die. If a stall's price for a fruit is above what a
-   customer's card pays for it, that stall's dice of that fruit are not eligible for that customer: they do not count
-   as dice offered, are not in the total, do not help fill the card, are not sold, and go back to the rack. An offer
-   with no eligible die is no offer.
-   *Example.* You price apples $4 and mangoes $7. Two apples and a mango cost a customer $15; three apples cost $12.
-   A customer whose card pays only $3 an apple takes none of your apples.
-3. **Rush.** The customers are settled one at a time in row order. A customer buys from ONE stall, the one with:
-   (1) the most eligible dice offered; (2) the lowest total; (3) the highest total of the numbers on those dice;
-   (4) the Haggler perk; (5) the earlier place in today's buying order. The winner is paid its total and those dice
-   leave its rack. If they fill every piece on the card it also keeps the card, with its stars; a part order pays
-   cash only. Every other die on that card goes back to its stall's rack (and still ages tonight). A standing order
-   due today is settled after the last customer.
+   customer's card pays for it, that stall's dice of that fruit are not eligible for that customer: they are not
+   bought and go back to the rack.
+3. **Rush.** The customers are settled one at a time in row order. For each fruit on the card the customer takes as
+   many dice as it wants from ALL the eligible dice placed on it, whichever stall placed them, in this order:
+   (1) the highest number (the freshest); (2) the lowest price; (3) the Haggler perk; (4) the earlier place in
+   today's buying order. Each die bought leaves its stall's rack and pays that stall its own price for it (a Juice Bar
+   adds $1 for each Okay or Soft die it sold, a Premium Display $1 for its first Fresh die sold to that customer,
+   never from a guest). Every die not bought goes back to its stall's rack (and still ages tonight).
+   **The card.** If the dice bought fill every piece on the card, the stall that sold the MOST dice to that customer
+   keeps the card and its stars (with the Tip Jar and a favour card as before). Level on dice sold: the higher total
+   of the numbers on the dice it sold; then the lower total it was paid; then the LATER place in today's buying order.
+   A card not filled in full pays each die sold and gives no stars. A standing order due today is settled after the
+   last customer.
+   *Example.* Aisyah wants 3 watermelons. Rosa (first buyer) placed a 4 and a 3 and priced watermelons $4; Raj placed a
+   4 at $5; Kiki placed three 2s at $3. Aisyah takes the two 4s (Rosa's first: cheaper), then Rosa's 3. Rosa is paid
+   $8 for two dice, Raj $5 for one; Kiki's 2s go back. Rosa sold the most, so she keeps the card and its stars.
 
 **Market Days and standing orders (PLAN-149).** Day 3 and Day 6 are Market Days; the lorry still comes. In the morning
 the next card of the order deck (8 cards: 2 for each fruit) is turned over: it wants dice of one fruit, 3 at 2 or 3
@@ -561,7 +567,7 @@ brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
   then the earlier place in today's buying order. The winner puts the stake down at once. Then every bid is shown to
   all. If nobody bids, the order is gone.
 - **Deliver.** On the due day the order is one more card at the end of the row, extra to the customers. Only its
-  holder may place dice on it, one a turn in the Offer step like on any card: ripe Fresh or Okay dice of its fruit,
+  holder may place dice on it in its Offer turn like on any card: ripe Fresh or Okay dice of its fruit,
   never more than it wants. Order dice get no price in the Price step and no rival can take the order.
 - **Settle.** Each die delivered is paid the winning bid, whatever the day's event; no Juice Bar tip and no Premium
   Display bonus. Every die the order wanted: the stake comes back and the holder keeps the order card with its stars

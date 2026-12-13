@@ -12,7 +12,7 @@ import {
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
   decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn, handLimit, upgradeCost,
-  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt, diceOrderCard, lorryLoadOf,
+  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt, diceOrderCard, lorryLoadOf, pooledFreshness,
   type Action, type Ask, type FruitPrices, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
 import { Rng } from './rng';
@@ -720,6 +720,14 @@ export const DICE_AI = {
   /** In the Offer step: what a rival who could still reach its number of dice on a customer counts for, next to one
    *  who already has (1), by level. */
   rivalReach: { easy: 0, normal: 0.35, hard: 0.5 } as Record<Level, number>,
+  /** PLAN-150, the pooled rule: of each rival still to place, the dice the computer counts on being ahead of its own on
+   *  a customer (times `rivalReach`). */
+  pooledLater: 0.5,
+  /** ... and the least a die must add to a position to be put out. */
+  pooledMargin: 0.25,
+  /** ... and the share of what a die is worth kept that the computer counts against offering it. A die not bought goes
+   *  back on the rack, so offering costs less than under the one-stall rule. */
+  pooledKeep: 0,
   /** A die kept for a later day is worth this share of an average card price for its fruit ... */
   keep: 0.35,
   /** ... and this share of tomorrow's regular's price (and of the star it helps to win) when that card wants it. */
@@ -1340,6 +1348,7 @@ function diceKeep(v: GameState, d: Die, lv: (typeof DICE_LEVEL)[Level], st: Dice
 interface DiceBid { customer: number; adds: Die[]; value: number }
 
 function diceWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): DiceBid | null {
+  if (diceRules(v.config).selling === 'pooled') return dicePooledWeigh(v, p, c, free, lv, st);
   const mine = placedBy(v, p, c.id);
   const card: DiceCard = { id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 };
   const open = (who: number): DiceCard => ({ ...card, wants: c.wants.map((w) => ({ ...w, qty: w.qty - placedBy(v, who, c.id).filter((x) => x.fruit === w.fruit).length })) });
@@ -1369,6 +1378,63 @@ function diceWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeo
   let value = ((pays * (against > 0 ? DICE_AI.contestedAsk : 1) + stars) * diceLean(st, card) - kept) / (1 + against);
   if (st.spread && !mine.length) value += st.spread * 2;
   return value > 0 ? { customer: c.id, adds: got, value } : null;
+}
+
+/**
+ * PLAN-150, the pooled rule: what stall `p`'s dice on customer `c` are worth, as it pictures the rush. For each fruit
+ * the customer takes the freshest dice first, from every stall; prices are secret until the Price step, so a rival's
+ * die level on freshness counts as half ahead of this stall's. A die is worth the card's price times its chance to be
+ * bought (fewer than the wanted number ahead of it: the rivals' dice already placed, and on Normal and Hard a share for
+ * the rivals still to place); the card's stars count when this stall would sell the most dice there and the dice
+ * placed by everyone fill the card; less what the dice are worth kept.
+ */
+function dicePooledWorth(v: GameState, p: number, c: Customer, dice: Die[], lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): number {
+  const rivals = v.players.map((_, r) => r).filter((r) => r !== p);
+  const later = rivals.filter((r) => !v.offerPassed?.[r] && r !== activePlayerOf(v)).length * DICE_AI.rivalReach[level(v, p)] * DICE_AI.pooledLater;
+  let pays = 0, sold = 0;
+  let rivalMost = 0;
+  for (const r of rivals) rivalMost = Math.max(rivalMost, Math.min(placedBy(v, r, c.id).length, c.wants.reduce((a, w) => a + w.qty, 0)));
+  let filled = true;
+  for (const w of c.wants) {
+    const own = dice.filter((d) => d.fruit === w.fruit).sort((a, b) => pooledFreshness(v, b.fruit, b.pos) - pooledFreshness(v, a.fruit, a.pos));
+    const theirs = rivals.flatMap((r) => placedBy(v, r, c.id).filter((x) => x.fruit === w.fruit));
+    if (own.length + theirs.length < w.qty) filled = false;
+    own.forEach((d, k) => {
+      const f = pooledFreshness(v, d.fruit, d.pos);
+      const ahead = k + theirs.reduce((a, x) => { const g = pooledFreshness(v, x.fruit, x.pos); return a + (g > f ? 1 : g === f ? 0.5 : 0); }, 0) + later;
+      const chance = Math.max(0, Math.min(1, w.qty - ahead));
+      // (a die not bought goes back on the rack: only a sold die gives up what it is worth kept)
+      pays += chance * (cardPrice(v, c, d.fruit) - DICE_AI.pooledKeep * diceKeep(v, d, lv, st));
+      sold += chance;
+    });
+  }
+  const keep = sold > rivalMost + 0.25 ? 1 : sold >= rivalMost - 0.25 ? 0.5 : 0;
+  const stars = filled && sold > 0 ? keep * diceVpWorth(v, st) * (c.vp ?? 0) : 0;
+  return (pays + stars) * diceLean(st, { id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 });
+}
+const activePlayerOf = (v: GameState): number => v.order[v.offerTurn ?? -1] ?? -1;
+
+/** PLAN-150, the pooled rule: stall `p`'s best next dice on customer `c`: what they add to the dice it has there. */
+function dicePooledWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): DiceBid | null {
+  const mine = placedBy(v, p, c.id).map((x) => ({ fruit: x.fruit, pos: x.pos }));
+  const card: DiceCard = { id: c.id, wants: c.wants.map((w) => ({ ...w, qty: w.qty - mine.filter((x) => x.fruit === w.fruit).length })), pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 };
+  // the freshest dice first: freshness decides before price
+  const { got } = diceTake(v, cloneStock(free), card, true);
+  if (!got.length) return null;
+  const now = mine.length ? dicePooledWorth(v, p, c, mine, lv, st) : 0;
+  // the dice that add something, one at a time (a die no one would buy is not put out)
+  const adds: Die[] = [];
+  let value = now;
+  for (const d of got) {
+    const w = dicePooledWorth(v, p, c, [...mine, ...adds, d], lv, st);
+    if (w <= value + DICE_AI.pooledMargin) continue;
+    adds.push(d);
+    value = w;
+  }
+  if (!adds.length) return null;
+  let gain = value - now;
+  if (st.spread && !mine.length) gain += st.spread * 2;
+  return gain > 0 ? { customer: c.id, adds, value: gain } : null;
 }
 
 /** PLAN-149: the standing order stall `p` holds, as a card to buy for (null: it holds none, or it is past). */
@@ -1749,9 +1815,58 @@ function dicePrices(v: GameState, p: number): FruitPrices {
   const tables = mine.map((c) => ({
     c,
     kinds: FRUITS.filter((f) => placedBy(v, p, c.id).some((x) => x.fruit === f)),
-    rivals: others(c).map((r) => ({ r, offers: picture(r, c) })),
+    rivals: rules.selling === 'pooled' ? [] : others(c).map((r) => ({ r, offers: picture(r, c) })),
     seen: new Map<string, number>(),
   }));
+  // PLAN-150, the pooled rule: each rival's price for a fruit, pictured as a spread (as above) the computer reads
+  // die by die: a rival die level on freshness is ahead of this stall's when its price is lower (or level, and the
+  // rival wins the tie), and out of the running when priced above what the card pays.
+  const pooled = rules.selling === 'pooled';
+  const spread = (r: number, c: Customer, f: FruitId): { from: number; to: number } => {
+    const most = Math.max(low, fruitPriceMax(v, r, f));
+    let lo = 0, hi = 1;
+    if (lv.model) {
+      const whole = c.wants.every((w) => placedBy(v, r, c.id).filter((x) => x.fruit === w.fruit).length >= w.qty);
+      hi = (last ? DICE_AI.rivalAskLast : !whole ? DICE_AI.rivalAsk : diceRich(v, r) ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp)[1];
+      const h = habit(r);
+      if (h !== null) { const move = (h - (lo + hi) / 2) * DICE_AI.rivalHabit; lo = Math.max(0, Math.min(1, lo + move)); hi = Math.max(lo, Math.min(1, hi + move)); }
+    }
+    const from = Math.max(low, Math.min(most, Math.round(most * lo)));
+    return { from, to: Math.max(from, Math.min(most, Math.round(most * hi))) };
+  };
+  /** The chance a price drawn from `sp` is below `u` (`tie`: what a level price counts), and that it is eligible. */
+  const below = (sp: { from: number; to: number }, u: number, tie: number, pays: number): number => {
+    let k = 0;
+    const n = sp.to - sp.from + 1;
+    for (let a = sp.from; a <= sp.to; a++) if (!(rules.ceiling === 'out' && a > pays)) k += a < u ? 1 : a === u ? tie : 0;
+    return k / n;
+  };
+  const eligible = (sp: { from: number; to: number }, pays: number): number => (rules.ceiling === 'out' ? Math.max(0, Math.min(sp.to, pays) - sp.from + 1) / (sp.to - sp.from + 1) : 1);
+  const pooledWorth = (c: Customer, o: ReturnType<typeof offerAt>, set: FruitPrices): number => {
+    let pays = 0, sold = 0, filled = true;
+    let rivalMost = 0;
+    for (const r of others(c)) rivalMost = Math.max(rivalMost, placedBy(v, r, c.id).length);
+    for (const w of c.wants) {
+      const own = o.dice.filter((d) => d.fruit === w.fruit).sort((a, b) => pooledFreshness(v, b.fruit, b.pos) - pooledFreshness(v, a.fruit, a.pos));
+      const card = cardPrice(v, c, w.fruit);
+      const u = Math.min(set[w.fruit] ?? card, rules.ceiling === 'cap' ? card : Infinity);
+      const theirs = others(c).flatMap((r) => placedBy(v, r, c.id).filter((x) => x.fruit === w.fruit).map((x) => ({ r, g: pooledFreshness(v, x.fruit, x.pos), sp: spread(r, c, w.fruit) })));
+      if (own.length + theirs.length < w.qty) filled = false;
+      own.forEach((d, k) => {
+        const g = pooledFreshness(v, d.fruit, d.pos);
+        const ahead = k + theirs.reduce((a, x) => a + (x.g > g ? eligible(x.sp, card) : x.g === g ? below(x.sp, u, ahead2(x.r) ? 1 : 0, card) : 0), 0);
+        const chance = Math.max(0, Math.min(1, w.qty - ahead));
+        const juice = pl.upgrades.includes('juicebar') && stageAt(d.fruit, d.pos) !== 'fresh' ? rules.juiceTip : 0;
+        pays += chance * ((u + juice) * dollar - diceKeep(v, d, lv, st));
+        sold += chance;
+      });
+    }
+    const keep = sold > rivalMost + 0.25 ? 1 : sold >= rivalMost - 0.25 ? 0.5 : 0;
+    const tip = pl.trait === 'favourite' ? rules.tipJar * dollar : 0;
+    return pays + (filled && sold > 0 ? keep * (vpW * (c.vp ?? 0) + tip) : 0) + (o.premium && sold > 0 ? o.premium * dollar * Math.min(1, sold) : 0);
+  };
+  /** A rival level with this stall on freshness and price takes the die when it is ahead in the tie-breaks. */
+  const ahead2 = (r: number): boolean => !ahead(r);
   /** What these prices are worth on one customer. */
   const worth = (t: (typeof tables)[number], set: FruitPrices): number => {
     const key = t.kinds.map((f) => set[f]).join('/');
@@ -1759,7 +1874,9 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     if (known !== undefined) return known;
     const o = offerAt(v, p, t.c.id, set);
     let value = 0;
-    if (o.dice.length) {
+    if (pooled) {
+      value = o.dice.length ? pooledWorth(t.c, o, set) : 0;
+    } else if (o.dice.length) {
       const total = o.dice.reduce((a, d) => a + dieAt(d.pos), 0);
       let win = 1;
       for (const { r, offers } of t.rivals) {
