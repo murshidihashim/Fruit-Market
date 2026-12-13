@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, diceAction } from '../src/engine/ai';
 import { EVENT_CARDS, FRUITS, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
   dieAt, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, fruitAskOf, fruitPriceMax, fruitPricingOn, newGame, offerAt, offerCustomers, passOffer,
   placeDie, placedBy, priceFruits, publicView, rackHidden, rowCustomers, servingCustomers, staleDiceGame, submitAsks, submitPrices, validateFruitPrices, vpOf,
   type Customer, type DiceOverrides, type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -22,12 +22,12 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 /** The four set-ups a simulation compares: A is the mode as it was before PLAN-145 (and so before every later rule:
  *  it alone turns PLAN-148 and PLAN-149 back). B, C and D are today's rules with only the two PLAN-145 switches set. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150 },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 },
   B: { hiddenRacks: true, fruitPricing: false },
   C: { hiddenRacks: false, fruitPricing: true },
   D: { hiddenRacks: true, fruitPricing: true },
@@ -185,8 +185,8 @@ describe('PLAN-145, one price per fruit: the Price step', () => {
     const bake = table(['Aiman'], [{ apple: [6, 5] }, {}], {}, (x) => { x.event = event('bakeOff'); });
     const guest = servingCustomers(bake).find((c) => c.guest)!;
     const both = offer(bake, { 0: [[101, 'apple', 6], [guest.id, 'apple', 5]] });
-    expect(cardPrice(both, guest, 'apple')).toBe(DICE_RULES.guestPay.apple);
-    expect(fruitPriceMax(both, 0, 'apple')).toBe(DICE_RULES.guestPay.apple);
+    expect(cardPrice(both, guest, 'apple')).toBe(DICE_BEFORE_151.guestPay.apple);
+    expect(fruitPriceMax(both, 0, 'apple')).toBe(DICE_BEFORE_151.guestPay.apple);
   });
   it('the one-price-per-customer action is refused; with the switch off the unit prices are refused instead', () => {
     const put: Record<number, Put[]> = { 0: [[101, 'apple', 6]] };
@@ -355,8 +355,8 @@ describe('PLAN-145, one price per fruit: who a customer buys from, and what a sa
     };
     const shown = make(true);
     // it raises no ceiling: the range is the cards' own prices
-    expect(fruitPriceMax(shown.s, 0, 'watermelon')).toBe(DICE_RULES.guestPay.watermelon);
-    expect(validateFruitPrices(shown.s, 0, { watermelon: DICE_RULES.guestPay.watermelon + 1 })).toMatch(/more than/);
+    expect(fruitPriceMax(shown.s, 0, 'watermelon')).toBe(DICE_BEFORE_151.guestPay.watermelon);
+    expect(validateFruitPrices(shown.s, 0, { watermelon: DICE_BEFORE_151.guestPay.watermelon + 1 })).toMatch(/more than/);
     expect(offerAt(shown.s, 0, 101, { watermelon: 4 })).toMatchObject({ ask: 12, premium: 2, complete: true });
     expect(offerAt(shown.s, 0, shown.guest.id, { watermelon: 4 })).toMatchObject({ ask: 4, premium: 0 });
     expect(offerAt(make(false).s, 0, 101, { watermelon: 4 }).premium).toBe(0);
@@ -677,11 +677,13 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   };
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 6 (PLAN-150), and a version-5, 4, 3 or 2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(6);
+  it('the mode\'s version is 7 (PLAN-151), and a version-6, 5, 4, 3 or 2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(7);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(6);
+    expect(now.diceVersion).toBe(7);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 6 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 6, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 5 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 5, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 4 })).toBe(true);

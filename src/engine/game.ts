@@ -215,12 +215,13 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  7: PLAN-151 (customer cards and guests pay $2 more a die; one customer fewer a day from 3 stalls).
  *  6: PLAN-150 (one Offer turn each, in reverse buying order; a customer buys from every stall, freshest first).
  *  5: PLAN-149 (leftover cash turns into stars at the end, starting cash by Day 1 buying order, all 20 events, and the
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 6;
+export const DICE_VERSION = 7;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -284,7 +285,7 @@ export interface DiceSettings {
    *  did not bring stays away. */
   supplyShift: Record<FruitId, number>;
   /** Added to what a customer card pays for a die of each fruit, after `priceTable` (never a guest's fixed price; never
-   *  below $1). A simulation's lever: 0 by default. */
+   *  below $1). PLAN-151: $2 for every fruit (the rule); 0 before it. */
   priceShift: Record<FruitId, number>;
   /** The mode's own customer prices: for a fruit, what a Dice Market card pays in place of the standard card's price
    *  (standard price to Dice Market price). The cards of a Dice Market game carry these prices (see `customerCards`). */
@@ -305,6 +306,11 @@ export interface DiceSettings {
   /** The regular plus the walk-ins never pass the number of stalls plus this, whatever the event (a guest joins the end
    *  all the same). */
   rowExtra: number;
+  /** PLAN-151: walk-ins taken off every day's crowd (before an event's change), at tables of `fewerFrom` stalls or more.
+   *  1 (the rule): one customer fewer than the number of stalls; 0 before it. */
+  fewerCustomers: number;
+  /** PLAN-151: the smallest table `fewerCustomers` applies to. 3 (the rule): a 2-stall table keeps 2 customers a day. */
+  fewerFrom: number;
   /** The lowest asking price for a customer. */
   minAsk: number;
   /** Premium Display: the highest asking price rises by this for each Fresh die offered (never for a guest). */
@@ -384,14 +390,14 @@ export const DICE_RULES: DiceSettings = {
   topUp: 4,
   supplyMult: 1,
   supplyShift: { blueberry: 1, watermelon: 1, apple: 1, mango: 0 },
-  priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  priceShift: { blueberry: 2, watermelon: 2, apple: 2, mango: 2 },
   priceTable: {
     blueberry: { 4: 3, 5: 3, 6: 4 },
     watermelon: { 5: 4, 6: 4, 7: 5, 8: 5 },
     apple: { 5: 4, 6: 4, 7: 5, 8: 5 },
     mango: { 10: 6, 11: 7, 12: 7, 13: 8 },
   },
-  guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+  guestPay: { blueberry: 7, watermelon: 8, apple: 8, mango: 12 },
   cost: {
     blueberry: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
     watermelon: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
@@ -404,6 +410,8 @@ export const DICE_RULES: DiceSettings = {
   rack: 8,
   handcartRack: 10,
   rowExtra: 2,
+  fewerCustomers: 1,
+  fewerFrom: 3,
   minAsk: 1,
   premiumAsk: 1,
   juiceTip: 1,
@@ -427,6 +435,14 @@ export const DICE_RULES: DiceSettings = {
 /** PLAN-150: what a game sets in `GameConfig.diceRules` to play the Offer step and the rush as release 1.42.0 does
  *  (one die a turn in buying order; a customer buys from one stall). For tests and simulations. */
 export const DICE_BEFORE_150 = { offerTurns: 'rounds', offerOrder: 'buying', selling: 'one' } as const;
+
+/** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
+ *  guests $2 cheaper a die; one customer per stall at every table). For tests and simulations. */
+export const DICE_BEFORE_151 = {
+  fewerCustomers: 0,
+  priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
+  guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+} as const;
 
 /** PLAN-149: what a game sets in `GameConfig.diceRules` to play by the rules before that package's first step (cash
  *  only breaks ties, every stall starts with `startCash`, 11 events). For tests and simulations. */
@@ -1073,8 +1089,13 @@ export function scaledWalkIns(k: number, stalls: number): number {
 export function walkInsOn(s: GameState, day: number, event: EventCard | null): number {
   const n = s.players.length;
   void day;
-  // Dice Market 2.0: one customer per stall at every table (6 at 6 stalls), and an event's change within the row limit.
-  if (diceOn(s.config)) return Math.max(0, Math.min(rowCap(s) - 1, n - 1 + scaledWalkIns(event?.walkIns ?? 0, n)));
+  // Dice Market 2.0: one customer per stall (6 at 6 stalls); PLAN-151: `fewerCustomers` fewer from `fewerFrom` stalls;
+  // then an event's change, within the row limit.
+  if (diceOn(s.config)) {
+    const r = diceRules(s.config);
+    const fewer = n >= r.fewerFrom ? r.fewerCustomers : 0;
+    return Math.max(0, Math.min(rowCap(s) - 1, n - 1 - fewer + scaledWalkIns(event?.walkIns ?? 0, n)));
+  }
   return Math.max(0, Math.min(ROW_CAP - 1, Math.min(n, ROW_CAP) - 1 + scaledWalkIns(event?.walkIns ?? 0, n)));
 }
 

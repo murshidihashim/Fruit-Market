@@ -454,7 +454,8 @@ above, and the rules version stays 20 (the mode is not played online). A Dice Ma
 and earns no stamps. PLAN-147 and PLAN-148 turned today's walk-ins face down while buying and ended the market's
 carry-over. PLAN-149 added cash that counts as stars, starting cash by buying order, Market Days with standing orders,
 all 20 events, Scout and secret favour hands (release 1.42.0). PLAN-150 gave each stall one Offer turn, last buyer
-first, and let a customer buy from several stalls, freshest dice first. A Dice Market game left unfinished under older rules
+first, and let a customer buy from several stalls, freshest dice first. PLAN-151 made every customer pay $2 more a die
+and brought one customer fewer a day from 3 stalls, so that more stalls meet on the same customers and price counts. A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; when a card is filled in full, the stall that
@@ -498,16 +499,16 @@ An event may add or take off $1; a Bargain Hunter's first die of the day costs $
 Lorry delivers at Okay, for the Okay price. In buying order each stall takes one whole turn and may buy up to 4 dice
 (5 with a Handcart, 1 more with Big Basket) while it has rack space and cash. Everything bought is public.
 
-**Customers.** One for each stall before events: 1 expected customer and one walk-in for every other stall (so 6 at
-6 stalls). An event may add or remove walk-ins; the row never holds more than the number of stalls plus 2, and a
+**Customers.** One for each stall before events, less one from 3 stalls (PLAN-151): 1 expected customer and one
+walk-in for every other stall but one (so 2 at 2 stalls, 2 at 3, 3 at 4, 4 at 5, 5 at 6). An event may add or remove walk-ins; the row never holds more than the number of stalls plus 2, and a
 guest joins the end. Today's walk-ins lie face down while the stalls buy: a back shows which fruits the card wants,
 not how many, how fresh, the price or the stars. They turn face up when buying ends (PLAN-147). A walk-in you were
 shown (Sharp Ears, Gossip, Scout) stays face up for you. Days 1 and 2 have no customer who wants a mango.
 Premium customers take Fresh dice only, Everyday take Fresh or Okay, Bargain take any die. The deck has 48 cards:
-the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a blueberry pays $3 or
-$4, a watermelon or an apple $4 or $5, a mango $6 to $8 (standard price to Dice Market price: blueberry 4, 5, 6 to
-3, 3, 4; watermelon and apple 5, 6, 7, 8 to 4, 4, 5, 5; mango 10, 11, 12, 13 to 6, 7, 7, 8). A guest pays a fixed $5
-a blueberry, $6 a watermelon or an apple and $10 a mango. A card a stall has won never comes back; the others are
+the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a blueberry pays $5 or
+$6, a watermelon or an apple $6 or $7, a mango $8 to $10 (standard price to Dice Market price: blueberry 4, 5, 6 to
+5, 5, 6; watermelon and apple 5, 6, 7, 8 to 6, 6, 7, 7; mango 10, 11, 12, 13 to 8, 9, 9, 10; PLAN-151 added $2 to
+each). A guest pays a fixed $7 a blueberry, $8 a watermelon or an apple and $12 a mango. A card a stall has won never comes back; the others are
 shuffled again when the deck runs out. If no card is left, the day has fewer customers.
 
 **Stars on the cards.** Every card starts at 1 star. Add 1 for a big order (four fruits, or three of one kind), 1 for

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { DICE_AI, aiActFor, aiStep, diceAction, diceOrderBid, diceOrderPlan, dicePurchase } from '../src/engine/ai';
 import { EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, ORDER_CARDS, orderQty, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149C, DICE_BEFORE_150, DICE_RULES, activePlayer, beginBuying, bidOrder, buy, canBidOrder, canPlaceDie, count, diceOrderCard, diceRules, emptyStock, endBuyTurn,
+  DICE_BEFORE_149C, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, beginBuying, bidOrder, buy, canBidOrder, canPlaceDie, count, diceOrderCard, diceRules, emptyStock, endBuyTurn,
   finishReveal, heldStake, isDraftNight, isMarketDay, legalCustomers, lorryLoadOf, newGame, offerCustomers, orderDueDay, orderDueToday, orderPlaced, orderStake,
   passOffer, placeCards, placeDie, priceFruits, publicView, rowCustomers, staleDiceGame, starsOf, submitPrices, vpOf, winners,
   type GameConfig, type GameState, type Stock,
@@ -17,7 +17,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
@@ -130,16 +130,16 @@ describe('PLAN-149 Market Days: the switches, and the game as it was with either
     it(`${n} stalls, seed ${seed}${full ? ', perks and upgrades on' : ''}: the same game to the last field with the switch off`, () => {
       const base = { upgrades: full, core: !full };
       // the set-up's own switch off ...
-      const a = play(config(n, seed, { ...base, marketDays: false, diceRules: DICE_BEFORE_150 }));
+      const a = play(config(n, seed, { ...base, marketDays: false, diceRules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } }));
       expect(a.players.map((p) => p.cash)).toEqual(cash);
       expect(a.players.map((_, p) => vpOf(a, p))).toEqual(vp);
       expect(print(a)).toBe(hash);
       // ... or the rule's switch off with the set-up's on
-      const b = play(config(n, seed, { ...base, marketDays: true, diceRules: { ...DICE_BEFORE_149C, ...DICE_BEFORE_150 } }));
+      const b = play(config(n, seed, { ...base, marketDays: true, diceRules: { ...DICE_BEFORE_149C, ...DICE_BEFORE_150, ...DICE_BEFORE_151 } }));
       expect(print(b)).toBe(hash);
       expect(a.log.some((l) => /standing order/.test(l))).toBe(false);
       // and with both on it is another game: a standing order was announced
-      const c = play(config(n, seed, { ...base, marketDays: true, diceRules: DICE_BEFORE_150 }));
+      const c = play(config(n, seed, { ...base, marketDays: true, diceRules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } }));
       expect(print(c)).not.toBe(hash);
     });
   }
@@ -440,7 +440,7 @@ describe('PLAN-149 standing orders: delivery on the due day', () => {
 
   it('only the holder may place on it: ripe dice of its fruit, Fresh or Okay, one a turn, never more than it wants', () => {
     // apple track: 0 Soft, 1 Okay, 2 to 5 Fresh. (One die a turn: the Offer step as it was before PLAN-150.)
-    const { s, holder } = dueDay(4, 8, 'apple', 3, 2, { apple: [1, 2, 0, 0, 0, 3], watermelon: [0, 0, 0, 2], mango: [0, 0, 1, 0, 1] }, { rules: DICE_BEFORE_150 });
+    const { s, holder } = dueDay(4, 8, 'apple', 3, 2, { apple: [1, 2, 0, 0, 0, 3], watermelon: [0, 0, 0, 2], mango: [0, 0, 1, 0, 1] }, { rules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
     const card = diceOrderCard(s)!;
     expect(activePlayer(s)).toBe(holder);
     expect(canPlaceDie(s, holder, card.id, 'apple', 5)).toBeNull();

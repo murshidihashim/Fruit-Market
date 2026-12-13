@@ -5,7 +5,7 @@
 import { FRUIT, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { LANES } from './boardModel';
-import { diceExtrasWords, diceFavourWords, diceMarketDays, diceOrderBidWords, diceOrderDeliverWords, diceOrderMangoWords, diceOrderStarWords, diceStartWords, diceWinWords } from './diceWords';
+import { diceCrowdWords, diceExtrasWords, diceFavourWords, diceMarketDays, diceOrderBidWords, diceOrderDeliverWords, diceOrderMangoWords, diceOrderStarWords, diceStartWords, diceWinWords } from './diceWords';
 
 /** The number a fruit's die shows when the lorry brings it (its ripe days, and for a fruit that comes Green its green days). */
 const arrives = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
@@ -40,7 +40,7 @@ export function DiceHowTo() {
       <ul>{LANES.map((f) => <li>{R.marketCarry ? cost(f) : costToday(f)}</li>)}</ul>
       <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} {diceStartWords()} From Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
       <h3 class="ht-h3">Customers</h3>
-      <p>One customer for each stall, before events. A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
+      <p>{diceCrowdWords()} A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       {R.walkInsDown && <p>Walk-ins are <b>face down</b> while the stalls buy: a card's back shows only which fruits it wants, not how many, the price or the stars. They are turned face up when buying ends.</p>}
       <h3 class="ht-h3">Offer</h3>
       {R.offerTurns === 'once'

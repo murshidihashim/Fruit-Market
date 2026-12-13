@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
 import {
-  DICE_BEFORE_150, activePlayer, applyAction, beginBuying, finishReveal, newGame, priceFruits, publicView, rowCustomers,
+  DICE_BEFORE_150, DICE_BEFORE_151, activePlayer, applyAction, beginBuying, finishReveal, newGame, priceFruits, publicView, rowCustomers,
   type GameConfig, type GameState, type RushOffer,
 } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
@@ -251,7 +251,7 @@ describe('the rivals\' pricing line is one line that Lock prices never cuts', ()
 
 describe('the Offer step\'s line of rivals is one line on every screen', () => {
   // The Offer step of release 1.42.0 (one die a turn): the line's lengths below were measured on it.
-  const at = (n: number) => publicView(playTo(config(n, 3, { diceRules: DICE_BEFORE_150 }), (s) => s.phase === 'stall' && activePlayer(s) === 0), 0);
+  const at = (n: number) => publicView(playTo(config(n, 3, { diceRules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } }), (s) => s.phase === 'stall' && activePlayer(s) === 0), 0);
   const draw = (n: number, wide: number) => toStaticHtml(h(OfferLine, { s: at(n), viewer: 0, shared: false, placed: () => 1, wide }));
   it('the names are written out where they fit; otherwise each stall is its mark, its dice and a count of who still places', () => {
     const two = draw(3, 390);

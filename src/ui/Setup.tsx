@@ -12,7 +12,7 @@
 import { useMemo, useRef, useState, type Dispatch, type StateUpdater } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { RIVALS, type TraitId } from '../engine/data';
-import { DICE_TRAIT_TEXT, diceMarketDayWords, diceStartWords, diceWinWords } from './diceWords';
+import { DICE_TRAIT_TEXT, diceCrowdWords, diceMarketDayWords, diceStartWords, diceWinWords } from './diceWords';
 import { DICE_RULES, type GameConfig, type Level, type PlayerConfig } from '../engine/game';
 import { Face } from './art';
 import { CardArt, StallSign } from './cards';
@@ -294,7 +294,7 @@ export const DICE_CHOICE: Required<DiceChoice> = { perks: true, upgrades: true, 
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',
-  `Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. ${diceWinWords()}`,
+  `Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. ${diceWinWords()} ${diceCrowdWords()}`,
   DICE_RULES.offerTurns === 'once'
     ? 'Offer: one turn each, the last buyer first. Place every die you want to offer on customers\' cards, then tap Done. Everyone sees a die once it is placed.'
     : 'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',

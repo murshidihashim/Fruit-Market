@@ -69,7 +69,7 @@ describe('PLAN-150: the switches', () => {
   it('are on by default, and DICE_BEFORE_150 turns all three back (the rules version stays 20: the mode is not online)', () => {
     expect([DICE_RULES.offerTurns, DICE_RULES.offerOrder, DICE_RULES.selling, DICE_RULES.pooledFresh]).toEqual(['once', 'reverse', 'pooled', 'number']);
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_150 }))).toEqual({ ...DICE_RULES, offerTurns: 'rounds', offerOrder: 'buying', selling: 'one' });
-    expect(DICE_VERSION).toBe(6);
+    expect(DICE_VERSION).toBe(7); // PLAN-151 raised it from 6
     expect(RULES_VERSION).toBe(20);
   });
 });

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DICE_PROFILES, aiStep, diceAction, dicePurchase } from '../src/engine/ai';
 import { CHARACTER_TRAIT, EVENT_CARDS, FRUITS, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_EVENTS, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, buyCost, canSubmitPrices, cardPrice, cashLeft, cashPerStar, cashStars,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_EVENTS, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, buyCost, canSubmitPrices, cardPrice, cashLeft, cashPerStar, cashStars,
   cashStarsNow, count, diceEvent, diceRules, diceStartCash, emptyStock, eventGuest, finishReveal, fruitPriceMax, marketCost, newGame, pickTrait, places, priceFruits,
   printedSupply, ranking, rowCustomers, staleDiceGame, starsOf, validateFruitPrices, vpOf, winners,
   type DiceOverrides, type GameConfig, type GameState,
@@ -77,7 +77,7 @@ describe('PLAN-149: every new switch turned back, the mode plays the game it pla
   });
   for (const [n, seed, full, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}${full ? ', perks and upgrades on' : ''}: the same game to the last field`, () => {
-      const c = config(n, seed, { ...(full ? { core: false, upgrades: true } : {}), diceRules: { ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150 } });
+      const c = config(n, seed, { ...(full ? { core: false, upgrades: true } : {}), diceRules: { ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
       const end = play(c);
       expect(end.phase).toBe('over');
       expect(end.players.map((p) => p.cash)).toEqual(cash);
@@ -600,7 +600,7 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
     it('the five guest events state what the guest pays in the mode, as the guest\'s card does', () => {
       setDiceMode(true);
       const pay = DICE_RULES.guestPay;
-      expect(pay).toEqual({ blueberry: 5, watermelon: 6, apple: 6, mango: 10 });
+      expect(pay).toEqual({ blueberry: 7, watermelon: 8, apple: 8, mango: 12 }); // PLAN-151: $2 more than PLAN-149's
       const guests = EVENT_CARDS.filter((e) => e.extra);
       expect(guests.map((e) => e.id).sort()).toEqual(['bakeOff', 'hotel', 'kenduri', 'mangoCraze', 'superfood']);
       for (const card of guests) {
@@ -615,11 +615,11 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
         // none of the standard card's prices is left in the words
         for (const w of card.extra!.wants) if (!guest.wants.some((x) => x.max === w.max)) expect(text, card.id).not.toContain(`$${w.max}`);
       }
-      expect(eventText(EVENT_CARDS[idx('superfood')])).toBe('Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries, Fresh or Okay, and pays up to $5 for each.');
-      expect(eventText(EVENT_CARDS[idx('mangoCraze')])).toBe('Customers pay $2 more for each mango. Guest: the Influencer wants 1 Fresh mango and pays up to $10.');
-      expect(eventText(EVENT_CARDS[idx('hotel')])).toBe('Guest: the Hotel Chef wants 1 apple ($6), 1 watermelon ($6) and 1 blueberry ($5), Fresh or Okay.');
-      expect(eventText(EVENT_CARDS[idx('kenduri')])).toBe('Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays up to $6 for each.');
-      expect(eventText(EVENT_CARDS[idx('bakeOff')])).toBe('Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or Okay, and pays up to $6 for each.');
+      expect(eventText(EVENT_CARDS[idx('superfood')])).toBe('Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries, Fresh or Okay, and pays up to $7 for each.');
+      expect(eventText(EVENT_CARDS[idx('mangoCraze')])).toBe('Customers pay $2 more for each mango. Guest: the Influencer wants 1 Fresh mango and pays up to $12.');
+      expect(eventText(EVENT_CARDS[idx('hotel')])).toBe('Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 blueberry ($7), Fresh or Okay.');
+      expect(eventText(EVENT_CARDS[idx('kenduri')])).toBe('Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays up to $8 for each.');
+      expect(eventText(EVENT_CARDS[idx('bakeOff')])).toBe('Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or Okay, and pays up to $8 for each.');
     });
     it('Lorry Breakdown says what the market holds', () => {
       setDiceMode(true);

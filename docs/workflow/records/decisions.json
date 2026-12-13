@@ -3947,7 +3947,7 @@
       "id": "DEC-159",
       "title": "Dice Market: higher top prices and one customer fewer a day, to give price more bite",
       "question": "How should the Dice Market make a stall's price matter more after PLAN-150?",
-      "choice": "Proposed: every customer card pays $2 more a die (guests too) and one walk-in fewer comes each day; the computers retuned to buy less; $10 a star kept unless the owner chooses $15 after measurement.",
+      "choice": "Every customer card pays $2 more a die (guests too) and one walk-in fewer comes each day from 3 stalls; 2-stall tables unchanged; $10 a star kept; computers unchanged after tuning trials.",
       "rationale": "REP-176: after PLAN-150 two in three fruits on a customer get no more dice than wanted, so price cannot decide them, and 79% of dice sell at the top price. In a scratch trial (4 stalls, 150 games) +$2 with one fewer customer raised the fruits where price decided a die from 15% to 26%, cut top-price sales to 67%, raised customers with 2+ stalls from 52% to 71% and lowered the first buyer's wins from 40% to 32%. The owner chose this option: \"ok draft PLAN-151 with +$2 and 1 fewer customer\" (a draft, not yet approval to build).",
       "impact": {
         "player": "Dice Market only, not released. Fewer customers, higher prices, more contest; unfinished Dice Market games start again.",
@@ -3957,15 +3957,16 @@
       "cost": "RM0.",
       "owner": "Murshidi",
       "approval": {
-        "status": "awaiting approval",
-        "evidence": "",
-        "date": ""
+        "status": "approved",
+        "evidence": "Owner, 2026-12-14: \"build PLAN-151, keep 2 stalls as is, keep 10\" (after the REP-176 draft: build PLAN-151; 2-stall tables keep 2 customers a day; cash stays $10 a star). Building is approved; publishing is a separate approval and has not been given.",
+        "date": "2026-12-14"
       },
-      "delivery": "not started",
+      "delivery": "implemented",
       "plan": "PLAN-151",
-      "reviewTrigger": "The owner's word to build; then the PLAN-151 measurements.",
+      "reviewTrigger": "REP-177 measurements; the owner's word on cash share, the Hard level and publishing.",
       "reports": [
-        "REP-176"
+        "REP-176",
+        "REP-177"
       ]
     }
   ],
@@ -5749,6 +5750,10 @@
     {
       "at": "2026-12-14 00:01",
       "text": "Owner asked whether price matters after PLAN-150 and for a stronger element of pricing. Measured on PLAN-150 (REP-176): price decides a die on 15% of the fruits offered at 4 stalls, 79% of dice sell at the top price, 68% of fruits get no more dice than wanted. Scratch trials of higher prices and fewer customers (no change to the game). Owner: \"ok draft PLAN-151 with +$2 and 1 fewer customer\". PLAN-151 and DEC-159 drafted, awaiting approval to build; on branch claude/sleepy-johnson-0cqncf, on top of PLAN-150. Not built, not published."
+    },
+    {
+      "at": "2026-12-14 00:39",
+      "text": "Owner: \"build PLAN-151, keep 2 stalls as is, keep 10\". PLAN-151 (DEC-159) built on branch claude/sleepy-johnson-0cqncf on top of PLAN-150: cards and guests $2 more a die, one walk-in fewer from 3 stalls, DICE_BEFORE_151, DICE_VERSION 7, words. Computers unchanged (buying and Hard knobs tried, none better). npm run verify PASS (1,915 tests). REP-177: at 4 stalls price decides a die on 26% of fruits (15%), 63% at the top price (75%), first buyer 32.2% (35.5%); Hard no longer beats Normal (T5 FAIL); cash 36 to 43% of stars. Not on main, not published."
     }
   ]
 }

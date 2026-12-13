@@ -4,10 +4,10 @@
   "problem": "After PLAN-150 price still has little bite in the Dice Market (REP-176): at 4 stalls, 68% of the fruits on a customer get no more dice than the customer wants, so every die sells whatever its price; price decides a die on 15% of them; 79% of dice sell at the card's top price. The owner asked for a stronger element of pricing and chose, from the REP-176 trial runs, top prices $2 higher with one customer fewer a day.",
   "scope": [
     "New Dice Market setting: every customer card pays $2 more for a die of each fruit (DICE_RULES.priceShift +2 for blueberry, watermelon, apple and mango); a guest's fixed price also +2 so guests keep their place against the cards",
-    "New Dice Market setting: one walk-in fewer every day (customers a day = number of stalls - 1 + the event's change, never below the expected customer), within the row limit",
+    "New Dice Market setting: one walk-in fewer every day from 3 stalls (fewerCustomers 1, fewerFrom 3), within the row limit; a 2-stall table keeps 2 customers a day (owner)",
     "DICE_BEFORE_151 turns both back to PLAN-150; DICE_VERSION 7 (unfinished Dice Market games start again); rules version stays 20",
-    "Computers: buy for fewer customers (less fruit left to spoil) and price against more rivals; retune only DICE_AI knobs and check the levels still order Hard > Normal > Easy",
-    "Measure $10 against $15 of cash a star, and report it; change cashPerStar only with the owner's word",
+    "Computers: buy for fewer customers and price against more rivals; retune only DICE_AI knobs if a setting earns more stars, and check the levels still order Hard > Normal > Easy",
+    "Cash per star stays $10 (owner); not changed or measured further",
     "Words: RULES.md (Dice Market prices and customers), How to play, set-up summary; screens read the numbers from the rules, so no layout change expected",
     "Tests for both settings and the switch back; simulation at 2, 4 and 6 stalls against PLAN-150 (REP-176 numbers are a scratch trial, not the build)"
   ],
@@ -21,49 +21,50 @@
     {
       "id": "T1",
       "text": "Both settings built, on by default; DICE_BEFORE_151 plays PLAN-150 to the last field",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "tests/dice-plan151.test.ts (12 tests: defaults, switch back, customers at 2 to 6 stalls, events, card and guest prices, words; five whole games pinned against the PLAN-150 code fb2fb6e)"
     },
     {
       "id": "T2",
       "text": "Lint, type check and the whole test suite (npm run verify)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-14: records, lint, types, 1,915 tests, build"
     },
     {
       "id": "T3",
       "text": "At 4 stalls (computer-only, 600 games): price decides a die on at least 22% of the fruits offered, and under 70% of dice sell at the top price",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "REP-177: price decided a die on 25.6% of fruits (200 games), 62.7% of dice at the top price (600 games)"
     },
     {
       "id": "T4",
       "text": "At 4 stalls the Day 1 first buyer wins no more than under PLAN-150; at 2 and 6 stalls reported, with fruit wasted at the market",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "REP-177: Day 1 first buyer 35.5% to 32.2% at 4 stalls (600 games); 2 stalls 63% to 57%, 6 stalls 19.9% to 19.6%; wasted fruit reported"
     },
     {
       "id": "T5",
       "text": "Computers: the better level wins more (3 stalls, 150 games)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "FAIL",
+      "evidence": "REP-177: 3 stalls, 450 games: Hard 38.8%, Normal 43.2%, Easy 17.9% (PLAN-150, 300 games: 47.5 / 41.2 / 11.3). Five Hard knobs tried, none moved it"
     },
     {
       "id": "T6",
       "text": "npm run verify:full, play by a person, a real phone",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "FAIL",
+      "evidence": "npm run verify:full 2026-12-14: every browser step PASS (solo, league, one phone, online with leaver and reconnect, quick match; leaks 0) except the performance budget (longest task 338 ms > 200, slow frames 2.9 > 2 a hundred), which plays the standard game PLAN-151 does not touch. On the same machine the PLAN-150 build failed it too (355 ms, opening 688 ms); PLAN-151 alone 330 to 344 ms. CI decides. Play by a person and a real phone NOT RUN"
     }
   ],
   "approval": {
-    "status": "awaiting approval",
-    "evidence": "",
-    "date": ""
+    "status": "approved",
+    "evidence": "Owner, 2026-12-14: \"build PLAN-151, keep 2 stalls as is, keep 10\" (after the REP-176 draft: build PLAN-151; 2-stall tables keep 2 customers a day; cash stays $10 a star). Building is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-14"
   },
-  "delivery": "not started",
-  "build": "not started (to build on PLAN-150, branch claude/dice-pooled-offers)",
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-150, claude/dice-pooled-offers fb2fb6e)",
   "reports": [
-    "REP-176"
+    "REP-176",
+    "REP-177"
   ],
   "decisions": [
     "DEC-159"

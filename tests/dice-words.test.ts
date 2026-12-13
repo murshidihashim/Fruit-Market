@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { autoplay } from '../src/engine/ai';
 import { RIVALS, TRAITS, lookOf, type TraitId } from '../src/engine/data';
-import { DICE_BEFORE_150, DICE_RULES, beginBuying, newGame, winners, type GameConfig, type GameState } from '../src/engine/game';
+import { DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, beginBuying, newGame, winners, type GameConfig, type GameState } from '../src/engine/game';
 import { closingLeftovers, gameRecap, overnightLines } from '../src/engine/story';
 import { StallSign, toStaticHtml } from '../src/ui/cards';
 import { DICE_TRAIT_TEXT } from '../src/ui/diceWords';
@@ -41,7 +41,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
 const ctx = { myBuyTurn: false, boughtToday: 0, pricing: false, picker: false, evening: false };
 /** Finished Dice Market games played by the computers (seat 0 too). */
 // Release 1.42.0's rush (a customer buys from one stall): the words below were written for it ...
-const finished = [11, 12, 13, 14, 15, 16].map((seed) => autoplay(newGame(config(4, seed, { diceRules: DICE_BEFORE_150 }))));
+const finished = [11, 12, 13, 14, 15, 16].map((seed) => autoplay(newGame(config(4, seed, { diceRules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } }))));
 // ... and PLAN-150's pooled rush (the game's own rules).
 const finishedPooled = [11, 12, 13, 14, 15, 16].map((seed) => autoplay(newGame(config(4, seed))));
 
