@@ -5687,6 +5687,10 @@
     {
       "at": "2026-12-13 07:09",
       "text": "PLAN-149 built on the branch (REP-174): the owner's seven decisions, RULES.md, 215 new tests, baseline simulation of 2,000 games per table size. npm run verify PASS (1,889 tests). npm run verify:full FAIL on the performance budget alone in the lead's run (252 ms against 200); the previous build passed 2 of 3 runs of that check on the same machine and this build 0 of 3, cause not found. Secrecy, identity, saves, browser play PASS; play by a person NOT RUN. Measured: seat cash moves the first buyer's edge 4 to 5 points only; every upgrade loses stars on a same-seed test; mango standing orders nearly never happen. Nothing retuned; not published."
+    },
+    {
+      "at": "2026-12-13 08:52",
+      "text": "Owner, 2026-12-13, after REP-174: \"proceed as reccomended to push it live\". Read as approval to publish PLAN-147, PLAN-148 and PLAN-149 as release 1.42.0 once the speed check is cleared, as REP-174 recommended. Speed check: the step alone passed twice on a quiet machine with this build (122 and 133 ms; previous build 151 ms; it had failed at 252 ms in the lead's full run while leftover test servers were running), engine timing identical to the previous build step by step; GitHub CI on the pull request decides. Balance decisions of REP-174 section 6 stay open; nothing retuned. Release candidate 1.42.0 prepared."
     }
   ]
 }

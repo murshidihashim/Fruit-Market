@@ -453,7 +453,7 @@ A set-up choice for games against the computers and Pass & Play (Dice Market 2.0
 above, and the rules version stays 20. A Dice Market game sends no match record, is not counted in the stall's records
 and earns no stamps. PLAN-147 and PLAN-148 turned today's walk-ins face down while buying and ended the market's
 carry-over. PLAN-149 added cash that counts as stars, starting cash by buying order, Market Days with standing orders,
-all 20 events, Scout and secret favour hands (not released yet). A Dice Market game left unfinished under older rules
+all 20 events, Scout and secret favour hands (release 1.42.0). A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; the stall that fills a whole card keeps the card
