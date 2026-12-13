@@ -41,8 +41,8 @@
     {
       "id": "T4",
       "text": "npm run verify:full",
-      "result": "NOT RUN",
-      "evidence": "Runs in GitHub CI on the pull request to main; recorded in the decision history when it finishes. On the build machine the performance budget step is unsteady for this build and the previous one alike: lead's full run failed on it (252 ms against 200), a later run of the step alone passed at 122 ms; every other step passed with 0 leaks"
+      "result": "PASS",
+      "evidence": "GitHub CI on pull request 52 (head 88b0386), 2026-12-13: checks (verify:full) PASS and Android build PASS"
     },
     {
       "id": "T5",
@@ -80,7 +80,7 @@
     "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-12"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/dice-walkins-face-down-179707685112190",
   "reports": [
     "REP-173",
@@ -114,5 +114,5 @@
     "All 20 event cards are in. Scout is back in the favour deck, and rival favour hands are secret",
     "Sharp Ears looks at 2 of tomorrow's walk-ins. Premium Display pays its $1 on the first Fresh die each customer buys from you"
   ],
-  "release": "1.42.0 (candidate)"
+  "release": "1.42.0"
 }

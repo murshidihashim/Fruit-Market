@@ -3859,7 +3859,7 @@
         "evidence": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given.",
         "date": "2026-12-12"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-147",
       "reviewTrigger": "The owner's word to publish; play by a person.",
       "reports": [
@@ -3885,7 +3885,7 @@
         "evidence": "Owner, 2026-12-12: \"keep face down and teach the computers to plan from card backs\" and \"make so that fruits in the wholesale market doesnt carry forward to the next day\". Built on a branch as the owner asked earlier (\"a version which doesnt need to be live\"); publishing is a separate approval and has not been given.",
         "date": "2026-12-12"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-148",
       "reviewTrigger": "The owner's answer on mangoes (REP-172 section 6); the owner's word to publish.",
       "reports": [
@@ -3910,7 +3910,7 @@
         "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
         "date": "2026-12-12"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-149",
       "reviewTrigger": "The baseline simulation; the owner's word to publish.",
       "reports": [
@@ -5691,6 +5691,10 @@
     {
       "at": "2026-12-13 08:52",
       "text": "Owner, 2026-12-13, after REP-174: \"proceed as reccomended to push it live\". Read as approval to publish PLAN-147, PLAN-148 and PLAN-149 as release 1.42.0 once the speed check is cleared, as REP-174 recommended. Speed check: the step alone passed twice on a quiet machine with this build (122 and 133 ms; previous build 151 ms; it had failed at 252 ms in the lead's full run while leftover test servers were running), engine timing identical to the previous build step by step; GitHub CI on the pull request decides. Balance decisions of REP-174 section 6 stay open; nothing retuned. Release candidate 1.42.0 prepared."
+    },
+    {
+      "at": "2026-12-13 09:37",
+      "text": "Release 1.42.0 published (PLAN-147, PLAN-148, PLAN-149): pull request 52 merged to main as 9326b5f after GitHub CI PASS (verify:full, Android build); Deploy LIVE game run 65 success; tag v1.42.0; the live page's script carries 1.42.0. Owner: \"proceed as reccomended to push it live\". Play by a person NOT RUN. Balance decisions of REP-174 section 6 remain open."
     }
   ]
 }
