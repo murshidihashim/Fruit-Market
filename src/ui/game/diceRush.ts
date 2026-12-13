@@ -20,7 +20,9 @@ export async function playDiceRush(g: GameState): Promise<void> {
   const run = ++rushNo;
   const live = () => run === rushNo;
   const done = () => { releaseStock(); holdCash(null); releaseRush(); setDiceRush(null); };
-  if (!cards.some((c) => c.offers.length > 0)) {
+  const order = g.results?.order ?? null;
+  const delivered = order ? order.qty - order.short : 0;
+  if (!cards.some((c) => c.offers.length > 0) && !delivered) {
     const t = A.tag('street', 'No sales today', 'big');
     await A.hold(DICE_RUSH.prices);
     t.remove();
@@ -40,6 +42,13 @@ export async function playDiceRush(g: GameState): Promise<void> {
       void payCash(card.winner, card.paid + card.juice + (card.premium ?? 0));
     }
     if (!A.hurried()) await A.hold(card.offers.length ? DICE_RUSH.customer : DICE_RUSH.empty);
+  }
+  // PLAN-149: the standing order due today is settled after the customers: its dice are paid, the stake comes back.
+  if (order) {
+    if (!live()) return;
+    setDiceRush(cards.length + 1);
+    if (delivered) { fx.coin(); void payCash(order.holder, delivered * order.price + order.back); }
+    if (!A.hurried()) await A.hold(DICE_RUSH.customer);
   }
   if (!live()) return;
   await A.hold(DICE_RUSH.end);

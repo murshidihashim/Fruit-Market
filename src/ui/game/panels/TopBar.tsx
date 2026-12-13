@@ -5,7 +5,7 @@
 // Rivals and their cash are in the stalls' row on the table (table.tsx RivalStall).
 import { EventIcon } from '../../art';
 import { shownCash, useCashShown } from '../../cashShown';
-import type { GameState } from '../../../engine/game';
+import { diceOn, isMarketDay, type GameState } from '../../../engine/game';
 import { diceMode } from '../../diceMode';
 import { standing } from '../../../engine/story';
 
@@ -46,6 +46,8 @@ export function TopBar({ s, viewer, onMenu, onEvent, night, on, onPeek, peeking 
   const shown = { ...s, players: s.players.map((pl, i) => ({ ...pl, cash: shownCash(i, pl.cash) })) };
   const st = standing(shown, viewer);
   const cash = shown.players[viewer].cash;
+  // PLAN-149, Dice Market: the Market Days stand out among the day counter's ticks (diceOrder.css).
+  const marketDay = (day: number) => diceOn(s.config) && isMarketDay(s, day);
   return (
     <header class="topbar tk-top">
       <div class="tk-top-row">
@@ -53,11 +55,11 @@ export function TopBar({ s, viewer, onMenu, onEvent, night, on, onPeek, peeking 
           <button class="tk-menu" onClick={(e) => { e.stopPropagation(); onMenu(); }} aria-label="Menu">
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
           </button>
-          <div class={`tk-day ${last ? 'last' : ''}`} role="img" aria-label={dayName(s.day, days, stepSaid(s.phase, !!night, on))}>
+          <div class={`tk-day ${last ? 'last' : ''}`} role="img" aria-label={`${dayName(s.day, days, stepSaid(s.phase, !!night, on))}${marketDay(s.day) ? '. A Market Day' : ''}`}>
             <span class="tk-pill" aria-hidden="true">D{s.day}</span>
             {/* one tick for each day of the game: the days played and today filled, the days to come muted */}
             <span class="tk-ticks" aria-hidden="true">
-              {Array.from({ length: days }, (_, i) => <i class={i < s.day ? 'on' : ''} />)}
+              {Array.from({ length: days }, (_, i) => (marketDay(i + 1) ? <b class={`do-md ${i < s.day ? 'on' : ''}`} /> : <i class={i < s.day ? 'on' : ''} />))}
             </span>
           </div>
         </div>

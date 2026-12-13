@@ -947,7 +947,7 @@
     },
     {
       "version": "1.41.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-145",
         "PLAN-146"
@@ -959,6 +959,29 @@
         "Dice Market: rival racks are now hidden. You see how many dice a stall holds, and each die once it is placed on a customer",
         "Dice Market: set one secret price per fruit for the day. It applies to every customer you offered that fruit to",
         "A die priced above what a customer pays is not sold to that customer, so check the totals before you lock",
+        "A Dice Market game you had not finished starts again under the new rules"
+      ],
+      "date": "2026-12-12",
+      "commit": "5461487",
+      "tagged": true
+    },
+    {
+      "version": "1.42.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-147",
+        "PLAN-148",
+        "PLAN-149"
+      ],
+      "notes": [
+        "Dice Market is the full game again: favour cards with perks, upgrades and Market Days all start On in set-up",
+        "Market Days on Day 3 and Day 6: bid in secret for a standing order, lowest price per die wins. Deliver it two days later (Day 6: the next day) by placing dice on the order card at the end of the row",
+        "At the end every $10 of cash is 1 star. The dollars left over break ties",
+        "Starting cash follows the Day 1 buying order: $10 for the first buyer, up to $13 for the last",
+        "All 20 event cards are in. Scout is back in the favour deck, and rival favour hands are secret",
+        "Sharp Ears looks at 2 of tomorrow's walk-ins. Premium Display pays its $1 on the first Fresh die each customer buys from you",
+        "Dice Market: today's walk-in customers stay face down until buying ends. Their backs show which fruits they want",
+        "Dice Market: fruit nobody buys is taken away at night. Each morning the market holds only that day's lorry load",
         "A Dice Market game you had not finished starts again under the new rules"
       ]
     }

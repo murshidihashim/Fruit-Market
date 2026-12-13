@@ -10,6 +10,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { BASE_BUY, FAVOURS, FAVOUR_HAND_LIMIT, MARKET_DAY_EVERY, MAX_UPGRADES, UPGRADES, type Stage, type UpgradeId } from '../engine/data';
 import { canUpgrade, marketDaysOn, type GameState } from '../engine/game';
 import { ART_SIZE, CardArt, DeckBack, FAVOUR_WHEN } from './cards';
+import { upgradePrice } from './diceWords';
 import { upgradeArt, upgradeFocus } from './deckArt';
 import { FruitSvg } from './fruitIcons';
 import { BEATS } from './game/panels/TopBar';
@@ -232,10 +233,10 @@ export function MarketDayView({ s, p, offers, box, pop, onDone }: { s: GameState
                 {offers.map((u) => {
                   const why = canUpgrade(s, p, u);
                   return (
-                    <li class={`md-offer ${why ? 'no' : ''}`} aria-label={`${UPGRADES[u].title}, $${UPGRADES[u].cost}. ${UPGRADES[u].text}${why ? ` ${why}.` : ''}`}>
+                    <li class={`md-offer ${why ? 'no' : ''}`} aria-label={`${UPGRADES[u].title}, $${upgradePrice(u)}. ${UPGRADES[u].text}${why ? ` ${why}.` : ''}`}>
                       <CardArt class="md-pic" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />
                       <span class="md-nm" aria-hidden="true"><b>{UPGRADES[u].title}</b>{why && <small>{why}</small>}</span>
-                      <b class="md-cost" aria-hidden="true">{`$${UPGRADES[u].cost}`}</b>
+                      <b class="md-cost" aria-hidden="true">{`$${upgradePrice(u)}`}</b>
                     </li>
                   );
                 })}

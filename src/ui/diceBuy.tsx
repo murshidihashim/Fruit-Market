@@ -12,7 +12,7 @@
 // while the stalls buy and blank afterwards. Pure helpers are exported for tests. Styles: diceBuy.css.
 import { useEffect, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engine/data';
-import { buyCost, buyLimit, count, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
+import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, pulse, shownColumn, wantText } from './boardModel';
 import { shownCash, useCashShown } from './cashShown';
 import { CardRow, PickIcon, PosterBack, PosterCard, cardFill, cardHold, posterLabel, rowLines, type CardFill, type CardHold, type RowItem } from './dicePoster';
@@ -78,6 +78,16 @@ export function bandOf(hold: CardHold | null, fill: CardFill | null): Band | nul
 }
 
 /**
+ * Whether a card of today's row is drawn face up for stall `me` (null: nobody's stall, as on a shared phone before it
+ * is handed over). A walk-in is face up for the stall looking, or once every stall has seen it (buying has ended; with
+ * `walkInsDown` off, from the morning). With nobody looking only the second counts: the view then holds the card's
+ * back alone, and drawing a front from it would show numbers the card does not have.
+ */
+export function cardUp(s: GameState, c: Customer, me: number | null): boolean {
+  return !s.queue.includes(c) || (me !== null && !!c.seenBy?.includes(me)) || c.seenBy?.length === s.players.length;
+}
+
+/**
  * Today's customers while the stalls buy. `me`: the stall whose rack the bands and ticks speak of (null: nobody's, as
  * on a shared phone before it is handed over). `canPick`: a tap on a card picks it (the buying step).
  */
@@ -85,7 +95,7 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   useStockShown();
   const pick = useDicePick();
   const cards = buyingRow(s);
-  const up = (c: Customer) => !s.queue.includes(c) || me === null || !!c.seenBy?.includes(me) || c.seenBy?.length === s.players.length;
+  const up = (c: Customer) => cardUp(s, c, me);
   const stock: Stock | null = me !== null && s.players[me] ? shownStock(me, s.players[me].stock) : null;
   const sel = canPick ? cards.find((c) => c.id === pick && up(c)) ?? null : null;
   // a pick does not outlive its screen
@@ -326,10 +336,12 @@ export function BuyingOrder({ s, viewer, named }: { s: GameState; viewer: number
   const token = shownToken(s);
   const list = s.order.filter((p) => !!s.players[p]);
   const first = token.landed ? list[0] : token.at;
+  // PLAN-149: on Day 1 each stall's cash under its place is its starting cash, which goes by the buying order.
+  const seatCash = s.day === 1 && new Set(diceRules(s.config).seatCash.slice(0, list.length)).size > 1;
   const who = token.landed && list.length ? (list[0] === viewer && !named ? 'You buy first' : `${s.players[list[0]].name} buys first`) : 'Who buys first';
   return (
-    <div class={`dz-order n${list.length}`} role="group" aria-label={`Buying order: ${list.map((p, k) => `${ordOf(k)} ${p === viewer && !named ? 'you' : s.players[p].name}`).join(', ')}`}>
-      <h3><b>Buying order</b><small>no. 1 picks first</small></h3>
+    <div class={`dz-order n${list.length}`} role="group" aria-label={`Buying order: ${list.map((p, k) => `${ordOf(k)} ${p === viewer && !named ? 'you' : s.players[p].name}${seatCash ? `, starts with $${s.players[p].cash}` : ''}`).join(', ')}${seatCash ? '. Later buyers start with more cash' : ''}`}>
+      <h3><b>Buying order</b><small>{seatCash ? 'later buyers: more cash' : 'no. 1 picks first'}</small></h3>
       <div class="dz-steps" aria-hidden="true">
         {list.map((p, k) => {
           const pl = s.players[p];

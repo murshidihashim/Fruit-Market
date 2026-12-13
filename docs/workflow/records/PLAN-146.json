@@ -80,8 +80,8 @@
     {
       "id": "T11",
       "text": "npm run verify:full (browser tests)",
-      "result": "NOT RUN",
-      "evidence": "Runs in GitHub CI on the pull request to main; recorded in the decision history when it finishes"
+      "result": "PASS",
+      "evidence": "GitHub CI on pull request 51 (head 0a68e23), 2026-12-12: checks (verify:full) PASS and Android build PASS"
     },
     {
       "id": "T12",
@@ -101,8 +101,8 @@
     "evidence": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved.",
     "date": "2026-12-12"
   },
-  "delivery": "implemented",
-  "release": "1.41.0 (candidate)",
+  "delivery": "released",
+  "release": "1.41.0",
   "build": "branch claude/dice-fruit-prices-179704048716075",
   "reports": [
     "REP-170"

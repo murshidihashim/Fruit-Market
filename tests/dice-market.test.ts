@@ -3,11 +3,12 @@
 // 'stall'); each then sets one secret asking price per customer it offered to (the Price step, phase 'bid'); in the
 // rush a customer buys from one stall: the most dice, then the lowest price, then the fresher dice, the Haggler, the
 // earlier buyer. A whole card gives its stars (VP); the most stars win, then the most cash.
+import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, autoplay, diceAction } from '../src/engine/ai';
 import { CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, JUICE_VALUE, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
   canSubmitAsks, cardVp, count, customerCards, dieAt, diceOn, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, legalCustomers, marketCost, maxAsk,
   minAsk, newGame, offerCustomers, openStall, passOffer, placeDie, placedBy, places, publicView, ranking, rowCustomers, servingCustomers, shelfSize,
   staleDiceGame, submitAsks, submitPrices, validateAsks, vpOf, walkInsOn, winners,
@@ -21,7 +22,9 @@ import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/st
 // PLAN-145 added two switches to the mode (hidden racks, one price per fruit: tests/dice-prices.test.ts). The tests in
 // this file are the rules both set-ups share and the one-price-per-customer rule with open racks (set-up A: both
 // switches off), which must keep playing exactly as it did; `config` therefore switches both off unless told otherwise.
-const SETUP_A = { hiddenRacks: false, fruitPricing: false } as const;
+// PLAN-149 added more switches (leftover cash as stars, starting cash by buying order, all 20 events): the older
+// set-up of this file keeps them back too (DICE_BEFORE_149A); tests/dice-plan149.test.ts has the new rules.
+const SETUP_A = { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B } as const;
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
@@ -335,8 +338,17 @@ describe('Dice Market 2.0: the customers', () => {
       const s = newGame(config(n, 30 + n));
       expect(walkInsOn(s, 1, null)).toBe(n - 1);
       expect((s.forecast ? 1 : 0) + s.queue.length).toBe(n);
-      // today's walk-ins are face up from dawn; tomorrow's are not
+      // before PLAN-147 (the switch off, as in this file's set-up): today's walk-ins are face up from dawn; tomorrow's are not
       expect(s.queue.every((c) => c.seenBy?.length === n)).toBe(true);
+      // PLAN-147, the game's rule: today's walk-ins stay face down while the stalls buy, and a stall's view holds only their backs
+      const down = newGame(config(n, 30 + n, { diceRules: { walkInsDown: true } }));
+      expect(down.queue.every((c) => c.seenBy?.length === 0)).toBe(true);
+      expect(publicView(down, 0).queue.every((c) => c.name === '' && c.pref === undefined && c.vp === undefined)).toBe(true);
+      // ... and turn face up for everyone when buying ends
+      let b = beginBuying(down);
+      for (let i = 0; i < 400 && b.phase === 'buy'; i++) { const next = aiStep(b); if (!next) break; b = next; }
+      expect(b.phase).not.toBe('buy');
+      expect(rowCustomers(publicView(b, 0)).filter((c) => c.walkIn).every((c) => c.name !== '')).toBe(true);
       expect(s.nextQueue.every((c) => c.seenBy?.length === 0)).toBe(true);
       expect(s.nextQueue).toHaveLength(n - 1);
     }
@@ -805,6 +817,29 @@ describe('Dice Market 2.0: what a sale gives', () => {
     expect(three.players[0].cash).toBe(15);
     expect(run(2).results!.earful).toEqual([{ player: 0, customer: 'Farid', tip: 1 }]);
   });
+  it('Sharp Ears with walk-ins face down while stalls buy (PLAN-147): only a walk-in the stall itself has looked at tips it', () => {
+    const run = (seen: Record<number, number[]>) => {
+      const racks: Dice[] = [{ watermelon: [4, 4], apple: [5], blueberry: [3] }, {}, {}];
+      let s = table(['Aisyah', 'Farid', 'Hadi'], racks, { diceRules: { ...SETUP_A, walkInsDown: true } }, (x) => {
+        x.players[0].trait = 'earful';
+        // Face down for everyone, but for the stalls named here (an evening peek or Gossip the day before).
+        for (const c of x.queue) c.seenBy = seen[c.id] ?? [];
+      });
+      s = price(offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [102, 'apple', 5], [103, 'blueberry', 3]] }), { 0: { 101: 1, 102: 1, 103: 1 } });
+      return s;
+    };
+    // It sells to both walk-ins. It had looked at neither: the cards turning face up when buying ends is not a look.
+    const none = run({});
+    expect(none.results!.rush!.filter((r) => r.winner === 0).length).toBe(3);
+    expect(none.results!.earful ?? []).toEqual([]);
+    expect(none.players[0].cash).toBe(13);
+    // It had looked at Hadi (the second walk-in): Hadi tips it, Farid does not.
+    const hadi = run({ 103: [0] });
+    expect(hadi.results!.earful).toEqual([{ player: 0, customer: 'Hadi', tip: 2 }]);
+    expect(hadi.players[0].cash).toBe(15);
+    // A rival's look is not its own.
+    expect(run({ 102: [1], 103: [2] }).results!.earful ?? []).toEqual([]);
+  });
   it('an event guest gives its stars too', () => {
     let s = table(['Aisyah'], [{ blueberry: [3, 2] }, {}], {}, (x) => { x.event = event('superfood'); });
     const guest = servingCustomers(s).find((c) => c.guest)!;
@@ -981,6 +1016,21 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
     expect(down.length).toBeGreaterThan(0);
     expect(v.customerDeck).toEqual([...s.customerDeck, ...down].sort((a, b) => a - b));
     expect(v.rng).toBe(0);
+    // a back names its fruit kinds in the fixed order of the fruits, never the card's printed order (which would
+    // narrow which card it is: every two-fruit back has cards printed either way round)
+    let two = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = newGame(config(6, seed, { diceRules: { walkInsDown: true } }));
+      const w = publicView(g, 0);
+      [...g.queue, ...g.nextQueue].forEach((c, i) => {
+        const back = [...w.queue, ...w.nextQueue][i];
+        expect(back.name).toBe('');
+        expect(back.wants.map((x) => x.fruit)).toEqual(FRUITS.filter((f) => c.wants.some((x) => x.fruit === f)));
+        expect(back.original).toEqual(back.wants);
+        if (c.wants.length > 1 && FRUITS.indexOf(c.wants[0].fruit) > FRUITS.indexOf(c.wants[1].fruit)) two++;
+      });
+    }
+    expect(two).toBeGreaterThan(0);
     expect(s.rng).not.toBe(0);
     expect(v.farmerDeck).toEqual([...s.farmerDeck].sort((a, b) => a - b));
     expect(v.eventDeck).toEqual([...s.eventDeck].sort((a, b) => a - b));
@@ -997,6 +1047,145 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
     // every rack is open
     v.players.forEach((pl, i) => expect(pl.stock).toEqual(s.players[i].stock));
   });
+});
+
+describe('PLAN-148: nothing stays at the Wholesale Market overnight', () => {
+  /** The game's own rules (no set-up of this file). */
+  const shipped = (n: number, seed: number, over: Partial<GameConfig> = {}) => config(n, seed, { ...over, diceRules: undefined });
+  /** The game's own rules with the one switch back: dice stay at the market, as before PLAN-148. */
+  const carry = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { marketCarry: true } });
+  const noLorry = (x: GameState) => {
+    x.nextFarmer = { ...FARMER_CARDS[0], table: Object.fromEntries([2, 3, 4, 5, 6].map((k) => [k, { blueberry: 0, watermelon: 0, apple: 0, mango: 0 }])) as typeof FARMER_CARDS[0]['table'] };
+  };
+
+  it('the switch is off in the game, on in this file\'s older set-up, and a game may turn it back on', () => {
+    expect(DICE_RULES.marketCarry).toBe(false);
+    expect(diceRules(shipped(3, 1)).marketCarry).toBe(false);
+    expect(diceRules(config(3, 1)).marketCarry).toBe(true);
+    expect(diceRules(carry(3, 1))).toEqual({ ...DICE_RULES, marketCarry: true });
+  });
+  for (const n of [2, 3, 4, 5, 6]) {
+    it(`${n} stalls: every morning's market is that day's delivery and nothing else, though dice were left the evening before`, () => {
+      let left = 0;
+      for (const seed of [1, 2, 3]) {
+        const g = play(shipped(n, 40 + seed));
+        expect(g.end.phase).toBe('over');
+        expect(g.mornings).toHaveLength(7);
+        g.steps.forEach((s, i) => {
+          const before = g.steps[i - 1];
+          if (s.phase !== 'morning' || !before) return;
+          // the evening before, dice nobody bought were still there ...
+          left += total(before.market);
+          // PLAN-149, the one exception: on a Lorry Breakdown no lorry comes and yesterday's dice are still there, one
+          // step older (tests/dice-plan149.test.ts)
+          if (s.event?.noDelivery) {
+            for (const f of FRUITS) s.market[f].forEach((x, pos) => expect(x, `seed ${seed} day ${s.day} ${f} ${pos}`).toBe(before.market[f][pos + 1] ?? 0));
+            return;
+          }
+          // ... and this morning the market holds what the lorry brought today, fruit by fruit, where a lorry puts it
+          for (const f of FRUITS) {
+            expect(count(s.market, f), `seed ${seed} day ${s.day} ${f}`).toBe(s.delivery[f] ?? 0);
+            // (PLAN-149, Mango Windfall: its extra mangoes come ripe, beside the lorry's green ones)
+            expect(s.market[f].filter((x) => x > 0).length).toBeLessThanOrEqual(s.deliveryRipe?.[f] ? 2 : 1);
+          }
+          // Soft dice never stand at the market now: a lorry brings Fresh, Okay (the Seconds Lorry) or green dice
+          for (const f of FRUITS) expect(s.market[f][0]).toBe(0);
+        });
+      }
+      expect(left).toBeGreaterThan(0);
+    });
+    it(`${n} stalls: until the first night the game is the same as with the dice staying, and the next morning differs in the market alone`, () => {
+      const a = play(shipped(n, 60 + n));
+      const b = play(carry(n, 60 + n));
+      const bare = (s: GameState) => { const { config: _c, market: _m, ...rest } = s; return rest; };
+      const day2 = a.steps.findIndex((s) => s.day === 2);
+      expect(day2).toBeGreaterThan(0);
+      expect(b.steps.findIndex((s) => s.day === 2)).toBe(day2);
+      for (let i = 0; i < day2; i++) expect({ ...a.steps[i], config: null }).toEqual({ ...b.steps[i], config: null });
+      const [ma, mb] = [a.steps[day2], b.steps[day2]];
+      expect(ma.phase).toBe('morning');
+      // cash, racks, customers, the lorry, the event, the buying order, the log: all as they were
+      expect(bare(ma)).toEqual(bare(mb));
+      // the market: today's delivery in both, and with the older rule yesterday's dice under it, a day older
+      const yesterday = a.steps[day2 - 1].market;
+      const heat = a.steps[day2 - 1].event?.ageExtra ?? 0;
+      for (const f of FRUITS) {
+        // PLAN-149: on a Lorry Breakdown nothing is delivered and the game's own rule keeps yesterday's dice, one step
+        // older (the older rule ages them with the night's event, as ever)
+        if (ma.event?.noDelivery) {
+          ma.market[f].forEach((x, pos) => expect(x, `${f} ${pos}`).toBe(yesterday[f][pos + 1] ?? 0));
+          mb.market[f].forEach((x, pos) => expect(x, `${f} ${pos}`).toBe(yesterday[f][pos + 1 + heat] ?? 0));
+          continue;
+        }
+        expect(count(ma.market, f)).toBe(ma.delivery[f] ?? 0);
+        mb.market[f].forEach((x, pos) => expect(x - ma.market[f][pos], `${f} ${pos}`).toBe(yesterday[f][pos + 1 + heat] ?? 0));
+      }
+    });
+  }
+  it('a Monsoon keeps the racks as they are but not the market; a Heatwave clears it like any night', () => {
+    const night = (id: EventId, rules: GameConfig['diceRules']) => {
+      const s = table(['Aisyah'], [{ apple: [6] }, {}], { events: false, diceRules: rules }, (x) => {
+        x.market = emptyStock(true); x.market.apple[5] = 2; x.market.watermelon[1] = 1; x.market.mango[4] = 3; x.event = event(id); noLorry(x);
+      });
+      return nextMorning(offer(s, {}));
+    };
+    for (const id of ['monsoon', 'heatwave', 'festival'] as const) {
+      const off = night(id, { marketCarry: false });
+      expect(total(off.market), id).toBe(0);
+      expect(off.day).toBe(2);
+      expect(total(night(id, { marketCarry: true }).market), id).toBeGreaterThan(0);
+    }
+    expect(rackOf(night('monsoon', { marketCarry: false }), 0)).toEqual({ apple: [6] });
+    expect(rackOf(night('heatwave', { marketCarry: false }), 0)).toEqual({ apple: [4] });
+  });
+  it('nothing else is changed: the loads, the costs, the cash, the buying limit and the customers of a new game', () => {
+    for (const n of [2, 4, 6]) {
+      const a = newGame(shipped(n, 9));
+      const b = newGame(carry(n, 9));
+      expect({ ...a, config: null }).toEqual({ ...b, config: null });
+      const { marketCarry: _a, ...ra } = diceRules(a.config);
+      const { marketCarry: _b, ...rb } = diceRules(b.config);
+      expect(ra).toEqual(rb);
+      for (const f of FRUITS) expect(a.market[f].map((_, pos) => marketCost(a, f, pos))).toEqual(b.market[f].map((_, pos) => marketCost(b, f, pos)));
+    }
+  });
+  it('the standard game still keeps its unsold fruit at the market overnight', () => {
+    const g = play(config(3, 4, { dice: undefined, diceRules: undefined, days: 3 }));
+    const i = g.steps.findIndex((s) => s.day === 2);
+    expect(total(g.steps[i - 1].market)).toBeGreaterThan(0);
+    expect(total(g.steps[i].market)).toBeGreaterThan(FRUITS.reduce((a, f) => a + (g.steps[i].delivery[f] ?? 0), 0));
+  });
+  // With both switches of PLAN-147 and PLAN-148 back (walk-ins face up from the morning, dice staying at the market)
+  // the game is the live game 1.41.0. The values were taken from an export of that code (commit 5461487), with the
+  // same seeds and seats: each stall's cash and stars at the end, and a fingerprint of the whole final state (every
+  // field but the set-up and the mode's version number).
+  // (Until the computers learned to read card backs these five games were pinned with `marketCarry` alone, against
+  // commit 6fad655. With walk-ins face down the computers now buy from the backs, so those games are no longer the
+  // same; the comparison that holds, and the stronger one, is with the live game on its own two switches.)
+  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B } });
+  const BEFORE: [number, number, boolean, number[], number[], string][] = [
+    [4, 99, true, [25, 15, 15, 10], [12, 9, 9, 11], '531494ad69065ab2'],
+    [3, 7, false, [22, 3, 38], [10, 8, 10], '239ac86ad637e7f3'],
+    [2, 5, true, [51, 61], [11, 8], '3d68ed3c20fd3b2c'],
+    [6, 31, true, [23, 6, 26, 6, 26, 14], [3, 13, 7, 6, 17, 5], '999b8a74c8828265'],
+    [5, 12, false, [8, 21, 46, 34, 42], [7, 7, 14, 11, 13], '3fb8b0d61d0a4cca'],
+  ];
+  for (const [n, seed, full, cash, vp, hash] of BEFORE) {
+    it(`with both switches back, ${n} stalls, seed ${seed}: the same game as the live 1.41.0 to the last field`, () => {
+      const { end } = play(live(n, seed, full ? { core: false, upgrades: true } : {}));
+      expect(end.phase).toBe('over');
+      expect(end.players.map((p) => p.cash)).toEqual(cash);
+      expect(end.players.map((_, p) => vpOf(end, p))).toEqual(vp);
+      const { config: _config, diceVersion: _version, ...rest } = end;
+      expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0, 16)).toBe(hash);
+      // and each switch on its own, and the game's own rule, play another game from the same seed
+      for (const other of [carry(n, seed, full ? { core: false, upgrades: true } : {}), shipped(n, seed, full ? { core: false, upgrades: true } : {})]) {
+        const now = play(other).end;
+        expect(now.phase).toBe('over');
+        expect(JSON.stringify({ ...now, config: null })).not.toBe(JSON.stringify({ ...end, config: null }));
+      }
+    });
+  }
 });
 
 describe('Dice Market 2.0: a game saved under the trial\'s rules', () => {

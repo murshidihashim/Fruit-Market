@@ -5,14 +5,14 @@
 // A walk-in's front is used only when this shop has seen the card (Market Gossip or Scout).
 // Each call to aiStep does one action, so the UI can animate them one at a time.
 
-import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, acceptsStage, freshPos, orderQty, prefOf, stageAt, type FruitId, type Pref, type UpgradeId, type Want } from './data';
+import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, acceptsStage, freshPos, orderQty, prefOf, stageAt, type CustomerCard, type FarmerCard, type FruitId, type Pref, type UpgradeId, type Want } from './data';
 import {
   activePlayer, beginBuying, bestCap, buy, maxPrice, printedSupply, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
-  decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn,
-  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, fruitPricingOn, priceFruits, fruitPriceMax, offerAt,
+  decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn, handLimit, upgradeCost,
+  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt, diceOrderCard, lorryLoadOf,
   type Action, type Ask, type FruitPrices, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
 import { Rng } from './rng';
@@ -675,7 +675,10 @@ export function openStage(state: GameState): GameState {
 // ---------- Dice Market 2.0 ----------
 // The computer for the mode's three steps: buying, the Offer step (one die a turn, or a pass) and the Price step.
 // It plans only on `publicView(state, p, true)`: cash, market, collected cards, today's face-up cards, tomorrow's
-// regular, the backs of tomorrow's walk-ins, the placements made so far and the earlier days' results. Of a rival's
+// regular, the backs of the walk-ins still face down (today's while stalls buy, with `walkInsDown`, and tomorrow's),
+// the placements made so far and the earlier days' results. A back names the card's fruit kinds only; what such a
+// card is likely to want and pay is worked out from the printed deck and the cards whose whereabouts are public
+// (`diceFronts`), never from the card itself. A front the stall has been shown (Gossip, Sharp Ears) is used as it is. Of a rival's
 // rack it uses what that view holds: every die when racks stand open; with hidden racks (PLAN-145) only the dice the
 // rival has placed, what it bought today, and how many dice it holds (`rackCount`), from which it estimates the rest.
 // It never reads a rival's price before the reveal, a face-down card's front, a deck's order or the random seed (it draws its own variety from
@@ -731,6 +734,9 @@ export const DICE_AI = {
   tomorrow: 0.6,
   /** Cash it keeps back when it buys for a later day. */
   reserve: 2,
+  /** A card still face down (PLAN-148): a die counts as one the card will take when at least this share of the cards
+   *  it may be would accept the die's freshness. */
+  backAccept: 0.5,
   /** Hidden racks (PLAN-145): the chance it gives one die it cannot see on a rival's rack of being a piece a given
    *  card still wants (four fruit kinds, and the customer must accept its freshness). */
   hiddenDie: 0.3,
@@ -739,6 +745,58 @@ export const DICE_AI = {
    *  (the results are public), and the number of such prices it wants to have seen before it does. */
   rivalHabit: 0.5,
   rivalHabitMin: 3,
+  /** PLAN-149, in a game where leftover cash turns into stars at the end (`cashPerStar`): cash is no longer only a
+   *  tie-break, so the allowances above that rest on that are replaced. A star is worth `endVpWorth` dollars, times
+   *  `endVpLate` on the day before the last and `endVpLast` on the last day (in place of `vpWorth`, `vpLate` and
+   *  `vpLast`: the star no longer grows as the end nears) ... (Measured at 4 stalls against the same computer without
+   *  this, 400 games a level: a star at the rule's own $10 lost ground, so it stays at `vpWorth`.) */
+  endVpWorth: 16,
+  endVpLate: 1,
+  endVpLast: 1,
+  /** ... a dollar a stall already has plenty of is worth this much of a dollar (in place of `richCash`) ... */
+  endRichCash: 1,
+  /** ... and a dollar of cost on the last day weighs this much (in place of `lastDayCash`). */
+  endLastDayCash: 1,
+  /** PLAN-149, Scout: Normal and Hard play it on a face-down walk-in when a look would change what they buy today
+   *  for at least this share of the cards the back may be. */
+  scoutChange: 0.3,
+  /** PLAN-149, upgrades by stars: the days of selling left on the evening the table `DICE_UPGRADE_STARS_AT` was
+   *  measured for (Day 3 of 7); an upgrade built with fewer days left is worth that share of it ... */
+  upgradeDays: 4,
+  /** ... rivals who have built the same upgrade divide it by 1 + this times their share of the rivals (measured
+   *  roughly, for the Ripening Room only: with every rival building one when it could, a build added 0.25 stars at
+   *  4 stalls in place of 0.84, and 0.54 at 2 stalls in place of 0.65) ... */
+  upgradeCrowd: 1.5,
+  /** ... and the cash a stall keeps for tomorrow's buying when it builds (the table was measured for stalls that
+   *  kept at least this much; with less in hand the same builds lost stars). */
+  upgradeKeep: 6,
+  /** PLAN-149, standing orders. While it weighs a bid: each stall ahead of it in today's buying order is taken to
+   *  buy this many of the order's dice before its turn ... */
+  orderRivalTake: 1,
+  /** ... of a later day's lorry it counts on this share when the lorry is known (tomorrow's), and this share of an
+   *  average lorry when it is not (no more than it may buy in a day either way) ... */
+  orderShare: 0.5,
+  orderShareUnknown: 0.35,
+  /** ... its chance of delivering every die: this much when its rack and today's market cover the order; otherwise
+   *  `orderLater` when later lorries are counted on for `orderCover` times what is still missing, less in proportion
+   *  below that ... */
+  orderSure: 0.85,
+  orderLater: 0.75,
+  orderCover: 1.5,
+  /** ... it bids only when that chance is at least this, by level ... */
+  orderConf: { easy: 0.4, normal: 0.5, hard: 0.6 } as Record<Level, number>,
+  /** ... a die it must still buy costs its price and this much for the buy and the rack space it takes from a
+   *  customer's die; a part delivery is taken to be this share of the dice ... */
+  orderSlot: 6,
+  orderPart: 0.5,
+  /** ... the bid must leave at least this much, by level ... */
+  orderMargin: { easy: 3, normal: 1, hard: 0.5 } as Record<Level, number>,
+  /** ... and its picture of a rival that can pay the stake and has not passed: it bids with this chance (a rival
+   *  already seen to be in: surely), any whole price from $1 to this share of the ceiling as likely as the next
+   *  (Normal; Hard expects lower bids). Easy has no such picture: it bids anywhere from its lowest worthwhile price
+   *  to the ceiling. */
+  orderRivalBids: 0.6,
+  orderRivalTop: { easy: 1, normal: 1, hard: 0.6 } as Record<Level, number>,
 };
 
 /** What a level does with what every stall can see. Information is the same at every level. */
@@ -747,6 +805,12 @@ export const DICE_LEVEL: Record<Level, {
   ahead: boolean;
   /** Does it read the backs of tomorrow's walk-ins (the fruit kinds) when it buys ahead? */
   backs: boolean;
+  /** PLAN-148, walk-ins face down while stalls buy: how it reads a card back (every level sees the same back).
+   *  'crude': as an average card of the whole deck, whatever its fruits (an average order of each fruit shown, at the
+   *  average price, for the average stars, any freshness). 'deck': as the cards of the deck that have this back and
+   *  are not publicly somewhere else, each as likely as the next; it buys for their average order. 'best': the same
+   *  cards, and it buys for the order among them that is worth the most after the cost of the dice. */
+  read: 'crude' | 'deck' | 'best';
   /** Does it look at rivals' racks when it weighs a card? */
   rivals: boolean;
   /** Does it know that the most dice wins whatever the price (and so asks the most when it cannot lose)? */
@@ -754,9 +818,9 @@ export const DICE_LEVEL: Record<Level, {
   /** Does it weigh each asking price against what rivals may ask (the others use a rule of thumb)? */
   model: boolean;
 }> = {
-  easy: { ahead: false, backs: false, rivals: false, quantity: false, model: false },
-  normal: { ahead: true, backs: false, rivals: true, quantity: true, model: false },
-  hard: { ahead: true, backs: true, rivals: true, quantity: true, model: true },
+  easy: { ahead: false, backs: false, read: 'crude', rivals: false, quantity: false, model: false },
+  normal: { ahead: true, backs: false, read: 'deck', rivals: true, quantity: true, model: false },
+  hard: { ahead: true, backs: true, read: 'best', rivals: true, quantity: true, model: true },
 };
 
 /** A trading style: how a seat leans. Every number is a multiplier or a switch on the ordinary computer. */
@@ -785,8 +849,11 @@ export interface DiceStyle {
   dollar: boolean;
   /** Spends what it has every day, whatever the dice are worth to it, so that it is the poorest and buys first. */
   spendAll: boolean;
+  /** PLAN-149: does it know that leftover cash turns into stars at the end (in a game where it does)? False: it
+   *  weighs cash as before that rule, as a tie-break only (a simulation's yardstick). */
+  endCash: boolean;
 }
-const DICE_STYLE: DiceStyle = { vp: 1, ask: 1, askFloor: 0, askCap: 1, fresh: false, cheap: false, mango: 1, spread: 0, ahead: 1, reserve: DICE_AI.reserve, dollar: false, spendAll: false };
+const DICE_STYLE: DiceStyle = { vp: 1, ask: 1, askFloor: 0, askCap: 1, fresh: false, cheap: false, mango: 1, spread: 0, ahead: 1, reserve: DICE_AI.reserve, dollar: false, spendAll: false, endCash: true };
 
 /**
  * The trading styles a simulation can seat (never the app: its seats are plain Easy, Normal or Hard).
@@ -794,6 +861,7 @@ const DICE_STYLE: DiceStyle = { vp: 1, ask: 1, askFloor: 0, askCap: 1, fresh: fa
  * mango: goes for mango cards. diversifier: a little of everything, an offer to every customer. planner: buys for
  * tomorrow. adaptive: aggressive when behind on stars, dear when ahead (see `diceStyle`). The last two try to break
  * the game: dollar always asks $1; pauper spends everything and asks little, to stay the poorest and buy first.
+ * tiebreak (PLAN-149): the ordinary computer as it played before leftover cash turned into stars at the end.
  */
 export const DICE_PROFILES: Record<DiceProfile, Partial<DiceStyle>> = {
   aggressive: { vp: 2, ask: 0.6 },
@@ -805,6 +873,7 @@ export const DICE_PROFILES: Record<DiceProfile, Partial<DiceStyle>> = {
   adaptive: {},
   dollar: { dollar: true },
   pauper: { spendAll: true, ask: 0.5, askCap: 0.5, reserve: 0 },
+  tiebreak: { endCash: false },
 };
 export const DICE_PROFILE_IDS = Object.keys(DICE_PROFILES) as DiceProfile[];
 
@@ -846,7 +915,97 @@ function diceAvg(v: GameState): DiceAvg {
 interface Die { fruit: FruitId; pos: number }
 /** A card the Dice Market computer weighs: a customer in the row, one who comes today or tomorrow, or the back of one
  *  of tomorrow's walk-ins (`back`: only the fruit kinds are known). `nights`: how many nights away it is. */
-interface DiceCard { id?: number; wants: Want[]; pref?: Pref; vp: number; generous?: boolean; guest?: boolean; nights: number; back?: boolean }
+interface DiceCard {
+  id?: number; wants: Want[]; pref?: Pref; vp: number; generous?: boolean; guest?: boolean; nights: number; back?: boolean;
+  /** PLAN-148: for a back read from the deck, the cards it may be. `wants` is then the order it buys for. */
+  fronts?: DiceFront[];
+  /** PLAN-149: the standing order this stall holds (no rival can serve it), and the stake that comes back with a
+   *  full delivery. */
+  order?: boolean;
+  stake?: number;
+}
+/** One card a face-down back may be, and the chance of it. */
+interface DiceFront { wants: Want[]; pref: Pref; vp: number; chance: number }
+
+/** The fruit kinds on a card, as a back shows them: which kinds, in no order. */
+const backKey = (wants: Want[]): string => FRUITS.filter((f) => wants.some((w) => w.fruit === f)).join('+');
+
+/**
+ * PLAN-148: the cards of the deck whose whereabouts stall `p` does not know: every printed card but those face up in
+ * the row or on the strip, those it has itself been shown, the discard pile and the cards stalls have collected (all
+ * public). They are the deck and the walk-ins still face down for it, as a person at the table could list them. It is
+ * worked out from what is on show, not from the view's deck list, and never from a face-down card itself.
+ */
+export function dicePool(v: GameState): CustomerCard[] {
+  const cards = customerCards(v.config);
+  const known = new Set<string>();
+  for (const c of [v.forecast, v.nextForecast, ...v.queue, ...v.nextQueue, ...v.firstMarket, ...v.secondMarket]) if (c?.name) known.add(c.name);
+  for (const i of v.customerDiscard ?? []) if (cards[i]) known.add(cards[i].name);
+  for (const pl of v.players) for (const c of pl.cards ?? []) known.add(c.name);
+  return cards.filter((c) => !known.has(c.name));
+}
+
+/** PLAN-148: what the back of a face-down walk-in may be: the cards of `pool` with exactly its fruit kinds, each as
+ *  likely as the next (the deck was shuffled). Their fruits are listed in the one fixed order, as the back is read. */
+function diceFronts(v: GameState, pool: CustomerCard[], back: Customer): DiceFront[] {
+  const rules = diceRules(v.config);
+  const key = backKey(back.wants);
+  const same = pool.filter((c) => backKey(c.wants) === key);
+  return same.map((c) => ({
+    wants: FRUITS.flatMap((f) => { const qty = c.wants.reduce((a, w) => a + (w.fruit === f ? w.qty : 0), 0); const w = c.wants.find((x) => x.fruit === f); return w ? [{ ...w, qty }] : []; }),
+    pref: prefOf(c.name), vp: cardVp(rules, c), chance: 1 / same.length,
+  }));
+}
+
+/** The chance that a card takes a die once its day has come: 1 or 0 for a card that is known; for a back read from
+ *  the deck, the share of the cards it may be that accept the die's freshness. */
+function diceChance(v: GameState, card: DiceCard, d: Die): number {
+  if (!card.fronts) return diceTakes(v, card.pref, d, card.nights) ? 1 : 0;
+  return card.fronts.reduce((a, fr) => a + (diceTakes(v, fr.pref, d, card.nights) ? fr.chance : 0), 0);
+}
+/** Does a card count this die as one it will take? (A back read from the deck: see `DICE_AI.backAccept`.) */
+const diceFits = (v: GameState, card: DiceCard, d: Die): boolean => diceChance(v, card, d) >= (card.fronts ? DICE_AI.backAccept : 1);
+
+/** A want's price on the card's day: today's (with today's event), or for a later day the printed one. */
+const diceDayPrice = (v: GameState, w: Want, nights: number, generous?: boolean): number => (nights > 0 ? Math.max(1, w.max) : effectiveMax(v, w, generous));
+
+/**
+ * PLAN-148: what a back read from the deck is worth to a stall that holds `dice` for it, before any lean: over the
+ * cards it may be, what each would pay for the dice it accepts (no more of a fruit than it wants), with its stars when
+ * its whole order is covered; a card left part filled counts for `part` of its pay (any stall with more dice beats a
+ * part offer) and no stars.
+ */
+function diceBackWorth(v: GameState, card: DiceCard, dice: Die[], vpW: number, part: number): number {
+  return (card.fronts ?? []).reduce((a, fr) => {
+    let pays = 0, whole = true;
+    for (const w of fr.wants) {
+      const n = Math.min(w.qty, dice.filter((d) => d.fruit === w.fruit && diceTakes(v, fr.pref, d, card.nights)).length);
+      pays += n * diceDayPrice(v, w, card.nights);
+      if (n < w.qty) whole = false;
+    }
+    return a + fr.chance * (whole ? pays + vpW * fr.vp : pays * part);
+  }, 0);
+}
+
+/** A back as an average card of the whole deck (the 'crude' reading, and the only one before PLAN-148). */
+function diceCrudeBack(v: GameState, c: Customer, nights: number, sorted: boolean): DiceCard {
+  const fruits = sorted ? FRUITS.filter((f) => c.wants.some((w) => w.fruit === f)) : c.wants.map((w) => w.fruit);
+  return { id: c.id, wants: fruits.map((fruit) => ({ fruit, qty: Math.max(1, Math.round(diceAvg(v)[fruit].qty)), max: diceAvg(v)[fruit].max })), vp: diceAvg(v).vp, nights, back: true };
+}
+
+/** PLAN-148: a back read from the deck. It buys for the average order of the cards it may be (each fruit's number
+ *  rounded, one at least); `diceBuy` may choose another of their orders ('best'). With no such card, the crude one. */
+function diceDeckBack(v: GameState, pool: CustomerCard[], c: Customer, nights: number): DiceCard {
+  const fronts = diceFronts(v, pool, c);
+  if (!fronts.length) return diceCrudeBack(v, c, nights, true);
+  const mean = (get: (fr: DiceFront) => number): number => fronts.reduce((a, fr) => a + fr.chance * get(fr), 0);
+  const wants: Want[] = fronts[0].wants.map((w) => ({
+    fruit: w.fruit,
+    qty: Math.max(1, Math.round(mean((fr) => fr.wants.find((x) => x.fruit === w.fruit)?.qty ?? 0))),
+    max: mean((fr) => fr.wants.find((x) => x.fruit === w.fruit)?.max ?? 0),
+  }));
+  return { id: c.id, wants, vp: mean((fr) => fr.vp), nights, back: true, fronts };
+}
 
 /** A number from 0 to 1 that depends only on public things (the day, the seat, every stall's cash), so the computer
  *  varies without drawing on the game's own random numbers. */
@@ -857,20 +1016,34 @@ function diceRand(v: GameState, p: number, salt: number): number {
   return r.float();
 }
 
+/** PLAN-149: does this seat reckon with leftover cash turning into stars at the end? (The rule is public: it is the
+ *  game's set-up.) */
+const diceCashCounts = (v: GameState, st: DiceStyle): boolean => st.endCash && cashPerStar(v) > 0;
+
 /** What a star is worth to seat `p` today, in dollars. */
 function diceVpWorth(v: GameState, st: DiceStyle): number {
   const left = v.config.days - v.day;
+  if (diceCashCounts(v, st)) return DICE_AI.endVpWorth * st.vp * (left <= 0 ? DICE_AI.endVpLast : left === 1 ? DICE_AI.endVpLate : 1);
   return DICE_AI.vpWorth * st.vp * (left <= 0 ? DICE_AI.vpLast : left === 1 ? DICE_AI.vpLate : 1);
+}
+
+/** Has stall `r` the cash for its next days of buying in hand (cash is public)? On the last day every stall has. */
+function diceRich(v: GameState, r: number): boolean {
+  const left = v.config.days - v.day;
+  return left <= 0 || v.players[r].cash >= DICE_AI.dayBudget * Math.min(2, left);
 }
 
 /** What a further dollar is worth to stall `r` (cash is public): a whole dollar while it is short of its next days'
  *  buying, `richCash` once it has that in hand, in between on the way; on the last day cash only breaks ties. */
-function diceCashWorth(v: GameState, r: number): number {
+function diceCashWorth(v: GameState, r: number, st: DiceStyle): number {
   const left = v.config.days - v.day;
-  if (left <= 0) return DICE_AI.richCash * DICE_AI.lastDayCash;
+  // PLAN-149: where cash turns into stars at the end, a spare dollar keeps `endRichCash` of its worth, last day included.
+  const counts = diceCashCounts(v, st);
+  const rich = counts ? DICE_AI.endRichCash : DICE_AI.richCash;
+  if (left <= 0) return counts ? rich * DICE_AI.endLastDayCash : rich * DICE_AI.lastDayCash;
   const want = DICE_AI.dayBudget * Math.min(2, left);
   const cash = v.players[r].cash;
-  return cash >= want ? DICE_AI.richCash : cash <= want / 2 ? 1 : 1 - (1 - DICE_AI.richCash) * ((cash - want / 2) / (want / 2));
+  return cash >= want ? rich : cash <= want / 2 ? 1 : 1 - (1 - rich) * ((cash - want / 2) / (want / 2));
 }
 
 /** Steps every die ages tonight (today's event is public; later nights are taken as one step each). */
@@ -889,13 +1062,20 @@ function diceWantPrice(v: GameState, card: DiceCard, w: Want): number {
   return card.nights > 0 ? Math.max(1, w.max) : effectiveMax(v, w, card.generous);
 }
 
-/** The cards stall `p` may plan on while it buys: today's (the regular, the walk-ins, face up from dawn, and the
- *  guest); with `ahead` tomorrow's regular; with `backs` the backs of tomorrow's walk-ins. */
-function diceCards(v: GameState, p: number, ahead: boolean, backs: boolean): DiceCard[] {
+/** The cards stall `p` may plan on while it buys: today's (the regular, the guest, and the walk-ins: face up from
+ *  dawn, or with `walkInsDown` the ones it has been shown and the backs of the others, read as `read` says); with
+ *  `ahead` tomorrow's regular; with `backs` the backs of tomorrow's walk-ins. */
+function diceCards(v: GameState, p: number, ahead: boolean, backs: boolean, read: 'crude' | 'deck' | 'best'): DiceCard[] {
   const rules = diceRules(v.config);
   const before = v.phase === 'buy' || v.phase === 'morning';
   const row: Customer[] = before ? [...(v.forecast ? [v.forecast] : []), ...v.queue.filter((c) => c.seenBy?.includes(p))] : rowCustomers(v);
   const cards: DiceCard[] = row.map((c) => ({ id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 }));
+  // PLAN-148: with the walk-ins face down while stalls buy, a back is read from the deck (the old switch keeps the
+  // crude reading of tomorrow's backs, in the card's own fruit order, exactly as before).
+  const down = rules.walkInsDown;
+  const pool = down && read !== 'crude' ? dicePool(v) : null;
+  const backOf = (c: Customer, nights: number): DiceCard => (pool ? diceDeckBack(v, pool, c, nights) : diceCrudeBack(v, c, nights, down));
+  if (before && down) for (const c of v.queue) if (c.walkIn && !c.seenBy?.includes(p)) cards.push(backOf(c, 0));
   const guest = before ? eventGuest(v) : undefined;
   if (guest) cards.push({ wants: guest.wants, pref: prefOf(guest.name), vp: cardVp(rules, guest), guest: true, nights: 0 });
   if (v.day >= v.config.days) return cards;
@@ -904,7 +1084,7 @@ function diceCards(v: GameState, p: number, ahead: boolean, backs: boolean): Dic
   if (ahead && backs) {
     for (const c of before ? v.nextQueue : v.queue) {
       if (c.seenBy?.includes(p)) cards.push({ id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, nights: 1 });
-      else cards.push({ id: c.id, wants: c.wants.map((w) => ({ fruit: w.fruit, qty: Math.max(1, Math.round(diceAvg(v)[w.fruit].qty)), max: diceAvg(v)[w.fruit].max })), vp: diceAvg(v).vp, nights: 1, back: true });
+      else cards.push(backOf(c, 1));
     }
   }
   return cards;
@@ -920,7 +1100,7 @@ function diceTake(v: GameState, rack: Stock, card: DiceCard, freshest = false): 
     const len = rack[w.fruit].length;
     for (let k = 0; k < len && need > 0; k++) {
       const pos = freshest ? len - 1 - k : k;
-      if (!diceTakes(v, card.pref, { fruit: w.fruit, pos }, card.nights)) continue;
+      if (!diceFits(v, card, { fruit: w.fruit, pos })) continue;
       while (rack[w.fruit][pos] > 0 && need > 0) { rack[w.fruit][pos]--; need--; got.push({ fruit: w.fruit, pos }); }
     }
     for (; need > 0; need--) missing.push(w.fruit);
@@ -932,6 +1112,8 @@ const cloneStock = (st: Stock): Stock => Object.fromEntries(FRUITS.map((f) => [f
 
 /** How a style leans to or from a card. */
 function diceLean(st: DiceStyle, card: DiceCard): number {
+  // PLAN-149: a standing order it holds is a sure buyer on a known day: no lean, and no discount for the wait.
+  if (card.order) return 1;
   let k = 1;
   if (card.wants.some((w) => w.fruit === 'mango')) k *= st.mango;
   if (st.fresh && card.pref === 'premium') k *= 1.4;
@@ -960,14 +1142,14 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
   if (buys <= 0 || room <= 0) return null;
   const last = v.day >= v.config.days;
   const vpW = diceVpWorth(v, st);
-  const cashW = last ? DICE_AI.lastDayCash : 1;
+  const cashW = !last ? 1 : diceCashCounts(v, st) ? DICE_AI.endLastDayCash : DICE_AI.lastDayCash;
   const myTurn = v.order.indexOf(p);
   const onRack = (f: FruitId, pos: number): Die => ({ fruit: f, pos: shelfPos(pl, f, pos) });
   // Rivals whose racks already fill a card of today's, and those who may yet buy toward it. With open racks their
   // dice are public; with hidden racks only what they bought today is, and the dice out of sight count by the chance
   // that they hold the missing pieces (`diceUnseen`).
   const crowd = (card: DiceCard): number => {
-    if (!lv.rivals || card.nights > 0) return 1;
+    if (!lv.rivals || card.nights > 0 || card.order) return 1;
     let k = 0;
     v.players.forEach((r, i) => {
       if (i === p) return;
@@ -979,17 +1161,71 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
     return 1 / (1 + k);
   };
   const worth = (card: DiceCard, dice: Die[], whole: boolean): number =>
-    (dice.reduce((a, d) => a + diceWantPrice(v, card, card.wants.find((w) => w.fruit === d.fruit)!), 0) + (whole ? vpW * card.vp : 0)) * diceLean(st, card);
-  const cards = diceCards(v, p, lv.ahead, lv.backs)
+    (dice.reduce((a, d) => a + diceWantPrice(v, card, card.wants.find((w) => w.fruit === d.fruit)!), 0) + (whole ? vpW * card.vp + (card.stake ?? 0) : 0)) * diceLean(st, card);
+  // PLAN-148: a back read from the deck is worth what the cards it may be would pay for these dice (`diceBackWorth`).
+  const PART = 0.6;
+  const backWorth = (card: DiceCard, dice: Die[]): number => diceBackWorth(v, card, dice, vpW, PART) * diceLean(st, card);
+  // A whole order in newly delivered dice (for a back: the freshest, which every card takes).
+  const order = (card: DiceCard, wants: Want[] = card.wants): Die[] => wants.flatMap((w) => Array.from({ length: w.qty }, () => ({ fruit: w.fruit, pos: card.fronts ? FRUIT[w.fruit].ripe.length - 1 : 0 })));
+  // 'best' (Hard): of the orders the back may hold, it buys for the one worth the most after the cost of the dice it
+  // lacks (the cheapest at the market that fit; a fruit the market is out of at the price of a newly delivered die).
+  const aim = (card: DiceCard): DiceCard => {
+    if (!card.fronts || lv.read !== 'best') return card;
+    const net = (wants: Want[]): number => {
+      let cost = 0;
+      for (const w of wants) {
+        const held = pl.stock[w.fruit].reduce((a, k, pos) => a + (diceFits(v, card, { fruit: w.fruit, pos }) ? k : 0), 0);
+        let cheapest = marketCost(v, w.fruit, FRUIT[w.fruit].ripe.length - 1);
+        let found = false;
+        for (let pos = 0; pos < v.market[w.fruit].length; pos++) {
+          if (v.market[w.fruit][pos] <= 0 || !diceFits(v, card, onRack(w.fruit, pos))) continue;
+          if (!found || marketCost(v, w.fruit, pos) < cheapest) cheapest = marketCost(v, w.fruit, pos);
+          found = true;
+        }
+        cost += Math.max(0, w.qty - held) * cheapest;
+      }
+      return backWorth(card, order(card, wants)) - cost * cashW;
+    };
+    let pick = card.wants, top = net(card.wants);
+    for (const fr of card.fronts) {
+      const value = net(fr.wants);
+      if (value > top) { pick = fr.wants; top = value; }
+    }
+    return pick === card.wants ? card : { ...card, wants: pick.map((w) => ({ ...w })) };
+  };
+  // PLAN-149: the standing order this stall holds is planned for like a card of its due day (at every level).
+  const held = diceOrderGoal(v, p);
+  const cards = [...diceCards(v, p, lv.ahead, lv.backs, lv.read), ...(held ? [held] : [])]
+    .map(aim)
     .map((card) => ({ card, odds: crowd(card) }))
-    .map((x) => ({ ...x, value: worth(x.card, x.card.wants.flatMap((w) => Array.from({ length: w.qty }, () => ({ fruit: w.fruit, pos: 0 }))), true) * x.odds }))
-    .sort((a, b) => b.value - a.value);
+    .map((x) => ({ ...x, value: (x.card.fronts ? backWorth(x.card, order(x.card)) : worth(x.card, order(x.card), true)) * x.odds }))
+    .sort((a, b) => Number(!!b.card.order) - Number(!!a.card.order) || b.value - a.value);
   const rack = cloneStock(pl.stock);
   let best: { die: { f: FruitId; pos: number }; score: number } | null = null;
+  // PLAN-149: the order it holds comes first. Its stars and its stake hang on the last die, so a stall that has
+  // taken an order buys for it before any customer: every die at the market that will do on the due day, the cheapest
+  // first, for as long as the order can still be met (before the due day it counts on later lorries; on the due day
+  // the market must hold all that is missing, or the order is left to the ordinary weighing below, a die at a time).
+  /** ... and the cash for its dice still to come (at a newly delivered die's price) is not spent on anything else. */
+  let owed = 0;
+  if (held) {
+    const { missing } = diceTake(v, cloneStock(rack), held);
+    if (held.nights > 0) owed = missing.length * diceRules(v.config).cost[held.wants[0].fruit][held.wants[0].fruit === 'mango' ? 'unripe' : 'fresh'];
+    const fits: number[] = [];
+    v.market[held.wants[0].fruit].forEach((k, pos) => { if (diceFits(v, held, onRack(held.wants[0].fruit, pos))) for (let i = 0; i < k; i++) fits.push(pos); });
+    if (missing.length > 0 && fits.length > 0 && (held.nights > 0 || (fits.length >= missing.length && buys >= missing.length && room >= missing.length))) {
+      const f = held.wants[0].fruit;
+      const pos = fits.sort((a, b) => marketCost(v, f, a) - marketCost(v, f, b) || b - a)[0];
+      if (!canBuy(v, p, f, pos)) return { f, pos };
+    }
+  }
+  const purse = pl.cash - owed;
   for (const { card, odds } of cards) {
     const trial = cloneStock(rack);
     const { got, missing } = diceTake(v, trial, card);
     if (missing.length === 0) { for (const f of FRUITS) rack[f] = trial[f]; continue; }
+    // (Whatever stands at the market now: with `marketCarry` off that is today's delivery only, and the plan never
+    // counts on a die being there, or cheaper, on a later day.)
     // The dice to buy for it: for each missing piece the cheapest die at the market that the customer will accept
     // on its day (a Fresh-only style takes the freshest; of equals, the fresher).
     const market = cloneStock(v.market);
@@ -998,26 +1234,37 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
     const keepBack = card.nights > 0 ? st.reserve : 0;
     for (const f of missing) {
       if (plan.length >= buys || plan.length >= room) break;
-      let pick = -1;
+      // (For a back read from the deck: a die at least `backAccept` of the cards it may be will take, and of those
+      // the cheapest for its chance of being taken.)
+      let pick = -1, pickRate = 0;
       for (let pos = market[f].length - 1; pos >= 0; pos--) {
-        if (market[f][pos] <= 0 || !diceTakes(v, card.pref, onRack(f, pos), card.nights)) continue;
+        if (market[f][pos] <= 0 || !diceFits(v, card, onRack(f, pos))) continue;
         if (st.fresh && stageAt(f, shelfPos(pl, f, pos)) !== 'fresh' && card.nights === 0) continue;
-        if (pick < 0 || marketCost(v, f, pos) < marketCost(v, f, pick)) pick = pos;
+        const rate = marketCost(v, f, pos) / diceChance(v, card, onRack(f, pos));
+        if (pick < 0 || rate < pickRate) { pick = pos; pickRate = rate; }
       }
       if (pick < 0) continue;
       const c = plan.length === 0 ? buyCost(v, p, f, pick) : marketCost(v, f, pick);
-      if (cost + c > pl.cash - keepBack) continue;
+      if (cost + c > (card.order ? pl.cash : purse) - keepBack) continue;
       market[f][pick]--;
       cost += c;
       plan.push({ f, pos: pick, cost: c });
     }
     if (!plan.length) continue;
     const whole = plan.length === missing.length;
-    // A part order for a later day is not worth planning for: only whole cards there.
-    if (!whole && card.nights > 0) continue;
+    // A part order for a later day is not worth planning for: only whole cards there. (PLAN-149: but a standing
+    // order it holds is bought for die by die, over the days until it is due.)
+    if (!whole && card.nights > 0 && !card.order) continue;
     const bought = plan.map((x) => onRack(x.f, x.pos));
     // A part offer wins less often (any stall with more dice beats it) and earns no stars.
-    const gain = worth(card, [...got, ...bought], whole) * odds * (whole ? 1 : 0.6) - worth(card, got, false) * odds * 0.6;
+    // (PLAN-149, the order it holds: each die brings the bid and its share of the stars and of the stake that come
+    // with the last one; with the order out of reach on its due day, the bid alone.)
+    const orderDie = card.order ? card.wants[0].max + (whole || card.nights > 0 ? (vpW * card.vp + (card.stake ?? 0)) / Math.max(1, card.wants[0].qty) : 0) : 0;
+    const gain = card.order
+      ? bought.length * orderDie
+      : card.fronts
+      ? (backWorth(card, [...got, ...bought]) - backWorth(card, got)) * odds
+      : worth(card, [...got, ...bought], whole) * odds * (whole ? 1 : PART) - worth(card, got, false) * odds * PART;
     const score = (gain - cost * cashW) / plan.length;
     if (whole) for (const f of FRUITS) rack[f] = trial[f];
     if (score <= 0 && !st.spendAll) continue;
@@ -1051,7 +1298,7 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
       const chance = Math.min(DICE_AI.specMax, DICE_AI.specChance * perStall / Math.max(0.01, CARD_AVG[f]) * (1 + 0.15 * (days - 1))) * DICE_AI.specDecay ** spare;
       const value = chance * (diceAvg(v)[f].max + vpW * 0.3) * st.ahead * (f === 'mango' ? st.mango : 1) + (st.spread && count(pl.stock, f) === 0 ? st.spread : 0);
       const cost = buyCost(v, p, f, pos);
-      if (pl.cash - cost < st.reserve) continue;
+      if (purse - cost < st.reserve) continue;
       const score = value - cost - (st.cheap ? cost * 0.3 : 0);
       if (score < DICE_AI.specMargin && !st.spendAll) continue;
       if (!spec || score > spec.score) spec = { f, pos, score };
@@ -1124,6 +1371,125 @@ function diceWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeo
   return value > 0 ? { customer: c.id, adds: got, value } : null;
 }
 
+/** PLAN-149: the standing order stall `p` holds, as a card to buy for (null: it holds none, or it is past). */
+function diceOrderGoal(v: GameState, p: number): DiceCard | null {
+  const o = v.standing;
+  if (!o || o.holder !== p || o.price === null || o.due < v.day) return null;
+  return { wants: [{ fruit: o.fruit, qty: o.qty, max: o.price, fixed: true }], pref: 'everyday', vp: o.vp ?? 0, nights: o.due - v.day, order: true, stake: o.staked ?? 0 };
+}
+
+/** PLAN-149, the Offer step: what the dice in `free` are worth on the standing order stall `p` must deliver today
+ *  (null: none due, nothing it can place, or not worth it): the bid for each die it can still place, oldest first; with
+ *  every die the order still wants, the stars and the stake as well; less what the dice are worth kept. */
+function diceOrderOffer(v: GameState, p: number, free: Stock, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): DiceBid | null {
+  const c = diceOrderCard(v);
+  if (!c?.order || c.order.holder !== p) return null;
+  const left = c.wants[0].qty - placedBy(v, p, c.id).length;
+  if (left <= 0) return null;
+  const { got } = diceTake(v, cloneStock(free), { wants: [{ ...c.wants[0], qty: left }], pref: c.pref, vp: c.vp ?? 0, nights: 0 });
+  if (!got.length) return null;
+  const whole = got.length === left;
+  const value = got.length * c.order.price + (whole ? diceVpWorth(v, st) * (c.vp ?? 0) + c.order.stake : 0) - got.reduce((a, d) => a + diceKeep(v, d, lv, st), 0);
+  return value > 0 ? { customer: c.id, adds: got, value } : null;
+}
+
+/** PLAN-149: how stall `p` stands to deliver the standing order `o` (announced today, or one it holds), from its own
+ *  view. `held`: dice on its rack the order will take on the due day. `need`: dice still to buy. `today`: of those,
+ *  the ones it counts on buying today (the market is in view; stalls ahead of it in the buying order take some).
+ *  `later`: what it counts on from the lorries still to come (tomorrow's is known; any after that is an average one).
+ *  `conf`: its chance of delivering every die. `unit`: what a die costs it. */
+export interface DiceOrderPlan { held: number; need: number; today: number; later: number; conf: number; unit: number }
+export function diceOrderPlan(v: GameState, p: number, o: Standing): DiceOrderPlan {
+  const pl = v.players[p];
+  const n = v.players.length;
+  const f = o.fruit;
+  const nights = o.due - v.day;
+  const takes = (pos: number, after: number): boolean => diceTakes(v, 'everyday', { fruit: f, pos }, after);
+  const held = pl.stock[f].reduce((a, k, pos) => a + (takes(pos, nights) ? k : 0), 0);
+  const need = Math.max(0, o.qty - held);
+  const limit = buyLimit(pl, v.config);
+  // Today: the dice at the market that will still do on the due day, less what stalls ahead of it may take.
+  let market = 0;
+  let unit = diceRules(v.config).cost[f][f === 'mango' ? 'unripe' : 'fresh'];
+  v.market[f].forEach((k, pos) => {
+    if (k <= 0 || !takes(shelfPos(pl, f, pos), nights)) return;
+    market += k;
+    unit = Math.min(unit, marketCost(v, f, pos));
+  });
+  const ahead = Math.max(0, v.order.indexOf(p));
+  const room = Math.max(0, shelfSize(pl, v.config) - count(pl.stock));
+  const today = Math.max(0, Math.min(need, limit - pl.boughtToday, room, market - ahead * DICE_AI.orderRivalTake));
+  // Later lorries: a die bought on day `d` ages `due - d` nights on the rack (one step a night: no event is known).
+  let later = 0;
+  const green = v.config.unripe && FARMER_CARDS[0].unripe === f;
+  for (let d = v.day + 1; d <= o.due; d++) {
+    const known = d === v.day + 1 ? v.nextFarmer ?? null : null;
+    const lands = (card: FarmerCard): number => shelfPos(pl, f, green ? v.market[f].length - 1 : card.okay ? FRUIT[f].ripe.lastIndexOf('okay') : freshPos(f)) - (o.due - d);
+    const good = (card: FarmerCard): boolean => { const at = lands(card); return at >= 0 && at < FRUIT[f].ripe.length && stageAt(f, at) !== 'notso'; };
+    const load = known
+      ? (good(known) ? lorryLoadOf(v.config, known, null, f, n) : 0) * DICE_AI.orderShare
+      : FARMER_CARDS.reduce((a, card) => a + (good(card) ? lorryLoadOf(v.config, card, null, f, n) : 0), 0) / FARMER_CARDS.length * DICE_AI.orderShareUnknown;
+    later += Math.min(limit, load);
+  }
+  const short = need - today;
+  const conf = short <= 0 ? DICE_AI.orderSure : later <= 0 ? 0 : DICE_AI.orderLater * Math.min(1, later / (short * DICE_AI.orderCover));
+  return { held, need, today, later, conf, unit };
+}
+
+/**
+ * PLAN-149: a Dice Market computer's secret bid for the standing order announced this morning (null: pass), from its
+ * own view `v`.
+ *
+ * It plans the delivery first (`diceOrderPlan`): which of its dice will do on the due day, what it can buy today and
+ * what later lorries may bring. A blueberry bought two days early is Soft by then; a green mango must be bought today
+ * and nothing stays at the market overnight. It passes when its chance of a full delivery is too thin, or when the
+ * stake and today's dice are more than its cash. A bid of `b` is then worth: with a full delivery `b` for each die and
+ * the order's stars (a star at what it is worth to this stall in dollars); otherwise a part of the dice at `b` and the
+ * stake lost; less what the dice still to buy cost and the buys they take from customers' dice.
+ * The lowest bid wins, so of the bids that leave it enough it takes the one with the best chance of winning times
+ * what winning is worth: Normal and Hard picture each rival that may still bid (cash is public, and so is who has
+ * passed; a rival's price is not, and is never read) as bidding any price up to a share of the ceiling; Hard also
+ * knows how a tied bid falls (fewest stars, then the buying order: both public). Easy bids anywhere from its lowest
+ * worthwhile price to the ceiling.
+ */
+export function diceOrderBid(v: GameState, p: number): number | null {
+  const o = v.standing;
+  const pl = v.players[p];
+  if (!o || !pl || o.holder !== null) return null;
+  const stake = orderStake(v, p);
+  if (pl.cash < stake) return null;
+  const lv = level(v, p);
+  const st = diceStyle(v, p);
+  const plan = diceOrderPlan(v, p, o);
+  if (plan.conf < DICE_AI.orderConf[lv]) return null;
+  // The stake is cash it cannot buy with until the due day: what must be bought today has to be paid for today.
+  if (pl.cash - stake < plan.today * plan.unit) return null;
+  const stars = diceVpWorth(v, st) * (o.vp ?? 0);
+  const costs = plan.need * (plan.unit + DICE_AI.orderSlot) + plan.held * DICE_AI.keep * diceAvg(v)[o.fruit].max;
+  const worth = (b: number): number => plan.conf * (o.qty * b + stars) + (1 - plan.conf) * (DICE_AI.orderPart * o.qty * b - stake) - costs;
+  const margin = DICE_AI.orderMargin[lv];
+  let low = 0;
+  for (let b = 1; b <= o.ceiling && !low; b++) if (worth(b) >= margin) low = b;
+  if (!low) return null;
+  if (st.dollar) return 1;
+  if (lv === 'easy') return low + Math.floor(diceRand(v, p, 61) * (o.ceiling - low + 1));
+  const top = Math.max(1, Math.ceil(o.ceiling * DICE_AI.orderRivalTop[lv]));
+  const rivals = v.players.map((r, i) => ({ r, i })).filter(({ r, i }) => i !== p && o.bids[i] !== 'pass' && r.cash >= o.stake);
+  const wins = (b: number): number => rivals.reduce((a, { i }) => {
+    const bids = o.bids[i] === null ? DICE_AI.orderRivalBids : 1;
+    // A tie: Hard knows who takes it (fewest stars, then the earlier buyer); Normal calls it even.
+    const tie = lv === 'hard' ? (vpOf(v, i) < vpOf(v, p) || (vpOf(v, i) === vpOf(v, p) && v.order.indexOf(i) < v.order.indexOf(p)) ? 1 : 0) : 0.5;
+    const under = b > top ? 1 : (b - 1 + tie) / top;
+    return a * (1 - bids * under);
+  }, 1);
+  let pick = low, best = -Infinity;
+  for (let b = low; b <= o.ceiling; b++) {
+    const value = wins(b) * worth(b);
+    if (value > best) { best = value; pick = b; }
+  }
+  return pick;
+}
+
 /**
  * The die a Dice Market computer places now, or null to pass. It shares its free dice out over the customers, the
  * most valuable position first, and places the first die of the best one. A position is worth what the card pays for
@@ -1136,10 +1502,41 @@ function diceWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeo
 function dicePlace(v: GameState, p: number): { customer: number; fruit: FruitId; pos: number } | null {
   const lv = DICE_LEVEL[level(v, p)];
   const st = diceStyle(v, p);
-  let best: DiceBid | null = null;
-  for (const c of rowCustomers(v)) {
-    const bid = diceWeigh(v, p, c, freeDice(v, p), lv, st);
-    if (bid && (!best || bid.value > best.value)) best = bid;
+  const bestIn = (free: Stock): DiceBid | null => {
+    let top: DiceBid | null = null;
+    for (const c of rowCustomers(v)) {
+      const bid = diceWeigh(v, p, c, free, lv, st);
+      if (bid && (!top || bid.value > top.value)) top = bid;
+    }
+    return top;
+  };
+  const less = (free: Stock, dice: Die[]): Stock => { const out = cloneStock(free); for (const d of dice) out[d.fruit][d.pos]--; return out; };
+  const all = freeDice(v, p);
+  let best = bestIn(all);
+  // PLAN-149: the standing order it holds and must deliver today. It weighs two plans: the order's dice set aside
+  // first and the best customer served from the rest, or the best customer first and the order from what is left
+  // (a walk-in worth more than the order's stars and stake takes the dice). In the first plan a customer's die still
+  // goes down first: the order has no rival, a customer may.
+  const order = diceOrderOffer(v, p, all, lv, st);
+  if (order) {
+    const rest = bestIn(less(all, order.adds));
+    const first = order.value + (rest?.value ?? 0);
+    const second = (best?.value ?? 0) + (best ? diceOrderOffer(v, p, less(all, best.adds), lv, st)?.value ?? 0 : 0);
+    if (first >= second) best = rest ?? order;
+  }
+  // ... and on a day before it is due: the dice that will do on the due day are kept for it (each is worth the bid and
+  // its share of the stars and the stake), unless a customer today is worth more than what the order then loses.
+  const goal = diceOrderGoal(v, p);
+  if (goal && goal.nights > 0) {
+    const each = goal.wants[0].max + (diceVpWorth(v, st) * goal.vp + (goal.stake ?? 0)) / Math.max(1, goal.wants[0].qty);
+    const kept = (free: Stock): Die[] => diceTake(v, cloneStock(free), goal, true).got;
+    const mine = kept(all);
+    if (mine.length) {
+      const rest = bestIn(less(all, mine));
+      const first = mine.length * each + (rest?.value ?? 0);
+      const second = (best?.value ?? 0) + (best ? kept(less(all, best.adds)).length * each : 0);
+      if (first >= second) best = rest;
+    }
   }
   if (best) return { customer: best.customer, fruit: best.adds[0].fruit, pos: best.adds[0].pos };
   // Pasar Malam: the hawker pays for one unsold die of each fruit offered. A die that fits no position above can
@@ -1193,7 +1590,7 @@ function diceAsks(v: GameState, p: number): Ask[] {
     const whole = c.wants.every((w) => mine.filter((x) => x.fruit === w.fruit).length >= w.qty);
     const stars = whole ? c.vp ?? 0 : 0;
     if (!lv.model) {
-      const rich = stars > 0 && diceCashWorth(v, p) <= DICE_AI.richCash;
+      const rich = stars > 0 && diceRich(v, p);
       const share = (DICE_AI.contestedAsk - DICE_AI.contestedVp * stars) * (last ? DICE_AI.contestedLast : rich ? DICE_AI.contestedRich : 1) * st.ask;
       const paid = stars || last ? 0 : mine.reduce((a, x) => a + rules.cost[x.fruit].fresh, 0);
       return fit(Math.max(paid, max * share - 1 + Math.floor(diceRand(v, p, 11 + k) * 3)));
@@ -1208,10 +1605,10 @@ function diceAsks(v: GameState, p: number): Ask[] {
       const h = Number(v.players[p].trait === 'haggler') - Number(v.players[r].trait === 'haggler');
       return h ? h > 0 : v.order.indexOf(p) < v.order.indexOf(r);
     };
-    const dollar = diceCashWorth(v, p);
+    const dollar = diceCashWorth(v, p, st);
     const rivals = counts.map((n, r) => ({ n, r })).filter((x) => x.r !== p && x.n === most).map(({ r }) => {
       const top = maxAsk(v, r, id);
-      const [lo, hi] = last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceCashWorth(v, r) <= DICE_AI.richCash ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp;
+      const [lo, hi] = last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceRich(v, r) ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp;
       return { r, from: Math.max(low, Math.round(top * lo)), to: Math.max(low, Math.round(top * hi)) };
     });
     let pick = { price: cap, gain: -Infinity };
@@ -1302,7 +1699,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     return out;
   }
   // Each rival's offer on each of this stall's customers, under the picture of its prices.
-  const dollar = diceCashWorth(v, p);
+  const dollar = diceCashWorth(v, p, st);
   const vpW = diceVpWorth(v, st);
   const habits = new Map<number, number | null>();
   const habit = (r: number): number | null => { if (!habits.has(r)) habits.set(r, diceHabit(v, r)); return habits.get(r) ?? null; };
@@ -1317,7 +1714,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     let lo = 0;
     let hi = 1;
     if (lv.model) {
-      hi = (last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceCashWorth(v, r) <= DICE_AI.richCash ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp)[1];
+      hi = (last ? DICE_AI.rivalAskLast : !stars ? DICE_AI.rivalAsk : diceRich(v, r) ? DICE_AI.rivalAskVpRich : DICE_AI.rivalAskVp)[1];
       const h = habit(r);
       if (h !== null) { const move = (h - (lo + hi) / 2) * DICE_AI.rivalHabit; lo = Math.max(0, Math.min(1, lo + move)); hi = Math.max(lo, Math.min(1, hi + move)); }
     }
@@ -1403,13 +1800,144 @@ function dicePrices(v: GameState, p: number): FruitPrices {
   return out;
 }
 
+/** The upgrades a Dice Market offers (the Order Book is not in the mode). */
+export type DiceUpgradeId = Exclude<UpgradeId, 'orderbook'>;
+
+/**
+ * PLAN-149: the stars an upgrade adds to a stall's final score when it is built on the evening of Day 3 of a 7-day
+ * Dice Market in which every $10 left is a star at the end, before its cost: cards' stars and leftover cash together.
+ * Measured with computer-only games, 400 seeds a table size at Normal: the same game played twice from the same
+ * evening, once with the build forced on one stall and once without, no rival building, counted over the stalls that
+ * kept $6 or more after paying (each number is good to about 0.15 of a star either way). `premium`: the Premium
+ * Display that pays for the first Fresh die of a customer; `premiumAll`: for every Fresh die (the other choice).
+ * An upgrade costs 0.4 to 0.7 of a star, so by these numbers only the Ripening Room earns its cost back from Day 3,
+ * and nothing does from Day 6 (measured too: every build on Day 6 lost 0.3 to 0.6 of a star). One table for every
+ * level: Hard was measured at 4 stalls only (Ripening Room 0.40, the others 0.21 to 0.28).
+ * The standard game's dollar-a-day table (`UPGRADE_RATE`) is not used in the mode.
+ */
+export const DICE_UPGRADE_STARS_AT: Record<2 | 4 | 6, Record<DiceUpgradeId | 'premiumAll', number>> = {
+  2: { juicebar: 0.32, barrow: 0.48, premium: 0.24, premiumAll: 0.74, ripening: 0.65 },
+  4: { juicebar: 0.16, barrow: 0.27, premium: 0.14, premiumAll: 0.81, ripening: 0.84 },
+  6: { juicebar: 0.19, barrow: 0.08, premium: 0.12, premiumAll: 0.52, ripening: 0.65 },
+};
+
+/** The table above for a table of `stalls` (3 and 5 stalls: midway between their neighbours), with the Premium
+ *  Display this game plays (`first`: it pays for the first Fresh die of a customer only). */
+export function diceUpgradeStars(stalls: number, first = true): Record<DiceUpgradeId, number> {
+  const at = (n: number) => DICE_UPGRADE_STARS_AT[n <= 2 ? 2 : n >= 6 ? 6 : 4];
+  const lo = at(stalls % 2 ? stalls - 1 : stalls), hi = at(stalls % 2 ? stalls + 1 : stalls);
+  const mid = (k: DiceUpgradeId | 'premiumAll'): number => (lo[k] + hi[k]) / 2;
+  return { juicebar: mid('juicebar'), barrow: mid('barrow'), premium: mid(first ? 'premium' : 'premiumAll'), ripening: mid('ripening') };
+}
+
+/**
+ * PLAN-149: what building this upgrade tonight is worth to stall `p`, in stars at the end of the game: the stars it
+ * adds over the days of selling left (`diceUpgradeStars`, in proportion to those days; less the more of its rivals
+ * have built the same one, which is public), less its cost at the rule's own rate (`cashPerStar` dollars a star). A
+ * Ripening Room built with fewer than two days left ripens nothing in time. Only for a game where leftover cash turns
+ * into stars. `v`: the stall's own view. Exported for tests.
+ */
+export function diceUpgradeWorth(v: GameState, p: number, u: UpgradeId): number {
+  const per = cashPerStar(v);
+  const cost = per > 0 ? upgradeCost(v.config, u) / per : 0;
+  const left = v.config.days - v.day;
+  if (u === 'orderbook' || left <= 0) return -cost;
+  if (u === 'ripening' && (!v.config.unripe || left < 2)) return -cost;
+  const same = v.players.filter((o, i) => i !== p && o.upgrades.includes(u)).length;
+  const stars = diceUpgradeStars(v.players.length, diceRules(v.config).premiumFirst)[u];
+  const crowd = 1 + (DICE_AI.upgradeCrowd * same) / Math.max(1, v.players.length - 1);
+  return (stars * Math.min(1, left / DICE_AI.upgradeDays)) / crowd - cost;
+}
+
+/**
+ * PLAN-149: the upgrade a computer stall builds this evening in a Dice Market (null: none). Where leftover cash turns
+ * into stars it builds the one worth the most stars to it (`diceUpgradeWorth`), if that is more than nothing and it
+ * keeps `upgradeKeep` dollars for tomorrow's buying. Easy passes most evenings by and misjudges the rest a little, as
+ * it did. Where cash only breaks ties (the rules before PLAN-149) it chooses as before (`pickUpgrade`). It works
+ * from its own view: the day, its cash, and the upgrades on show.
+ */
+export function diceUpgrade(s: GameState, p: number): UpgradeId | null {
+  const v = publicView(s, p, true);
+  if (!diceCashCounts(v, diceStyle(v, p))) return pickUpgrade(v, p);
+  const pl = v.players[p];
+  const lv = level(v, p);
+  if (lv === 'easy' && diceRand(v, p, 99) < 0.6) return null;
+  let best: { u: UpgradeId; worth: number } | null = null;
+  (Object.keys(UPGRADES) as UpgradeId[]).forEach((u, k) => {
+    if (canUpgrade(v, p, u)) return;
+    if (pl.cash - upgradeCost(v.config, u) < DICE_AI.upgradeKeep) return;
+    const worth = diceUpgradeWorth(v, p, u) + (lv === 'easy' ? (diceRand(v, p, 7 + k * 3) - 0.5) * 0.6 : 0);
+    if (worth > 0 && (!best || worth > best.worth)) best = { u, worth };
+  });
+  return (best as { u: UpgradeId; worth: number } | null)?.u ?? null;
+}
+
+/** The dice stall `p` would buy with the rest of this buying turn, as it sees things in `v` (its own view), as one
+ *  word: its plan, to tell two plans apart. Nothing is bought: each die is taken on a copy of the view. */
+function dicePlanKey(v: GameState, p: number): string {
+  const dice: string[] = [];
+  let cur = v;
+  for (let k = 0; k < 12; k++) {
+    const die = diceBuy(cur, p);
+    if (!die || canBuy(cur, p, die.f, die.pos)) break;
+    dice.push(`${die.f}${die.pos}`);
+    cur = buy(cur, p, die.f, die.pos);
+  }
+  return dice.sort().join(' ');
+}
+
+/**
+ * PLAN-149: the face-down walk-in a computer stall turns over with Scout in its buying turn, or null to keep the card.
+ * It works from its own view only: a back shows the fruit kinds, and the cards it may be are the printed cards with
+ * those kinds that are not publicly somewhere else (`dicePool`), each as likely as the next. For each such card it
+ * works out what it would buy today if the walk-in were that card, and compares that with what it would buy without
+ * looking. It plays Scout on the back where looking most often changes its buying, when that is at least
+ * `DICE_AI.scoutChange` of the cards the back may be. Easy does not weigh it: with dice still to buy it looks at the
+ * first back. A full hand (no room for the card a whole order would bring) plays it at once at any level.
+ */
+function diceScout(s: GameState, p: number): number | null {
+  const v = publicView(s, p, true);
+  const pl = v.players[p];
+  const backs = v.queue.filter((c) => c.walkIn && !c.seenBy?.includes(p));
+  if (!backs.length) return null;
+  if (pl.favours.length >= handLimit(pl)) return backs[0].id;
+  // Once it can buy no more today there is nothing left for the look to change: the walk-ins turn over when buying ends.
+  if (buyLimit(pl, v.config) - pl.boughtToday <= 0 || shelfSize(pl, v.config) - count(pl.stock) <= 0) return null;
+  if (level(v, p) === 'easy') return backs[0].id;
+  const rules = diceRules(v.config);
+  const pool = dicePool(v);
+  const blind = dicePlanKey(v, p);
+  let best: { id: number; share: number } | null = null;
+  for (const c of backs) {
+    const key = backKey(c.wants);
+    const fronts = pool.filter((card) => backKey(card.wants) === key);
+    if (fronts.length < 2) continue;
+    let changed = 0;
+    for (const card of fronts) {
+      // The view with this walk-in face up as that card, as Scout would show it.
+      const wants = card.wants.map((w) => ({ ...w }));
+      const shown: Customer = { id: c.id, name: card.name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(card.name), vp: cardVp(rules, card), walkIn: true, seenBy: [...(c.seenBy ?? []), p] };
+      const seen: GameState = { ...v, queue: v.queue.map((q) => (q.id === c.id ? shown : q)) };
+      if (dicePlanKey(seen, p) !== blind) changed++;
+    }
+    const share = changed / fronts.length;
+    if (share >= DICE_AI.scoutChange && (!best || share > best.share)) best = { id: c.id, share };
+  }
+  return best ? best.id : null;
+}
+
 /** A favour card a Dice Market computer plays in its buying turn (null: none): Free Fruit for the die it would buy
- *  next (else the dearest die it could use later), a Fridge when it holds old dice. Planned on its public view. */
+ *  next (else the dearest die it could use later), a Fridge when it holds old dice, Scout when a look at one of
+ *  today's face-down walk-ins is likely to change what it buys (`diceScout`). Planned on its public view. */
 function diceFavour(s: GameState, p: number): GameState | null {
   const pl = s.players[p];
   for (let i = 0; i < pl.favours.length; i++) {
     const id = pl.favours[i];
     if (canPlayFavour(s, p, i)) continue;
+    if (id === 'scout') {
+      const customer = diceScout(s, p);
+      if (customer !== null) return playFavour(s, p, i, { customer });
+    }
     if (id === 'freeFruit' && count(pl.stock) < shelfSize(pl, s.config)) {
       const die = diceWish(s, p);
       if (die) return playFavour(s, p, i, { fruit: die.f, pos: die.pos });
@@ -1486,6 +2014,8 @@ export function aiActFor(s: GameState, p: number): GameState | null {
     // PLAN-118: a League stage's eager bidder bids its set price whenever it can pay the stake.
     const low = pl.kind === 'ai' && s.day >= openDay(s.config) ? stageSetup(s.config)?.bidLow?.find((x) => x.seat === p) : undefined;
     if (low && s.standing && pl.cash >= orderStake(s, p)) return bidOrder(s, p, Math.min(s.standing.ceiling, low.price));
+    // PLAN-149: a Dice Market stall bids by the mode's own costs and stars, from its own view.
+    if (diceOn(s.config)) return bidOrder(s, p, diceOrderBid(publicView(s, p, true), p));
     return bidOrder(s, p, planOrderBid(s, p));
   }
   if (s.phase === 'buy') {
@@ -1524,7 +2054,7 @@ export function aiActFor(s: GameState, p: number): GameState | null {
     if (pi >= 0 && !canPlayFavour(s, p, pi) && !ahead) return playFavour(s, p, pi);
     const gi = pl.favours.indexOf('gossip');
     if (gi >= 0 && !canPlayFavour(s, p, gi) && level(s, p) !== 'easy') return playFavour(s, p, gi);
-    const u = pickUpgrade(s, p);
+    const u = diceOn(s.config) ? diceUpgrade(s, p) : pickUpgrade(s, p);
     if (u) return buyUpgrade(s, p, u);
     return endEvening(s, p);
   }

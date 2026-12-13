@@ -3809,7 +3809,7 @@
         "evidence": "Owner, 2026-12-12, brief for two changes to the Dice Market (hidden player shelves; stall-level fruit pricing): \"Present a concise approval proposal before implementation, highlighting any material ambiguity in customer price ceilings. After approval, implement, simulate, refine and deliver a playable release candidate without unnecessary intermediate reporting.\" On the proposal (both changes as switches, release candidate 1.41.0 not published, the not-eligible ceiling rule): \"approved, go ahead with not eligible rule\". Publishing is a separate approval and has not been given.",
         "date": "2026-12-12"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-145",
       "reviewTrigger": "After the owner has played it, and before publishing. Open for the owner (REP-169 section 4): neither change lifts contest or sales; computers price a contested fruit at $1 or at the top; the Hard computer is no stronger than Normal; Premium Display is stronger than before.",
       "reports": [
@@ -3834,11 +3834,88 @@
         "evidence": "Owner, 2026-12-12, after four rounds of drawings of the Dice Market screens: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\". After a restart stopped the build during its fixes: \"yes resume the fixes and push it live\". Publication of this build (release 1.41.0) is therefore approved.",
         "date": "2026-12-12"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-146",
       "reviewTrigger": "After the owner has played it on a phone. Open: the put-back cross; evening rows under 44 px; five-age crates; text under 11 px in the TOMORROW strip; the balance questions of REP-169 section 4.",
       "reports": [
         "REP-170"
+      ]
+    },
+    {
+      "id": "DEC-155",
+      "title": "Dice Market: today's walk-ins face down while stalls buy",
+      "question": "Should today's walk-in customers stay face down until buying ends in the Dice Market?",
+      "choice": "Built as a switch on a branch, not live. The computers plan their buying from card backs, using only what a person at the table could know.",
+      "rationale": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given. Measured: whole cards filled fall from about 59% to 27-43% in computer-only games because the computers ignore a face-down card. Later the same day: \"keep face down and teach the computers to plan from card backs\". With that, whole cards filled are 52-55% (carry-over on) against 59% live.",
+      "impact": {
+        "player": "Dice Market only, not released. Less is known while buying; computer-only games score about half the stars.",
+        "technical": "src/engine/game.ts (walkInsDown, startDay, hideDiceSecrets), src/engine/ai.ts (dicePool, diceBackWorth and others), src/ui/diceBuy.tsx, tests. Rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12: \"walkin cards should remain face down before players buy\" and \"can you build the fix on a version which doesnt need to be live to make the fix faster\". Building on a branch is approved; publishing is a separate approval and has not been given.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-147",
+      "reviewTrigger": "The owner's word to publish; play by a person.",
+      "reports": [
+        "REP-171",
+        "REP-172"
+      ]
+    },
+    {
+      "id": "DEC-156",
+      "title": "Dice Market: unsold market fruit does not carry over",
+      "question": "Should fruit nobody buys stay at the Wholesale Market for the next day?",
+      "choice": "No. The market is emptied every night; each morning holds only that day's lorry load. Built as a switch on a branch, not live. Nothing was retuned.",
+      "rationale": "Owner, 2026-12-12: \"keep face down and teach the computers to plan from card backs\" and \"make so that fruits in the wholesale market doesnt carry forward to the next day\". Built on a branch as the owner asked earlier (\"a version which doesnt need to be live\"); publishing is a separate approval and has not been given. Measured in 400 computer games per table size: whole cards filled 42-46% (59% live), mean stars 6.0-7.1 (9.1-9.9), 36-44% of delivered dice carted away, mangoes almost never bought because they arrive Green and can no longer ripen at the market.",
+      "impact": {
+        "player": "Dice Market only, not released. Scarcer fruit, later buyers find fruit sold out about twice as often, mango cards are rarely filled. An unfinished Dice Market game starts again.",
+        "technical": "src/engine/game.ts (marketCarry in DICE_RULES, nightfall, DICE_VERSION 4), wording in src/ui, tests, RULES.md. Rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12: \"keep face down and teach the computers to plan from card backs\" and \"make so that fruits in the wholesale market doesnt carry forward to the next day\". Built on a branch as the owner asked earlier (\"a version which doesnt need to be live\"); publishing is a separate approval and has not been given.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-148",
+      "reviewTrigger": "The owner's answer on mangoes (REP-172 section 6); the owner's word to publish.",
+      "reports": [
+        "REP-172"
+      ]
+    },
+    {
+      "id": "DEC-157",
+      "title": "Dice Market: full feature set on by default, cash converts to stars, starting cash by seat",
+      "question": "How should Market Days, standing orders, favour cards, events and upgrades return to the Dice Market, and how should its economy change?",
+      "choice": "As the owner's seven decisions of 2026-12-12 (PLAN-149 scope). Mangoes stay as they are.",
+      "rationale": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given. REP-172 measured the problems the economy changes answer: the Day 1 first buyer wins 64 / 47 / 35% at 2 / 4 / 6 stalls, and cash only broke ties.",
+      "impact": {
+        "player": "Dice Market only, not released. A fuller, longer game; unfinished Dice Market games start again.",
+        "technical": "src/engine (game.ts, ai.ts, data.ts), Dice Market screens, tests, RULES.md. Rules version stays 20; DICE_VERSION 5.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
+        "date": "2026-12-12"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-149",
+      "reviewTrigger": "The baseline simulation; the owner's word to publish.",
+      "reports": [
+        "REP-173",
+        "REP-174"
       ]
     }
   ],
@@ -5586,6 +5663,34 @@
     {
       "at": "2026-12-12 18:55",
       "text": "Owner on the fourth drawings: \"okay better, proceed with building this and pushing it live, for 5-6 player games, make it so that users scroll to see the other cards, instead of compressing\"; after a restart stopped the work: \"yes resume the fixes and push it live\". Built as PLAN-146 / DEC-154 (screens only) on branch claude/dice-fruit-prices-179704048716075, commits f1479cd to 2e81525: two builders, two independent reviews, two fix rounds, two further independent checks, and four last small fixes. npm run verify PASS at 2e81525 (1,712 tests). The standard game compared identical to the build before this work. Not built from the drawing: the put-back cross on each die. verify:full and play by a person NOT RUN at this entry. Release 1.41.0 now carries PLAN-145 and PLAN-146."
+    },
+    {
+      "at": "2026-12-12 19:16",
+      "text": "Release 1.41.0 (PLAN-145, PLAN-146) published on the owner's \"yes resume the fixes and push it live\": pull request 51 checks PASS (full browser suite and Android build, head 0a68e23), squash-merged to main as 5461487, Deploy LIVE game run 64 PASS (verify, deploy, smoke test), tag v1.41.0, the live site's code carries 1.41.0. The live deploy was started right after the merge, before the full suite had repeated on main; the same content had passed it on the pull request. Published without play by a person. Not built from the drawing: the put-back cross on each bought die."
+    },
+    {
+      "at": "2026-12-12 20:25",
+      "text": "Owner: \"extract the rules for dice market\". REP-171 written: the Dice Market rules as release 1.41.0 plays them, read from the code and checked by two independent readers (documentation only; no game change). Also in progress on branch claude/dice-walkins-face-down-179707685112190, not live and not yet a recorded plan: the owner's \"walkin cards should remain face down before players buy\", built as a switch; in 400 computer games per table size whole cards filled fall from about 59% to 27-43%, so the owner was asked how to proceed."
+    },
+    {
+      "at": "2026-12-12 22:17",
+      "text": "Owner: \"keep face down and teach the computers to plan from card backs\", \"make so that fruits in the wholesale market doesnt carry forward to the next day\", and \"think of what needs to be done to include back market days, favour, standing order, the 9 event cards, and upgrades, all this needs to be enabled by default\". Built on branch claude/dice-walkins-face-down-179707685112190 (commits 1c91d92, e796667, f0462e1; not live): PLAN-147 extended (computers read card backs), PLAN-148 / DEC-156 (no carry-over at the market). Two builders, two independent checkers, one fix round. npm run verify PASS at f0462e1 (1,746 tests); verify:full started, result not read; play by a person NOT RUN. Measured (400 games per table size): whole cards 42-46% against 59% live; mangoes almost never bought. Nothing was retuned; reported in REP-172. The features proposal is REP-173 (PLAN-149, proposed; nothing built)."
+    },
+    {
+      "at": "2026-12-12 22:37",
+      "text": "npm run verify:full PASS on the code of f0462e1 (PLAN-147, PLAN-148): exit 0, E2E OK, performance budget OK (longest task 133 ms). REP-172 lists it as NOT RUN because it was written before the run ended. Play by a person remains NOT RUN; not published."
+    },
+    {
+      "at": "2026-12-12 23:16",
+      "text": "Owner approved building PLAN-149 with seven decisions (DEC-157): mangoes unchanged; $10 of cash = 1 star at the end; starting cash by Day 1 seat; all features on by default; Market Days and secret-bid standing orders; the full event deck with the REP-173 adaptations; Scout, hidden hands, Sharp Ears, Premium Display. Lead's readings told to the owner: Premium Display bonus on the first Fresh die per customer (the $7 option as a switch), leftover dollars after conversion break ties, Nest Egg's $3 on top of seat cash, set-up keeps its switches. Build started on the same branch; not published."
+    },
+    {
+      "at": "2026-12-13 07:09",
+      "text": "PLAN-149 built on the branch (REP-174): the owner's seven decisions, RULES.md, 215 new tests, baseline simulation of 2,000 games per table size. npm run verify PASS (1,889 tests). npm run verify:full FAIL on the performance budget alone in the lead's run (252 ms against 200); the previous build passed 2 of 3 runs of that check on the same machine and this build 0 of 3, cause not found. Secrecy, identity, saves, browser play PASS; play by a person NOT RUN. Measured: seat cash moves the first buyer's edge 4 to 5 points only; every upgrade loses stars on a same-seed test; mango standing orders nearly never happen. Nothing retuned; not published."
+    },
+    {
+      "at": "2026-12-13 08:52",
+      "text": "Owner, 2026-12-13, after REP-174: \"proceed as reccomended to push it live\". Read as approval to publish PLAN-147, PLAN-148 and PLAN-149 as release 1.42.0 once the speed check is cleared, as REP-174 recommended. Speed check: the step alone passed twice on a quiet machine with this build (122 and 133 ms; previous build 151 ms; it had failed at 252 ms in the lead's full run while leftover test servers were running), engine timing identical to the previous build step by step; GitHub CI on the pull request decides. Balance decisions of REP-174 section 6 stay open; nothing retuned. Release candidate 1.42.0 prepared."
     }
   ]
 }

@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, diceAction } from '../src/engine/ai';
 import { EVENT_CARDS, FRUITS, prefOf, type EventId, type FruitId } from '../src/engine/data';
 import {
-  DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
+  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
   dieAt, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, fruitAskOf, fruitPriceMax, fruitPricingOn, newGame, offerAt, offerCustomers, passOffer,
   placeDie, placedBy, priceFruits, publicView, rackHidden, rowCustomers, servingCustomers, staleDiceGame, submitAsks, submitPrices, validateFruitPrices, vpOf,
   type Customer, type DiceOverrides, type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -22,9 +22,10 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
 });
-/** The four set-ups a simulation compares: A is the mode as it was. */
+/** The four set-ups a simulation compares: A is the mode as it was before PLAN-145 (and so before every later rule:
+ *  it alone turns PLAN-148 and PLAN-149 back). B, C and D are today's rules with only the two PLAN-145 switches set. */
 const SETUPS: Record<'A' | 'B' | 'C' | 'D', DiceOverrides> = {
-  A: { hiddenRacks: false, fruitPricing: false },
+  A: { hiddenRacks: false, fruitPricing: false, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B },
   B: { hiddenRacks: true, fruitPricing: false },
   C: { hiddenRacks: false, fruitPricing: true },
   D: { hiddenRacks: true, fruitPricing: true },
@@ -343,10 +344,10 @@ describe('PLAN-145, one price per fruit: who a customer buys from, and what a sa
     expect(rackOf(s, 0)).toEqual({ apple: [6, 6], mango: [3] });
     expect(rackOf(s, 1)).toEqual({});
   });
-  it('Premium Display: $1 on top for each Fresh die sold, never from a guest, and not counted in the comparison', () => {
+  it('Premium Display paid for every Fresh die (the rule before PLAN-149, `premiumFirst` off): $1 on top for each Fresh die sold, never from a guest, and not counted in the comparison', () => {
     // watermelon dice 4 and 3 are Fresh, 2 is Okay
     const make = (premium: boolean) => {
-      const s = table(['Aisyah'], [{ watermelon: [4, 3, 2, 4] }, { watermelon: [4, 4, 4] }], {}, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
+      const s = table(['Aisyah'], [{ watermelon: [4, 3, 2, 4] }, { watermelon: [4, 4, 4] }], { diceRules: { premiumFirst: false } }, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
       const guest = servingCustomers(s).find((c) => c.guest)!;
       return { s: offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 3], [101, 'watermelon', 2], [guest.id, 'watermelon', 4]], 1: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 4]] }), guest };
     };
@@ -621,17 +622,21 @@ describe('PLAN-145: whole games played by the computers under the new rules', ()
     });
   }
   it('the "not eligible" rule does turn dice away in play (a computer that prices every fruit at its top price)', () => {
-    let s = newGame(config(4, 23));
+    // Counted over five games (seeds 23 to 27): since PLAN-149 changed the game's own rules (starting cash, events) the
+    // one game this test used to play (seed 23) happens to turn no die away; the next four do.
     let out = 0;
-    for (let i = 0; i < 8000 && s.phase !== 'over'; i++) {
-      if (s.phase === 'morning') s = beginBuying(s);
-      else if (s.phase === 'reveal') { out += s.results!.rush!.reduce((a, r) => a + r.offers.reduce((b, o) => b + (o.out?.length ?? 0), 0), 0); s = finishReveal(s); }
-      else if (s.phase === 'bid') { const p = activePlayer(s); s = submitPrices(s, p, Object.fromEntries(priceFruits(s, p).map((f) => [f, fruitPriceMax(s, p, f)]))); }
-      else s = aiStep(s)!;
+    for (const seed of [23, 24, 25, 26, 27]) {
+      let s = newGame(config(4, seed));
+      for (let i = 0; i < 8000 && s.phase !== 'over'; i++) {
+        if (s.phase === 'morning') s = beginBuying(s);
+        else if (s.phase === 'reveal') { out += s.results!.rush!.reduce((a, r) => a + r.offers.reduce((b, o) => b + (o.out?.length ?? 0), 0), 0); s = finishReveal(s); }
+        else if (s.phase === 'bid') { const p = activePlayer(s); s = submitPrices(s, p, Object.fromEntries(priceFruits(s, p).map((f) => [f, fruitPriceMax(s, p, f)]))); }
+        else s = aiStep(s)!;
+      }
+      expect(s.phase).toBe('over');
+      expect(rowCustomers(s)).toEqual([]);
     }
-    expect(s.phase).toBe('over');
     expect(out).toBeGreaterThan(0);
-    expect(rowCustomers(s)).toEqual([]);
   });
 });
 
@@ -670,21 +675,27 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   };
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 3, and a version-2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(3);
+  it('the mode\'s version is 5 (PLAN-149), and a version-4, version-3 or version-2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(5);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(3);
+    expect(now.diceVersion).toBe(5);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 4 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 4, phase: 'over' })).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 3 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 3, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 2 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 2, phase: 'over' })).toBe(false);
   });
   it('it is dropped cleanly when the app loads it, with a notice; a game of today\'s rules and a finished older one still load', () => {
     store();
     const now = beginBuying(newGame(person(config(3, 7))));
-    save({ ...now, diceVersion: 2 });
-    expect(loadGame('play')).toBeNull();
-    expect(mem.has(slotKey('play'))).toBe(false);
-    expect(consumeSaveNotice()).toMatch(/older rules/);
+    for (const v of [2, 3, 4]) {
+      save({ ...now, diceVersion: v });
+      expect(loadGame('play')).toBeNull();
+      expect(mem.has(slotKey('play'))).toBe(false);
+      expect(consumeSaveNotice()).toMatch(/older rules/);
+    }
     save(now);
     expect(loadGame('play')).toEqual(now);
     const finished = { ...now, diceVersion: 2, phase: 'over' as const };

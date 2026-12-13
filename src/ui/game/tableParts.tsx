@@ -10,6 +10,7 @@ import { fx } from '../fx';
 import { HowTo } from '../HowTo';
 import { ReactButton, ReactionBubbles, ReactPicker, useMutes } from '../Reactions';
 import { DiceCustomers, buyLine } from '../diceBuy';
+import { DiceBid, HeldStrip, bidLine } from '../diceOrder';
 import { PhaseBar } from '../dicePoster';
 import { useDiceRush } from '../diceRushShown';
 import { Street, Tomorrow } from '../table';
@@ -66,6 +67,8 @@ export function DiceBuyTop({ s, c, me, opening, mine, now }: { s: GameState; c: 
     <section class="dz-top" data-a="street">
       <div class="dz-tm"><Tomorrow s={s} viewer={viewer} onTip={(x) => c.setTip(x)} /></div>
       <PhaseBar step={line.step} text={line.text} turn={line.turn} />
+      {/* PLAN-149: a standing order that is held, in one line, until its due day is over */}
+      {!(s.phase === 'morning' && s.standing?.due === s.day) && <HeldStrip s={s} viewer={viewer} shared={shared} />}
       <div class="dz-body">
         <DiceCustomers s={s} me={me} canPick={s.phase === 'buy' && me !== null && !opening && (mine || s.order.indexOf(me) > s.turn)} onScout={c.scout !== null && c.activeHuman ? c.pickWalkIn : undefined} />
       </div>
@@ -86,7 +89,32 @@ export function DiceSellTop({ s, c }: { s: GameState; c: GameController }) {
     <section class="dz-top sl-top" data-a="street">
       <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>
       <PhaseBar step={line.step} text={line.text} turn={mine} />
+      {/* PLAN-149: a standing order that is held, until its due day (that day its card ends the customers' row) */}
+      {s.standing?.due !== s.day && <HeldStrip s={s} viewer={c.viewer} shared={c.humans.length > 1} />}
     </section>
+  );
+}
+
+/**
+ * PLAN-149, Dice Market: a Market Day's bid for the standing order. Under the top bar: the Tomorrow strip and the step
+ * bar as on every screen of the mode; the bid's board (diceOrder.tsx) follows in the middle of the table. `seat`: the
+ * stall the board is drawn for; `ordering`: it bids now.
+ */
+export function DiceBidTop({ s, c, seat, ordering }: { s: GameState; c: GameController; seat: number; ordering: boolean }) {
+  const line = bidLine(s, seat, { ordering, shown: !!c.orderShow, shared: c.humans.length > 1 });
+  return (
+    <section class="dz-top sl-top" data-a="street">
+      <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>
+      <PhaseBar step={line.step} text={line.text} turn={line.turn} />
+    </section>
+  );
+}
+
+/** PLAN-149: the bid's board itself, for the stall the phone is with. */
+export function DiceBidBoard({ s, c, seat, ordering }: { s: GameState; c: GameController; seat: number; ordering: boolean }) {
+  return (
+    <DiceBid key={`bid-${s.day}-${seat}`} s={s} p={seat} ordering={ordering && !c.busy} shown={c.orderShow} shared={c.humans.length > 1}
+      onBid={(price) => { if (!ordering) return; fx.card(); c.act({ kind: 'order', price }); }} />
   );
 }
 

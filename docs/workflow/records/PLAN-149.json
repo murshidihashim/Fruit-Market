@@ -1,0 +1,118 @@
+{
+  "id": "PLAN-149",
+  "title": "Dice Market: Market Days, standing orders, favour cards, the full event deck and upgrades on by default, with economy changes",
+  "problem": "Owner, 2026-12-12: \"think of what needs to be done to include back market days, favour, standing order, the 9 event cards, and upgrades, all this needs to be enabled by default\". Favour cards with perks and upgrades exist in the mode but start switched off; Market Days and standing orders were removed; nine of the 20 event cards are left out.",
+  "scope": [
+    "Proposal (REP-173), then by the owner's brief:",
+    "Mangoes unchanged",
+    "End of game: every $10 of cash becomes 1 star; the dollars left over break ties",
+    "Starting cash by Day 1 buying order: $10, $11, $12, $12, $13, $13",
+    "Perks with favour cards, upgrades, and Market Days with standing orders all start On in set-up",
+    "Market Days on Day 3 (order due Day 5) and Day 6 (due Day 7); secret per-die bids $1 to the ceiling ($5/$6/$6/$10), lowest wins (then fewest stars, then buying order); stake $2/$3/$3/$4, counted as cash for the top-up; full delivery pays the bid per die, returns the stake and gives 2 stars (3 for mango); part delivery pays cash only and loses the stake; mango orders skipped when the lorry is short or on Day 6; the order is an extra slot in the row for its holder, outside the Price step; computers bid and deliver",
+    "All 20 event cards: Lorry Breakdown keeps yesterday's unsold dice a step older; Price Controls lowers card price ceilings by $1; Health Inspector fines $1 a Soft die; guest texts corrected",
+    "Scout back in the favour deck (10 cards; Favoured Trade stays out), computers play it; rival favour hands hidden in the rules; Sharp Ears peeks at 2 walk-ins; Premium Display reduced (lead's choice: bonus on the first Fresh die per customer; the $7 option kept as a switch); computers value upgrades in stars",
+    "A baseline simulation at 2, 4 and 6 stalls"
+  ],
+  "exclusions": [
+    "Publishing",
+    "The standard game and online play",
+    "Favoured Trade, Order Book",
+    "Any retune the brief does not name"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Proposal written and checked against the code",
+      "result": "PASS",
+      "evidence": "REP-173; 15 claims spot-checked against the working tree, one corrected"
+    },
+    {
+      "id": "T2",
+      "text": "The seven decisions built as the brief says",
+      "result": "PASS",
+      "evidence": "Independent rule check through the engine: 124 checks, none broken (REP-174 section 2). 215 new tests in tests/dice-plan149*.test.ts"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "Exit 0 on the final commit inside the lead's verify:full run: 154 files, 1,889 tests, build"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify:full",
+      "result": "NOT RUN",
+      "evidence": "Runs in GitHub CI on the pull request to main; recorded in the decision history when it finishes. On the build machine the performance budget step is unsteady for this build and the previous one alike: lead's full run failed on it (252 ms against 200), a later run of the step alone passed at 122 ms; every other step passed with 0 leaks"
+    },
+    {
+      "id": "T5",
+      "text": "No stall's view or computer's decision depends on hidden information",
+      "result": "PASS",
+      "evidence": "0 leaks in 413,930 view comparisons and 0 changed decisions in 82,330; again 0 in 246,178 and 41,901 after the fixes (independent harness)"
+    },
+    {
+      "id": "T6",
+      "text": "Standard game, old switches and saves unchanged",
+      "result": "PASS",
+      "evidence": "60 standard games identical to main; 50 Dice Market games with the switches back identical to 73f653a; saves checked; nothing under server/ or src/net/; rules version 20"
+    },
+    {
+      "id": "T7",
+      "text": "Browser play at phone sizes, 2 to 6 stalls, Pass & Play",
+      "result": "PASS",
+      "evidence": "Whole games to the end at 390x844, 360x640, 412x915; 0 page errors, 0 sideways scroll; cut-off words fixed and re-measured"
+    },
+    {
+      "id": "T8",
+      "text": "Baseline simulation at 2, 4 and 6 stalls",
+      "result": "PASS",
+      "evidence": "2,000 games per table size per column, 41 runs; REP-174 section 3"
+    },
+    {
+      "id": "T9",
+      "text": "Play by a person on a phone",
+      "result": "NOT RUN",
+      "evidence": "Not done"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-12: \"Implement PLAN-149 and economy balance updates for Dice Market with the following decisions\" (seven numbered decisions: mangoes unchanged; every $10 left converts to 1 star; starting cash by Day 1 seat; all features on by default; Market Days on Day 3 and 6 with secret-bid standing orders; the full 20-card event deck with the REP-173 adaptations; Scout back, hidden favour hands, Sharp Ears two peeks, Premium Display reduced; then a baseline simulation). Building is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-12"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-walkins-face-down-179707685112190",
+  "reports": [
+    "REP-173",
+    "REP-174"
+  ],
+  "decisions": [
+    "DEC-157"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: Market Days on Day 3 and Day 6 with secret-bid standing orders",
+      "Dice Market: every $10 of cash left is 1 star at the end",
+      "Dice Market: all 20 event cards; Scout back in the favour deck"
+    ],
+    "changed": [
+      "Dice Market: starting cash by Day 1 buying order ($10 to $13)",
+      "Dice Market: perks, upgrades and Market Days start On in set-up",
+      "Dice Market: Sharp Ears looks at 2 walk-ins; Premium Display pays on the first Fresh die per customer",
+      "Dice Market: rival favour hands are hidden by the rules, and computers choose upgrades by stars"
+    ],
+    "fixed": [
+      "Dice Market: guest event texts print the mode's prices"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market is the full game again: favour cards with perks, upgrades and Market Days all start On in set-up",
+    "Market Days on Day 3 and Day 6: bid in secret for a standing order, lowest price per die wins. Deliver it two days later (Day 6: the next day) by placing dice on the order card at the end of the row",
+    "At the end every $10 of cash is 1 star. The dollars left over break ties",
+    "Starting cash follows the Day 1 buying order: $10 for the first buyer, up to $13 for the last",
+    "All 20 event cards are in. Scout is back in the favour deck, and rival favour hands are secret",
+    "Sharp Ears looks at 2 of tomorrow's walk-ins. Premium Display pays its $1 on the first Fresh die each customer buys from you"
+  ],
+  "release": "1.42.0 (candidate)"
+}

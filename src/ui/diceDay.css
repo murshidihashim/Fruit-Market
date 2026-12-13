@@ -71,6 +71,8 @@
 .sbk .dice-sc-card { padding: 2px 5px; border: 1.5px solid var(--x-ink); background: var(--x-cream, var(--x-paper)); font: 600 0.6875rem/1.2 var(--f-label); white-space: nowrap; }
 .sbk .dice-sc-card b { color: var(--c-b98a00); }
 .sbk .dice-sc-card.guest { border-style: dashed; }
+.sbk .dice-sc-sum { display: flex; flex-wrap: wrap; gap: 0 5px; }
+.sbk .dice-sc-card.order { background: var(--c-fff1b8); }
 
 /* ---------- the price sheet with three customers or more: lower rows, so three fit a phone without a scroll ---------- */
 .dd-sheet.tight .dd-rows { gap: 4px; }

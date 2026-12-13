@@ -12,7 +12,7 @@
 import { useMemo, useRef, useState, type Dispatch, type StateUpdater } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { RIVALS, type TraitId } from '../engine/data';
-import { DICE_TRAIT_TEXT } from './diceWords';
+import { DICE_TRAIT_TEXT, diceMarketDayWords, diceStartWords, diceWinWords } from './diceWords';
 import { DICE_RULES, type GameConfig, type Level, type PlayerConfig } from '../engine/game';
 import { Face } from './art';
 import { CardArt, StallSign } from './cards';
@@ -279,24 +279,36 @@ export function localGame(me: { name: string; avatar: string }, seats: Seat[], k
       return { name: r.name, kind: 'ai', level: st.level, avatar: r.avatar, quip: r.quip };
     }),
   ];
-  // PLAN-137: the Dice Market is always DICE_DAYS long, with no standing orders; perks with favour cards, and
-  // upgrades, are its two switches (both off: the plain game the box calls Classic).
-  if (dice) return { players, days: DICE_DAYS, unripe: true, upgrades: dice.upgrades, events: true, marketDays: false, core: !dice.perks, street: false, pulse: false, seed, dice: true };
+  // PLAN-137: the Dice Market is always DICE_DAYS long; perks with favour cards, and upgrades, are two of its switches
+  // (all off: the plain game the box calls Classic). PLAN-149: Market Days with their standing orders are the third,
+  // and the set-up page opens with all three on (DICE_CHOICE). (A choice given without the third switch has none.)
+  if (dice) return { players, days: DICE_DAYS, unripe: true, upgrades: dice.upgrades, events: true, marketDays: dice.marketDays === true, core: !dice.perks, street: false, pulse: false, seed, dice: true };
   return { players, days, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed };
 }
 
-/** PLAN-137: the Dice Market's length (a market week) and its two switches. */
+/** PLAN-137: the Dice Market's length (a market week) and its switches (PLAN-149: Market Days are the third). */
 export const DICE_DAYS = 7;
-export interface DiceChoice { perks: boolean; upgrades: boolean }
+export interface DiceChoice { perks: boolean; upgrades: boolean; marketDays?: boolean }
+/** PLAN-149: how the Dice Market's switches stand when the set-up page opens: every part of the game on. */
+export const DICE_CHOICE: Required<DiceChoice> = { perks: true, upgrades: true, marketDays: true };
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',
-  'Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. Equal stars: the most cash.',
+  `Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. ${diceWinWords()}`,
   'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',
   'Price: in secret, set one price for each fruit you offered, the same for every customer. A die priced above a card\'s own price is not sold to that customer. All prices are turned over together.',
   'Rush: each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
-  `Fruit nobody buys stays at the market, a day older and cheaper. 7 days. Start with $${DICE_RULES.startCash}; from Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
+  // PLAN-148: nothing stays at the market overnight (unless the mode keeps the older rule).
+  `${DICE_RULES.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} 7 days. ${diceStartWords()} From Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
+  // PLAN-149: what the third switch adds.
+  diceMarketDayWords(),
 ];
+/** The lines the page shows as its switches stand: with Market Days switched off, their line gives way to one that
+ *  says the game has none (it would otherwise describe a rule the game about to start does not play). */
+export const DICE_NO_MARKET_DAYS = 'Market Days are off: no standing orders in this game.';
+export function diceLines(marketDays: boolean): string[] {
+  return marketDays ? DICE_LINES : [...DICE_LINES.filter((l) => l !== diceMarketDayWords()), DICE_NO_MARKET_DAYS];
+}
 
 /**
  * PLAN-125: the set-up for a game on this phone, on one page. `mode` 'computer' starts with three computers; 'phone'
@@ -312,8 +324,10 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
   const [days, setDays] = useState(days0);
   // PLAN-137: which rules the game is played by (Standard or the Dice Market) and the Dice Market's two switches.
   const [rules, setRules] = useState<'standard' | 'dice'>('standard');
-  const [perks, setPerks] = useState(false);
-  const [upgrades, setUpgrades] = useState(false);
+  // PLAN-149: all three start on (the full game); a player may still switch any of them off.
+  const [perks, setPerks] = useState(DICE_CHOICE.perks);
+  const [upgrades, setUpgrades] = useState(DICE_CHOICE.upgrades);
+  const [marketDays, setMarketDays] = useState(DICE_CHOICE.marketDays);
   // Whose shopkeeper and name the deck shows: you (null), or a person's seat on this phone.
   const [active, setActive] = useState<number | null>(null);
   const order = useMemo(() => RIVALS.map((r) => r.avatar).sort(() => Math.random() - 0.5), []);
@@ -335,7 +349,7 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
     saveName(name.trim());
     // PLAN-113: the shopkeeper you play is the one Home shows at your stall (the one the online screens keep too).
     saveAvatar(myChar);
-    onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0, rules === 'dice' ? { perks, upgrades } : undefined), days);
+    onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0, rules === 'dice' ? { perks, upgrades, marketDays } : undefined), days);
   };
 
   return (
@@ -357,11 +371,13 @@ export function LocalSetup({ mode, days: days0 = 10, onBack, onStart }: { mode: 
         <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most stars' }]} value={rules} onPick={setRules} />
         {rules === 'dice' && (
           <>
-            <ul class="sb-dice-how">{DICE_LINES.map((l) => <li>{l}</li>)}</ul>
+            <ul class="sb-dice-how">{diceLines(marketDays).map((l) => <li>{l}</li>)}</ul>
             <SbLabel>Perks and favour cards</SbLabel>
             <Seg label="Perks and favour cards" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={perks ? 1 : 0} onPick={(v) => setPerks(v === 1)} />
             <SbLabel>Upgrades</SbLabel>
             <Seg label="Upgrades" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={upgrades ? 1 : 0} onPick={(v) => setUpgrades(v === 1)} />
+            <SbLabel>Market Days and standing orders</SbLabel>
+            <Seg label="Market Days and standing orders" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={marketDays ? 1 : 0} onPick={(v) => setMarketDays(v === 1)} />
           </>
         )}
       </section>
