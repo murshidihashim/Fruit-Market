@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
 import { EVENT_CARDS, FRUITS } from '../src/engine/data';
 import {
-  DICE_BEFORE_151, DICE_RULES, DICE_VERSION, beginBuying, customerCards, diceRules, eventGuest, finishReveal, newGame, rowCap, vpOf, walkInsOn,
+  DICE_BEFORE_151, DICE_BEFORE_152, DICE_RULES, DICE_VERSION, beginBuying, customerCards, diceRules, eventGuest, finishReveal, newGame, rowCap, vpOf, walkInsOn,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { RULES_VERSION } from '../src/net/protocol';
@@ -19,6 +19,8 @@ import { DICE_LINES } from '../src/ui/Setup';
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-152: this file tests PLAN-151 with the freshest-first rush (tests/dice-plan152.test.ts has the cheapest first)
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_152, ...over.diceRules },
 });
 function play(c: GameConfig): GameState {
   let s = newGame(c);
@@ -40,14 +42,14 @@ describe('PLAN-151: the settings', () => {
     expect(DICE_RULES.guestPay).toEqual({ blueberry: 7, watermelon: 8, apple: 8, mango: 12 });
     expect([DICE_RULES.fewerCustomers, DICE_RULES.fewerFrom]).toEqual([1, 3]);
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_151 }))).toEqual({
-      ...DICE_RULES, fewerCustomers: 0,
+      ...DICE_RULES, fewerCustomers: 0, pooledOrder: 'fresh',
       priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 }, guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
     });
     // the owner kept $10 a star, the cost of a die and the standing orders' numbers
     expect(DICE_RULES.cashPerStar).toBe(10);
     expect(DICE_RULES.cost.apple).toEqual({ fresh: 3, okay: 2, notso: 1, unripe: 3 });
     expect(DICE_RULES.orderCeiling).toEqual({ blueberry: 5, watermelon: 6, apple: 6, mango: 10 });
-    expect(DICE_VERSION).toBe(7);
+    expect(DICE_VERSION).toBe(8); // PLAN-152 raised it from 7
     expect(RULES_VERSION).toBe(20);
   });
 });
@@ -108,7 +110,7 @@ describe('PLAN-151: with the switch turned back the mode plays PLAN-150 to the l
   ];
   for (const [n, seed, full, md, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}: the same game`, () => {
-      const c = config(n, seed, { upgrades: full, core: !full, marketDays: md, diceRules: DICE_BEFORE_151 });
+      const c = config(n, seed, { upgrades: full, core: !full, marketDays: md, diceRules: { ...DICE_BEFORE_151, ...DICE_BEFORE_152 } });
       const end = play(c);
       expect(end.phase).toBe('over');
       expect(end.players.map((p) => p.cash)).toEqual(cash);

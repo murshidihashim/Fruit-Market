@@ -677,11 +677,13 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   };
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 7 (PLAN-151), and a version-6, 5, 4, 3 or 2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(7);
+  it('the mode\'s version is 8 (PLAN-152), and a version-7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(8);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(7);
+    expect(now.diceVersion).toBe(8);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 7 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 7, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 6 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 6, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 5 })).toBe(true);

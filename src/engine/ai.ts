@@ -728,6 +728,9 @@ export const DICE_AI = {
   /** ... and the share of what a die is worth kept that the computer counts against offering it. A die not bought goes
    *  back on the rack, so offering costs less than under the one-stall rule. */
   pooledKeep: 0,
+  /** PLAN-152, the cheapest first: while offering (prices still secret), how much a rival's die on the same fruit
+   *  counts as ahead of this stall's when the rival's is fresher, level, or older (freshness only breaks a level price). */
+  pooledPriceAhead: [0.55, 0.5, 0.45] as [number, number, number],
   /** A die kept for a later day is worth this share of an average card price for its fruit ... */
   keep: 0.35,
   /** ... and this share of tomorrow's regular's price (and of the star it helps to win) when that card wants it. */
@@ -1399,9 +1402,11 @@ function dicePooledWorth(v: GameState, p: number, c: Customer, dice: Die[], lv: 
     const own = dice.filter((d) => d.fruit === w.fruit).sort((a, b) => pooledFreshness(v, b.fruit, b.pos) - pooledFreshness(v, a.fruit, a.pos));
     const theirs = rivals.flatMap((r) => placedBy(v, r, c.id).filter((x) => x.fruit === w.fruit));
     if (own.length + theirs.length < w.qty) filled = false;
+    const byPrice = diceRules(v.config).pooledOrder === 'price';
+    const [hi, level, lo] = byPrice ? DICE_AI.pooledPriceAhead : [1, 0.5, 0];
     own.forEach((d, k) => {
       const f = pooledFreshness(v, d.fruit, d.pos);
-      const ahead = k + theirs.reduce((a, x) => { const g = pooledFreshness(v, x.fruit, x.pos); return a + (g > f ? 1 : g === f ? 0.5 : 0); }, 0) + later;
+      const ahead = k + theirs.reduce((a, x) => { const g = pooledFreshness(v, x.fruit, x.pos); return a + (g > f ? hi : g === f ? level : lo); }, 0) + later;
       const chance = Math.max(0, Math.min(1, w.qty - ahead));
       // (a die not bought goes back on the rack: only a sold die gives up what it is worth kept)
       pays += chance * (cardPrice(v, c, d.fruit) - DICE_AI.pooledKeep * diceKeep(v, d, lv, st));
@@ -1418,8 +1423,9 @@ const activePlayerOf = (v: GameState): number => v.order[v.offerTurn ?? -1] ?? -
 function dicePooledWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): DiceBid | null {
   const mine = placedBy(v, p, c.id).map((x) => ({ fruit: x.fruit, pos: x.pos }));
   const card: DiceCard = { id: c.id, wants: c.wants.map((w) => ({ ...w, qty: w.qty - mine.filter((x) => x.fruit === w.fruit).length })), pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 };
-  // the freshest dice first: freshness decides before price
-  const { got } = diceTake(v, cloneStock(free), card, true);
+  // the freshest dice first when freshness decides before price; with the cheapest first (PLAN-152) the oldest it can
+  // sell, so the fresher dice stay for later days
+  const { got } = diceTake(v, cloneStock(free), card, diceRules(v.config).pooledOrder === 'fresh');
   if (!got.length) return null;
   const now = mine.length ? dicePooledWorth(v, p, c, mine, lv, st) : 0;
   // the dice that add something, one at a time (a die no one would buy is not put out)
@@ -1854,7 +1860,11 @@ function dicePrices(v: GameState, p: number): FruitPrices {
       if (own.length + theirs.length < w.qty) filled = false;
       own.forEach((d, k) => {
         const g = pooledFreshness(v, d.fruit, d.pos);
-        const ahead = k + theirs.reduce((a, x) => a + (x.g > g ? eligible(x.sp, card) : x.g === g ? below(x.sp, u, ahead2(x.r) ? 1 : 0, card) : 0), 0);
+        // PLAN-152, the cheapest first: a rival die is ahead when cheaper, or level on price and fresher (or level on
+        // both and ahead in the tie-breaks); otherwise ahead when fresher, or level and cheaper
+        const ahead = k + theirs.reduce((a, x) => a + (rules.pooledOrder === 'price'
+          ? below(x.sp, u, x.g > g ? 1 : x.g === g ? (ahead2(x.r) ? 1 : 0) : 0, card)
+          : x.g > g ? eligible(x.sp, card) : x.g === g ? below(x.sp, u, ahead2(x.r) ? 1 : 0, card) : 0), 0);
         const chance = Math.max(0, Math.min(1, w.qty - ahead));
         const juice = pl.upgrades.includes('juicebar') && stageAt(d.fruit, d.pos) !== 'fresh' ? rules.juiceTip : 0;
         pays += chance * ((u + juice) * dollar - diceKeep(v, d, lv, st));

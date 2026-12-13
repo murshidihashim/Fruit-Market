@@ -215,13 +215,14 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  8: PLAN-152 (a customer takes the cheapest dice first, then the freshest).
  *  7: PLAN-151 (customer cards and guests pay $2 more a die; one customer fewer a day from 3 stalls).
  *  6: PLAN-150 (one Offer turn each, in reverse buying order; a customer buys from every stall, freshest first).
  *  5: PLAN-149 (leftover cash turns into stars at the end, starting cash by Day 1 buying order, all 20 events, and the
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 7;
+export const DICE_VERSION = 8;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -366,6 +367,9 @@ export interface DiceSettings {
   /** PLAN-150, with 'pooled': how "freshest" is compared. 'number' (the rule): the number the die shows. 'stage': only
    *  Fresh, Okay or Soft, so a cheaper day-old Fresh die can come before a dearer new one (simulations). */
   pooledFresh: 'number' | 'stage';
+  /** PLAN-152, with 'pooled': what a customer compares first between dice of a fruit. 'price' (the rule): the cheapest
+   *  first, then the freshest. 'fresh': the freshest first, then the cheapest (PLAN-150 and PLAN-151). */
+  pooledOrder: 'price' | 'fresh';
 }
 
 export const DICE_RULES: DiceSettings = {
@@ -430,11 +434,16 @@ export const DICE_RULES: DiceSettings = {
   offerOrder: 'reverse',
   selling: 'pooled',
   pooledFresh: 'number',
+  pooledOrder: 'price',
 };
 
 /** PLAN-150: what a game sets in `GameConfig.diceRules` to play the Offer step and the rush as release 1.42.0 does
  *  (one die a turn in buying order; a customer buys from one stall). For tests and simulations. */
 export const DICE_BEFORE_150 = { offerTurns: 'rounds', offerOrder: 'buying', selling: 'one' } as const;
+
+/** PLAN-152: what a game sets in `GameConfig.diceRules` to let a customer take the freshest dice first, as PLAN-150 and
+ *  PLAN-151 do (the cheapest only breaks a tie). For tests and simulations. */
+export const DICE_BEFORE_152 = { pooledOrder: 'fresh' } as const;
 
 /** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
  *  guests $2 cheaper a die; one customer per stall at every table). For tests and simulations. */
@@ -2813,7 +2822,8 @@ export function pooledFreshness(s: GameState, f: FruitId, pos: number): number {
 /**
  * PLAN-150 (`selling` 'pooled'): one customer of a Dice Market's rush. For each fruit on the card the customer takes,
  * from every stall's eligible dice on the card (`offers`: dice too dear for this customer are already out), as many as
- * it wants: the freshest first (`pooledFreshness`), then the cheapest (the stall's price for that fruit), then the
+ * it wants: the cheapest first (the stall's price for that fruit), then the freshest (`pooledFreshness`; PLAN-152; the
+ * other way round with `pooledOrder` 'fresh'), then the
  * Haggler's, then the earlier stall in today's buying order. Each die sold leaves its stall's rack and pays that stall
  * its price; a Juice Bar adds `juiceTip` for each Okay or Soft die it sold, a Premium Display `premiumAsk` for its first
  * Fresh die sold (each Fresh die with `premiumFirst` off; never from a guest). When the card is filled in full, the
@@ -2833,9 +2843,12 @@ function settlePooled(
   const price = (o: RushOffer, f: FruitId) => Math.min(o.unit?.[f] ?? cardPrice(s, c, f), rules.ceiling === 'cap' ? cardPrice(s, c, f) : Infinity);
   for (const o of offers) o.sold = [];
   /** What decided between two dice of the same fruit (the first is ahead). */
-  const dieTests: [RushReason, (a: { o: RushOffer; pos: number; f: FruitId }, b: { o: RushOffer; pos: number; f: FruitId }) => number][] = [
-    ['freshness', (a, b) => pooledFreshness(s, b.f, b.pos) - pooledFreshness(s, a.f, a.pos)],
-    ['price', (a, b) => price(a.o, a.f) - price(b.o, b.f)],
+  type DieTest = [RushReason, (a: { o: RushOffer; pos: number; f: FruitId }, b: { o: RushOffer; pos: number; f: FruitId }) => number];
+  const fresher: DieTest = ['freshness', (a, b) => pooledFreshness(s, b.f, b.pos) - pooledFreshness(s, a.f, a.pos)];
+  const cheaper: DieTest = ['price', (a, b) => price(a.o, a.f) - price(b.o, b.f)];
+  // PLAN-152: the cheapest first, then the freshest ('price', the rule); or the freshest first ('fresh')
+  const dieTests: DieTest[] = [
+    ...(rules.pooledOrder === 'price' ? [cheaper, fresher] : [fresher, cheaper]),
     ['haggler', (a, b) => haggler(b.o.player) - haggler(a.o.player)],
     ['order', (a, b) => s.order.indexOf(a.o.player) - s.order.indexOf(b.o.player)],
   ];

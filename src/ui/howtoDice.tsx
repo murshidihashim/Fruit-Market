@@ -55,14 +55,17 @@ export function DiceHowTo() {
           <>
             <p>A customer buys from <b>every stall</b> that offered. For each fruit on the card it takes the dice it wants:</p>
             <ol>
-              <li>the freshest first (the highest number);</li>
-              <li>then the lowest price (too-dear dice are never bought);</li>
+              {R.pooledOrder === 'price'
+                ? <><li>the lowest price first (too-dear dice are never bought);</li><li>then the freshest (the highest number);</li></>
+                : <><li>the freshest first (the highest number);</li><li>then the lowest price (too-dear dice are never bought);</li></>}
               <li>then the Haggler perk;</li>
               <li>then the earlier place in today's buying order.</li>
             </ol>
             <p>Each die bought pays its own stall that stall's price and leaves its rack. Dice not bought go back, hidden again.</p>
             <p><b>The card.</b> When the dice bought fill the whole card, the stall that sold the <b>most dice</b> to that customer keeps the card and its stars. Level: the fresher dice sold, then the lower total paid, then the later buyer. A part order pays for each die and gives no stars.</p>
-            <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $4, Raj a 4 at $5, Kiki three 2s. The customer takes Rosa's 4, Raj's 4, then Rosa's 3. Rosa gets $8 and the card; Raj gets $5.</p>
+            {R.pooledOrder === 'price'
+              ? <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $6, Raj a 4 at $5, Kiki two 2s at $4. The customer takes Kiki's two 2s (the lowest price), then Raj's 4. Kiki gets $8 and the card; Raj gets $5; Rosa's dice go back.</p>
+              : <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $4, Raj a 4 at $5, Kiki three 2s. The customer takes Rosa's 4, Raj's 4, then Rosa's 3. Rosa gets $8 and the card; Raj gets $5.</p>}
           </>
         )
         : (

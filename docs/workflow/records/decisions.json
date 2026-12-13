@@ -3968,6 +3968,31 @@
         "REP-176",
         "REP-177"
       ]
+    },
+    {
+      "id": "DEC-160",
+      "title": "Dice Market: customers take the dice at the lowest price first",
+      "question": "In the pooled rush, should a customer compare price or freshness first?",
+      "choice": "Price first (the lowest), then freshness, then the Haggler, then the earlier buyer; DICE_BEFORE_152 keeps freshness first for tests and simulations.",
+      "rationale": "Owner, 2026-12-14: \"after current work  is finished, make it so that customers would buy from the cheapest fruit first\". REP-176 and REP-177: with freshness first a fresher stall can price at the top and still sell; PLAN-151 raised the price share of decisions to 26% at 4 stalls. REP-178 measures the change.",
+      "impact": {
+        "player": "Dice Market only, not released. Cheaper dice sell first; unfinished Dice Market games start again.",
+        "technical": "src/engine/game.ts (pooledOrder, settlePooled), src/engine/ai.ts (pooled offering and pricing, pooledPriceAhead), words, RULES.md, tests. Rules version stays 20; DICE_VERSION 8.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-14: \"after current work  is finished, make it so that customers would buy from the cheapest fruit first\" (given after PLAN-151 was built and reported; read as approval to build the change to the Dice Market rush). Building is approved; publishing is a separate approval and has not been given.",
+        "date": "2026-12-14"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-152",
+      "reviewTrigger": "REP-178 measurements; the owner's word on margins, the first buyer, the Hard level and publishing.",
+      "reports": [
+        "REP-178"
+      ]
     }
   ],
   "history": [
@@ -5754,6 +5779,10 @@
     {
       "at": "2026-12-14 00:39",
       "text": "Owner: \"build PLAN-151, keep 2 stalls as is, keep 10\". PLAN-151 (DEC-159) built on branch claude/sleepy-johnson-0cqncf on top of PLAN-150: cards and guests $2 more a die, one walk-in fewer from 3 stalls, DICE_BEFORE_151, DICE_VERSION 7, words. Computers unchanged (buying and Hard knobs tried, none better). npm run verify PASS (1,915 tests). REP-177: at 4 stalls price decides a die on 26% of fruits (15%), 63% at the top price (75%), first buyer 32.2% (35.5%); Hard no longer beats Normal (T5 FAIL); cash 36 to 43% of stars. Not on main, not published."
+    },
+    {
+      "at": "2026-12-14 01:35",
+      "text": "Owner: \"after current work  is finished, make it so that customers would buy from the cheapest fruit first\". PLAN-152 (DEC-160) built on branch claude/sleepy-johnson-0cqncf on top of PLAN-151: pooledOrder 'price' (lowest price first, then freshest), DICE_BEFORE_152, DICE_VERSION 8, computers taught (pooledPriceAhead), words. npm run verify PASS (1,924 tests). REP-178 (600 games a size): at 4 stalls price decides a die on 39% of fruits (26%), 47% of dice at the top price (63%), margin $1.93 a die ($2.56), loss-making sales 14% (7%), first buyer 35.6% (32.2%); Hard still not above Normal. Not on main, not published."
     }
   ]
 }

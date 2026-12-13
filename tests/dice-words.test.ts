@@ -52,7 +52,7 @@ describe('the first-game coach in a Dice Market', () => {
     for (const t of DICE_TIPS) expect(`${t.title} ${t.text}`, t.id).not.toMatch(OLD);
     expect(DICE_TIPS.find((t) => t.id === 'dice-day2')!.text).toContain('most stars');
     // PLAN-150: a customer buys from every stall, freshest first; the top seller keeps the card
-    expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('the freshest dice first, then the lowest price');
+    expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('the dice at the lowest price first, then the freshest'); // PLAN-152
     expect(DICE_TIPS.find((t) => t.id === 'dice-stall')!.text).toContain('Tap Done when you are finished');
     // PLAN-145: hidden racks and one price for each fruit
     expect(DICE_TIPS.find((t) => t.id === 'dice-bid')!.text).toMatch(/one price for each fruit/);
@@ -115,7 +115,8 @@ describe('How to play for a Dice Market', () => {
     expect(html).toMatch(/see <b>how many<\/b> dice you hold, not which fruit or how fresh/);
     expect(html).toContain('<b>one price for each fruit</b>');
     // PLAN-150: the worked example is the pooled rush's
-    expect(html).toContain('The customer takes Rosa\'s 4, Raj\'s 4, then Rosa\'s 3. Rosa gets $8 and the card; Raj gets $5.');
+    // PLAN-152: the lowest price first
+    expect(html).toContain('The customer takes Kiki\'s two 2s (the lowest price), then Raj\'s 4. Kiki gets $8 and the card; Raj gets $5; Rosa\'s dice go back.');
     expect(html).toContain('Each stall takes <b>one turn</b>');
     expect(html).toMatch(/they do not count, are not sold, and come back to your rack/);
     expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);

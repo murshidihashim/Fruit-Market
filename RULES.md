@@ -455,7 +455,8 @@ and earns no stamps. PLAN-147 and PLAN-148 turned today's walk-ins face down whi
 carry-over. PLAN-149 added cash that counts as stars, starting cash by buying order, Market Days with standing orders,
 all 20 events, Scout and secret favour hands (release 1.42.0). PLAN-150 gave each stall one Offer turn, last buyer
 first, and let a customer buy from several stalls, freshest dice first. PLAN-151 made every customer pay $2 more a die
-and brought one customer fewer a day from 3 stalls, so that more stalls meet on the same customers and price counts. A Dice Market game left unfinished under older rules
+and brought one customer fewer a day from 3 stalls, so that more stalls meet on the same customers and price counts.
+PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; when a card is filled in full, the stall that
@@ -536,8 +537,8 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    bought and go back to the rack.
 3. **Rush.** The customers are settled one at a time in row order. For each fruit on the card the customer takes as
    many dice as it wants from ALL the eligible dice placed on it, whichever stall placed them, in this order:
-   (1) the highest number (the freshest); (2) the lowest price; (3) the Haggler perk; (4) the earlier place in
-   today's buying order. Each die bought leaves its stall's rack and pays that stall its own price for it (a Juice Bar
+   (1) the lowest price (the cheapest); (2) the highest number (the freshest); (3) the Haggler perk; (4) the earlier
+   place in today's buying order (PLAN-152; before it, freshness came first and price second). Each die bought leaves its stall's rack and pays that stall its own price for it (a Juice Bar
    adds $1 for each Okay or Soft die it sold, a Premium Display $1 for its first Fresh die sold to that customer,
    never from a guest). Every die not bought goes back to its stall's rack (and still ages tonight).
    **The card.** If the dice bought fill every piece on the card, the stall that sold the MOST dice to that customer
@@ -545,9 +546,10 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    of the numbers on the dice it sold; then the lower total it was paid; then the LATER place in today's buying order.
    A card not filled in full pays each die sold and gives no stars. A standing order due today is settled after the
    last customer.
-   *Example.* Aisyah wants 3 watermelons. Rosa (first buyer) placed a 4 and a 3 and priced watermelons $4; Raj placed a
-   4 at $5; Kiki placed three 2s at $3. Aisyah takes the two 4s (Rosa's first: cheaper), then Rosa's 3. Rosa is paid
-   $8 for two dice, Raj $5 for one; Kiki's 2s go back. Rosa sold the most, so she keeps the card and its stars.
+   *Example.* Aisyah wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4 and a 3 and priced
+   watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. Aisyah takes Kiki's two 2s (the cheapest), then
+   Raj's 4. Kiki is paid $8 for two dice, Raj $5 for one; Rosa's dice go back. Kiki sold the most, so she keeps the
+   card and its stars.
 
 **Market Days and standing orders (PLAN-149).** Day 3 and Day 6 are Market Days; the lorry still comes. In the morning
 the next card of the order deck (8 cards: 2 for each fruit) is turned over: it wants dice of one fruit, 3 at 2 or 3
