@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.43.0 with the rules of PLAN-153 (Dice Market version 9; the standard game's rules
+Game version 1.44.0 with the rules of PLAN-153 (Dice Market version 9; the standard game's rules
 version stays 20). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -36,8 +36,8 @@ star. Most stars wins.
 
   - Players: 2 to 6 stalls, people and computers in any mix (games against the computers and Pass &
     Play; the mode is not played online).
-  - Three switches, all On to begin with: perks with favour cards, upgrades (sold on the evenings of
-    Day 3 and Day 6), and Market Days with standing orders.
+  - Every game has perks with favour cards, upgrades (sold on the evenings of Day 3 and Day 6), and
+    Market Days with standing orders; the set-up page has no switches for them.
   - Shopkeepers: each stall picks one of eight shopkeepers; each brings one perk for the whole game
     (section 12). No two stalls hold the same perk.
   - Starting cash goes by place in Day 1's buying order: first $10, second $11, third $12, fourth

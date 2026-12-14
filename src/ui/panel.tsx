@@ -391,6 +391,9 @@ export function offersTonight(s: GameState, p: number): UpgradeId[] {
   return [...offers].sort((a, b) => upgradePrice(a) - upgradePrice(b));
 }
 
+/** PLAN-155: under the Dice Market's grid of offers (all in sight): only the room a stall has. */
+export const roomHint = (): string => `A stall has room for ${inWords(MAX_UPGRADES)}. Tap a card to choose it.`;
+
 /** Under the row of offers: which ones lie past the first two, to the right ("Swipe for Premium Display $5 and Handcart $6"). */
 export function swipeHint(offers: UpgradeId[]): string {
   const more = offers.slice(2).map((u) => `${UPGRADES[u].title} $${upgradePrice(u)}`);
@@ -485,11 +488,11 @@ export function EveningPanel({ s, p, onCard, onShade, pick = null, onPick, onOpe
           <div class="ev-lab"><b class="tk-label">{offers.length ? 'Build one upgrade tonight' : 'Your upgrades'}</b><span>Built {pl.upgrades.length} of {MAX_UPGRADES}</span></div>
           {/* The offers as cards in a row that swipes sideways: tap one to choose it, then build it with the main button. */}
           {offers.length > 0 && (
-            <div class="uo-row" role="group" aria-label="Upgrades on offer">
+            <div class={`uo-row ${s.config.dice ? 'uo-grid' : ''}`} role="group" aria-label="Upgrades on offer">
               {offers.map((u) => <UpgradePick id={u} chosen={pick === u} why={canUpgrade(s, p, u)} onPick={onPick ? () => onPick(pick === u ? null : u) : undefined} onOpen={onOpen ? () => onOpen(u) : undefined} />)}
             </div>
           )}
-          {offers.length > 0 && <p class="ev-hint">{swipeHint(offers)}</p>}
+          {offers.length > 0 && <p class="ev-hint">{s.config.dice ? roomHint() : swipeHint(offers)}</p>}
           {pl.upgrades.length > 0 && <div class="owned-row">Built: {pl.upgrades.map((u) => <span class="chip"><Icon name={UP_ICON[u]} size={16} /> {UPGRADES[u].title}</span>)}</div>}
         </section>
       )}

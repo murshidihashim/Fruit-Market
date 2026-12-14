@@ -12,6 +12,7 @@ import { DESKTOP_MODE_NOTE, inDesktopMode } from './phoneFit';
 import { myAvatar } from './looks';
 import { waitingGame } from './paused';
 import { GUIDE_TAG } from './DiceGuide';
+import { loadDiceStats, type DiceStats } from './store';
 import './journey-home.css';
 import './diceHome.css';
 
@@ -59,6 +60,7 @@ export function DiceHome(p: DiceHomeProps) {
   const w = waitingGame(p.game);
   const me = myAvatar();
   const rivals = RIVALS.filter((r) => r.avatar !== me).slice(0, 3);
+  const rec = loadDiceStats();
   return (
     <div class="home hm jh dh">
       <div class="hm-in">
@@ -71,6 +73,7 @@ export function DiceHome(p: DiceHomeProps) {
         <div class="hm-rest dh-rest">
           {p.notice && <p class="save-notice" role="status">{p.notice}</p>}
           <p class="dh-tag">2–6 players · 7 days · Most stars wins. {GUIDE_TAG}</p>
+          {rec.played > 0 && <p class="dh-rec" data-a="dice-record">{diceRecordWords(rec)}</p>}
           {w && (
             <div class="jh-go-row dh-wait">
               <button class="jh-go jh-cont" data-a="continue-dice" aria-label={`Continue, ${continueWords(w)}`} onClick={p.onContinue}>
@@ -98,4 +101,9 @@ export function DiceHome(p: DiceHomeProps) {
       </div>
     </div>
   );
+}
+
+/** PLAN-155: the line of the Dice Market's own record on its home (shown once a game is finished). */
+export function diceRecordWords(r: DiceStats): string {
+  return `Your games ${r.played} · Wins ${r.wins} · Best ${r.bestStars} ${r.bestStars === 1 ? 'star' : 'stars'}`;
 }

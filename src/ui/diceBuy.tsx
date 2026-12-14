@@ -393,7 +393,8 @@ export function stripOf(s: GameState, viewer: number, now: number | null): Strip
 }
 
 /**
- * The rival activity strip (one line; it scrolls sideways when five rivals have bought). `now`: the stall buying, as
+ * The rival activity strip. PLAN-155: every stall in sight, nothing to swipe: a stall shows its place, face, what it
+ * bought and its cash (the name is in its label), and the line wraps to a second row when it is full. `now`: the stall buying, as
  * the table shows it (a stall whose dice are still travelling counts as buying). Never a rival's rack: only what it
  * bought this morning, and its cash.
  */
@@ -413,13 +414,18 @@ export function BuyStrip({ s, viewer, now }: { s: GameState; viewer: number; now
           <span class="dz-count" aria-hidden="true">{shownBoughtCount(live, s.players[live].boughtToday) > 0 && `+${shownBoughtCount(live, s.players[live].boughtToday)}`}</span>
         </span>
       )}
-      <span class="dz-run" role="group" tabIndex={0} aria-label="The stalls that have bought and the stalls still to buy. Scrolls sideways">
+      <span class="dz-run" role="group" tabIndex={0} aria-label="The stalls that have bought and the stalls still to buy">
         {done.map((p) => (
           <span class="dz-done" data-a={`p${p}`} role="img" aria-label={`${ordOf(s.order.indexOf(p))}, ${s.players[p].name}: bought ${picksWords(picksOf(s, p))}, $${shownCash(p, s.players[p].cash)} left`}>
-            <i class="dz-ord">{ordOf(s.order.indexOf(p))}</i>{face(p, 22)}<b class="dz-nm">{s.players[p].name}</b>{marks(p)}<b class="dz-cash" data-a={`p${p}-cash`}>${shownCash(p, s.players[p].cash)}</b>
+            <i class="dz-ord">{ordOf(s.order.indexOf(p))}</i>{face(p, 22)}{marks(p)}<b class="dz-cash" data-a={`p${p}-cash`}>${shownCash(p, s.players[p].cash)}</b>
           </span>
         ))}
-        {next.length > 0 && <span class="dz-next">{done.length > 0 || live !== null ? 'then ' : 'to buy: '}{next.map((p, i) => <>{i > 0 && ' · '}<b>{ordOf(s.order.indexOf(p))}</b> {s.players[p].name}</>)}</span>}
+        {next.length > 0 && (
+          <span class="dz-next" aria-label={`${done.length > 0 || live !== null ? 'Then' : 'To buy'}: ${next.map((p) => `${ordOf(s.order.indexOf(p))} ${s.players[p].name}`).join(', ')}`}>
+            <span aria-hidden="true">{done.length > 0 || live !== null ? 'then' : 'to buy'}</span>
+            {next.map((p) => <span class="dz-nx" aria-hidden="true"><b>{ordOf(s.order.indexOf(p))}</b>{face(p, 20)}</span>)}
+          </span>
+        )}
         {!done.length && !next.length && live === null && <span class="dz-next">No other stall buys today</span>}
       </span>
     </div>

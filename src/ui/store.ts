@@ -11,9 +11,11 @@ import { kindOf, kindSentence, slotOfKind, slotSentence } from './modes';
  *  with Settings' Replay the tutorial). */
 export interface Settings { sound: boolean; haptics: boolean; fast: boolean; music: boolean; analytics: boolean; reactions: boolean; still: boolean }
 export interface Stats { played: number; wins: number; bestCash: number; totalSold: number }
+/** PLAN-155: the Dice Market's own record on this phone (its games are not in Stats, which is the Classic game's). */
+export interface DiceStats { played: number; wins: number; bestStars: number }
 export interface DailyRecord { [date: string]: number }
 
-const K = { settings: 'fm.settings', stats: 'fm.stats', save: 'fm.save', daily: 'fm.daily', name: 'fm.name', undo: 'fm.undo' };
+const K = { settings: 'fm.settings', stats: 'fm.stats', diceStats: 'fm.dice.stats', save: 'fm.save', daily: 'fm.daily', name: 'fm.name', undo: 'fm.undo' };
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -49,6 +51,8 @@ export const saveSettings = (s: Settings) => write(K.settings, s);
 
 export const loadStats = () => read<Stats>(K.stats, { played: 0, wins: 0, bestCash: 0, totalSold: 0 });
 export const saveStats = (s: Stats) => { write(K.stats, s); profileChanged(); };
+export const loadDiceStats = () => read<DiceStats>(K.diceStats, { played: 0, wins: 0, bestStars: 0 });
+export const saveDiceStats = (s: DiceStats) => write(K.diceStats, s);
 
 /**
  * Bump when the saved-game format changes. Saves also record the rules version they were played under and the

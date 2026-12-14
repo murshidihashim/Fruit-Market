@@ -330,10 +330,8 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
   // PLAN-154: the edition the page was opened from fixes the rules (the Dice Market's home starts Dice Market games, the
   // Classic edition's its own), and the page then shows no choice between them.
   const [rules, setRules] = useState<'standard' | 'dice'>(edition === 'dice' ? 'dice' : 'standard');
-  // PLAN-149: all three start on (the full game); a player may still switch any of them off.
-  const [perks, setPerks] = useState(DICE_CHOICE.perks);
-  const [upgrades, setUpgrades] = useState(DICE_CHOICE.upgrades);
-  const [marketDays, setMarketDays] = useState(DICE_CHOICE.marketDays);
+  // PLAN-155 (owner): no switches; every Dice Market game is the full game (perks and favour cards, upgrades, Market
+  // Days), as DICE_CHOICE has it.
   // Whose shopkeeper and name the deck shows: you (null), or a person's seat on this phone.
   const [active, setActive] = useState<number | null>(null);
   const order = useMemo(() => RIVALS.map((r) => r.avatar).sort(() => Math.random() - 0.5), []);
@@ -355,7 +353,7 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
     saveName(name.trim());
     // PLAN-113: the shopkeeper you play is the one Home shows at your stall (the one the online screens keep too).
     saveAvatar(myChar);
-    onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0, rules === 'dice' ? { perks, upgrades, marketDays } : undefined), days);
+    onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0, rules === 'dice' ? DICE_CHOICE : undefined), days);
   };
 
   return (
@@ -372,20 +370,10 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
         <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive} />
         {phone && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
       </section>
-      {edition !== 'classic' && <section class="sb-sec sb-rules">
-        {!edition && <SbLabel>Rules</SbLabel>}
-        {!edition && <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most stars' }]} value={rules} onPick={setRules} />}
-        {rules === 'dice' && (
-          <>
-            {!edition && <ul class="sb-dice-how">{diceLines(marketDays).map((l) => <li>{l}</li>)}</ul>}
-            <SbLabel>Perks and favour cards</SbLabel>
-            <Seg label="Perks and favour cards" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={perks ? 1 : 0} onPick={(v) => setPerks(v === 1)} />
-            <SbLabel>Upgrades</SbLabel>
-            <Seg label="Upgrades" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={upgrades ? 1 : 0} onPick={(v) => setUpgrades(v === 1)} />
-            <SbLabel>Market Days and standing orders</SbLabel>
-            <Seg label="Market Days and standing orders" items={[{ v: 0, word: 'Off' }, { v: 1, word: 'On' }]} value={marketDays ? 1 : 0} onPick={(v) => setMarketDays(v === 1)} />
-          </>
-        )}
+      {!edition && <section class="sb-sec sb-rules">
+        <SbLabel>Rules</SbLabel>
+        <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most stars' }]} value={rules} onPick={setRules} />
+        {rules === 'dice' && <ul class="sb-dice-how">{diceLines(DICE_CHOICE.marketDays).map((l) => <li>{l}</li>)}</ul>}
       </section>}
       {rules === 'standard' && <LengthSeg days={days} onDays={setDays} />}
     </SbPage>

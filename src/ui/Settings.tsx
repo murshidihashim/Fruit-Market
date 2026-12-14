@@ -1,5 +1,6 @@
 // Settings: the switches (sound, vibration, Fast play, Reduced motion, music, reactions, game data), full
-// screen, Replay the tutorial, your stats and About. Moved out of App.tsx (REP-140 A-02); the screen is unchanged.
+// screen, Replay the tutorial, your stats and About. Moved out of App.tsx (REP-140 A-02). PLAN-155: from the Dice Market,
+// no reactions switch and the Dice Market's own record.
 import { useState } from 'preact/hooks';
 import { fx, setMusic } from './fx';
 import { setStill } from './motion';
@@ -8,10 +9,12 @@ import { FullScreenButton } from './FullScreenButton';
 import { resetTutorial } from './tutorial';
 import { BackArrow } from './stampCard';
 import { Toggle } from './Toggle';
-import { loadSettings, loadStats, saveSettings, type Settings } from './store';
+import { loadDiceStats, loadSettings, loadStats, saveSettings, type Settings } from './store';
 import { answerLink, forgetMe, linked, sessionHello } from '../net/player';
 
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+/** `dice`: opened from the Dice Market's home (PLAN-155): no online-only switch, and the Dice Market's own record in
+ *  place of the Classic game's stats. */
+export function SettingsScreen({ onBack, dice = false }: { onBack: () => void; dice?: boolean }) {
   const [st, setSt] = useState<Settings>(loadSettings());
   // S19 (PLAN-110): "Replay the tutorial next game" says that it worked.
   const [replay, setReplay] = useState(false);
@@ -19,6 +22,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const [link, setLink] = useState(linked());
   const [forgot, setForgot] = useState<'' | 'busy' | 'done' | 'later'>('');
   const stats = loadStats();
+  const rec = loadDiceStats();
   // The phone's own reduced-motion setting: then the game's switch shows on (the phone's setting wins).
   const phone = phoneStill();
   const upd = (p: Partial<Settings>) => {
@@ -40,7 +44,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <Toggle on={st.fast} set={(v) => upd({ fast: v })} title={FAST_PLAY.title} text={FAST_PLAY.text} />
           <Toggle on={st.still || phone} set={(v) => { upd({ still: v }); setStill(v); }} title={REDUCED_MOTION.title} text={REDUCED_MOTION.text(phone)} />
           <Toggle on={st.music} set={(v) => { upd({ music: v }); setMusic(v); }} title="Music" text="A gentle market tune." />
-          <Toggle on={st.reactions} set={(v) => upd({ reactions: v })} title="Show reactions" text="Emoji and short lines other players send in online games." />
+          {!dice && <Toggle on={st.reactions} set={(v) => upd({ reactions: v })} title="Show reactions" text="Emoji and short lines other players send in online games." />}
           {/* PLAN-133: the switch covers the match records too. PLAN-134: linking is its own switch, off until a yes. */}
           <Toggle on={st.analytics} set={(v) => upd({ analytics: v })} title="Share game data" text="Counts and finished games, to fix crashes and balance the game. No names are sent." />
           <Toggle on={link && st.analytics} set={(v) => { answerLink(v); setLink(v); setForgot(''); if (v) sessionHello(); }} title="Link my games" text="A random player number, so your games can be counted together. Not your name, account or phone." />
@@ -53,12 +57,22 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </section>
         <section class="panel">
           <h3>Your stats</h3>
-          <div class="stats">
-            <div><b>{stats.played}</b><small>Games</small></div>
-            <div><b>{stats.wins}</b><small>Wins</small></div>
-            <div><b>${stats.bestCash}</b><small>Best</small></div>
-            <div><b>{stats.totalSold}</b><small>Fruit sold</small></div>
-          </div>
+          {dice
+            ? (
+              <div class="stats three" data-a="dice-stats">
+                <div><b>{rec.played}</b><small>Games</small></div>
+                <div><b>{rec.wins}</b><small>Wins</small></div>
+                <div><b>{rec.bestStars}</b><small>Best stars</small></div>
+              </div>
+            )
+            : (
+              <div class="stats">
+                <div><b>{stats.played}</b><small>Games</small></div>
+                <div><b>{stats.wins}</b><small>Wins</small></div>
+                <div><b>${stats.bestCash}</b><small>Best</small></div>
+                <div><b>{stats.totalSold}</b><small>Fruit sold</small></div>
+              </div>
+            )}
         </section>
         <section class="panel small">
           <h3>About</h3>

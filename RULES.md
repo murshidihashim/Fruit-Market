@@ -467,8 +467,8 @@ at the end are worth nothing.
 
 **Set-up.** 2 to 6 stalls, 7 days. Starting cash goes by place in Day 1's buying order: first $10, second $11, third
 and fourth $12, fifth and sixth $13 (Nest Egg: $3 more). At dawn from Day 2 a stall with less than $4 is topped up to
-$4; a stake standing on an order counts as cash it has. Three switches, all On to begin with: perks with favour cards,
-upgrades (sold on the evenings of Day 3 and 6), and Market Days with standing orders.
+$4; a stake standing on an order counts as cash it has. Every game has perks with favour cards, upgrades (sold on the
+evenings of Day 3 and 6), and Market Days with standing orders (PLAN-155: the set-up page no longer has switches for them).
 
 **Buying order.** From Day 2 the stall with the least cash in hand buys first (a stake on an order is not in hand) and
 the others follow round the table. Nest Egg buys first on Day 3; a Priority card goes ahead of both.

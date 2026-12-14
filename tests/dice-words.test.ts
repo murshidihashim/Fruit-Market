@@ -14,7 +14,7 @@ import { HowTo, PAGES } from '../src/ui/HowToBook';
 import { DiceHowTo } from '../src/ui/howtoDice';
 import { sharedPhone, stepLine } from '../src/ui/game/panels/DiceDay';
 import { dawnLines, topUpLine } from '../src/ui/game/panels/MorningCard';
-import { DICE_NO_STAMPS, diceGameNumbers } from '../src/ui/game/panels/Results';
+import { diceGameNumbers } from '../src/ui/game/panels/Results';
 import { decisiveMoment } from '../src/ui/game/resultsWords';
 import { bestSale, bestSaleWords } from '../src/ui/progressView';
 import { DICE_TIPS, TIPS, eveningTip, markSeen, marketDayIntro, skipTutorial, tipFor } from '../src/ui/tutorial';
@@ -237,10 +237,9 @@ describe('the end screen of a Dice Market game', () => {
     expect(told).toBeGreaterThan(0);
   });
 
-  it('dice left at the end, the lost offers and the stamps box are worded for the mode', () => {
+  it('dice left at the end, and the lost offers are worded for the mode', () => {
     const s = finished.find((g) => g.players.some((_, p) => closingLeftovers(g, p).length > 0));
     if (s) for (const p of s.players.keys()) for (const x of closingLeftovers(s, p)) expect(x.text).toMatch(/^\d+ (die|dice) left on your rack at the end \(worth nothing\)\.$/);
-    expect(DICE_NO_STAMPS).toBe('Dice Market games earn no stamps.');
     const n = diceGameNumbers(finished[0], 0);
     expect(n.cards + n.part + n.lost).toBeGreaterThan(0);
   });

@@ -316,7 +316,7 @@ function Main({ askFullscreen, onAsked }: { askFullscreen: boolean; onAsked: () 
           } : undefined}
         />
       );
-    case 'settings': return <settingsScreen.Screen onBack={toHome} />;
+    case 'settings': return <settingsScreen.Screen onBack={toHome} dice={nav.edition === 'dice'} />;
     // PLAN-113: the online screens go back to where they were opened from: the Play menu, or Home (an invite link, or
     // "Back to room").
     case 'online': return <onlineScreen.Screen initialCode={entry.joinCode ?? entry.invite} typed={!!entry.joinCode} mode={entry.mode} onExit={() => nav.go(nav.from)} />;

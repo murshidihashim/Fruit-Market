@@ -168,10 +168,10 @@
 
 /* ---------- the rival activity strip: one 36px line between the crates and your rack ---------- */
 .dz-strip {
-  flex: none; box-sizing: border-box; min-width: 0; height: 36px; display: flex; align-items: center; overflow: hidden;
+  flex: none; box-sizing: border-box; min-width: 0; min-height: 36px; display: flex; align-items: center; overflow: hidden;
   border-top: 2px solid var(--x-ink); background: var(--c-efe9df); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); white-space: nowrap;
 }
-.dz-run { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 12px; padding: 0 9px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.dz-run { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 8px; overflow: hidden; }
 .dz-run::-webkit-scrollbar { display: none; }
 .dz-done { flex: none; display: flex; align-items: center; gap: 5px; }
 .dz-ord { flex: none; padding: 3px 4px; background: var(--x-ink); color: var(--x-mustard); font: 400 0.6875rem/1 var(--f-display); font-style: normal; letter-spacing: 0.03em; text-transform: uppercase; }
@@ -179,7 +179,8 @@
 .dz-picks { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px; border: 1.5px solid var(--c-b9b1a2); background: var(--x-paper); }
 .dz-nopick { font-weight: 600; color: var(--x-slate); }
 .dz-cash { font: 400 0.8125rem/1 var(--f-display); }
-.dz-next { flex: none; margin-left: auto; font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); }
+.dz-next { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); }
+.dz-nx { display: inline-flex; align-items: center; gap: 2px; }
 .dz-next > b { font-weight: 800; text-transform: uppercase; }
 .dz-live { flex: none; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 5px; padding: 0 8px 0 9px; overflow: hidden; background: var(--x-mustard); border-right: 2px solid var(--x-ink); text-transform: uppercase; letter-spacing: 0.02em; }
 .dz-live::before { content: ''; flex: none; width: 8px; height: 8px; margin-right: 2px; border-radius: 50%; background: var(--c-0e9a58); box-shadow: 0 0 0 2px var(--x-ink); }
