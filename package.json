@@ -18,6 +18,7 @@
     "verify": "npm run records:check && npm run palette:check && npm run lint && npm run typecheck && npm test && npm run build",
     "verify:full": "npm run verify && npm run test:e2e",
     "rules:dice": "vite-node scripts/dice-rules-text.ts",
+    "print:flipbook": "vite-node scripts/price-flipbook.ts",
     "records": "node scripts/records.mjs",
     "records:check": "node scripts/records.mjs --check",
     "test:e2e": "node scripts/e2e.mjs",
