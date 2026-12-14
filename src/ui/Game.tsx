@@ -9,7 +9,7 @@ import * as A from './anim';
 import { BEAT } from './motion';
 import { EveningSheet } from './panel';
 import { DicePeek, Market, MyStall, Stalls, diceMarketRows, lorryDue } from './table';
-import { BuyStrip, BuyingOrder } from './diceBuy';
+import { BuyingOrder } from './diceBuy';
 import { tokenOnItsWay } from './firstShown';
 import { heldBuyer, shownMarket } from './tableShown';
 import { fx } from './fx';
@@ -22,6 +22,7 @@ import { useSheet } from './sheet';
 import { TopBar } from './game/panels/TopBar';
 import { MorningCard } from './game/panels/MorningCard';
 import { DiceMorning } from './game/panels/DiceMorning';
+import { TurnBar } from './diceTurns';
 import { TraitPick } from './game/panels/TraitPick';
 import { RushTable } from './game/panels/RushTable';
 import { DaySheet } from './game/panels/DaySheet';
@@ -152,7 +153,8 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
           From the Offer step to the end of the rush the board (DiceDay) holds your rack and the main button too. */}
       {d.buying && s.phase === 'buy' && (
         <div class="dz-mid">
-          {d.opening ? <BuyingOrder s={s} viewer={viewer} named={c.humans.length > 1} /> : t.rivals.length > 0 && <BuyStrip s={s} viewer={viewer} now={d.now} />}
+          {/* PLAN-159: once buying starts, the turn bar (the same bar as in the Offer step) directly above your rack */}
+          {d.opening ? <BuyingOrder s={s} viewer={viewer} named={c.humans.length > 1} /> : t.rivals.length > 0 && <TurnBar s={s} viewer={viewer} step="buy" now={d.now} shared={c.humans.length > 1} />}
         </div>
       )}
       {d.on && peek && <DicePeek s={s} viewer={viewer} boards={t.boards} open={t.openRival} off={c.offline.map((x) => x.seat)}

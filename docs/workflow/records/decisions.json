@@ -4144,6 +4144,31 @@
       "reports": [
         "REP-185"
       ]
+    },
+    {
+      "id": "DEC-167",
+      "title": "One turn bar over your shelf for buying and offering",
+      "question": "How to show whose turn it is in the Dice Market's buying and Offer steps, and how your rack looks in the Offer step",
+      "choice": "One bar directly above your shelf in both steps: the stalls in buying order left to right, the turn lit, done stalls ticked, arrows and a header saying which way the turn moves (buying right, offering left from the last buyer). The Offer step's rack is drawn as the buying shelf (awning, wooden rack), with Take back and Done offering under it.",
+      "rationale": "Owner, 2026-12-15: \"fix the buying order turn indicator ... tied in with the offer order so player is aware how the moves, it should just be a bar above the players shelf / ... same shelf ... on the offer phase\".",
+      "impact": {
+        "player": "Whose turn it is and where it goes next reads the same way in both steps, right over your own shelf.",
+        "technical": "New src/ui/diceTurns.tsx (TurnBar, turnSeats) and diceTurns.css; Game.tsx uses it in place of BuyStrip; DiceDay.tsx RackDock draws the buying shelf with the bar on top; diceSell.css. tests/plan159.test.ts; dice-day and dice-sell tests updated. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15 (quoted in PLAN-159). Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-159",
+      "reviewTrigger": "Publishing; the owner's playtest.",
+      "reports": [
+        "REP-186"
+      ]
     }
   ],
   "history": [
@@ -5994,6 +6019,10 @@
     {
       "at": "2026-12-15 02:40",
       "text": "Owner asked why the morning's lorry card (7/6/1/1 at 4 stalls) and its note (8 blueberries, 7 watermelons) differ: the Dice Market adds one blueberry, watermelon and apple to every lorry (DICE_RULES.supplyShift) and the card showed the printed load. Owner: \"yes show the real numbers\". PLAN-158 (DEC-166) built: the morning table's lorry cards show what arrives; '1 mango' wording fixed. Publishing not yet asked."
+    },
+    {
+      "at": "2026-12-15 07:17",
+      "text": "Owner asked for a clearer turn indicator tied to the offer order, as a bar above the player's shelf, and the buying shelf on the Offer step. PLAN-159 (DEC-167) built: one turn bar over your shelf in both steps (buying order left to right, direction shown); the Offer rack drawn as the buying shelf; Take back greyed until a die is placed. verify and speed budget PASS. Publishing not yet asked (PLAN-158 also waits)."
     }
   ]
 }

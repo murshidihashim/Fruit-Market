@@ -1,8 +1,9 @@
 # Current state · Fruit Market
 
-Updated 2026-12-15 02:43 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
+Updated 2026-12-15 07:17 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE: PLAN-159 (DEC-167; REP-186), verified, not released, 2026-12-15.** Owner: "fix the buying order turn indicator ... a bar above the players shelf / ... same shelf ... on the offer phase". One turn bar over your shelf in buying and Offer steps (`src/ui/diceTurns.tsx`, `diceTurns.css`; Game.tsx, DiceDay.tsx RackDock, diceSell.css); `tests/plan159.test.ts`. verify PASS, speed budget PASS. **Next:** publishing on the owner's word, together with PLAN-158 (would be 1.48.0).
 - **ACTIVE: PLAN-158 (DEC-166; REP-185), verified, not released, 2026-12-15.** Owner: "yes show the real numbers". The Dice Market morning's lorry cards show what arrives (printed load plus the mode's extra blueberry, watermelon, apple); '1 mango' wording. `cards.tsx` `LorryCard` count, `DiceMorning.tsx` `lorryCount`; `tests/plan158.test.ts`. verify PASS. **Next:** publishing on the owner's word (would be 1.47.1).
 - **LIVE: release 1.47.0 (PLAN-157, DEC-165; REP-184), published 2026-12-15** (main 32af238, PR #57, Deploy LIVE game run 70, tag v1.47.0). Owner: "build the animation into the live version", "ok go ahead and push it live". The Dice Market morning is the table view of `docs/ux/morning-animation.html` (`src/ui/game/panels/DiceMorning.tsx`, `diceMorning.css`, `BEAT.deal` in `motion.ts`). A `:has()` rule slowed every game (speed budget 366-617 ms) and was removed before release (123-137 ms). Live site checked. **Next:** owner playtest; play by a person NOT RUN.
 - **LIVE: release 1.46.0 (PLAN-156), published 2026-12-14** (main 1151ec9, PR #56, Deploy LIVE game run 69, tag v1.46.0). Live site checked: serves 1.46.0. **Next:** owner playtest; play by a person NOT RUN.

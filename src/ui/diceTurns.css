@@ -1,0 +1,24 @@
+/* PLAN-159: the Dice Market's turn bar (diceTurns.tsx), directly above your rack while the stalls buy and in the Offer
+   step: the stalls in today's buying order, the turn moving right while they buy and back left as they offer. */
+
+.tn-bar { box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 6px 10px 7px; background: var(--x-paper); border-top: 2px solid var(--x-ink); }
+.tn-hd { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.tn-hd b { font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink); }
+.tn-hd small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); }
+.tn-dir { font-style: normal; font-size: 0.625rem; color: var(--x-ink); }
+.tn-seats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 14px; margin: 0; padding: 0; list-style: none; }
+.tn-seat { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 34px; padding: 3px 5px; box-sizing: border-box;
+  border: 1.5px solid color-mix(in srgb, var(--x-ink) 25%, transparent); border-radius: 6px; background: var(--x-paper); }
+.tn-seat .swatch, .tn-seat > :is(svg, span:not(.tn-txt)) { flex: none; }
+.tn-ord { flex: none; font: 800 0.625rem/1 var(--tk-txt); color: var(--tk-slate); }
+.tn-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tn-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 0.75rem/1.05 var(--tk-txt); color: var(--x-ink); }
+.tn-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.625rem/1.05 var(--tk-txt); color: var(--tk-slate); }
+.tn-arrow { position: absolute; left: -13px; top: 50%; width: 12px; transform: translateY(-50%); font: 800 1rem/1 var(--tk-txt); font-style: normal; text-align: center; color: var(--x-ink); }
+.tn-seat.now { border-color: var(--x-ink); background: var(--x-mustard); box-shadow: 0 2px 0 var(--x-ink); }
+.tn-seat.now .tn-ord, .tn-seat.now .tn-txt small { color: var(--x-ink); }
+.tn-seat.done { opacity: 0.55; }
+.tn-seat.me .tn-txt b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+/* five or six stalls: the name gives way, the place, face and state stay */
+.tn-seats[style*="--n:5"] .tn-txt b, .tn-seats[style*="--n:6"] .tn-txt b { display: none; }
+.tn-seats[style*="--n:5"], .tn-seats[style*="--n:6"] { column-gap: 12px; }

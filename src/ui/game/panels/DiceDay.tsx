@@ -14,6 +14,7 @@
 // Everything drawn here comes from the game as this stall may see it (publicView): a rival's prices are not in it
 // until the rush, and with hidden racks (PLAN-145) neither are a rival's dice that stand on no customer. Pure helpers
 // are exported for tests.
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, PREF_INFO, lookOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
 import {
@@ -26,11 +27,13 @@ import { CardRow, PosterCard, posterLabel, posterLines, rowLines, type RowItem }
 import { OrderLine, OrderPoster, OrderZone, orderLabel, orderSettleWords } from '../../diceOrder';
 import { useDiceRush } from '../../diceRushShown';
 import {
-  Dock, FlipStrip, LaneZone, OfferLine, OfferZone, PriceTable, PriceZone, PricingLine, Quiet, RushProgress, SELL, SoldZone, Standings, dieWords, laneMode,
+  Dock, FlipStrip, LaneZone, OfferZone, PriceTable, PriceZone, PricingLine, Quiet, RushProgress, SELL, SoldZone, Standings, dieWords, laneMode,
   rushExtras, sellSize, soldNeed, unitWords, type BoardOffer,
 } from '../../diceSell';
 import { fx } from '../../fx';
-import { Gem, VpStars } from '../../gem';
+import { Gem, VpStars, rackPieces } from '../../gem';
+import { Awning } from '../../table';
+import { TurnBar } from '../../diceTurns';
 import { useMoreBelow } from '../moreBelow';
 import type { GameController } from '../useGameController';
 import '../../diceDay.css';
@@ -295,17 +298,17 @@ export function rackTwoRails(roomy: boolean, slots: number, wide: number): numbe
  * mustard); the places still empty show as far as the first row has room. `cover` (PLAN-145, hidden racks on a shared
  * phone): the rack lies covered until the person whose rack it is taps it.
  */
-function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, note, head, wide, cover, onShow, roomy }: {
+function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, note, head, wide, cover, onShow, bar }: {
   s: GameState; viewer: number; myTurn: boolean; sel: { f: FruitId; pos: number } | null; onSel: (d: { f: FruitId; pos: number } | null) => void;
   onPass: () => void; onTakeBack?: () => void; armed: boolean; note: string; head: string; wide: number; cover?: boolean; onShow?: () => void;
-  /** The screen has room to spare under the cards in this step (the zones are sized for the Price step's book): the
-   *  rack takes it. Every place of the rack is drawn, on two rails, and the dice are larger. */
-  roomy?: boolean;
+  /** PLAN-159: the turn bar, directly above the rack. */
+  bar?: ComponentChildren;
 }) {
   if (cover) {
     const name = s.players[viewer]?.name ?? 'Next stall';
     return (
       <Dock cls={`rack covered ${myTurn ? 'turn' : ''}`}>
+        {bar}
         <button type="button" class="sl-cover" data-a="dd-cover" aria-label={`${name}: tap to show your rack. Keep it from the other players.`}
           onClick={(e) => { e.stopPropagation(); fx.tap(); onShow?.(); }}>
           <b>{name}: tap to show your rack</b>
@@ -314,58 +317,77 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
       </Dock>
     );
   }
+  // PLAN-159 (the owner: "players see the same shelf that they see during buying phase on the offer phase"): your rack
+  // as the buying screen draws it (MyStall: your stall's awning, its line, the wooden rack with one place for each
+  // die), its dice standing in the same order; here each die is a button. Take back and Done are the bar's two buttons,
+  // where Undo and Done buying are while you buy.
   const free = freeDice(s, viewer);
-  const dice: { f: FruitId; pos: number; k: number }[] = [];
-  for (const f of FRUITS) for (let pos = free[f].length - 1; pos >= 0; pos--) for (let k = 0; k < free[f][pos]; k++) dice.push({ f, pos, k });
+  const dice = rackPieces(free).map((d, i, all) => ({ ...d, k: all.slice(0, i).filter((x) => x.f === d.f && x.pos === d.pos).length }));
   const placed = placedBy(s, viewer).length;
   const passed = !!s.offerPassed?.[viewer];
   const once = diceRules(s.config).offerTurns === 'once';
   const slots = shelfSize(s.players[viewer], s.config);
-  const two = rackTwoRails(!!roomy, slots, wide);
-  const empty = Math.max(0, (two ? slots : Math.min(slots - placed, rackPerRow(wide))) - dice.length);
+  const pl = s.players[viewer];
+  const room = Math.max(slots - placed, dice.length);
+  void wide;
   return (
-    <Dock cls={`rack ${myTurn ? 'turn' : ''} ${two ? 'roomy' : ''}`}>
-      <div class="sl-rk-hd">
-        <span class="sl-rk-lbl"><b class="tk-label">{head} · {dice.length} of {slots}</b><small role="status">{note}</small></span>
-        {myTurn && once && !canTakeBackDie(s, viewer) && (
-          <button type="button" class="sl-btn sl-back" data-a="dd-back" aria-label="Take back the die you placed last"
-            onClick={(e) => { e.stopPropagation(); onTakeBack?.(); }}>
-            Take back
-          </button>
-        )}
-        {myTurn && (once
-          // PLAN-150: one turn each: the stall places every die it wants, then says it is done
-          ? (
-            <button type="button" class={`sl-btn sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? `Confirm: done, with ${plural(placed, 'die', 'dice')} offered` : 'Done: end your turn and offer these dice'}
-              onClick={(e) => { e.stopPropagation(); onPass(); }}>
-              {armed ? 'Sure? Done' : 'Done'}
+    <Dock cls={`rack shelfy ${myTurn ? 'turn' : ''}`}>
+      {bar}
+      <section class="sl-shelf" aria-label={head}>
+        <Awning p={viewer} look={pl?.look} />
+        <div class="sl-shelf-hd">
+          <b class="tk-label">{head} · {dice.length} of {slots}</b>
+          <small role="status">{note}</small>
+        </div>
+        <div class="dice-shelf">
+          <div class="dice-rack mine sl-pick" style={`--g:38px;--slots:${room}`} role="group" aria-label={`${head}: ${dice.length ? plural(dice.length, 'die', 'dice') : 'no dice'} not placed, ${placed} placed`}>
+            <i class="dice-rack-back" aria-hidden="true" />
+            <span class="dice-rack-row">
+              {dice.map((d) => {
+                const green = stageAt(d.f, d.pos) === 'unripe';
+                const takers = myTurn && !green ? legalCustomers(s, viewer, d.f, d.pos).length : 0;
+                const on = !!sel && sel.f === d.f && sel.pos === d.pos && d.k === 0;
+                const off = !myTurn || green || takers === 0;
+                const why = green ? 'green, not ripe yet' : passed ? 'you passed' : !myTurn ? 'not your turn' : takers === 0 ? 'no customer takes it today' : `${plural(takers, 'customer')} would take it`;
+                return (
+                  <button type="button" key={`${d.f}-${d.pos}-${d.k}`} class={`dice-rack-pc sl-die ${on ? 'on' : ''} ${green ? 'green' : ''} ${off ? 'off' : ''}`} data-a={`dd-die-${d.f}-${d.pos}`}
+                    aria-pressed={on} aria-disabled={off} aria-label={`${dieWords(d.f, d.pos)}: ${why}`}
+                    onClick={(e) => { e.stopPropagation(); if (off) return; fx.tap(); onSel(on ? null : { f: d.f, pos: d.pos }); }}>
+                    <Gem f={d.f} pos={d.pos} size={38} stand />
+                  </button>
+                );
+              })}
+              {Array.from({ length: room - dice.length }, () => <span class="dice-rack-pc empty" aria-hidden="true" />)}
+            </span>
+            <i class="dice-rack-lip" aria-hidden="true" />
+          </div>
+          {!dice.length && <span class="sl-rack-none">{placed ? 'Every die is placed.' : 'No dice on your rack.'}</span>}
+        </div>
+      </section>
+      {myTurn && (
+        <div class="sl-rk-btns">
+          {once && (
+            <button type="button" class="sl-btn sl-back" data-a="dd-back" aria-label="Take back the die you placed last" disabled={!!canTakeBackDie(s, viewer)}
+              onClick={(e) => { e.stopPropagation(); onTakeBack?.(); }}>
+              ↶ Take back
             </button>
-          )
-          : (
-            <button type="button" class={`sl-btn sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? 'Confirm: pass, and place no more dice today' : 'Pass: place no more dice today'}
-              onClick={(e) => { e.stopPropagation(); onPass(); }}>
-              {armed ? 'Sure? Pass' : 'Pass'}
-            </button>
-          ))}
-      </div>
-      <div class="sl-rack" style={two ? `--rc:${two}` : undefined} role="group" aria-label={`${head}: ${dice.length ? plural(dice.length, 'die', 'dice') : 'no dice'} not placed, ${placed} placed`}>
-        {dice.map((d) => {
-          const green = stageAt(d.f, d.pos) === 'unripe';
-          const takers = myTurn && !green ? legalCustomers(s, viewer, d.f, d.pos).length : 0;
-          const on = !!sel && sel.f === d.f && sel.pos === d.pos && d.k === 0;
-          const off = !myTurn || green || takers === 0;
-          const why = green ? 'green, not ripe yet' : passed ? 'you passed' : !myTurn ? 'not your turn' : takers === 0 ? 'no customer takes it today' : `${plural(takers, 'customer')} would take it`;
-          return (
-            <button type="button" key={`${d.f}-${d.pos}-${d.k}`} class={`sl-die ${on ? 'on' : ''} ${green ? 'green' : ''} ${off ? 'off' : ''}`} data-a={`dd-die-${d.f}-${d.pos}`}
-              aria-pressed={on} aria-disabled={off} aria-label={`${dieWords(d.f, d.pos)}: ${why}`}
-              onClick={(e) => { e.stopPropagation(); if (off) return; fx.tap(); onSel(on ? null : { f: d.f, pos: d.pos }); }}>
-              <Gem f={d.f} pos={d.pos} size={two ? 54 : 40} stand />
-            </button>
-          );
-        })}
-        {Array.from({ length: empty }, () => <span class="sl-die-none" aria-hidden="true" />)}
-        {!dice.length && !empty && <span class="sl-rack-none">{placed ? 'Every die is placed.' : 'No dice on your rack.'}</span>}
-      </div>
+          )}
+          {once
+            // PLAN-150: one turn each: the stall places every die it wants, then says it is done
+            ? (
+              <button type="button" class={`sl-btn primary sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? `Confirm: done, with ${plural(placed, 'die', 'dice')} offered` : 'Done: end your turn and offer these dice'}
+                onClick={(e) => { e.stopPropagation(); onPass(); }}>
+                {armed ? 'Sure? Done' : 'Done offering'}<small>{plural(placed, 'die', 'dice')} offered</small>
+              </button>
+            )
+            : (
+              <button type="button" class={`sl-btn primary sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? 'Confirm: pass, and place no more dice today' : 'Pass: place no more dice today'}
+                onClick={(e) => { e.stopPropagation(); onPass(); }}>
+                {armed ? 'Sure? Pass' : 'Pass'}
+              </button>
+            )}
+        </div>
+      )}
     </Dock>
   );
 }
@@ -643,7 +665,6 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         {edge.r > 0 && <button type="button" class="sl-edge r" data-a="dd-edge-r" aria-label={`${plural(edge.r, ...edgeWord)} to the right: show`} onClick={(e) => { e.stopPropagation(); toLit('r'); }}>{edge.r}<i aria-hidden="true">▶</i></button>}
       </div>
       <div class="sl-under">
-        {s.phase === 'stall' && <OfferLine s={s} viewer={viewer} shared={shared} placed={(p) => placedBy(s, p).length} wide={fit.wide} />}
         {s.phase === 'stall' && myTurn && sel && (
           <div class="sl-picked" aria-hidden="true"><Gem f={sel.f} pos={sel.pos} size={26} /><span>{FRUIT[sel.f].name} {sel.pos + 1} picked · tap a lit tray</span></div>
         )}
@@ -657,7 +678,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         {done && <Standings s={s} viewer={viewer} shared={shared} totals={rushTotals(s)} />}
       </div>
       {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} onTakeBack={takeBack} armed={armed} note={note} head={head}
-        wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} roomy={!size.long && fit.room !== null} />}
+        wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} bar={<TurnBar s={s} viewer={viewer} step="offer" now={null} shared={shared} />} />}
       {s.phase === 'bid' && (
         <Dock>
           {pricing

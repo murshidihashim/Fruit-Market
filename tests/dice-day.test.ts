@@ -119,15 +119,15 @@ describe('Dice Market 2.0: the Offer step on the board', () => {
     expect(html).toContain('data-a="dd-pass"');
     // (PLAN-146: the line of the moment is drawn over the board, by the table; a die goes to a lit tray)
     expect(sellLine(view, 0, true, false, null).text).toBe('Your turn: tap a die, then a lit tray');
-    expect(html).toMatch(/class="sl-die(?![-\w])(?:(?! off)[^"])*"/);
+    expect(html).toMatch(/class="dice-rack-pc sl-die(?![-\w])(?:(?! off)[^"])*"/);
     const rival = playTo(config(4, 21), (s) => s.phase === 'stall' && activePlayer(s) !== 0 && !s.offerPassed?.[0]);
     const rv = publicView(rival, 0);
     const waiting = toStaticHtml(h(DiceDay, { s: rv, c: controller(rv, { viewer: 0, active: activePlayer(rival), activeHuman: false, humans: [0] }) }));
     expect(waiting).not.toContain('data-a="dd-pass"');
     expect(sellLine(rv, 0, false, false, null).text).toContain(`${rival.players[activePlayer(rival)].name} is placing`);
-    expect(waiting).toContain('placing…');
-    expect(waiting).toMatch(/class="sl-die/);
-    expect(waiting).not.toMatch(/class="sl-die(?![-\w])(?:(?! off)[^"])*"/);
+    expect(waiting).toContain('offering'); // (PLAN-159: the offer-order bar marks the stall placing now)
+    expect(waiting).toMatch(/class="dice-rack-pc sl-die/);
+    expect(waiting).not.toMatch(/class="dice-rack-pc sl-die(?![-\w])(?:(?! off)[^"])*"/);
   });
 
   it('a card says its stars, its prices, which dice it takes, and how much of it each stall has filled', () => {

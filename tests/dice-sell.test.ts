@@ -147,7 +147,7 @@ describe('the same row of cards on all four steps', () => {
   it('each step lays its own things under the row, and only its own', () => {
     const scr = fourScreens(4, 21);
     const has = (html: string) => ({
-      line: /class="sl-line[ "]/.test(html), rack: html.includes('class="sl-rack"'), book: html.includes('class="sl-book"'),
+      line: /class="sl-line[ "]/.test(html) || html.includes('data-a="turn-bar"'), rack: html.includes('class="sl-shelf"'), book: html.includes('class="sl-book"'),
       lock: html.includes('data-a="dd-confirm"'), table: html.includes('class="sl-ptab'), all: html.includes('data-a="dd-skip"'),
       res: html.includes('class="sl-res'), go: html.includes('data-a="dd-continue"'), pass: html.includes('data-a="dd-pass"'),
     });
@@ -165,9 +165,8 @@ describe('the same row of cards on all four steps', () => {
       const tray = new RegExp(`data-a="dd-tray-${c.id}"[\\s\\S]*?<span class="sl-slots"[^>]*>([\\s\\S]*?)</span></(?:div|button)>`).exec(html)?.[1] ?? '';
       expect(count(tray, 'class="sl-slot')).toBe(of);
     }
-    // every rival that placed a die is named in the line under the cards, with how many (never which dice it holds)
-    for (const p of view.order.filter((q) => q !== 0)) expect(html).toContain(`data-a="dd-st-${p}"`);
-    expect(html).not.toContain('data-a="dd-st-0"');
+    // (PLAN-159) every stall is named in the offer-order bar over your rack, in buying order, with how many it offered
+    for (const p of view.order) expect(html).toContain(`data-a="turn-${p}"`);
   });
 
   it('Rush and Settled: a lane for every offer before a customer is settled; after it, the sale and a tag for each stall that lost', () => {
