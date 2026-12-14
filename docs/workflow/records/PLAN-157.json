@@ -23,26 +23,26 @@
     {
       "id": "T1",
       "text": "The deal's timings, what each morning shows (Day 1, events off, Lorry Breakdown), the wiring on the game screen (tests/plan157.test.ts, 10); every other unit test",
-      "result": "NOT RUN",
-      "evidence": "to be run"
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): 162 files, 1,966 tests, all pass, including tests/plan157.test.ts (10) and tests/css-layers.test.ts"
     },
     {
       "id": "T2",
       "text": "The morning seen on a phone as it is dealt, after Start buying and replayed from the event button: 390 x 844 (Days 1 to 4), 360 x 640, still mode, the Day 1 tip",
-      "result": "NOT RUN",
-      "evidence": "to be run"
+      "result": "PASS",
+      "evidence": "Phone pictures 2026-12-15 by scripts/dm-shots.ts, checked by eye: 390 x 844 Days 1 to 4 (deal, ready, leave, buying, replay, back), 360 x 640 Market Day (fits without a scroll), still mode, the Day 1 tip above the cards; Start buying hidden (opacity 0, not tappable) during the deal; no page errors (docs/workflow/reports/img/REP-184-*.png)"
     },
     {
       "id": "T3",
       "text": "npm run verify (records, palette, lint, types, unit tests, build)",
-      "result": "NOT RUN",
-      "evidence": "to be run"
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-15 (records, palette, lint, types, 162 test files, build): exit 0"
     },
     {
       "id": "T4",
       "text": "Browser tests (node scripts/e2e.mjs, the verify:full set)",
-      "result": "NOT RUN",
-      "evidence": "to be run"
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-15: solo, Dice, league, one phone, online (leaks 0), quick, public, sprint, four players, RECONNECT OK, quick match of 4 OK; its performance budget FAILED (386, 617 ms), and alone too (366, 505 ms) while 1.46.0 passed alone on the same machine (178, 133 ms): a real slowdown. Cause: a :has() rule in diceMorning.css; removed (commit 6d1a90a6), the budget then passed alone (137, 123 ms). CI verify:full on the pull request runs it again"
     },
     {
       "id": "T5",
@@ -56,7 +56,7 @@
     "evidence": "Owner, 2026-12-15, after the morning animation file was done: \"why not, build the animation into the live version please\". Building and publishing approved.",
     "date": "2026-12-15"
   },
-  "delivery": "in progress",
+  "delivery": "verified",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.46.0)",
   "reports": [
     "REP-184"

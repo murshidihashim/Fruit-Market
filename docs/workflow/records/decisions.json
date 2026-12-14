@@ -5957,6 +5957,10 @@
     {
       "at": "2026-12-15 01:05",
       "text": "Owner: \"why not, build the animation into the live version please\". PLAN-157 (DEC-165) opened, approved for building and publishing: the Dice Market morning becomes the table view of docs/ux/morning-animation.html. Built on branch claude/sleepy-johnson-0cqncf (commit after b3731e8c); release candidate 1.47.0."
+    },
+    {
+      "at": "2026-12-15 01:56",
+      "text": "Owner: \"ok go ahead and push it live\" (release 1.47.0, PLAN-157). Pull request murshidihashim/Fruit-Market#57 opened. The browser tests' performance budget found a real slowdown (366 to 617 ms; 1.46.0 at 133 to 178 ms on the same machine), caused by a :has() rule in the new stylesheet; removed, the budget passes (123 to 137 ms)."
     }
   ]
 }
