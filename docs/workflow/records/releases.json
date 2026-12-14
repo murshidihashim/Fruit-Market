@@ -1006,6 +1006,22 @@
       "date": "2026-12-14",
       "commit": "0df6004",
       "tagged": true
+    },
+    {
+      "version": "1.44.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-153",
+        "PLAN-154"
+      ],
+      "notes": [
+        "Fruit Market now opens on the Dice Market: play against the computers or pass the phone round",
+        "Standing orders pay more: the highest bid is now $9 a blueberry, $10 a watermelon or an apple and $13 a mango, above what any customer pays",
+        "The computer levels are further apart: Hard plans days ahead, Normal plays for the customers it can see",
+        "A Dice Market game you had not finished starts again under the new rules",
+        "A new How to play page explains the whole game on one screen",
+        "The original game is still here: tap Classic on the home screen"
+      ]
     }
   ]
 }
