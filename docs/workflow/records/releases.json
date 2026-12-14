@@ -1028,7 +1028,7 @@
     },
     {
       "version": "1.45.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-155"
       ],
@@ -1036,7 +1036,10 @@
         "Rivals' dice are bigger, show while you set prices, and a tap shows them large",
         "Every game is the full game: favour cards, upgrades and Market Days",
         "Clearer price hints, all upgrades in view, and the stars you would have if the game ended now"
-      ]
+      ],
+      "date": "2026-12-14",
+      "commit": "c9054b3",
+      "tagged": true
     }
   ]
 }

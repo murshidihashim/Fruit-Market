@@ -58,7 +58,7 @@
     "evidence": "Owner, 2026-12-14, on the proposed PLAN-155: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\" and \"make it so that players can see the fruits being offered by rival also when setting the price\". Earlier the same day: \"fix the ux points to discuss, check with me on what you want to do ... fix the order indicator so that there's no need to swipe ... fix the offer tray/what rivals are offering because its relatively hard to see\". Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-14"
   },
-  "delivery": "verified",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.44.0)",
   "reports": [
     "REP-181"

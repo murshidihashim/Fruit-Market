@@ -4062,7 +4062,7 @@
         "evidence": "Owner, 2026-12-14: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\". Publishing not approved for this package.",
         "date": "2026-12-14"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-155",
       "reviewTrigger": "The owner's playtest; publishing.",
       "reports": [
@@ -5882,6 +5882,10 @@
     {
       "at": "2026-12-14 13:57",
       "text": "Owner: \"push this live\". Publishing approved for release 1.45.0 (PLAN-155, DEC-163), correcting the 'publishing not approved' note in those records. Release candidate 1.45.0 prepared; next: pull request to main, CI verify:full, merge, Deploy LIVE game, check the live version, mark published."
+    },
+    {
+      "at": "2026-12-14 14:38",
+      "text": "Release 1.45.0 (PLAN-155) published: pull request murshidihashim/Fruit-Market#55 squash-merged to main (c9054b3); PR checks PASS (Android build re-run once after a Maven 429 rate limit, then PASS); Deploy LIVE game run 68 PASS, tag v1.45.0. Live site checked: serves 1.45.0 and its Dice Market code (price hints, rivals' dice view, stars if the game ended now)."
     }
   ]
 }
