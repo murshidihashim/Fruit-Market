@@ -48,9 +48,15 @@
     },
     {
       "id": "T6",
-      "text": "Online browser tests, play by a person, a real phone",
+      "text": "Online browser tests (online match, quick match, public room, sprint, four players, reconnect, quick match of 4)",
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-14 (the whole verify:full browser set): E2E OK, RECONNECT OK, BUDGET OK"
+    },
+    {
+      "id": "T7",
+      "text": "Play by a person, a real phone",
       "result": "NOT RUN",
-      "evidence": "CI runs verify:full when this reaches main; play by a person not done"
+      "evidence": "waiting for the owner's playtest"
     }
   ],
   "approval": {
