@@ -5920,6 +5920,10 @@
     {
       "at": "2026-12-14 21:38",
       "text": "Owner, on the buying screen (PLAN-156, DEC-164, same package): \"put the lorry deck (which shows the face up tomorrow's lorry in the same row as tomorrow's customer\", \"remove the tomorrow's lorry wording, all the cards (lorry deck and tomorrow's customer) should be laid out on the same row, with a single \\\"tomorrow\\\" label\", \"remove the lorrry from the wholesale market\", \"remove the today, green, none tagging in the wholesale market and make the fruit to be in the middle for respective fruit box, make the x left to be below the respective fruit\", \"remove the you hold x /4 box below the customer cards, we dont need this\", \"remove label yellow tick...until rack\", \"remove tap a price to buy that die label as well\". Built on branch claude/sleepy-johnson-0cqncf (REP-183). No rule change. Not on main, not published."
+    },
+    {
+      "at": "2026-12-14 21:52",
+      "text": "Owner: \"push everything live afterwards\" (after the checks). Publishing approved for release 1.46.0 (PLAN-156, DEC-164), correcting the 'publishing not approved' note in those records. Release candidate 1.46.0 prepared; next: browser tests, pull request to main, CI verify:full, merge, Deploy LIVE game, check the live version, mark published."
     }
   ]
 }

@@ -1040,6 +1040,18 @@
       "date": "2026-12-14",
       "commit": "c9054b3",
       "tagged": true
+    },
+    {
+      "version": "1.46.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-156"
+      ],
+      "notes": [
+        "How many of each fruit customers want now sits right above the Wholesale Market",
+        "Tomorrow's lorry card lies face up beside tomorrow's customers",
+        "A cleaner buying screen: fewer labels and hints"
+      ]
     }
   ]
 }
