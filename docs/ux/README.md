@@ -8,3 +8,14 @@ Remake it:
 1. `npx vite build --mode single`
 2. `npx vite-node scripts/ux-flow.ts` (screens into `e2e-output/ux/`)
 3. `npx vite-node scripts/ux-book.ts` (the PDF)
+
+# Morning animation (event and lorry cards until Start buying)
+
+- `morning-animation.html`: the Day 2 morning screen copied out of the game (version 1.45.0, phone size), with its
+  animation rebuilt so it can be changed. Open it in a browser; **Replay** plays it, **Edit** opens the settings
+  (timings, how the event and lorry cards arrive, when Start buying appears). Each setting starts at the game's own value.
+  **Copy my settings** copies the changes to send back. Changing the real game still needs an approved plan.
+- `morning-current.mp4`: a recording of how the morning plays in the game today (about 4 seconds).
+
+Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/morning-extract.ts`
+(the editor itself is `scripts/morning-editor.html`).
