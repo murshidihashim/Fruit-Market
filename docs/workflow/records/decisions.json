@@ -4119,6 +4119,31 @@
       "reports": [
         "REP-184"
       ]
+    },
+    {
+      "id": "DEC-166",
+      "title": "Dice Market lorry cards show what really arrives",
+      "question": "Whether the Dice Market's morning shows a lorry card's printed numbers or what arrives with the mode's extra die",
+      "choice": "What arrives: the printed load plus one blueberry, watermelon and apple (a fruit the card does not bring stays at none), at every table size, on today's card, the lorry deck and tomorrow's card. The day's event still shows as a note.",
+      "rationale": "Owner, 2026-12-15: \"yes show the real numbers\" (after seeing 7/6/1/1 on the card and 8 blueberries, 7 watermelons on the note).",
+      "impact": {
+        "player": "The card, tomorrow's lorry tile and the note agree.",
+        "technical": "cards.tsx LorryCard gains an optional count; DiceMorning.tsx lorryCount passes the mode's load (engine lorryLoadOf); MorningCard.tsx wording. tests/plan158.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15: \"yes show the real numbers\". Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-158",
+      "reviewTrigger": "Publishing; the owner's playtest.",
+      "reports": [
+        "REP-185"
+      ]
     }
   ],
   "history": [
@@ -5965,6 +5990,10 @@
     {
       "at": "2026-12-15 02:27",
       "text": "Release 1.47.0 (PLAN-157) published: pull request murshidihashim/Fruit-Market#57 squash-merged to main (32af238); PR checks build and checks PASS (with the speed budget); Deploy LIVE game run 70 PASS, tag v1.47.0. Live site checked: its code carries 1.47.0 and the Dice Market morning on the table."
+    },
+    {
+      "at": "2026-12-15 02:40",
+      "text": "Owner asked why the morning's lorry card (7/6/1/1 at 4 stalls) and its note (8 blueberries, 7 watermelons) differ: the Dice Market adds one blueberry, watermelon and apple to every lorry (DICE_RULES.supplyShift) and the card showed the printed load. Owner: \"yes show the real numbers\". PLAN-158 (DEC-166) built: the morning table's lorry cards show what arrives; '1 mango' wording fixed. Publishing not yet asked."
     }
   ]
 }

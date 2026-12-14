@@ -202,7 +202,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared, not
   const said = [fineLine(s, viewer), topUpLine(s, viewer)].filter(Boolean).join('. ');
   if (notes) {
     const today = !s.event?.noDelivery && lorry && !asPrinted
-      ? `Today the lorry brings ${LANES.filter((f) => load[f] > 0).map((f) => `${load[f]} ${FRUIT[f].plural.toLowerCase()}`).join(', ') || 'nothing'}.` : null;
+      ? `Today the lorry brings ${LANES.filter((f) => load[f] > 0).map((f) => `${load[f]} ${(load[f] === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}`).join(', ') || 'nothing'}.` : null;
     return (
       <div class={`morning-card tk-morning dm-notes ${rem <= 3 ? 'finale' : ''}`} ref={root} onClick={hurryCoins}>
         {dawn.length > 0 && (

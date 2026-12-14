@@ -1,0 +1,68 @@
+{
+  "id": "PLAN-158",
+  "title": "Dice Market morning: the lorry cards show what really arrives",
+  "problem": "On the Dice Market's morning table the lorry card showed the printed load, but a Dice Market lorry brings one more blueberry, watermelon and apple (DICE_RULES.supplyShift; the Dice Market rules, section 6). The owner saw 7/6/1/1 on the card and 8 blueberries, 7 watermelons on the morning's note (an Apple Blight day) and asked why. Owner: \"yes show the real numbers\".",
+  "scope": [
+    "Every lorry card on the Dice Market's morning table (today's card, the lorry deck, tomorrow's lorry under it) shows what arrives at each table size in this game, before the day's event: the printed load plus the mode's extra die",
+    "The morning's 'Today the lorry brings' note then shows only when the day's event changes the load (an Apple Blight, a Good Harvest)",
+    "The note says '1 mango', not '1 mangoes'"
+  ],
+  "exclusions": [
+    "Any rule change: the lorry brings what it brought before; rules version stays 20",
+    "The printed lorry cards (print kit) and the How to Play cards keep their printed numbers",
+    "Publishing (not asked yet)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The card's numbers, the printed card elsewhere, the morning table's cards, the note's wording (tests/plan158.test.ts, 4); every other unit test",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): 163 files, 1,970 tests, all pass, including tests/plan158.test.ts (4)"
+    },
+    {
+      "id": "T2",
+      "text": "The morning seen at 390 x 844: the card's row matches what arrives",
+      "result": "PASS",
+      "evidence": "Screenshot 2026-12-15 by scripts/dm-shots.ts (docs/workflow/reports/img/REP-185-card.png): Seconds Lorry at 3 stalls 4/4/2/4 (printed 3/3/1/3), no 'Today the lorry brings' note on a day with no load change"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-15 (records, palette, lint, types, 163 test files, build): exit 0"
+    },
+    {
+      "id": "T4",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner's playtest"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-15, asked why the card and the note differ, then: \"yes show the real numbers\". Building approved; publishing not yet asked.",
+    "date": "2026-12-15"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.47.0)",
+  "reports": [
+    "REP-185"
+  ],
+  "decisions": [
+    "DEC-166"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market lorry cards show how many dice really arrive"
+    ],
+    "fixed": [
+      "The morning's note said '1 mangoes'"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "The lorry cards now show how many dice really arrive in the Dice Market"
+  ],
+  "release": "unreleased"
+}

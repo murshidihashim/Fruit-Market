@@ -314,11 +314,14 @@ export function lorryNotes(card: Pick<FarmerCard, 'unripe' | 'okay'>): string[] 
 
 /**
  * A lorry card: its lanes carry the pieces it brings for every table size. `stalls`: this table's size, whose row is
- * boxed (leave it out for a card that is not in a game).
+ * boxed (leave it out for a card that is not in a game). `count`: what arrives at each table size, where a game mode
+ * adds to the printed load (PLAN-158, the Dice Market's morning: the card shows what really comes); the printed row
+ * when left out.
  */
-export function LorryCard({ card, stalls, class: cls }: { card: FarmerCard; stalls?: number; class?: string }) {
+export function LorryCard({ card, stalls, count, class: cls }: { card: FarmerCard; stalls?: number; count?: (n: Stalls, f: FruitId) => number; class?: string }) {
   const on = stalls === undefined ? undefined : lorryRow(stalls);
-  const row = (n: Stalls) => LANES.map((f) => piecesOf(card.table[n][f], f).toLowerCase()).join(', ');
+  const at = (n: Stalls, f: FruitId) => (count ? count(n, f) : card.table[n][f]);
+  const row = (n: Stalls) => LANES.map((f) => piecesOf(at(n, f), f).toLowerCase()).join(', ');
   const said = on ? `With ${on} stalls: ${row(on)}` : SIZES.map((n) => `${n} stalls: ${row(n)}`).join('. ');
   const notes = lorryNotes(card);
   return (
@@ -329,7 +332,7 @@ export function LorryCard({ card, stalls, class: cls }: { card: FarmerCard; stal
         {LANES.map((f) => <span class={`cd-ly-h ${laneClass(f)}`}><b><FruitSvg id={f} size={22} alt="" /></b></span>)}
         {SIZES.map((n) => [
           <span class={cx('cd-ly-l', n === on && 'on')}>{n}</span>,
-          ...LANES.map((f) => <span class={cx('cd-ly-n', laneClass(f), n === on && 'on', !card.table[n][f] && 'nil')}>{card.table[n][f]}</span>),
+          ...LANES.map((f) => <span class={cx('cd-ly-n', laneClass(f), n === on && 'on', !at(n, f) && 'nil')}>{at(n, f)}</span>),
         ])}
         <span class="cd-ly-e" />
         {LANES.map((f) => <span class={`cd-ly-e ${laneClass(f)}`} />)}

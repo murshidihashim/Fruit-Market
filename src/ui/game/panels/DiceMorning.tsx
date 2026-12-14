@@ -8,7 +8,8 @@
 // Under the cards: the morning's lines (MorningCard `notes`): dawn's fines and top-ups (their coins travel once the
 // cards are down), the night, Priority, the last days, a Market Day, a price limit, what the lorry really brought.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { GameState } from '../../../engine/game';
+import { lorryLoadOf, type GameState } from '../../../engine/game';
+import type { FarmerCard, FruitId, Stalls } from '../../../engine/data';
 import type { NightJuice } from '../../../engine/story';
 import { todaysLorry } from '../../boardModel';
 import { DeckBack, Gazette, LorryCard } from '../../cards';
@@ -43,6 +44,12 @@ export function dealOf(s: GameState) {
     events: !!s.config.events,
     stalls: s.players.length,
   };
+}
+
+/** PLAN-158: what a lorry card brings at each table size in this game, before the day's event (the Dice Market adds
+ *  to the printed load: the card shows what really comes). */
+export function lorryCount(s: GameState, card: FarmerCard): (n: Stalls, f: FruitId) => number {
+  return (n, f) => lorryLoadOf(s.config, card, null, f, n);
 }
 
 /** The words in the event card's place on a morning with no event card. */
@@ -208,8 +215,8 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
           <span class="dm-pile-name">{m.events ? 'Event deck' : ''}</span>
         </div>
         <div class="dm-pile" data-d="lorry">
-          {m.next ? <><i class="dm-edge" /><i class="dm-edge" /><LorryCard card={m.next} /></> : <i class="dm-empty" />}
-          {dealing && m.lorry && <div class="dm-top"><LorryCard card={m.lorry} /></div>}
+          {m.next ? <><i class="dm-edge" /><i class="dm-edge" /><LorryCard card={m.next} count={lorryCount(s, m.next)} /></> : <i class="dm-empty" />}
+          {dealing && m.lorry && <div class="dm-top"><LorryCard card={m.lorry} count={lorryCount(s, m.lorry)} /></div>}
           <span class="dm-pile-name"><span class="dm-was">Lorry deck</span><span class="dm-now">{m.next ? "Tomorrow's lorry" : 'No lorry tomorrow'}</span></span>
         </div>
       </div>
@@ -225,7 +232,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
           </div>
           <div class="dm-tc" data-d={m.lorry ? 'lorry' : 'none'}>
             {m.lorry
-              ? <div class="dm-face"><LorryCard card={m.lorry} stalls={hl ? m.stalls : undefined} /></div>
+              ? <div class="dm-face"><LorryCard card={m.lorry} stalls={hl ? m.stalls : undefined} count={lorryCount(s, m.lorry)} /></div>
               : <div class="dm-none"><b>No lorry today</b><span>Lorry Breakdown</span></div>}
           </div>
         </div>
