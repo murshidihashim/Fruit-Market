@@ -40,7 +40,7 @@
 
 /* the morning's lines under the cards */
 .dm-notes-at { width: min(100% - 24px, 380px); }
-.dm-notes:empty, .dm-notes-at:has(> .dm-notes:empty) { display: none; }
+.dm-notes:empty { display: none; }
 .dm:not(.dm-dealing) .dm-notes-at { animation: dm-in 250ms ease-out; }
 @keyframes dm-in { from { opacity: 0; transform: translateY(6px); } }
 .dm-hint { margin: 0; color: var(--x-paper); font: 800 0.75rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; opacity: 0.85; }
