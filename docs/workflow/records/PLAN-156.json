@@ -22,7 +22,7 @@
       "id": "T1",
       "text": "The row of wanted pills before the awning; the crates carry none; no crate label, no lorry, no 'You hold' band, the step bar's words, the Tomorrow row with its lorry deck (tests/plan156.test.ts, 7); every other unit test",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-14: tests/plan156.test.ts (7), tests/dice-buy.test.ts, tests/sprite-sizes.test.ts pass; the full run is part of T3"
+      "evidence": "npx vitest run 2026-12-14 (inside npm run verify): 161 files, all pass, including tests/plan156.test.ts (7), tests/dice-buy.test.ts and tests/sprite-sizes.test.ts"
     },
     {
       "id": "T2",
@@ -33,14 +33,14 @@
     {
       "id": "T3",
       "text": "npm run verify (records, palette, lint, types, unit tests, build)",
-      "result": "NOT RUN",
-      "evidence": "running"
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-14 (records, palette, lint, types, 161 test files, build): exit 0"
     },
     {
       "id": "T4",
       "text": "Browser tests (node scripts/e2e.mjs, the verify:full set)",
-      "result": "NOT RUN",
-      "evidence": "running"
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-14: dice home PASS, solo, league, one phone, online (leaks 0), quick, public, sprint, four players, RECONNECT OK, quick match of 4 OK. Its performance budget failed under load (408 and 289 ms; the record PDFs were being built at the same time); on this machine 1.45.0 fails it too (221 and 296 ms). Run alone on the quiet machine: BUDGET OK, longest task 187 ms. CI verify:full on the pull request runs it again"
     },
     {
       "id": "T5",
