@@ -4094,6 +4094,31 @@
         "REP-182",
         "REP-183"
       ]
+    },
+    {
+      "id": "DEC-165",
+      "title": "Dice Market morning: the event and lorry cards dealt on the table",
+      "question": "How a Dice Market morning shows the day's event card and lorry card",
+      "choice": "As the owner's animation file (docs/ux/morning-animation.html, table view): the event deck face down and the lorry deck face up above the middle of the screen; the event card is drawn and turned over on the left, the lorry card comes off its deck on the right (tomorrow's lorry then shows on the deck); this table's lorry row is boxed and the others dim, then pulse; all over a see-through cloth with the buying screen behind; Start buying fades in once the cards are down; on Start buying both cards go into the event button at the top, and that button deals them again. The morning's lines sit under the cards. The standard game keeps its morning sheet.",
+      "rationale": "Owner, 2026-12-15: \"why not, build the animation into the live version please\" (after \"consider this as done\" on the animation file).",
+      "impact": {
+        "player": "The morning looks like the board game: the day's cards are dealt from their decks. Start buying waits about 2.3 seconds for the deal (a tap finishes it at once).",
+        "technical": "New game/panels/DiceMorning.tsx and diceMorning.css; MorningCard.tsx gains a 'notes' form (the lines alone); Game.tsx draws DiceMorning in place of the morning sheet and the event pop-up in a Dice Market, shows the rack behind the cards, and hides Start buying while the cards are dealt (dice.css); motion.ts BEAT.deal holds the owner's timings. tests/plan157.test.ts; scripts/dm-shots.ts takes the phone pictures. No rule change; rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15: \"why not, build the animation into the live version please\". Building and publishing approved.",
+        "date": "2026-12-15"
+      },
+      "delivery": "in progress",
+      "plan": "PLAN-157",
+      "reviewTrigger": "The owner's playtest.",
+      "reports": [
+        "REP-184"
+      ]
     }
   ],
   "history": [
@@ -5928,6 +5953,10 @@
     {
       "at": "2026-12-14 22:56",
       "text": "Release 1.46.0 (PLAN-156) published: pull request murshidihashim/Fruit-Market#56 squash-merged to main (1151ec9); PR checks build and checks PASS; Deploy LIVE game run 69 PASS, tag v1.46.0. Live site checked: its code carries 1.46.0 and the new buying screen (wanted row, lorry deck in the Tomorrow row, 'Your turn')."
+    },
+    {
+      "at": "2026-12-15 01:05",
+      "text": "Owner: \"why not, build the animation into the live version please\". PLAN-157 (DEC-165) opened, approved for building and publishing: the Dice Market morning becomes the table view of docs/ux/morning-animation.html. Built on branch claude/sleepy-johnson-0cqncf (commit after b3731e8c); release candidate 1.47.0."
     }
   ]
 }
