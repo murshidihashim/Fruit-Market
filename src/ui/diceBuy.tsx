@@ -1,8 +1,8 @@
 // PLAN-146, Dice Market: the buying side of the day (the approved "revision 4" drawings, buy.html).
 //   DiceCustomers  today's customers as poster cards while the stalls buy. Tap one to see what it costs to fill; under
 //                  each card a band says what your rack holds of it. Nothing is drawn over the art.
-//   DiceCrates     the Wholesale Market as wooden produce crates under a navy awning: how many are wanted on top, the
-//                  dice and how many are left inside, and a price tag pinned at the bottom (mustard: tap to buy one;
+//   DiceCrates     the Wholesale Market as wooden produce crates under a navy awning: how many are wanted in a row above
+//                  the awning (one pill over each crate, by the customers), the dice and how many are left inside, and a price tag pinned at the bottom (mustard: tap to buy one;
 //                  dark with a lock: not now; "sold out"). A fruit with dice of two ages has a compartment for each,
 //                  side by side; with three ages or more each is a low row, so that no crate grows taller.
 //   BuyingOrder    who buys first today, as a panel under the market while the lorry unloads (and only then).
@@ -74,7 +74,8 @@ export function bandOf(hold: CardHold | null, fill: CardFill | null): Band | nul
     return { kind: 'tap', top: `Fill from $${fill.cost}`, low: `Pays $${fill.pays}` };
   }
   if (!hold || hold.have === 0) return null;
-  return hold.whole ? { kind: 'whole', top: 'Whole card', low: `${hold.have} of ${hold.of}`, stars: true } : { kind: 'part', top: 'You hold', low: `${hold.have} of ${hold.of}` };
+  // PLAN-156 (the owner, 2026-12-14): no "You hold n of m" box under a card; the card's own ticks show what you hold
+  return hold.whole ? { kind: 'whole', top: 'Whole card', low: `${hold.have} of ${hold.of}`, stars: true } : null;
 }
 
 /**
@@ -125,10 +126,11 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
     };
   });
   const lines = rowLines(s, cards.filter(up));
-  const hint = !canPick ? 'price is per piece' : anyHeld ? 'yellow ticks = pieces on your rack' : 'tap one to see what it costs to fill';
+  // PLAN-156 (the owner, 2026-12-14): no "yellow ticks = pieces on your rack" line
+  const hint = !canPick ? 'price is per piece' : anyHeld ? '' : 'tap one to see what it costs to fill';
   return (
     <div class="dz-cust">
-      <div class="dz-label"><b class="tk-label">Today's customers</b><small>{hint}</small></div>
+      <div class="dz-label"><b class="tk-label">Today's customers</b>{hint && <small>{hint}</small>}</div>
       <CardRow items={items} lines={lines} zone={zone ? 'auto' : 'none'} label="Today's customers" cls={`${zone ? 'dz-banded' : ''} ${lines > 2 ? 'tall' : ''}`} />
     </div>
   );
@@ -177,6 +179,19 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
   const chips = marketChips(s.event);
   return (
     <div class={`dk-market ${shut ? 'shut' : ''}`}>
+      {/* how many are wanted today: one pill a fruit in a row of their own above the market, next to the customers who
+          want them, each over its crate (the owner, 2026-12-14, PLAN-156). Each is a button that opens today's demand. */}
+      <div class="dk-wants">
+        {LANES.map((f) => {
+          const want = pz[FRUITS.indexOf(f)];
+          return (
+            <button type="button" class={`dk-pill ${f} ${want.demand === 0 && !want.more ? 'zero' : ''}`} data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
+              aria-label={`${FRUIT[f].plural}: ${wantText(want)} wanted today`}>
+              <i><FruitSvg id={f} size={13} alt="" /></i><span>{wantText(want)} wanted</span>
+            </button>
+          );
+        })}
+      </div>
       <div class="dk-awning">
         <b data-a="truck">Wholesale Market</b>
         {lorry}
@@ -185,17 +200,12 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
       </div>
       <div class="dk-crates">
         {LANES.map((f) => {
-          const want = pz[FRUITS.indexOf(f)];
           const comps = crateComps(s, f, market, due);
           const rows = comps.length > 2;
           const split = comps.length === 2;
           const none = comps.every((c) => c.n + c.coming === 0);
           return (
             <div class={`dk-crate ${f} ${split ? 'split' : ''} ${rows ? 'rows' : ''} ${none ? 'out' : ''} ${lit?.includes(f) ? 'need' : ''} c${Math.min(comps.length, 4)}`}>
-              <button type="button" class={`dk-pill ${want.demand === 0 && !want.more ? 'zero' : ''}`} data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
-                aria-label={`${FRUIT[f].plural}: ${wantText(want)} wanted today`}>
-                <i><FruitSvg id={f} size={13} alt="" /></i><span>{wantText(want)} wanted</span>
-              </button>
               <div class="dk-comps">
                 {comps.map((c) => {
                   const { pos, n, coming } = c;
@@ -211,7 +221,7 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                       data-a={`m-${f}-${pos}`} disabled={!ok} onClick={(e) => { e.stopPropagation(); if (ok) onPick!(f, pos); }}
                       aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${c.green ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}${ok ? '. Tap to buy one' : ''}`} title={no ?? undefined}>
                       <span class="dk-in" aria-hidden="true">
-                        <i class="dk-lab">{word}</i>
+                        {(split || rows) && <i class="dk-lab">{word}</i>}
                         <span class={`dk-stack ${all > 1 ? 'more' : ''}`}><Gem f={f} pos={pos} size={rows ? 18 : split ? 26 : 34} ghost={all === 0} /></span>
                         <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>×{all}</b><small>left</small></span>
                       </span>
@@ -463,7 +473,8 @@ export function buyLine(s: GameState, viewer: number, o: { opening: boolean; min
   if (o.mine && pl) {
     const limit = buyLimit(pl, s.config);
     const b = pl.boughtToday;
-    if (b === 0) return { step: 'Buy', text: o.shared ? `${pl.name}: tap a price tag to buy that die` : 'Your turn · tap a price tag to buy that die', turn: true };
+    // PLAN-156: the owner, 2026-12-14: no "tap a price tag to buy that die"
+    if (b === 0) return { step: 'Buy', text: o.shared ? `${pl.name}'s turn` : 'Your turn', turn: true };
     return { step: 'Buy', text: `${b} of ${limit} bought · ${b >= limit ? 'undo or finish' : 'buy more or finish'}`, turn: true };
   }
   const who = o.now !== null ? s.players[o.now]?.name ?? null : null;

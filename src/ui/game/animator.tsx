@@ -31,13 +31,14 @@ export function holdDelivery(g: GameState) {
  * entry box, a little apart, and the box's number counts up as its crate lands. About 1.2 s. A tap shows the full
  * lanes at once; with reduced motion nothing travels and the numbers are simply there.
  */
+// (A Dice Market draws no lorry on its market since PLAN-156: the crates then come from the market's name.)
 export async function delivery(g: GameState) {
   if (g.phase !== 'buy') return;
   const crates = deliveryBoxes(g);
   if (!crates.length) return;
   fx.card();
   await A.wait(A.BEAT.lorry.drive);
-  await Promise.all(crates.map((c, i) => A.fly('lorry', [`m-${c.f}-${c.pos}`, `mk-${c.f}`, 'truck'], <span class="tb-crate"><Fruit id={c.f} size={16} stage={c.stage} /></span>, {
+  await Promise.all(crates.map((c, i) => A.fly(['lorry', 'truck'], [`m-${c.f}-${c.pos}`, `mk-${c.f}`, 'truck'], <span class="tb-crate"><Fruit id={c.f} size={16} stage={c.stage} /></span>, {
     delay: i * A.BEAT.lorry.gap, duration: A.BEAT.lorry.crate, path: 'low', swell: false,
   }).then(() => countMarket(c.f, c.pos, c.n))));
 }

@@ -4062,11 +4062,37 @@
         "evidence": "Owner, 2026-12-14: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\". Publishing not approved for this package.",
         "date": "2026-12-14"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-155",
       "reviewTrigger": "The owner's playtest; publishing.",
       "reports": [
         "REP-181"
+      ]
+    },
+    {
+      "id": "DEC-164",
+      "title": "Dice Market buying screen: wanted counts above the market, tomorrow's lorry deck face up, fewer labels",
+      "question": "Where the buying screen shows how many of each fruit are wanted today",
+      "choice": "In one row of four pills directly above the Wholesale Market's awning, under the customers, each over its crate; the crates no longer carry them. Then, the same day: tomorrow's lorry deck lies face up as a small card in the Tomorrow row with tomorrow's customers, under one 'Tomorrow' label; no lorry on the market's awning; no Today / Green / None label in a crate of one kind of die (the die centred, 'x4 left' under it); no 'You hold' band, no 'yellow ticks' line, no 'tap a price tag to buy that die'.",
+      "rationale": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\".",
+      "impact": {
+        "player": "Demand reads next to the customers; tomorrow's lorry is seen as a card beside tomorrow's customers; the crates and the customer row carry fewer words.",
+        "technical": "diceBuy.tsx (DiceCrates, bandOf, buyLine, DiceCustomers), table.tsx (DiceTomorrow, DiceMarket), game/animator.tsx (the delivery's crates start from the market's name when no lorry is drawn), diceBuy.css, dice.css; tests/plan156.test.ts, tests/dice-buy.test.ts. No rule change; rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\". Publishing not approved for this package.",
+        "date": "2026-12-14"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-156",
+      "reviewTrigger": "The owner's playtest; publishing.",
+      "reports": [
+        "REP-182",
+        "REP-183"
       ]
     }
   ],
@@ -5882,6 +5908,22 @@
     {
       "at": "2026-12-14 13:57",
       "text": "Owner: \"push this live\". Publishing approved for release 1.45.0 (PLAN-155, DEC-163), correcting the 'publishing not approved' note in those records. Release candidate 1.45.0 prepared; next: pull request to main, CI verify:full, merge, Deploy LIVE game, check the live version, mark published."
+    },
+    {
+      "at": "2026-12-14 14:38",
+      "text": "Release 1.45.0 (PLAN-155) published: pull request murshidihashim/Fruit-Market#55 squash-merged to main (c9054b3); PR checks PASS (Android build re-run once after a Maven 429 rate limit, then PASS); Deploy LIVE game run 68 PASS, tag v1.45.0. Live site checked: serves 1.45.0 and its Dice Market code (price hints, rivals' dice view, stars if the game ended now)."
+    },
+    {
+      "at": "2026-12-14 21:19",
+      "text": "Owner on the morning animation extract (docs/ux/morning-animation.html, table view): both cards go into the event button at the top after Start buying, and a tap on that button plays the morning again; \"consider this as done\". Kept as a design reference; building it into the game is not yet planned or approved. Owner: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\": PLAN-156 (DEC-164) built on branch claude/sleepy-johnson-0cqncf. No rule change. Not on main, not published."
+    },
+    {
+      "at": "2026-12-14 21:38",
+      "text": "Owner, on the buying screen (PLAN-156, DEC-164, same package): \"put the lorry deck (which shows the face up tomorrow's lorry in the same row as tomorrow's customer\", \"remove the tomorrow's lorry wording, all the cards (lorry deck and tomorrow's customer) should be laid out on the same row, with a single \\\"tomorrow\\\" label\", \"remove the lorrry from the wholesale market\", \"remove the today, green, none tagging in the wholesale market and make the fruit to be in the middle for respective fruit box, make the x left to be below the respective fruit\", \"remove the you hold x /4 box below the customer cards, we dont need this\", \"remove label yellow tick...until rack\", \"remove tap a price to buy that die label as well\". Built on branch claude/sleepy-johnson-0cqncf (REP-183). No rule change. Not on main, not published."
+    },
+    {
+      "at": "2026-12-14 21:52",
+      "text": "Owner: \"push everything live afterwards\" (after the checks). Publishing approved for release 1.46.0 (PLAN-156, DEC-164), correcting the 'publishing not approved' note in those records. Release candidate 1.46.0 prepared; next: browser tests, pull request to main, CI verify:full, merge, Deploy LIVE game, check the live version, mark published."
     }
   ]
 }
