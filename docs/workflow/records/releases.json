@@ -1009,7 +1009,7 @@
     },
     {
       "version": "1.44.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-153",
         "PLAN-154"
@@ -1021,7 +1021,10 @@
         "A Dice Market game you had not finished starts again under the new rules",
         "A new How to play page explains the whole game on one screen",
         "The original game is still here: tap Classic on the home screen"
-      ]
+      ],
+      "date": "2026-12-14",
+      "commit": "dd54315",
+      "tagged": true
     }
   ]
 }

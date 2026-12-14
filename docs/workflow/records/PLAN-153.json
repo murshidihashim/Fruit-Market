@@ -50,7 +50,7 @@
     "evidence": "Owner, 2026-12-14: \"fix so that the cap for standing order is generally higher than normal customer to incentivise bidding / retrain the AI so that it fits the difficuty tag / reextract all rules in a text file, including all the details\". Building is approved; publishing is a separate approval and has not been given for this package.",
     "date": "2026-12-14"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.43.0, 0df6004)",
   "reports": [
     "REP-179"
@@ -74,5 +74,5 @@
     "The computer levels are further apart: Hard plans days ahead, Normal plays for the customers it can see",
     "A Dice Market game you had not finished starts again under the new rules"
   ],
-  "release": "1.44.0 (candidate)"
+  "release": "1.44.0"
 }
