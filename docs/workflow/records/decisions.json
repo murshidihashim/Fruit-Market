@@ -5878,6 +5878,10 @@
     {
       "at": "2026-12-14 13:40",
       "text": "Owner on the proposed PLAN-155: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\" and \"make it so that players can see the fruits being offered by rival also when setting the price\". PLAN-155 (DEC-163) built on branch claude/sleepy-johnson-0cqncf: the walkthrough's eight UX points, the buying-order line without a swipe, larger rivals' dice on Offer and Price with a large view; set-up switches removed (every game the full game). No rule change. Not on main, not published."
+    },
+    {
+      "at": "2026-12-14 13:57",
+      "text": "Owner: \"push this live\". Publishing approved for release 1.45.0 (PLAN-155, DEC-163), correcting the 'publishing not approved' note in those records. Release candidate 1.45.0 prepared; next: pull request to main, CI verify:full, merge, Deploy LIVE game, check the live version, mark published."
     }
   ]
 }
