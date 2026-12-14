@@ -1,0 +1,58 @@
+/* PLAN-157, a Dice Market's morning on the table (game/panels/DiceMorning.tsx; the owner's design in
+   docs/ux/morning-animation.html): the day's two printed cards dealt from their decks over a see-through cloth, between
+   the top bar and the bar at the foot of the screen. The cards are the print kit's own (cards.css), sized by --card-w
+   at their real shape (63 x 88 mm). The timings are BEAT.deal (motion.ts); the moves are drawn in the component. */
+
+.dm {
+  --dm-cw: min(176px, calc((100vw - 38px) / 2));
+  --dm-pw: 84px;
+  position: fixed; left: 0; right: 0; top: var(--dm-top, 0px); bottom: var(--dm-bar, 0px); z-index: 11;
+  display: flex; flex-direction: column; align-items: center; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px 0 12px; box-sizing: border-box;
+}
+.dm-cloth { position: fixed; left: 0; right: 0; top: var(--dm-top, 0px); bottom: var(--dm-bar, 0px); background: color-mix(in srgb, var(--x-ink) 62%, transparent); }
+.dm-piles, .dm-row { position: relative; display: grid; grid-template-columns: repeat(2, var(--dm-cw)); column-gap: 14px; justify-items: center; }
+.dm-piles { flex: none; margin-bottom: 30px; }
+.dm-pile { position: relative; width: var(--dm-pw); height: calc(var(--dm-pw) * 352 / 252); --card-w: var(--dm-pw); }
+.dm-pile > .cd, .dm-pile > .cd-bk, .dm-pile > .dm-edge, .dm-top { position: absolute; left: 0; top: 0; }
+.dm-pile > .cd, .dm-pile > .cd-bk, .dm-top > .cd { box-shadow: 1px 1px 0 color-mix(in srgb, var(--x-ink) 50%, transparent); }
+.dm-edge { width: 100%; height: 100%; box-sizing: border-box; border: 1px solid var(--x-ink); background: var(--x-paper); }
+.dm-edge:nth-child(1) { transform: translate(5px, 5px); }
+.dm-edge:nth-child(2) { transform: translate(2.5px, 2.5px); }
+.dm-empty { position: absolute; inset: 0; border: 2px dashed color-mix(in srgb, var(--x-paper) 55%, transparent); }
+.dm-pile-name { position: absolute; left: -30px; right: -30px; top: calc(100% + 10px); color: var(--x-paper); font: 800 0.625rem/1.2 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+.dm-now, .dm-next .dm-was { display: none; }
+.dm-next .dm-now { display: inline; }
+
+.dm-mid { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.dm-tc { position: relative; width: var(--dm-cw); --card-w: var(--dm-cw); transform-origin: 0 0; perspective: 1100px; }
+.dm-back, .dm-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.dm-back { position: absolute; inset: 0; z-index: 2; }
+.dm-back > *, .dm-face > * { box-shadow: 0 10px 22px color-mix(in srgb, var(--x-ink) 55%, transparent); }
+.dm-none { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; aspect-ratio: 252 / 352; box-sizing: border-box; padding: 12px;
+  border: 2px dashed color-mix(in srgb, var(--x-paper) 60%, transparent); color: var(--x-paper); text-align: center; }
+.dm-none b { font: 400 1.05rem/1.1 var(--f-display); text-transform: uppercase; }
+.dm-none span { font: 600 0.75rem/1.3 var(--tk-txt); }
+
+/* this table's row on the lorry card: boxed (cards.css .on), the other rows dimmed */
+.dm .cd-ly-l, .dm .cd-ly-n { transition: opacity 400ms ease, background-color 400ms ease, color 400ms ease, box-shadow 400ms ease; }
+.dm.dm-hl .cd-ly-l:not(.on), .dm.dm-hl .cd-ly-n:not(.on) { opacity: 0.3; }
+
+/* the morning's lines under the cards */
+.dm-notes-at { width: min(100% - 24px, 380px); }
+.dm-notes:empty { display: none; }
+.dm:not(.dm-dealing) .dm-notes-at { animation: dm-in 250ms ease-out; }
+@keyframes dm-in { from { opacity: 0; transform: translateY(6px); } }
+.dm-hint { margin: 0; color: var(--x-paper); font: 800 0.75rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; opacity: 0.85; }
+
+/* Start buying waits, hidden, while the cards are dealt (dice.css, with the table's bar) */
+
+/* a shorter phone: smaller decks, closer together (the table scrolls inside itself when it must) */
+@media (max-height: 720px) {
+  .dm { --dm-pw: 60px; --dm-cw: min(150px, calc((100vw - 38px) / 2)); padding-top: 10px; }
+  .dm-piles { margin-bottom: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm .cd-ly-l, .dm .cd-ly-n { transition: none; }
+  .dm:not(.dm-dealing) .dm-notes-at { animation: none; }
+}

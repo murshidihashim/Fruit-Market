@@ -366,3 +366,9 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf { font-size: 0 !important; }
 .dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf span { font-size: 0.75rem; }
 .dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) .tk-dock-marks { flex: 0 1 auto; min-width: 0; overflow-x: clip; overflow-y: visible; }
+
+/* PLAN-157: Start buying waits, hidden, while the morning's cards are dealt (panels/DiceMorning.tsx), then fades in.
+   (!important: the table's bar resets its buttons with "all: unset" under #app, cards.css) */
+.dice-table.ph-morning > .actionbar .btn { transition: opacity 250ms ease-out, transform 250ms ease-out !important; }
+.dice-table.dm-deal > .actionbar .btn { opacity: 0 !important; transform: translateY(10px) !important; pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { .dice-table.ph-morning > .actionbar .btn { transition: none !important; } }

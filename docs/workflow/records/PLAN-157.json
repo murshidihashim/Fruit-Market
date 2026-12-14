@@ -1,0 +1,87 @@
+{
+  "id": "PLAN-157",
+  "title": "Dice Market morning: the day's event and lorry cards dealt on the table (the morning animation in the game)",
+  "problem": "The owner designed a new Dice Market morning in the animation file (docs/ux/morning-animation.html): the day's two printed cards dealt from their decks to the middle of the screen over a see-through cloth, with the buying screen behind, and the cards going into the event button at the top on Start buying. The game still showed the older morning sheet. The owner asked: \"build the animation into the live version please\".",
+  "scope": [
+    "Dice Market morning: a see-through dark cloth between the top bar and the Start buying bar, with the buying screen (customers, rack) behind it",
+    "The two decks above the cards: the event deck face down, the lorry deck face up with today's lorry card on top and tomorrow's under it",
+    "The event card is drawn and turns over in the middle of the screen, on the left; the lorry card comes off its deck face up, on the right; the lorry deck then shows tomorrow's lorry ('Tomorrow's lorry')",
+    "On the lorry card this table's row is boxed and the other rows dim, then the row pulses once",
+    "The owner's timings from the animation file (motion.ts BEAT.deal); Start buying fades in once the cards are down (about 2.3 s); a tap during the deal finishes it",
+    "The morning's lines under the cards: dawn's fines and top-ups (their coins travel once the cards are down), the night, Priority, the last days, a Market Day, price limits, what the lorry really brought on an event day",
+    "No event (Day 1, events off) or no lorry (Lorry Breakdown): a dashed space with words in that card's place",
+    "On Start buying both cards go into the event button at the top and the cloth fades; a tap on that button while buying (or later in the day) deals the cards again, and a tap anywhere puts them back",
+    "Still mode (reduced motion): the cards are simply there",
+    "The standard game keeps its morning sheet and its event pop-up"
+  ],
+  "exclusions": [
+    "Any rule or balance change; rules version stays 20",
+    "The editor's own controls (Replay, Edit, Copy my settings) stay in the design file only",
+    "The dawn's darkening of the whole screen (the editor's 'dawn' setting): the night already ends the day before the morning"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The deal's timings, what each morning shows (Day 1, events off, Lorry Breakdown), the wiring on the game screen (tests/plan157.test.ts, 10); every other unit test",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): 162 files, 1,966 tests, all pass, including tests/plan157.test.ts (10) and tests/css-layers.test.ts"
+    },
+    {
+      "id": "T2",
+      "text": "The morning seen on a phone as it is dealt, after Start buying and replayed from the event button: 390 x 844 (Days 1 to 4), 360 x 640, still mode, the Day 1 tip",
+      "result": "PASS",
+      "evidence": "Phone pictures 2026-12-15 by scripts/dm-shots.ts, checked by eye: 390 x 844 Days 1 to 4 (deal, ready, leave, buying, replay, back), 360 x 640 Market Day (fits without a scroll), still mode, the Day 1 tip above the cards; Start buying hidden (opacity 0, not tappable) during the deal; no page errors (docs/workflow/reports/img/REP-184-*.png)"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify (records, palette, lint, types, unit tests, build)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-15 (records, palette, lint, types, 162 test files, build): exit 0"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (node scripts/e2e.mjs, the verify:full set)",
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-15: solo, Dice, league, one phone, online (leaks 0), quick, public, sprint, four players, RECONNECT OK, quick match of 4 OK; its performance budget FAILED (386, 617 ms), and alone too (366, 505 ms) while 1.46.0 passed alone on the same machine (178, 133 ms): a real slowdown. Cause: a :has() rule in diceMorning.css; removed (commit 6d1a90a6), the budget then passed alone (137, 123 ms). CI verify:full on the pull request runs it again"
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner's playtest"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-15, after the morning animation file was done: \"why not, build the animation into the live version please\". Building and publishing approved.",
+    "date": "2026-12-15"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.46.0)",
+  "reports": [
+    "REP-184"
+  ],
+  "decisions": [
+    "DEC-165"
+  ],
+  "changes": {
+    "added": [
+      "The Dice Market morning deals the day's event card and lorry card from their decks onto the table",
+      "The event button at the top deals the morning's cards again"
+    ],
+    "changed": [
+      "Your row on the lorry card is boxed and the others dimmed",
+      "Start buying appears once the cards are down"
+    ],
+    "fixed": [],
+    "removed": [
+      "The Dice Market's morning sheet (its lines now sit under the cards)"
+    ]
+  },
+  "playerNotes": [
+    "Each morning the event and lorry cards are dealt onto the table, like the board game",
+    "Your table's row on the lorry card lights up",
+    "Tap the event button at the top to see the morning's cards again"
+  ],
+  "release": "1.47.0"
+}

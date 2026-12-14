@@ -87,6 +87,12 @@ export const BEAT = {
   night: { dusk: 400, slide: 900, settle: 80, read: 920, spoil: 300, gap: 80, juiceCoin: 360, end: 200, sky: 400, duskFade: 400, rise: 450, riseAfter: 550 },
   /** The morning: the news card turning over, and the "FINAL DAY!" stamp. */
   morning: { newsTurn: 550, stamp: 1100 },
+  /** PLAN-157, a Dice Market's morning on the table (the owner's timings from docs/ux/morning-animation.html): the
+   *  cloth and the two decks come in; the event card is drawn at `event` and the lorry card `lorryAfter` later, each
+   *  `travel` from its deck to the middle; the event card waits `flipWait` and turns over in `flip`; `hlWait` after the
+   *  lorry card lands this table's row is boxed and the others dim (`hl`), then the row pulses (`pulse`); Start buying
+   *  fades in over `button`. On Start buying both cards go into the event button at the top in `leave`. */
+  deal: { cloth: 300, piles: 300, event: 350, lorryAfter: 350, travel: 450, flipWait: 110, flip: 550, hlWait: 150, hl: 400, pulse: 350, button: 250, leave: 400 },
   /** Coins that carry a payment between a stall's cash and the table (the dawn's top-up and fine, a standing order's
    *  stake, an upgrade's price): the gap between two coins. Each coin takes FEEL.coin. */
   coins: { gap: 60 },
