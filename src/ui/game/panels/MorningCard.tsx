@@ -145,7 +145,7 @@ function closerOnceSeen(el: HTMLElement): void {
  * `shared`: several people share this phone and nobody holds it yet (S8, PLAN-110): every line names its stall, and
  * nothing is said of one person's shelf (what spoiled overnight, fruit left on the last day).
  */
-export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: { s: GameState; viewer: number; lost: number; juice?: NightJuice; table?: boolean; shared?: boolean }) {
+export function MorningCard({ s, viewer: holder, lost, juice, table, shared, notes, shown = true }: { s: GameState; viewer: number; lost: number; juice?: NightJuice; table?: boolean; shared?: boolean; notes?: boolean; shown?: boolean }) {
   const viewer = shared ? -1 : holder;
   const rem = s.config.days - s.day + 1;
   // Overnight: fruit lost, then what the Juice Bar made; on the final day, what leftovers are worth.
@@ -160,7 +160,10 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
     text: !s.config.events ? 'Events are off in this game.' : s.day === 1 ? 'No event on Day 1.' : 'No event today.',
   };
   const art = s.event ? eventArt(s.event.id) : CALM_ART;
-  const ready = useArtReady(art);
+  // PLAN-157, `notes`: the Dice Market's morning on the table (DiceMorning.tsx) deals the two printed cards itself and
+  // shows only these lines under them; dawn's coins wait until the cards are dealt (`shown`).
+  const artIn = useArtReady(notes ? null : art);
+  const ready = notes ? shown : artIn;
   const ripeNote = ripeLine(s);
   const noLorry = noLorryLine(s);
   const dawn = dawnLines(s, viewer);
@@ -173,7 +176,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
 
   // On the table the sheet reaches from under the customers' tickets to your shelf (the approved Morning screen).
   const root = useRef<HTMLDivElement>(null);
-  useReach(root, 'row', false, !!table, closerOnceSeen);
+  useReach(root, 'row', false, !!table && !notes, closerOnceSeen);
   // Coins at dawn (PLAN-084): the totals stay as they were before the fine and the top-up until the coins travel,
   // once the news has been turned over. Only for the morning that has just broken on this table.
   const [before] = useState(() => (table ? takeDawn(s) : null));
@@ -194,9 +197,39 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared }: {
   // is put back straight away: this hurry is for the coins only, not for the buying that follows.
   const hurryCoins = () => { if (coins.current) { hurryUp(); resetHurry(); } };
   // Once the event's picture is in, the sheet is looked at again (the page is at rest by then, so this costs nothing).
-  useEffect(() => { if (table && ready && root.current) closer(root.current); }, [ready, table]);
+  useEffect(() => { if (table && !notes && ready && root.current) closer(root.current); }, [ready, table, notes]);
 
   const said = [fineLine(s, viewer), topUpLine(s, viewer)].filter(Boolean).join('. ');
+  if (notes) {
+    const today = !s.event?.noDelivery && lorry && !asPrinted
+      ? `Today the lorry brings ${LANES.filter((f) => load[f] > 0).map((f) => `${load[f]} ${FRUIT[f].plural.toLowerCase()}`).join(', ') || 'nothing'}.` : null;
+    return (
+      <div class={`morning-card tk-morning dm-notes ${rem <= 3 ? 'finale' : ''}`} ref={root} onClick={hurryCoins}>
+        {dawn.length > 0 && (
+          <div class="dw" role="status" aria-label={said}>
+            {dawn.map((d) => (
+              <p class={`dw-row ${d.kind} ${d.p === viewer ? 'me' : ''}`} aria-hidden="true">
+                <b class="dw-n" data-a={`dawn-${d.kind}-${d.p}`}>{d.kind === 'fine' ? '−' : '+'}${d.amount}</b>
+                <span>{d.text}</span>
+              </p>
+            ))}
+          </div>
+        )}
+        {night}
+        {first && <div class={`mc-loss tk-info ${first.tone}`}>{first.text}</div>}
+        {closing && <div class="mc-loss tk-info warn">{closing}</div>}
+        <MarketDayNotes s={s} viewer={viewer} shared={!!shared} />
+        {s.event?.maxPrice && (
+          <p class="tk-note minprices" aria-label={`Most a stall may charge today: ${LANES.map((f) => `${FRUIT[f].plural} $${s.event!.maxPrice![f]}`).join(', ')}`}>
+            {LANES.map((f) => <span aria-hidden="true"><Fruit id={f} size={16} />≤${s.event!.maxPrice![f]}</span>)}
+          </p>
+        )}
+        {today && <p class="tk-note" data-a="dm-today">{today}</p>}
+        {ripeNote && <p class="tk-note">{ripeNote}</p>}
+        {noLorry && <p class="tk-note" data-a="no-lorry-note">{noLorry}</p>}
+      </div>
+    );
+  }
   return (
     <div class={`morning-card tk-morning ${table ? 'fm-sheet sh-morning' : ''} ${rem <= 3 ? 'finale' : ''}`} ref={root} onClick={hurryCoins}>
       {/* The inspector's fine, and (rules 18, out of cash) the market's top-up of a stall with an empty shelf and less

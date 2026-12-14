@@ -21,6 +21,7 @@ import { useTokenShown } from './firstShown';
 import { useSheet } from './sheet';
 import { TopBar } from './game/panels/TopBar';
 import { MorningCard } from './game/panels/MorningCard';
+import { DiceMorning } from './game/panels/DiceMorning';
 import { TraitPick } from './game/panels/TraitPick';
 import { RushTable } from './game/panels/RushTable';
 import { DaySheet } from './game/panels/DaySheet';
@@ -85,6 +86,8 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   const rx = useReactions(online, s, viewer);
   // PLAN-146, Dice Market: the stalls' sheet, opened from the top bar's rank and cash button.
   const [peek, setPeek] = useState(false);
+  // PLAN-157: the morning's cards are being dealt (Start buying waits, hidden, until they are down)
+  const [dealing, setDealing] = useState(false);
   // The sheet does not outlive the screen it was opened on: it is put away when the phone is handed over or another
   // stall's screen comes up (it used to lie over the next person's buying screen).
   useEffect(() => { setPeek(false); }, [c.needHandoff, viewer]);
@@ -125,10 +128,13 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     else c.hurry();
   };
   return (
-    <div class={`${tableClass(s, t, c.night, d.bid)}${d.buying ? ` dz-buy ${d.opening ? 'dz-opening' : ''}` : ''}`} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
+    <div class={`${tableClass(s, t, c.night, d.bid)}${d.buying ? ` dz-buy ${d.opening ? 'dz-opening' : ''}` : ''}${d.on && dealing ? ' dm-deal' : ''}`} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
       <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)}
         onPeek={d.on && s.players.length > 1 ? () => { fx.tap(); setPeek(!peek); } : undefined} peeking={peek} />
-      {c.eventInfo && <EventPop c={c} viewer={viewer} shared={t.together} />}
+      {c.eventInfo && !d.on && <EventPop c={c} viewer={viewer} shared={t.together} />}
+      {/* PLAN-157, Dice Market: the morning's two printed cards dealt on the table; the event button deals them again */}
+      {d.on && <DiceMorning s={s} viewer={viewer} shared={t.together} lost={c.lastNight} juice={c.lastJuice} up={t.middle === 'morning'}
+        again={c.eventInfo} onClose={() => c.setEventInfo(false)} onDeal={setDealing} />}
       {online && <NetStrips c={c} />}
       {d.bid ? <DiceBidTop s={s} c={c} seat={t.orderSeat} ordering={t.ordering} />
         : d.buying ? <DiceBuyTop s={s} c={c} me={d.me} opening={d.opening} mine={d.mine} now={d.now} /> : t.dice ? <DiceSellTop s={s} c={c} /> : <StreetRows s={s} c={c} />}
@@ -222,7 +228,7 @@ function diceNow(s: GameState, c: GameController, t: Layout): DiceNow {
   const mine = buy && !opening && c.activeHuman && !c.handoffDue && !rivalBeat && (!c.busy || c.ownBeat);
   const now = buy ? (c.busy ? c.mover : null) ?? heldBuyer() ?? s.order[s.turn] ?? null : null;
   const person = s.players[c.viewer]?.kind === 'human' && !t.together && !c.handoffDue;
-  return { on, bid, buying, opening, mine, now, me: person ? c.viewer : null, noRow: true, noRack: s.phase === 'morning' || opening };
+  return { on, bid, buying, opening, mine, now, me: person ? c.viewer : null, noRow: true, noRack: opening };
 }
 
 /** The table's classes: the phase, the first-game tip's room, the round table, the night, the last days. */
@@ -240,7 +246,7 @@ function middle(t: Layout, s: GameState, c: GameController, online: boolean) {
     // The night, shown: every piece slides one box older (PLAN-071).
     case 'night': return <NightShift key={`ns-${s.day}`} s={s} viewer={viewer} slide={c.nightSlide} />;
     case 'trait': return <TraitPick s={s} p={t.picker} onPick={(x) => { fx.card(); act({ kind: 'trait', trait: x }, t.picker); }} />;
-    case 'morning': return <MorningCard s={s} viewer={viewer} lost={c.lastNight} juice={c.lastJuice} table shared={!online && c.humans.length > 1} />;
+    case 'morning': return diceOn(s.config) ? null : <MorningCard s={s} viewer={viewer} lost={c.lastNight} juice={c.lastJuice} table shared={!online && c.humans.length > 1} />;
     // Offline the computer stalls decide first, so the sheet is up before the person's own turn: it must not say
     // "Bid in" then (PLAN-081). Online a waiting stall has always sent its choice (the room holds it until everyone has).
     case 'order': return <OrderPanel key={`or-${s.day}-${t.orderSeat}`} s={s} p={t.orderSeat} waiting={!t.ordering} canChange={online} shown={c.orderShow}
