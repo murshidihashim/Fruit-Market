@@ -3,7 +3,8 @@
 // It opens a real Day 2 morning in the built game (seeded, so the same screen each time), copies that screen whole
 // (its page, every style rule, its pictures) into one file, and adds the replay and an Edit panel. The defaults in the
 // Edit panel are the game's own timings today (src/ui/motion.ts FEEL.sheetIn and EASE.sheet; src/ui/cards.css
-// .wc-flip, 0.55 s; the morning's dawn change, 400 ms). Nothing in the game changes.
+// .wc-flip, 0.55 s; the morning's dawn change, 400 ms). It also has a table view: the event and lorry cards dealt from
+// their decks to the middle of the screen, as at a real table. Nothing in the game changes.
 // Usage: npx vite-node scripts/morning-extract.ts [out=docs/ux/morning-animation.html] [file=dist-single/index.html]
 //        (build first: npx vite build --mode single)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -14,7 +15,8 @@ import { aiActFor, aiStep } from '../src/engine/ai';
 import { beginBuying, endEvening, eveningOpen, finishReveal, newGame, type GameState } from '../src/engine/game';
 import { RIVALS } from '../src/engine/data';
 import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
-import { DeckBack, toStaticHtml } from '../src/ui/cards';
+import { todaysLorry } from '../src/ui/boardModel';
+import { DeckBack, Gazette, LorryCard, toStaticHtml } from '../src/ui/cards';
 import { localGame } from '../src/ui/Setup';
 import { SAVE_VERSION } from '../src/ui/store';
 
@@ -38,6 +40,17 @@ let s = newGame(cfg);
 for (let i = 0; i < 4000 && !(s.day === 2 && s.phase === 'morning'); i++) s = step(s);
 if (!(s.day === 2 && s.phase === 'morning')) throw new Error('never reached the Day 2 morning');
 const lorryBack = toStaticHtml(h(DeckBack, { deck: 'lorry', wide: true }));
+// The table view (owner, 2026-12-14: "feels more like the physical game"): the two printed cards of the day at their
+// real shape (63 x 88 mm), the two decks they come from, and the number of stalls at this table (its lorry row).
+const lorry = todaysLorry(s);
+if (!s.event || !lorry) throw new Error('the Day 2 morning has no event or no lorry card');
+const table = {
+  event: toStaticHtml(h(Gazette, { event: s.event, eager: true })),
+  lorry: toStaticHtml(h(LorryCard, { card: lorry })),
+  eventBack: toStaticHtml(h(DeckBack, { deck: 'event' })),
+  lorryBack: toStaticHtml(h(DeckBack, { deck: 'lorry' })),
+  stalls: s.players.length,
+};
 
 // ---------- the editor that goes with the screen ----------
 const EDITOR = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'morning-editor.html'), 'utf8');
@@ -83,7 +96,7 @@ const main = async () => {
   let html = page.html.replace(/data-mx-src="(\d+)"/g, (_, k: string) => `src="${pics[Number(k)]}"`);
   const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Morning animation · Fruit Market ${VERSION}</title><style>${page.css}</style>`;
   html = html.replace(/<head>[\s\S]*?<\/head>/, `<head>${head}</head>`);
-  const editor = EDITOR.replace('/*LORRY_BACK*/', JSON.stringify(lorryBack)).split('/*VERSION*/').join(VERSION);
+  const editor = EDITOR.replace('/*LORRY_BACK*/', JSON.stringify(lorryBack)).replace('/*TABLE*/', JSON.stringify(table)).split('/*VERSION*/').join(VERSION);
   html = html.replace('</body>', `${editor}</body>`);
   // pictures the style rules and the lorry's back name by address (the decks' tiles): put in the file as well
   html = html.replace(/(?:\.{0,2}\/)?(art-ticket|art)\/([A-Za-z0-9_./-]+\.(svg|png|webp))/g, (m: string, dir: string, rest: string, ext: string) => {

@@ -4862,21 +4862,44 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
   .mx-on.mx-x .mx-lf-face { transform: rotateX(180deg); }
   .mx-on.mx-x .mx-lf.go .mx-lf-back { transform: rotateX(-180deg); }
   .mx-on.mx-x .mx-lf.go .mx-lf-face { transform: none; }
+  /* the table view: the day's two printed cards (63 x 88 mm, the print kit's own drawing) dealt from their decks to
+     the middle of the screen over a see-through dark cloth; the Start buying bar below stays clear */
+  .mx-tb { position: fixed; left: 0; right: 0; top: 0; bottom: var(--mx-bar, 0px); z-index: 45; display: flex; flex-direction: column; align-items: center; pointer-events: none; overflow: hidden; }
+  .mx-tb[hidden] { display: none; }
+  .mx-tb-bg { position: absolute; inset: 0; background: rgb(18 22 24 / var(--mx-dark, .55)); }
+  .mx-tb-piles, .mx-tb-row { position: relative; display: grid; grid-template-columns: repeat(2, var(--mx-cw)); column-gap: 14px; justify-items: center; }
+  .mx-tb-piles { margin-top: 18px; }
+  .mx-tb-row { flex: 1; align-content: center; padding-bottom: 12px; }
+  .mx-pile { position: relative; width: var(--mx-pw); height: calc(var(--mx-pw) * 352 / 252); --card-w: var(--mx-pw); }
+  .mx-pile > * { position: absolute; left: 0; top: 0; box-shadow: 1px 1px 0 rgb(0 0 0 / .35); }
+  .mx-pile > :nth-child(1) { transform: translate(6px, 6px); }
+  .mx-pile > :nth-child(2) { transform: translate(4px, 4px); }
+  .mx-pile > :nth-child(3) { transform: translate(2px, 2px); }
+  .mx-pile-name { position: absolute; left: 0; right: 0; top: calc(100% + 10px); color: #fffcf5; font: 800 10px/1 Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+  .mx-tc { position: relative; width: var(--mx-cw); --card-w: var(--mx-cw); transform-origin: 0 0; perspective: 1100px; }
+  .mx-tc-back, .mx-tc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .mx-tc-back { position: absolute; inset: 0; z-index: 2; }
+  .mx-tc-back > *, .mx-tc-face > * { box-shadow: 0 10px 22px rgb(0 0 0 / .4); }
+  .mx-tb .cd-ly-l, .mx-tb .cd-ly-n { transition: opacity var(--mx-hl, 400ms) ease, background-color var(--mx-hl, 400ms) ease, color var(--mx-hl, 400ms) ease, box-shadow var(--mx-hl, 400ms) ease; }
+  .mx-tb .cd-ly .mx-dim { opacity: var(--mx-dimv, .3); }
+  .mx-on.mx-still .mx-tb .cd-ly-l, .mx-on.mx-still .mx-tb .cd-ly-n { transition: none; }
 </style>
 <div class="mx-dawn" aria-hidden="true"></div>
+<div class="mx-tb" hidden aria-hidden="true"><div class="mx-tb-bg"></div><div class="mx-tb-piles"></div><div class="mx-tb-row"></div></div>
 <div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
 <section class="mx-panel" aria-label="Edit the morning animation">
   <h2>Morning animation</h2>
-  <p class="mx-sub">Fruit Market 1.45.0 · Day 2 morning. The values you open with are the game's own today. Change any, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
+  <p class="mx-sub">Fruit Market 1.45.0 · Day 2 morning. It opens with the table view: the day's two cards dealt from their decks, as at a real table. Pick "In the morning panel" under Look to see the game as it is today. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
   <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
   <div id="mx-fields"></div>
   <p class="mx-time" id="mx-time"></p>
-  <div class="mx-btns"><button class="mx-btn" data-mx="copy">Copy my settings</button><button class="mx-btn light" data-mx="reset">Back to the game's own</button></div>
+  <div class="mx-btns"><button class="mx-btn" data-mx="copy">Copy my settings</button><button class="mx-btn light" data-mx="reset">Back to the start values</button></div>
   <textarea class="mx-out" id="mx-out" readonly aria-label="Your settings"></textarea>
 </section>
 <script>
 (() => {
   const LORRY_BACK = "<article class=\"cd-bk cd-bk-lorry cd-bk-wide\" role=\"img\" aria-label=\"Lorry card, face down\" style=\"background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PGcgZmlsbD0iIzBiN2E0NSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiA2KSBzY2FsZSguNzUpIj48cGF0aCBkPSJNMiAxMWgyN3YyMkgyek0zMSAxN2g5bDYgOHY4SDMxeiIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMzUiIHI9IjYiLz48Y2lyY2xlIGN4PSIzNyIgY3k9IjM1IiByPSI2Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU0IDU0KSBzY2FsZSguNzUpIj48cGF0aCBkPSJNMiAxMWgyN3YyMkgyek0zMSAxN2g5bDYgOHY4SDMxeiIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMzUiIHI9IjYiLz48Y2lyY2xlIGN4PSIzNyIgY3k9IjM1IiByPSI2Ii8+PC9nPjwvZz48L3N2Zz4K)\"><div class=\"cd-band\"><span class=\"cd-sm\">Fruit Market</span><i class=\"cd-rl\"></i><span class=\"cd-wd\" style=\"--ts:34\">Lorry</span></div></article>";
+  const TABLE = {"event":"<article class=\"cd cd-a cd-event\"><div class=\"cd-top\"><span>Event</span><b>No 10</b></div><i class=\"cd-rule\"></i><strong class=\"cd-ttl\" style=\"--ts:31\">Price Hike</strong><div class=\"cd-pic cd-pic-l\"><img class=\"x-art\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzg0Ij48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjM4NCIgZmlsbD0iI2U3M2MzNSIvPjxwYXRoIGQ9Ik0wIDMwNFYyNjhIMTAwVjIyNkgyMDBWMTg0SDMwMFYxNDJINDAwVjEwMEg1MDBWNThINjAwVjMwNFoiIGZpbGw9IiNiNjI1MjgiIG9wYWNpdHk9IjAuMzUiLz48Y2lyY2xlIGN4PSI0MzAiIGN5PSIxNjIiIHI9IjEzOCIgZmlsbD0iI2I2MjUyOCIvPjxyZWN0IHg9IjAiIHk9IjMwNCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSI4MCIgZmlsbD0iI2I2MjUyOCIvPjxwYXRoIGQ9Ik0xMTIgMTMwUTk4IDYwIDEyMiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZjZjUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTYgMTcwIDEzMCkiPjxwYXRoIGQ9Ik0xMTIgODRIMjY4VjE3NkgxMTJMNzQgMTMwWiIgZmlsbD0iI2ZmZmNmNSIvPjxjaXJjbGUgY3g9IjExMCIgY3k9IjEzMCIgcj0iOCIgZmlsbD0iI2U3M2MzNSIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjEzMCIgcj0iMjQiIGZpbGw9IiNlMGE4MDAiLz48Y2lyY2xlIGN4PSIxNjAiIGN5PSIxMzAiIHI9IjE3LjgiIGZpbGw9IiNmZWM0MDAiLz48cGF0aCBkPSJNMTQ5LjkgMTI3LjZhMTAuNiAxMC42IDAgMCAxIDguMiAtNy43IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZjZjUiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuOCIvPjxwYXRoIGQ9Ik0yMDIgMTE2aDQ0TTIwMiAxNDRoMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmMjcyYSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHJlY3QgeD0iOTIiIHk9IjIwMCIgd2lkdGg9IjE2NCIgaGVpZ2h0PSI0NiIgZmlsbD0iI2JkYjRhNiIvPjxyZWN0IHg9IjkyIiB5PSIyMjAiIHdpZHRoPSIxNjQiIGhlaWdodD0iNCIgZmlsbD0iI2RkZDRjNiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg2LjcgMTk0LjEpIHNjYWxlKDEuODI5MykiPjxwYXRoIGQ9Ik01MCAyOEMzMiAxMyA3IDI2IDkgNTZDMTEgODMgMzEgOTYgNTAgOTBDNjkgOTYgODkgODMgOTEgNTZDOTMgMjYgNjggMTMgNTAgMjhaIiBmaWxsPSIjZTczYzM1IiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PGVsbGlwc2UgY3g9IjMwIiBjeT0iNDgiIHJ4PSI2IiByeT0iMTMiIGZpbGw9IiNmZmZjZjUiIHRyYW5zZm9ybT0ic2NhbGUoMC4zMikiLz48cGF0aCBkPSJNNDcgOGg3djIyaC03WiIgZmlsbD0iIzFmMjcyYSIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjxwYXRoIGQ9Ik01NSAxOEM2MyA0IDg1IDQgOTEgMTNDODEgMjUgNjMgMjUgNTUgMThaIiBmaWxsPSIjMWYyNzJhIiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNy40IDE5NC42KSBzY2FsZSgxLjc3MzYpIj48cGF0aCBkPSJNMjAgNDZDMTMgNzAgMzIgOTQgNTggOTRDODQgOTQgOTYgNjggODggNDNDODAgMTkgNTUgMTAgMzggMThDMjggMjMgMjIgMzMgMjAgNDZaIiBmaWxsPSIjZmVjNDAwIiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PHBhdGggZD0iTTU2IDEzQzgwIDIwIDk0IDQ0IDg4IDY2Qzg0IDgyIDcyIDkyIDU4IDk0Qzc2IDc4IDgyIDQ4IDU2IDEzWiIgZmlsbD0iI2I5OGEwMCIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjxlbGxpcHNlIGN4PSIzMyIgY3k9IjUwIiByeD0iNiIgcnk9IjEzIiBmaWxsPSIjZmZmY2Y1IiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PHBhdGggZD0iTTQyIDE1QzUwIDAgNzIgMCA3OCA5QzY4IDIxIDUwIDIyIDQyIDE1WiIgZmlsbD0iIzFmMjcyYSIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzAgMjAwLjgpIHNjYWxlKDEuODc1MCkiPjxwYXRoIGQ9Ik01IDI2SDk1QTQ1IDU2IDAgMCAxIDUgMjZaIiBmaWxsPSIjMGU5YTU4IiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PHBhdGggZD0iTTEzIDI2SDg3QTM3IDQ3IDAgMCAxIDEzIDI2WiIgZmlsbD0iI2ZmZmNmNSIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjxwYXRoIGQ9Ik0yMCAyNkg4MEEzMCA0MCAwIDAgMSAyMCAyNloiIGZpbGw9IiNlZjdiODYiIHRyYW5zZm9ybT0ic2NhbGUoMC4zMikiLz48ZWxsaXBzZSBjeD0iMzQiIGN5PSIzOCIgcng9IjIuOCIgcnk9IjQuNCIgZmlsbD0iIzFmMjcyYSIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjQ4IiByeD0iMi44IiByeT0iNC40IiBmaWxsPSIjMWYyNzJhIiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PGVsbGlwc2UgY3g9IjY2IiBjeT0iMzgiIHJ4PSIyLjgiIHJ5PSI0LjQiIGZpbGw9IiMxZjI3MmEiIHRyYW5zZm9ybT0ic2NhbGUoMC4zMikiLz48ZWxsaXBzZSBjeD0iNDIiIGN5PSI1NiIgcng9IjIuOCIgcnk9IjQuNCIgZmlsbD0iIzFmMjcyYSIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjxlbGxpcHNlIGN4PSI1OCIgY3k9IjU4IiByeD0iMi44IiByeT0iNC40IiBmaWxsPSIjMWYyNzJhIiB0cmFuc2Zvcm09InNjYWxlKDAuMzIpIi8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iMzMiIHJ4PSIyLjgiIHJ5PSI0LjQiIGZpbGw9IiMxZjI3MmEiIHRyYW5zZm9ybT0ic2NhbGUoMC4zMikiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE1IDIwMSkgc2NhbGUoMS41NjI1KSI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1NCIgcj0iNDAiIGZpbGw9IiMzNTU4YTIiIHRyYW5zZm9ybT0ic2NhbGUoMC4zMikiLz48ZWxsaXBzZSBjeD0iMzQiIGN5PSI0MCIgcng9IjkiIHJ5PSI2LjUiIGZpbGw9IiNmZmZjZjUiIHRyYW5zZm9ybT0ic2NhbGUoMC4zMikiLz48cGF0aCBkPSJNNTMuMCAyMC4wTDU2LjggMjguN0w2Ni4zIDI5LjdMNTkuMiAzNi4wTDYxLjIgNDUuM0w1My4wIDQwLjVMNDQuOCA0NS4zTDQ2LjggMzYuMEwzOS43IDI5LjdMNDkuMiAyOC43WiIgZmlsbD0iIzFmMjcyYSIgdHJhbnNmb3JtPSJzY2FsZSgwLjMyKSIvPjwvZz48cmVjdCB4PSI4NCIgeT0iMjQ0IiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjZGRkNGM2Ii8+PHBhdGggZD0iTTg0IDI0NGgxMHY2MGgtMTBaTTI1NCAyNDRoMTB2NjBoLTEwWk05NCAyNjJoMTYwdjRoLTE2MFpNOTQgMjgyaDE2MHY0aC0xNjBaIiBmaWxsPSIjYmRiNGE2Ii8+PHJlY3QgeD0iMzA4IiB5PSIyODQiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyMCIgcng9IjQiIGZpbGw9IiNmZWM0MDAiLz48cGF0aCBkPSJNMzA4IDI5Mi41aDQ0djNoLTQ0WiIgZmlsbD0iI2UwYTgwMCIvPjxyZWN0IHg9IjMxMyIgeT0iMjg2LjUiIHdpZHRoPSIxOC41IiBoZWlnaHQ9IjMiIHJ4PSIxLjUiIGZpbGw9IiNmZmZjZjUiIG9wYWNpdHk9IjAuNyIvPjxyZWN0IHg9IjM1OCIgeT0iMjY0IiB3aWR0aD0iNDQiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjZmVjNDAwIi8+PHBhdGggZD0iTTM1OCAyOTIuNWg0NHYzaC00NFpNMzU4IDI4Mi41aDQ0djNoLTQ0Wk0zNTggMjcyLjVoNDR2M2gtNDRaIiBmaWxsPSIjZTBhODAwIi8+PHJlY3QgeD0iMzYzIiB5PSIyNjYuNSIgd2lkdGg9IjE4LjUiIGhlaWdodD0iMyIgcng9IjEuNSIgZmlsbD0iI2ZmZmNmNSIgb3BhY2l0eT0iMC43Ii8+PHJlY3QgeD0iNDA4IiB5PSIyNDQiIHdpZHRoPSI0NCIgaGVpZ2h0PSI2MCIgcng9IjQiIGZpbGw9IiNmZWM0MDAiLz48cGF0aCBkPSJNNDA4IDI5Mi41aDQ0djNoLTQ0Wk00MDggMjgyLjVoNDR2M2gtNDRaTTQwOCAyNzIuNWg0NHYzaC00NFpNNDA4IDI2Mi41aDQ0djNoLTQ0Wk00MDggMjUyLjVoNDR2M2gtNDRaIiBmaWxsPSIjZTBhODAwIi8+PHJlY3QgeD0iNDEzIiB5PSIyNDYuNSIgd2lkdGg9IjE4LjUiIGhlaWdodD0iMyIgcng9IjEuNSIgZmlsbD0iI2ZmZmNmNSIgb3BhY2l0eT0iMC43Ii8+PHJlY3QgeD0iNDU4IiB5PSIyNzQiIHdpZHRoPSI0NCIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiNmZWM0MDAiLz48cGF0aCBkPSJNNDU4IDI5Mi41aDQ0djNoLTQ0Wk00NTggMjgyLjVoNDR2M2gtNDRaIiBmaWxsPSIjZTBhODAwIi8+PHJlY3QgeD0iNDYzIiB5PSIyNzYuNSIgd2lkdGg9IjE4LjUiIGhlaWdodD0iMyIgcng9IjEuNSIgZmlsbD0iI2ZmZmNmNSIgb3BhY2l0eT0iMC43Ii8+PHBhdGggZD0iTTQzMCA2MEw0OTYgMTQxLjhINDU2LjRWMjQwSDQwMy42VjE0MS44SDM2NFoiIGZpbGw9IiNmZWM0MDAiLz48cGF0aCBkPSJNNDMwIDYwTDQ5NiAxNDEuOEg0NTYuNFYyNDBINDMwWiIgZmlsbD0iI2UwYTgwMCIvPjxwYXRoIGQ9Ik01MjAgNzNRNTIwIDg0IDUzMSA4NFE1MjAgODQgNTIwIDk1UTUyMCA4NCA1MDkgODRRNTIwIDg0IDUyMCA3M1oiIGZpbGw9IiNmZmZjZjUiLz48cGF0aCBkPSJNMzM4IDkyUTMzOCAxMDAgMzQ2IDEwMFEzMzggMTAwIDMzOCAxMDhRMzM4IDEwMCAzMzAgMTAwUTMzOCAxMDAgMzM4IDkyWiIgZmlsbD0iI2ZmZmNmNSIvPjwvc3ZnPgo=\" width=\"600\" height=\"384\" alt=\"Price Hike\" decoding=\"async\" loading=\"eager\" draggable=\"false\" style=\"object-position:52% 45%\"/><i class=\"cd-perf\"></i></div><div class=\"cd-two cd-fx\"><div class=\"cd-blk cd-blk-k\"><span class=\"cd-blk-t\"><span class=\"cd-fig\"><span class=\"cd-pb cd-pb-market\" role=\"img\" aria-label=\"A price at the Wholesale Market\"><svg class=\"cd-pb-i\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"4.2\" cy=\"5.2\" r=\"2.5\"/><circle cx=\"8\" cy=\"4.4\" r=\"2.8\"/><circle cx=\"11.8\" cy=\"5.2\" r=\"2.5\"/><path d=\"M0.4 8.6h15.2v7H0.4z\"/><path class=\"w\" d=\"M0.4 10.4h15.2v0.8H0.4zM0.4 13h15.2v0.8H0.4z\"/></svg></span><b>+$1</b></span><small>At the Wholesale Market</small></span></div></div><p class=\"cd-txt\">Every piece at the Wholesale Market costs $1 more today.</p><footer class=\"cd-ft\"><span>Lasts until night</span></footer></article>","lorry":"<article class=\"cd cd-a cd-lorry\"><div class=\"cd-top\"><span>Lorry</span><span>Pieces by stalls</span></div><i class=\"cd-rule\"></i><strong class=\"cd-ttl\" style=\"--ts:21\">Seconds Lorry</strong><div class=\"cd-ly\" role=\"img\" aria-label=\"Seconds Lorry. 2 stalls: 3 blueberries, 3 watermelons, 1 mango, 2 apples. 3 stalls: 3 blueberries, 3 watermelons, 2 mangoes, 3 apples. 4 stalls: 5 blueberries, 4 watermelons, 3 mangoes, 4 apples. 5 stalls: 5 blueberries, 6 watermelons, 4 mangoes, 5 apples. 6 stalls: 8 blueberries, 8 watermelons, 4 mangoes, 6 apples\"><span class=\"cd-ly-s\">Stalls</span><span class=\"cd-ly-h ln-blueberry\"><b><img class=\"x-fruit\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2254%22%20r%3D%2240%22%20fill%3D%22%233558a2%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2234%22%20cy%3D%2240%22%20rx%3D%229%22%20ry%3D%226.5%22%20fill%3D%22%23fffcf5%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M53.0%2020.0L56.8%2028.7L66.3%2029.7L59.2%2036.0L61.2%2045.3L53.0%2040.5L44.8%2045.3L46.8%2036.0L39.7%2029.7L49.2%2028.7Z%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3C%2Fsvg%3E\" width=\"22\" height=\"22\" alt=\"\" decoding=\"async\" draggable=\"false\"/></b></span><span class=\"cd-ly-h ln-watermelon\"><b><img class=\"x-fruit\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Cpath%20d%3D%22M5%2026H95A45%2056%200%200%201%205%2026Z%22%20fill%3D%22%230e9a58%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M13%2026H87A37%2047%200%200%201%2013%2026Z%22%20fill%3D%22%23fffcf5%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M20%2026H80A30%2040%200%200%201%2020%2026Z%22%20fill%3D%22%23ef7b86%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2234%22%20cy%3D%2238%22%20rx%3D%222.8%22%20ry%3D%224.4%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2248%22%20rx%3D%222.8%22%20ry%3D%224.4%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%2238%22%20rx%3D%222.8%22%20ry%3D%224.4%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2242%22%20cy%3D%2256%22%20rx%3D%222.8%22%20ry%3D%224.4%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%2258%22%20rx%3D%222.8%22%20ry%3D%224.4%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2233%22%20rx%3D%222.8%22%20ry%3D%224.4%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3C%2Fsvg%3E\" width=\"22\" height=\"22\" alt=\"\" decoding=\"async\" draggable=\"false\"/></b></span><span class=\"cd-ly-h ln-mango\"><b><img class=\"x-fruit\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Cpath%20d%3D%22M20%2046C13%2070%2032%2094%2058%2094C84%2094%2096%2068%2088%2043C80%2019%2055%2010%2038%2018C28%2023%2022%2033%2020%2046Z%22%20fill%3D%22%23fec400%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M56%2013C80%2020%2094%2044%2088%2066C84%2082%2072%2092%2058%2094C76%2078%2082%2048%2056%2013Z%22%20fill%3D%22%23b98a00%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2250%22%20rx%3D%226%22%20ry%3D%2213%22%20fill%3D%22%23fffcf5%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M42%2015C50%200%2072%200%2078%209C68%2021%2050%2022%2042%2015Z%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3C%2Fsvg%3E\" width=\"22\" height=\"22\" alt=\"\" decoding=\"async\" draggable=\"false\"/></b></span><span class=\"cd-ly-h ln-apple\"><b><img class=\"x-fruit\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Cpath%20d%3D%22M50%2028C32%2013%207%2026%209%2056C11%2083%2031%2096%2050%2090C69%2096%2089%2083%2091%2056C93%2026%2068%2013%2050%2028Z%22%20fill%3D%22%23e73c35%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2248%22%20rx%3D%226%22%20ry%3D%2213%22%20fill%3D%22%23fffcf5%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M47%208h7v22h-7Z%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3Cpath%20d%3D%22M55%2018C63%204%2085%204%2091%2013C81%2025%2063%2025%2055%2018Z%22%20fill%3D%22%231f272a%22%20transform%3D%22scale(0.32)%22%2F%3E%3C%2Fsvg%3E\" width=\"22\" height=\"22\" alt=\"\" decoding=\"async\" draggable=\"false\"/></b></span><span class=\"cd-ly-l\">2</span><span class=\"cd-ly-n ln-blueberry\">3</span><span class=\"cd-ly-n ln-watermelon\">3</span><span class=\"cd-ly-n ln-mango\">1</span><span class=\"cd-ly-n ln-apple\">2</span><span class=\"cd-ly-l\">3</span><span class=\"cd-ly-n ln-blueberry\">3</span><span class=\"cd-ly-n ln-watermelon\">3</span><span class=\"cd-ly-n ln-mango\">2</span><span class=\"cd-ly-n ln-apple\">3</span><span class=\"cd-ly-l\">4</span><span class=\"cd-ly-n ln-blueberry\">5</span><span class=\"cd-ly-n ln-watermelon\">4</span><span class=\"cd-ly-n ln-mango\">3</span><span class=\"cd-ly-n ln-apple\">4</span><span class=\"cd-ly-l\">5</span><span class=\"cd-ly-n ln-blueberry\">5</span><span class=\"cd-ly-n ln-watermelon\">6</span><span class=\"cd-ly-n ln-mango\">4</span><span class=\"cd-ly-n ln-apple\">5</span><span class=\"cd-ly-l\">6</span><span class=\"cd-ly-n ln-blueberry\">8</span><span class=\"cd-ly-n ln-watermelon\">8</span><span class=\"cd-ly-n ln-mango\">4</span><span class=\"cd-ly-n ln-apple\">6</span><span class=\"cd-ly-e\"></span><span class=\"cd-ly-e ln-blueberry\"></span><span class=\"cd-ly-e ln-watermelon\"></span><span class=\"cd-ly-e ln-mango\"></span><span class=\"cd-ly-e ln-apple\"></span></div><footer class=\"cd-ft\"><span>Mangoes arrive green</span><span>Other fruit arrives Okay</span></footer></article>","eventBack":"<article class=\"cd-bk cd-bk-event\" role=\"img\" aria-label=\"Event card, face down\" style=\"background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PGcgZmlsbD0iI2I2MjUyOCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiA2KSBzY2FsZSguNzUpIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNCAyNCkgc2NhbGUoLjE5KSB0cmFuc2xhdGUoLTQxMCAtMTAwKSI+PHBhdGggZD0iTTQxMCAtMThMNDMxLjIgMjAuOEw0NjkgLTIuMkw0NjggNDJMNTEyLjIgNDFMNDg5LjIgNzguOEw1MjggMTAwTDQ4OS4yIDEyMS4yTDUxMi4yIDE1OUw0NjggMTU4TDQ2OSAyMDIuMkw0MzEuMiAxNzkuMkw0MTAgMjE4TDM4OC44IDE3OS4yTDM1MSAyMDIuMkwzNTIgMTU4TDMwNy44IDE1OUwzMzAuOCAxMjEuMkwyOTIgMTAwTDMzMC44IDc4LjhMMzA3LjggNDFMMzUyIDQyTDM1MSAtMi4yTDM4OC44IDIwLjhaIi8+PC9nPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NCA1NCkgc2NhbGUoLjc1KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQgMjQpIHNjYWxlKC4xOSkgdHJhbnNsYXRlKC00MTAgLTEwMCkiPjxwYXRoIGQ9Ik00MTAgLTE4TDQzMS4yIDIwLjhMNDY5IC0yLjJMNDY4IDQyTDUxMi4yIDQxTDQ4OS4yIDc4LjhMNTI4IDEwMEw0ODkuMiAxMjEuMkw1MTIuMiAxNTlMNDY4IDE1OEw0NjkgMjAyLjJMNDMxLjIgMTc5LjJMNDEwIDIxOEwzODguOCAxNzkuMkwzNTEgMjAyLjJMMzUyIDE1OEwzMDcuOCAxNTlMMzMwLjggMTIxLjJMMjkyIDEwMEwzMzAuOCA3OC44TDMwNy44IDQxTDM1MiA0MkwzNTEgLTIuMkwzODguOCAyMC44WiIvPjwvZz48L2c+PC9nPjwvc3ZnPgo=)\"><div class=\"cd-band\"><span class=\"cd-sm\">Fruit Market</span><i class=\"cd-rl\"></i><span class=\"cd-wd\" style=\"--ts:34\">Event</span></div></article>","lorryBack":"<article class=\"cd-bk cd-bk-lorry\" role=\"img\" aria-label=\"Lorry card, face down\" style=\"background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PGcgZmlsbD0iIzBiN2E0NSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiA2KSBzY2FsZSguNzUpIj48cGF0aCBkPSJNMiAxMWgyN3YyMkgyek0zMSAxN2g5bDYgOHY4SDMxeiIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMzUiIHI9IjYiLz48Y2lyY2xlIGN4PSIzNyIgY3k9IjM1IiByPSI2Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU0IDU0KSBzY2FsZSguNzUpIj48cGF0aCBkPSJNMiAxMWgyN3YyMkgyek0zMSAxN2g5bDYgOHY4SDMxeiIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMzUiIHI9IjYiLz48Y2lyY2xlIGN4PSIzNyIgY3k9IjM1IiByPSI2Ii8+PC9nPjwvZz48L3N2Zz4K)\"><div class=\"cd-band\"><span class=\"cd-sm\">Fruit Market</span><i class=\"cd-rl\"></i><span class=\"cd-wd\" style=\"--ts:34\">Lorry</span></div></article>","stalls":3};
   const EASES = {
     'Game: card turn (smooth)': 'cubic-bezier(0.4, 0, 0.2, 1)',
     'Game: sheet (quick, then settles)': 'cubic-bezier(.2, .8, .2, 1)',
@@ -4887,27 +4910,47 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
     'Springy (overshoots a little)': 'cubic-bezier(.34, 1.56, .64, 1)',
   };
   const easeNames = Object.keys(EASES);
-  // Every setting: [key, section, label, kind, default, min, max, step] (kind: ms, px, pick, x)
+  // Every setting: [key, section, label, kind, default, min, max, step, look] (kind: ms, px, pct, pick; look: the view it
+  // belongs to, 't' table or 'p' panel, or both when left out). The panel view's start values are the game's own today.
+  const TABLE_LOOK = 'On the table (like the physical game)';
+  const PANEL_LOOK = 'In the morning panel (game today)';
   const FIELDS = [
+    ['look', 'Look', 'Where the two cards are shown', 'pick', TABLE_LOOK, [TABLE_LOOK, PANEL_LOOK]],
     ['dawn', 'Dawn', 'The screen brightens from night (ms; 0 = no dawn)', 'ms', 400, 0, 2000, 50],
-    ['sheetMs', 'The news comes onto the table', 'Slide-in time (ms)', 'ms', 180, 0, 1500, 10],
-    ['sheetRise', 'The news comes onto the table', 'Slides up from (px below)', 'px', 28, 0, 300, 2],
-    ['sheetEase', 'The news comes onto the table', 'Movement', 'pick', 'Game: sheet (quick, then settles)', easeNames],
-    ['eventArrive', 'Event card', 'How it arrives', 'pick', 'Already in place (game today)', ['Already in place (game today)', 'Dealt from the deck (top right)', 'Drops in from above', 'Grows from small']],
-    ['eventArriveMs', 'Event card', 'Arrival time (ms)', 'ms', 350, 0, 2000, 10],
-    ['eventWait', 'Event card', 'Wait before it turns over (ms)', 'ms', 110, 0, 3000, 10],
-    ['flipMs', 'Event card', 'Turn-over time (ms)', 'ms', 550, 0, 3000, 10],
-    ['flipAxis', 'Event card', 'Turns', 'pick', 'Sideways, like a page (game today)', ['Sideways, like a page (game today)', 'Top to bottom, like a flap']],
-    ['flipEase', 'Event card', 'Movement', 'pick', 'Game: card turn (smooth)', easeNames],
-    ['lorry', 'Lorry card', 'What it does', 'pick', 'Nothing: shown at once (game today)', ['Nothing: shown at once (game today)', 'Turns over like the event', 'Slides in from the right', 'Its boxes pop in one by one']],
-    ['lorryWait', 'Lorry card', 'Starts after the event has turned (ms)', 'ms', 150, 0, 3000, 10],
-    ['lorryMs', 'Lorry card', 'Its time (ms)', 'ms', 550, 0, 3000, 10],
-    ['tomorrow', 'Next lorry line', 'What it does', 'pick', 'Nothing: shown at once (game today)', ['Nothing: shown at once (game today)', 'Fades in after the lorry']],
-    ['button', 'Start buying button', 'When it shows', 'pick', 'At once (game today)', ['At once (game today)', 'Fades in after the cards']],
+    ['bgDark', 'The table', 'How dark the cloth behind the cards is (%)', 'pct', 55, 0, 90, 5, 't'],
+    ['bgMs', 'The table', 'The cloth comes in over (ms)', 'ms', 300, 0, 2000, 10, 't'],
+    ['cardW', 'The table', 'Card width (px; the shape stays 63 x 88 mm)', 'px', 176, 110, 190, 2, 't'],
+    ['pileW', 'The table', 'Deck width (px)', 'px', 72, 40, 110, 2, 't'],
+    ['pilesMs', 'The table', 'The two decks appear over (ms)', 'ms', 300, 0, 2000, 10, 't'],
+    ['dealStart', 'Drawing the cards', 'The event card is drawn at (ms)', 'ms', 350, 0, 3000, 10, 't'],
+    ['lorryAfter', 'Drawing the cards', 'The lorry card is drawn (ms after the event card)', 'ms', 350, 0, 3000, 10, 't'],
+    ['dealMs', 'Drawing the cards', 'Travel from the deck to the middle (ms)', 'ms', 450, 0, 3000, 10, 't'],
+    ['dealEase', 'Drawing the cards', 'Movement', 'pick', 'Game: travel (gentle start and end)', easeNames, 0, 0, 't'],
+    ['sheetMs', 'The news comes onto the table', 'Slide-in time (ms)', 'ms', 180, 0, 1500, 10, 'p'],
+    ['sheetRise', 'The news comes onto the table', 'Slides up from (px below)', 'px', 28, 0, 300, 2, 'p'],
+    ['sheetEase', 'The news comes onto the table', 'Movement', 'pick', 'Game: sheet (quick, then settles)', easeNames, 0, 0, 'p'],
+    ['eventArrive', 'Event card', 'How it arrives', 'pick', 'Already in place (game today)', ['Already in place (game today)', 'Dealt from the deck (top right)', 'Drops in from above', 'Grows from small'], 0, 0, 'p'],
+    ['eventArriveMs', 'Event card', 'Arrival time (ms)', 'ms', 350, 0, 2000, 10, 'p'],
+    ['eventWait', 'Turning over', 'Wait before a card turns over (ms)', 'ms', 110, 0, 3000, 10],
+    ['flipMs', 'Turning over', 'Turn-over time (ms)', 'ms', 550, 0, 3000, 10],
+    ['flipAxis', 'Turning over', 'Turns', 'pick', 'Sideways, like a page (game today)', ['Sideways, like a page (game today)', 'Top to bottom, like a flap']],
+    ['flipEase', 'Turning over', 'Movement', 'pick', 'Game: card turn (smooth)', easeNames],
+    ['lorry', 'Lorry card', 'What it does', 'pick', 'Nothing: shown at once (game today)', ['Nothing: shown at once (game today)', 'Turns over like the event', 'Slides in from the right', 'Its boxes pop in one by one'], 0, 0, 'p'],
+    ['lorryWait', 'Lorry card', 'Starts after the event has turned (ms)', 'ms', 150, 0, 3000, 10, 'p'],
+    ['lorryMs', 'Lorry card', 'Its time (ms)', 'ms', 550, 0, 3000, 10, 'p'],
+    ['tomorrow', 'Next lorry line', 'What it does', 'pick', 'Nothing: shown at once (game today)', ['Nothing: shown at once (game today)', 'Fades in after the lorry'], 0, 0, 'p'],
+    ['hl', 'Your row on the lorry card', 'How it shows', 'pick', 'Your row boxed, the others dimmed', ['Your row boxed, the others dimmed', 'The others dimmed only', 'Off'], 0, 0, 't'],
+    ['dim', 'Your row on the lorry card', 'The other rows keep (%) of their strength', 'pct', 30, 5, 100, 5, 't'],
+    ['hlWait', 'Your row on the lorry card', 'Starts after the lorry card turns (ms)', 'ms', 150, 0, 3000, 10, 't'],
+    ['hlMs', 'Your row on the lorry card', 'Its time (ms)', 'ms', 400, 0, 2000, 10, 't'],
+    ['pulse', 'Your row on the lorry card', 'Then', 'pick', 'Your row pulses once', ['Your row pulses once', 'No pulse'], 0, 0, 't'],
+    ['button', 'Start buying button', 'When it shows', 'pick', 'Fades in after the cards', ['At once (game today)', 'Fades in after the cards']],
     ['buttonMs', 'Start buying button', 'Its fade (ms)', 'ms', 250, 0, 2000, 10],
+    ['leave', 'After Start buying', 'The table clears', 'pick', 'The cards drop into the morning panel', ['The cards drop into the morning panel', 'Everything fades away'], 0, 0, 't'],
+    ['leaveMs', 'After Start buying', 'Its time (ms)', 'ms', 350, 0, 2000, 10, 't'],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.morning';
+  const KEY = 'mx.morning.2';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
 
@@ -4916,13 +4959,15 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
   const draw = () => {
     box.innerHTML = '';
     let sec = null, name = '';
-    for (const [k, s, label, kind, , a, b, st] of FIELDS) {
+    const table = cfg.look === TABLE_LOOK;
+    for (const [k, s, label, kind, , a, b, st, look] of FIELDS) {
+      if (look && (look === 't') !== table) continue;
       if (s !== name) { name = s; sec = document.createElement('div'); sec.className = 'mx-sec'; sec.innerHTML = `<b>${s}</b>`; box.appendChild(sec); }
       const row = document.createElement('label');
       if (kind === 'pick') {
         row.className = 'mx-row pick';
         row.innerHTML = `<span>${label}</span><select>${a.map((o) => `<option${o === cfg[k] ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-        row.querySelector('select').onchange = (e) => { cfg[k] = e.target.value; save(); };
+        row.querySelector('select').onchange = (e) => { cfg[k] = e.target.value; if (k === 'look') draw(); else save(); };
       } else {
         row.className = 'mx-row';
         row.innerHTML = `<span>${label}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${cfg[k]}"><span>${cfg[k]}</span>`;
@@ -4935,9 +4980,11 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
   };
   const panel = document.querySelector('.mx-panel');
   const summary = () => {
-    const changed = FIELDS.filter((f) => cfg[f[0]] !== f[4]);
-    const lines = changed.length ? changed.map((f) => `- ${f[1]} · ${f[2]}: ${cfg[f[0]]}${f[3] === 'ms' ? ' ms' : f[3] === 'px' ? ' px' : ''} (game: ${f[4]})`) : ['- No changes: the game as it is today.'];
-    return `Morning animation settings (Fruit Market 1.45.0)\n${lines.join('\n')}\nStart buying ready at ${(timeline().ready / 1000).toFixed(2)} s\n\n${JSON.stringify(cfg)}`;
+    const table = cfg.look === TABLE_LOOK;
+    const shown = FIELDS.filter((f) => !f[8] || (f[8] === 't') === table);
+    const unit = (f) => (f[3] === 'ms' ? ' ms' : f[3] === 'px' ? ' px' : f[3] === 'pct' ? '%' : '');
+    const lines = shown.map((f) => `- ${f[1]} · ${f[2]}: ${cfg[f[0]]}${unit(f)}${cfg[f[0]] !== f[4] ? ` (start value: ${f[4]})` : ''}`);
+    return `Morning animation settings (Fruit Market 1.45.0)\n${lines.join('\n')}\n${JSON.stringify(cfg) === JSON.stringify(DEFAULTS) ? 'No changes from the start values.\n' : ''}Start buying ready at ${(timeline().ready / 1000).toFixed(2)} s\n\n${JSON.stringify(cfg)}`;
   };
   const save = () => { localStorage.setItem(KEY, JSON.stringify(cfg)); document.getElementById('mx-out').value = summary(); document.getElementById('mx-time').textContent = `The Start buying button is ready ${(timeline().ready / 1000).toFixed(2)} s after the news begins to come on.`; };
 
@@ -4960,8 +5007,40 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
     lf.appendChild(back); lf.appendChild(lorryCard); lorryCard.classList.add('mx-lf-face');
   }
 
+  // ---------- the table view ----------
+  const tb = $('.mx-tb');
+  const piles = $('.mx-tb-piles'), row = $('.mx-tb-row');
+  const decks = [['event', 'Event deck', TABLE.eventBack, TABLE.event], ['lorry', 'Lorry deck', TABLE.lorryBack, TABLE.lorry]];
+  piles.innerHTML = decks.map(([d, name, back]) => `<div class="mx-pile" data-d="${d}">${back.repeat(4)}<span class="mx-pile-name">${name}</span></div>`).join('');
+  row.innerHTML = decks.map(([d, , back, face]) => `<div class="mx-tc" data-d="${d}"><div class="mx-tc-back">${back}</div><div class="mx-tc-face">${face}</div></div>`).join('');
+  const tCard = (d) => row.querySelector(`.mx-tc[data-d="${d}"]`);
+  const tPile = (d) => piles.querySelector(`.mx-pile[data-d="${d}"]`);
+  // the lorry card's row for this table's number of stalls, and every other row's cells
+  const ly = row.querySelector('.cd-ly');
+  const rowCells = [], otherCells = [];
+  if (ly) {
+    let mine = false;
+    for (const c of Array.from(ly.children)) {
+      if (c.classList.contains('cd-ly-l')) mine = c.textContent.trim() === String(TABLE.stalls);
+      if (c.classList.contains('cd-ly-l') || c.classList.contains('cd-ly-n')) (mine ? rowCells : otherCells).push(c);
+    }
+  }
+
   // ---------- the timeline ----------
+  const tableTimeline = () => {
+    const t = {};
+    t.evDraw = cfg.dealStart; t.evFlip = t.evDraw + cfg.dealMs + cfg.eventWait; t.evDone = t.evFlip + cfg.flipMs;
+    t.loDraw = t.evDraw + cfg.lorryAfter; t.loFlip = t.loDraw + cfg.dealMs + cfg.eventWait; t.loDone = t.loFlip + cfg.flipMs;
+    const hlOn = !cfg.hl.startsWith('Off');
+    t.hl = t.loDone + cfg.hlWait;
+    t.hlEnd = hlOn ? t.hl + cfg.hlMs + (cfg.pulse.startsWith('Your') ? 350 : 0) : t.loDone;
+    const cardsDone = Math.max(cfg.bgMs, cfg.pilesMs, t.evDone, t.loDone, t.hlEnd);
+    t.button = cfg.button.startsWith('At once') ? 0 : cardsDone;
+    t.ready = cfg.button.startsWith('At once') ? Math.max(cfg.bgMs, cfg.dawn) : t.button + cfg.buttonMs;
+    return t;
+  };
   const timeline = () => {
+    if (cfg.look === TABLE_LOOK) return tableTimeline();
     const t = {};
     t.sheet = 0;
     const arrive = cfg.eventArrive.startsWith('Already') ? 0 : cfg.eventArriveMs;
@@ -4998,9 +5077,18 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
     lf && lf.classList.toggle('go', !lorryFlips);
     lf && (lf.querySelector('.mx-lf-back').style.display = lorryFlips ? '' : 'none');
     void document.body.offsetWidth;
+    const table = cfg.look === TABLE_LOOK;
+    tb.hidden = !table;
+    rowCells.concat(otherCells).forEach((c) => c.classList.remove('on', 'mx-dim'));
+    if (table) {
+      flip && flip.classList.add('go');
+      lf && lf.classList.add('go');
+    }
+    void document.body.offsetWidth;
     root.classList.remove('mx-still');
     // dawn
     if (cfg.dawn > 0) anim(dawn, [{ opacity: 0.55 }, { opacity: 0 }], cfg.dawn, 'ease-out');
+    if (table) { playTable(); return; }
     // the sheet slides on
     anim(sheet, [{ opacity: 0, transform: `translateY(${cfg.sheetRise}px)` }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.sheetMs), EASES[cfg.sheetEase]);
     // the event card arrives, then turns
@@ -5038,6 +5126,70 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
     }
   };
 
+  const flipFrames = () => {
+    const x = cfg.flipAxis.startsWith('Top');
+    const r = (deg) => `${x ? 'rotateX' : 'rotateY'}(${deg}deg)`;
+    return { backFrom: r(0), backTo: r(-180), faceFrom: r(180), faceTo: r(0) };
+  };
+  const playTable = () => {
+    const t = tableTimeline();
+    const root = document.documentElement;
+    const bar = startBtn ? (startBtn.closest('footer') || startBtn) : null;
+    root.style.setProperty('--mx-bar', bar ? `${Math.max(0, innerHeight - bar.getBoundingClientRect().top)}px` : '0px');
+    root.style.setProperty('--mx-dark', String(cfg.bgDark / 100));
+    root.style.setProperty('--mx-cw', `min(${cfg.cardW}px, calc((100vw - 38px) / 2))`);
+    root.style.setProperty('--mx-pw', `${cfg.pileW}px`);
+    root.style.setProperty('--mx-hl', `${cfg.hlMs * speed}ms`);
+    root.style.setProperty('--mx-dimv', String(cfg.dim / 100));
+    anim(tb, [{ opacity: 1 }], 1, 'linear');
+    anim($('.mx-tb-bg'), [{ opacity: 0 }, { opacity: 1 }], Math.max(1, cfg.bgMs), 'ease-out');
+    anim(piles, [{ opacity: 0, transform: 'translateY(-24px)' }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.pilesMs), 'cubic-bezier(.2, .8, .2, 1)');
+    const f = flipFrames();
+    for (const [d, draw, turn] of [['event', t.evDraw, t.evFlip], ['lorry', t.loDraw, t.loFlip]]) {
+      const card = tCard(d), pile = tPile(d);
+      const back = card.querySelector('.mx-tc-back'), face = card.querySelector('.mx-tc-face');
+      // from the top of its deck to its place in the middle, face down, then over
+      const a = card.getBoundingClientRect(), b = pile.getBoundingClientRect();
+      const from = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`;
+      anim(card, [{ opacity: 0, transform: from }], 1, 'linear');
+      anim(back, [{ transform: f.backFrom }], 1, 'linear');
+      anim(face, [{ transform: f.faceFrom }], 1, 'linear');
+      later(draw, () => anim(card, [{ opacity: 1, transform: from }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.dealMs), EASES[cfg.dealEase]));
+      later(turn, () => {
+        anim(back, [{ transform: f.backFrom }, { transform: f.backTo }], Math.max(1, cfg.flipMs), EASES[cfg.flipEase]);
+        anim(face, [{ transform: f.faceFrom }, { transform: f.faceTo }], Math.max(1, cfg.flipMs), EASES[cfg.flipEase]);
+      });
+    }
+    // this table's row on the lorry card
+    if (!cfg.hl.startsWith('Off')) {
+      later(t.hl, () => {
+        otherCells.forEach((c) => c.classList.add('mx-dim'));
+        if (cfg.hl.startsWith('Your row')) rowCells.forEach((c) => c.classList.add('on'));
+      });
+      if (cfg.pulse.startsWith('Your')) later(t.hl + cfg.hlMs, () => rowCells.forEach((c) => anim(c, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 350, 'ease-in-out', 'none')));
+    }
+    if (startBtn && !cfg.button.startsWith('At once')) {
+      anim(startBtn, [{ opacity: 0 }], 1, 'linear');
+      later(t.button, () => anim(startBtn, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.buttonMs), 'ease-out'));
+    }
+  };
+  // Start buying, on the table: the table clears (the game then unloads the lorry and buying begins)
+  const leaveTable = () => {
+    const ms = Math.max(1, cfg.leaveMs);
+    if (cfg.leave.startsWith('The cards drop')) {
+      for (const [d, target] of [['event', flip], ['lorry', lf || lorryCard]]) {
+        const card = tCard(d);
+        if (!target) continue;
+        const a = card.getBoundingClientRect(), b = target.getBoundingClientRect();
+        const s = Math.min(b.width / a.width, b.height / a.height);
+        anim(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${b.left + (b.width - a.width * s) / 2 - a.left}px, ${b.top + (b.height - a.height * s) / 2 - a.top}px) scale(${s})` }], ms, 'cubic-bezier(.4, 0, .2, 1)');
+      }
+      anim(piles, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
+      anim($('.mx-tb-bg'), [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
+    } else anim(tb, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
+    later(cfg.leaveMs, () => { tb.hidden = true; });
+  };
+
   let tt = null;
   const toast = (text) => {
     document.querySelectorAll('.mx-toast').forEach((x) => x.remove());
@@ -5046,7 +5198,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
     const d = document.createElement('div'); d.className = 'mx-toast'; d.textContent = text; document.body.appendChild(d);
     tt = setTimeout(() => d.remove(), 3500);
   };
-  if (startBtn) startBtn.addEventListener('click', (e) => { e.preventDefault(); toast('Start buying tapped: here the lorry unloads and buying begins. Tap Replay to see the morning again.'); });
+  if (startBtn) startBtn.addEventListener('click', (e) => { e.preventDefault(); if (cfg.look === TABLE_LOOK && !tb.hidden) { stop(); speed = 1; leaveTable(); } toast('Start buying tapped: here the lorry unloads and buying begins. Tap Replay to see the morning again.'); });
 
   // ---------- the buttons ----------
   document.addEventListener('click', (e) => {
