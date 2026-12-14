@@ -47,6 +47,14 @@ describe('PLAN-159: one turn bar over your rack, for buying and for offering', (
     expect(seats.map((x) => x.state)).toEqual(['done', 'done', 'now', 'wait']);
     expect(seats[0].said).toMatch(/^bought /);
     expect(seats[3].said).toBe('to buy');
+    // (the owner: "the bar needs to include info on what customers buy") each stall that has bought shows those dice
+    for (const k of [0, 1]) {
+      const pl = s.players[s.order[k]];
+      expect(seats[k].got.length).toBe(Object.values(pl.boughtFruit ?? {}).flat().reduce((a, x) => a + x, 0));
+    }
+    expect(seats[3].got).toEqual([]);
+    const html = toStaticHtml(h(TurnBar, { s, viewer: 0, step: 'buy', now: null }));
+    expect((html.match(/class="dp-pick"/g) ?? []).length).toBe(seats.reduce((a, x) => a + x.got.length, 0));
     expect(turnsLeft(s, 'buy')).toBe(false);
   });
 
@@ -61,6 +69,7 @@ describe('PLAN-159: one turn bar over your rack, for buying and for offering', (
     expect(seats[3].said).toBe(`done · ${placedBy(s, s.order[3]).length}`);
     expect(seats[2].state).toBe('now');
     expect(seats[0].state).toBe('wait');
+    expect(seats[3].got.map((g) => g.f)).toEqual(placedBy(s, s.order[3]).map((x) => x.fruit));
     const html = toStaticHtml(h(TurnBar, { s, viewer: 0, step: 'offer', now: null }));
     expect(html).toContain('class="tn-bar offer left"');
     expect(html).toContain('Offer order');
@@ -80,6 +89,16 @@ describe('PLAN-159: one turn bar over your rack, for buying and for offering', (
     expect(html).toMatch(/class="[^"]*tb-awn /);
     // Take back is greyed until a die is placed
     expect(html).toMatch(/data-a="dd-back"[^>]*disabled/);
+  });
+
+  it('every stall fits on the bar at once, 2 to 6 stalls: one column each, no scrolling', () => {
+    const css = readFileSync('src/ui/diceTurns.css', 'utf8');
+    expect(css).toMatch(/\.tn-seats \{[^}]*grid-template-columns: repeat\(var\(--n\), minmax\(0, 1fr\)\)/);
+    expect(css).not.toMatch(/overflow-x|overflow: auto|overflow: scroll/);
+    const s = playTo(config(6, 21), (x) => x.phase === 'buy' && x.turn === 3);
+    const html = toStaticHtml(h(TurnBar, { s, viewer: 0, step: 'buy', now: null }));
+    expect(html).toContain('style="--n:6"');
+    expect((html.match(/class="tn-seat /g) ?? []).length).toBe(6);
   });
 
   it('the buying screen shows the same bar in place of the old buying strip', () => {

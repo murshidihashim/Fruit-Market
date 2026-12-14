@@ -1,0 +1,76 @@
+{
+  "id": "PLAN-160",
+  "title": "Dice Market turn bar: each stall's dice on the bar; every stall in view at once",
+  "problem": "The PLAN-159 turn bar showed only a count ('bought 2') and, at 4 stalls, cut names short; while the lorry unloaded the old buying-order strip still showed. Owner: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\".",
+  "scope": [
+    "Under each stall on the bar, the dice it bought today (buying) or has offered (Offer step), as small fruit dice in their colours, green ones green; a stall still to come says 'to buy' or 'to offer'; one that took none says 'none'",
+    "Every stall in view at once at 2 to 6 stalls: one equal column each, no scrolling; the dice wrap to a second line; names give way at 5 and 6 stalls",
+    "The same bar from the moment the lorry unloads (no stall lit until buying starts), in place of the old buying-order strip"
+  ],
+  "exclusions": [
+    "Any rule change; rules version stays 20",
+    "Rivals' hidden racks stay hidden: the Offer step shows only the dice each stall has put on the table",
+    "Publishing (not asked yet)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Each seat's dice match what the stall bought or offered; 6 seats in one row with no scrolling (tests/plan159.test.ts, now 5)",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): all tests pass, including tests/plan159.test.ts (5)"
+    },
+    {
+      "id": "T2",
+      "text": "Buying and Offer screens at 390 x 844 with 4 and 6 stalls",
+      "result": "PASS",
+      "evidence": "Screenshots 2026-12-15 (docs/workflow/reports/img/REP-187-bars.png): every stall in view, each with its dice"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-15: exit 0"
+    },
+    {
+      "id": "T4",
+      "text": "Speed budget (npm run perf)",
+      "result": "PASS",
+      "evidence": "npm run perf 2026-12-15: BUDGET OK"
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner's playtest"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-15, on the PLAN-159 bar: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\". Building approved; publishing not yet asked.",
+    "date": "2026-12-15"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-159)",
+  "reports": [
+    "REP-187"
+  ],
+  "decisions": [
+    "DEC-168"
+  ],
+  "changes": {
+    "added": [
+      "Each stall's dice on the turn bar"
+    ],
+    "changed": [
+      "The turn bar shows every stall at once, also while the lorry unloads"
+    ],
+    "fixed": [],
+    "removed": [
+      "The buying-order strip while the lorry unloads"
+    ]
+  },
+  "playerNotes": [
+    "The turn bar shows the dice each stall has bought, or offered, with every stall in view"
+  ],
+  "release": "unreleased"
+}
