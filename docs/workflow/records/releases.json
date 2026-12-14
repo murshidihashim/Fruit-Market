@@ -1058,7 +1058,7 @@
     },
     {
       "version": "1.47.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-157"
       ],
@@ -1066,7 +1066,10 @@
         "Each morning the event and lorry cards are dealt onto the table, like the board game",
         "Your table's row on the lorry card lights up",
         "Tap the event button at the top to see the morning's cards again"
-      ]
+      ],
+      "date": "2026-12-15",
+      "commit": "32af238",
+      "tagged": true
     }
   ]
 }
