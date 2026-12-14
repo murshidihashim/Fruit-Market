@@ -28,6 +28,8 @@ const MAX_SLOW_FRAMES = Number(process.env.MAX_SLOW_FRAMES ?? 2);
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
+  // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+  await p.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
   const errors = [];
   p.on('pageerror', (e) => errors.push(String(e)));
   await p.addInitScript(() => {

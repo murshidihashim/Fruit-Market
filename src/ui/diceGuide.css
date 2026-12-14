@@ -1,0 +1,45 @@
+/* How to play, the Dice Market's page (PLAN-154, DiceGuide.tsx): the owner's sheet as one scrolling page of ticket
+   panels. Colours from the palette (exchange.css --x-..., styles.css --fresh/--okay/--notso). */
+.dg { display: flex; flex-direction: column; gap: 10px; }
+.dg-top h2 { margin: 0 0 2px; font: 800 1.375rem/1.15 var(--f-display); color: var(--x-ink); }
+.dg-meta { margin: 0 0 6px; font: 800 0.75rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-red-d); }
+.dg .dg-tag { margin: 0; font-size: 0.9375rem; line-height: 1.4; }
+
+.dg-step { background: var(--x-paper); border: 2px solid var(--x-ink); box-shadow: 0 3px 0 var(--x-ink); padding: 10px 12px; }
+.dg-step.dg-time { background: var(--x-cream); }
+.dg-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 800 0.875rem/1.2 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink); }
+.dg-n { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--x-ink); color: var(--x-mustard); font: 800 0.8125rem/1 var(--f-label); }
+.dg-step ul { margin: 0; padding-left: 18px; }
+.dg-step li { margin: 0 0 4px; font-size: 0.9375rem; line-height: 1.35; }
+.dg .dg-note { margin: 6px 0 0; font-size: 0.8125rem; line-height: 1.35; color: var(--x-slate); font-style: italic; }
+.dg .dg-step p { margin: 0 0 6px; font-size: 0.9375rem; line-height: 1.4; }
+
+.dg-fruits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dg-fruit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--x-edge); text-align: center; }
+.dg-fruit b { font-size: 0.75rem; }
+.dg-price { font: 800 1rem/1 var(--f-display); color: var(--x-red-d); }
+.dg-fruit small { font-size: 0.6875rem; color: var(--x-slate); }
+.dg-fresh { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dg-chip { padding: 3px 8px; border: 2px solid var(--x-ink); font: 800 0.75rem/1.2 var(--f-label); color: var(--x-ink); }
+.dg-chip.fresh { background: var(--fresh); }
+.dg-chip.okay { background: var(--okay); }
+.dg-chip.soft { background: var(--notso); }
+.dg-chip.gone { background: var(--x-edge); text-decoration: line-through; }
+.dg .dg-mango { display: flex; align-items: center; gap: 6px; font-style: normal; }
+
+.dg-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.dg-table th, .dg-table td { padding: 5px 4px; border-bottom: 2px solid var(--x-edge); text-align: center; }
+.dg-table th[scope="row"] { text-align: left; }
+.dg-table th small { color: var(--x-slate); font-weight: 600; }
+.dg-table td.yes { color: var(--x-green); font-weight: 800; }
+.dg-table td.no { color: var(--x-slate); }
+
+.dg-star { vertical-align: -2px; fill: var(--x-mustard); stroke: var(--x-ink); stroke-width: 1.6; stroke-linejoin: round; }
+.dg-win { background: var(--x-ink); color: var(--x-paper); }
+.dg-win .dg-h { color: var(--x-mustard); }
+.dg .dg-win .dg-big { margin: 8px 0 2px; font: 800 1.125rem/1.2 var(--f-display); color: var(--x-mustard); }
+.dg .dg-win .dg-note { color: var(--x-edge); }
+.dg-more { margin-top: 2px; }
+.dg-full { padding-top: 4px; }
+.dg-foot { display: flex; margin: 0 auto; max-width: 560px; box-sizing: border-box; padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+.dg-foot .btn { flex: 1; }

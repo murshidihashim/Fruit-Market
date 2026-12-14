@@ -11,7 +11,7 @@ import { closingLeftovers, gameRecap, overnightLines } from '../src/engine/story
 import { StallSign, toStaticHtml } from '../src/ui/cards';
 import { DICE_TRAIT_TEXT } from '../src/ui/diceWords';
 import { HowTo, PAGES } from '../src/ui/HowToBook';
-import { DICE_HOWTO_TITLE, DiceHowTo } from '../src/ui/howtoDice';
+import { DiceHowTo } from '../src/ui/howtoDice';
 import { sharedPhone, stepLine } from '../src/ui/game/panels/DiceDay';
 import { dawnLines, topUpLine } from '../src/ui/game/panels/MorningCard';
 import { DICE_NO_STAMPS, diceGameNumbers } from '../src/ui/game/panels/Results';
@@ -92,9 +92,8 @@ describe('the first-game coach in a Dice Market', () => {
 });
 
 describe('How to play for a Dice Market', () => {
-  it('the book opened from a Dice Market game shows the mode\'s own page, with its numbers from the settings', () => {
-    const html = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true }));
-    expect(html).toContain(`<h2>${DICE_HOWTO_TITLE}</h2>`);
+  it('the full rules (under the owner\'s page since PLAN-154) take every number from the settings', () => {
+    const html = toStaticHtml(h(DiceHowTo, {}));
     expect(html).toContain('The most stars wins.');
     expect(html).not.toContain('Most cash wins.');
     // PLAN-149: starting cash by Day 1's buying order, and leftover cash counted as stars at the end
@@ -122,12 +121,15 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);
     expect(html).not.toMatch(/asking price|open to the table/);
   });
-  it('the standard book keeps its seven pages and links to the Dice Market page from its first', () => {
+  it('PLAN-154: the Classic book keeps its seven pages and no longer links to the Dice Market; the Dice Market\'s book is the owner\'s page', () => {
     expect(PAGES).toHaveLength(7);
     const html = toStaticHtml(h(HowTo, { onDone: () => undefined, inTab: true }));
     expect(html).toContain('1/7');
-    expect(html).toContain('data-a="howto-dice"');
-    expect(html).not.toContain(`<h2>${DICE_HOWTO_TITLE}</h2>`);
+    expect(html).not.toMatch(/howto-dice|Dice Market/);
+    const dice = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true }));
+    expect(dice).toContain('Fruit Market — How to Play');
+    expect(dice).not.toContain('1/7');
+    expect(dice).not.toMatch(/howto-standard|Standard game/);
   });
 });
 

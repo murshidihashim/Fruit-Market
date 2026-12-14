@@ -20,7 +20,7 @@ import { stageLess } from './stageWords';
 import { Piece, More } from './howtoParts';
 import { Freshness, HowToPlay, WhoBuys } from './howtoRules';
 import { Customers, Favours, LorryEvent, MarketDay } from './howtoMarket';
-import { DICE_HOWTO_TITLE, DiceHowTo } from './howtoDice';
+import { DiceGuide } from './DiceGuide';
 
 // ---------- 7 try a sale ----------
 
@@ -143,9 +143,8 @@ export const PAGES: { title: string; body: () => ComponentChildren; info?: { lab
  */
 export function HowTo({ onDone, inTab, dice }: { onDone: () => void; inTab?: boolean; dice?: boolean }) {
   const [i, setI] = useState(0);
-  // The Dice Market's own page (howtoDice.tsx): shown first when the book is opened from a Dice Market game, and
-  // reached from the book's first page otherwise. The seven pages stay the standard game's.
-  const [mode, setMode] = useState<'book' | 'dice'>(dice ? 'dice' : 'book');
+  // PLAN-154: the Dice Market's page (DiceGuide.tsx, the owner's sheet) is the Dice Market's How to play: its home and
+  // its games open it. The seven pages are the Classic edition's, and only Classic opens them; neither links to the other.
   const [info, setInfo] = useState(false);
   const top = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLElement>(null);
@@ -156,21 +155,15 @@ export function HowTo({ onDone, inTab, dice }: { onDone: () => void; inTab?: boo
     if (row && on && row.scrollTo) row.scrollTo({ left: Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2) });
   }, [i]);
   const s = PAGES[i];
-  if (mode === 'dice') {
+  if (dice) {
     return (
-      <div class={`page howto tk-page${inTab ? ' howto-tab' : ''}`}>
-        <header class="topbar">{!inTab && <button class="icon-btn" onClick={onDone} aria-label="Close">✕</button>}<div class="day"><b>How to play</b></div><span class="muted">{DICE_HOWTO_TITLE}</span></header>
+      <div class={`page howto tk-page dg-page${inTab ? ' howto-tab' : ''}`}>
+        <header class="topbar"><button class="icon-btn" onClick={onDone} aria-label="Close">✕</button><div class="day"><b>How to play</b></div><span class="muted">Fruit Market</span></header>
         <main class="scroll pad" ref={top}>
-          <section class="panel slide" key="dice">
-            <h2>{DICE_HOWTO_TITLE}</h2>
-            <DiceHowTo />
-          </section>
+          <section class="slide" key="dice"><DiceGuide /></section>
         </main>
         <footer class="ht-foot">
-          <div class="row2">
-            <button class="btn" data-a="howto-standard" onClick={() => { setMode('book'); go(0); }}>Standard game</button>
-            {inTab ? <button class="btn primary" onClick={() => { setMode('book'); go(0); }}>← Back</button> : <button class="btn primary" onClick={onDone}>Done</button>}
-          </div>
+          <div class="dg-foot"><button class="btn primary" data-a="guide-done" onClick={onDone}>Done</button></div>
         </footer>
       </div>
     );
@@ -188,7 +181,6 @@ export function HowTo({ onDone, inTab, dice }: { onDone: () => void; inTab?: boo
           {s.body()}
           {s.info && info && <CardPop title={s.info.label} onClose={() => setInfo(false)}>{s.info.card()}</CardPop>}
         </section>
-        {i === 0 && <button type="button" class="btn wide" data-a="howto-dice" onClick={() => { setMode('dice'); top.current?.scrollTo?.({ top: 0 }); }}>Dice Market rules →</button>}
       </main>
       <footer class="ht-foot">
         <div class="row2">

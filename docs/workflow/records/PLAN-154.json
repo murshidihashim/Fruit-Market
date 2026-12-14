@@ -1,0 +1,90 @@
+{
+  "id": "PLAN-154",
+  "title": "The app opens on the Dice Market, with the owner's How to Play page; the Classic Fruit Market sits apart behind one icon",
+  "problem": "The Dice Market was one choice on the classic game's set-up page, and its How to play was reached from the classic rule book. The owner wrote a one-page How to Play for the Dice Market and asked that the app open on the Dice Market, with the old game kept apart behind one icon and nothing of it on the Dice Market's screens.",
+  "scope": [
+    "New home the app opens on (src/ui/DiceHome.tsx): Play vs computers, Pass & Play, How to play, Settings, Continue / New game for a waiting Dice Market game, and one Classic icon apart at the foot",
+    "How to play (src/ui/DiceGuide.tsx): the owner's sheet in his words, numbers read from the game's settings (buy 4, rack 8, prices, start numbers, Market Days, $10 a star), fruit drawings and a star icon instead of emoji; the full rules one tap below it",
+    "Classic edition: the old home unchanged (Match, League, Daily, Sprint, Stall, Rules) with a 'Dice Market' button back; Back on it returns to the Dice Market; an invite link opens Classic; a reload keeps the edition for that visit",
+    "Separation: the set-up page offers no choice of rules (Dice Market home starts Dice Market games, Classic its own); the classic rule book no longer links to the Dice Market and the Dice Market's book has no link to the classic one; a Dice Market game has its own save slot ('dice'), and one saved in the shared slot before moves there",
+    "Browser tests: new scripts/e2e-dice.cjs; the classic runs open the Classic edition first; tests/dice-home.test.ts"
+  ],
+  "exclusions": [
+    "Publishing the live game (not asked)",
+    "Any rule or balance change: the game plays exactly as PLAN-153",
+    "Online play for the Dice Market (still Classic only); the Classic game's screens and rules",
+    "Analytics: no new counters"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The app opens on the Dice Market's home; How to play shows the owner's page with the game's own numbers",
+      "result": "PASS",
+      "evidence": "tests/dice-home.test.ts (11 tests); scripts/e2e-dice.cjs PASS"
+    },
+    {
+      "id": "T2",
+      "text": "Classic is apart: one icon opens it, nothing of it on the Dice Market's screens, its button and Back return to the Dice Market",
+      "result": "PASS",
+      "evidence": "scripts/e2e-dice.cjs PASS; tests/dice-home.test.ts, tests/app-nav.test.ts"
+    },
+    {
+      "id": "T3",
+      "text": "Saves: a Dice Market game in its own slot; an earlier one moves there; Classic saves untouched",
+      "result": "PASS",
+      "evidence": "tests/dice-home.test.ts, tests/store.test.ts, tests/dice-market.test.ts, tests/dice-prices.test.ts"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify (records, lint, types, unit tests, build)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-14"
+    },
+    {
+      "id": "T5",
+      "text": "Browser tests without the online server (dice home, solo game, league, pass and play, performance)",
+      "result": "PASS",
+      "evidence": "E2E_SKIP_ONLINE=1 node scripts/e2e.mjs 2026-12-14: dice market home, solo playthrough, league, one phone hand-over, performance budget (BUDGET OK); E2E OK"
+    },
+    {
+      "id": "T6",
+      "text": "Online browser tests, play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "CI runs verify:full when this reaches main; play by a person not done"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-14, with his How to Play sheet: \"use this as the how to play page, build around it, make it so that fruit market opens up dice market by default, keep the old fruit market in one separate icon for people to access but keep it separate, stuffs related to old version shouldnt benhere\". Building is approved; publishing is a separate approval and has not been given for this package.",
+    "date": "2026-12-14"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-153)",
+  "reports": [
+    "REP-180"
+  ],
+  "decisions": [
+    "DEC-162"
+  ],
+  "changes": {
+    "added": [
+      "The Dice Market's home, which the app now opens on",
+      "How to play: the owner's one-page sheet"
+    ],
+    "changed": [
+      "The Classic Fruit Market moved behind one icon on the new home, with a button back",
+      "The set-up page no longer offers a choice of rules",
+      "A Dice Market game is saved in its own slot"
+    ],
+    "fixed": [],
+    "removed": [
+      "The links between the Classic rule book and the Dice Market's rules"
+    ]
+  },
+  "playerNotes": [
+    "Fruit Market now opens on the Dice Market: play against the computers or pass the phone round",
+    "A new How to play page explains the whole game on one screen",
+    "The original game is still here: tap Classic on the home screen"
+  ],
+  "release": "unreleased"
+}

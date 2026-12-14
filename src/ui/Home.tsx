@@ -71,6 +71,8 @@ export interface ShopProps {
   /** ON-08 (PLAN-110): an online match this phone left and can go back to: its room code (null when there is none). */
   room?: string | null;
   onRoom?: (code: string) => void;
+  /** PLAN-154: back to the Dice Market's home (the app's own; this home is the Classic edition's). */
+  onDice?: () => void;
 }
 
 /** The four fruit lanes, in the game's order and colours. The opening draws the same band (Opening.tsx). */
@@ -227,6 +229,11 @@ function MarketTab(p: ShopProps) {
         {inDesktopMode() && <p class="save-notice jh-desk" role="status">{DESKTOP_MODE_NOTE}</p>}
         <div class="hm-rest">
           {p.notice && <p class="save-notice" role="status">{p.notice}</p>}
+          {p.onDice && (
+            <button class="jh-todice" data-a="to-dice" onClick={p.onDice}>
+              <span aria-hidden="true">←</span> <span>Dice Market</span><small>Classic edition</small>
+            </button>
+          )}
           {p.room && p.onRoom && (
             <button class="hm-tk hm-room jh-room" onClick={() => p.onRoom!(p.room!)}>
               <span class="hm-tk-ic"><PlayIcon /></span>

@@ -18,6 +18,8 @@ const [base = 'http://127.0.0.1:8787', out = '.'] = process.argv.slice(2);
       localStorage.setItem('fm.firstTimeDone', '1');
     }, name);
     const page = await ctx.newPage();
+    // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+    await page.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
     const P = { page, frames: [], sent: [], errors: [], consoleLog: [], tag, ctx };
     page.on('pageerror', (e) => P.errors.push(`${tag}: ${e}`));
     page.on('console', (m) => P.consoleLog.push(`${m.type()}: ${m.text()}`));

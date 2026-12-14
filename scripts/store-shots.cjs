@@ -15,6 +15,8 @@ const path = require('path');
   const [file, out] = process.argv.slice(2);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 });
+  // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+  await p.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
   await p.addInitScript(() => {
     // Same game every run (seeded random numbers), so screenshots can be compared between versions.
     let seed = 12345;

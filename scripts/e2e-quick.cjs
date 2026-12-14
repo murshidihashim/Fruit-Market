@@ -11,6 +11,8 @@ const pages = [];
     // Returns the player (page, frames, errors); the caller opens Quick Match.
     const c = await b.newContext({ viewport: { width: 400, height: 820 } });
     const p = await c.newPage();
+    // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+    await p.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
     const P = { tag: name, page: p, frames: [], errors: [], consoleLog: [] };
     p.on('pageerror', (e) => P.errors.push(String(e)));
     p.on('console', (m) => P.consoleLog.push(`${m.type()}: ${m.text()}`));

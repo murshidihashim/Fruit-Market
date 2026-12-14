@@ -27,6 +27,8 @@ const path = require('path');
   // PLAN-130 (A-05): the stylesheets, read in the browser on pieces of the table laid on the built page (style-checks.cjs)
   const styles = await checkStyles(browser, file);
   const page = await browser.newPage({ viewport: { width: 400, height: 820 }, deviceScaleFactor: 2 });
+  // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+  await page.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

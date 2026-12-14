@@ -15,6 +15,8 @@ const expect = (ok, what) => { if (!ok) throw new Error(`expected ${what}`); };
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
     await ctx.addInitScript((n) => { localStorage.setItem('fm.name', n); localStorage.setItem('fm.settings', JSON.stringify({ sound: false, haptics: false, fast: true, analytics: false })); }, name);
     const page = await ctx.newPage();
+    // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+    await page.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
     const P = { tag: name, page, frames: [], errors: [], consoleLog: [] };
     page.on('pageerror', (e) => P.errors.push(String(e)));
     page.on('websocket', (ws) => ws.on('framereceived', (f) => P.frames.push(typeof f.payload === 'string' ? f.payload : '')));
