@@ -104,8 +104,8 @@ describe('the poster card and what a rack holds of it', () => {
     expect(band.low).toBe(`Pays $${fill.pays}`);
     if (fill.short === 0) expect(band.top).toBe(`Fill from $${fill.cost}`);
   });
-  it('the bands after buying: "You hold n of m", and "Whole card" once every piece is on the rack', () => {
-    expect(bandOf({ by: {}, have: 2, of: 4, whole: false }, null)).toEqual({ kind: 'part', top: 'You hold', low: '2 of 4' });
+  it('the bands after buying: none for part of a card (PLAN-156), "Whole card" once every piece is on the rack', () => {
+    expect(bandOf({ by: {}, have: 2, of: 4, whole: false }, null)).toBeNull();
     expect(bandOf({ by: {}, have: 3, of: 3, whole: true }, null)).toMatchObject({ kind: 'whole', top: 'Whole card', stars: true });
     expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top).toBe('All held');
     expect(bandOf(null, { cost: 2, need: 3, short: 1, pays: 9, fruits: [] })!.top).toBe('1 sold out');
@@ -222,8 +222,8 @@ describe('the awning, the line of the moment and the bar\'s words', () => {
     const pill = awnPill(s, first, false, true, buyingRow(s)[0], first)!;
     expect(pill.kind).toBe('lit');
     expect(pill.text).toMatch(/^Lit = .+ needs it$/);
-    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: false })).toMatchObject({ step: 'Buy', turn: true, text: 'Your turn · tap a price tag to buy that die' });
-    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: true }).text).toBe(`${s.players[first].name}: tap a price tag to buy that die`);
+    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: false })).toMatchObject({ step: 'Buy', turn: true, text: 'Your turn' });
+    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: true }).text).toBe(`${s.players[first].name}'s turn`);
   });
   it('on a rival\'s turn it says whose turn it is, and when yours comes', () => {
     expect(awnPill(s, other, false, false, null, first)).toMatchObject({ kind: 'wait' });

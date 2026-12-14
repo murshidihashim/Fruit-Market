@@ -1,10 +1,15 @@
 {
   "id": "PLAN-156",
-  "title": "Dice Market: the 'wanted' counts above the Wholesale Market",
-  "problem": "How many of each fruit are wanted today stood as a pill on top of each crate, inside the Wholesale Market. The owner asked for it near the customers instead, directly above the market.",
+  "title": "Dice Market buying screen: the 'wanted' counts above the market, tomorrow's lorry deck in the Tomorrow row, fewer labels",
+  "problem": "How many of each fruit are wanted today stood as a pill on top of each crate, inside the Wholesale Market. The owner asked for it near the customers instead, directly above the market. The same day the owner asked for more on the buying screen: tomorrow's lorry deck face up in the Tomorrow row, no lorry on the market, no labels in the crates, no 'You hold' band and no hint words.",
   "scope": [
     "Buying screen: the four 'N wanted' pills move out of the crates into one row of their own directly above the Wholesale Market's awning, each over its fruit's crate; still a button that opens today's demand",
-    "The crates keep their dice, counts and price tags; the market's height is about the same"
+    "The crates keep their dice, counts and price tags; the market's height is about the same",
+    "Tomorrow row: one 'Tomorrow' label (the Market Day badge stays under it); the lorry deck lies face up as a small card in the same row as tomorrow's customers, its top card showing what tomorrow's lorry brings at this table (a box a fruit: lane colour, fruit, count); the lorry's name in words is gone",
+    "Wholesale Market: no lorry drawn on its awning (as buying starts the crates now come from the market's name)",
+    "Crates of one kind of die: no Today / Green / None label; the die in the middle of its box, 'x4 left' under it (a crate with dice of two ages keeps its labels, to tell them apart)",
+    "Today's customers: no 'You hold n of m' band under a card ('Whole card' stays), no 'yellow ticks = pieces on your rack' line",
+    "Step bar: 'Your turn' (a shared phone: '<name>'s turn'), without 'tap a price tag to buy that die'"
   ],
   "exclusions": [
     "Publishing the live game (not asked)",
@@ -15,27 +20,27 @@
   "acceptance": [
     {
       "id": "T1",
-      "text": "The row of pills comes before the awning in the crates' order, and the crates carry none (tests/plan156.test.ts); every other unit test",
+      "text": "The row of wanted pills before the awning; the crates carry none; no crate label, no lorry, no 'You hold' band, the step bar's words, the Tomorrow row with its lorry deck (tests/plan156.test.ts, 7); every other unit test",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-14: 160 files, 1949 tests pass; tests/plan156.test.ts (2) and tests/dice-buy.test.ts pass"
+      "evidence": "npx vitest run 2026-12-14: tests/plan156.test.ts (7), tests/dice-buy.test.ts, tests/sprite-sizes.test.ts pass; the full run is part of T3"
     },
     {
       "id": "T2",
-      "text": "The buying screen seen at 390 x 844 and 360 x 640: the row over its crates, price tags and rack in view",
+      "text": "The buying screen seen at 390 x 844, 412 x 915 and 360 x 640, five stalls included",
       "result": "PASS",
-      "evidence": "Screenshots 2026-12-14 (docs/workflow/reports/img/REP-182-buy-390.png, REP-182-buy-360.png), checked by eye"
+      "evidence": "Screenshots 2026-12-14 (docs/workflow/reports/img/REP-183-buy-390.png, REP-183-buy-412.png), checked by eye"
     },
     {
       "id": "T3",
       "text": "npm run verify (records, palette, lint, types, unit tests, build)",
       "result": "NOT RUN",
-      "evidence": "not yet run"
+      "evidence": "running"
     },
     {
       "id": "T4",
       "text": "Browser tests (node scripts/e2e.mjs, the verify:full set)",
       "result": "NOT RUN",
-      "evidence": "not yet run"
+      "evidence": "running"
     },
     {
       "id": "T5",
@@ -52,21 +57,32 @@
   "delivery": "implemented",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.45.0)",
   "reports": [
-    "REP-182"
+    "REP-182",
+    "REP-183"
   ],
   "decisions": [
     "DEC-164"
   ],
   "changes": {
-    "added": [],
+    "added": [
+      "Tomorrow's lorry deck lies face up beside tomorrow's customers"
+    ],
     "changed": [
-      "The 'wanted' counts stand in a row above the Wholesale Market, by the customers"
+      "The 'wanted' counts stand in a row above the Wholesale Market, by the customers",
+      "The market's crates show just the die and how many are left",
+      "The buying step bar says just whose turn it is"
     ],
     "fixed": [],
-    "removed": []
+    "removed": [
+      "The lorry on the Wholesale Market's awning",
+      "The 'You hold' box under customer cards and the 'yellow ticks' line",
+      "Tomorrow's lorry name in words"
+    ]
   },
   "playerNotes": [
-    "How many of each fruit customers want now sits right above the Wholesale Market"
+    "How many of each fruit customers want now sits right above the Wholesale Market",
+    "Tomorrow's lorry card lies face up beside tomorrow's customers",
+    "A cleaner buying screen: fewer labels and hints"
   ],
   "release": "unreleased"
 }

@@ -160,9 +160,6 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
 .dice-tm { padding-bottom: 6px !important; border-bottom: 1.5px dashed var(--tk-slate) !important; }
 /* the label's block takes the room the cards leave, so the cards always stand at the strip's right end */
 .dice-tm-id { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; align-content: center; margin-right: 3px; }
-/* (a long name takes a second line before it is cut) */
-.dice-tm-lorry { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font: 600 0.6875rem/1.1 var(--tk-txt); color: var(--c-2f3a3e); }
-.dice-tm-lk { font: 800 0.5625rem/1 var(--tk-txt); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tk-slate); }
 .dice-tm-card {
   all: unset; flex: none; box-sizing: border-box; width: 46px; height: 60px; display: grid; grid-template-rows: 13px minmax(0, 1fr) auto; overflow: hidden;
   border: 2px solid var(--tk-ink); background: var(--tk-paper); color: var(--tk-ink); font: 700 0.5625rem/1 var(--tk-txt); text-align: center;
@@ -185,8 +182,15 @@ button.dice-tm-card { cursor: pointer; }
 .dice-tm.many .dice-tm-sqs { grid-template-columns: repeat(2, 15px); grid-auto-rows: 15px; gap: 2px; }
 /* a card face up is a little wider than a back, so two wants fit on its line */
 .dice-tm .dice-tm-card:not(.back) { width: 54px; }
-/* six cards or more: the lorry's name gives its room to the cards */
-.dice-tm.many .dice-tm-lorry { display: none; }
+/* PLAN-156: the lorry deck, face up, in the row: its top card says what tomorrow's lorry brings at this table, a
+   fruit's lane colour and its count in each of four boxes; two card edges under it make it a deck */
+.dice-tm-card.dice-tm-deck { grid-template-rows: 13px minmax(0, 1fr); margin-right: 4px; box-shadow: 2px 2px 0 -0.5px var(--tk-paper), 2px 2px 0 1px var(--tk-ink), 4px 4px 0 0.5px var(--tk-paper), 4px 4px 0 2px var(--tk-ink); overflow: visible; }
+.dice-tm-deck .dice-tm-hd { background: var(--tk-ink); color: var(--tk-yel); }
+.dice-tm-ld { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; }
+.dice-tm-ld i { display: flex; align-items: center; justify-content: center; gap: 1px; min-width: 0; background: var(--lane); color: var(--lane-ink); font: 800 0.6875rem/1 var(--tk-txt); font-style: normal; }
+.dice-tm-ld i > * { flex: none; }
+.dice-tm-ld b { width: 13px; height: 13px; display: grid; place-items: center; border-radius: 50%; background: var(--tk-paper); }
+.dice-tm-ld i.nil { opacity: 0.45; }
 /* ... and the strip's label goes a size down, so "Tomorrow" is read whole on a narrow phone */
 .dice-tm.many .dice-tm-k { font-size: 0.625rem; letter-spacing: 0.02em; }
 .dice-tm.many .dice-tm-id { margin-right: 0; }
@@ -294,9 +298,8 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table .tk-menu { width: 44px !important; }
 /* the morning's card does not say "Tomorrow" and the lorry's name again where the strip over it does: its line keeps
    what the strip has no room for, the pieces that lorry brings */
-.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next > :is(.tk-label, .mt-name) { display: none !important; }
-.dice-table:has(.dice-tm:not(.many) .dice-tm-lorry) .mt-next::before { content: 'Next lorry brings'; font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; }
-.dice-table .dice-tm-lk { font-size: 0.6875rem !important; }
+.dice-table:has(.dice-tm .dice-tm-deck) .mt-next > :is(.tk-label, .mt-name) { display: none !important; }
+.dice-table:has(.dice-tm .dice-tm-deck) .mt-next::before { content: 'Next lorry brings'; font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; }
 /* the top bar's rank and cash: a button that opens the stalls */
 .dice-table .dice-peek-btn { all: unset; box-sizing: border-box; min-height: 44px; min-width: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; justify-self: end; padding-right: 10px !important; }
 .dice-table .dice-peek-btn:focus-visible { outline: 3px solid var(--tk-yel); outline-offset: -3px; }

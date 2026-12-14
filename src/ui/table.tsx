@@ -197,7 +197,7 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
   // PLAN-146, Dice Market: the market is an awning over wooden crates (its own component: it keeps a hook, and the
   // standard market stays free of them for the print kit's static render).
   if (diceMode()) {
-    return <DiceMarket s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} lorry={lorry} note={note} why={why} opening={opening} now={now} foot={turn} />;
+    return <DiceMarket s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} note={note} why={why} opening={opening} now={now} foot={turn} />;
   }
   return (
     <div class="market-stall tk-market tb-market" style={{ '--rows': laneRows(s) }}>
@@ -229,10 +229,10 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
 
 /** PLAN-146, Dice Market: the Wholesale Market as an awning over wooden crates (diceBuy.tsx). A customer picked in the
  * row lights the crates of the fruit it still needs. */
-function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, lorry, note, why, opening, now, foot }: {
+function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, note, why, opening, now, foot }: {
   s: GameState; p: number; market: GameState['market']; due: ReturnType<typeof lorryDue>;
   onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean; onPulse?: () => void;
-  lorry?: boolean; note?: { text: string; good: boolean }; why?: (f: FruitId, pos: number) => string | null;
+  note?: { text: string; good: boolean }; why?: (f: FruitId, pos: number) => string | null;
   opening?: boolean; now: number | null; foot: preact.ComponentChildren;
 }) {
   const pick = useDicePick();
@@ -242,7 +242,7 @@ function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, lorry, note, 
   return (
     <div class="market-stall dk-stall">
       <DiceCrates s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} shut={shut} lit={lit}
-        why={why && !tokenOnItsWay() ? why : undefined} foot={foot ?? undefined} lorry={lorry !== undefined ? <Lorry here={lorry} /> : undefined}
+        why={why && !tokenOnItsWay() ? why : undefined} foot={foot ?? undefined}
         pill={awnPill(s, p, shut, !!onPick, sel, now)} />
       {note && <span class={`dk-note ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
       {onPick && !shut && <TagsBelow turn={`${s.config.seed}:${s.day}:${p}`} />}
@@ -1176,19 +1176,24 @@ function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
   const load = nextLorry(s);
   const ahead = marketDayAhead(s);
   const lorryWords = load ? `Tomorrow's lorry: ${load.map((l) => `${l.n} ${FRUIT[l.f].plural.toLowerCase()}${l.green ? ' (green)' : ''}`).join(', ')}` : undefined;
-  const many = (forecast ? 1 : 0) + queue.length + (s.priorityNext !== null ? 1 : 0) >= 6;
+  const many = (forecast ? 1 : 0) + queue.length + (s.priorityNext !== null ? 1 : 0) + (load ? 1 : 0) >= 6;
   return (
     <div class={`tomorrow dice-tm ${many ? 'many' : ''}`} aria-label="Tomorrow's customers" style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
-      {/* PLAN-142: the strip's name and tomorrow's lorry as one block on the left, so the lorry's name has a label
-          and its room (it used to stand alone at the far end, cut short) */}
+      {/* PLAN-156 (the owner, 2026-12-14): one "Tomorrow" label, then every card of tomorrow in one row: the lorry deck
+          lying face up (its top card is tomorrow's lorry: what it brings at this table), then tomorrow's customers */}
       <span class="dice-tm-id">
         <b class="tk-label dice-tm-k">Tomorrow</b>
-        {lorry && load && <span class="dice-tm-lorry" title={lorryWords}><span class="dice-tm-lk">Lorry</span> {lorry}</span>}
         {ahead && <span class="do-ahead" data-a="tm-market" role="img" aria-label={`Tomorrow is a Market Day: a standing order to bid for, due on Day ${ahead.due}`}>Market Day</span>}
       </span>
       {s.priorityNext !== null && s.players[s.priorityNext] && (
         <span class="tm-first" data-a="tm-first" role="img" aria-label={`${s.priorityNext === viewer ? 'You buy' : `${s.players[s.priorityNext].name} buys`} first tomorrow`}>
           <Swatch p={s.priorityNext} who={s.players[s.priorityNext].avatar} look={s.players[s.priorityNext].look} size={22} /><b>1st</b>
+        </span>
+      )}
+      {load && (
+        <span class="dice-tm-card dice-tm-deck" data-a="tm-lorry" role="img" aria-label={`${lorryWords}${lorry ? ` (${lorry})` : ''}`}>
+          <span class="dice-tm-hd">Lorry</span>
+          <span class="dice-tm-ld">{load.map((l) => <i class={`ln-${l.f} ${l.n ? '' : 'nil'}`}><b><FruitSvg id={l.f} size={10} alt="" /></b>{l.n}</i>)}</span>
         </span>
       )}
       {forecast && front(forecast, false)}
