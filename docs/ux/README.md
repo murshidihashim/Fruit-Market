@@ -16,8 +16,9 @@ Remake it:
   tomorrow's supply). The event card is drawn and turned over; the lorry card comes off face up, and the deck then shows
   tomorrow's lorry. Both are the printed cards (63 x 88 mm shape), side by side in the middle, event left, lorry right,
   over a see-through dark cloth. The lorry card's row for this table's stalls is boxed and the others dimmed. Behind
-  is the buying screen that follows (customers, Wholesale Market, rack). On Start buying the cloth goes, the event card
-  goes to its badge at the top and the lorry card into the Wholesale Market.
+  is the buying screen that follows (customers, Wholesale Market, rack). On Start buying the cloth goes and both cards go
+  into the event button in the middle of the top bar; tapping that button while buying plays the morning again (a tap
+  anywhere puts the cards back). The owner called this design done on 2026-12-14.
   **Replay** plays it, **Edit** changes timings and choices, **Copy my settings** copies them to send back.
   Changing the real game still needs an approved plan.
 - `morning-table.mp4`: a recording of it with the start values.

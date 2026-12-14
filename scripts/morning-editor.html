@@ -43,13 +43,15 @@
   .mx-tb .cd-ly .mx-dim { opacity: var(--mx-dimv, .3); }
   .mx-still .mx-tb .cd-ly-l, .mx-still .mx-tb .cd-ly-n { transition: none; }
   .mx-bar-own { display: none !important; }
+  .mx-tb.mx-again .mx-tb-bg { pointer-events: auto; cursor: pointer; }
+  .mx-hint { position: absolute; left: 0; right: 0; bottom: 14px; color: #fffcf5; font: 800 12px/1 Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-align: center; opacity: 0; pointer-events: none; }
 </style>
 <div class="mx-dawn" aria-hidden="true"></div>
-<div class="mx-tb" hidden aria-hidden="true"><div class="mx-tb-bg"></div><div class="mx-tb-piles"></div><div class="mx-tb-row"></div></div>
+<div class="mx-tb" hidden aria-hidden="true"><div class="mx-tb-bg"></div><div class="mx-tb-piles"></div><div class="mx-tb-row"></div><p class="mx-hint">Tap anywhere to go back to buying</p></div>
 <div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
 <section class="mx-panel" aria-label="Edit the morning animation">
   <h2>Morning animation</h2>
-  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2 morning, on the table: the event card is drawn from its face-down deck and turned over; the lorry card comes face up off its face-up deck, which then shows tomorrow's lorry. Behind is the buying screen that follows. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
+  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2 morning, on the table: the event card is drawn from its face-down deck and turned over; the lorry card comes face up off its face-up deck, which then shows tomorrow's lorry. Behind is the buying screen that follows. On Start buying both cards go into the event button at the top; tap that button while buying to see the morning again. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
   <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
   <div id="mx-fields"></div>
   <p class="mx-time" id="mx-time"></p>
@@ -93,11 +95,11 @@
     ['pulse', 'Your row on the lorry card', 'Then', 'pick', 'Your row pulses once', ['Your row pulses once', 'No pulse']],
     ['button', 'Start buying button', 'When it shows', 'pick', 'Fades in after the cards', ['At once (game today)', 'Fades in after the cards']],
     ['buttonMs', 'Start buying button', 'Its fade (ms)', 'ms', 250, 0, 2000, 10],
-    ['leave', 'After Start buying', 'The table clears', 'pick', 'Event card to its badge at the top, lorry card into the market', ['Event card to its badge at the top, lorry card into the market', 'Everything fades away']],
+    ['leave', 'After Start buying', 'The table clears', 'pick', 'Both cards go into the event button at the top', ['Both cards go into the event button at the top', 'Everything fades away']],
     ['leaveMs', 'After Start buying', 'Its time (ms)', 'ms', 400, 0, 2000, 10],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.morning.3';
+  const KEY = 'mx.morning.4';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
 
@@ -142,8 +144,8 @@
   const startBtn = mBar && Array.from(mBar.querySelectorAll('button')).find((b) => /start buying/i.test(b.textContent));
   const showMorningBar = (on) => { ownBar && ownBar.classList.toggle('mx-bar-own', on); mBar && mBar.classList.toggle('mx-bar-own', !on); };
   // where the cards go at Start buying: the event's badge in the top bar, the Wholesale Market
-  const badge = Array.from(document.querySelectorAll('header *, .topbar *')).find((e) => e.children.length > 0 && /price hike/i.test(e.textContent) && e.getBoundingClientRect().width < 260 && e.getBoundingClientRect().top < 80);
-  const market = Array.from(document.querySelectorAll('section, div')).find((e) => /^\s*wholesale market/i.test(e.textContent) && e.getBoundingClientRect().height > 200);
+  // the event button in the middle of the top bar: the cards go into it, and a tap on it plays the morning again
+  const badge = $('.tk-event');
 
   // ---------- the table ----------
   const tb = $('.mx-tb');
@@ -185,17 +187,21 @@
   const anim = (el, frames, ms, ease = 'ease', fill = 'both') => { if (!el || ms <= 0) return; anims.push(el.animate(frames, { duration: ms * speed, easing: ease, fill })); };
   const stop = () => { timers.forEach(clearTimeout); timers = []; anims.forEach((a) => a.cancel()); anims = []; };
 
-  const play = () => {
+  // `again`: played from the event button while buying (no Start buying; a tap anywhere puts the cards away)
+  let again = false;
+  const play = (fromButton = false) => {
+    again = fromButton;
     stop();
     toast(null);
     const t = timeline();
     const root = document.documentElement;
     root.classList.add('mx-still');
     tb.hidden = false;
-    showMorningBar(true);
+    showMorningBar(!again);
+    tb.classList.toggle('mx-again', again);
     rowCells.concat(otherCells).forEach((c) => c.classList.remove('on', 'mx-dim'));
     lorryName.textContent = 'Lorry deck';
-    const bar = mBar || ownBar;
+    const bar = (again ? ownBar : mBar) || ownBar;
     root.style.setProperty('--mx-bar', bar ? `${Math.max(0, innerHeight - bar.getBoundingClientRect().top)}px` : '0px');
     root.style.setProperty('--mx-dark', String(cfg.bgDark / 100));
     root.style.setProperty('--mx-cw', `min(${cfg.cardW}px, calc((100vw - 38px) / 2))`);
@@ -237,7 +243,8 @@
       });
       if (cfg.pulse.startsWith('Your')) later(t.hl + cfg.hlMs, () => rowCells.forEach((c) => anim(c, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 350, 'ease-in-out', 'none')));
     }
-    if (startBtn && !cfg.button.startsWith('At once')) {
+    if (again) later(timeline().ready, () => anim($('.mx-hint'), [{ opacity: 0 }, { opacity: 0.85 }], 250, 'ease-out'));
+    else if (startBtn && !cfg.button.startsWith('At once')) {
       anim(startBtn, [{ opacity: 0 }], 1, 'linear');
       later(t.button, () => anim(startBtn, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.buttonMs), 'ease-out'));
     }
@@ -246,14 +253,16 @@
   // Start buying: the table clears and the buying screen is left (in the game the lorry unloads and buying begins)
   const leave = () => {
     const ms = Math.max(1, cfg.leaveMs);
+    anim(lorryTop, [{ opacity: 0 }], 1, 'linear'); // today's lorry card has left its deck
     const toEl = (card, target) => {
       const a = card.getBoundingClientRect(), b = target.getBoundingClientRect();
       const s = Math.min(b.width / a.width, b.height / a.height);
       anim(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${b.left + (b.width - a.width * s) / 2 - a.left}px, ${b.top + (b.height - a.height * s) / 2 - a.top}px) scale(${s})` }], ms, 'cubic-bezier(.4, 0, .2, 1)');
     };
-    if (cfg.leave.startsWith('Event card') && badge && market) {
+    if (cfg.leave.startsWith('Both cards') && badge) {
       toEl(tCard('event'), badge);
-      toEl(tCard('lorry'), market);
+      toEl(tCard('lorry'), badge);
+      anim($('.mx-hint'), [{ opacity: 0 }], 1, 'linear');
       anim(piles, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
       anim($('.mx-tb-bg'), [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
     } else anim(tb, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
@@ -268,15 +277,17 @@
     const d = document.createElement('div'); d.className = 'mx-toast'; d.textContent = text; document.body.appendChild(d);
     tt = setTimeout(() => d.remove(), 3500);
   };
-  if (startBtn) startBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (tb.hidden) return; stop(); speed = 1; leave(); toast('Start buying tapped: buying begins. Tap Replay to see the morning again.'); });
+  if (startBtn) startBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (tb.hidden) return; stop(); speed = 1; leave(); toast('Start buying tapped: buying begins. Tap the event button at the top to see the morning again.'); });
+  if (badge) badge.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); speed = 1; toast(null); play(true); });
+  $('.mx-tb-bg').addEventListener('click', () => { if (again && !tb.hidden) { stop(); leave(); } });
 
   // ---------- the buttons ----------
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-mx]');
     if (!b) return;
     const what = b.getAttribute('data-mx');
-    if (what === 'replay') { speed = 1; panel.classList.remove('open'); setTimeout(play, 250); }
-    if (what === 'slow') { speed = 4; panel.classList.remove('open'); setTimeout(play, 250); }
+    if (what === 'replay') { speed = 1; panel.classList.remove('open'); setTimeout(() => play(), 250); }
+    if (what === 'slow') { speed = 4; panel.classList.remove('open'); setTimeout(() => play(), 250); }
     if (what === 'edit') panel.classList.toggle('open');
     if (what === 'close') panel.classList.remove('open');
     if (what === 'reset') { cfg = { ...DEFAULTS }; draw(); }
@@ -288,6 +299,6 @@
     }
   });
   draw();
-  setTimeout(play, 400);
+  setTimeout(() => play(), 400);
 })();
 </script>
