@@ -19,6 +19,7 @@ import { dawnLines, fineLine, noLorryLine } from '../src/ui/game/panels/MorningC
 import { diceCount, diceMargin, finishWords } from '../src/ui/game/panels/Results';
 import { DICE_CHOICE, DICE_LINES, localGame } from '../src/ui/Setup';
 import { DICE_TIPS } from '../src/ui/tutorial';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
@@ -53,6 +54,7 @@ const nextMorning = (s: GameState): GameState => until(s, (x) => x.phase === 'mo
 afterEach(() => { setDiceMode(false); });
 
 describe('PLAN-149: every new switch turned back, the mode plays the game it played before', () => {
+  useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   // Taken from the code before this package (commit 73f653a) with the same seeds and seats: each stall's cash and
   // customers' stars at the end, and a fingerprint of the whole final state (every field but the set-up and the
   // mode's version number). `full`: perks, favour cards and upgrades on.

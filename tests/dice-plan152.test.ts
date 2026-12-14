@@ -8,11 +8,12 @@ import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
 import { FRUITS, prefOf, type FruitId } from '../src/engine/data';
 import {
-  DICE_BEFORE_152, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, finishReveal,
+  DICE_BEFORE_152, DICE_BEFORE_153, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, finishReveal,
   newGame, passOffer, placeDie, submitPrices, vpOf,
   type Customer, type GameConfig, type GameState, type RushCard,
 } from '../src/engine/game';
 import { RULES_VERSION } from '../src/net/protocol';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
@@ -72,7 +73,7 @@ describe('PLAN-152: the setting', () => {
   it('is on by default, and DICE_BEFORE_152 turns it back (the rules version stays 20: the mode is not online)', () => {
     expect(DICE_RULES.pooledOrder).toBe('price');
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_152 }))).toEqual({ ...DICE_RULES, pooledOrder: 'fresh' });
-    expect(DICE_VERSION).toBe(8);
+    expect(DICE_VERSION).toBe(9); // PLAN-153 raised it from 8
     expect(RULES_VERSION).toBe(20);
   });
 });
@@ -102,6 +103,7 @@ describe('PLAN-152: a customer takes the lowest price first', () => {
 });
 
 describe('PLAN-152: with the switch turned back the mode plays PLAN-151 to the last field', () => {
+  useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   // [stalls, seed, perks and upgrades on, Market Days on, cash, stars, fingerprint] from the PLAN-151 code.
   const BEFORE: [number, number, boolean, boolean, number[], number[], string][] = [
     [4, 99, true, true, [56, 39, 41, 50], [8, 2, 14, 15], 'a8f5545ee3622c46'],
@@ -112,7 +114,7 @@ describe('PLAN-152: with the switch turned back the mode plays PLAN-151 to the l
   ];
   for (const [n, seed, full, md, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}: the same game`, () => {
-      const c = config(n, seed, { upgrades: full, core: !full, marketDays: md, diceRules: DICE_BEFORE_152 });
+      const c = config(n, seed, { upgrades: full, core: !full, marketDays: md, diceRules: { ...DICE_BEFORE_152, ...DICE_BEFORE_153 } });
       const end = play(c);
       expect(end.phase).toBe('over');
       expect(end.players.map((p) => p.cash)).toEqual(cash);

@@ -1,0 +1,78 @@
+{
+  "id": "PLAN-153",
+  "title": "Dice Market: standing orders bid up to $3 above the dearest customer, levels that fit their names, and the full rules in one text file",
+  "problem": "Since PLAN-151 a customer pays $5 to $10 a die but a standing order's highest bid stayed $5, $6, $6 and $10, so an order could never pay more than a customer and winning bids averaged $2.61 at 3 stalls (31.5% at $1). Hard was not stronger than Normal (REP-178: Hard 42.2%, Normal 47.5%). The owner also asked for every rule, with all its details, in one text file.",
+  "scope": [
+    "orderCeiling $9 blueberry, $10 watermelon and apple, $13 mango: $3 above the dearest customer card of each fruit (and above every guest); stakes and stars unchanged; DICE_BEFORE_153 turns it back; DICE_VERSION 9; rules version stays 20",
+    "Computer levels: a new level switch spec (buys spare dice for later days that no card it can see wants yet): Hard on, Normal and Easy off; Hard reads a card back by the deck's average order (as Normal) and bids for standing orders as Normal does. DICE_AI_BEFORE_153 keeps the old computer for tests and simulations; the simulator takes levels='{...}'",
+    "docs/DICE-MARKET-RULES.txt, written by scripts/dice-rules-text.ts (npm run rules:dice) from the engine's own numbers and card lists; RULES.md Dice Market section updated",
+    "Tests: tests/dice-plan153.test.ts (identity against release 1.43.0, commit 0df6004), older identity tests run with the old computer, level tests updated"
+  ],
+  "exclusions": [
+    "Publishing the live game (not asked this time)",
+    "The standard game and online play",
+    "Stakes, order stars, customer prices or any other number"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The highest bid is above every customer card and guest; DICE_BEFORE_153 with the old computer plays release 1.43.0 to the last field",
+      "result": "PASS",
+      "evidence": "tests/dice-plan153.test.ts (8 tests; five whole games pinned against 0df6004)"
+    },
+    {
+      "id": "T2",
+      "text": "Orders are worth bidding for: higher winning bids, fewer $1 bids, more bidders, holder wins at or above a fair share (3 and 4 stalls)",
+      "result": "PASS",
+      "evidence": "REP-179: 300 games, winning bid $2.61 to $4.19 (3 stalls) and $3.55 to $5.15 (4); bids at $1 31.5% to 6.7% and 11.3% to 3.3%; bids per order 2.41 to 2.60 and 2.81 to 3.19; holder won 35.7% to 39.3% (fair 33.3%) and 20.9% to 27.5% (fair 25%)"
+    },
+    {
+      "id": "T3",
+      "text": "Hard wins more than Normal, Normal more than Easy, at 2 to 5 stalls",
+      "result": "PASS",
+      "evidence": "REP-179: Hard/Normal/Easy at 3 stalls 54.5/33.2/12.3% (before 39.3/49.0/11.7); Hard vs two Normals 49.5%; Normal vs two Easies 55.2%; 2 stalls Hard 64.7 vs Normal 35.3, Normal 63.7 vs Easy 36.3; 4 stalls 50.5/21.0/7.5; 5 stalls 38.3/22.1/8.8"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify (records, lint, types, unit tests, build)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-14: 1,932 tests"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify:full, play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "CI runs verify:full when this reaches main; play by a person not done"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-14: \"fix so that the cap for standing order is generally higher than normal customer to incentivise bidding / retrain the AI so that it fits the difficuty tag / reextract all rules in a text file, including all the details\". Building is approved; publishing is a separate approval and has not been given for this package.",
+    "date": "2026-12-14"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.43.0, 0df6004)",
+  "reports": [
+    "REP-179"
+  ],
+  "decisions": [
+    "DEC-161"
+  ],
+  "changes": {
+    "added": [
+      "docs/DICE-MARKET-RULES.txt: every Dice Market rule, card and number in one text file"
+    ],
+    "changed": [
+      "Dice Market: a standing order's highest bid is $3 above the dearest customer card of its fruit",
+      "Dice Market computers: Hard alone buys spare dice for later days, so Hard is clearly stronger than Normal"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Standing orders pay more: the highest bid is now $9 a blueberry, $10 a watermelon or an apple and $13 a mango, above what any customer pays",
+    "The computer levels are further apart: Hard plans days ahead, Normal plays for the customers it can see",
+    "A Dice Market game you had not finished starts again under the new rules"
+  ],
+  "release": "unreleased"
+}

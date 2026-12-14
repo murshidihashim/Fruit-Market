@@ -3993,6 +3993,31 @@
       "reports": [
         "REP-178"
       ]
+    },
+    {
+      "id": "DEC-161",
+      "title": "Dice Market: standing orders bid up to $3 above the dearest customer; levels set apart",
+      "question": "How high may a standing-order bid go, and what should separate the computer levels?",
+      "choice": "Highest bid $3 above the dearest customer card of the fruit ($9, $10, $10, $13); stakes and stars unchanged. Only Hard buys spare dice for later days; Hard reads card backs and bids for orders as Normal does. DICE_BEFORE_153 and DICE_AI_BEFORE_153 keep the old for tests and simulations.",
+      "rationale": "Owner, 2026-12-14: \"fix so that the cap for standing order is generally higher than normal customer to incentivise bidding\" and \"retrain the AI so that it fits the difficuty tag\". Three caps were measured (REP-179): the guest prices ($7, $8, $8, $12), $3 above the dearest card, and the old caps; $3 above gave the highest winning bids and holder win rate while orders stayed taken as often. Of the level switches tried, buying spare dice ahead was the one that separated Hard from Normal.",
+      "impact": {
+        "player": "Dice Market only. Orders pay more and are bid for more; Easy, Normal and Hard play clearly apart; unfinished Dice Market games start again.",
+        "technical": "src/engine/game.ts (orderCeiling, DICE_BEFORE_153, DICE_VERSION 9), src/engine/ai.ts (DICE_LEVEL spec, Hard read and order knobs, DICE_AI_BEFORE_153), scripts/dice-sim.ts (levels=), scripts/dice-rules-text.ts, docs/DICE-MARKET-RULES.txt, RULES.md, tests. Rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-14: \"fix so that the cap for standing order is generally higher than normal customer to incentivise bidding / retrain the AI so that it fits the difficuty tag / reextract all rules in a text file, including all the details\". Publishing not approved for this package.",
+        "date": "2026-12-14"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-153",
+      "reviewTrigger": "A playtest by the owner; Easy may be too weak (12% at a table of one each); publishing.",
+      "reports": [
+        "REP-179"
+      ]
     }
   ],
   "history": [
@@ -5783,6 +5808,10 @@
     {
       "at": "2026-12-14 01:35",
       "text": "Owner: \"after current work  is finished, make it so that customers would buy from the cheapest fruit first\". PLAN-152 (DEC-160) built on branch claude/sleepy-johnson-0cqncf on top of PLAN-151: pooledOrder 'price' (lowest price first, then freshest), DICE_BEFORE_152, DICE_VERSION 8, computers taught (pooledPriceAhead), words. npm run verify PASS (1,924 tests). REP-178 (600 games a size): at 4 stalls price decides a die on 39% of fruits (26%), 47% of dice at the top price (63%), margin $1.93 a die ($2.56), loss-making sales 14% (7%), first buyer 35.6% (32.2%); Hard still not above Normal. Not on main, not published."
+    },
+    {
+      "at": "2026-12-14 08:04",
+      "text": "Owner: \"fix so that the cap for standing order is generally higher than normal customer to incentivise bidding / retrain the AI so that it fits the difficuty tag / reextract all rules in a text file, including all the details\". PLAN-153 (DEC-161) built on branch claude/sleepy-johnson-0cqncf on release 1.43.0: standing-order highest bid $9/$10/$10/$13, DICE_BEFORE_153, DICE_VERSION 9; only Hard buys spare dice ahead (DICE_AI_BEFORE_153 keeps the old computer); docs/DICE-MARKET-RULES.txt from scripts/dice-rules-text.ts. REP-179: winning bid $2.61 to $4.19 at 3 stalls, holder wins 39.3% (fair 33.3%); Hard/Normal/Easy 54.5/33.2/12.3% (before 39.3/49.0/11.7). Not on main, not published."
     }
   ]
 }

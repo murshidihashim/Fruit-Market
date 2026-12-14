@@ -456,7 +456,8 @@ carry-over. PLAN-149 added cash that counts as stars, starting cash by buying or
 all 20 events, Scout and secret favour hands (release 1.42.0). PLAN-150 gave each stall one Offer turn, last buyer
 first, and let a customer buy from several stalls, freshest dice first. PLAN-151 made every customer pay $2 more a die
 and brought one customer fewer a day from 3 stalls, so that more stalls meet on the same customers and price counts.
-PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. A Dice Market game left unfinished under older rules
+PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. PLAN-153 raised every standing
+order's highest bid to $3 above the dearest customer card of its fruit, and set the computers' levels apart. A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
 **Goal.** The most stars. Every customer card prints 1, 2 or 3 stars; when a card is filled in full, the stall that
@@ -559,10 +560,13 @@ brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
 
 | Order | Highest bid a die | Stake | Stars |
 |---|---|---|---|
-| Blueberry | $5 | $2 | 2 |
-| Watermelon | $6 | $3 | 2 |
-| Apple | $6 | $3 | 2 |
-| Mango | $10 | $4 | 3 |
+| Blueberry | $9 | $2 | 2 |
+| Watermelon | $10 | $3 | 2 |
+| Apple | $10 | $3 | 2 |
+| Mango | $13 | $4 | 3 |
+
+The highest bid is $3 above the dearest customer card of the fruit (and above a guest), so an order can pay more for a
+die than any customer (PLAN-153; before it $5, $6, $6 and $10).
 
 - **Bid.** Before anyone buys, every stall with the stake in cash names in secret a whole-dollar price for one die,
   from $1 to the card's highest bid, or passes. A stall without the stake has passed (cash is public). A stall may
@@ -575,6 +579,13 @@ brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
 - **Settle.** Each die delivered is paid the winning bid, whatever the day's event; no Juice Bar tip and no Premium
   Display bonus. Every die the order wanted: the stake comes back and the holder keeps the order card with its stars
   (no Tip Jar, no favour card). Fewer, or none: cash for the dice delivered, no stars, and the stake is lost.
+
+**The computers (PLAN-153).** Every level sees the same public things; they differ in how they use them. Easy buys
+for today's customers only, prices without weighing rivals and bids for an order only when the bid leaves it a
+wide margin. Normal also buys for tomorrow's regular and for what the backs of today's walk-ins may want, counts rivals'
+dice and knows the most dice wins a card. Hard also buys spare dice for later days (a Green mango for the cards two
+days out, a die likely to be wanted tomorrow), reads tomorrow's backs and weighs each price against what rivals may
+ask. Measured at 3 stalls, one of each level, 300 games: Hard won 54.5%, Normal 33.2%, Easy 12.3%.
 
 **Evening and night** are as in the standard game: favour cards, upgrades on Day 3 and Day 6, Shade Cloth; then
 every die drops by one and Green mangoes ripen (two nights from the lorry; the Ripening Room is as in the standard

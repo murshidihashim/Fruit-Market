@@ -12,6 +12,7 @@ import {
   passOffer, placeCards, placeDie, priceFruits, publicView, rowCustomers, staleDiceGame, starsOf, submitPrices, vpOf, winners,
   type GameConfig, type GameState, type Stock,
 } from '../src/engine/game';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
@@ -93,6 +94,7 @@ function settle(s: GameState, holder: number, onOrder: [FruitId, number][], onRo
 }
 
 describe('PLAN-149 Market Days: the switches, and the game as it was with either one off', () => {
+  useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   // Taken from the commit before this step (818cb80) with the same seeds and seats, under the game's own rules of
   // then: each stall's cash and customers' stars at the end, and a fingerprint of the whole final state (every field
   // but the set-up and the version number). `full`: perks, favour cards and upgrades on.
@@ -111,7 +113,7 @@ describe('PLAN-149 Market Days: the switches, and the game as it was with either
   it('the numbers the brief names, each one a setting a game can replace', () => {
     expect(DICE_RULES).toMatchObject({
       marketDays: true,
-      orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+      orderCeiling: { blueberry: 9, watermelon: 10, apple: 10, mango: 13 }, // PLAN-153 (the brief's: DICE_BEFORE_153)
       orderStake: { blueberry: 2, watermelon: 3, apple: 3, mango: 4 },
       orderVp: { blueberry: 2, watermelon: 2, apple: 2, mango: 3 },
     });
@@ -196,7 +198,7 @@ describe('PLAN-149 standing orders: the morning of a Market Day', () => {
     for (const n of [2, 4, 6]) {
       const s = marketMorning(config(n, 4), 3, [orderIdx('mango')], { event: QUIET, lorry: 'Mango Lorry' });
       expect(s.delivery.mango ?? 0).toBeGreaterThanOrEqual(orderQty(n));
-      expect(s.standing).toMatchObject({ fruit: 'mango', ceiling: 10, stake: 4, vp: 3, due: 5, qty: orderQty(n) });
+      expect(s.standing).toMatchObject({ fruit: 'mango', ceiling: 13, stake: 4, vp: 3, due: 5, qty: orderQty(n) });
     }
   });
 
@@ -264,10 +266,10 @@ describe('PLAN-149 standing orders: the secret bid', () => {
     const p = activePlayer(s);
     expect(canBidOrder(s, p, 0)).toBe('Bids start at $1');
     expect(canBidOrder(s, p, 2.5)).toBe('Bids start at $1');
-    expect(canBidOrder(s, p, 7)).toBe('The highest bid for this order is $6 a die');
-    for (let b = 1; b <= 6; b++) expect(canBidOrder(s, p, b)).toBeNull();
+    expect(canBidOrder(s, p, 11)).toBe('The highest bid for this order is $10 a die'); // PLAN-153: $6 before it
+    for (let b = 1; b <= 10; b++) expect(canBidOrder(s, p, b)).toBeNull();
     expect(canBidOrder(s, p, null)).toBeNull();
-    for (const [f, top] of [['blueberry', 5], ['watermelon', 6], ['mango', 10]] as [FruitId, number][]) {
+    for (const [f, top] of [['blueberry', 9], ['watermelon', 10], ['mango', 13]] as [FruitId, number][]) {
       const t = beginBuying(withCash(marketMorning(config(4, 6), 3, [orderIdx(f)], { event: QUIET, lorry: 'Mango Lorry' }), [15, 15, 15, 15]));
       expect(canBidOrder(t, activePlayer(t), top)).toBeNull();
       expect(canBidOrder(t, activePlayer(t), top + 1)).toMatch(/highest bid/);
@@ -414,7 +416,7 @@ describe('PLAN-149 standing orders: delivery on the due day', () => {
       expect(s.day).toBe(5);
       expect(s.phase).toBe('stall');
       const card = diceOrderCard(s)!;
-      expect(card).toMatchObject({ wants: [{ fruit: 'apple', qty: 4, max: 2, fixed: true }], pref: 'everyday', vp: 2, order: { holder, price: 2, stake: 3, ceiling: 6 } });
+      expect(card).toMatchObject({ wants: [{ fruit: 'apple', qty: 4, max: 2, fixed: true }], pref: 'everyday', vp: 2, order: { holder, price: 2, stake: 3, ceiling: 10 } });
       expect(s.firstMarket[s.firstMarket.length - 1].id).toBe(card.id);
       if (event === 'hotel') expect(s.firstMarket[s.firstMarket.length - 2].guest).toBe(true);
       expect(rowCustomers(s).some((c) => c.id === card.id)).toBe(false);

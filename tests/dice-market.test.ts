@@ -18,6 +18,7 @@ import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/store';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 // PLAN-145 added two switches to the mode (hidden racks, one price per fruit: tests/dice-prices.test.ts). The tests in
 // this file are the rules both set-ups share and the one-price-per-customer rule with open racks (set-up A: both
@@ -1050,6 +1051,7 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
 });
 
 describe('PLAN-148: nothing stays at the Wholesale Market overnight', () => {
+  useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   /** The game's own rules (no set-up of this file). */
   const shipped = (n: number, seed: number, over: Partial<GameConfig> = {}) => config(n, seed, { ...over, diceRules: undefined });
   /** The game's own rules with the one switch back: dice stay at the market, as before PLAN-148. */

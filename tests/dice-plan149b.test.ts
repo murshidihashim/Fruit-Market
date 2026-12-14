@@ -122,7 +122,8 @@ describe('PLAN-149: Scout is back in the favour deck', () => {
     }
   });
   it('a stall plays it on its buying turn: it alone sees that walk-in\'s front, and everyone sees the card was played', () => {
-    const s = structuredClone(until(newGame(config(4, 21)), (x) => x.phase === 'buy' && x.day === 2));
+    // Seed 22 (21 before PLAN-153 changed how the computers buy, and so the Day 2 this game reaches).
+    const s = structuredClone(until(newGame(config(4, 22)), (x) => x.phase === 'buy' && x.day === 2));
     const p = activePlayer(s);
     s.players[p].favours = ['scout'];
     const down = s.queue.filter((c) => c.walkIn && !c.seenBy?.includes(p));
@@ -222,7 +223,7 @@ describe('PLAN-149: the computers play Scout from their own view', () => {
     expect(plays).toBeGreaterThan(0);
   });
   it('Normal and Hard keep it when a look could not change what they buy; Easy looks at once', () => {
-    const s = structuredClone(until(newGame(config(3, 21)), (x) => x.phase === 'buy' && x.day === 2));
+    const s = structuredClone(until(newGame(config(3, 22)), (x) => x.phase === 'buy' && x.day === 2));
     const p = activePlayer(s);
     s.players[p].favours = ['scout'];
     // no dice left to buy today: nothing for the look to change

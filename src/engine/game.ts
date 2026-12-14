@@ -215,6 +215,7 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  9: PLAN-153 (a standing order's highest bid is $3 above the dearest customer card for its fruit).
  *  8: PLAN-152 (a customer takes the cheapest dice first, then the freshest).
  *  7: PLAN-151 (customer cards and guests pay $2 more a die; one customer fewer a day from 3 stalls).
  *  6: PLAN-150 (one Offer turn each, in reverse buying order; a customer buys from every stall, freshest first).
@@ -222,7 +223,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 8;
+export const DICE_VERSION = 9;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -268,7 +269,8 @@ export interface DiceSettings {
   /** PLAN-149: does the mode have Market Days (every third day but the last: Days 3 and 6 of 7), each with a standing
    *  order to bid for? A game's own switch (`GameConfig.marketDays`) can still turn them off. */
   marketDays: boolean;
-  /** PLAN-149, standing orders in this mode, by the order's fruit: the highest bid for a die ... */
+  /** PLAN-149, standing orders in this mode, by the order's fruit: the highest bid for a die (PLAN-153: $3 above the
+   *  dearest customer card for the fruit, so an order can pay more than a customer) ... */
   orderCeiling: Record<FruitId, number>;
   /** ... the stake the winner puts down ... */
   orderStake: Record<FruitId, number>;
@@ -386,7 +388,7 @@ export const DICE_RULES: DiceSettings = {
   premiumFirst: true,
   premiumCost: 5,
   marketDays: true,
-  orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+  orderCeiling: { blueberry: 9, watermelon: 10, apple: 10, mango: 13 },
   orderStake: { blueberry: 2, watermelon: 3, apple: 3, mango: 4 },
   orderVp: { blueberry: 2, watermelon: 2, apple: 2, mango: 3 },
   nestEgg: 3,
@@ -444,6 +446,10 @@ export const DICE_BEFORE_150 = { offerTurns: 'rounds', offerOrder: 'buying', sel
 /** PLAN-152: what a game sets in `GameConfig.diceRules` to let a customer take the freshest dice first, as PLAN-150 and
  *  PLAN-151 do (the cheapest only breaks a tie). For tests and simulations. */
 export const DICE_BEFORE_152 = { pooledOrder: 'fresh' } as const;
+
+/** PLAN-153: what a game sets in `GameConfig.diceRules` to play with the standing orders' highest bids before it
+ *  ($5, $6, $6 and $10 a die: at or below what a customer card pays since PLAN-151). For tests and simulations. */
+export const DICE_BEFORE_153 = { orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 } } as const;
 
 /** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
  *  guests $2 cheaper a die; one customer per stall at every table). For tests and simulations. */
