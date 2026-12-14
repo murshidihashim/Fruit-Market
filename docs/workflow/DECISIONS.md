@@ -339,7 +339,7 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-152 | Dice Market: a customer takes the dice at the lowest price first, freshness breaking a level price | Approved (owner, 2026-12-14) | Released | 1.43.0 |
 | PLAN-153 | Dice Market: standing orders bid up to $3 above the dearest customer, levels that fit their names, and the full rules in one text file | Approved (owner, 2026-12-14) | Released | 1.44.0 |
 | PLAN-154 | The app opens on the Dice Market, with the owner's How to Play page; the Classic Fruit Market sits apart behind one icon | Approved (owner, 2026-12-14) | Released | 1.44.0 |
-| PLAN-155 | Dice Market UX fixes: no set-up switches, no Classic leftovers, clearer prices and stars, the buying line and rivals' dice in full view | Approved (owner, 2026-12-14) | Implemented | 1.45.0 |
+| PLAN-155 | Dice Market UX fixes: no set-up switches, no Classic leftovers, clearer prices and stars, the buying line and rivals' dice in full view | Approved (owner, 2026-12-14) | Verified | 1.45.0 |
 
 ## Decision details
 
