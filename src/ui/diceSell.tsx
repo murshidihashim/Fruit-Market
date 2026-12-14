@@ -10,11 +10,11 @@
 // Everything here draws what it is given: the game as the stall on this phone may see it (a rival's prices are not in
 // it before the rush, nor its dice that stand on no customer). The board that puts these together, and the words they
 // share, are in game/panels/DiceDay.tsx. Styles: diceSell.css.
-import type { ComponentChildren } from 'preact';
+import { render, type ComponentChild, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
-  cardPrice, diceRules, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
+  cardPrice, cashPerStar, cashStarsNow, diceRules, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
   type Customer, type FruitPrices, type GameState, type PricedOffer, type RushCard, type RushOffer, type RushReason,
 } from '../engine/game';
 import { STAGE_WORD } from '../engine/data';
@@ -108,6 +108,92 @@ export function Quiet({ a, b, label }: { a: string; b?: string; label?: string }
   return <div class="sl-quiet" role="img" aria-label={label ?? `${a}${b ? ` ${b}` : ''}`}><b>{a}</b>{b && <small>{b}</small>}</div>;
 }
 
+// ---------- the rivals' dice on a card (PLAN-155) ----------
+
+/** How the rivals' dice on a card are drawn in `room` px (null: as large as they come, the zone scrolls): large dice,
+ *  smaller dice, or each stall with its number of dice. A line holds 3 large dice or 4 small ones beside the face. */
+export function rivalFit(counts: number[], room: number | null): { mode: 'big' | 'small' | 'count'; die: number } {
+  const need = (per: number, line: number) => counts.reduce((a, n) => a + Math.max(1, Math.ceil(n / per)) * line, 0);
+  if (room === null || need(3, 26) <= room) return { mode: 'big', die: 22 };
+  if (need(4, 20) <= room) return { mode: 'small', die: 16 };
+  return { mode: 'count', die: 16 };
+}
+
+/**
+ * The rivals' dice on a card, under it in the Offer and the Price steps: each stall's face and its dice, as large as
+ * the room allows (rivalFit). A tap shows every stall's dice on the card large, yours beside them, with the names.
+ * Never a price: the dice are offered in the open, the prices are secret.
+ */
+export function RivalDice({ s, viewer, shared, id, title, of, rivals, own, room, none, stand }: {
+  s: GameState; viewer: number; shared: boolean; id: number; title: string; of: number; rivals: BoardOffer[];
+  /** This stall's dice on the card, for the large view (null: none shown). */
+  own: Die[] | null; room: number | null; none: string; stand?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const fit = rivalFit(rivals.map((o) => o.dice.length), room);
+  const said = (o: BoardOffer) => `${who(s, o.player, viewer, shared)}: ${diceWords(o.dice)}. ${o.dice.length} of ${of} pieces`;
+  const standWords = stand ? <em class={stand === 'Fewer dice' ? 'bad' : ''}>{stand}</em> : null;
+  if (!rivals.length) {
+    return <div class="sl-rd none" style={room !== null ? `height:${room}px` : undefined}><span class="sl-rv none">{none}</span>{standWords}</div>;
+  }
+  return (
+    <>
+      <button type="button" class={`sl-rd ${fit.mode}`} style={room !== null ? `height:${room}px` : undefined} data-a={`dd-rivals-${id}`}
+        aria-label={`Rival dice on ${title}: ${rivals.map(said).join('; ')}. Show them large`} onClick={(e) => { e.stopPropagation(); setOpen(true); }}>
+        {rivals.map((o) => (fit.mode === 'count'
+          ? <span class={`sl-rvc ${seat(o.player)}`} data-a={`dd-of-${id}-${o.player}`}><Av s={s} p={o.player} viewer={viewer} size={15} /><b>{o.dice.length}</b></span>
+          : (
+            <span class={`sl-rd-l ${seat(o.player)}`} data-a={`dd-of-${id}-${o.player}`}>
+              <Av s={s} p={o.player} viewer={viewer} size={fit.mode === 'big' ? 18 : 15} /><span class="sl-rd-d"><Dice dice={o.dice} size={fit.die} /></span>
+            </span>
+          )))}
+        {standWords}
+      </button>
+      {open && <OnBody><RivalPeek s={s} viewer={viewer} shared={shared} title={title} of={of} rivals={rivals} own={own} onClose={() => setOpen(false)} /></OnBody>}
+    </>
+  );
+}
+
+/** Draws its child in a layer on the page's body, over everything: the zones are containers, which would hold a
+ *  fixed layer inside the card's column. */
+function OnBody({ children }: { children: ComponentChild }) {
+  const layer = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    layer.current = el;
+    return () => { render(null, el); el.remove(); layer.current = null; };
+  }, []);
+  useEffect(() => { if (layer.current) render(children, layer.current); });
+  return null;
+}
+
+/** The large view of the dice on one card: every stall's, yours first. A tap anywhere closes it. */
+function RivalPeek({ s, viewer, shared, title, of, rivals, own, onClose }: {
+  s: GameState; viewer: number; shared: boolean; title: string; of: number; rivals: BoardOffer[]; own: Die[] | null; onClose: () => void;
+}) {
+  const rows = [...(own && own.length ? [{ player: viewer, dice: own }] : []), ...rivals];
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onClose]);
+  return (
+    <div class="sl-peek" role="dialog" aria-modal="true" aria-label={`Dice offered to ${title}`} data-a="dd-peek" onClick={onClose}>
+      <div class="sl-peek-in">
+        <div class="sl-peek-hd"><b>{title}</b><small>{`takes ${of} ${of === 1 ? 'piece' : 'pieces'} · dice offered so far`}</small></div>
+        {rows.map((o) => (
+          <div class={`sl-peek-r ${seat(o.player)} ${o.player === viewer ? 'me' : ''}`}>
+            <span class="sl-peek-who"><Av s={s} p={o.player} viewer={viewer} size={26} /><b>{who(s, o.player, viewer, shared)}</b><small>{`${o.dice.length} of ${of}`}</small></span>
+            <span class="sl-peek-d"><Dice dice={o.dice} size={32} /></span>
+          </div>
+        ))}
+        <button type="button" class="sl-peek-x" data-a="dd-peek-close" onClick={onClose}>Close</button>
+      </div>
+    </div>
+  );
+}
+
 // ---------- Offer ----------
 
 export interface BoardOffer { player: number; dice: Die[] }
@@ -124,8 +210,6 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
 }) {
   const own = offers.find((o) => o.player === viewer)?.dice ?? [];
   const rivals = offers.filter((o) => o.player !== viewer || !mine);
-  const lines = rivals.length * SELL.rival <= room;
-  const said = (o: BoardOffer) => `${who(s, o.player, viewer, shared)}: ${diceWords(o.dice)}. ${o.dice.length} of ${of} pieces`;
   const slots = Array.from({ length: of }, (_, k) => own[k] ?? null);
   const tray = (
     <>
@@ -138,20 +222,7 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
   const trayWords = `${shared ? `${s.players[viewer]?.name}'s` : 'Your'} tray for ${c.title}: ${own.length ? `${diceWords(own)}. ` : ''}${own.length} of ${of} pieces`;
   return (
     <div class={`sl-oz ${off ? 'off' : ''}`}>
-      <div class={`sl-rvs ${lines ? '' : 'chips'}`} style={`height:${room}px`}>
-        {rivals.length === 0 && <span class="sl-rv none">{mine ? 'No rival dice' : 'No dice yet'}</span>}
-        {rivals.map((o) => (lines
-          ? (
-            <span class={`sl-rv ${seat(o.player)} ${o.dice.length > 3 ? 'd4' : ''}`} role="img" aria-label={said(o)} data-a={`dd-of-${c.id}-${o.player}`}>
-              <Av s={s} p={o.player} viewer={viewer} /><Dice dice={o.dice} size={14} />{o.dice.length < 4 && <span class="sl-n" aria-hidden="true">{o.dice.length}/{of}</span>}
-            </span>
-          )
-          : (
-            <span class={`sl-rvc ${seat(o.player)}`} role="img" aria-label={said(o)} data-a={`dd-of-${c.id}-${o.player}`}>
-              <Av s={s} p={o.player} viewer={viewer} /><b aria-hidden="true">{o.dice.length}</b>
-            </span>
-          )))}
-      </div>
+      <RivalDice s={s} viewer={viewer} shared={shared} id={c.id} title={c.title} of={of} rivals={rivals} own={mine ? own : null} room={room} none={mine ? 'No rival dice' : 'No dice yet'} />
       {mine && (lit && onPlace
         ? <button type="button" class="sl-tray lit" data-a={`dd-tray-${c.id}`} aria-label={`${c.title}: place the picked die on this tray. ${own.length} of ${of} pieces are yours`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>
         : <div class="sl-tray" data-a={`dd-tray-${c.id}`} role="img" aria-label={trayWords}>{tray}</div>)}
@@ -229,8 +300,8 @@ export function standWord(mine: number, most: number): string {
  * the card's own price is faint with a tag saying so ("$4 > $3 max") and is not counted; then the total and what the
  * offer is (part order, whole card). `prices`: null while this stall has set none (its dice stand without a price).
  */
-export function PriceZone({ s, viewer, c, placed, offer, prices, rivals, die, label, total }: {
-  s: GameState; viewer: number; c: Customer; placed: Die[]; offer: PricedOffer | null; prices: FruitPrices | null;
+export function PriceZone({ s, viewer, shared = false, c, title, of, placed, offer, prices, rivals, die, label, total }: {
+  s: GameState; viewer: number; shared?: boolean; title: string; of: number; c: Customer; placed: Die[]; offer: PricedOffer | null; prices: FruitPrices | null;
   rivals: BoardOffer[]; die: number; label: string;
   /** With one asking price for each customer (the older rule): this stall's price here, once set. */
   total?: number | null;
@@ -238,7 +309,7 @@ export function PriceZone({ s, viewer, c, placed, offer, prices, rivals, die, la
   if (!placed.length) {
     return (
       <div class="sl-pz none" data-a={`dd-line-${c.id}`}>
-        <RivalChips s={s} viewer={viewer} rivals={rivals} />
+        <RivalDice s={s} viewer={viewer} shared={shared} id={c.id} title={title} of={of} rivals={rivals} own={null} room={null} none="No rival" />
         <Quiet a="No offer" b="from you" label={label} />
       </div>
     );
@@ -249,7 +320,7 @@ export function PriceZone({ s, viewer, c, placed, offer, prices, rivals, die, la
   const stand = standWord(counted, most);
   return (
     <div class={`sl-pz ${offer && !offer.dice.length ? 'dear' : ''}`} data-a={`dd-line-${c.id}`} role="group" aria-label={label}>
-      <RivalChips s={s} viewer={viewer} rivals={rivals} stand={stand} />
+      <RivalDice s={s} viewer={viewer} shared={shared} id={c.id} title={title} of={of} rivals={rivals} own={placed} room={null} none="No rival" stand={stand} />
       <div class="sl-pz-rows" aria-hidden="true">
         {FRUITS.filter((f) => placed.some((d) => d.fruit === f)).map((f) => {
           const dear = out.some((d) => d.fruit === f);
@@ -277,15 +348,6 @@ export function PriceZone({ s, viewer, c, placed, offer, prices, rivals, die, la
 
 /** The rivals' dice on a card as each stall's mark with its number (never which dice cost what), and how this stall's
  *  offer stands against them. */
-function RivalChips({ s, viewer, rivals, stand }: { s: GameState; viewer: number; rivals: BoardOffer[]; stand?: string }) {
-  return (
-    <div class="sl-rc" aria-hidden="true">
-      {rivals.length ? rivals.map((o) => <span class={`sl-rvc ${seat(o.player)}`}><Av s={s} p={o.player} viewer={viewer} size={15} /><b>{o.dice.length}</b></span>) : <span class="sl-rc-none">No rival</span>}
-      {stand && <em class={stand === 'Fewer dice' ? 'bad' : ''}>{stand}</em>}
-    </div>
-  );
-}
-
 /**
  * The price book: four flip cards in the fruits' order, one price for each fruit this stall placed (the others lie
  * flat, "not offered"), and under each what every customer it was offered to pays for it and the most it may ask.
@@ -334,11 +396,17 @@ export function FlipStrip({ s, viewer, shared, mine, prices, low, onSet }: {
       </div>
       <div class="sl-facts" aria-hidden="true">
         {FRUITS.map((f) => (mine.includes(f)
-          ? <span>all buy up to <b>${low[f] ?? min}</b><br />max <b>${fruitPriceMax(s, viewer, f)}</b></span>
+          ? <span>{priceFacts(low[f] ?? min, fruitPriceMax(s, viewer, f)).map((l, i) => <>{i > 0 && <br />}{l.k} <b>${l.v}</b></>)}</span>
           : <span>&nbsp;</span>))}
       </div>
     </div>
   );
+}
+
+/** PLAN-155: the small print under a fruit's price: the most every customer it stands on pays, and the most any
+ *  one of them pays (one line when they are the same). */
+export function priceFacts(all: number, top: number): { k: string; v: number }[] {
+  return all >= top ? [{ k: 'Everyone pays', v: all }] : [{ k: 'Everyone pays', v: all }, { k: 'Highest', v: top }];
 }
 
 /** The line over Lock prices: which stalls have set their prices and which are still at it (never a price). */
@@ -525,7 +593,22 @@ export function Standings({ s, viewer, shared, totals }: { s: GameState; viewer:
           </div>
         );
       })}
+      {endLine(s, viewer, shared)}
     </div>
+  );
+}
+
+/** PLAN-155: under the standings, what the stars would be if the game ended now, cash counted (every $10 a star), so
+ *  the results' stars are no surprise. None where cash earns no stars. */
+function endLine(s: GameState, viewer: number, shared: boolean) {
+  const rate = cashPerStar(s);
+  if (rate <= 0) return null;
+  const all = ranking(s).map((p) => ({ p, n: vpOf(s, p) + cashStarsNow(s, p) }));
+  return (
+    <p class="sl-res-end" data-a="dd-if-end">
+      <b>{s.day >= s.config.days ? 'With cash counted' : 'If the game ended now'}</b> (every ${rate} = 1 <VpStar />):{' '}
+      {all.map((x, i) => <>{i > 0 && ' · '}<span class="sl-res-endp">{who(s, x.p, viewer, shared)} <VpStar />{x.n}</span></>)}
+    </p>
   );
 }
 

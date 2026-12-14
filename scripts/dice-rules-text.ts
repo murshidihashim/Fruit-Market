@@ -75,7 +75,7 @@ end();
 
 h1('3. Set-up');
 li('Players: 2 to 6 stalls, people and computers in any mix (games against the computers and Pass & Play; the mode is not played online).');
-li(`Three switches, all On to begin with: perks with favour cards, upgrades (sold on the evenings of Day 3 and Day 6), and Market Days with standing orders.`);
+li(`Every game has perks with favour cards, upgrades (sold on the evenings of Day 3 and Day 6), and Market Days with standing orders; the set-up page has no switches for them.`);
 li('Shopkeepers: each stall picks one of eight shopkeepers; each brings one perk for the whole game (section 12). No two stalls hold the same perk.');
 li(`Starting cash goes by place in Day 1's buying order: ${R.seatCash.map((c, i) => `${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i]} $${c}`).join(', ')} (Nest Egg: $${R.nestEgg} more).`);
 li('Day 1\'s buying order is drawn at random.');

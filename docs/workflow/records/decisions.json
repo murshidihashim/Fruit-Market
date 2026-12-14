@@ -4043,6 +4043,31 @@
       "reports": [
         "REP-180"
       ]
+    },
+    {
+      "id": "DEC-163",
+      "title": "Dice Market UX fixes; every game the full game, no set-up switches",
+      "question": "Which of the walkthrough's UX points to fix and how; whether the set-up keeps its three switches; how rivals' dice should show",
+      "choice": "All eight points and the owner's two are fixed as PLAN-155 proposed. The set-up switches are removed: every Dice Market game has perks and favour cards, upgrades and Market Days. Rivals' dice show as large as the room allows on the Offer and Price steps, with a tap for a large view; the buying-order line wraps instead of scrolling.",
+      "rationale": "Owner, 2026-12-14: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\"; \"make it so that players can see the fruits being offered by rival also when setting the price\".",
+      "impact": {
+        "player": "Fewer choices at set-up; clearer prices, stars and rivals' offers; nothing to swipe on the Buy line and the evening's upgrades.",
+        "technical": "Setup.tsx, Results.tsx, Settings.tsx, App.tsx, DiceHome.tsx, store.ts and progress.ts (fm.dice.stats), diceSell.tsx (priceFacts, RivalDice, rivalFit, the rush end line), diceBuy.tsx, panel.tsx, DiceDay.tsx, CSS; RULES.md and the rules text. No rule change; rules version stays 20.",
+        "data": "A new local record of Dice Market games on the phone (fm.dice.stats); nothing sent."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-14: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\". Publishing not approved for this package.",
+        "date": "2026-12-14"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-155",
+      "reviewTrigger": "The owner's playtest; publishing.",
+      "reports": [
+        "REP-181"
+      ]
     }
   ],
   "history": [
@@ -5849,6 +5874,10 @@
     {
       "at": "2026-12-14 10:38",
       "text": "Release 1.44.0 (PLAN-153, PLAN-154) published: pull request murshidihashim/Fruit-Market#54 squash-merged to main (dd54315); main CI verify:full PASS (Android build re-run after a Maven download failure, then PASS); preview updated; Deploy LIVE game run 67 PASS, tag v1.44.0. Live site checked: serves 1.44.0 and opens on the Dice Market home."
+    },
+    {
+      "at": "2026-12-14 13:40",
+      "text": "Owner on the proposed PLAN-155: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\" and \"make it so that players can see the fruits being offered by rival also when setting the price\". PLAN-155 (DEC-163) built on branch claude/sleepy-johnson-0cqncf: the walkthrough's eight UX points, the buying-order line without a swipe, larger rivals' dice on Offer and Price with a large view; set-up switches removed (every game the full game). No rule change. Not on main, not published."
     }
   ]
 }

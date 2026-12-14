@@ -161,6 +161,7 @@ img.xi { display: inline-block; vertical-align: middle; flex: none; }
 .toggle input:checked + i { background: var(--teal); }
 .toggle input:checked + i::after { left: 24px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+.stats.three { grid-template-columns: repeat(3, 1fr); }
 .stats b { display: block; font-variant-numeric: tabular-nums; }
 .stats small { color: var(--muted); }
 

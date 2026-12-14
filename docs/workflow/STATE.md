@@ -1,8 +1,9 @@
 # Current state · Fruit Market
 
-Updated 2026-12-14 10:38 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
+Updated 2026-12-14 13:40 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE, built, not on main (PLAN-155, DEC-163; REP-181), 2026-12-14:** Dice Market UX fixes on branch `claude/sleepy-johnson-0cqncf` (on 1.44.0). Owner: "im okay for all, for the switch, disable it ...", "make it so that players can see the fruits being offered by rival also when setting the price". Set-up switches removed (every game the full game); no Classic stamps on Dice results; Dice Settings without reactions, with the mode's record (`fm.dice.stats`, also on the Dice home); price hints "Everyone pays / Highest"; upgrades in a grid; stars if the game ended now under the rush; buying-order line wraps (no swipe); rivals' dice larger on Offer and shown on Price, tap for a large view (`RivalDice`). No rule change. Owner playtest NOT RUN; publishing not approved.
 - **UX walkthrough (owner request 2026-12-14, "extract the screen Ui/UX from start to finish"):** `docs/ux/dice-market-screens.pdf` (6 pages, 30 screens of one full 3-stall game, flow map, 8 UX points to discuss), made by `scripts/ux-flow.ts` and `scripts/ux-book.ts`. Observations only; no game change made or approved.
 - **Print (owner request 2026-12-14, "generate and visualise the flipbook for players to set pricing for the physical version"):** `docs/print/price-flipbook.pdf` (instructions, board, 41 cards; one per player) and `price-flipbook-preview.png`, made by `npm run print:flipbook` from the game's prices (blueberry $1-$7, watermelon $1-$9, apple $1-$9, mango $1-$12). Not printed or tried at a table.
 - **LIVE: release 1.44.0 (PLAN-153, PLAN-154), published 2026-12-14** (main dd54315, Deploy LIVE game run 67, tag v1.44.0). Live site checked: opens on the Dice Market home. **Next:** owner playtest; play by a person NOT RUN.

@@ -11,7 +11,7 @@ import {
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
   canSubmitAsks, cardVp, count, customerCards, dieAt, diceOn, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, legalCustomers, marketCost, maxAsk,
   minAsk, newGame, offerCustomers, openStall, passOffer, placeDie, placedBy, places, publicView, ranking, rowCustomers, servingCustomers, shelfSize,
-  staleDiceGame, submitAsks, submitPrices, validateAsks, vpOf, walkInsOn, winners,
+  staleDiceGame, starsOf, submitAsks, submitPrices, validateAsks, vpOf, walkInsOn, winners,
   type Customer, type GameConfig, type GameState,
 } from '../src/engine/game';
 import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
@@ -905,7 +905,7 @@ describe('Dice Market 2.0: the end', () => {
     const before = end.players.map((p) => p.cash);
     expect(end.history![6].cash).toEqual(before);
   });
-  it('a Dice Market game is not counted for the stall\'s records', () => {
+  it('a Dice Market game is not counted for the stall\'s records, only in the mode\'s own', () => {
     const mem = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) });
     const end = play(config(3, 41)).end;
@@ -913,8 +913,13 @@ describe('Dice Market 2.0: the end', () => {
     expect(sum).not.toBeNull();
     expect(sum!.earned).toBe(0);
     expect(sum!.tiers).toEqual([]);
-    const stats = JSON.parse([...mem.entries()].find(([k]) => k.includes('stats'))?.[1] ?? '{"played":0}') as { played: number };
+    const stats = JSON.parse(mem.get('fm.stats') ?? '{"played":0}') as { played: number };
     expect(stats.played ?? 0).toBe(0);
+    // PLAN-155: it counts once in the Dice Market's own record (games, wins, best stars), and opening it again adds nothing
+    const dice = JSON.parse(mem.get('fm.dice.stats') ?? '{}') as { played: number; wins: number; bestStars: number };
+    expect(dice).toEqual({ played: 1, wins: 1, bestStars: starsOf(end, winners(end)[0]) });
+    finishGame(end, winners(end)[0]);
+    expect(JSON.parse(mem.get('fm.dice.stats') ?? '{}')).toEqual(dice);
   });
 });
 

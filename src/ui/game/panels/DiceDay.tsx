@@ -477,7 +477,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   }, [s.day, cards.length, orderQty]);
   const size = sellSize(fit.room, stalls, Math.max(pieces, orderQty), !!(orderCard || orderRes));
   // (the rivals' lines keep one height all through the Offer step, so a tray never moves as dice are placed)
-  const rivalRoom = human ? Math.min(size.zone - SELL.trayHead - Math.ceil(pieces / 2) * SELL.slot - 8, Math.max(1, stalls - 1) * SELL.rival + 4) : size.zone - 4;
+  // PLAN-155: the rivals' dice have all the zone over the tray, so they are drawn as large as it allows (rivalFit)
+  const rivalRoom = human ? size.zone - SELL.trayHead - Math.ceil(pieces / 2) * SELL.slot - 8 : size.zone - 4;
   const lanes = laneMode(size.zone, size.die, Math.max(1, ...(rush ?? []).map((r) => r.offers.length)));
 
   // ----- the row scrolls sideways with more cards than fit: the card being settled is brought into view, and while a
@@ -582,7 +583,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       return {
         key: cu.id, cls: placed.length ? 'own' : '',
         card: <PosterCard s={s} c={cu} anchor={`dd-c${cu.id}`} />,
-        zone: <div class="sl-z price"><PriceZone s={s} viewer={viewer} c={cu} placed={placed} offer={l?.offer ?? null} prices={prices} rivals={rivals} die={size.die} label={said} total={byFruit ? undefined : askOf(s, viewer, cu.id)} /></div>,
+        zone: <div class="sl-z price"><PriceZone s={s} viewer={viewer} shared={shared} c={cu} title={title} of={of} placed={placed} offer={l?.offer ?? null} prices={prices} rivals={rivals} die={size.die} label={said} total={byFruit ? undefined : askOf(s, viewer, cu.id)} /></div>,
       };
     }
     const ok = legal.includes(cu.id);

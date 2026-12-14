@@ -48,13 +48,30 @@
 
 /* ---------- Offer: the rivals' dice on the card, then your tray ---------- */
 .sl-oz { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.sl-rvs { flex: none; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; padding: 0 4px; }
-.sl-rvs.chips { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: flex-start; gap: 2px 3px; padding-top: 3px; }
 .sl-rv { flex: none; height: 24px; display: flex; align-items: center; gap: 1px; min-width: 0; }
-.sl-rv > .tk-swatch { margin-right: 2px; }
-.sl-rv > .sl-n { margin-left: auto; }
+/* PLAN-155: the rivals' dice on a card (RivalDice): a stall a line, its face and its dice, large where the room allows;
+   a tap opens them all large (.sl-peek) */
+.sl-rd { all: unset; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 2px 3px; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sl-rd.none { cursor: default; }
+.sl-rd.count { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 2px 3px; }
+.sl-rd:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: -3px; }
+.sl-rd-l { flex: none; display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
+.sl-rd-l > .tk-swatch { flex: none; margin-top: 2px; }
+.sl-rd-d { min-width: 0; display: flex; flex-wrap: wrap; gap: 1px; }
+.sl-rd > em { flex: none; font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.03em; text-transform: uppercase; white-space: nowrap; color: var(--c-0a7443); }
+.sl-rd > em.bad { color: var(--x-slate); }
+.sl-peek { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--x-ink) 55%, transparent); font-family: var(--f-label); }
+.sl-peek-in { box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 3px solid var(--x-ink); background: var(--x-paper); color: var(--x-ink); box-shadow: 0 4px 0 var(--x-ink); }
+.sl-peek-hd { display: flex; flex-direction: column; gap: 2px; }
+.sl-peek-hd > b { font: 400 1.25rem/1.1 var(--f-display); text-transform: uppercase; }
+.sl-peek-hd > small { font: 600 0.75rem/1.2 var(--f-label); color: var(--x-slate); }
+.sl-peek-r { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-left: 6px solid var(--seat, var(--x-ink)); background: var(--c-efe9df); }
+.sl-peek-r.me { background: var(--c-fff1b8); }
+.sl-peek-who { display: flex; align-items: center; gap: 6px; font: 800 0.875rem/1 var(--f-label); }
+.sl-peek-who > small { margin-left: auto; font: 700 0.75rem/1 var(--f-label); color: var(--x-slate); }
+.sl-peek-d { display: flex; flex-wrap: wrap; gap: 4px; }
+.sl-peek-x { all: unset; box-sizing: border-box; height: 44px; display: grid; place-items: center; background: var(--x-ink); color: var(--x-mustard); font: 400 1rem/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
 .sl-rv.none { font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); white-space: nowrap; }
-.sl-rv.d4 > .sl-d + .sl-d { margin-left: -1px; }
 .sl-rvc { flex: none; height: 19px; display: inline-flex; align-items: center; gap: 2px; padding: 0 3px 0 0; border: 1.5px solid var(--seat); background: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); }
 .sl-tray {
   all: unset; position: relative; box-sizing: border-box; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 2px solid var(--x-ink); text-align: left;
@@ -78,10 +95,6 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 
 /* ---------- Price: your dice on the card with the price of each, the total, what it wins ---------- */
 .sl-pz { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
-.sl-rc { flex: none; min-height: 19px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; }
-.sl-rc-none { font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); white-space: nowrap; }
-.sl-rc > em { flex: 1 0 100%; font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.03em; text-transform: uppercase; white-space: nowrap; color: var(--c-0a7443); }
-.sl-rc > em.bad { color: var(--x-slate); }
 .sl-pz-rows { flex: none; display: flex; flex-direction: column; gap: 3px; }
 .sl-pz-row { --lane: var(--tk-berry); display: flex; align-items: center; gap: 1px; min-height: 21px; padding: 1px 3px 1px 2px; background: var(--x-paper); border-left: 4px solid var(--lane); font: 800 0.8125rem/1 var(--f-label); }
 .sl-pz-row.watermelon { --lane: var(--tk-melon); } .sl-pz-row.mango { --lane: var(--tk-mango); } .sl-pz-row.apple { --lane: var(--tk-apple); }
@@ -236,6 +249,9 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 .sl-res-gain.none { font: 700 0.8125rem/1 var(--f-label); color: var(--x-slate); }
 .sl-res-tot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font: 800 0.75rem/1 var(--f-label); }
 .sl-res-tot > span { display: flex; align-items: center; gap: 2px; }
+.sl-res-end { margin: 0; padding: 5px 8px 6px; border-top: 1.5px solid var(--x-wood); font: 600 0.6875rem/1.35 var(--f-label); color: var(--x-ink); }
+.sl-res-end .dice-star { width: 11px; height: 11px; vertical-align: -1px; color: var(--c-b98a00); }
+.sl-res-endp { white-space: nowrap; font-weight: 800; }
 .sl-res-tot > b { min-width: 30px; text-align: right; font: 400 0.875rem/1 var(--f-display); }
 
 /* ---------- the dock: at the foot of the screen on every step ---------- */

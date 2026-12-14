@@ -1,9 +1,9 @@
 // Long-term goals kept on this device: trophy tiers and what they are counted from, the Market League (a ladder of
 // rivals), looks and the stall colour. The stamp book (stamps.ts) is worked out from these; it is never stored.
 import { RIVALS } from '../engine/data';
-import { winners, type GameConfig, type GameState } from '../engine/game';
+import { starsOf, winners, type GameConfig, type GameState } from '../engine/game';
 import { lookById } from '../net/looks';
-import { loadDaily, loadStats, saveDaily, saveStats } from './store';
+import { loadDaily, loadDiceStats, loadStats, saveDaily, saveDiceStats, saveStats } from './store';
 import { ACHIEVEMENTS, evaluate, standing, tierById, type Achievement, type Counts, type Facts, type Sets, type Snapshot } from './achievements';
 import { ALL_STAGES, heldStars, isExpert, lastDay, stageCleared } from './campaign';
 import { earnLines, placeAt, stampsOf, type EarnLine, type Place } from './stamps';
@@ -119,6 +119,12 @@ export function finishGame(g: GameState, me: number, online = false): GameSummar
       saveDaily(d);
     }
     cleared = advanceLeague(g, me);
+    try { localStorage.setItem(COUNTED_KEY, JSON.stringify([...seen, key].slice(-12))); } catch { /* storage unavailable */ }
+  }
+  // PLAN-155: a Dice Market game counts once in the mode's own record (games, wins, best stars), shown on its home
+  if (g.config.dice && !seen.includes(key)) {
+    const d = loadDiceStats();
+    saveDiceStats({ played: d.played + 1, wins: d.wins + (winners(g).includes(me) ? 1 : 0), bestStars: Math.max(d.bestStars, starsOf(g, me)) });
     try { localStorage.setItem(COUNTED_KEY, JSON.stringify([...seen, key].slice(-12))); } catch { /* storage unavailable */ }
   }
   const have = unlocked();

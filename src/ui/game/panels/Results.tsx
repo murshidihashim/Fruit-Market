@@ -117,9 +117,6 @@ export function diceCount(s: GameState, p: number): string {
   return `${word(all)}: ${vpOf(s, p) - orders} from customers, ${ordersCounted(s) ? `${orders} from orders, ` : ''}${cashStars(s, p)} from $${cash} ($${cashLeft(s, p)} left over)`;
 }
 
-/** What the stamps box says after a Dice Market game (RULES.md: the mode earns no stamps). */
-export const DICE_NO_STAMPS = 'Dice Market games earn no stamps.';
-
 /** Dice Market 2.0: a stall's game in a few numbers, from the days' rush results. */
 export function diceGameNumbers(s: GameState, p: number): { cards: number; part: number; dice: number; lost: number } {
   const days = (s.history ?? []).map((d) => d.rush ?? []);
@@ -551,7 +548,8 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const [newLooks] = useState(() => syncLooks());
   // (a Dice Market game counts for no stamp, win or customer met, so it points at none that is "nearly there")
   const [close] = useState<CloseLine[]>(() => (diceOn(s.config) ? [] : nearlyThere(s.players[owner]?.avatar)));
-  const [landed, setLanded] = useState(!sum);
+  // PLAN-155: a Dice Market game shows no stamps and no next reward (the Classic edition's progress), so nothing waits
+  const [landed, setLanded] = useState(!sum || diceOn(s.config));
   const cleared = sum?.cleared ?? false;
   const order = ranking(s);
   // REP-140 B-14: Pass & Play names the players in the count (headline, margin, places, the deciding moment, share).
@@ -599,9 +597,9 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
         {!sprint && <MomentBox s={s} owner={owner} named={named} />}
         <BestSaleBox s={s} owner={owner} tag={tagOfLook(myLook)} />
 
-        {sum && <div class="sbk-sec"><StampsEarned sum={sum} onDone={() => setLanded(true)} none={diceOn(s.config) ? DICE_NO_STAMPS : undefined} /></div>}
+        {sum && !diceOn(s.config) && <div class="sbk-sec"><StampsEarned sum={sum} onDone={() => setLanded(true)} /></div>}
 
-        <RewardBox fresh={newLooks} sum={sum} avatar={shownAvatar(s.players, owner)} show={landed} />
+        {!diceOn(s.config) && <RewardBox fresh={newLooks} sum={sum} avatar={shownAvatar(s.players, owner)} show={landed} />}
 
         {close.length > 0 && (
           <div class={`sbk-sec ${landed ? '' : 'sbk-wait'}`}>

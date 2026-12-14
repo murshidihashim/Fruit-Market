@@ -128,6 +128,11 @@ const main = async () => {
     await p.click('[data-a="continue-dice"]');
     await p.locator('[aria-label="Menu"]').waitFor({ timeout: 15000 });
     await snap(p, sh.id);
+    if (sh.id === 'g10-offer5') {
+      // PLAN-155: a tap on a card's rival dice shows them large
+      const rd = p.locator('[data-a^="dd-rivals-"]:visible').first();
+      if (await rd.count()) { await rd.click(); await snap(p, 'g10b-rivals-large'); await p.keyboard.press('Escape'); }
+    }
     if (sh.id === 'g02-buy') { await p.click('[aria-label="Menu"]', { force: true }); await snap(p, 'g02b-menu'); }
     if (sh.id === 'g13-rush7') {
       const scores = p.locator('[data-a="dice-scores"]');

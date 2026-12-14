@@ -3,6 +3,7 @@
 .dh { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 .home.hm.jh .dh-top { justify-content: space-between; }
 .home.hm.jh .dh-rest { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+.home.hm.jh .dh-rec { align-self: flex-start; margin: 0; padding: 4px 8px; border: 2px solid var(--j-ink); background: var(--j-paper); font: 800 0.8125rem/1.2 var(--f-label); color: var(--j-ink); }
 .home.hm.jh .dh-tag { margin: 0; font: 600 0.9375rem/1.35 var(--f-label); color: var(--j-ink); }
 .home.hm.jh .dh-ways { display: flex; flex-direction: column; gap: 10px; }
 .home.hm.jh .dh-way {

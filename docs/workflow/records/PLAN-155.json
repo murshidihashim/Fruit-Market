@@ -1,0 +1,96 @@
+{
+  "id": "PLAN-155",
+  "title": "Dice Market UX fixes: no set-up switches, no Classic leftovers, clearer prices and stars, the buying line and rivals' dice in full view",
+  "problem": "The screen walkthrough (docs/ux/dice-market-screens.pdf) listed eight UX points: Classic stamps and rewards in the Dice Market's results, unexplained set-up switches, online-only and Classic items in Settings, unclear small print on the Price step, a clipped upgrade row, day stars that differ from the final stars, no record on the Dice home, a clipped name label. The owner added two: the buying-order line had to be swiped, and the rivals' dice on a card were too small to read, and not shown at all when setting prices.",
+  "scope": [
+    "Set-up: the three switches are gone; every Dice Market game is the full game (perks and favour cards, upgrades, Market Days), as DICE_CHOICE has it",
+    "Results of a Dice Market game: no stamps box, stamp card or next reward",
+    "Settings opened from the Dice Market: no Show reactions switch; the Dice Market's own record (games, wins, best stars) in place of the Classic stats",
+    "Price step: the small print reads 'Everyone pays $X' and 'Highest $Y' (one line when they agree)",
+    "Evening: the upgrades on offer in a two-column grid, all in sight, no swipe",
+    "Rush standings: a line with the stars if the game ended now (every $10 a star), 'With cash counted' on the last day",
+    "Dice home: a line with the mode's own record once a game is finished (stored on the phone only, fm.dice.stats)",
+    "Pass & Play: the 'Taken by' stamp stays inside its card",
+    "Buy: the buying-order line shows place, face, dice bought and cash for each stall and wraps to a second row; nothing to swipe",
+    "Offer and Price: each rival's dice on a card drawn as large as the room allows (22 px, else 16 px, else a count); a tap opens every stall's dice on that card large, yours beside them",
+    "RULES.md and docs/DICE-MARKET-RULES.txt: the set-up line"
+  ],
+  "exclusions": [
+    "Publishing the live game (not asked)",
+    "Any rule or balance change: the game plays as before with all three parts on; rules version stays 20",
+    "The Classic edition's screens",
+    "Analytics: no new counters; the new record stays on the phone"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Set-up has no switches and starts the full game; Settings, words, sizes and the record (tests/plan155.test.ts, tests/dice-market.test.ts)",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-14: 160 files, all tests pass, including tests/plan155.test.ts (6)"
+    },
+    {
+      "id": "T2",
+      "text": "Every changed screen seen at phone size (390 x 844), the large view of rivals' dice included",
+      "result": "PASS",
+      "evidence": "scripts/ux-flow.ts screens 2026-12-14 (e2e-output/ux), checked by eye"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify (records, palette, lint, types, unit tests, build)",
+      "result": "NOT RUN",
+      "evidence": "pending"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (node scripts/e2e.mjs, the verify:full set)",
+      "result": "NOT RUN",
+      "evidence": "pending"
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner's playtest"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-14, on the proposed PLAN-155: \"im okay for all, for the switch, disable it, make it so that the default game is all with what the swtich is turned on\" and \"make it so that players can see the fruits being offered by rival also when setting the price\". Earlier the same day: \"fix the ux points to discuss, check with me on what you want to do ... fix the order indicator so that there's no need to swipe ... fix the offer tray/what rivals are offering because its relatively hard to see\". Building is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-14"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.44.0)",
+  "reports": [
+    "REP-181"
+  ],
+  "decisions": [
+    "DEC-163"
+  ],
+  "changes": {
+    "added": [
+      "Tap a card's rival dice to see every stall's dice on it large",
+      "The Dice Market's own record (games, wins, best stars) on its home and in Settings",
+      "Under the rush standings: the stars if the game ended now, cash counted"
+    ],
+    "changed": [
+      "Every Dice Market game has perks and favour cards, upgrades and Market Days: the set-up switches are gone",
+      "Rivals' dice under the cards are larger, and now also shown while setting prices",
+      "The buying-order line shows every stall without swiping",
+      "The evening's upgrades sit in a grid, all in sight",
+      "The price book's small print: 'Everyone pays' and 'Highest'"
+    ],
+    "fixed": [
+      "The 'Taken by' label on Pass & Play stays inside its card"
+    ],
+    "removed": [
+      "Classic stamps and rewards on the Dice Market's results",
+      "The online-only reactions switch in the Dice Market's Settings"
+    ]
+  },
+  "playerNotes": [
+    "Rivals' dice are bigger, show while you set prices, and a tap shows them large",
+    "Every game is the full game: favour cards, upgrades and Market Days",
+    "Clearer price hints, all upgrades in view, and the stars you would have if the game ended now"
+  ],
+  "release": "unreleased"
+}
