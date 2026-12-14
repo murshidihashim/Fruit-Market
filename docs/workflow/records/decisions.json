@@ -4087,7 +4087,7 @@
         "evidence": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\". Publishing not approved for this package.",
         "date": "2026-12-14"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-156",
       "reviewTrigger": "The owner's playtest; publishing.",
       "reports": [
@@ -5924,6 +5924,10 @@
     {
       "at": "2026-12-14 21:52",
       "text": "Owner: \"push everything live afterwards\" (after the checks). Publishing approved for release 1.46.0 (PLAN-156, DEC-164), correcting the 'publishing not approved' note in those records. Release candidate 1.46.0 prepared; next: browser tests, pull request to main, CI verify:full, merge, Deploy LIVE game, check the live version, mark published."
+    },
+    {
+      "at": "2026-12-14 22:56",
+      "text": "Release 1.46.0 (PLAN-156) published: pull request murshidihashim/Fruit-Market#56 squash-merged to main (1151ec9); PR checks build and checks PASS; Deploy LIVE game run 69 PASS, tag v1.46.0. Live site checked: its code carries 1.46.0 and the new buying screen (wanted row, lorry deck in the Tomorrow row, 'Your turn')."
     }
   ]
 }

@@ -54,7 +54,7 @@
     "evidence": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\". Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-14"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.45.0)",
   "reports": [
     "REP-182",
