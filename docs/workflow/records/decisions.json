@@ -4068,6 +4068,31 @@
       "reports": [
         "REP-181"
       ]
+    },
+    {
+      "id": "DEC-164",
+      "title": "Dice Market: the 'wanted' counts move above the Wholesale Market",
+      "question": "Where the buying screen shows how many of each fruit are wanted today",
+      "choice": "In one row of four pills directly above the Wholesale Market's awning, under the customers, each over its crate; the crates no longer carry them.",
+      "rationale": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\".",
+      "impact": {
+        "player": "Demand reads next to the customers who make it; the crates show only what is for sale.",
+        "technical": "diceBuy.tsx (DiceCrates), diceBuy.css; tests/plan156.test.ts. No rule change; rules version stays 20.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\". Publishing not approved for this package.",
+        "date": "2026-12-14"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-156",
+      "reviewTrigger": "The owner's playtest; publishing.",
+      "reports": [
+        "REP-182"
+      ]
     }
   ],
   "history": [
@@ -5886,6 +5911,10 @@
     {
       "at": "2026-12-14 14:38",
       "text": "Release 1.45.0 (PLAN-155) published: pull request murshidihashim/Fruit-Market#55 squash-merged to main (c9054b3); PR checks PASS (Android build re-run once after a Maven 429 rate limit, then PASS); Deploy LIVE game run 68 PASS, tag v1.45.0. Live site checked: serves 1.45.0 and its Dice Market code (price hints, rivals' dice view, stars if the game ended now)."
+    },
+    {
+      "at": "2026-12-14 21:19",
+      "text": "Owner on the morning animation extract (docs/ux/morning-animation.html, table view): both cards go into the event button at the top after Start buying, and a tap on that button plays the morning again; \"consider this as done\". Kept as a design reference; building it into the game is not yet planned or approved. Owner: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\": PLAN-156 (DEC-164) built on branch claude/sleepy-johnson-0cqncf. No rule change. Not on main, not published."
     }
   ]
 }

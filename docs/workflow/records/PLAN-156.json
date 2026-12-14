@@ -1,0 +1,72 @@
+{
+  "id": "PLAN-156",
+  "title": "Dice Market: the 'wanted' counts above the Wholesale Market",
+  "problem": "How many of each fruit are wanted today stood as a pill on top of each crate, inside the Wholesale Market. The owner asked for it near the customers instead, directly above the market.",
+  "scope": [
+    "Buying screen: the four 'N wanted' pills move out of the crates into one row of their own directly above the Wholesale Market's awning, each over its fruit's crate; still a button that opens today's demand",
+    "The crates keep their dice, counts and price tags; the market's height is about the same"
+  ],
+  "exclusions": [
+    "Publishing the live game (not asked)",
+    "Any rule or balance change; rules version stays 20",
+    "The morning animation (docs/ux/morning-animation.html): a design reference only, not built into the game",
+    "The Classic edition's market"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The row of pills comes before the awning in the crates' order, and the crates carry none (tests/plan156.test.ts); every other unit test",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-14: 160 files, 1949 tests pass; tests/plan156.test.ts (2) and tests/dice-buy.test.ts pass"
+    },
+    {
+      "id": "T2",
+      "text": "The buying screen seen at 390 x 844 and 360 x 640: the row over its crates, price tags and rack in view",
+      "result": "PASS",
+      "evidence": "Screenshots 2026-12-14 (docs/workflow/reports/img/REP-182-buy-390.png, REP-182-buy-360.png), checked by eye"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify (records, palette, lint, types, unit tests, build)",
+      "result": "NOT RUN",
+      "evidence": "not yet run"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (node scripts/e2e.mjs, the verify:full set)",
+      "result": "NOT RUN",
+      "evidence": "not yet run"
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner's playtest"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-14: \"now shift the demand counter on the wholesale market, this should be near the customer zone instead, just directly above the wholesale market\". Building is approved; publishing is a separate approval and has not been given.",
+    "date": "2026-12-14"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.45.0)",
+  "reports": [
+    "REP-182"
+  ],
+  "decisions": [
+    "DEC-164"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "The 'wanted' counts stand in a row above the Wholesale Market, by the customers"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "How many of each fruit customers want now sits right above the Wholesale Market"
+  ],
+  "release": "unreleased"
+}
