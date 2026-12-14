@@ -21,26 +21,8 @@
   .mx-out { width: 100%; box-sizing: border-box; min-height: 120px; font: 12px/1.35 ui-monospace, monospace; }
   .mx-time { margin: 6px 0 0; font-weight: 800; }
   .mx-toast { position: fixed; left: 50%; bottom: 96px; z-index: 75; transform: translateX(-50%); max-width: 330px; padding: 10px 14px; background: #1f272a; color: #fffcf5; font: 700 13px/1.3 Archivo, sans-serif; text-align: center; box-shadow: 0 3px 0 #000; }
-  /* the lorry card turning over: a back over the card, both turned as the event card is */
-  .mx-lf { position: relative; perspective: 900px; }
-  .mx-lf-back, .mx-lf-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .mx-lf-back { position: absolute; inset: 0; z-index: 2; }
-  .mx-lf-back > * { width: 100%; height: 100%; box-sizing: border-box; }
-  /* the event card's turn, timed from the panel (the game's own rule, cards.css .wc-flip, otherwise) */
-  .mx-on .wc-flip-back, .mx-on .wc-flip-face { transition-duration: var(--mx-flip, 550ms) !important; transition-timing-function: var(--mx-flip-ease, cubic-bezier(0.4, 0, 0.2, 1)) !important; }
-  .mx-on.mx-still .wc-flip-back, .mx-on.mx-still .wc-flip-face, .mx-on.mx-still .mx-lf-back, .mx-on.mx-still .mx-lf-face { transition: none !important; }
-  .mx-on.mx-x .wc-flip-face { transform: rotateX(180deg); }
-  .mx-on.mx-x .wc-flip.go .wc-flip-back { transform: rotateX(-180deg); }
-  .mx-on.mx-x .wc-flip.go .wc-flip-face { transform: none; }
-  .mx-lf-back, .mx-lf-face { transition-property: transform; transition-duration: var(--mx-lflip, 550ms); transition-timing-function: var(--mx-flip-ease, cubic-bezier(0.4, 0, 0.2, 1)); }
-  .mx-lf-face { transform: rotateY(180deg); }
-  .mx-lf.go .mx-lf-back { transform: rotateY(-180deg); }
-  .mx-lf.go .mx-lf-face { transform: none; }
-  .mx-on.mx-x .mx-lf-face { transform: rotateX(180deg); }
-  .mx-on.mx-x .mx-lf.go .mx-lf-back { transform: rotateX(-180deg); }
-  .mx-on.mx-x .mx-lf.go .mx-lf-face { transform: none; }
-  /* the table view: the day's two printed cards (63 x 88 mm, the print kit's own drawing) dealt from their decks to
-     the middle of the screen over a see-through dark cloth; the Start buying bar below stays clear */
+  /* the table: the day's two printed cards (63 x 88 mm, the print kit's own drawing) dealt from their decks to the
+     middle of the screen over a see-through dark cloth; the buying screen lies behind; the Start buying bar stays clear */
   .mx-tb { position: fixed; left: 0; right: 0; top: 0; bottom: var(--mx-bar, 0px); z-index: 45; display: flex; flex-direction: column; align-items: center; pointer-events: none; overflow: hidden; }
   .mx-tb[hidden] { display: none; }
   .mx-tb-bg { position: absolute; inset: 0; background: rgb(18 22 24 / var(--mx-dark, .55)); }
@@ -48,25 +30,26 @@
   .mx-tb-piles { margin-top: 18px; }
   .mx-tb-row { flex: 1; align-content: center; padding-bottom: 12px; }
   .mx-pile { position: relative; width: var(--mx-pw); height: calc(var(--mx-pw) * 352 / 252); --card-w: var(--mx-pw); }
-  .mx-pile > * { position: absolute; left: 0; top: 0; box-shadow: 1px 1px 0 rgb(0 0 0 / .35); }
+  .mx-pile > :not(.mx-pile-name) { position: absolute; left: 0; top: 0; box-shadow: 1px 1px 0 rgb(0 0 0 / .35); }
   .mx-pile > :nth-child(1) { transform: translate(6px, 6px); }
   .mx-pile > :nth-child(2) { transform: translate(4px, 4px); }
   .mx-pile > :nth-child(3) { transform: translate(2px, 2px); }
-  .mx-pile-name { position: absolute; left: 0; right: 0; top: calc(100% + 10px); color: #fffcf5; font: 800 10px/1 Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+  .mx-pile-name { position: absolute; left: -30px; right: -30px; top: calc(100% + 12px); color: #fffcf5; font: 800 10px/1.2 Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
   .mx-tc { position: relative; width: var(--mx-cw); --card-w: var(--mx-cw); transform-origin: 0 0; perspective: 1100px; }
   .mx-tc-back, .mx-tc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .mx-tc-back { position: absolute; inset: 0; z-index: 2; }
   .mx-tc-back > *, .mx-tc-face > * { box-shadow: 0 10px 22px rgb(0 0 0 / .4); }
   .mx-tb .cd-ly-l, .mx-tb .cd-ly-n { transition: opacity var(--mx-hl, 400ms) ease, background-color var(--mx-hl, 400ms) ease, color var(--mx-hl, 400ms) ease, box-shadow var(--mx-hl, 400ms) ease; }
   .mx-tb .cd-ly .mx-dim { opacity: var(--mx-dimv, .3); }
-  .mx-on.mx-still .mx-tb .cd-ly-l, .mx-on.mx-still .mx-tb .cd-ly-n { transition: none; }
+  .mx-still .mx-tb .cd-ly-l, .mx-still .mx-tb .cd-ly-n { transition: none; }
+  .mx-bar-own { display: none !important; }
 </style>
 <div class="mx-dawn" aria-hidden="true"></div>
 <div class="mx-tb" hidden aria-hidden="true"><div class="mx-tb-bg"></div><div class="mx-tb-piles"></div><div class="mx-tb-row"></div></div>
 <div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
 <section class="mx-panel" aria-label="Edit the morning animation">
   <h2>Morning animation</h2>
-  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2 morning. It opens with the table view: the day's two cards dealt from their decks, as at a real table. Pick "In the morning panel" under Look to see the game as it is today. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
+  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2 morning, on the table: the event card is drawn from its face-down deck and turned over; the lorry card comes face up off its face-up deck, which then shows tomorrow's lorry. Behind is the buying screen that follows. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
   <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
   <div id="mx-fields"></div>
   <p class="mx-time" id="mx-time"></p>
@@ -75,7 +58,6 @@
 </section>
 <script>
 (() => {
-  const LORRY_BACK = /*LORRY_BACK*/;
   const TABLE = /*TABLE*/;
   const EASES = {
     'Game: card turn (smooth)': 'cubic-bezier(0.4, 0, 0.2, 1)',
@@ -87,47 +69,35 @@
     'Springy (overshoots a little)': 'cubic-bezier(.34, 1.56, .64, 1)',
   };
   const easeNames = Object.keys(EASES);
-  // Every setting: [key, section, label, kind, default, min, max, step, look] (kind: ms, px, pct, pick; look: the view it
-  // belongs to, 't' table or 'p' panel, or both when left out). The panel view's start values are the game's own today.
-  const TABLE_LOOK = 'On the table (like the physical game)';
-  const PANEL_LOOK = 'In the morning panel (game today)';
+  // Every setting: [key, section, label, kind, start value, min, max, step] (kind: ms, px, pct, pick)
   const FIELDS = [
-    ['look', 'Look', 'Where the two cards are shown', 'pick', TABLE_LOOK, [TABLE_LOOK, PANEL_LOOK]],
     ['dawn', 'Dawn', 'The screen brightens from night (ms; 0 = no dawn)', 'ms', 400, 0, 2000, 50],
-    ['bgDark', 'The table', 'How dark the cloth behind the cards is (%)', 'pct', 55, 0, 90, 5, 't'],
-    ['bgMs', 'The table', 'The cloth comes in over (ms)', 'ms', 300, 0, 2000, 10, 't'],
-    ['cardW', 'The table', 'Card width (px; the shape stays 63 x 88 mm)', 'px', 176, 110, 190, 2, 't'],
-    ['pileW', 'The table', 'Deck width (px)', 'px', 72, 40, 110, 2, 't'],
-    ['pilesMs', 'The table', 'The two decks appear over (ms)', 'ms', 300, 0, 2000, 10, 't'],
-    ['dealStart', 'Drawing the cards', 'The event card is drawn at (ms)', 'ms', 350, 0, 3000, 10, 't'],
-    ['lorryAfter', 'Drawing the cards', 'The lorry card is drawn (ms after the event card)', 'ms', 350, 0, 3000, 10, 't'],
-    ['dealMs', 'Drawing the cards', 'Travel from the deck to the middle (ms)', 'ms', 450, 0, 3000, 10, 't'],
-    ['dealEase', 'Drawing the cards', 'Movement', 'pick', 'Game: travel (gentle start and end)', easeNames, 0, 0, 't'],
-    ['sheetMs', 'The news comes onto the table', 'Slide-in time (ms)', 'ms', 180, 0, 1500, 10, 'p'],
-    ['sheetRise', 'The news comes onto the table', 'Slides up from (px below)', 'px', 28, 0, 300, 2, 'p'],
-    ['sheetEase', 'The news comes onto the table', 'Movement', 'pick', 'Game: sheet (quick, then settles)', easeNames, 0, 0, 'p'],
-    ['eventArrive', 'Event card', 'How it arrives', 'pick', 'Already in place (game today)', ['Already in place (game today)', 'Dealt from the deck (top right)', 'Drops in from above', 'Grows from small'], 0, 0, 'p'],
-    ['eventArriveMs', 'Event card', 'Arrival time (ms)', 'ms', 350, 0, 2000, 10, 'p'],
-    ['eventWait', 'Turning over', 'Wait before a card turns over (ms)', 'ms', 110, 0, 3000, 10],
-    ['flipMs', 'Turning over', 'Turn-over time (ms)', 'ms', 550, 0, 3000, 10],
-    ['flipAxis', 'Turning over', 'Turns', 'pick', 'Sideways, like a page (game today)', ['Sideways, like a page (game today)', 'Top to bottom, like a flap']],
-    ['flipEase', 'Turning over', 'Movement', 'pick', 'Game: card turn (smooth)', easeNames],
-    ['lorry', 'Lorry card', 'What it does', 'pick', 'Nothing: shown at once (game today)', ['Nothing: shown at once (game today)', 'Turns over like the event', 'Slides in from the right', 'Its boxes pop in one by one'], 0, 0, 'p'],
-    ['lorryWait', 'Lorry card', 'Starts after the event has turned (ms)', 'ms', 150, 0, 3000, 10, 'p'],
-    ['lorryMs', 'Lorry card', 'Its time (ms)', 'ms', 550, 0, 3000, 10, 'p'],
-    ['tomorrow', 'Next lorry line', 'What it does', 'pick', 'Nothing: shown at once (game today)', ['Nothing: shown at once (game today)', 'Fades in after the lorry'], 0, 0, 'p'],
-    ['hl', 'Your row on the lorry card', 'How it shows', 'pick', 'Your row boxed, the others dimmed', ['Your row boxed, the others dimmed', 'The others dimmed only', 'Off'], 0, 0, 't'],
-    ['dim', 'Your row on the lorry card', 'The other rows keep (%) of their strength', 'pct', 30, 5, 100, 5, 't'],
-    ['hlWait', 'Your row on the lorry card', 'Starts after the lorry card turns (ms)', 'ms', 150, 0, 3000, 10, 't'],
-    ['hlMs', 'Your row on the lorry card', 'Its time (ms)', 'ms', 400, 0, 2000, 10, 't'],
-    ['pulse', 'Your row on the lorry card', 'Then', 'pick', 'Your row pulses once', ['Your row pulses once', 'No pulse'], 0, 0, 't'],
+    ['bgDark', 'The table', 'How dark the cloth behind the cards is (%)', 'pct', 55, 0, 90, 5],
+    ['bgMs', 'The table', 'The cloth comes in over (ms)', 'ms', 300, 0, 2000, 10],
+    ['cardW', 'The table', 'Card width (px; the shape stays 63 x 88 mm)', 'px', 176, 110, 190, 2],
+    ['pileW', 'The table', 'Deck width (px)', 'px', 84, 40, 120, 2],
+    ['pilesMs', 'The table', 'The two decks appear over (ms)', 'ms', 300, 0, 2000, 10],
+    ['dealStart', 'Drawing the cards', 'The event card is drawn at (ms)', 'ms', 350, 0, 3000, 10],
+    ['lorryAfter', 'Drawing the cards', 'The lorry card is drawn (ms after the event card)', 'ms', 350, 0, 3000, 10],
+    ['dealMs', 'Drawing the cards', 'Travel from the deck to the middle (ms)', 'ms', 450, 0, 3000, 10],
+    ['dealEase', 'Drawing the cards', 'Movement', 'pick', 'Game: travel (gentle start and end)', easeNames],
+    ['eventWait', 'Event card turns over', 'Wait after it lands (ms)', 'ms', 110, 0, 3000, 10],
+    ['flipMs', 'Event card turns over', 'Turn-over time (ms)', 'ms', 550, 0, 3000, 10],
+    ['flipAxis', 'Event card turns over', 'Turns', 'pick', 'Sideways, like a page (game today)', ['Sideways, like a page (game today)', 'Top to bottom, like a flap']],
+    ['flipEase', 'Event card turns over', 'Movement', 'pick', 'Game: card turn (smooth)', easeNames],
+    ['nextShow', "Tomorrow's lorry", 'Under the deck name once today\'s card is drawn', 'pick', "Says Tomorrow's lorry", ["Says Tomorrow's lorry", 'Says Lorry deck']],
+    ['hl', 'Your row on the lorry card', 'How it shows', 'pick', 'Your row boxed, the others dimmed', ['Your row boxed, the others dimmed', 'The others dimmed only', 'Off']],
+    ['dim', 'Your row on the lorry card', 'The other rows keep (%) of their strength', 'pct', 30, 5, 100, 5],
+    ['hlWait', 'Your row on the lorry card', 'Starts after the lorry card lands (ms)', 'ms', 150, 0, 3000, 10],
+    ['hlMs', 'Your row on the lorry card', 'Its time (ms)', 'ms', 400, 0, 2000, 10],
+    ['pulse', 'Your row on the lorry card', 'Then', 'pick', 'Your row pulses once', ['Your row pulses once', 'No pulse']],
     ['button', 'Start buying button', 'When it shows', 'pick', 'Fades in after the cards', ['At once (game today)', 'Fades in after the cards']],
     ['buttonMs', 'Start buying button', 'Its fade (ms)', 'ms', 250, 0, 2000, 10],
-    ['leave', 'After Start buying', 'The table clears', 'pick', 'The cards drop into the morning panel', ['The cards drop into the morning panel', 'Everything fades away'], 0, 0, 't'],
-    ['leaveMs', 'After Start buying', 'Its time (ms)', 'ms', 350, 0, 2000, 10, 't'],
+    ['leave', 'After Start buying', 'The table clears', 'pick', 'Event card to its badge at the top, lorry card into the market', ['Event card to its badge at the top, lorry card into the market', 'Everything fades away']],
+    ['leaveMs', 'After Start buying', 'Its time (ms)', 'ms', 400, 0, 2000, 10],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.morning.2';
+  const KEY = 'mx.morning.3';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
 
@@ -136,15 +106,13 @@
   const draw = () => {
     box.innerHTML = '';
     let sec = null, name = '';
-    const table = cfg.look === TABLE_LOOK;
-    for (const [k, s, label, kind, , a, b, st, look] of FIELDS) {
-      if (look && (look === 't') !== table) continue;
+    for (const [k, s, label, kind, , a, b, st] of FIELDS) {
       if (s !== name) { name = s; sec = document.createElement('div'); sec.className = 'mx-sec'; sec.innerHTML = `<b>${s}</b>`; box.appendChild(sec); }
       const row = document.createElement('label');
       if (kind === 'pick') {
         row.className = 'mx-row pick';
         row.innerHTML = `<span>${label}</span><select>${a.map((o) => `<option${o === cfg[k] ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-        row.querySelector('select').onchange = (e) => { cfg[k] = e.target.value; if (k === 'look') draw(); else save(); };
+        row.querySelector('select').onchange = (e) => { cfg[k] = e.target.value; save(); };
       } else {
         row.className = 'mx-row';
         row.innerHTML = `<span>${label}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${cfg[k]}"><span>${cfg[k]}</span>`;
@@ -156,42 +124,38 @@
     save();
   };
   const panel = document.querySelector('.mx-panel');
+  const unit = (f) => (f[3] === 'ms' ? ' ms' : f[3] === 'px' ? ' px' : f[3] === 'pct' ? '%' : '');
   const summary = () => {
-    const table = cfg.look === TABLE_LOOK;
-    const shown = FIELDS.filter((f) => !f[8] || (f[8] === 't') === table);
-    const unit = (f) => (f[3] === 'ms' ? ' ms' : f[3] === 'px' ? ' px' : f[3] === 'pct' ? '%' : '');
-    const lines = shown.map((f) => `- ${f[1]} · ${f[2]}: ${cfg[f[0]]}${unit(f)}${cfg[f[0]] !== f[4] ? ` (start value: ${f[4]})` : ''}`);
-    return `Morning animation settings (Fruit Market /*VERSION*/)\n${lines.join('\n')}\n${JSON.stringify(cfg) === JSON.stringify(DEFAULTS) ? 'No changes from the start values.\n' : ''}Start buying ready at ${(timeline().ready / 1000).toFixed(2)} s\n\n${JSON.stringify(cfg)}`;
+    const lines = FIELDS.map((f) => `- ${f[1]} · ${f[2]}: ${cfg[f[0]]}${unit(f)}${cfg[f[0]] !== f[4] ? ` (start value: ${f[4]})` : ''}`);
+    const same = FIELDS.every((f) => cfg[f[0]] === f[4]);
+    return `Morning animation settings, table view (Fruit Market /*VERSION*/)\n${lines.join('\n')}\n${same ? 'No changes from the start values.\n' : ''}Start buying ready at ${(timeline().ready / 1000).toFixed(2)} s\n\n${JSON.stringify(cfg)}`;
   };
-  const save = () => { localStorage.setItem(KEY, JSON.stringify(cfg)); document.getElementById('mx-out').value = summary(); document.getElementById('mx-time').textContent = `The Start buying button is ready ${(timeline().ready / 1000).toFixed(2)} s after the news begins to come on.`; };
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(cfg)); document.getElementById('mx-out').value = summary(); document.getElementById('mx-time').textContent = `The Start buying button is ready ${(timeline().ready / 1000).toFixed(2)} s after the morning begins.`; };
 
-  // ---------- the screen's parts ----------
+  // ---------- the screen's parts: the buying screen behind, with the morning's Start buying bar in place of its own ----------
   const $ = (q) => document.querySelector(q);
-  const game = $('.game') || document.body;
-  const sheet = $('.morning-card');
-  const flip = $('.wc-flip');
-  const lorryCard = $('.tk-unload > .wc-lorry');
-  const tomorrow = sheet && sheet.lastElementChild !== $('.tk-unload') ? sheet.lastElementChild : null;
-  const startBtn = Array.from(document.querySelectorAll('button')).find((b) => /start buying/i.test(b.textContent));
   const dawn = $('.mx-dawn');
-  document.documentElement.classList.add('mx-on');
-  // the lorry card gets a back, for "turns over"
-  let lf = null;
-  if (lorryCard) {
-    lf = document.createElement('div'); lf.className = 'mx-lf go';
-    lorryCard.parentNode.insertBefore(lf, lorryCard);
-    const back = document.createElement('div'); back.className = 'mx-lf-back'; back.innerHTML = LORRY_BACK;
-    lf.appendChild(back); lf.appendChild(lorryCard); lorryCard.classList.add('mx-lf-face');
-  }
+  const ownBar = $('footer.actionbar');
+  const tmp = document.createElement('div'); tmp.innerHTML = TABLE.bar;
+  const mBar = tmp.firstElementChild;
+  if (ownBar && mBar) ownBar.parentNode.insertBefore(mBar, ownBar);
+  const startBtn = mBar && Array.from(mBar.querySelectorAll('button')).find((b) => /start buying/i.test(b.textContent));
+  const showMorningBar = (on) => { ownBar && ownBar.classList.toggle('mx-bar-own', on); mBar && mBar.classList.toggle('mx-bar-own', !on); };
+  // where the cards go at Start buying: the event's badge in the top bar, the Wholesale Market
+  const badge = Array.from(document.querySelectorAll('header *, .topbar *')).find((e) => e.children.length > 0 && /price hike/i.test(e.textContent) && e.getBoundingClientRect().width < 260 && e.getBoundingClientRect().top < 80);
+  const market = Array.from(document.querySelectorAll('section, div')).find((e) => /^\s*wholesale market/i.test(e.textContent) && e.getBoundingClientRect().height > 200);
 
-  // ---------- the table view ----------
+  // ---------- the table ----------
   const tb = $('.mx-tb');
   const piles = $('.mx-tb-piles'), row = $('.mx-tb-row');
-  const decks = [['event', 'Event deck', TABLE.eventBack, TABLE.event], ['lorry', 'Lorry deck', TABLE.lorryBack, TABLE.lorry]];
-  piles.innerHTML = decks.map(([d, name, back]) => `<div class="mx-pile" data-d="${d}">${back.repeat(4)}<span class="mx-pile-name">${name}</span></div>`).join('');
-  row.innerHTML = decks.map(([d, , back, face]) => `<div class="mx-tc" data-d="${d}"><div class="mx-tc-back">${back}</div><div class="mx-tc-face">${face}</div></div>`).join('');
+  piles.innerHTML = `<div class="mx-pile" data-d="event">${TABLE.eventBack.repeat(4)}<span class="mx-pile-name">Event deck</span></div>`
+    + `<div class="mx-pile" data-d="lorry">${TABLE.nextLorry.repeat(3)}<div class="mx-top">${TABLE.lorry}</div><span class="mx-pile-name">Lorry deck</span></div>`;
+  row.innerHTML = `<div class="mx-tc" data-d="event"><div class="mx-tc-back">${TABLE.eventBack}</div><div class="mx-tc-face">${TABLE.event}</div></div>`
+    + `<div class="mx-tc" data-d="lorry"><div class="mx-tc-face">${TABLE.lorry}</div></div>`;
   const tCard = (d) => row.querySelector(`.mx-tc[data-d="${d}"]`);
   const tPile = (d) => piles.querySelector(`.mx-pile[data-d="${d}"]`);
+  const lorryTop = piles.querySelector('.mx-top');
+  const lorryName = piles.querySelector('.mx-pile[data-d="lorry"] .mx-pile-name');
   // the lorry card's row for this table's number of stalls, and every other row's cells
   const ly = row.querySelector('.cd-ly');
   const rowCells = [], otherCells = [];
@@ -204,33 +168,16 @@
   }
 
   // ---------- the timeline ----------
-  const tableTimeline = () => {
+  const timeline = () => {
     const t = {};
     t.evDraw = cfg.dealStart; t.evFlip = t.evDraw + cfg.dealMs + cfg.eventWait; t.evDone = t.evFlip + cfg.flipMs;
-    t.loDraw = t.evDraw + cfg.lorryAfter; t.loFlip = t.loDraw + cfg.dealMs + cfg.eventWait; t.loDone = t.loFlip + cfg.flipMs;
+    t.loDraw = t.evDraw + cfg.lorryAfter; t.loLand = t.loDraw + cfg.dealMs;
     const hlOn = !cfg.hl.startsWith('Off');
-    t.hl = t.loDone + cfg.hlWait;
-    t.hlEnd = hlOn ? t.hl + cfg.hlMs + (cfg.pulse.startsWith('Your') ? 350 : 0) : t.loDone;
-    const cardsDone = Math.max(cfg.bgMs, cfg.pilesMs, t.evDone, t.loDone, t.hlEnd);
+    t.hl = t.loLand + cfg.hlWait;
+    t.hlEnd = hlOn ? t.hl + cfg.hlMs + (cfg.pulse.startsWith('Your') ? 350 : 0) : t.loLand;
+    const cardsDone = Math.max(cfg.bgMs, cfg.pilesMs, t.evDone, t.loLand, t.hlEnd);
     t.button = cfg.button.startsWith('At once') ? 0 : cardsDone;
     t.ready = cfg.button.startsWith('At once') ? Math.max(cfg.bgMs, cfg.dawn) : t.button + cfg.buttonMs;
-    return t;
-  };
-  const timeline = () => {
-    if (cfg.look === TABLE_LOOK) return tableTimeline();
-    const t = {};
-    t.sheet = 0;
-    const arrive = cfg.eventArrive.startsWith('Already') ? 0 : cfg.eventArriveMs;
-    t.eventIn = 0;
-    t.flip = Math.max(cfg.sheetMs * 0, arrive) + cfg.eventWait;
-    t.flipEnd = t.flip + cfg.flipMs;
-    const lorryOn = !cfg.lorry.startsWith('Nothing');
-    t.lorry = t.flipEnd + cfg.lorryWait;
-    t.lorryEnd = lorryOn ? t.lorry + cfg.lorryMs : t.flipEnd;
-    t.tomorrow = t.lorryEnd;
-    const cardsDone = Math.max(cfg.sheetMs, t.flipEnd, t.lorryEnd, cfg.tomorrow.startsWith('Nothing') ? 0 : t.tomorrow + 300);
-    t.button = cfg.button.startsWith('At once') ? 0 : cardsDone;
-    t.ready = cfg.button.startsWith('At once') ? Math.max(cfg.sheetMs, cfg.dawn) : t.button + cfg.buttonMs;
     return t;
   };
   let timers = [], anims = [];
@@ -243,100 +190,45 @@
     toast(null);
     const t = timeline();
     const root = document.documentElement;
-    root.style.setProperty('--mx-flip', `${cfg.flipMs * speed}ms`);
-    root.style.setProperty('--mx-lflip', `${cfg.lorryMs * speed}ms`);
-    root.style.setProperty('--mx-flip-ease', EASES[cfg.flipEase]);
-    root.classList.toggle('mx-x', cfg.flipAxis.startsWith('Top'));
-    // everything back to its start, at once
     root.classList.add('mx-still');
-    flip && flip.classList.remove('go');
-    const lorryFlips = cfg.lorry.startsWith('Turns');
-    lf && lf.classList.toggle('go', !lorryFlips);
-    lf && (lf.querySelector('.mx-lf-back').style.display = lorryFlips ? '' : 'none');
-    void document.body.offsetWidth;
-    const table = cfg.look === TABLE_LOOK;
-    tb.hidden = !table;
+    tb.hidden = false;
+    showMorningBar(true);
     rowCells.concat(otherCells).forEach((c) => c.classList.remove('on', 'mx-dim'));
-    if (table) {
-      flip && flip.classList.add('go');
-      lf && lf.classList.add('go');
-    }
-    void document.body.offsetWidth;
-    root.classList.remove('mx-still');
-    // dawn
-    if (cfg.dawn > 0) anim(dawn, [{ opacity: 0.55 }, { opacity: 0 }], cfg.dawn, 'ease-out');
-    if (table) { playTable(); return; }
-    // the sheet slides on
-    anim(sheet, [{ opacity: 0, transform: `translateY(${cfg.sheetRise}px)` }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.sheetMs), EASES[cfg.sheetEase]);
-    // the event card arrives, then turns
-    const how = cfg.eventArrive;
-    if (!how.startsWith('Already')) {
-      const from = how.startsWith('Dealt') ? { opacity: 0, transform: 'translate(160px, -260px) rotate(14deg) scale(.55)' }
-        : how.startsWith('Drops') ? { opacity: 0, transform: 'translateY(-220px)' } : { opacity: 0, transform: 'scale(.3)' };
-      anim(flip, [from, { opacity: 1, transform: 'none' }], cfg.eventArriveMs, how.startsWith('Drops') ? 'cubic-bezier(.34, 1.4, .64, 1)' : 'cubic-bezier(.2, .8, .2, 1)');
-    }
-    later(t.flip, () => flip && flip.classList.add('go'));
-    // the lorry card
-    if (lorryCard) {
-      if (lorryFlips) later(t.lorry, () => lf.classList.add('go'));
-      else if (cfg.lorry.startsWith('Slides')) {
-        anim(lorryCard, [{ opacity: 0, transform: 'translateX(110%)' }], 1, 'linear');
-        later(t.lorry, () => anim(lorryCard, [{ opacity: 0, transform: 'translateX(110%)' }, { opacity: 1, transform: 'none' }], cfg.lorryMs, 'cubic-bezier(.2, .8, .2, 1)'));
-      } else if (cfg.lorry.startsWith('Its boxes')) {
-        const cells = Array.from(lorryCard.querySelectorAll('.wc-lt > *')).filter((c) => c.textContent.trim() || c.querySelector('img'));
-        const each = cfg.lorryMs / Math.max(1, cells.length);
-        cells.forEach((c, i) => {
-          anim(c, [{ opacity: 0, transform: 'scale(.2)' }], 1, 'linear');
-          later(t.lorry + i * each, () => anim(c, [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.7 }, { opacity: 1, transform: 'none' }], Math.max(160, each * 2), 'ease-out'));
-        });
-      }
-    }
-    // the next lorry line
-    if (tomorrow && !cfg.tomorrow.startsWith('Nothing')) {
-      anim(tomorrow, [{ opacity: 0 }], 1, 'linear');
-      later(t.tomorrow, () => anim(tomorrow, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300, 'ease-out'));
-    }
-    // Start buying
-    if (startBtn && !cfg.button.startsWith('At once')) {
-      anim(startBtn, [{ opacity: 0 }], 1, 'linear');
-      later(t.button, () => anim(startBtn, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.buttonMs), 'ease-out'));
-    }
-  };
-
-  const flipFrames = () => {
-    const x = cfg.flipAxis.startsWith('Top');
-    const r = (deg) => `${x ? 'rotateX' : 'rotateY'}(${deg}deg)`;
-    return { backFrom: r(0), backTo: r(-180), faceFrom: r(180), faceTo: r(0) };
-  };
-  const playTable = () => {
-    const t = tableTimeline();
-    const root = document.documentElement;
-    const bar = startBtn ? (startBtn.closest('footer') || startBtn) : null;
+    lorryName.textContent = 'Lorry deck';
+    const bar = mBar || ownBar;
     root.style.setProperty('--mx-bar', bar ? `${Math.max(0, innerHeight - bar.getBoundingClientRect().top)}px` : '0px');
     root.style.setProperty('--mx-dark', String(cfg.bgDark / 100));
     root.style.setProperty('--mx-cw', `min(${cfg.cardW}px, calc((100vw - 38px) / 2))`);
     root.style.setProperty('--mx-pw', `${cfg.pileW}px`);
     root.style.setProperty('--mx-hl', `${cfg.hlMs * speed}ms`);
     root.style.setProperty('--mx-dimv', String(cfg.dim / 100));
+    void document.body.offsetWidth;
+    root.classList.remove('mx-still');
+    if (cfg.dawn > 0) anim(dawn, [{ opacity: 0.55 }, { opacity: 0 }], cfg.dawn, 'ease-out');
     anim(tb, [{ opacity: 1 }], 1, 'linear');
     anim($('.mx-tb-bg'), [{ opacity: 0 }, { opacity: 1 }], Math.max(1, cfg.bgMs), 'ease-out');
     anim(piles, [{ opacity: 0, transform: 'translateY(-24px)' }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.pilesMs), 'cubic-bezier(.2, .8, .2, 1)');
-    const f = flipFrames();
-    for (const [d, draw, turn] of [['event', t.evDraw, t.evFlip], ['lorry', t.loDraw, t.loFlip]]) {
+    const x = cfg.flipAxis.startsWith('Top') ? 'rotateX' : 'rotateY';
+    for (const [d, drawAt] of [['event', t.evDraw], ['lorry', t.loDraw]]) {
       const card = tCard(d), pile = tPile(d);
-      const back = card.querySelector('.mx-tc-back'), face = card.querySelector('.mx-tc-face');
-      // from the top of its deck to its place in the middle, face down, then over
+      // from the top of its deck to its place in the middle
       const a = card.getBoundingClientRect(), b = pile.getBoundingClientRect();
       const from = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`;
       anim(card, [{ opacity: 0, transform: from }], 1, 'linear');
-      anim(back, [{ transform: f.backFrom }], 1, 'linear');
-      anim(face, [{ transform: f.faceFrom }], 1, 'linear');
-      later(draw, () => anim(card, [{ opacity: 1, transform: from }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.dealMs), EASES[cfg.dealEase]));
-      later(turn, () => {
-        anim(back, [{ transform: f.backFrom }, { transform: f.backTo }], Math.max(1, cfg.flipMs), EASES[cfg.flipEase]);
-        anim(face, [{ transform: f.faceFrom }, { transform: f.faceTo }], Math.max(1, cfg.flipMs), EASES[cfg.flipEase]);
+      later(drawAt, () => {
+        anim(card, [{ opacity: 1, transform: from }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.dealMs), EASES[cfg.dealEase]);
+        // the lorry deck lies face up: with today's card gone, tomorrow's shows
+        if (d === 'lorry') { anim(lorryTop, [{ opacity: 0 }], 1, 'linear'); if (cfg.nextShow.startsWith("Says Tomorrow")) lorryName.textContent = "Tomorrow's lorry"; }
       });
     }
+    // the event card lies face down until it lands, then turns over
+    const back = tCard('event').querySelector('.mx-tc-back'), face = tCard('event').querySelector('.mx-tc-face');
+    anim(back, [{ transform: `${x}(0deg)` }], 1, 'linear');
+    anim(face, [{ transform: `${x}(180deg)` }], 1, 'linear');
+    later(t.evFlip, () => {
+      anim(back, [{ transform: `${x}(0deg)` }, { transform: `${x}(-180deg)` }], Math.max(1, cfg.flipMs), EASES[cfg.flipEase]);
+      anim(face, [{ transform: `${x}(180deg)` }, { transform: `${x}(0deg)` }], Math.max(1, cfg.flipMs), EASES[cfg.flipEase]);
+    });
     // this table's row on the lorry card
     if (!cfg.hl.startsWith('Off')) {
       later(t.hl, () => {
@@ -350,21 +242,22 @@
       later(t.button, () => anim(startBtn, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], Math.max(1, cfg.buttonMs), 'ease-out'));
     }
   };
-  // Start buying, on the table: the table clears (the game then unloads the lorry and buying begins)
-  const leaveTable = () => {
+
+  // Start buying: the table clears and the buying screen is left (in the game the lorry unloads and buying begins)
+  const leave = () => {
     const ms = Math.max(1, cfg.leaveMs);
-    if (cfg.leave.startsWith('The cards drop')) {
-      for (const [d, target] of [['event', flip], ['lorry', lf || lorryCard]]) {
-        const card = tCard(d);
-        if (!target) continue;
-        const a = card.getBoundingClientRect(), b = target.getBoundingClientRect();
-        const s = Math.min(b.width / a.width, b.height / a.height);
-        anim(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${b.left + (b.width - a.width * s) / 2 - a.left}px, ${b.top + (b.height - a.height * s) / 2 - a.top}px) scale(${s})` }], ms, 'cubic-bezier(.4, 0, .2, 1)');
-      }
+    const toEl = (card, target) => {
+      const a = card.getBoundingClientRect(), b = target.getBoundingClientRect();
+      const s = Math.min(b.width / a.width, b.height / a.height);
+      anim(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${b.left + (b.width - a.width * s) / 2 - a.left}px, ${b.top + (b.height - a.height * s) / 2 - a.top}px) scale(${s})` }], ms, 'cubic-bezier(.4, 0, .2, 1)');
+    };
+    if (cfg.leave.startsWith('Event card') && badge && market) {
+      toEl(tCard('event'), badge);
+      toEl(tCard('lorry'), market);
       anim(piles, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
       anim($('.mx-tb-bg'), [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
     } else anim(tb, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-in');
-    later(cfg.leaveMs, () => { tb.hidden = true; });
+    later(cfg.leaveMs, () => { tb.hidden = true; showMorningBar(false); });
   };
 
   let tt = null;
@@ -375,7 +268,7 @@
     const d = document.createElement('div'); d.className = 'mx-toast'; d.textContent = text; document.body.appendChild(d);
     tt = setTimeout(() => d.remove(), 3500);
   };
-  if (startBtn) startBtn.addEventListener('click', (e) => { e.preventDefault(); if (cfg.look === TABLE_LOOK && !tb.hidden) { stop(); speed = 1; leaveTable(); } toast('Start buying tapped: here the lorry unloads and buying begins. Tap Replay to see the morning again.'); });
+  if (startBtn) startBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (tb.hidden) return; stop(); speed = 1; leave(); toast('Start buying tapped: buying begins. Tap Replay to see the morning again.'); });
 
   // ---------- the buttons ----------
   document.addEventListener('click', (e) => {

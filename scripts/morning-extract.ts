@@ -1,10 +1,11 @@
-// The Dice Market's morning, taken out of the game so the owner can try changes to its animation: from the moment the
-// morning's news comes onto the table (the event card turned over, the lorry card) to the tap on Start buying.
-// It opens a real Day 2 morning in the built game (seeded, so the same screen each time), copies that screen whole
-// (its page, every style rule, its pictures) into one file, and adds the replay and an Edit panel. The defaults in the
-// Edit panel are the game's own timings today (src/ui/motion.ts FEEL.sheetIn and EASE.sheet; src/ui/cards.css
-// .wc-flip, 0.55 s; the morning's dawn change, 400 ms). It also has a table view: the event and lorry cards dealt from
-// their decks to the middle of the screen, as at a real table. Nothing in the game changes.
+// The Dice Market's morning on the table, taken out of the game so the owner can try changes to its animation: the
+// event card drawn from its face-down deck and turned over, the lorry card taken face up off its face-up deck (which
+// then shows tomorrow's lorry), both dealt to the middle of the screen over a see-through cloth, until Start buying.
+// It builds a real Day 2 morning (seeded, so the same screen each time) and copies, from the built game, the buying
+// screen that follows (every style rule, its pictures) to lie behind the cards, with the morning's Start buying bar.
+// The cards are the print kit's own (cards.tsx Gazette, LorryCard, DeckBack). The editor is morning-editor.html; its
+// timings start from the game's own (src/ui/motion.ts, src/ui/cards.css .wc-flip 0.55 s, the dawn's 400 ms).
+// Nothing in the game changes.
 // Usage: npx vite-node scripts/morning-extract.ts [out=docs/ux/morning-animation.html] [file=dist-single/index.html]
 //        (build first: npx vite build --mode single)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -39,41 +40,59 @@ function step(s: GameState): GameState {
 let s = newGame(cfg);
 for (let i = 0; i < 4000 && !(s.day === 2 && s.phase === 'morning'); i++) s = step(s);
 if (!(s.day === 2 && s.phase === 'morning')) throw new Error('never reached the Day 2 morning');
-const lorryBack = toStaticHtml(h(DeckBack, { deck: 'lorry', wide: true }));
 // The table view (owner, 2026-12-14: "feels more like the physical game"): the two printed cards of the day at their
 // real shape (63 x 88 mm), the two decks they come from, and the number of stalls at this table (its lorry row).
 const lorry = todaysLorry(s);
 if (!s.event || !lorry) throw new Error('the Day 2 morning has no event or no lorry card');
+// The lorry deck lies face up (the rules: the next card shows tomorrow's supply), so under today's card is tomorrow's.
+const next = s.nextFarmer;
+if (!next) throw new Error('the Day 2 morning has no next lorry card');
 const table = {
   event: toStaticHtml(h(Gazette, { event: s.event, eager: true })),
   lorry: toStaticHtml(h(LorryCard, { card: lorry })),
+  nextLorry: toStaticHtml(h(LorryCard, { card: next })),
+  nextName: next.name,
   eventBack: toStaticHtml(h(DeckBack, { deck: 'event' })),
-  lorryBack: toStaticHtml(h(DeckBack, { deck: 'lorry' })),
   stalls: s.players.length,
 };
+
+// Behind the cards: the screen of the buying that follows (owner, 2026-12-14: "the normal shelf and wholesale market"),
+// at your own first buying turn of the day.
+let buy = beginBuying(s);
+for (let i = 0; i < 200 && buy.phase === 'buy' && buy.order[buy.turn] !== 0; i++) buy = aiStep(buy) ?? buy;
+if (buy.phase !== 'buy') throw new Error(`the buying did not reach your turn (${buy.phase})`);
 
 // ---------- the editor that goes with the screen ----------
 const EDITOR = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'morning-editor.html'), 'utf8');
 
 const main = async () => {
+  mkdirSync('e2e-output', { recursive: true });
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  const env = JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: s });
-  await ctx.addInitScript((e) => {
-    if (sessionStorage.getItem('mx')) return;
-    sessionStorage.setItem('mx', '1');
-    localStorage.setItem('fm.save.dice', e);
-    localStorage.setItem('fm.settings', JSON.stringify({ sound: false, haptics: false, fast: false, still: true, music: false, analytics: false, reactions: true }));
-    localStorage.setItem('fm.tutorial', JSON.stringify(['day2', 'off']));
-  }, env);
-  const p = await ctx.newPage();
-  await p.goto(`file://${FILE}`);
-  await p.click('[data-a="continue-dice"]');
-  await p.locator('.wc-flip.go').waitFor();
-  await p.locator('button:has-text("Start buying")').waitFor();
-  await p.waitForTimeout(800);
-  // the page as it stands: every style rule as text, the pictures' addresses, the page without its scripts
+  const open = async (game: GameState, ready: string) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const env = JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game });
+    await ctx.addInitScript((e) => {
+      if (sessionStorage.getItem('mx')) return;
+      sessionStorage.setItem('mx', '1');
+      localStorage.setItem('fm.save.dice', e);
+      localStorage.setItem('fm.settings', JSON.stringify({ sound: false, haptics: false, fast: false, still: true, music: false, analytics: false, reactions: true }));
+      localStorage.setItem('fm.tutorial', JSON.stringify(['day2', 'off']));
+    }, env);
+    const p = await ctx.newPage();
+    await p.goto(`file://${FILE}`);
+    await p.click('[data-a="continue-dice"]');
+    await p.locator(ready).first().waitFor();
+    await p.waitForTimeout(1500);
+    return p;
+  };
+  // the morning's Start buying bar (the cards' own button on the table)
+  const morning = await open(s, 'button:has-text("Start buying")');
+  const bar = await morning.evaluate(() => document.querySelector('footer.actionbar')?.outerHTML ?? '');
+  if (!bar.includes('Start buying')) throw new Error('no Start buying bar');
+  // the buying screen: every style rule as text, the pictures' addresses, the page without its scripts
+  const p = await open(buy, '.game');
+  await p.screenshot({ path: 'e2e-output/morning-buy-capture.png' }).catch(() => undefined);
   const page = await p.evaluate(() => {
     const css: string[] = [];
     for (const sh of Array.from(document.styleSheets)) { try { css.push(Array.from(sh.cssRules).map((r) => r.cssText).join('\n')); } catch { /* a sheet from elsewhere */ } }
@@ -96,7 +115,7 @@ const main = async () => {
   let html = page.html.replace(/data-mx-src="(\d+)"/g, (_, k: string) => `src="${pics[Number(k)]}"`);
   const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Morning animation · Fruit Market ${VERSION}</title><style>${page.css}</style>`;
   html = html.replace(/<head>[\s\S]*?<\/head>/, `<head>${head}</head>`);
-  const editor = EDITOR.replace('/*LORRY_BACK*/', JSON.stringify(lorryBack)).replace('/*TABLE*/', JSON.stringify(table)).split('/*VERSION*/').join(VERSION);
+  const editor = EDITOR.replace('/*TABLE*/', JSON.stringify({ ...table, bar })).split('/*VERSION*/').join(VERSION);
   html = html.replace('</body>', `${editor}</body>`);
   // pictures the style rules and the lorry's back name by address (the decks' tiles): put in the file as well
   html = html.replace(/(?:\.{0,2}\/)?(art-ticket|art)\/([A-Za-z0-9_./-]+\.(svg|png|webp))/g, (m: string, dir: string, rest: string, ext: string) => {
