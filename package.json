@@ -1,6 +1,6 @@
 {
   "name": "fruit-market",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "description": "Fruit Market: buy fresh, sell fast, undercut your rivals.",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit && tsc -p server --noEmit",
     "verify": "npm run records:check && npm run palette:check && npm run lint && npm run typecheck && npm test && npm run build",
     "verify:full": "npm run verify && npm run test:e2e",
+    "rules:dice": "vite-node scripts/dice-rules-text.ts",
     "records": "node scripts/records.mjs",
     "records:check": "node scripts/records.mjs --check",
     "test:e2e": "node scripts/e2e.mjs",

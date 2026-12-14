@@ -11,8 +11,8 @@ import { leagueConfig } from '../src/ui/progress';
 import { slotOf, type SaveSlot } from '../src/ui/store';
 
 const DATE = '2026-11-26';
-const at = (screen: Screen, more: Partial<NavState> = {}): NavState => ({ screen, homeTab: 'market', popup: null, swap: false, from: 'home', ...more });
-const ALL: Screen[] = ['home', 'play', 'game', 'settings', 'online', 'quick', 'setup', 'trophies', 'wardrobe', 'league', 'intro'];
+const at = (screen: Screen, more: Partial<NavState> = {}): NavState => ({ screen, homeTab: 'market', popup: null, swap: false, from: 'home', edition: 'dice', ...more });
+const ALL: Screen[] = ['home', 'play', 'game', 'settings', 'online', 'quick', 'setup', 'trophies', 'wardrobe', 'league', 'intro', 'guide'];
 
 describe('where Back goes (the routing table)', () => {
   it('every screen has a way back: the online screens and the set-up to where they were opened from, the rest to Home', () => {

@@ -46,9 +46,10 @@
 //                        decided, upgrades by the evening built, each event's day (stars and stalls that bought
 //                        nothing) and the computer's actions a seat (a stand-in for the length of a game).
 //   ai='{"vpWorth":10}'  computer knobs to use instead of DICE_AI
+//   levels='{"hard":{"model":false}}'   what a level does (DICE_LEVEL in ai.ts), to try other mixes
 //   table=off            leave the readable table out (the JSON line is always printed)
 // Output per configuration: one compact JSON line (prefix "JSON "), then a readable table.
-import { DICE_AI, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
+import { DICE_AI, DICE_LEVEL, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
 import { FAVOURS, FRUITS, ORDER_LEAD, type FavourId, type FruitId } from '../src/engine/data';
 import {
   activePlayer, beginBuying, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, cashStars, starsOf, vpOf, winners,
@@ -733,6 +734,7 @@ function report(o: Options, t: Tally) {
 }
 
 if (args.has('ai')) Object.assign(DICE_AI, JSON.parse(arg('ai', '{}')) as Partial<typeof DICE_AI>);
+if (args.has('levels')) for (const [k, v] of Object.entries(JSON.parse(arg('levels', '{}')) as Partial<Record<Level, Partial<(typeof DICE_LEVEL)[Level]>>>)) Object.assign(DICE_LEVEL[k as Level], v);
 for (const stalls of arg('stalls', '4').split(',').map(Number)) {
   if (!(stalls >= 2 && stalls <= 6)) throw new Error('stalls must be 2 to 6');
   const o = options(stalls);

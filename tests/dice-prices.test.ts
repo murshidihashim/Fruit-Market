@@ -17,6 +17,7 @@ import {
 } from '../src/engine/game';
 import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
 import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/store';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
@@ -643,6 +644,7 @@ describe('PLAN-145: whole games played by the computers under the new rules', ()
 });
 
 describe('PLAN-145, set-up A (both switches off): the mode plays exactly as it did before', () => {
+  useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   // The values were taken from the code before PLAN-145 (commit d29a287), with the same seeds and seats: each stall's
   // cash and stars at the end, and a fingerprint of the whole final state (every field but the set-up and the mode's
   // version number), history and results included.
@@ -676,12 +678,15 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
     consumeSaveNotice();
   };
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
-  const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 8 (PLAN-152), and a version-7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(8);
+  // PLAN-154: a Dice Market game has its own slot.
+  const save = (g: GameState) => mem.set(slotKey(g.config.dice ? 'dice' : 'play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
+  it('the mode\'s version is 9 (PLAN-153), and a version-8, 7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(9);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(8);
+    expect(now.diceVersion).toBe(9);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 8 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 8, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 7 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 7, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 6 })).toBe(true);
@@ -700,15 +705,15 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
     const now = beginBuying(newGame(person(config(3, 7))));
     for (const v of [2, 3, 4, 5]) {
       save({ ...now, diceVersion: v });
-      expect(loadGame('play')).toBeNull();
-      expect(mem.has(slotKey('play'))).toBe(false);
+      expect(loadGame('dice')).toBeNull();
+      expect(mem.has(slotKey('dice'))).toBe(false);
       expect(consumeSaveNotice()).toMatch(/older rules/);
     }
     save(now);
-    expect(loadGame('play')).toEqual(now);
+    expect(loadGame('dice')).toEqual(now);
     const finished = { ...now, diceVersion: 2, phase: 'over' as const };
     save(finished);
-    expect(loadGame('play')).toEqual(finished);
+    expect(loadGame('dice')).toEqual(finished);
     expect(consumeSaveNotice()).toBeNull();
   });
 });

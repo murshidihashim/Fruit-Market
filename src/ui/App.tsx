@@ -1,4 +1,5 @@
-// The app: Home, the Play page and the set-ups, the online screens, the Market League, the Daily and Sprint intros, the
+// The app opens on the Dice Market's home (PLAN-154, DiceHome.tsx), with its set-up, its How to play (DiceGuide.tsx) and
+// its game; one icon there opens the Classic Fruit Market, a separate edition with its own home. Classic: Home, the Play page and the set-ups, the online screens, the Market League, the Daily and Sprint intros, the
 // Trophies, the Wardrobe, Settings and the game itself. Which screens there are and where Back goes are appNav.ts's.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { App as CapApp } from '@capacitor/app';
@@ -27,9 +28,10 @@ import { LEAGUE, finishGame, leagueConfig, leagueStage } from './progress';
 import { LocalSetup } from './Setup';
 import { Wardrobe } from './Wardrobe';
 import { accountPanel, fullscreenPrompt, gameScreen, leagueScreen, onlineScreen, settingsScreen, trophyScreen } from './lazyScreens';
-import { howTo } from './HowTo';
+import { HowTo, howTo } from './HowTo';
+import { DiceHome } from './DiceHome';
 import { preloadWhenIdle, whenReady, type OnDemand } from './onDemand';
-import { androidBack, browserBack, isAway, rematchOf, startOverTo, withGame, type BackStep, type NavState, type PopupKind, type Screen } from './appNav';
+import { androidBack, browserBack, isAway, rematchOf, startOverTo, withGame, type BackStep, type Edition, type NavState, type PopupKind, type Screen } from './appNav';
 import { clearGame, consumeSaveNotice, loadGames, loadName, loadSettings, nameOrDefault, saveGame, slotOf, todayKey, type SaveSlot } from './store';
 
 /**
@@ -67,6 +69,17 @@ const ON_DEMAND: Partial<Record<Screen, Pick<OnDemand<never>, 'open'>>> = {
   settings: settingsScreen,
 };
 const myName = () => nameOrDefault(loadName());
+
+/** PLAN-154: the edition shown, kept for this visit only (a reload stays in it; opening the app again starts on the Dice
+ *  Market). An invite link is to a Classic online room, so it opens Classic. */
+const EDITION_KEY = 'fm.edition';
+function firstEdition(invite: boolean): Edition {
+  if (invite) return 'classic';
+  try { return sessionStorage.getItem(EDITION_KEY) === 'classic' ? 'classic' : 'dice'; } catch { return 'dice'; }
+}
+function keepEdition(e: Edition) {
+  try { sessionStorage.setItem(EDITION_KEY, e); } catch { /* no storage: the visit starts on the Dice Market again */ }
+}
 
 // The market opening plays once, when the game is first opened. Automated browser tests skip it. Right after it, the
 // game asks to go full screen (PLAN-062; PLAN-123: on Home, once the player is back from a game), unless it already
@@ -177,8 +190,11 @@ type OnlineEntry = ReturnType<typeof useOnlineEntry>;
 
 /** What is open: the screen, Home's tab, a pop-up or the question before a waiting game is replaced, and where the
  *  online screens and the set-up were opened from. */
-function useNav(first: Screen) {
+function useNav(first: Screen, edition0: Edition) {
   const [screen, setScreen] = useState<Screen>(first);
+  const [edition, setEditionNow] = useState<Edition>(edition0);
+  /** PLAN-154: switches the home between the Dice Market and Classic (always to that home's first tab). */
+  const setEdition = (e: Edition) => { keepEdition(e); setEditionNow(e); setHomeTab('market'); setScreen('home'); };
   // PLAN-124: Home's tab (the bottom bar: Stall, Market, Rules). It stays while another screen is open over Home.
   const [homeTab, setHomeTab] = useState<HomeTab>('market');
   // The small menus in front of Home, and the question asked before a waiting game is replaced (PLAN-081).
@@ -193,8 +209,8 @@ function useNav(first: Screen) {
   /** REP-140 A-08: a screen loaded on demand opens once its code is here (onDemand.tsx whenReady). */
   const show = (sc: Screen) => whenReady(ON_DEMAND[sc], () => setScreen(sc));
   const open = (p: PopupKind) => { fx.tap(); setPopup(p); };
-  const state: NavState = { screen, homeTab, popup, swap: !!swap, from };
-  return { ...state, swapAsk: swap, played, setScreen, setHomeTab, setPopup, setSwap, setFrom, go, show, open };
+  const state: NavState = { screen, homeTab, popup, swap: !!swap, from, edition };
+  return { ...state, swapAsk: swap, played, setScreen, setHomeTab, setPopup, setSwap, setFrom, setEdition, go, show, open };
 }
 type Nav = ReturnType<typeof useNav>;
 type Saves = ReturnType<typeof useSaves>;
@@ -222,7 +238,10 @@ function useRun(nav: Nav, saves: Saves, entry: OnlineEntry) {
   const toOnline = (mode: 'room' | 'public', code: string | undefined, back: Screen) => { track('mode_view', mode === 'room' ? 'private' : 'public'); entry.setMode(mode); entry.setJoinCode(code); nav.setFrom(back); nav.go('online'); };
   const toQuick = (back: Screen) => { track('mode_view', 'quick'); nav.setFrom(back); nav.go('quick'); };
   // PLAN-125: Computer and Pass & Play open their set-up page (asking first when a game against the computer waits).
-  const toSetup = (mode: 'computer' | 'phone', back: Screen) => orAsk('play', 'a new game', () => { track('mode_view', mode === 'phone' ? 'pass_and_play' : 'computer'); setSetup((s) => ({ ...s, mode })); nav.setFrom(back); nav.go('setup'); });
+  // PLAN-154: on the Dice Market's home the set-up starts a Dice Market game, and asks first about the one waiting there.
+  const toSetup = (mode: 'computer' | 'phone', back: Screen) => nav.edition === 'dice' ? orAsk('dice', 'a new Dice Market game', () => {
+    track('mode_view', mode === 'phone' ? 'pass_and_play' : 'computer'); setSetup((s) => ({ ...s, mode })); nav.setFrom(back); nav.go('setup');
+  }) : orAsk('play', 'a new game', () => { track('mode_view', mode === 'phone' ? 'pass_and_play' : 'computer'); setSetup((s) => ({ ...s, mode })); nav.setFrom(back); nav.go('setup'); });
   /** Leaves the game for Home, where it waits in its slot (a finished game is let go). */
   const leaveGame = () => {
     const g = saves.game;
@@ -247,6 +266,7 @@ function useRun(nav: Nav, saves: Saves, entry: OnlineEntry) {
     if (step.kind === 'closeSwap') nav.setSwap(null);
     else if (step.kind === 'closePopup') nav.setPopup(null);
     else if (step.kind === 'market') nav.setHomeTab('market');
+    else if (step.kind === 'dice') { fx.tap(); nav.setEdition('dice'); }
     else if (step.kind === 'exitApp') void CapApp.exitApp();
     else if (step.kind === 'leaveGame') leaveGame();
     else if (step.kind === 'screen') nav.setScreen(step.to);
@@ -260,7 +280,7 @@ type Run = ReturnType<typeof useRun>;
 
 function Main({ askFullscreen, onAsked }: { askFullscreen: boolean; onAsked: () => void }) {
   const entry = useOnlineEntry();
-  const nav = useNav(entry.invite ? 'online' : 'home');
+  const nav = useNav(entry.invite ? 'online' : 'home', firstEdition(!!entry.invite));
   const saves = useSaves();
   const run = useRun(nav, saves, entry);
   const { screen } = nav;
@@ -310,11 +330,13 @@ function Main({ askFullscreen, onAsked }: { askFullscreen: boolean; onAsked: () 
     // PLAN-125: the one-page set-up for Computer or Pass & Play; its back arrow returns to where it was opened from.
     case 'setup':
       return (
-        <LocalSetup key={run.setup.mode} mode={run.setup.mode} days={run.setup.days} onBack={() => nav.go(nav.from)}
+        <LocalSetup key={`${run.setup.mode}-${nav.edition}`} mode={run.setup.mode} days={run.setup.days} edition={nav.edition} onBack={() => nav.go(nav.from)}
           onStart={(c, d) => { run.setSetup((s) => ({ ...s, days: d })); run.start(c); }} />
       );
     case 'trophies': return <trophyScreen.Screen onBack={toHome} />;
     case 'wardrobe': return <Wardrobe onBack={toHome} />;
+    // PLAN-154: the Dice Market's How to play (the owner's sheet).
+    case 'guide': return <HowTo dice onDone={toHome} />;
     default: break;
   }
   return <OverHome nav={nav} saves={saves} run={run} askFullscreen={askFullscreen} onAsked={onAsked} />;
@@ -384,6 +406,19 @@ function HomeBody({ nav, saves, run }: { nav: Nav; saves: Saves; run: Run }) {
         onStart={kind === 'sprint' ? run.orAsk('sprint', 'the Sprint', () => run.startSprint()) : run.orAsk('daily', 'the Daily market', run.startDaily)} />
     );
   }
+  if (nav.edition === 'dice') {
+    // PLAN-154: the Dice Market's home. Only its own game (slot 'dice') is on it; Classic is one icon away.
+    return (
+      <DiceHome game={games.dice ?? null} notice={saves.notice}
+        onContinue={() => run.resume('dice')}
+        onNewGame={() => { run.setContSlot('dice'); nav.open('newgame'); }}
+        onComputer={run.toSetup('computer', 'home')}
+        onOnePhone={run.toSetup('phone', 'home')}
+        onGuide={() => whenReady(howTo, () => nav.go('guide'))}
+        onClassic={() => { fx.tap(); nav.setEdition('classic'); }}
+        onSettings={() => nav.go('settings')} />
+    );
+  }
   if (nav.screen === 'play') {
     return <PlayMenu onBack={toHome} onQuick={() => run.toQuick('play')} onRoom={() => run.toOnline('room', undefined, 'play')} onComputer={run.toSetup('computer', 'play')} onOnePhone={run.toSetup('phone', 'play')} />;
   }
@@ -411,6 +446,7 @@ function HomeBody({ nav, saves, run }: { nav: Nav; saves: Saves; run: Run }) {
       onSettings={() => nav.go('settings')}
       room={openMatch()}
       onRoom={(code) => run.toOnline('room', code, 'home')}
+      onDice={() => { fx.tap(); nav.setEdition('dice'); }}
     />
   );
 }
@@ -421,17 +457,17 @@ function HomeBody({ nav, saves, run }: { nav: Nav; saves: Saves; run: Run }) {
  * screen, or back to the Play page), the entry is added again for the next Back.
  */
 function useBackButtons(nav: NavState, apply: (step: BackStep) => void) {
-  const latest = useLatest({ nav: { screen: nav.screen, homeTab: nav.homeTab, popup: nav.popup, swap: nav.swap, from: nav.from }, apply });
+  const latest = useLatest({ nav: { screen: nav.screen, homeTab: nav.homeTab, popup: nav.popup, swap: nav.swap, from: nav.from, edition: nav.edition }, apply });
   useEffect(() => {
     const sub = CapApp.addListener('backButton', () => latest.current.apply(androidBack(latest.current.nav)));
     return () => { void sub.then((h) => h.remove()); };
   }, [latest]);
   const away = isAway(nav);
-  const { screen, popup, swap, homeTab } = nav;
+  const { screen, popup, swap, homeTab, edition } = nav;
   useEffect(() => {
     if (away) pushAway();
     else popAway();
-  }, [away, screen, popup, swap, homeTab]);
+  }, [away, screen, popup, swap, homeTab, edition]);
   useEffect(() => {
     const onPop = () => {
       if (backNav.skip) { backNav.skip = false; return; }

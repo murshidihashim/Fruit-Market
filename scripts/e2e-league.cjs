@@ -17,6 +17,8 @@ const path = require('path');
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+  await page.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -110,6 +112,8 @@ const path = require('path');
 
   // ---------- PLAN-118: a short stage from its starting step to its result ----------
   const short = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+  await short.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
   short.on('pageerror', (e) => errors.push(String(e)));
   short.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await short.addInitScript(() => {

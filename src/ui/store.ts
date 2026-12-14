@@ -63,14 +63,15 @@ interface SaveEnvelope { v: number; rules: number; ai?: number; game: GameState 
  * Online matches have no slot: their room keeps them ("Back to room"). Each slot holds the same envelope the single save
  * held (SaveEnvelope), under its own key.
  */
-export type SaveSlot = 'play' | 'league' | 'daily' | 'sprint';
-export const SAVE_SLOTS: readonly SaveSlot[] = ['play', 'league', 'daily', 'sprint'];
+export type SaveSlot = 'play' | 'league' | 'daily' | 'sprint' | 'dice';
+/** PLAN-154: `dice` holds the Dice Market's game (the game the app opens on), apart from the classic game's slots. */
+export const SAVE_SLOTS: readonly SaveSlot[] = ['play', 'league', 'daily', 'sprint', 'dice'];
 /** The key a slot is kept under. The single save of 1.28.0 and earlier was "fm.save" (K.save). */
 export const slotKey = (slot: SaveSlot): string => `${K.save}.${slot}`;
 
 /** The slot a game belongs to, from its set-up: a Sprint, a Daily market, a League stage, otherwise a Play game
  *  (modes.ts, REP-140 A-06). */
-export const slotOf = (cfg: Pick<GameConfig, 'daily' | 'sprint' | 'league'>): SaveSlot => slotOfKind(kindOf(cfg));
+export const slotOf = (cfg: Pick<GameConfig, 'daily' | 'sprint' | 'league' | 'dice'>): SaveSlot => (cfg.dice ? 'dice' : slotOfKind(kindOf(cfg)));
 
 const notices: string[] = [];
 
@@ -119,6 +120,16 @@ export function migrateOldSave(): void {
   write(K.save, null);
 }
 
+/** PLAN-154: a Dice Market game saved before the mode had its own slot sits in `play`; it moves to `dice` (where its
+ *  versions are checked as usual), unless `dice` already holds a game. Safe to call again. */
+export function moveDiceSave(): void {
+  const raw = readRaw(slotKey('play'));
+  const game = raw === null ? null : gameIn(raw);
+  if (!raw || !game?.config.dice) return;
+  if (readRaw(slotKey('dice')) === null) writeRaw(slotKey('dice'), raw);
+  write(slotKey('play'), null);
+}
+
 /**
  * A slot's saved game, if it can be resumed. Saves from different rules are set aside (a game must finish under the
  * rules it started with), and unreadable saves are dropped instead of crashing. An ordinary game from older computer
@@ -128,6 +139,7 @@ export function migrateOldSave(): void {
  */
 export function loadGame(slot: SaveSlot): GameState | null {
   migrateOldSave();
+  moveDiceSave();
   const raw = readRaw(slotKey(slot));
   if (!raw) return null;
   let data: unknown;
@@ -138,7 +150,7 @@ export function loadGame(slot: SaveSlot): GameState | null {
   const inner = env && typeof env === 'object' && 'game' in env ? env.game : data;
   const players = looksLikeGame(inner) && inner.config ? inner.config.players : [];
   const humans = players.filter((p) => p.kind === 'human').length;
-  const what = slot === 'play' && humans > 0 ? kindSentence(kindOf({ players })) : slotSentence(slot);
+  const what = slot === 'dice' ? 'Dice Market game' : slot === 'play' && humans > 0 ? kindSentence(kindOf({ players })) : slotSentence(slot);
   if (env && typeof env === 'object' && 'game' in env && typeof env.v === 'number') {
     const game = looksLikeGame(env.game) && env.game.config ? env.game : null;
     // A game that is not this slot's mode (never written so) cannot be read here.

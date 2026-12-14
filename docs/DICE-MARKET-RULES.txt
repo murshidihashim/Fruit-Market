@@ -1,0 +1,491 @@
+FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
+Game version 1.43.0 with the rules of PLAN-153 (Dice Market version 9; the standard game's rules
+version stays 20). Made by scripts/dice-rules-text.ts from the game's own code: every number and
+card below is what the app plays. The standard game (online, Daily market, Market League) has its
+own rules in RULES.md.
+
+Game design by Murshidi bin Md Hashim.
+
+====================================================================================================
+1. THE GAME IN ONE PARAGRAPH
+====================================================================================================
+
+2 to 6 fruit stalls compete for 7 days. Every day each stall buys fruit at the Wholesale Market,
+where every piece is a die whose number is the days it has left. Customers come to the market
+wanting certain fruits; stalls put their dice on the customers they want to serve, then each sets
+one secret price per fruit. Customers buy the dice at the lowest price first. The stall that sold
+the most dice to a customer whose order is filled keeps that customer's card and its stars. Twice a
+game a big standing order is put up for secret bidding. At the end every whole $10 left is one more
+star. Most stars wins.
+
+====================================================================================================
+2. GOAL AND END OF THE GAME
+====================================================================================================
+
+  - The game lasts 7 days and ends after the rush and evening of Day 7.
+  - Score = the stars on the customer cards and standing-order cards you kept, plus 1 star for every
+    whole $10 of cash you have left at the end.
+  - Level on stars: the most cash left over after that (the dollars under $10) wins. Still level:
+    the win is shared.
+  - Dice left on your rack at the end are worth nothing. Upgrades are worth nothing at the end. Cash
+    counts only at the end.
+
+====================================================================================================
+3. SET-UP
+====================================================================================================
+
+  - Players: 2 to 6 stalls, people and computers in any mix (games against the computers and Pass &
+    Play; the mode is not played online).
+  - Three switches, all On to begin with: perks with favour cards, upgrades (sold on the evenings of
+    Day 3 and Day 6), and Market Days with standing orders.
+  - Shopkeepers: each stall picks one of eight shopkeepers; each brings one perk for the whole game
+    (section 12). No two stalls hold the same perk.
+  - Starting cash goes by place in Day 1's buying order: first $10, second $11, third $12, fourth
+    $12, fifth $13, sixth $13 (Nest Egg: $3 more).
+  - Day 1's buying order is drawn at random.
+  - Decks: 48 customer cards, 20 lorry cards, 20 event cards, 8 standing-order cards, and a favour
+    deck of 10 (section 13). Each is shuffled.
+  - A Dice Market game sends no match record, is not counted in the stall's records and earns no
+    stamps. A game left unfinished under older rules of the mode starts again.
+
+====================================================================================================
+4. FRUIT IS DICE
+====================================================================================================
+
+A piece of fruit is a die on your rack. Its number is the days it has left. Every night every die
+drops by one; a die at 1 is gone the next morning (it spoils).
+
+Fruit       Arrives showing  Fresh       Okay  Soft  Green (cannot be sold)
+----------  ---------------  ----------  ----  ----  ----------------------
+Blueberry   3                3           2     1     -
+Watermelon  4                4, 3        2     1     -
+Apple       6                6, 5, 4, 3  2     1     -
+Mango       5                3           2     1     5, 4
+
+  - Fresh is 3 or more, Okay is 2, Soft is 1. A mango arrives Green and needs two nights before it
+    can be sold.
+  - A rack holds 8 dice (10 with a Handcart).
+  - Hidden racks: your rack is yours to see. The other stalls see only how many dice it holds.
+    Everyone sees the Wholesale Market, every purchase as it is made, every stall's cash, stars,
+    perk and upgrades, and every die once it is placed on a customer. In Pass & Play the phone
+    covers the rack of the person whose turn it is until they tap it.
+
+====================================================================================================
+5. A DAY, STEP BY STEP
+====================================================================================================
+
+Morning, standing-order bid (Market Days only), buying, offer, price, rush, evening, night.
+
+5.1 Morning
+-----------
+
+  1. The event card is turned (from Day 2; Day 1 has none). See section 10.
+  2. On a Market Day (Day 3 and Day 6) the standing order is turned (section 9).
+  3. Health Inspector days: $1 for each Soft die on your rack, never more than your cash.
+  4. Top-up: from Day 2, a stall with less than $4 is brought up to $4. A stake standing on an order
+     counts as cash it has.
+  5. The lorry unloads at the Wholesale Market (section 6).
+  6. Buying order: from Day 2 the stall with the least cash in hand buys first (a stake on an order
+     is not in hand) and the others follow round the table. Nest Egg buys first on Day 3; a Priority
+     card played the evening before goes ahead of both.
+
+5.2 Buying
+----------
+
+  - In buying order each stall takes one whole turn and may buy up to 4 dice (5 with a Handcart, 1
+    more with Big Basket) while it has rack space and cash.
+  - Everything bought is public. Fruit nobody buys is taken away at night: each morning the market
+    holds only that day's lorry load (exception: Lorry Breakdown).
+  - Today's walk-in customers lie face down while stalls buy. A card back shows which fruits the
+    card wants, not how many, how fresh, the price or the stars. They turn face up when buying ends.
+    A walk-in you were shown (Sharp Ears, Gossip, Scout) stays face up for you.
+  - Favour cards Free Fruit, Fridge and Scout are played in your buying turn.
+
+5.3 Offer
+---------
+
+  - Each stall takes ONE turn, in reverse buying order: today's last buyer first, the first buyer
+    last.
+  - In its turn a stall places every die it wants to offer, on as many customers as it likes, then
+    says it is Done. Until then it may take back the die it placed last (and the one before that,
+    and so on). Once Done, its dice stay where they are, and each serves that customer only.
+  - A die must be ripe and of a freshness the customer takes; a stall can never place more dice of a
+    fruit than the customer wants. A stall with no die it could place is done by itself.
+  - Several stalls may offer to the same customer, and a stall may offer to several customers. Every
+    placement is public: a placed die shows its fruit and number to all. A placed die is still its
+    stall's own until sold.
+
+5.4 Price
+---------
+
+  - Every stall with at least one die placed sets, in secret, ONE whole-dollar price for each fruit
+    kind it placed today, and for no other. The same price holds for every customer it offered that
+    fruit to.
+  - A price is at least $1 and at most the highest price, among the customers it placed that fruit
+    on, that a card pays today for one die of it (the event's change included; a guest's price is
+    fixed).
+  - When every price is in, all are turned over together. No changes after that.
+  - Too dear: a customer never pays more than their own card's price for a die. A stall's dice of a
+    fruit priced above what a customer pays are not bought by that customer and go back to the rack.
+
+5.5 Rush
+--------
+
+  - The customers are settled one at a time, in row order (the regular, the walk-ins in the order
+    they were drawn, then a guest; a standing order due today last).
+  - For each fruit on the card the customer takes as many dice as it wants from ALL eligible dice
+    placed on it, whichever stall placed them, in this order:
+     1. the lowest price (the cheapest);
+     2. the highest number (the freshest);
+     3. the Haggler perk;
+     4. the earlier place in today's buying order.
+  - Each die bought leaves its stall's rack and pays that stall its own price. Juice Bar: +$1 for
+    each Okay or Soft die sold. Premium Display: +$1 for the first Fresh die each customer buys from
+    you (never from a guest). Both are paid on top and are not part of the price the customer
+    compares.
+  - Every die not bought goes back to its stall's rack (and still ages tonight).
+  - The card: if the dice bought fill every piece on the card, the stall that sold the MOST dice to
+    that customer keeps the card and its stars (and the Tip Jar tip and a favour card). Level on
+    dice sold: the higher total of the numbers on the dice it sold; then the lower total it was
+    paid; then the LATER place in today's buying order.
+  - A card not filled in full pays each die sold and gives no stars; it is discarded.
+
+Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4
+and a 3 and priced watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. The customer
+takes Kiki's two 2s (the cheapest), then Raj's 4. Kiki is paid $8, Raj $5; Rosa's dice go back. Kiki
+sold the most, so she keeps the card and its stars.
+
+5.6 Evening and night
+---------------------
+
+  - Evening: play evening favour cards (Gossip, Priority). On the evenings of Day 3 and Day 6 each
+    stall may build one upgrade (section 11). Shade Cloth names tonight's fruit. Sharp Ears looks at
+    tomorrow's walk-ins.
+  - Night: every die drops by one (Heatwave: two; Monsoon: none). Green mangoes ripen after two
+    nights (one with a Ripening Room). Dice at the market are taken away.
+  - Pasar Malam nights: after the rush the night hawker pays $3 for ONE die of each fruit a stall
+    offered today and did not sell (its oldest).
+
+====================================================================================================
+6. THE WHOLESALE MARKET AND THE LORRIES
+====================================================================================================
+
+Each day's lorry brings the load printed on its card for the number of stalls, as the day's event
+changes it, and 1 more blueberry, 1 more watermelon, 1 more apple, 0 more mango (a fruit the lorry
+does not carry stays away). Dice arrive at the freshest number; the Seconds Lorry brings Okay dice;
+a mango is bought Green. Exceptions: on a Lorry Breakdown yesterday's unsold dice are still there,
+one step older; a Mango Windfall's extra mangoes arrive ripe.
+
+What a die costs (an event may add or take off $1; a Bargain Hunter's first die of the day costs $1
+less; never below $1):
+
+Fruit       Fresh  Okay  Soft  Green
+----------  -----  ----  ----  -----
+Blueberry   $2     $1    $1    -
+Watermelon  $3     $2    $1    -
+Apple       $3     $2    $1    -
+Mango       $4     $3    $2    $4
+
+The lorry cards, as a Dice Market unloads them with no event (blueberry/watermelon/apple/mango, by
+number of stalls):
+
+Lorry                      2 stalls  3 stalls  4 stalls  5 stalls  6 stalls
+-------------------------  --------  --------  --------  --------  ---------
+Blueberry Lorry            5/2/2/1   7/3/2/1   9/4/3/1   11/4/4/2  14/5/4/2
+Watermelon Lorry           2/5/2/1   3/7/3/1   4/9/3/2   4/11/4/2  5/14/4/3
+Apple Lorry                3/2/5/1   3/3/6/1   4/4/8/1   5/4/10/2  6/5/13/2
+Highland Apples            2/2/6/0   2/2/7/0   2/2/10/0  3/3/12/0  3/3/15/0
+Mango Lorry                3/3/2/5   3/3/2/6   4/4/2/9   5/4/3/11  6/6/3/14
+Mango Growers              3/3/3/4   4/4/3/5   5/4/4/6   5/5/5/8   7/6/6/11
+Mango Season               3/2/2/4   3/3/3/6   5/4/3/8   6/4/4/10  8/5/4/13
+Berries and Melons         4/5/2/1   5/6/2/1   8/7/2/1   9/9/3/2   11/12/3/2
+Melons and Mangoes         2/4/2/4   2/5/2/5   3/8/2/6   3/8/3/8   4/11/3/11
+Berries and Apples         4/2/4/1   5/3/5/1   7/3/7/1   9/4/8/2   11/4/10/2
+Apples and Mangoes         2/2/4/4   2/3/4/5   3/3/7/6   3/4/7/8   4/4/9/11
+Mixed Basket               3/3/3/2   4/4/3/2   5/5/5/3   6/6/5/5   7/7/7/7
+Even Load                  4/3/3/2   4/4/4/3   6/5/4/4   6/6/5/5   9/8/6/6
+Farmer's Choice            3/3/3/3   4/4/4/3   5/6/4/4   6/6/5/5   7/8/6/8
+Kampung Lorry              4/4/0/3   5/4/0/3   6/6/0/5   7/7/0/6   10/9/0/8
+Small Load                 2/2/2/1   3/3/3/1   4/3/3/2   4/4/4/2   5/5/4/3
+Short Load                 3/2/2/1   3/3/2/1   4/3/2/1   4/4/3/2   6/4/3/2
+Convoy                     4/4/4/2   6/5/5/4   7/7/6/6   9/8/8/7   10/10/9/9
+Overstock                  4/4/4/1   5/5/5/2   6/7/7/3   7/8/9/4   9/11/11/4
+Seconds Lorry (Okay dice)  4/4/3/1   4/4/4/2   6/5/5/3   6/7/6/4   9/9/7/4
+
+Tomorrow's lorry is shown the evening before.
+
+====================================================================================================
+7. CUSTOMERS
+====================================================================================================
+
+  - Customers a day, before events: 2 at 2 stalls, 2 at 3 stalls, 3 at 4 stalls, 4 at 5 stalls, 5 at
+    6 stalls (one for each stall, 1 fewer from 3 stalls). One is the regular, shown the day before;
+    the others are walk-ins.
+  - Events add or remove walk-ins scaled per 3 stalls (round up). The row never holds more than the
+    number of stalls plus 2; a guest joins the end even then.
+  - The first 2 days have no customer who wants a mango (every mango arrives Green).
+  - Freshness: Premium customers take Fresh dice only; Everyday take Fresh or Okay; Bargain take any
+    die.
+  - Stars on a card: 1 to start; +1 for a big order (four or more pieces, or three of one kind); +1
+    for two or more mangoes; +1 for a Premium card; never more than 3. Guests: Gym Club 1, Wedding
+    Caterer 1, Bakery 1, Hotel Chef 2, Influencer 2.
+  - Prices: every card pays the mode's own price for each die (blueberry $5 to $6, watermelon $6 to
+    $7, apple $6 to $7, mango $8 to $10). A guest pays a fixed blueberry $7, watermelon $8, apple
+    $8, mango $12 for each die.
+  - A card a stall has won never comes back; the others are shuffled again when the deck runs out.
+    If no card is left, the day has fewer customers.
+
+The 48 customer cards (card name as the player sees it, then the code name; price per die in this
+mode):
+
+Customer           Code        Wants                                   Freshness              Stars
+-----------------  ----------  --------------------------------------  ---------------------  -----
+Cowboy Jack        John        2 apple at $6 + 2 watermelon at $6      Everyday (Fresh/Okay)  2
+Bobby Books        Robert      3 blueberry at $5 + 1 mango at $9       Everyday (Fresh/Okay)  2
+Dr Bubbles         Daniel      2 apple at $7 + 1 mango at $9           Everyday (Fresh/Okay)  1
+Rara Jenab         Rara Jenab  2 mango at $9 + 1 blueberry at $6       Premium (Fresh only)   3
+Zara Zapp          Aisyah      3 watermelon at $7                      Everyday (Fresh/Okay)  2
+Ravi Rocket        Ravi        2 mango at $10 + 1 apple at $7          Premium (Fresh only)   3
+Coral Mei          Mei Ling    2 blueberry at $5 + 2 watermelon at $6  Bargain (any)          2
+Postman Pip        Farid       3 apple at $6                           Bargain (any)          2
+Madam Siti         Siti        2 watermelon at $6 + 1 mango at $8      Everyday (Fresh/Okay)  1
+Magic Kumar        Kumar       2 watermelon at $6 + 2 blueberry at $5  Bargain (any)          2
+Rockstar Grace     Grace       2 apple at $6 + 1 mango at $8           Bargain (any)          1
+Professor Pebble   Hafiz       3 blueberry at $5                       Bargain (any)          2
+Inspector Wei      Wei Jie     2 apple at $6 + 1 watermelon at $6      Bargain (any)          1
+Miss Marigold      Nurul       3 watermelon at $7                      Everyday (Fresh/Okay)  2
+Dr Priya           Priya       2 apple at $7 + 2 blueberry at $6       Everyday (Fresh/Okay)  2
+Captain Ahmad      Ahmad       3 mango at $9                           Premium (Fresh only)   3
+Lola Lens          Sarah       2 mango at $9 + 1 blueberry at $5       Everyday (Fresh/Okay)  2
+Grandpa Tan        Tan         2 apple at $6 + 1 watermelon at $6      Everyday (Fresh/Okay)  1
+Miss Cha-Cha       Lina        2 mango at $10 + 1 apple at $7          Premium (Fresh only)   3
+Sleepy Zul         Zul         2 blueberry at $5 + 2 watermelon at $7  Everyday (Fresh/Okay)  2
+Anna the Artist    Anna        3 mango at $9                           Premium (Fresh only)   3
+Otto Oddjob        Vijay       2 blueberry at $6 + 2 apple at $7       Everyday (Fresh/Okay)  2
+Mina Moss          Hui Min     3 watermelon at $7                      Everyday (Fresh/Okay)  2
+Firefighter Osman  Osman       2 watermelon at $6 + 2 apple at $6      Everyday (Fresh/Okay)  2
+Marina Wen         Jia Wen     2 mango at $9 + 1 apple at $6           Everyday (Fresh/Okay)  2
+DJ Rizal           Rizal       3 blueberry at $6 + 1 watermelon at $7  Everyday (Fresh/Okay)  2
+Devi Bloom         Devi        3 mango at $10                          Premium (Fresh only)   3
+Marcus Hook        Marcus      3 apple at $6 + 1 blueberry at $5       Everyday (Fresh/Okay)  2
+Professor Fatimah  Fatimah     2 watermelon at $6 + 2 blueberry at $5  Everyday (Fresh/Okay)  2
+Benny Bell         Ben         3 watermelon at $7                      Everyday (Fresh/Okay)  2
+Akira Swift        Yuki        2 mango at $9 + 1 apple at $7           Everyday (Fresh/Okay)  2
+Hadi Hammer        Hadi        3 blueberry at $5                       Everyday (Fresh/Okay)  2
+Baker Lakshmi      Lakshmi     3 apple at $6 + 1 watermelon at $6      Everyday (Fresh/Okay)  2
+Kenji Kaze         Kenji       2 mango at $9 + 2 blueberry at $5       Everyday (Fresh/Okay)  3
+Herbalist Mira     Mira        2 mango at $9 + 1 apple at $7           Everyday (Fresh/Okay)  2
+Uncle Hock Seng    Hock Seng   3 apple at $6 + 1 watermelon at $7      Everyday (Fresh/Okay)  2
+Coach Aiman        Aiman       3 apple at $6                           Everyday (Fresh/Okay)  2
+Busker Bala        Bala        2 blueberry at $5 + 1 watermelon at $7  Everyday (Fresh/Okay)  1
+Trader Chong       Chong       2 watermelon at $6 + 1 apple at $6      Bargain (any)          1
+Chef Dayang        Dayang      2 watermelon at $7 + 1 blueberry at $6  Premium (Fresh only)   2
+Nurse Esther       Esther      2 apple at $6 + 1 mango at $9           Everyday (Fresh/Okay)  1
+Farmer Faizal      Faizal      4 blueberry at $5                       Everyday (Fresh/Okay)  2
+Driver Gopal       Gopal       3 watermelon at $6                      Bargain (any)          2
+Teacher Hana       Hana        2 watermelon at $7 + 1 mango at $9      Everyday (Fresh/Okay)  1
+Captain Ismail     Ismail      2 mango at $9 + 2 watermelon at $6      Everyday (Fresh/Okay)  3
+Pastry Joyce       Joyce       2 apple at $7 + 2 blueberry at $6       Premium (Fresh only)   3
+Kamal the Tailor   Kamal       2 blueberry at $5 + 2 apple at $6       Everyday (Fresh/Okay)  2
+Auntie Leela       Leela       3 blueberry at $5 + 1 mango at $9       Everyday (Fresh/Okay)  2
+
+Stars in the deck: 9 cards of 1 star, 30 of 2, 9 of 3.
+
+====================================================================================================
+8. WHO BUYS FIRST, AND OTHER TIES
+====================================================================================================
+
+  - Buying order: section 5.1, step 6.
+  - A die in the rush: lowest price, then highest number, then Haggler, then earlier buyer (section
+    5.5).
+  - A customer card: most dice sold, then higher total of numbers sold, then lower total paid, then
+    the LATER buyer.
+  - A standing-order bid: the stall with fewer stars, then the earlier buyer.
+  - The game: most stars, then the most cash left over under $10, then shared.
+
+====================================================================================================
+9. MARKET DAYS AND STANDING ORDERS
+====================================================================================================
+
+  - Day 3 and Day 6 are Market Days; the lorry still comes. In the morning the next card of the
+    order deck (8 cards: 2 for each fruit) is turned over.
+  - It wants dice of one fruit, Fresh or Okay: 3 at 2 stalls, 3 at 3 stalls, 4 at 4 stalls, 5 at 5
+    stalls, 5 at 6 stalls.
+  - It is due 2 days later, or on the last day if that comes first: Day 3's order is due on Day 5,
+    Day 6's on Day 7.
+  - A mango order is passed over (put under the deck, the next card turned) on Day 6, because a
+    Green mango needs two nights, and whenever today's lorry brings fewer mangoes than the order
+    wants.
+
+Order       Cards                           Highest bid a die  Dearest customer card  Stake  Stars
+----------  ------------------------------  -----------------  ---------------------  -----  -----
+Blueberry   School Canteen, Smoothie Stand  $9                 $6                     $2     2
+Watermelon  Beach Resort, Company Picnic    $10                $7                     $3     2
+Apple       Pie Factory, Cider Press        $10                $7                     $3     2
+Mango       Airline Caterer, Royal Banquet  $13                $10                    $4     3
+
+The highest bid is $3 above the dearest customer card for the fruit (and above a guest), so winning
+an order can pay more for a die than any customer (PLAN-153).
+
+  - Bid: before anyone buys, every stall with the stake in cash names in secret a whole-dollar price
+    for one die, from $1 to the highest bid, or passes. A stall without the stake has passed (cash
+    is public). Who is bidding and who has passed is public; prices are secret. A stall may change
+    its bid while another is still deciding.
+  - The lowest bid wins. Level bids: the stall with fewer stars, then the earlier place in today's
+    buying order. The winner puts the stake down at once. Then every bid is shown. If nobody bids,
+    the order is gone.
+  - Deliver: on the due day the order is one more card at the end of the row, extra to the
+    customers. Only its holder may place dice on it, in its Offer turn: ripe Fresh or Okay dice of
+    its fruit, never more than it wants. Order dice get no price in the Price step and no rival can
+    take the order.
+  - Settle (after the last customer): each die delivered is paid the winning bid, whatever the day's
+    event; no Juice Bar tip and no Premium Display bonus. Every die the order wanted: the stake
+    comes back and the holder keeps the order card with its stars (no Tip Jar, no favour card).
+    Fewer, or none: cash for the dice delivered, no stars, and the stake is lost.
+
+====================================================================================================
+10. EVENT CARDS
+====================================================================================================
+
+One event a day from Day 2. All 20 are in the deck. Each plays as printed, for dice, with these Dice
+Market rules:
+
+  - Lorry Breakdown: no lorry. The dice nobody bought yesterday are still at the market, one step
+    older, at that freshness's price.
+  - Price Controls: every customer card pays $1 less for each die today (never below $1; not a
+    guest, not an order).
+  - Health Inspector: before buying, $1 for each Soft die on the rack, never more than the stall's
+    cash. Never on the last day.
+  - The five guests pay the guest prices of section 7. No price a customer pays for a die falls
+    below $1.
+  - Pasar Malam: after the rush the night hawker pays $3 for ONE die of each fruit a stall offered
+    today and did not sell (its oldest).
+  - Walk-in changes are per 3 stalls, rounded up. Mango Craze is never Day 2's event.
+
+  🎉 Festival: Every customer pays $1 more for each die. Add 1 walk-in (2 at 4 to 6 stalls). The row
+      still holds at most the number of stalls plus 2.
+  💪 Superfood Trend: Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2
+      blueberries, Fresh or Okay, and pays $7 a blueberry (1 star).
+  📱 Mango Craze: Customers pay $2 more for each mango. Guest: the Influencer wants 1 mango, Fresh
+      only, and pays $12 a mango (2 stars).
+  🏨 Hotel Order: Guest: the Hotel Chef wants 1 apple, 1 watermelon, 1 blueberry, Fresh or Okay, and
+      pays $8 an apple, $8 a watermelon, $7 a blueberry (2 stars).
+  🔥 Heatwave: Customers pay $2 more for each watermelon. Tonight all fruit ages 2 steps.
+  🍎 Apple Blight: The lorry brings no apples. Customers pay $2 more for each apple.
+  🫐 Blueberry Glut: The lorry brings 1 extra blueberry for every 2 stalls (round up). Blueberries
+      cost $1 less to buy (never below $1). Customers pay $1 less for each.
+  🌾 Good Harvest: The lorry brings 1 extra of each fruit for every 4 stalls (round up). Every
+      customer pays $1 less for each die.
+  🐛 Bad Harvest: The lorry brings half of each fruit (round up). Every customer pays $1 more for
+      each die.
+  📈 Price Hike: Every die at the Wholesale Market costs $1 more today.
+  ⚖️ Price Controls: Every customer card pays $1 less for each die today (never below $1; not a
+      guest, not an order).
+  🕵️ Health Inspector: Before buying, pay $1 for each Soft die on your rack (never more than your
+      cash). Never on the last day.
+  🚚 Lorry Breakdown: No lorry today. The dice nobody bought yesterday are still at the market, one
+      step older.
+  🚌 Tourist Bus: Add 2 walk-ins (3 at 4 stalls, 4 at 5 or 6 stalls). The row still holds at most
+      the number of stalls plus 2.
+  🌧️ Monsoon Downpour: Remove 1 walk-in (2 at 4 to 6 stalls). No fruit ages tonight, at the stalls
+      or at the Wholesale Market.
+  🌰 Durian Season: Every die at the Wholesale Market costs $1 less (never below $1). Every customer
+      pays $1 less for each die.
+  💍 Kenduri: Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays $8 a
+      watermelon (1 star).
+  🥭 Mango Windfall: The lorry brings 1 extra ripe mango for every 2 stalls (round up). Customers
+      pay $2 less for each mango.
+  🏮 Pasar Malam: After the rush, the night hawker pays $3 for ONE die of each fruit a stall offered
+      today and did not sell (its oldest).
+  🥧 Bake-Off: Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or
+      Okay, and pays $8 an apple (1 star).
+
+====================================================================================================
+11. UPGRADES
+====================================================================================================
+
+  - Built on the evening of Day 3 and of Day 6 (one an evening), paid from cash. Each can be built
+    once; a stall has room for 2.
+  - In this mode: Juice Bar, Handcart, Premium Display, Ripening Room. The Order Book is out.
+
+  - Juice Bar ($6): +$1 on top of your price for each Okay or Soft die a customer or guest buys from
+    you. Each night up to 2 of your dice that would spoil become juice: $2 each.
+  - Handcart ($6): Buy up to 5 dice a day. Your rack holds 10.
+  - Premium Display ($5): When you win a customer, $1 extra for the FIRST Fresh die they buy from
+    you (never from a guest). Paid on top, not part of the price compared.
+  - Ripening Room ($4): Your Green mangoes ripen in 1 night instead of 2.
+
+====================================================================================================
+12. SHOPKEEPERS AND PERKS
+====================================================================================================
+
+  - Rosa, Haggler: Wins the third tie-break in the rush: a level price and a level number.
+  - Uncle Benny, Big Basket: Buy 1 extra die each day.
+  - Raj, Bargain Hunter: Your first die each day costs $1 less (never below $1).
+  - Ah Chen, Charmer: Start with 2 favour cards. Hold up to 4. Earn up to 2 a day.
+  - Kiki, Tip Jar: $2 for each whole customer card you fill (keep).
+  - Saleh, Nest Egg: Start with $3 more. Buy first on Day 3 (a Priority card goes ahead).
+  - Pak Din, Shade Cloth: Each night, name 1 fruit. Your dice of it don't age that night.
+  - Farah, Sharp Ears: Each evening, look at TWO of tomorrow's walk-ins (the first two not yet
+    seen). Once a day, a walk-in you have seen tips you $2 when you sell to them ($1 at 2 stalls).
+
+====================================================================================================
+13. FAVOUR CARDS
+====================================================================================================
+
+  - A deck of 10: 2 each of Gossip, Free Fruit, Priority, Scout, Fridge. Favoured Trade is out of
+    this mode.
+  - Draw one when you keep a whole customer card: at most 1 a day (Charmer 2); a hand holds at most
+    3 (Charmer 4).
+  - A hand is secret: the other stalls see how many cards a stall holds and that it drew one, never
+    which, until a card is played.
+
+  - Gossip (evening): Look at all of tomorrow's walk-ins. Only you see them.
+  - Free Fruit (your buying turn): Take 1 die from the Wholesale Market for free. It does not count
+    toward the dice you may buy today.
+  - Priority (evening): You buy first tomorrow. If several are played, the stall earliest in today's
+    line-up goes first; the others go back.
+  - Scout (your buying turn): Look at one of today's walk-ins. Everyone sees that you played it, not
+    what you saw.
+  - Fridge (your buying turn): Every ripe die on your rack becomes one step fresher. Green dice do
+    not change.
+
+====================================================================================================
+14. THE COMPUTER PLAYERS
+====================================================================================================
+
+Every level sees exactly the same public things a person sees; no level reads a hidden card or
+price. They differ in how well they use it:
+
+  - Easy: buys for today's customers only; reads a card back as an average card; prices between 60%
+    and 100% of the most it may ask when contested; bids for an order only when the bid leaves it a
+    $3 margin.
+  - Normal: also buys for tomorrow's regular; reads a card back from the cards still in the deck;
+    counts rivals' dice; knows the most dice wins a card; bids for an order with a $1 margin when at
+    least 50% sure of delivering.
+  - Hard: everything Normal does, and also buys spare dice for later days (a Green mango for the
+    cards two days out, a die likely to be wanted tomorrow), reads tomorrow's card backs, and weighs
+    each price against what each rival is likely to ask.
+  - Measured, 3 stalls with one of each level, 300 games: Hard won 54.5%, Normal 33.2%, Easy 12.3%.
+
+====================================================================================================
+15. NUMBERS AT A GLANCE
+====================================================================================================
+
+Setting                                       Value
+--------------------------------------------  ----------------------------------------------------------
+Days                                          7
+Starting cash by Day 1 buying place           $10, $11, $12, $12, $13, $13
+Cash per end star                             $10
+Morning top-up                                to $4
+Dice bought a day                             4 (Handcart 5, Big Basket +1)
+Rack                                          8 (Handcart 10)
+Customers a day                               one a stall, 1 fewer from 3 stalls; row at most stalls + 2
+Lowest price                                  $1
+Guest prices                                  blueberry $7, watermelon $8, apple $8, mango $12
+Standing order highest bid                    blueberry $9, watermelon $10, apple $10, mango $13
+Standing order stake                          blueberry $2, watermelon $3, apple $3, mango $4
+Standing order stars                          blueberry 2, watermelon 2, apple 2, mango 3
+Lorry extra dice                              blueberry 1, watermelon 1, apple 1, mango 0
+Juice Bar tip / Tip Jar / Pasar Malam hawker  $1 / $2 / $3
+

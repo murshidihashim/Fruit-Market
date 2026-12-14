@@ -110,6 +110,8 @@ function audit() {
   for (const [label, w, h] of SIZES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 });
     const page = await ctx.newPage();
+    // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+    await page.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
     page.on('pageerror', (e) => errors.push(`${label}: ${e}`));
     await page.addInitScript(() => localStorage.setItem('fm.settings', JSON.stringify({ sound: false, haptics: false, fast: true, tips: true })));
     await page.goto('file://' + path.resolve(file));

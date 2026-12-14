@@ -13,6 +13,8 @@ const [base = 'http://127.0.0.1:8787', out = '.'] = process.argv.slice(2);
     const ctx = await browser.newContext({ viewport: { width: 400, height: 820 }, deviceScaleFactor: 1 });
     await ctx.addInitScript(() => localStorage.setItem('fm.settings', JSON.stringify({ sound: false, haptics: false, fast: true })));
     const page = await ctx.newPage();
+    // PLAN-154: the app opens on the Dice Market; this run plays the Classic edition (its icon on that home).
+    await page.addInitScript(() => { try { sessionStorage.setItem('fm.edition', 'classic'); } catch { /* no storage: the run starts on the Dice Market */ } });
     const frames = [];
     const errors = [];
     const consoleLog = [];

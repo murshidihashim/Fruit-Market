@@ -1,6 +1,5 @@
-// How to play: the Dice Market's own page. The seven pages of the book (HowToBook.tsx) teach the standard game; a Dice
-// Market plays by other steps (Offer, Price, Rush) and another goal (stars), so the book opened from a Dice Market
-// game shows this page, and the book's first page links to it. Words only, after RULES.md's "Dice Market" section;
+// How to play, the Dice Market's full rules: every detail, under the owner's one-page sheet (DiceGuide.tsx, PLAN-154),
+// behind its "Every detail" button. Words only, after RULES.md's "Dice Market" section;
 // every number comes from the mode's own settings (engine DICE_RULES) and the fruit data, so the page cannot drift.
 import { FRUIT, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
@@ -15,8 +14,6 @@ const cost = (f: FruitId): string => `${FRUIT[f].name} $${R.cost[f].fresh} / $${
 const costToday = (f: FruitId): string => (FRUIT[f].unripeSlots ? `${FRUIT[f].name} $${R.cost[f].unripe} (arrives Green)` : `${FRUIT[f].name} $${R.cost[f].fresh} (Okay $${R.cost[f].okay})`);
 /** The stars of the guests an event brings, from the mode's settings. */
 const guests = Object.entries(R.cardVp).map(([name, vp]) => `${name} ${vp}`).join(', ');
-
-export const DICE_HOWTO_TITLE = 'Dice Market';
 
 /** "Day 3 and Day 6". */
 const dayList = (days: number[]): string => days.map((d) => `Day ${d}`).join(' and ');

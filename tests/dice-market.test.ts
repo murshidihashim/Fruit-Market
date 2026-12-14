@@ -18,6 +18,7 @@ import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
 import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/store';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 // PLAN-145 added two switches to the mode (hidden racks, one price per fruit: tests/dice-prices.test.ts). The tests in
 // this file are the rules both set-ups share and the one-price-per-customer rule with open racks (set-up A: both
@@ -1050,6 +1051,7 @@ describe('Dice Market 2.0: whole games played by the computers', () => {
 });
 
 describe('PLAN-148: nothing stays at the Wholesale Market overnight', () => {
+  useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   /** The game's own rules (no set-up of this file). */
   const shipped = (n: number, seed: number, over: Partial<GameConfig> = {}) => config(n, seed, { ...over, diceRules: undefined });
   /** The game's own rules with the one switch back: dice stay at the market, as before PLAN-148. */
@@ -1204,7 +1206,8 @@ describe('Dice Market 2.0: a game saved under the trial\'s rules', () => {
     old.players.forEach((p) => { delete p.cards; });
     return old;
   };
-  const save = (g: GameState) => mem.set(slotKey('play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
+  // PLAN-154: a Dice Market game has its own slot.
+  const save = (g: GameState) => mem.set(slotKey(g.config.dice ? 'dice' : 'play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
   it('is recognised: in progress and without the 2.0 mark', () => {
     const now = beginBuying(newGame(person(config(3, 7))));
     expect(staleDiceGame(now)).toBe(false);
@@ -1215,18 +1218,18 @@ describe('Dice Market 2.0: a game saved under the trial\'s rules', () => {
   it('in progress, it is dropped cleanly when the app loads it, with a notice', () => {
     store();
     save(trial(beginBuying(newGame(person(config(3, 7))))));
-    expect(loadGame('play')).toBeNull();
-    expect(mem.has(slotKey('play'))).toBe(false);
+    expect(loadGame('dice')).toBeNull();
+    expect(mem.has(slotKey('dice'))).toBe(false);
     expect(consumeSaveNotice()).toMatch(/older rules/);
   });
   it('a Dice Market 2.0 game, a finished trial game and a standard game still load', () => {
     store();
     const now = beginBuying(newGame(person(config(3, 7))));
     save(now);
-    expect(loadGame('play')).toEqual(now);
+    expect(loadGame('dice')).toEqual(now);
     const finished = { ...trial(now), phase: 'over' as const };
     save(finished);
-    const back = loadGame('play');
+    const back = loadGame('dice');
     expect(back).toEqual(finished);
     // a finished trial game still ranks (no stars anywhere: by cash)
     expect(winners(back!).length).toBeGreaterThanOrEqual(1);

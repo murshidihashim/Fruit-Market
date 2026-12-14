@@ -60,7 +60,7 @@
     "evidence": "Owner, 2026-12-14: \"build PLAN-151, keep 2 stalls as is, keep 10\" (after the REP-176 draft: build PLAN-151; 2-stall tables keep 2 customers a day; cash stays $10 a star). Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-14"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-150, claude/dice-pooled-offers fb2fb6e)",
   "reports": [
     "REP-176",
@@ -81,5 +81,5 @@
   "playerNotes": [
     "Customers pay more for each die, but there is one customer fewer a day: more stalls go after the same customer, so your price matters"
   ],
-  "release": "1.43.0 (candidate)"
+  "release": "1.43.0"
 }

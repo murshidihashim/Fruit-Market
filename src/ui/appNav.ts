@@ -6,7 +6,13 @@ import type { SaveSlot } from './store';
 
 // PLAN-125: 'setup' is the one-page set-up for Computer or Pass & Play (Setup.tsx); 'quick' the Quick Match set-up and
 // wait, 'online' the Private Room (Online.tsx).
-export type Screen = 'home' | 'play' | 'game' | 'settings' | 'online' | 'quick' | 'setup' | 'trophies' | 'wardrobe' | 'league' | 'intro';
+// PLAN-154: 'guide' is the Dice Market's How to play (DiceGuide.tsx).
+export type Screen = 'home' | 'play' | 'game' | 'settings' | 'online' | 'quick' | 'setup' | 'trophies' | 'wardrobe' | 'league' | 'intro' | 'guide';
+/**
+ * PLAN-154: which game the app's home is. The app opens on the Dice Market ('dice'); the Classic Fruit Market
+ * ('classic') is a separate edition behind one icon on that home, with its own home (Home.tsx) and everything in it.
+ */
+export type Edition = 'dice' | 'classic';
 export type PopupKind = 'newgame' | 'account';
 
 /**
@@ -15,19 +21,25 @@ export type PopupKind = 'newgame' | 'account';
  */
 export const BACK_TO: Record<Screen, 'from' | 'home'> = {
   home: 'home', play: 'home', league: 'home', intro: 'home', game: 'home', settings: 'home', trophies: 'home', wardrobe: 'home',
-  online: 'from', quick: 'from', setup: 'from',
+  online: 'from', quick: 'from', setup: 'from', guide: 'home',
 };
 
 /** What is on screen, as far as Back is concerned. `swap`: the question before a waiting game is replaced is open. */
-export interface NavState { screen: Screen; homeTab: HomeTab; popup: PopupKind | null; swap: boolean; from: Screen }
+export interface NavState { screen: Screen; homeTab: HomeTab; popup: PopupKind | null; swap: boolean; from: Screen; edition: Edition }
 
 /** One step back: close the question or the pop-up, go to a screen or Home's Market tab, leave the game, or leave the app. */
 export type BackStep =
-  | { kind: 'closeSwap' } | { kind: 'closePopup' } | { kind: 'market' } | { kind: 'exitApp' } | { kind: 'leaveGame' }
+  | { kind: 'closeSwap' } | { kind: 'closePopup' } | { kind: 'market' } | { kind: 'exitApp' } | { kind: 'leaveGame' } | { kind: 'dice' }
   | { kind: 'screen'; to: Screen } | { kind: 'none' };
 
 /** PLAN-123: away from Home (its Market tab, nothing open over it), the browser's Back has one history entry to use. */
-export const isAway = (n: NavState): boolean => n.screen !== 'home' || n.homeTab !== 'market' || !!n.popup || n.swap;
+export const isAway = (n: NavState): boolean => n.screen !== 'home' || n.edition !== 'dice' || n.homeTab !== 'market' || !!n.popup || n.swap;
+
+/** PLAN-154: Back on a home: the Classic home goes to its Market tab, then back to the Dice Market's home. */
+const homeBack = (n: NavState, last: BackStep): BackStep => {
+  if (n.homeTab !== 'market') return { kind: 'market' };
+  return n.edition === 'classic' ? { kind: 'dice' } : last;
+};
 
 const backTo = (n: NavState): Screen => (BACK_TO[n.screen] === 'from' ? n.from : 'home');
 
@@ -38,7 +50,7 @@ const backTo = (n: NavState): Screen => (BACK_TO[n.screen] === 'from' ? n.from :
 export function androidBack(n: NavState): BackStep {
   if (n.swap) return { kind: 'closeSwap' };
   if (n.popup) return { kind: 'closePopup' };
-  if (n.screen === 'home') return n.homeTab !== 'market' ? { kind: 'market' } : { kind: 'exitApp' };
+  if (n.screen === 'home') return homeBack(n, { kind: 'exitApp' });
   return { kind: 'screen', to: backTo(n) };
 }
 
@@ -51,12 +63,14 @@ export function browserBack(n: NavState): BackStep {
   if (n.popup) return { kind: 'closePopup' };
   if (n.screen === 'game') return { kind: 'leaveGame' };
   if (n.screen !== 'home') return { kind: 'screen', to: backTo(n) };
-  return n.homeTab !== 'market' ? { kind: 'market' } : { kind: 'none' };
+  return homeBack(n, { kind: 'none' });
 }
 
 /** After "Start over" on a waiting game (PLAN-120): the place that starts a game of that mode. */
 export function startOverTo(slot: SaveSlot): { intro: DailyKind } | { screen: Screen } {
   if (slot === 'daily' || slot === 'sprint') return { intro: slot };
+  // PLAN-154: a Dice Market game starts on its set-up page.
+  if (slot === 'dice') return { screen: 'setup' };
   return { screen: slot === 'league' ? 'league' : 'play' };
 }
 

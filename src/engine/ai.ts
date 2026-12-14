@@ -795,25 +795,39 @@ export const DICE_AI = {
   orderLater: 0.75,
   orderCover: 1.5,
   /** ... it bids only when that chance is at least this, by level ... */
-  orderConf: { easy: 0.4, normal: 0.5, hard: 0.6 } as Record<Level, number>,
+  orderConf: { easy: 0.4, normal: 0.5, hard: 0.5 } as Record<Level, number>,
   /** ... a die it must still buy costs its price and this much for the buy and the rack space it takes from a
    *  customer's die; a part delivery is taken to be this share of the dice ... */
   orderSlot: 6,
   orderPart: 0.5,
   /** ... the bid must leave at least this much, by level ... */
-  orderMargin: { easy: 3, normal: 1, hard: 0.5 } as Record<Level, number>,
+  orderMargin: { easy: 3, normal: 1, hard: 1 } as Record<Level, number>,
   /** ... and its picture of a rival that can pay the stake and has not passed: it bids with this chance (a rival
    *  already seen to be in: surely), any whole price from $1 to this share of the ceiling as likely as the next
    *  (Normal; Hard expects lower bids). Easy has no such picture: it bids anywhere from its lowest worthwhile price
    *  to the ceiling. */
   orderRivalBids: 0.6,
-  orderRivalTop: { easy: 1, normal: 1, hard: 0.6 } as Record<Level, number>,
+  orderRivalTop: { easy: 1, normal: 1, hard: 1 } as Record<Level, number>,
+};
+
+/** PLAN-153: the levels and knobs it replaced, for tests and simulations that play the computer as it was before
+ *  (Normal also bought spare dice for later days; Hard read a card back by its best order and bid for standing
+ *  orders more warily). A test sets these into `DICE_LEVEL` and `DICE_AI` and puts the others back afterwards. */
+export const DICE_AI_BEFORE_153 = {
+  levels: { normal: { spec: true }, hard: { read: 'best' } } as Partial<Record<Level, Partial<(typeof DICE_LEVEL)[Level]>>>,
+  ai: {
+    orderConf: { easy: 0.4, normal: 0.5, hard: 0.6 } as Record<Level, number>,
+    orderMargin: { easy: 3, normal: 1, hard: 0.5 } as Record<Level, number>,
+    orderRivalTop: { easy: 1, normal: 1, hard: 0.6 } as Record<Level, number>,
+  } as Partial<typeof DICE_AI>,
 };
 
 /** What a level does with what every stall can see. Information is the same at every level. */
 export const DICE_LEVEL: Record<Level, {
   /** Does it buy for tomorrow's regular and for later days (green mangoes, spare dice)? */
   ahead: boolean;
+  /** PLAN-153: ... and does it also buy spare dice for a later day that no card it can see wants yet? */
+  spec: boolean;
   /** Does it read the backs of tomorrow's walk-ins (the fruit kinds) when it buys ahead? */
   backs: boolean;
   /** PLAN-148, walk-ins face down while stalls buy: how it reads a card back (every level sees the same back).
@@ -829,9 +843,9 @@ export const DICE_LEVEL: Record<Level, {
   /** Does it weigh each asking price against what rivals may ask (the others use a rule of thumb)? */
   model: boolean;
 }> = {
-  easy: { ahead: false, backs: false, read: 'crude', rivals: false, quantity: false, model: false },
-  normal: { ahead: true, backs: false, read: 'deck', rivals: true, quantity: true, model: false },
-  hard: { ahead: true, backs: true, read: 'best', rivals: true, quantity: true, model: true },
+  easy: { ahead: false, spec: false, backs: false, read: 'crude', rivals: false, quantity: false, model: false },
+  normal: { ahead: true, spec: false, backs: false, read: 'deck', rivals: true, quantity: true, model: false },
+  hard: { ahead: true, spec: true, backs: true, read: 'deck', rivals: true, quantity: true, model: true },
 };
 
 /** A trading style: how a seat leans. Every number is a multiplier or a switch on the ordinary computer. */
@@ -1285,7 +1299,7 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
     if (!best || score > best.score) best = { die: { f: first.f, pos: first.pos }, score };
   }
   if (best) return best.die;
-  if (last || (!lv.ahead && !st.spendAll)) return null;
+  if (last || (!(lv.ahead && lv.spec) && !st.spendAll)) return null;
   // Dice for later days. What is spare: the dice no card above has claimed.
   const n = v.players.length;
   const ahead = cards.filter((x) => x.card.nights > 0);

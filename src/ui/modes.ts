@@ -70,7 +70,7 @@ export const slotOfKind = (k: GameKind): SaveSlot => KINDS[k].slot;
 
 /** How a saved game is named in a notice when only its slot is known: a Play game whose people cannot be read is
  *  "game". */
-export const slotSentence = (slot: SaveSlot): string => (slot === 'play' ? 'game' : kindSentence(slot));
+export const slotSentence = (slot: SaveSlot): string => (slot === 'play' ? 'game' : slot === 'dice' ? 'Dice Market game' : kindSentence(slot));
 
 /** The waiting game's label on Home and in its pop-ups: "Computer game", "Daily market", "League stage 3". */
 export function gameLabel(cfg: KindConfig): string {

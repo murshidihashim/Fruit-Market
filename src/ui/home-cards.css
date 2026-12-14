@@ -498,3 +498,10 @@
 .hh-card .jp-star path { fill: none; stroke: var(--j-ink); }
 .hh-card .jp-star.on path { fill: var(--j-yel); }
 @media (max-width: 339px) { .hh-way b { font-size: 0.6875rem; } .home.hm.jh .hh-way { gap: 6px; padding: 4px 6px; } .hh-wic { width: 26px; height: 26px; } }
+
+/* PLAN-154: the Classic home's way back to the Dice Market's home */
+.home.hm.jh .jh-todice {
+  flex: none; align-self: flex-start; min-height: 40px; display: flex; align-items: center; gap: 6px; padding: 4px 12px; margin-bottom: 8px;
+  background: var(--j-tint); color: var(--j-ink); box-shadow: inset 0 0 0 2px var(--j-ink); font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.home.hm.jh .jh-todice small { font: 600 0.6875rem/1 var(--f-label); color: var(--j-slate); text-transform: none; letter-spacing: 0; }

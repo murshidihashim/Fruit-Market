@@ -59,7 +59,7 @@
     "evidence": "Owner, 2026-12-13: \"ok proceed with building option a and offer in reverse buying order, build this\" (Option A as discussed in chat: one Offer turn each, every die placed in the open; a customer buys from several stalls, freshest dice first then cheapest; the card goes to the stall that sold the most dice to it). Building is approved; publishing is a separate approval and has not been given.",
     "date": "2026-12-13"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/dice-pooled-offers",
   "reports": [
     "REP-175"
@@ -83,5 +83,5 @@
     "Rush: a customer buys from every stall, the freshest dice first, then the lowest price. Each die pays its own stall",
     "The stall that sold the most dice to a filled card keeps it and its stars"
   ],
-  "release": "1.43.0 (candidate)"
+  "release": "1.43.0"
 }

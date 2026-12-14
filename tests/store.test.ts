@@ -125,13 +125,13 @@ describe('saved games', () => {
 
 describe('PLAN-120: a saved game per mode', () => {
   it('names a slot for each mode, from the set-up', () => {
-    expect(SAVE_SLOTS).toEqual(['play', 'league', 'daily', 'sprint']);
+    expect(SAVE_SLOTS).toEqual(['play', 'league', 'daily', 'sprint', 'dice']);
     expect(slotOf(game().config)).toBe('play');
     expect(slotOf(phone().config)).toBe('play');
     expect(slotOf(league().config)).toBe('league');
     expect(slotOf(daily().config)).toBe('daily');
     expect(slotOf(sprint().config)).toBe('sprint');
-    expect(SAVE_SLOTS.map(slotKey)).toEqual(['fm.save.play', 'fm.save.league', 'fm.save.daily', 'fm.save.sprint']);
+    expect(SAVE_SLOTS.map(slotKey)).toEqual(['fm.save.play', 'fm.save.league', 'fm.save.daily', 'fm.save.sprint', 'fm.save.dice']);
   });
 
   it('starting a game in one mode never replaces another mode\'s game', () => {

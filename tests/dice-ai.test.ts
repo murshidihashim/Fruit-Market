@@ -11,6 +11,7 @@ import {
   finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, minAsk, newGame, offerAt, offerCustomers, placeDie, passOffer, placedBy, priceFruits, publicView, rackHidden, rowCustomer, customerCards, shelfSize, vpOf,
   type Customer, type DiceOverrides, type DiceProfile, type FruitPrices, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
+import { useDiceAiBefore153 } from './diceAiBefore153';
 
 // PLAN-145: the four set-ups of the two new switches. D is the game's own rule (DICE_RULES) and what `config` gives;
 // A is the rule before PLAN-145 (open racks, one asking price per customer), which the tests of that rule name.
@@ -243,10 +244,11 @@ describe('Dice Market computers: legal moves, from public information only', () 
   });
   it('a level is skill, never information: each level reads the same view and a seat without a style is plain', () => {
     expect(Object.keys(DICE_LEVEL).sort()).toEqual(['easy', 'hard', 'normal']);
-    // No level's switches name anything hidden: they only turn public things on (tomorrow's regular, the backs of
+    // No level's switches name anything hidden: they only turn public things on (tomorrow's regular, spare dice for
+    // later days (PLAN-153), the backs of
     // tomorrow's walk-ins, how a card back is read (PLAN-148: from its fruit kinds and the printed deck), rivals' open
     // racks, the quantity rule, a price model built from public placements).
-    expect(Object.keys(DICE_LEVEL.hard).sort()).toEqual(['ahead', 'backs', 'model', 'quantity', 'read', 'rivals']);
+    expect(Object.keys(DICE_LEVEL.hard).sort()).toEqual(['ahead', 'backs', 'model', 'quantity', 'read', 'rivals', 'spec']);
     const c = config(3, 5);
     expect(c.players.every((p) => p.diceProfile === undefined)).toBe(true);
     expect(DICE_PROFILES.adaptive).toEqual({});
@@ -511,10 +513,10 @@ describe('Dice Market computers: buying', () => {
     const s = buying(['normal'], (g) => { g.market.watermelon[3] = 5; g.market.watermelon[1] = 5; g.players[0].cash = 10; });
     expect(dicePurchase(s, 0)).toEqual({ f: 'watermelon', pos: 1 });
   });
-  it('Easy buys only for today; Normal and Hard also put a green mango by for the cards two days out', () => {
+  it('Easy and Normal buy only for the cards they can see; Hard also puts a green mango by for the cards two days out', () => {
     const tweak = (g: GameState) => { g.forecast = null; g.market.mango[g.market.mango.length - 1] = 4; g.players[0].cash = 10; g.day = 3; };
     expect(dicePurchase(buying(['easy'], tweak), 0)).toBeNull();
-    expect(dicePurchase(buying(['normal'], tweak), 0)).toEqual({ f: 'mango', pos: 4 });
+    expect(dicePurchase(buying(['normal'], tweak), 0)).toBeNull(); // PLAN-153: before it, Normal bought it too
     expect(dicePurchase(buying(['hard'], tweak), 0)).toEqual({ f: 'mango', pos: 4 });
     // Too late to ripen and sell: nobody buys a green mango on day 6 of 7.
     expect(dicePurchase(buying(['hard'], (g) => { tweak(g); g.day = 6; }), 0)).toBeNull();
@@ -541,36 +543,30 @@ describe('Dice Market computers: buying', () => {
   // The older set-ups (walk-ins face up from the morning, dice staying at the market): unchanged by PLAN-148. "live"
   // is the game as 1.41.0 plays it: set-up D's two switches (hidden racks, one price per fruit) with the two older ones.
   const OLDER: [string, DiceOverrides][] = [['A', SETUPS.A], ['B', SETUPS.B], ['C', SETUPS.C], ['live 1.41.0', { ...SETUPS.D, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 }]];
-  for (const [name, rules] of OLDER) {
-    it(`over a run of games the better level collects more stars (Hard over Normal over Easy), set-up ${name}`, () => {
-      const stars = levelStars(rules);
-      expect(stars.hard).toBeGreaterThan(stars.normal);
-      expect(stars.normal).toBeGreaterThan(stars.easy);
-    });
-  }
+  // PLAN-153 retuned the levels for the game's own rule (set-up D, below). These older set-ups are played by the
+  // computer as it was before (DICE_AI_BEFORE_153); with today's levels set-up B gives Hard 314 stars and Normal 315.
+  describe('older set-ups, the computer before PLAN-153', () => {
+    useDiceAiBefore153();
+    for (const [name, rules] of OLDER) {
+      it(`over a run of games the better level collects more stars (Hard over Normal over Easy), set-up ${name}`, () => {
+        const stars = levelStars(rules);
+        expect(stars.hard).toBeGreaterThan(stars.normal);
+        expect(stars.normal).toBeGreaterThan(stars.easy);
+      });
+    }
+  });
   // Set-up D is the game's own rule: walk-ins face down while stalls buy, nothing left at the market overnight.
-  // PLAN-148, measured and NOT hidden: under this rule Hard and Normal are level within noise, and Easy is far behind.
-  // Both read a card back from the deck, and that is what decides a game; Hard's extras (the order it aims for,
-  // tomorrow's backs, its picture of rivals' prices) add little that can be measured. Which of the two comes out ahead
-  // depends on the sample and on who sits after whom:
-  //   2,400 games (seeds 1 to 2400, all six seatings in turn): Normal won 46.6%, Hard 45.5%, Easy 7.9%
-  //     (stars 17,744 / 17,468 / 9,455);
-  //   600 games (seeds 1 to 600), the levels moving one seat each game as in this test: Hard 46.6%, Normal 44.7%,
-  //     Easy 8.8% (stars 4,467 / 4,399 / 2,380);
-  //   the same 600 seeds seated the other way round the table: Hard 50.7%, Normal 42.7%, Easy 6.7%.
-  // The live game 1.41.0 (walk-ins face up, dice carried over) shows the same wobble between Hard and Normal: the same
-  // 600 seeds give Normal 50.0%, Hard 40.2%, Easy 9.8% one way round the table and Hard 46.3%, Normal 41.5%, Easy
-  // 12.3% the other. (Before the computers read backs, the new rule had Hard 48.0%, Normal 37.4%, Easy 14.6% over the
-  // 2,400: Hard alone looked at tomorrow's backs, which a day later are today's.)
-  // So this test does not claim "Hard over Normal" for set-up D. It claims what holds: Normal and Hard are each far
-  // ahead of Easy, and neither is far behind the other (within a tenth; on these 30 games Hard has 229 stars and
-  // Normal 223). Whether Hard should be made stronger is the owner's to decide.
-  it('over a run of games, set-up D: Normal and Hard are each well ahead of Easy, and level with each other within noise (see the note)', () => {
+  // Before PLAN-153, Hard and Normal were level within noise here (2,400 games: Normal 46.6%, Hard 45.5%, Easy 7.9%):
+  // both bought spare dice for later days, and that is what decided a game. PLAN-153 (the owner: "retrain the AI so
+  // that it fits the difficulty tag") keeps that to Hard: Normal buys for the cards it can see (today's, tomorrow's
+  // regular), Hard also for later days, reads a back by the deck's average order, and bids for standing orders as
+  // Normal does. Measured, 300 games a table with standing orders, perks and upgrades on, the levels moving round:
+  // Hard, Normal, Easy at 3 stalls won 54.5% / 33.2% / 12.3%; Hard against two Normals 49.5% (fair share 33.3%);
+  // Normal against two Easies 55.2%. On these 30 games: Hard 228 stars, Normal 183, Easy 109.
+  it('over a run of games, set-up D: Hard over Normal over Easy, each by a clear margin', () => {
     const stars = levelStars(SETUPS.D);
-    expect(stars.normal).toBeGreaterThan(stars.easy * 1.5);
-    expect(stars.hard).toBeGreaterThan(stars.easy * 1.5);
-    expect(stars.hard).toBeGreaterThan(stars.normal * 0.9);
-    expect(stars.normal).toBeGreaterThan(stars.hard * 0.9);
+    expect(stars.hard).toBeGreaterThan(stars.normal * 1.1);
+    expect(stars.normal).toBeGreaterThan(stars.easy * 1.4);
   });
 });
 
@@ -649,11 +645,16 @@ describe('Dice Market computers: planning from card backs (PLAN-148)', () => {
     }
   });
 
-  it('Normal buys for the average order of the cards the back may be; Hard for the order worth most after its cost', () => {
-    // Three cards: 3, 3 and 4 blueberries. The average is 3.3: Normal buys 3. A fourth die costs Hard $2 and fills the
-    // card of four as well (one chance in three of its stars): Hard buys 4.
+  it('Normal and Hard buy for the average order of the cards the back may be; the "best" reading for the order worth most', () => {
+    // Three cards: 3, 3 and 4 blueberries. The average is 3.3: Normal and Hard buy 3. Read "best" (Hard before PLAN-153;
+    // kept for simulations), a fourth die costs $2 and fills the card of four as well (one chance in three of its stars): 4.
     expect(turn(buying('normal', [walkIn(201, FOUR)]))).toEqual(['blueberry 3', 'blueberry 3', 'blueberry 3']);
-    expect(turn(buying('hard', [walkIn(201, THREE)]))).toEqual(['blueberry 3', 'blueberry 3', 'blueberry 3', 'blueberry 3']);
+    expect(turn(buying('hard', [walkIn(201, FOUR)]))).toEqual(['blueberry 3', 'blueberry 3', 'blueberry 3']);
+    const read = DICE_LEVEL.hard.read;
+    try {
+      DICE_LEVEL.hard.read = 'best';
+      expect(turn(buying('hard', [walkIn(201, THREE)]))).toEqual(['blueberry 3', 'blueberry 3', 'blueberry 3', 'blueberry 3']);
+    } finally { DICE_LEVEL.hard.read = read; }
   });
 
   it('cards that are publicly somewhere else are counted out: the discard pile, a collected card, a card face up', () => {
