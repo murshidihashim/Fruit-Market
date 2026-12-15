@@ -4220,7 +4220,8 @@
         "REP-188",
         "REP-189",
         "REP-190",
-        "REP-191"
+        "REP-191",
+        "REP-192"
       ]
     }
   ],
@@ -6096,6 +6097,10 @@
     {
       "at": "2026-12-16 01:02",
       "text": "Owner: the tutorial still read like documentation; asked for the copy rewritten from scratch as a friend teaching the game, one continuous market day, story and small print kept apart, Quick ref left factual. Built: Learn is your first day ($10, empty rack; Zara's three watermelons; $11 and 2 stars at the end); the sale is told in sentences made from the engine's result at any price; ties behind 'What if there's a tie?'. verify PASS; Learn fits 390 x 844. Publishing not yet asked."
+    },
+    {
+      "at": "2026-12-16 07:53",
+      "text": "Owner asked to restructure Learn as Objective & game flow, Customers & fruits, Buy, Offer, Rush, Market Days, in plain rulebook language, with ageing inside Rush and a Market Days page on standing orders, upgrades and favours at their real timing; Quick ref to follow the same structure. Built and checked against the engine (Market Days 3 and 6, orders due 5 and 7, upgrades on those evenings, favours any day a card is kept; Premium Display example tested). verify PASS. Rush and Market Days scroll a little at 390 x 844. Publishing not yet asked."
     }
   ]
 }

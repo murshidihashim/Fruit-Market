@@ -3,7 +3,7 @@
 // state, and the rush's outcome is worked out with the engine's own order (tests/dice-learn.test.ts plays each example
 // through the engine's Offer, Price and Rush and checks that it comes out as the pages say). Nothing here reads a game
 // in progress, so the pages can never show what a player should not see.
-import { FRUITS, RIVALS, prefOf, type FruitId } from '../engine/data';
+import { FRUITS, ORDER_CARDS, RIVALS, orderQty, prefOf, type FruitId } from '../engine/data';
 import {
   DICE_RULES, activePlayer, beginBuying, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, newGame, passOffer, placeDie,
   type Customer, type GameConfig, type GameState, type Stock,
@@ -138,58 +138,32 @@ export function learnAtPrice(stalls: RushStall[] = RUSH_STALLS): GameState {
 
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five'];
 const count = (n: number) => NUM[n] ?? String(n);
-/** "Raj", "Raj and Kiki", "Raj, Kiki and you". */
-const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * The rush on page 5 told in plain sentences, from the same working as its pictures (rushPicks, rushResult): who the
- * customer buys from and in what order, who keeps her card and why, and what each stall earns. `first`: her first name.
+ * The Rush page's worked example in rulebook steps, from the same working as its pictures (rushPicks, rushResult): what
+ * the customer buys from whom and for how much, in the order she buys; who sells nothing; who keeps her card and why.
  */
-export function saleStory(stalls: RushStall[], dice: RushDie[], want: number, stars: number, first: string): { sold: string[]; card: string; earned: string } {
+export function saleSteps(stalls: RushStall[], dice: RushDie[], want: number, first: string): { steps: string[]; card: string } {
   const res = rushResult(dice, want);
   const firstPick = (st: RushStall) => Math.min(...dice.filter((d) => d.seat === st.seat && d.pick).map((d) => d.pick));
   const sellers = stalls.filter((st) => res.sold[st.seat]).sort((a, b) => firstPick(a) - firstPick(b));
   const rest = stalls.filter((st) => !res.sold[st.seat]);
-  const name = (st: RushStall) => (st.seat === 0 ? 'you' : st.name);
-  const own = (st: RushStall) => (st.seat === 0 ? 'yours' : `${st.name}'s`);
-  const theirs = (st: RushStall, n: number) => {
-    if (n === 1) return st.seat === 0 ? 'your watermelon' : `${st.name}'s watermelon`;
-    return `${n === st.dice.length ? 'all ' : ''}${count(n)} of ${own(st)}`;
-  };
-  const sold = sellers.map((st, i) => {
+  const from = (st: RushStall) => (st.seat === 0 ? 'you' : st.name);
+  const steps = sellers.map((st) => {
     const n = res.sold[st.seat];
-    if (i === 0) {
-      const same = stalls.filter((x) => x !== st && x.price === st.price);
-      const lead = same.length
-        ? `${cap(list([name(st), ...same.map(name)]))} all ask $${st.price}, but ${st.seat === 0 ? 'yours are' : `${st.name}'s ${n === 1 ? 'is' : 'are'}`} fresher`
-        : `${st.seat === 0 ? "You're" : `${st.name} is`} the cheapest at $${st.price}`;
-      return `${lead.replace(' all ask', same.length === 1 ? ' both ask' : ' all ask')}, so ${first} buys ${theirs(st, n)}${sellers.length > 1 ? ' first' : ''}.`;
-    }
-    return `Then ${theirs(st, n)}, at $${st.price}${n > 1 ? ' each' : ''}.`;
+    return `${first} buys ${count(n)} ${n === 1 ? 'watermelon' : 'watermelons'} from ${from(st)} for $${res.paid[st.seat]}.`;
   });
-  if (res.keeper !== null && rest.length) sold.push(`That's all ${count(want)}, so ${first} doesn't need ${list(rest.map(own)).replace(/ and /, ' or ')}.`);
+  if (res.keeper !== null && rest.length) steps.push(`Her order is complete, so ${rest.map(from).join(' and ')} ${rest.length === 1 && rest[0].seat !== 0 ? 'sells' : 'sell'} nothing.`);
   const keeper = stalls.find((st) => st.seat === res.keeper);
-  let card = `${first}'s order isn't complete, so nobody gets her card. She still pays for what she bought.`;
+  let card = 'Her order is not complete, so nobody keeps her card.';
   if (keeper) {
-    const gets = keeper.seat === 0 ? `you get to keep her card and earn ${stars} stars` : `${keeper.name} keeps her card and its ${stars} stars`;
-    const level = sellers.filter((st) => res.sold[st.seat] === res.sold[keeper.seat]);
-    if (res.reason === 'quantity' || level.length < 2) card = `${keeper.seat === 0 ? 'You' : keeper.name} sold ${first} the most fruit, so ${gets}.`;
-    else {
-      const n = res.sold[keeper.seat];
-      const same = `${cap(list(level.map(name)))} each sold ${first} ${n === 1 ? 'one' : count(n)}.`;
-      const nums = (st: RushStall) => dice.filter((d) => d.seat === st.seat && d.pick).reduce((a, d) => a + d.n, 0);
-      const next = level.filter((st) => st !== keeper).sort((a, b) => nums(b) - nums(a) || (res.paid[a.seat] - res.paid[b.seat]))[0];
-      const mine = (st: RushStall) => (st.seat === 0 ? 'yours' : `${st.name}'s`);
-      const why = res.reason === 'freshness' ? `${cap(keeper.seat === 0 ? 'yours' : `${keeper.name}'s`)} ${n === 1 ? 'was' : 'were'} fresher than ${mine(next)}`
-        : res.reason === 'price' ? `${cap(keeper.seat === 0 ? 'yours' : `${keeper.name}'s`)} ${n === 1 ? 'was' : 'were'} as fresh as ${mine(next)} but cheaper`
-          : `${cap(keeper.seat === 0 ? 'yours' : `${keeper.name}'s`)} and ${mine(next)} were alike in every way, and ${name(keeper)} bought later in the day`;
-      card = `${same} ${why}, so ${gets}.`;
-    }
+    const who = keeper.seat === 0 ? 'You' : keeper.name;
+    const keeps = keeper.seat === 0 ? 'keep' : 'keeps';
+    card = res.reason === 'quantity'
+      ? `${who} sold the most dice, so ${keeper.seat === 0 ? 'you' : keeper.name} ${keeps} ${first}'s card.`
+      : `${who} ${keeps} ${first}'s card: the stalls sold her the same number of dice, and ${res.reason === 'freshness' ? `${keeper.seat === 0 ? 'yours were' : `${keeper.name}'s were`} fresher` : res.reason === 'price' ? `${keeper.seat === 0 ? 'you were' : `${keeper.name} was`} paid less` : `${keeper.seat === 0 ? 'you' : keeper.name} bought later`}.`;
   }
-  const paid = [...sellers].sort((a, b) => a.seat - b.seat).map((st) => (st.seat === 0 ? `you earn $${res.paid[0]}` : `${st.name} earns $${res.paid[st.seat]}`));
-  const earned = `${cap(list(paid))}${res.paid[0] ? '' : ', and you earn nothing this time'}. That's cash for selling. ${keeper ? 'The stars only go to whoever keeps the card.' : 'With no card kept, nobody gets stars.'}`;
-  return { sold, card, earned };
+  return { steps, card };
 }
 
 /** Every die drops by one; a die that would show 0 is gone (spoiled). */
@@ -206,4 +180,19 @@ export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
 }
 
 /** The pages' names, in order (the progress line and the tests). */
-export const LEARN_PAGES = ['Your stall', 'Zara', 'Buying', 'Your offer', 'The sale', 'Closing'] as const;
+export const LEARN_PAGES = ['Objective', 'Customers & fruits', 'Buy', 'Offer', 'Rush', 'Market Days'] as const;
+
+/** PLAN-161, the Market Days page: a standing order worked through with the mode's own numbers. Day 3 turns over the
+ *  Beach Resort (watermelons). At three stalls it wants 3 dice; bids go up to the mode's ceiling and the winner puts
+ *  down the stake. You bid $8, Raj $9, Kiki passes: you win. On Day 5 you place all three and are paid your bid for each,
+ *  get the stake back and win the order's stars. */
+export const ORDER_EXAMPLE = (() => {
+  const card = ORDER_CARDS.find((c) => c.fruit === 'watermelon')!;
+  const qty = orderQty(LEARN_CONFIG.players.length);
+  const bids = [{ name: 'You', bid: 8 }, { name: 'Raj', bid: 9 }, { name: 'Kiki', bid: null as number | null }];
+  const win = 8;
+  return {
+    name: card.name, fruit: card.fruit, qty, ceiling: DICE_RULES.orderCeiling[card.fruit], stake: DICE_RULES.orderStake[card.fruit],
+    vp: DICE_RULES.orderVp[card.fruit], bids, win, paid: win * qty, short: win * (qty - 1),
+  };
+})();

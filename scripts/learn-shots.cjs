@@ -29,7 +29,8 @@ const path = require('path');
       const over = await page.evaluate(() => { const m = document.querySelector('.dl-main'); return m ? m.scrollHeight - m.clientHeight : -1; });
       const wide = await page.evaluate(() => { const m = document.querySelector('.dl-main'); return m ? m.scrollWidth - m.clientWidth : -1; });
       report.push(`${size} page ${i}: overflow ${over}px down, ${wide}px across`);
-      if (size === '390x844' && (over > 2 || wide > 2)) bad++;
+      // PLAN-161: Rush and Market Days may scroll (the owner allowed a denser page there); no page may be wider than the screen
+      if (wide > 2 || (size === '390x844' && over > 2 && i < 5)) bad++;
       await page.screenshot({ path: `${out}/${size}-learn-${String(i).padStart(2, '0')}.png` });
       if (i < 6) await page.click('[data-a="learn-next"]');
     }

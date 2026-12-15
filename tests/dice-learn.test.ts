@@ -10,9 +10,11 @@ import { toStaticHtml } from '../src/ui/cards';
 import { DiceGuide, KEEP_ORDER, RUSH_ORDER } from '../src/ui/DiceGuide';
 import {
   BUY_DICE, CARD_CUSTOMER, LEARN_PAGES, RACK_START, RUSH_CUSTOMER, RUSH_FRUIT, RUSH_STALLS, START_CASH, YOUR_PRICE, afterNight,
-  learnAtPrice, learnCustomer, learnTable, rackAfter, rushPicks, rushResult, saleStory, stallsAt,
+  ORDER_EXAMPLE, learnAtPrice, learnCustomer, learnTable, rackAfter, rushPicks, rushResult, saleSteps, stallsAt,
 } from '../src/ui/diceLearn';
-import { buy, buyCost } from '../src/engine/game';
+import { buy, buyCost, upgradeCost } from '../src/engine/game';
+import { FAVOUR_HAND_LIMIT } from '../src/engine/data';
+import { diceMarketDays, diceOrderDeliverWords } from '../src/ui/diceWords';
 import { DiceHowTo } from '../src/ui/howtoDice';
 import { DICE_TIPS, replayDiceTips } from '../src/ui/tutorial';
 
@@ -101,15 +103,26 @@ describe('the story, played through the engine', () => {
 });
 
 describe('the other pages', () => {
-  it('the sale told in words: the story\'s own outcome, and one that follows the engine at other prices', () => {
-    const s = saleStory(RUSH_STALLS, rushPicks(RUSH_STALLS, 3, 7), 3, 2, 'Zara');
-    expect(s.sold).toEqual(["Kiki is the cheapest at $4, so Zara buys Kiki's watermelon first.", 'Then two of yours, at $5 each.', "That's all three, so Zara doesn't need Raj's."]);
-    expect(s.card).toBe('You sold Zara the most fruit, so you get to keep her card and earn 2 stars.');
-    expect(s.earned).toBe("You earn $10 and Kiki earns $4. That's cash for selling. The stars only go to whoever keeps the card.");
+  it('the Rush page\'s worked example in steps: the story\'s outcome, and one that follows the engine at another price', () => {
+    const s = saleSteps(RUSH_STALLS, rushPicks(RUSH_STALLS, 3, 7), 3, 'Zara');
+    expect(s.steps).toEqual(['Zara buys one watermelon from Kiki for $4.', 'Zara buys two watermelons from you for $10.', 'Her order is complete, so Raj sells nothing.']);
+    expect(s.card).toBe("You sold the most dice, so you keep Zara's card.");
     // at $7 each stall sells one; Raj's 4 is as fresh as yours and cheaper, so the engine gives Raj the card
-    const at7 = saleStory(stallsAt(7), rushPicks(stallsAt(7), 3, 7), 3, 2, 'Zara');
-    expect(at7.card).toBe("Kiki, Raj and you each sold Zara one. Raj's was as fresh as yours but cheaper, so Raj keeps her card and its 2 stars.");
+    const at7 = saleSteps(stallsAt(7), rushPicks(stallsAt(7), 3, 7), 3, 'Zara');
+    expect(at7.card).toBe("Raj keeps Zara's card: the stalls sold her the same number of dice, and Raj was paid less.");
     expect(engineRush(7).card.winner).toBe(1);
+  });
+  it('Market Days: the order example uses the mode\'s own numbers; Premium Display adds $1 to your $10 through the engine', () => {
+    expect(ORDER_EXAMPLE).toMatchObject({ fruit: 'watermelon', qty: 3, ceiling: 10, stake: 3, vp: 2, win: 8, paid: 24 });
+    expect(diceMarketDays()).toEqual([{ day: 3, due: 5 }, { day: 6, due: 7 }]);
+    expect(diceOrderDeliverWords()).toContain('the stake comes back');
+    expect(upgradeCost(learnTable().config, 'premium')).toBe(5);
+    let s: GameState = learnAtPrice();
+    s.players[0].upgrades = ['premium'];
+    for (const st of RUSH_STALLS) s = submitPrices(s, st.seat, { [RUSH_FRUIT]: st.price });
+    const mine = s.results!.rush!.find((c) => c.customerId === 101)!.sales!.find((x) => x.player === 0)!;
+    expect(mine.paid + mine.premium).toBe(11);
+    expect(FAVOUR_HAND_LIMIT).toBe(3);
   });
   it('the night: a 1 spoils, a 4 becomes 3', () => {
     expect(afterNight({ blueberry: [1], watermelon: [4] })).toEqual({ kept: { watermelon: [3] }, spoiled: 1 });
@@ -135,15 +148,17 @@ describe('the other pages', () => {
 
 describe('Quick ref and full rules', () => {
   const ref = toStaticHtml(h(DiceGuide, {}));
-  it('the Quick ref has the seven steps in order and the mode\'s numbers', () => {
+  it('the Quick ref follows Learn: objective, daily flow, customers & fruits, Market Days, who goes first; the mode\'s numbers', () => {
     let from = 0;
-    for (const step of ['Morning', 'Buy', 'Offer', 'Price', 'Rush', 'Evening', 'Night']) { const i = ref.indexOf(`>${step}</b>`, from); expect(i, step).toBeGreaterThan(-1); from = i; }
+    for (const part of ['Objective', 'Daily flow', 'Customers &amp; fruits', 'Market Days', 'Who goes first']) { const i = ref.indexOf(part, from); expect(i, part).toBeGreaterThan(-1); from = i; }
+    from = 0;
+    for (const step of ['Buy', 'Offer', 'Price', 'Rush', 'Night']) { const i = ref.indexOf(`>${step}</b>`, from); expect(i, step).toBeGreaterThan(-1); from = i; }
     expect(ref).toContain(`Up to <b>${DICE_RULES.buy}</b> dice`);
-    expect(ref).toContain(`rack <b>${DICE_RULES.rack}</b>`);
-    expect(ref).toContain(`Every $${DICE_RULES.cashPerStar} left`);
+    expect(ref).toContain(`rack holds <b>${DICE_RULES.rack}</b>`);
+    expect(ref).toContain(`every $${DICE_RULES.cashPerStar} left`);
     expect(ref).toContain('<em class="top">last buyer</em>');
-    expect(ref).toContain('upgrades Days 3 &amp; 6');
-    // the four orders a player looks up mid-game, each in the engine's order
+    expect(ref).toContain('Evenings of Days 3 &amp; 6');
+    expect(ref).toContain('Deliver all on Day 5 &amp; 7');
     for (const what of ['Buying', 'Offering', 'Each die sold', 'Card kept']) expect(ref).toContain(`<b>${what}</b>`);
     expect(ref).toContain(`sells from ${FRUIT.mango.ripe.length}`);
     expect(ref).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2B50}\u{2605}]/u);

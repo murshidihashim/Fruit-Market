@@ -4,7 +4,7 @@
 // (engine DICE_RULES) and the fruit data, so the page cannot drift from the game; the steps of a day and the rush's order
 // are the engine's (settlePooled). It reads no game in progress, so it shows nothing a player should not see.
 import type { ComponentChildren } from 'preact';
-import { FRUIT, type FruitId } from '../engine/data';
+import { FAVOUR_HAND_LIMIT, FRUIT, MAX_UPGRADES, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { Gem, VpStar } from './gem';
 import { Icon } from './icons';
@@ -46,46 +46,54 @@ function Part({ k, title, children }: { k: string; title: string; children: Comp
 }
 
 export function DiceGuide() {
-  const md = diceMarketDays().map((m) => m.day).join(' & ');
+  const md = diceMarketDays();
+  const days = md.map((m) => m.day).join(' & ');
+  const dues = md.map((m) => m.due).join(' & ');
   return (
     <div class="dg qr" data-a="quick-ref">
-      <Part k="A" title="Winning">
+      <Part k="1" title="Objective">
         <p class="qr-score">
-          <span><b>Filled cards</b><VpStar /> their stars</span><i>+</i>
-          <span><b>Every ${R.cashPerStar} left</b><VpStar /> 1 star</span><i>=</i>
-          <span class="win"><b>Most stars after Day 7 wins</b></span>
+          <span><b>Completed cards</b> earn their stars</span><i>+</i>
+          <span><b>every ${R.cashPerStar} left</b> = 1 <VpStar /></span>
         </p>
-        <p class="qr-note">Level on stars: most leftover cash.</p>
+        <p class="qr-note">Most stars after Day 7 wins. Tie: most cash.</p>
       </Part>
 
-      <Part k="B" title="A day">
+      <Part k="2" title="Daily flow">
         <ol class="qr-day" aria-label="A day">
-          <Row icon="sun" step="Morning">Event, lorry, customers.{R.walkInsDown ? ' Walk-ins face down.' : ''}{md ? <> Days {md}: standing order.</> : null}</Row>
-          <Row icon="cart" step="Buy">Up to <b>{R.buy}</b> dice · rack <b>{R.rack}</b></Row>
-          <Row icon="crate" step="Offer"><b>1 turn</b>: right fruit, fresh enough, ≤ wanted</Row>
-          <Row icon="tag" step="Price"><b>1 secret price</b> per fruit · ${R.minAsk} to card price</Row>
-          <Row icon="coin" step="Rush">Each die pays its stall · filled card: most dice</Row>
-          <Row icon="lantern" step="Evening">Favour cards{md ? <> · upgrades Days {md}</> : null}</Row>
-          <Row icon="moon" step="Night">Every die <b>−1</b> · market cleared</Row>
+          <Row icon="cart" step="Buy">Up to <b>{R.buy}</b> dice · rack holds <b>{R.rack}</b>{R.walkInsDown ? ' · walk-ins face down' : ''}</Row>
+          <Row icon="crate" step="Offer"><b>1 turn</b> each · right fruit, fresh enough, ≤ wanted</Row>
+          <Row icon="tag" step="Price">Then, in secret: <b>1 price</b> per fruit, ${R.minAsk} to card price</Row>
+          <Row icon="coin" step="Rush">Cheapest first · cash per die · filled card: most dice</Row>
+          <Row icon="moon" step="Night">Unsold dice stay · every die <b>−1</b> · 0 discarded · market cleared</Row>
         </ol>
       </Part>
 
-      <Part k="C" title="Freshness">
+      <Part k="3" title="Customers & fruits">
+        <p class="qr-line"><b>Card</b> fruit and how many · price is the most they pay per die · <b>3+</b> Fresh only, <b>2+</b> Okay or better, <b>1+</b> any</p>
         <div class="qr-fresh">
           {([[3, 'fresh', '3+', 'Fresh'], [2, 'okay', '2', 'Okay'], [1, 'soft', '1', 'Soft']] as const).map(([n, k, num, w]) => (
-            <span class={`qr-st ${k}`}><Gem f="watermelon" pos={n - 1} size={26} /><b>{num}</b><small>{w}</small></span>
+            <span class={`qr-st ${k}`}><Gem f="watermelon" pos={n - 1} size={24} /><b>{num}</b><small>{w}</small></span>
           ))}
           <span class="qr-st gone"><i aria-hidden="true">✕</i><b>0</b><small>Spoiled</small></span>
         </div>
         <div class="qr-starts">
           {FRUITS.map((f) => (
-            <span><Gem f={f} pos={startsAt(f) - 1} size={28} label={`${FRUIT[f].name}: arrives showing ${startsAt(f)}, costs $${buysAt(f)}`} /><small>{FRUIT[f].name} <b>${buysAt(f)}</b></small></span>
+            <span><Gem f={f} pos={startsAt(f) - 1} size={26} label={`${FRUIT[f].name}: arrives showing ${startsAt(f)}, costs $${buysAt(f)}`} /><small>{FRUIT[f].name} <b>${buysAt(f)}</b></small></span>
           ))}
         </div>
-        <p class="qr-note"><b>Marks:</b> 3+ Premium · 2+ Everyday · 1+ Bargain. Mango green at 5, 4; sells from {FRUIT.mango.ripe.length}. Every night −1.</p>
+        <p class="qr-note">Mango arrives green (5, 4); sells from {FRUIT.mango.ripe.length}.</p>
       </Part>
 
-      <Part k="D" title="Who goes first">
+      <Part k="4" title="Market Days">
+        <ul class="qr-md">
+          <li><b>Standing order</b><span>Days {days}: secret bids, lowest wins and pays a stake. Deliver all on Day {dues}: bid × dice, stake back, stars.</span></li>
+          <li><b>Upgrade</b><span>Evenings of Days {days}: build 1 (room for {MAX_UPGRADES}). Lasts all game.</span></li>
+          <li><b>Favour card</b><span>Any day you keep a customer card (1 a day, hold {FAVOUR_HAND_LIMIT}). Play when the card says.</span></li>
+        </ul>
+      </Part>
+
+      <Part k="5" title="Who goes first">
         <ul class="qr-ords">
           <Order what="Buying" steps={['least cash', 'round the table']} />
           <Order what="Offering" steps={['last buyer', '…', 'first buyer']} />
