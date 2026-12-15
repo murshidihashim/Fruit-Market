@@ -92,9 +92,28 @@ const main = async () => {
   await p.waitForTimeout(400);
   await p.locator('[data-a^="m-"]:not([disabled])').first().click();
   await p.waitForTimeout(900);
+  // (the last look of the buying screen, as the last stall finishes: the market's leftovers, which the night clears)
+  await p.evaluate(() => {
+    const w = window as unknown as { __lastBuy?: string };
+    const keep = () => { if (document.querySelector('.game.ph-buy .market-stall')) w.__lastBuy = document.getElementById('app')!.innerHTML; };
+    setInterval(keep, 40);
+  });
   await p.click('button:has-text("Done buying")');
   await until(`!!document.querySelector('[data-a="dd-pass"]')`);
   await p.waitForTimeout(500);
+  const buyEnd = await p.evaluate(() => {
+    const t = document.createElement('div');
+    t.innerHTML = (window as unknown as { __lastBuy?: string }).__lastBuy ?? '';
+    t.querySelectorAll('.sprite, .floattext, .ptag').forEach((x) => x.remove());
+    const srcs: string[] = [];
+    t.querySelectorAll('img').forEach((im) => {
+      srcs.push((im as HTMLImageElement).src);
+      im.setAttribute('data-mx-src', String(srcs.length - 1));
+      im.removeAttribute('src'); im.removeAttribute('srcset'); im.setAttribute('loading', 'eager');
+    });
+    return { html: t.innerHTML, body: document.body.className, srcs };
+  });
+  if (!buyEnd.html.includes('market-stall')) throw new Error('no last buying screen');
   await p.click('[data-a="dd-pass"]');
   await p.waitForTimeout(400);
   await p.click('[data-a="dd-pass"]');
@@ -122,6 +141,20 @@ const main = async () => {
   await p.waitForTimeout(BEAT.deal.button + 300);
   const morningEnd = await shot();
   await css();
+  // 7. Day 3's buying screen as the lorry unloads (the screen the steady night lies on: the buying day's own places)
+  await p.locator('button:has-text("Start buying")').first().click();
+  // (Day 3 is a Market Day: you pass on the standing order's bid first)
+  for (let i = 0; i < 4 && !(await p.evaluate(() => document.body.innerText.includes('Unloading'))); i++) {
+    const pass = p.locator('button:has-text("Pass")').first();
+    if (await pass.count()) await pass.click().catch(() => undefined);
+    await p.waitForTimeout(700);
+  }
+  await until(`document.body.innerText.includes('Unloading') && !document.querySelector('.dm-cloth')`).catch(async (e: unknown) => {
+    await p.screenshot({ path: 'e2e-output/evening-extract-fail.png' });
+    throw e;
+  });
+  const unload = await shot();
+  await css();
   await ctx.close();
   await browser.close();
 
@@ -144,7 +177,7 @@ const main = async () => {
       return `data-mx-pic="${picOf.get(u)}"`;
     }),
   });
-  const screens = { settled: pack(settled), dusk: pack(dusk), slide: pack(slide), rest: pack(rest), morning: pack(morning), morningEnd: pack(morningEnd) };
+  const screens = { buyEnd: pack(buyEnd), unload: pack(unload), settled: pack(settled), dusk: pack(dusk), slide: pack(slide), rest: pack(rest), morning: pack(morning), morningEnd: pack(morningEnd) };
   // the game's own values (start values in the editor), and when the game showed each screen
   const game = { night: BEAT.night, deal: BEAT.deal, nightEase: NIGHT_EASE, slideAt, morningAt };
   const data = { screens, pics, game };

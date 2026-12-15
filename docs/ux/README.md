@@ -72,6 +72,16 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buy
   into the places they keep in the morning; the morning's cards are dealt over the same screen. The night's list of
   stalls is left out (the day's results were on the settled screen). Edit · The screen has the game's way (the night's
   own screen, then the morning's).
+- Then (owner, 2026-12-16: "change the night falls animation to use the current wholesale market, and dont need to show
+  the fruits sliding downwards, just show the fruit being cleared, this market should flow naturally to the wholesale
+  markets players see during the buying day"): the start value is now **Steady: the buying screen, its market cleared at
+  night**, replacing the ink lanes. The night lies on the buying screen as Day 2's buying ended (top bar, Tomorrow
+  strip, phase line, customers' row, Wholesale Market, buying order, rack). The settled day fades away; the market's
+  pill says "Closed tonight" and the dice nobody bought lift off their crates crate by crate, each crate then reading
+  ×0 and "Cleared" (the rules: the Dice Market keeps nothing overnight); tomorrow's customers walk in from the strip;
+  the rack ages a day. In the morning the pill says "Opening soon", the wants and buying order are Day 3's, and the
+  cards are dealt over the same screen; the empty market then waits for the lorry (`buying-animation.html`). Edit · The
+  market is cleared: how (lift and fade, fade, at once), start, length, gap between crates, movement, the cleared tag.
 - `evening-current.mp4`: how the game plays it today (about 7 seconds).
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/evening-extract.ts`
