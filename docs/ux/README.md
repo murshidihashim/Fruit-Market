@@ -31,8 +31,9 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/mor
 
 - `buying-animation.html`: the Day 2 of the morning animation, just after Start buying (owner, 2026-12-15: "extract the
   animation from when fruits are being stocked to when players are buying fruit"), version 1.49.0, phone size. The
-  lorry's crates go one by one from the Wholesale Market's name into the four lanes; the screen then turns into the
-  buying screen; the first stall (Ah Chen, a computer) buys 2 green dice; then it is your turn. Tap a price to buy a
+  lorry's crates go one by one from the Wholesale Market's name into the four lanes, on the buying screen from the start
+  (owner, 2026-12-15: your shelf in view and the market the same size throughout; Edit can show the game's own taller
+  unloading market instead); the market then opens; the first stall (Ah Chen, a computer) buys 2 green dice; then it is your turn. Tap a price to buy a
   die: it travels to your shelf and the lane, shelf and cash change; Undo puts it back. The screens are copied from the
   game; the moves between them use the game's own timings. **Replay** plays it, **Watch slowly** plays it four times
   slower, **Edit** changes timings and choices (each marked "game today" where it matches the game), **Copy my

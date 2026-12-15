@@ -29,7 +29,7 @@
 <div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
 <section class="mx-panel" aria-label="Edit the lorry and buying animation">
   <h2>Lorry and buying</h2>
-  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2, just after Start buying: the lorry's crates go into the market, the screen turns into the buying screen, the first stall (a computer) buys, then it is your turn. Tap a price to buy a die; Undo puts it back. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
+  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2, just after Start buying: the lorry's crates go into the market (on the buying screen, your shelf in view), the market opens, the first stall (a computer) buys, then it is your turn. Tap a price to buy a die; Undo puts it back. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
   <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
   <div id="mx-fields"></div>
   <p class="mx-time" id="mx-time"></p>
@@ -52,6 +52,7 @@
   const who = DATA.rivals.map((r) => r.name).join(' and ') || 'the computer';
   // Every setting: [key, section, label, kind, start value, min, max, step] (kind: ms, px, pick). Start values: the game's.
   const FIELDS = [
+    ['layout', 'The screen', 'While the lorry unloads', 'pick', 'Buying screen: shelf shown, market its buying size', ['Buying screen: shelf shown, market its buying size', 'Game today: taller market, no shelf']],
     ['lorryWait', 'The lorry unloads', 'Before the first crate leaves (ms)', 'ms', 300, 0, 2000, 10],
     ['crateMs', 'The lorry unloads', 'Each crate travels (ms)', 'ms', 360, 0, 2000, 10],
     ['crateGap', 'The lorry unloads', 'Gap between two crates (ms)', 'ms', 120, 0, 1000, 10],
@@ -77,7 +78,7 @@
     ['cost', 'You buy a die', 'The price', 'pick', 'Floats up from your cash (game today)', ['Floats up from your cash (game today)', 'Off']],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.buying.1';
+  const KEY = 'mx.buying.2';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
 
@@ -90,6 +91,22 @@
     app.querySelectorAll('[data-mx-pic]').forEach((im) => { im.src = DATA.pics[Number(im.getAttribute('data-mx-pic'))]; });
     document.body.className = sc.body;
     screen = name;
+  };
+  // The unloading on the buying screen (owner, 2026-12-15: "the shelf appears from the start and the market doesn't change
+  // size"): the computer's-turn screen, with the unloading's own parts in place of its turn parts: the phase line, the
+  // market's "Opening soon" sign, the buying order with nobody buying yet, and the foot's "The lorry unloads".
+  const opening = () => {
+    show('rival');
+    const t = document.createElement('template');
+    t.innerHTML = DATA.screens.unload.html;
+    t.content.querySelectorAll('[data-mx-pic]').forEach((im) => { im.src = DATA.pics[Number(im.getAttribute('data-mx-pic'))]; });
+    for (const q of ['[data-a="dice-phase"]', '.dk-awn-pill', '[data-a="turn-bar"]', 'footer.actionbar']) {
+      const from = t.content.querySelector(q), to = app.querySelector(q);
+      if (from && to) to.replaceWith(from.cloneNode(true));
+    }
+    // the lanes are not open yet: dimmed as in the game's unloading
+    app.querySelectorAll('.dk-comp').forEach((b) => b.classList.add('due'));
+    screen = 'opening';
   };
   const $a = (k) => { for (const key of [].concat(k)) { const el = app.querySelector(`[data-a="${key}"]`); if (el && el.getClientRects().length) return el; } return null; };
   const mid = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.max(r.width, r.height) }; };
@@ -145,7 +162,7 @@
     const id = ++run;
     layer.innerHTML = '';
     try {
-      show('unload');
+      if (cfg.layout.startsWith('Buying')) opening(); else show('unload');
       // 1. The lorry: one crate for each lane, from the market's name to the lane, a little apart.
       const from = $a('truck');
       const lanes = DATA.crates.map((c) => $a([`m-${c.f}-${c.pos}`, `mk-${c.f}`]));
@@ -302,7 +319,7 @@
     }
   });
   draw();
-  show('unload');
+  if (cfg.layout.startsWith('Buying')) opening(); else show('unload');
   setTimeout(() => play(), 600);
 })();
 </script>
