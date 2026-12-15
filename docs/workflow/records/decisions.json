@@ -4113,11 +4113,86 @@
         "evidence": "Owner, 2026-12-15: \"why not, build the animation into the live version please\". Building and publishing approved.",
         "date": "2026-12-15"
       },
-      "delivery": "in progress",
+      "delivery": "released",
       "plan": "PLAN-157",
       "reviewTrigger": "The owner's playtest.",
       "reports": [
         "REP-184"
+      ]
+    },
+    {
+      "id": "DEC-166",
+      "title": "Dice Market lorry cards show what really arrives",
+      "question": "Whether the Dice Market's morning shows a lorry card's printed numbers or what arrives with the mode's extra die",
+      "choice": "What arrives: the printed load plus one blueberry, watermelon and apple (a fruit the card does not bring stays at none), at every table size, on today's card, the lorry deck and tomorrow's card. The day's event still shows as a note.",
+      "rationale": "Owner, 2026-12-15: \"yes show the real numbers\" (after seeing 7/6/1/1 on the card and 8 blueberries, 7 watermelons on the note).",
+      "impact": {
+        "player": "The card, tomorrow's lorry tile and the note agree.",
+        "technical": "cards.tsx LorryCard gains an optional count; DiceMorning.tsx lorryCount passes the mode's load (engine lorryLoadOf); MorningCard.tsx wording. tests/plan158.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15: \"yes show the real numbers\". Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-158",
+      "reviewTrigger": "Publishing; the owner's playtest.",
+      "reports": [
+        "REP-185"
+      ]
+    },
+    {
+      "id": "DEC-167",
+      "title": "One turn bar over your shelf for buying and offering",
+      "question": "How to show whose turn it is in the Dice Market's buying and Offer steps, and how your rack looks in the Offer step",
+      "choice": "One bar directly above your shelf in both steps: the stalls in buying order left to right, the turn lit, done stalls ticked, arrows and a header saying which way the turn moves (buying right, offering left from the last buyer). The Offer step's rack is drawn as the buying shelf (awning, wooden rack), with Take back and Done offering under it.",
+      "rationale": "Owner, 2026-12-15: \"fix the buying order turn indicator ... tied in with the offer order so player is aware how the moves, it should just be a bar above the players shelf / ... same shelf ... on the offer phase\".",
+      "impact": {
+        "player": "Whose turn it is and where it goes next reads the same way in both steps, right over your own shelf.",
+        "technical": "New src/ui/diceTurns.tsx (TurnBar, turnSeats) and diceTurns.css; Game.tsx uses it in place of BuyStrip; DiceDay.tsx RackDock draws the buying shelf with the bar on top; diceSell.css. tests/plan159.test.ts; dice-day and dice-sell tests updated. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15 (quoted in PLAN-159). Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-159",
+      "reviewTrigger": "Publishing; the owner's playtest.",
+      "reports": [
+        "REP-186"
+      ]
+    },
+    {
+      "id": "DEC-168",
+      "title": "The turn bar shows each stall's dice, every stall in view",
+      "question": "What the turn bar shows for each stall, and how it fits 2 to 6 stalls",
+      "choice": "Each stall's dice bought today (buying) or offered (Offer step) under its place, face and name; one equal column per stall so all fit with no scrolling; the same bar while the lorry unloads.",
+      "rationale": "Owner, 2026-12-15: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\". Read as the dice each stall (the market's buyers) took; the Offer step shows only dice already on the table, so hidden racks stay hidden.",
+      "impact": {
+        "player": "One look shows whose turn it is, which way it goes, and what everyone has taken.",
+        "technical": "diceTurns.tsx (TurnSeat.got, PickIcon), diceTurns.css; Game.tsx drops BuyingOrder for the bar. tests/plan159.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15 (quoted in PLAN-160). Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-160",
+      "reviewTrigger": "Publishing; the owner's playtest. If 'customers' meant today's customer cards, replan.",
+      "reports": [
+        "REP-187"
       ]
     }
   ],
@@ -5961,6 +6036,22 @@
     {
       "at": "2026-12-15 01:56",
       "text": "Owner: \"ok go ahead and push it live\" (release 1.47.0, PLAN-157). Pull request murshidihashim/Fruit-Market#57 opened. The browser tests' performance budget found a real slowdown (366 to 617 ms; 1.46.0 at 133 to 178 ms on the same machine), caused by a :has() rule in the new stylesheet; removed, the budget passes (123 to 137 ms)."
+    },
+    {
+      "at": "2026-12-15 02:27",
+      "text": "Release 1.47.0 (PLAN-157) published: pull request murshidihashim/Fruit-Market#57 squash-merged to main (32af238); PR checks build and checks PASS (with the speed budget); Deploy LIVE game run 70 PASS, tag v1.47.0. Live site checked: its code carries 1.47.0 and the Dice Market morning on the table."
+    },
+    {
+      "at": "2026-12-15 02:40",
+      "text": "Owner asked why the morning's lorry card (7/6/1/1 at 4 stalls) and its note (8 blueberries, 7 watermelons) differ: the Dice Market adds one blueberry, watermelon and apple to every lorry (DICE_RULES.supplyShift) and the card showed the printed load. Owner: \"yes show the real numbers\". PLAN-158 (DEC-166) built: the morning table's lorry cards show what arrives; '1 mango' wording fixed. Publishing not yet asked."
+    },
+    {
+      "at": "2026-12-15 07:17",
+      "text": "Owner asked for a clearer turn indicator tied to the offer order, as a bar above the player's shelf, and the buying shelf on the Offer step. PLAN-159 (DEC-167) built: one turn bar over your shelf in both steps (buying order left to right, direction shown); the Offer rack drawn as the buying shelf; Take back greyed until a die is placed. verify and speed budget PASS. Publishing not yet asked (PLAN-158 also waits)."
+    },
+    {
+      "at": "2026-12-15 07:24",
+      "text": "Owner on the PLAN-159 bar: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\". PLAN-160 (DEC-168) built: each stall's bought (or offered) dice on the bar; one column per stall, all in view at 2 to 6 stalls; the bar also while the lorry unloads. verify and speed budget PASS. Publishing not yet asked (PLAN-158, PLAN-159 also wait)."
     }
   ]
 }

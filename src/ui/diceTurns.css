@@ -1,0 +1,29 @@
+/* PLAN-159: the Dice Market's turn bar (diceTurns.tsx), directly above your rack while the stalls buy and in the Offer
+   step: the stalls in today's buying order, the turn moving right while they buy and back left as they offer. */
+
+.tn-bar { box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 6px 10px 7px; background: var(--x-paper); border-top: 2px solid var(--x-ink); }
+.tn-hd { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.tn-hd b { font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink); }
+.tn-hd small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.6875rem/1 var(--tk-txt); color: var(--tk-slate); }
+.tn-dir { font-style: normal; font-size: 0.625rem; color: var(--x-ink); }
+.tn-seats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 12px; margin: 0; padding: 0; list-style: none; }
+/* every stall in view at once, whatever the number (2 to 6): a seat is a small card; its top line is place, face and
+   name, under it the dice the stall bought (or offered), wrapping to a second line */
+.tn-seat { position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 40px; padding: 3px 4px 4px; box-sizing: border-box;
+  border: 1.5px solid color-mix(in srgb, var(--x-ink) 25%, transparent); border-radius: 6px; background: var(--x-paper); }
+.tn-who { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.tn-who > * { flex: none; }
+.tn-ord { font: 800 0.625rem/1 var(--tk-txt); color: var(--tk-slate); }
+.tn-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 0.6875rem/1.05 var(--tk-txt); color: var(--x-ink); }
+.tn-tick { margin-left: auto; font: 800 0.6875rem/1 var(--tk-txt); font-style: normal; color: var(--x-ink); }
+.tn-got { display: flex; flex-wrap: wrap; gap: 1px; min-width: 0; }
+.tn-got > svg { flex: none; display: block; }
+.tn-say { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.625rem/1.05 var(--tk-txt); color: var(--tk-slate); }
+.tn-arrow { position: absolute; left: -12px; top: 50%; width: 12px; transform: translateY(-50%); font: 800 0.9375rem/1 var(--tk-txt); font-style: normal; text-align: center; color: var(--x-ink); }
+.tn-seat.now { border-color: var(--x-ink); background: var(--x-mustard); box-shadow: 0 2px 0 var(--x-ink); }
+.tn-seat.now .tn-ord, .tn-seat.now .tn-say { color: var(--x-ink); }
+.tn-seat.done { background: color-mix(in srgb, var(--x-ink) 6%, var(--x-paper)); }
+.tn-seat.done .tn-who { opacity: 0.6; }
+.tn-seat.me .tn-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+/* five or six stalls: the name gives way to the face; place, face, tick and dice stay */
+.tn-seats[style*="--n:5"] .tn-name, .tn-seats[style*="--n:6"] .tn-name { display: none; }

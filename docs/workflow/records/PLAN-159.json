@@ -1,0 +1,79 @@
+{
+  "id": "PLAN-159",
+  "title": "Dice Market: one turn bar over your rack for buying and offering; the Offer step shows your buying shelf",
+  "problem": "The buying order was a strip in the middle of the buying screen and the Offer step had its own line of rival stalls, so it was hard to see whose turn it was and which way the turn moves (buying goes 1st to last, offering from the last buyer back to the first). The Offer step also drew your dice on a different rail from the shelf you see while buying. Owner: \"fix the buying order turn indicator, its not clear now, this should be tied in with the offer order so player is aware how the moves, it should just be a bar above the players shelf / tweak also so that players see the same shelf that they see during buying phase on the offer phase\".",
+  "scope": [
+    "One turn bar directly above your shelf, in both the buying step and the Offer step: every stall in today's buying order, left to right, with its place (1st, 2nd...), colour and name; the stall whose turn it is lit, the stalls that are done ticked and faded",
+    "The bar names the step and the direction: 'Buying order · 1st buys first ▶' and 'Offer order · last buyer offers first ◀', with arrows between the stalls pointing the way the turn moves",
+    "Under each stall a short word: to buy, buying, bought N, to offer, offering, N offered, done · N",
+    "The Offer step's rack drawn as the buying shelf: your awning, 'Your rack · N of 8', the wooden rack with a place for each die; your dice are the buttons; Take back and Done offering in a bar under it",
+    "Take back is greyed until you have placed a die (it was enabled the wrong way round in the new shelf before this fix)"
+  ],
+  "exclusions": [
+    "Any rule change: turn order, offer order and what a stall may do are unchanged; rules version stays 20",
+    "The Price and rush steps, the Classic game",
+    "Publishing (not asked yet)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Bar order, states and direction for buying and offering; the bar sits over the rack; Take back greyed with nothing placed; the buying screen uses the bar (tests/plan159.test.ts, 4); the older Offer-step tests updated to the bar and the new shelf",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): 164 files, 1,974 tests, all pass, including tests/plan159.test.ts (4)"
+    },
+    {
+      "id": "T2",
+      "text": "Buying and Offer screens seen at 390 x 844",
+      "result": "PASS",
+      "evidence": "Screenshots 2026-12-15 (docs/workflow/reports/img/REP-186-bar.png; before: REP-186-before.png): 'Buying order' bar over the shelf with 1st done, 2nd lit, 3rd waiting; 'Offer order' bar over the rack with the last buyer done and the turn lit one to the left"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-15 (records, palette, lint, types, 164 test files, build): exit 0"
+    },
+    {
+      "id": "T4",
+      "text": "Speed budget (npm run perf)",
+      "result": "PASS",
+      "evidence": "npm run perf 2026-12-15: BUDGET OK"
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner's playtest"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-15: \"fix the buying order turn indicator, its not clear now, this should be tied in with the offer order so player is aware how the moves, it should just be a bar above the players shelf / tweak also so that players see the same shelf that they see during buying phase on the offer phase\". Building approved; publishing not yet asked.",
+    "date": "2026-12-15"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.47.0 plus PLAN-158)",
+  "reports": [
+    "REP-186"
+  ],
+  "decisions": [
+    "DEC-167"
+  ],
+  "changes": {
+    "added": [
+      "Turn bar over your shelf for the buying and Offer steps"
+    ],
+    "changed": [
+      "The Offer step shows your rack as the buying shelf"
+    ],
+    "fixed": [],
+    "removed": [
+      "The buying-order strip in the middle of the buying screen and the Offer step's line of rival stalls"
+    ]
+  },
+  "playerNotes": [
+    "A turn bar above your shelf shows whose turn it is and which way the turn moves, while buying and while offering",
+    "Your rack in the Offer step looks like your shelf while buying"
+  ],
+  "release": "1.48.0"
+}
