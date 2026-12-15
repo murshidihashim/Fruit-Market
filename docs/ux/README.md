@@ -26,3 +26,19 @@ Remake it:
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/morning-extract.ts`
 (the editor itself is `scripts/morning-editor.html`).
+
+# Lorry and buying animation (from Start buying until you buy)
+
+- `buying-animation.html`: the Day 2 of the morning animation, just after Start buying (owner, 2026-12-15: "extract the
+  animation from when fruits are being stocked to when players are buying fruit"), version 1.49.0, phone size. The
+  lorry's crates go one by one from the Wholesale Market's name into the four lanes; the screen then turns into the
+  buying screen; the first stall (Ah Chen, a computer) buys 2 green dice; then it is your turn. Tap a price to buy a
+  die: it travels to your shelf and the lane, shelf and cash change; Undo puts it back. The screens are copied from the
+  game; the moves between them use the game's own timings. **Replay** plays it, **Watch slowly** plays it four times
+  slower, **Edit** changes timings and choices (each marked "game today" where it matches the game), **Copy my
+  settings** copies them to send back. Changing the real game still needs an approved plan.
+- `buying-current.mp4`: how the game plays it today (about 4 seconds; Ah Chen's dice leave the market without moving).
+- `buying-copy.mp4`: a recording of the copy with the start values, including one purchase.
+
+Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buying-extract.ts`
+(the editor itself is `scripts/buying-editor.html`).
