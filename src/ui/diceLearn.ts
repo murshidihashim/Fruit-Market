@@ -39,6 +39,9 @@ export function stockOf(dice: Dice): Stock {
 export function learnTable(): GameState {
   const s = structuredClone(beginBuying(newGame(LEARN_CONFIG)));
   s.event = null;
+  s.order = [0, 1, 2];
+  s.turn = 0;
+  s.players.forEach((pl, i) => { pl.trait = null; pl.favours = []; pl.upgrades = []; pl.cash = DICE_RULES.seatCash[i]; pl.stock = emptyStock(true); });
   s.market = stockOf({ blueberry: [3, 3, 3], watermelon: [4, 4, 4, 4], apple: [6, 6], mango: [5] });
   return s;
 }
@@ -51,11 +54,12 @@ export const RUSH_CUSTOMER = 'Aisyah';
 /** One stall in the rush example: who, the dice it placed, and its one price for watermelons. */
 export interface RushStall { seat: number; name: string; dice: number[]; price: number }
 export const RUSH_FRUIT: FruitId = 'watermelon';
-/** PLAN-161 refinement: one story through all six pages. Your rack starts the day with a blueberry left from yesterday
- *  (showing 1); you buy three watermelons (4s, $3 each) for Zara Zapp, offer all three and price them $5; Raj offers a 4
- *  at $6 and Kiki a 2 at $4. The rush: Kiki's 2, then two of your 4s; your third 4 and Raj's go back. You keep the card. */
-export const START_CASH = 11;
-export const RACK_START: Dice = { blueberry: [1] };
+/** PLAN-161: one market day, told across all six pages. It is Day 1 and you buy first, so you start with the first
+ *  stall's cash ($10). You buy three watermelons (4s, $3 each) for Zara Zapp, offer all three and ask $5; Raj offers a 4
+ *  at $6 and Kiki a 2 at $4. Offers go last buyer first: Kiki, Raj, you. In the rush Zara buys Kiki's 2, then two of
+ *  your 4s; your third 4 and Raj's go back. You keep her card and end the day with $11 and one watermelon. */
+export const START_CASH = DICE_RULES.seatCash[0];
+export const RACK_START: Dice = {};
 export const BUY_DICE = [4, 4, 4];
 export const YOUR_PRICE = 5;
 export const RUSH_STALLS: RushStall[] = [
@@ -121,7 +125,6 @@ export function learnAtPrice(stalls: RushStall[] = RUSH_STALLS): GameState {
   s.turn = 0;
   s.forecast = learnCustomer(s.config, 101, RUSH_CUSTOMER);
   s.queue = [];
-  s.players.forEach((pl) => { pl.trait = null; pl.favours = []; pl.upgrades = []; pl.cash = DICE_RULES.startCash; });
   for (const st of stalls) s.players[st.seat].stock = stockOf({ ...(st.seat === 0 ? RACK_START : {}), [RUSH_FRUIT]: st.dice });
   for (const p of s.order) s = endBuyTurn(s, p);
   const plan = new Map(stalls.map((st) => [st.seat, [...st.dice]]));
@@ -133,8 +136,62 @@ export function learnAtPrice(stalls: RushStall[] = RUSH_STALLS): GameState {
   return s;
 }
 
-/** The core of a day, as the game names its steps (the morning, evening and night frame them). */
-export const CORE_STEPS = ['Buy', 'Offer', 'Price', 'Rush'] as const;
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five'];
+const count = (n: number) => NUM[n] ?? String(n);
+/** "Raj", "Raj and Kiki", "Raj, Kiki and you". */
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The rush on page 5 told in plain sentences, from the same working as its pictures (rushPicks, rushResult): who the
+ * customer buys from and in what order, who keeps her card and why, and what each stall earns. `first`: her first name.
+ */
+export function saleStory(stalls: RushStall[], dice: RushDie[], want: number, stars: number, first: string): { sold: string[]; card: string; earned: string } {
+  const res = rushResult(dice, want);
+  const firstPick = (st: RushStall) => Math.min(...dice.filter((d) => d.seat === st.seat && d.pick).map((d) => d.pick));
+  const sellers = stalls.filter((st) => res.sold[st.seat]).sort((a, b) => firstPick(a) - firstPick(b));
+  const rest = stalls.filter((st) => !res.sold[st.seat]);
+  const name = (st: RushStall) => (st.seat === 0 ? 'you' : st.name);
+  const own = (st: RushStall) => (st.seat === 0 ? 'yours' : `${st.name}'s`);
+  const theirs = (st: RushStall, n: number) => {
+    if (n === 1) return st.seat === 0 ? 'your watermelon' : `${st.name}'s watermelon`;
+    return `${n === st.dice.length ? 'all ' : ''}${count(n)} of ${own(st)}`;
+  };
+  const sold = sellers.map((st, i) => {
+    const n = res.sold[st.seat];
+    if (i === 0) {
+      const same = stalls.filter((x) => x !== st && x.price === st.price);
+      const lead = same.length
+        ? `${cap(list([name(st), ...same.map(name)]))} all ask $${st.price}, but ${st.seat === 0 ? 'yours are' : `${st.name}'s ${n === 1 ? 'is' : 'are'}`} fresher`
+        : `${st.seat === 0 ? "You're" : `${st.name} is`} the cheapest at $${st.price}`;
+      return `${lead.replace(' all ask', same.length === 1 ? ' both ask' : ' all ask')}, so ${first} buys ${theirs(st, n)}${sellers.length > 1 ? ' first' : ''}.`;
+    }
+    return `Then ${theirs(st, n)}, at $${st.price}${n > 1 ? ' each' : ''}.`;
+  });
+  if (res.keeper !== null && rest.length) sold.push(`That's all ${count(want)}, so ${first} doesn't need ${list(rest.map(own)).replace(/ and /, ' or ')}.`);
+  const keeper = stalls.find((st) => st.seat === res.keeper);
+  let card = `${first}'s order isn't complete, so nobody gets her card. She still pays for what she bought.`;
+  if (keeper) {
+    const gets = keeper.seat === 0 ? `you get to keep her card and earn ${stars} stars` : `${keeper.name} keeps her card and its ${stars} stars`;
+    const level = sellers.filter((st) => res.sold[st.seat] === res.sold[keeper.seat]);
+    if (res.reason === 'quantity' || level.length < 2) card = `${keeper.seat === 0 ? 'You' : keeper.name} sold ${first} the most fruit, so ${gets}.`;
+    else {
+      const n = res.sold[keeper.seat];
+      const same = `${cap(list(level.map(name)))} each sold ${first} ${n === 1 ? 'one' : count(n)}.`;
+      const nums = (st: RushStall) => dice.filter((d) => d.seat === st.seat && d.pick).reduce((a, d) => a + d.n, 0);
+      const next = level.filter((st) => st !== keeper).sort((a, b) => nums(b) - nums(a) || (res.paid[a.seat] - res.paid[b.seat]))[0];
+      const mine = (st: RushStall) => (st.seat === 0 ? 'yours' : `${st.name}'s`);
+      const why = res.reason === 'freshness' ? `${cap(keeper.seat === 0 ? 'yours' : `${keeper.name}'s`)} ${n === 1 ? 'was' : 'were'} fresher than ${mine(next)}`
+        : res.reason === 'price' ? `${cap(keeper.seat === 0 ? 'yours' : `${keeper.name}'s`)} ${n === 1 ? 'was' : 'were'} as fresh as ${mine(next)} but cheaper`
+          : `${cap(keeper.seat === 0 ? 'yours' : `${keeper.name}'s`)} and ${mine(next)} were alike in every way, and ${name(keeper)} bought later in the day`;
+      card = `${same} ${why}, so ${gets}.`;
+    }
+  }
+  const paid = [...sellers].sort((a, b) => a.seat - b.seat).map((st) => (st.seat === 0 ? `you earn $${res.paid[0]}` : `${st.name} earns $${res.paid[st.seat]}`));
+  const earned = `${cap(list(paid))}${res.paid[0] ? '' : ', and you earn nothing this time'}. That's cash for selling. ${keeper ? 'The stars only go to whoever keeps the card.' : 'With no card kept, nobody gets stars.'}`;
+  return { sold, card, earned };
+}
+
 /** Every die drops by one; a die that would show 0 is gone (spoiled). */
 export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
   const kept: Dice = {};
@@ -149,4 +206,4 @@ export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
 }
 
 /** The pages' names, in order (the progress line and the tests). */
-export const LEARN_PAGES = ['Win', 'Customers', 'Buy', 'Offer & price', 'Sell', 'New day'] as const;
+export const LEARN_PAGES = ['Your stall', 'Zara', 'Buying', 'Your offer', 'The sale', 'Closing'] as const;

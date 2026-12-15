@@ -20,13 +20,13 @@
       "id": "T1",
       "text": "Every Learn example matches the engine: cards, prices, marks and stars, buying costs, the price book's limit, the rush at every price the page allows ($1 to $7), night ageing (tests/dice-learn.test.ts)",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-16 (inside npm run verify): tests/dice-learn.test.ts 14 passed, incl. the card's reason against the engine at every price"
+      "evidence": "npx vitest run 2026-12-16 (inside npm run verify): tests/dice-learn.test.ts 15 passed, incl. buying through the engine, the rush and the card's reason at every price, and the sale's sentences"
     },
     {
       "id": "T2",
       "text": "No Learn page scrolls at 390 x 844; at 360 x 640 the words keep their size and a page may scroll a little",
       "result": "PASS",
-      "evidence": "node scripts/learn-shots.cjs 2026-12-16: 390 x 844 every page 0px; 360 x 640 pages scroll 6 to 87px; no page wider than the screen; screenshots docs/workflow/reports/img/REP-190-learn.png"
+      "evidence": "node scripts/learn-shots.cjs 2026-12-16: 390 x 844 every page 0px; 360 x 640 pages scroll 115 to 189px with words at full size; no page wider than the screen; screenshots docs/workflow/reports/img/REP-191-learn.png"
     },
     {
       "id": "T3",
@@ -63,7 +63,8 @@
   "reports": [
     "REP-188",
     "REP-189",
-    "REP-190"
+    "REP-190",
+    "REP-191"
   ],
   "decisions": [
     "DEC-169"
@@ -84,7 +85,7 @@
     ]
   },
   "playerNotes": [
-    "New How to play for the Dice Market: a six-step walkthrough that follows one customer from card to sale, a quick reference you can open from the game menu, the full rules in sections, and a practice game"
+    "New How to play for the Dice Market: play through your first market day with Zara Zapp in six short pages, a quick reference you can open from the game menu, the full rules in sections, and a practice game"
   ],
   "release": "unreleased"
 }

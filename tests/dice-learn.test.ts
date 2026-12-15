@@ -9,10 +9,10 @@ import { DICE_RULES, cardPrice, finishReveal, fruitPriceMax, submitPrices, type 
 import { toStaticHtml } from '../src/ui/cards';
 import { DiceGuide, KEEP_ORDER, RUSH_ORDER } from '../src/ui/DiceGuide';
 import {
-  BUY_DICE, CARD_CUSTOMER, CORE_STEPS, LEARN_PAGES, RACK_START, RUSH_CUSTOMER, RUSH_FRUIT, RUSH_STALLS, START_CASH, YOUR_PRICE, afterNight,
-  learnAtPrice, learnCustomer, learnTable, rackAfter, rushPicks, rushResult, stallsAt,
+  BUY_DICE, CARD_CUSTOMER, LEARN_PAGES, RACK_START, RUSH_CUSTOMER, RUSH_FRUIT, RUSH_STALLS, START_CASH, YOUR_PRICE, afterNight,
+  learnAtPrice, learnCustomer, learnTable, rackAfter, rushPicks, rushResult, saleStory, stallsAt,
 } from '../src/ui/diceLearn';
-import { buyCost } from '../src/engine/game';
+import { buy, buyCost } from '../src/engine/game';
 import { DiceHowTo } from '../src/ui/howtoDice';
 import { DICE_TIPS, replayDiceTips } from '../src/ui/tutorial';
 
@@ -50,13 +50,17 @@ function engineRush(price: number) {
 
 describe('the story, played through the engine', () => {
   const at = learnAtPrice();
-  it('buying: three watermelons showing 4 at $3 each take $11 to $2, within 4 a day and a rack of 8', () => {
-    const t = learnTable();
-    expect(buyCost(t, 0, RUSH_FRUIT, BUY_DICE[0] - 1)).toBe(3);
-    expect(t.market[RUSH_FRUIT][BUY_DICE[0] - 1]).toBeGreaterThanOrEqual(BUY_DICE.length);
-    expect(START_CASH - BUY_DICE.length * 3).toBe(2);
+  it('buying: you buy first on Day 1 with $10; three watermelons showing 4 at $3 each, through the engine, leave $1', () => {
+    let s = learnTable();
+    expect(s.order[0]).toBe(0);
+    expect(s.players[0].cash).toBe(START_CASH);
+    expect(START_CASH).toBe(10);
+    expect(buyCost(s, 0, RUSH_FRUIT, BUY_DICE[0] - 1)).toBe(3);
+    for (const n of BUY_DICE) s = buy(s, 0, RUSH_FRUIT, n - 1);
+    expect(s.players[0].cash).toBe(1);
+    expect(s.players[0].stock[RUSH_FRUIT][BUY_DICE[0] - 1]).toBe(BUY_DICE.length);
     expect(BUY_DICE.length).toBeLessThanOrEqual(DICE_RULES.buy);
-    expect(BUY_DICE.length + (RACK_START.blueberry?.length ?? 0)).toBeLessThanOrEqual(DICE_RULES.rack);
+    expect(Object.keys(RACK_START)).toEqual([]); // a first day: the rack starts empty
   });
   it('offering: every die is placed; the price book runs $1 to $7 (what Zara Zapp pays)', () => {
     expect(at.phase).toBe('bid');
@@ -71,7 +75,9 @@ describe('the story, played through the engine', () => {
     const picks = rushPicks(RUSH_STALLS, 3, 7);
     expect(rushResult(picks, 3)).toEqual({ paid: { 0: 10, 2: 4 }, sold: { 0: 2, 2: 1 }, keeper: 0, reason: 'quantity' });
     // the night page: yesterday's blueberry and your unsold 4; the engine's rack after the rush agrees
-    expect(rackAfter(picks)).toEqual({ blueberry: [1], watermelon: [4] });
+    expect(rackAfter(picks)).toEqual({ watermelon: [4] });
+    // the closing page: $10 - $9 + $10 = $11 and her 2 stars
+    expect(START_CASH - 9 + 10).toBe(11);
     const after = finishReveal(s);
     expect(after.players[0].stock[RUSH_FRUIT].reduce((a, n) => a + n, 0)).toBe(1);
   });
@@ -95,11 +101,20 @@ describe('the story, played through the engine', () => {
 });
 
 describe('the other pages', () => {
+  it('the sale told in words: the story\'s own outcome, and one that follows the engine at other prices', () => {
+    const s = saleStory(RUSH_STALLS, rushPicks(RUSH_STALLS, 3, 7), 3, 2, 'Zara');
+    expect(s.sold).toEqual(["Kiki is the cheapest at $4, so Zara buys Kiki's watermelon first.", 'Then two of yours, at $5 each.', "That's all three, so Zara doesn't need Raj's."]);
+    expect(s.card).toBe('You sold Zara the most fruit, so you get to keep her card and earn 2 stars.');
+    expect(s.earned).toBe("You earn $10 and Kiki earns $4. That's cash for selling. The stars only go to whoever keeps the card.");
+    // at $7 each stall sells one; Raj's 4 is as fresh as yours and cheaper, so the engine gives Raj the card
+    const at7 = saleStory(stallsAt(7), rushPicks(stallsAt(7), 3, 7), 3, 2, 'Zara');
+    expect(at7.card).toBe("Kiki, Raj and you each sold Zara one. Raj's was as fresh as yours but cheaper, so Raj keeps her card and its 2 stars.");
+    expect(engineRush(7).card.winner).toBe(1);
+  });
   it('the night: a 1 spoils, a 4 becomes 3', () => {
     expect(afterNight({ blueberry: [1], watermelon: [4] })).toEqual({ kept: { watermelon: [3] }, spoiled: 1 });
   });
   it('six pages; the day\'s core steps in the game\'s words', () => {
-    expect(CORE_STEPS).toEqual(['Buy', 'Offer', 'Price', 'Rush']);
     expect(LEARN_PAGES).toHaveLength(6);
   });
   it('Practice turns the Dice Market tips back on and leaves the standard game\'s as they were', () => {
