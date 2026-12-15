@@ -1073,7 +1073,7 @@
     },
     {
       "version": "1.48.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-158",
         "PLAN-159",
@@ -1084,6 +1084,20 @@
         "A turn bar above your shelf shows whose turn it is and which way the turn moves, while buying and while offering",
         "The turn bar shows the dice each stall has bought or offered, with every stall in view",
         "Your rack in the Offer step looks like your shelf while buying"
+      ],
+      "date": "2026-12-15",
+      "commit": "96f1e01",
+      "tagged": true
+    },
+    {
+      "version": "1.49.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-161"
+      ],
+      "notes": [
+        "Setting up a game is clearer: pick your shopkeeper on the big card, with your name between the arrows",
+        "Your own card leads the table row, in yellow, with every stall on one row"
       ]
     }
   ]

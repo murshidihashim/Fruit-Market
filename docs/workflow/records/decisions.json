@@ -4138,7 +4138,7 @@
         "evidence": "Owner, 2026-12-15: \"yes show the real numbers\". Publishing not yet asked.",
         "date": "2026-12-15"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-158",
       "reviewTrigger": "Publishing; the owner's playtest.",
       "reports": [
@@ -4163,7 +4163,7 @@
         "evidence": "Owner, 2026-12-15 (quoted in PLAN-159). Publishing not yet asked.",
         "date": "2026-12-15"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-159",
       "reviewTrigger": "Publishing; the owner's playtest.",
       "reports": [
@@ -4188,11 +4188,36 @@
         "evidence": "Owner, 2026-12-15 (quoted in PLAN-160). Publishing not yet asked.",
         "date": "2026-12-15"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-160",
       "reviewTrigger": "Publishing; the owner's playtest. If 'customers' meant today's customer cards, replan.",
       "reports": [
         "REP-187"
+      ]
+    },
+    {
+      "id": "DEC-169",
+      "title": "The set-up's big card is Stall 1, joined to the table",
+      "question": "How the Computer set-up shows that the big shopkeeper card is your stall at the table",
+      "choice": "Mockup 2 (of the owner's second round): a yellow 'Stall 1 · You' tag and frame on the card, the name in a labelled box, your own yellow card first in the table row and a yellow line joining them; no 'On this phone'; the card centred in the free height.",
+      "rationale": "Owner, 2026-12-15: \"this menu is confusing and not designed properly, give 3 mockups to make it more intuitive\"; round 1 rejected (\"all 3 sucks\"; the problem named: big card vs stalls); then \"go with 2, but remove the \"on your phone\" text / shift your card to be more centred, now its occupying mostly top half\".",
+      "impact": {
+        "player": "Who you are at the table, and that the computers are the other stalls, is plain at a glance.",
+        "technical": "Setup.tsx: Deck tag, name box, LocalTable's Stall 1 card, tableLink, TableRow 'packed'; setup.css; scripts/smoke.cjs and store-shots.cjs skip your card when counting rivals. tests/plan161.test.ts, tests/setup-b.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15 (quoted in PLAN-161). Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-161",
+      "reviewTrigger": "Publishing; the owner's playtest.",
+      "reports": [
+        "REP-188"
       ]
     }
   ],
@@ -6052,6 +6077,30 @@
     {
       "at": "2026-12-15 07:24",
       "text": "Owner on the PLAN-159 bar: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\". PLAN-160 (DEC-168) built: each stall's bought (or offered) dice on the bar; one column per stall, all in view at 2 to 6 stalls; the bar also while the lorry unloads. verify and speed budget PASS. Publishing not yet asked (PLAN-158, PLAN-159 also wait)."
+    },
+    {
+      "at": "2026-12-15 09:16",
+      "text": "Release 1.48.0 (PLAN-158, PLAN-159, PLAN-160) published on the owner's word (\"push this live\"): pull request murshidihashim/Fruit-Market#58 squash-merged to main (96f1e01); PR checks build and checks PASS; Deploy LIVE game run 71 PASS, tag v1.48.0. Live site checked: its code carries 1.48.0 and the turn bar."
+    },
+    {
+      "at": "2026-12-15 21:41",
+      "text": "Owner found the Computer set-up confusing and asked for 3 mockups (design canvas). Round 1 rejected (\"all 3 sucks\"; the problem: the big card and the stalls did not read as one table). Round 2: owner chose mockup 2 without 'On this phone' and with the card centred. PLAN-161 (DEC-169) approved for building; publishing not yet asked."
+    },
+    {
+      "at": "2026-12-15 22:07",
+      "text": "PLAN-161 (DEC-169) delivery: implemented. verify and three browser runs pass; the performance budget fails in this cloud box for the published 1.48.0 code too (260 ms), so the CI run decides."
+    },
+    {
+      "at": "2026-12-15 22:20",
+      "text": "Owner asked for changes to PLAN-161 (DEC-169): tag \"Select a shopkeeper\" with a space under it; no swipe line; the name box in line with the arrows; no yellow line to the table; no table label; no \"Tap a computer: level\". Done; delivery back to in progress (REP-189)."
+    },
+    {
+      "at": "2026-12-15 22:30",
+      "text": "PLAN-161 (DEC-169) delivery: implemented again after the second round. verify and three browser runs pass; the performance budget is left to the CI run (this cloud box fails it for the published code too)."
+    },
+    {
+      "at": "2026-12-15 22:35",
+      "text": "Owner: \"push this live\" for PLAN-161 (DEC-169). Release 1.49.0 prepared as a candidate."
     }
   ]
 }

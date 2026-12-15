@@ -101,9 +101,12 @@ export function SbGo({ onClick, disabled, class: cls, a, children }: { onClick: 
  * does not take): the card this player has, marked instead of the middle one. `fixed`: the choice is final, the deck
  * stays put. `name`: the row between the arrows; with `onName` the name can be typed there.
  */
-export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, nameLabel = 'Your name', who = 'your', dice }: {
+export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, nameLabel = 'Your name', who = 'your', dice, tag }: {
   /** Dice Market is the game chosen: a perk says what it does in that game (diceWords.ts). */
   dice?: boolean;
+  /** PLAN-161 (the owner's mockup 2): a yellow tag ("Select a shopkeeper") over a yellow-framed card; the name is then
+   *  typed in a box between the two arrows. */
+  tag?: string;
   value: string; taken?: Record<string, string>; chosen?: string; fixed?: boolean; onPick: (avatar: string) => void;
   name: string; onName?: (n: string) => void; nameLabel?: string; who?: string;
 }) {
@@ -128,7 +131,8 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
   };
   const shown = RIVALS[at];
   return (
-    <section class="sb-deckbox">
+    <section class={cx('sb-deckbox', tag && 'tagged')}>
+      {tag && <b class="sb-tag" data-a="deck-tag">{tag}</b>}
       <div class="sb-deck" role="group" tabIndex={0} aria-roledescription="deck" aria-label={`Choose ${who} shopkeeper`}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
@@ -153,18 +157,28 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
         })}
         <span class="sb-sr" aria-live="polite">{`${shown.name}${taken[shown.avatar] ? `, taken by ${taken[shown.avatar]}` : ''}`}</span>
       </div>
-      <div class="sb-nav">
-        {!fixed && <button type="button" class="sb-arrow" aria-label="Previous shopkeeper" onClick={() => go(-1)}>‹</button>}
-        <div class={cx('sb-nm', !onName && 'wrap')}>
-          {onName
-            ? <input class="sb-name" aria-label={nameLabel} value={name} maxLength={NAME_MAX} placeholder="Your name" autocomplete="off" spellcheck={false}
-                style={{ width: `${Math.max(5, Math.min(16, (name || 'Your name').length + 2))}ch` }}
-                onInput={(e) => onName(fitName((e.target as HTMLInputElement).value))} />
-            : <b>{name}</b>}
-          <span>{fixed ? '\u00a0· chosen' : '\u00a0· swipe to choose'}</span>
+      {tag && onName ? (
+        // PLAN-161 (owner): the name box sits between the two arrows, in line with them
+        <div class="sb-nav">
+          {!fixed && <button type="button" class="sb-arrow" aria-label="Previous shopkeeper" onClick={() => go(-1)}>‹</button>}
+          <input class="sb-name box" aria-label={nameLabel} value={name} maxLength={NAME_MAX} placeholder="Your name" autocomplete="off" spellcheck={false}
+            onInput={(e) => onName(fitName((e.target as HTMLInputElement).value))} />
+          {!fixed && <button type="button" class="sb-arrow" aria-label="Next shopkeeper" onClick={() => go(1)}>›</button>}
         </div>
-        {!fixed && <button type="button" class="sb-arrow" aria-label="Next shopkeeper" onClick={() => go(1)}>›</button>}
-      </div>
+      ) : (
+        <div class="sb-nav">
+          {!fixed && <button type="button" class="sb-arrow" aria-label="Previous shopkeeper" onClick={() => go(-1)}>‹</button>}
+          <div class={cx('sb-nm', !onName && 'wrap')}>
+            {onName
+              ? <input class="sb-name" aria-label={nameLabel} value={name} maxLength={NAME_MAX} placeholder="Your name" autocomplete="off" spellcheck={false}
+                  style={{ width: `${Math.max(5, Math.min(16, (name || 'Your name').length + 2))}ch` }}
+                  onInput={(e) => onName(fitName((e.target as HTMLInputElement).value))} />
+              : <b>{name}</b>}
+            <span>{fixed ? '\u00a0· chosen' : '\u00a0· swipe to choose'}</span>
+          </div>
+          {!fixed && <button type="button" class="sb-arrow" aria-label="Next shopkeeper" onClick={() => go(1)}>›</button>}
+        </div>
+      )}
       {zoom && (
         <CardPop title={shown.name} wide onClose={() => setZoom(false)}>
           <StallSign avatar={shown.avatar} takenBy={taken[shown.avatar]} eager perkText={perkText} />
@@ -230,7 +244,8 @@ export function TableRow({ count, children, wrap, min = 4, wrapOver }: { count: 
   const w = wrap || (wrapOver !== undefined && count > wrapOver);
   const n = w ? 3 : Math.max(min, count);
   // REP-140 B-17: five or more cards in a row: on the narrowest phones their names are set a step smaller (setup.css)
-  return <div class={cx('sb-row', w && 'wrap', n >= 5 && 'crowded')} style={{ '--n': n }}>{children}</div>;
+  // PLAN-161: six cards in one row (you and five computers): the band keeps only its big word, the × steps aside
+  return <div class={cx('sb-row', w && 'wrap', n >= 5 && 'crowded', n >= 6 && 'packed')} style={{ '--n': n }}>{children}</div>;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -357,17 +372,18 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
   };
 
   return (
-    <SbPage title={wayName(mode)} sub={wayLine(mode)} onBack={onBack} class={`sb-local sb-${mode}`}
+    // PLAN-161 (owner): no "On this phone" under Computer; no table label; your stall leads the table row
+    <SbPage title={wayName(mode)} sub={phone ? wayLine(mode) : undefined} onBack={onBack} class={`sb-local sb-${mode}`}
       foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game</SbGo>}>
       <Deck value={deckValue} taken={taken} who={editing === null ? 'your' : `${seatName(editing)}'s`}
         onPick={(a) => (editing === null ? setMyChar(a) : setSeat(editing, { avatar: a }))}
         name={editing === null ? name : seats[editing].name} nameLabel={editing === null ? 'Your name' : `Name for stall ${editing + 2}`}
-        onName={(v) => (editing === null ? setName(v) : setSeat(editing, { name: v }))} dice={rules === 'dice'} />
-      <section class="sb-sec">
-        <SbLabel right={editing !== null ? <button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button> : undefined}>
-          {`The table · ${stallsWord(seats.length + 1)}`}
-        </SbLabel>
-        <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive} />
+        onName={(v) => (editing === null ? setName(v) : setSeat(editing, { name: v }))} dice={rules === 'dice'}
+        tag="Select a shopkeeper" />
+      <section class="sb-sec" aria-label={`The table, ${stallsWord(seats.length + 1)}`}>
+        {editing !== null && <SbLabel right={<button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button>}>{`Stall ${editing + 2}`}</SbLabel>}
+        <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive}
+          mine={{ avatar: myChar, name: myName() }} />
         {phone && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
       </section>
       {!edition && <section class="sb-sec sb-rules">
@@ -382,8 +398,8 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
 
 /** The other stalls at a local table: a computer (tap for another level) or a person (tap to choose their name and
  *  shopkeeper), each with a remove button, then the open stall to add one at. */
-function LocalTable({ phone, seats, keepers, editing, seatName, setSeats, setSeat, setActive }: {
-  phone: boolean; seats: Seat[]; keepers: string[]; editing: number | null; seatName: (i: number) => string;
+function LocalTable({ phone, seats, keepers, editing, seatName, setSeats, setSeat, setActive, mine }: {
+  phone: boolean; seats: Seat[]; keepers: string[]; editing: number | null; seatName: (i: number) => string; mine: { avatar: string; name: string };
   setSeats: Dispatch<StateUpdater<Seat[]>>; setSeat: (i: number, patch: Partial<Seat>) => void; setActive: Dispatch<StateUpdater<number | null>>;
 }) {
   const renumber = (ss: Seat[]) => ss.map((x, k) => (x.kind === 'human' && (!x.name || /^Player \d+$/.test(x.name)) ? { ...x, name: `Player ${k + 2}` } : x));
@@ -400,7 +416,11 @@ function LocalTable({ phone, seats, keepers, editing, seatName, setSeats, setSea
   const open = seats.length < MAX_RIVALS;
   const stall = seats.length + 2;
   return (
-    <TableRow count={seats.length + (open ? 1 : 0)}>
+    <TableRow count={seats.length + 1 + (open ? 1 : 0)}>
+      {/* PLAN-161: your own stall first, Stall 1, in the yellow of the big card's tag */}
+      <SeatCard top="Stall 1" title={keeperName(mine.avatar)} avatar={mine.avatar} band="y" small="You" big={mine.name} class="mine" selected={editing === null}
+        label={`Stall 1: you, ${mine.name}, ${keeperName(mine.avatar)}${phone ? '. Choose your name and shopkeeper' : ''}`}
+        onClick={phone ? () => { fx.tap(); setActive(null); } : undefined} pressed={phone ? editing === null : undefined} />
       {seats.map((st, i) => (st.kind === 'ai'
         ? <SeatCard top={`Stall ${i + 2}`} title={keeperName(keepers[i])} avatar={keepers[i]} band={phone ? 'k' : 'y'} small={phone ? 'Computer' : 'Level'} big={LEVEL_WORD[st.level]}
             label={`Stall ${i + 2}: computer, ${keeperName(keepers[i])}, ${LEVEL_WORD[st.level]}. Tap for another level`}
