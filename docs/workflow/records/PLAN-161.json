@@ -1,15 +1,15 @@
 {
   "id": "PLAN-161",
-  "title": "Computer set-up: the big card is Stall 1, joined to your card at the head of the table",
+  "title": "Computer set-up: a clearer big card, with your card at the head of the table",
   "problem": "On the Computer set-up the big shopkeeper card and the stall cards under it did not read as one table: nothing said the card was you or Stall 1, the name looked like a label ('mblabla · swipe to choose'), and the card sat high with the page's lower half empty. Owner: \"this menu is confusing and not designed properly, give 3 mockups to make it more intuitive\"; after two rounds of mockups (the owner named the problem 'big card vs stalls'): \"go with 2, but remove the \"on your phone\" text / shift your card to be more centred, now its occupying mostly top half\".",
   "scope": [
-    "The big card carries a yellow 'Stall 1 · You' tag and a yellow frame (a person's card on Pass & Play: 'Stall N · their name')",
-    "Under it: the arrows with 'Swipe the card for another shopkeeper', then 'Your name' in a labelled box",
-    "The table row starts with your own card, Stall 1, in yellow ('You' and your name); a yellow line joins the name box to it",
+    "The big card carries a yellow 'Select a shopkeeper' tag, with a space under it, and a yellow frame",
+    "Under it: the name box between the two arrows, in line with them (no swipe line)",
+    "The table row starts with your own card, Stall 1, in yellow ('You' and your name)",
     "Every stall in one row, up to six (you and five computers); with six the cards drop their small band word",
     "No 'On this phone' under the Computer title (Pass & Play keeps 'Take turns on this phone')",
-    "The card and the table sit in the middle of the free height; a phone shorter than 700 px gets a smaller card and the name on one line",
-    "The row label says 'Tap a computer: level'"
+    "No table label ('The table · N stalls') and no 'Tap a computer: level' hint; no yellow line to the table (owner's second round of changes)",
+    "The card and the table sit in the middle of the free height; a phone shorter than 700 px gets a smaller card"
   ],
   "exclusions": [
     "Any rule change; rules version stays 20",
@@ -19,27 +19,27 @@
   "acceptance": [
     {
       "id": "T1",
-      "text": "Tag, name box, Stall 1 card, the line, one row of up to six, no 'On this phone' (tests/plan161.test.ts 4; tests/setup-b.test.ts updated)",
+      "text": "Tag 'Select a shopkeeper' with a space, name box between the arrows, Stall 1 card, one row of up to six; no 'On this phone', swipe line, table label, level hint or yellow line (tests/plan161.test.ts 3; tests/setup-b.test.ts)",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-15: tests/plan161.test.ts (4) and tests/setup-b.test.ts (12) pass"
+      "evidence": "npx vitest run 2026-12-15 22:18: tests/plan161.test.ts (3), tests/setup-b.test.ts (12), css-layers, emoji, plan155, name-limit: 29 pass"
     },
     {
       "id": "T2",
       "text": "Seen at 390 x 844 (4 and 6 stalls) and 360 x 640",
       "result": "PASS",
-      "evidence": "Screenshots 2026-12-15 (docs/workflow/reports/img/REP-188-setup.png): card centred, line to Stall 1, six stalls on one row, the whole table above Start game on the small phone"
+      "evidence": "Screenshots 2026-12-15 22:19 (docs/workflow/reports/img/REP-189-setup.png): tag with a gap over the card, name box level with the arrows, six stalls on one row, the whole table above Start game on the small phone"
     },
     {
       "id": "T3",
       "text": "npm run verify",
       "result": "PASS",
-      "evidence": "npm run verify 2026-12-15 22:00: lint, types, 1,979 tests in 165 files, build, records check all pass"
+      "evidence": "npm run verify 2026-12-15 22:30 (after the second round): lint, types, 1,978 tests in 165 files, build, records check all pass"
     },
     {
       "id": "T4",
       "text": "Browser runs of the Dice home, a solo game and the phone hand-over (they set up a table on this screen)",
       "result": "PASS",
-      "evidence": "2026-12-15 on the single-file build: scripts/e2e-dice.cjs exit 0, scripts/smoke.cjs (3 rivals) exit 0, scripts/e2e-phone.cjs exit 0"
+      "evidence": "2026-12-15 22:30 on the single-file build: scripts/e2e-dice.cjs exit 0, scripts/smoke.cjs (3 rivals) exit 0, scripts/e2e-phone.cjs exit 0"
     },
     {
       "id": "T6",
@@ -62,7 +62,8 @@
   "delivery": "implemented",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.48.0)",
   "reports": [
-    "REP-188"
+    "REP-188",
+    "REP-189"
   ],
   "decisions": [
     "DEC-169"
@@ -72,15 +73,16 @@
       "Your own stall card (Stall 1) at the head of the set-up table"
     ],
     "changed": [
-      "The set-up's big card is tagged Stall 1 · You and joined to the table; the name has its own box; the card sits centred"
+      "The set-up's big card says Select a shopkeeper; the name box sits between the arrows; the card sits centred"
     ],
     "fixed": [],
     "removed": [
-      "'On this phone' under the Computer title"
+      "'On this phone' under the Computer title",
+      "The table label and the level hint on the set-up"
     ]
   },
   "playerNotes": [
-    "Setting up a game against the computer is clearer: your card is Stall 1, shown at the head of the table"
+    "Setting up a game against the computer is clearer: pick your shopkeeper on the big card, and your card leads the table"
   ],
   "release": "unreleased"
 }

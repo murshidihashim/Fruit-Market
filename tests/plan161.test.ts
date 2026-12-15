@@ -1,10 +1,12 @@
 // PLAN-161 (the owner, on the Computer set-up: "this menu is confusing", the big card and the stalls did not read as one
-// table; chose mockup 2: "go with 2, but remove the 'on your phone' text / shift your card to be more centred").
+// table; chose mockup 2: "go with 2, but remove the 'on your phone' text / shift your card to be more centred"; then:
+// tag "select a shopkeeper" with a space under it, no swipe line, name box in line with the arrows, no yellow line, no
+// table label, no level hint).
 import { readFileSync } from 'node:fs';
 import { h } from 'preact';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toStaticHtml } from '../src/ui/cards';
-import { LocalSetup, TableRow, tableLink } from '../src/ui/Setup';
+import { LocalSetup, TableRow } from '../src/ui/Setup';
 
 // The screens drawn once, as a string: each hook gives its first value; nothing is fetched.
 vi.mock('preact/hooks', () => ({
@@ -22,14 +24,7 @@ beforeEach(() => {
 
 const noop = () => undefined;
 
-describe('PLAN-161: the big card is Stall 1, joined to your card at the head of the table', () => {
-  it('the line meets the card the deck shows: yours (Stall 1) or a person\'s, in a row of up to six', () => {
-    expect(tableLink(3, null)).toEqual({ n: 5, at: 0, on: true });
-    expect(tableLink(1, null)).toEqual({ n: 4, at: 0, on: true });
-    expect(tableLink(5, null)).toEqual({ n: 6, at: 0, on: true });
-    expect(tableLink(2, 1)).toEqual({ n: 4, at: 2, on: true });
-  });
-
+describe('PLAN-161: the big card and your card at the head of the table', () => {
   it('six cards stay on one row, packed', () => {
     const html = toStaticHtml(h(TableRow, { count: 6, children: null }));
     expect(html).toContain('class="sb-row crowded packed"');
@@ -45,6 +40,8 @@ describe('PLAN-161: the big card is Stall 1, joined to your card at the head of 
   it('the card and the table sit in the middle of the free height; a short phone gets a smaller card', () => {
     const css = readFileSync('src/ui/setup.css', 'utf8');
     expect(css).toContain('.sb-local .sb-deckbox { margin-top: auto; }');
+    expect(css).toMatch(/\.sb-tag \{[^}]*margin-bottom: 6px;/);
+    expect(css).not.toMatch(/sb-link1|sb-linked|sb-swipe|sb-nmbox|sb-hint/);
     expect(css).toMatch(/@media \(max-height: 699px\) \{\n {2}\.sb-deckbox\.tagged \{ --dk-w:/);
   });
 });

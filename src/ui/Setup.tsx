@@ -104,8 +104,8 @@ export function SbGo({ onClick, disabled, class: cls, a, children }: { onClick: 
 export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, nameLabel = 'Your name', who = 'your', dice, tag }: {
   /** Dice Market is the game chosen: a perk says what it does in that game (diceWords.ts). */
   dice?: boolean;
-  /** PLAN-161 (the owner's mockup 2): the stall this card is ("Stall 1 · You"), on a yellow tag over a yellow-framed
-   *  card; the name is then typed in a labelled box under the arrows, which say how to change the card. */
+  /** PLAN-161 (the owner's mockup 2): a yellow tag ("Select a shopkeeper") over a yellow-framed card; the name is then
+   *  typed in a box between the two arrows. */
   tag?: string;
   value: string; taken?: Record<string, string>; chosen?: string; fixed?: boolean; onPick: (avatar: string) => void;
   name: string; onName?: (n: string) => void; nameLabel?: string; who?: string;
@@ -158,18 +158,13 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
         <span class="sb-sr" aria-live="polite">{`${shown.name}${taken[shown.avatar] ? `, taken by ${taken[shown.avatar]}` : ''}`}</span>
       </div>
       {tag && onName ? (
-        <>
-          <div class="sb-nav">
-            {!fixed && <button type="button" class="sb-arrow" aria-label="Previous shopkeeper" onClick={() => go(-1)}>‹</button>}
-            <span class="sb-swipe">Swipe the card for another shopkeeper</span>
-            {!fixed && <button type="button" class="sb-arrow" aria-label="Next shopkeeper" onClick={() => go(1)}>›</button>}
-          </div>
-          <label class="sb-nmbox">
-            <span>{nameLabel}</span>
-            <input class="sb-name box" aria-label={nameLabel} value={name} maxLength={NAME_MAX} placeholder="Your name" autocomplete="off" spellcheck={false}
-              onInput={(e) => onName(fitName((e.target as HTMLInputElement).value))} />
-          </label>
-        </>
+        // PLAN-161 (owner): the name box sits between the two arrows, in line with them
+        <div class="sb-nav">
+          {!fixed && <button type="button" class="sb-arrow" aria-label="Previous shopkeeper" onClick={() => go(-1)}>‹</button>}
+          <input class="sb-name box" aria-label={nameLabel} value={name} maxLength={NAME_MAX} placeholder="Your name" autocomplete="off" spellcheck={false}
+            onInput={(e) => onName(fitName((e.target as HTMLInputElement).value))} />
+          {!fixed && <button type="button" class="sb-arrow" aria-label="Next shopkeeper" onClick={() => go(1)}>›</button>}
+        </div>
       ) : (
         <div class="sb-nav">
           {!fixed && <button type="button" class="sb-arrow" aria-label="Previous shopkeeper" onClick={() => go(-1)}>‹</button>}
@@ -369,7 +364,6 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
   if (editing !== null) taken[myChar] = myName();
   seats.forEach((st, i) => { if (st.kind === 'human' && i !== editing) taken[keepers[i]] = seatName(i); });
 
-  const link = tableLink(seats.length, editing);
   const begin = () => {
     saveName(name.trim());
     // PLAN-113: the shopkeeper you play is the one Home shows at your stall (the one the online screens keep too).
@@ -378,19 +372,16 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
   };
 
   return (
-    // PLAN-161 (owner): no "On this phone" under Computer; the table shows your stall as Stall 1, joined to the big card
+    // PLAN-161 (owner): no "On this phone" under Computer; no table label; your stall leads the table row
     <SbPage title={wayName(mode)} sub={phone ? wayLine(mode) : undefined} onBack={onBack} class={`sb-local sb-${mode}`}
       foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game</SbGo>}>
       <Deck value={deckValue} taken={taken} who={editing === null ? 'your' : `${seatName(editing)}'s`}
         onPick={(a) => (editing === null ? setMyChar(a) : setSeat(editing, { avatar: a }))}
         name={editing === null ? name : seats[editing].name} nameLabel={editing === null ? 'Your name' : `Name for stall ${editing + 2}`}
         onName={(v) => (editing === null ? setName(v) : setSeat(editing, { name: v }))} dice={rules === 'dice'}
-        tag={editing === null ? 'Stall 1 · You' : `Stall ${editing + 2} · ${seatName(editing)}`} />
-      <section class={cx('sb-sec', link.on && 'sb-linked')} style={{ '--n': link.n, '--at': link.at }}>
-        {link.on && <span class="sb-link1" aria-hidden="true"><i class="v1" /><i class="h" /><i class="v2" /></span>}
-        <SbLabel right={editing !== null ? <button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button> : !phone ? <small class="sb-hint">Tap a computer: level</small> : undefined}>
-          {`The table · ${stallsWord(seats.length + 1)}`}
-        </SbLabel>
+        tag="Select a shopkeeper" />
+      <section class="sb-sec" aria-label={`The table, ${stallsWord(seats.length + 1)}`}>
+        {editing !== null && <SbLabel right={<button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button>}>{`Stall ${editing + 2}`}</SbLabel>}
         <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive}
           mine={{ avatar: myChar, name: myName() }} />
         {phone && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
@@ -403,14 +394,6 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
       {rules === 'standard' && <LengthSeg days={days} onDays={setDays} />}
     </SbPage>
   );
-}
-
-/** PLAN-161: where the line from the big card meets the table row (one row, up to six cards: every stall in view).
- *  `at`: the card the deck shows (0 = your Stall 1); `n`: the row's columns, as TableRow lays them. */
-export function tableLink(rivals: number, editing: number | null): { n: number; at: number; on: boolean } {
-  const n = Math.max(4, rivals + 1 + (rivals < MAX_RIVALS ? 1 : 0));
-  const at = editing === null ? 0 : editing + 1;
-  return { n, at, on: at < n };
 }
 
 /** The other stalls at a local table: a computer (tap for another level) or a person (tap to choose their name and

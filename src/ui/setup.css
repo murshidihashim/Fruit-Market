@@ -286,46 +286,28 @@ button.sb-cin:active { transform: translateY(2px); }
 .dice-rack.mine { margin: 2px 0 4px; }
 .dice-pc.dice-pc { display: inline-grid; place-items: center; }
 
-/* PLAN-161 (the owner's mockup 2): on a game on this phone the big card is Stall 1, yours. A yellow tag over the card
-   and a yellow frame round it; the arrows say how to change it; the name in a labelled box; a yellow line from there to
-   your own card at the head of the table row (Stall 1), so the card and the stalls read as one table. The card and the
-   table sit in the middle of the free height, not at the top. */
+/* PLAN-161 (the owner's mockup 2): on a game on this phone a yellow tag ("Select a shopkeeper") over the big card, a
+   yellow frame round it, and the name in a box between the two arrows. Your own card leads the table row in the same
+   yellow. The card and the table sit in the middle of the free height, not at the top. */
 .sb-local .sb-deckbox { margin-top: auto; }
 .sb-deckbox.tagged { align-items: stretch; }
 .sb-tag {
-  align-self: center; position: relative; z-index: 3; margin-bottom: -10px; padding: 6px 12px 4px; background: var(--x-mustard); color: var(--x-ink);
+  align-self: center; position: relative; z-index: 3; margin-bottom: 6px; padding: 6px 12px 4px; background: var(--x-mustard); color: var(--x-ink);
   box-shadow: inset 0 0 0 3px var(--x-ink); font: 400 0.9375rem/1 var(--f-display); text-transform: uppercase; white-space: nowrap;
 }
 .sb-deckbox.tagged .sb-deck { height: calc(var(--dk-w) * 352 / 252 + 20px); }
 .sb-deckbox.tagged .sb-dcard { top: 10px; }
 .sb-deckbox.tagged .sb-dcard.on { box-shadow: 0 0 0 4px var(--x-mustard), 0 0 0 7px var(--x-ink); }
-.sb-swipe { flex: 1 1 auto; min-width: 0; text-align: center; font: 600 0.75rem/1.25 var(--f-label); color: var(--x-slate); }
-.sb-nmbox { align-self: center; width: min(100%, calc(var(--dk-w) + 100px)); display: flex; flex-direction: column; gap: 4px; }
-.sb-nmbox > span { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--x-ink); }
 .sb-name.box {
-  max-width: none; width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 10px; border: 0; background: var(--x-paper);
-  box-shadow: inset 0 0 0 3px var(--x-ink); font-size: 1rem; text-align: left;
+  flex: 1 1 auto; min-width: 0; max-width: none; box-sizing: border-box; height: 40px; padding: 0 10px; border: 0; background: var(--x-paper);
+  box-shadow: inset 0 0 0 3px var(--x-ink); font-size: 1rem; text-align: center;
 }
 .sb-name.box:focus { background: var(--c-efe9df); }
-.sb-hint { font: 600 0.75rem/1 var(--f-label); color: var(--x-slate); }
 .sb-card.mine .sb-cin { background: var(--x-mustard); }
-.sb-linked { position: relative; padding-top: 14px; }
-.sb-linked > .sb-lb { padding-left: calc((100% - (var(--n) - 1) * 6px) / var(--n) * (var(--at) + 0.5) + var(--at) * 6px + 12px); }
-.sb-link1 {
-  --c: calc((100% - (var(--n) - 1) * 6px) / var(--n) * (var(--at) + 0.5) + var(--at) * 6px);
-  position: absolute; left: 0; right: 0; top: -2px; height: calc(16px + 21px + 4px); pointer-events: none; z-index: 1;
-  filter: drop-shadow(2px 0 0 var(--x-ink)) drop-shadow(-2px 0 0 var(--x-ink)) drop-shadow(0 2px 0 var(--x-ink)) drop-shadow(0 -2px 0 var(--x-ink));
-}
-.sb-link1 > i { position: absolute; background: var(--x-mustard); }
-.sb-link1 > .v1 { left: calc(50% - 3px); width: 6px; top: 0; height: 9px; }
-.sb-link1 > .h { left: calc(min(var(--c), 50%) - 3px); width: calc(max(var(--c), 50%) - min(var(--c), 50%) + 6px); top: 7px; height: 6px; }
-.sb-link1 > .v2 { left: calc(var(--c) - 3px); width: 6px; top: 7px; bottom: 0; }
-/* a phone shorter than 700 px: a smaller card and the name on one line with its label, so the table stays in view */
+/* a phone shorter than 700 px: a smaller card, so the table stays in view */
 @media (max-height: 699px) {
   .sb-deckbox.tagged { --dk-w: clamp(96px, min(42vw, 17vh), 186px); }
-  .sb-nmbox { flex-direction: row; align-items: center; gap: 8px; }
-  .sb-nmbox > span { flex: none; }
-  .sb-name.box { min-height: 40px; }
+  .sb-name.box { height: 36px; }
 }
 /* six cards in one row: the band's small word gives way, its big word and the card's top line a step smaller, and the
    × moves up off the top line */
