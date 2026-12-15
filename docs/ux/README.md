@@ -51,3 +51,21 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/mor
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buying-extract.ts`
 (the editor itself is `scripts/buying-editor.html`).
+
+# Night animation (from Continue to the evening until the next day's cards are dealt)
+
+- `evening-animation.html`: the end of the Day 2 of the buying animation (owner, 2026-12-16: "extract the animation
+  from when players click continue to the evening, until the card is drawn for the next day"), version 1.50.0, phone
+  size. The customers have been served and the day is settled; Continue to the evening is tapped. Night falls: today's
+  customers leave, the stalls dim and the Wholesale Market's lanes turn to ink ("Night falls · Every die drops by one").
+  Every die slides one box down its lane while tomorrow's customers walk in from the Tomorrow strip; a moment to read;
+  then the Day 3 morning comes at once: the cloth, the two decks, the event card drawn and turned over, the lorry card
+  and this table's row on it, the morning's note, then Start buying. The screens are copied from the game; the moves
+  between them use the game's own timings (`BEAT.night`, `BEAT.deal`). **Replay** plays it (tapping the copied
+  Continue to the evening plays it too), **Watch slowly** plays it four times slower, **Edit** changes timings and
+  choices (each start value is the game's today), **Copy my settings** copies them to send back. Changing the real game
+  still needs an approved plan.
+- `evening-current.mp4`: how the game plays it today (about 7 seconds).
+
+Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/evening-extract.ts`
+(the editor itself is `scripts/evening-editor.html`).
