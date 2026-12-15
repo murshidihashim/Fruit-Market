@@ -330,11 +330,11 @@ describe('PLAN-149 screens: the end of the game', () => {
 });
 
 describe('PLAN-149 screens: How to play and the first-game tips', () => {
-  it('How to play tells the goal with cash counted, starting cash by place, the three switches, events, Market Days and standing orders', () => {
+  it('How to play tells the goal with cash counted, starting cash by place, no set-up switches (PLAN-161), events, Market Days and standing orders', () => {
     const page = text(h(DiceHowTo, {}));
     for (const part of [
       'The most stars wins.', `every $${DICE_RULES.cashPerStar} you have left is 1 more star`, 'Starting cash goes by Day 1\'s buying order',
-      'Three switches, all on unless you turn them off', 'Market Days and standing orders', 'Day 3 and Day 6 are Market Days', 'due on Day 5 and Day 7',
+      'Every game is the full game', 'Market Days and standing orders', 'Day 3 and Day 6 are Market Days', 'due on Day 5 and Day 7',
       'The lowest bid wins', 'the stake comes back', 'the stake is lost', 'one event card for the day', FRUIT.mango.name === 'Mango' ? 'A mango order is passed over' : '',
     ]) expect(page).toContain(part);
     expect(page).toContain(diceOrderBidWords());

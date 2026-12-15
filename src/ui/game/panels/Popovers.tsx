@@ -172,7 +172,7 @@ export function Popovers({ c, coach, onExit, onWear, room }: { c: GameController
 
 
   {wardrobe && onWear && <div class="wd-overlay"><Wardrobe onBack={() => setWardrobe(false)} onChange={onWear} /></div>}
-  {howto && <div class="wd-overlay ht-overlay" role="dialog" aria-modal="true" aria-label="How to play"><HowTo onDone={() => setHowto(false)} dice={diceOn(c.s.config)} /></div>}
+  {howto && <div class="wd-overlay ht-overlay" role="dialog" aria-modal="true" aria-label="How to play"><HowTo onDone={() => setHowto(false)} dice={diceOn(c.s.config)} start="ref" /></div>}
   {menu && (
     <div class="modal-bg" onClick={closeMenu}>
       {room && leaving ? (

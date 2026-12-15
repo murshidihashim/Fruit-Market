@@ -4194,6 +4194,31 @@
       "reports": [
         "REP-187"
       ]
+    },
+    {
+      "id": "DEC-169",
+      "title": "The Dice Market's How to play: Learn, Quick ref, Full rules, Practice",
+      "question": "How a new player learns the Dice Market quickly, and what a player reads mid-game",
+      "choice": "Four tabs. Learn: ten one-screen pages in the order of a day, drawn with the game's own pieces, with try-it taps and a replayable rush. Quick ref: the day at a glance, the tab a game's menu opens. Full rules: the complete rules in sections that open and close. Practice: the existing game against the computers, with the first-game tips turned back on.",
+      "rationale": "Owner, 2026-12-15: a new player should understand the objective and the daily loop within two minutes; one idea per screen, mostly pictures, no scrolling on a phone; same words, icons and pieces as the game; never show what is hidden in play. Every example comes from the engine and is tested against it, so the pages cannot drift from the rules.",
+      "impact": {
+        "player": "Learn the game in ten short steps; a one-screen reminder from the game menu.",
+        "technical": "DiceLearn.tsx, diceLearn.ts, diceLearn.css (new); DiceGuide.tsx becomes the Quick ref; howtoDice.tsx in sections; HowToBook.tsx, App.tsx, Popovers.tsx wiring; tutorial.ts replayDiceTips. tests/dice-learn.test.ts; scripts/learn-shots.cjs. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-15 (quoted in PLAN-161). Publishing not yet asked.",
+        "date": "2026-12-15"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-161",
+      "reviewTrigger": "The owner's playtest with a new player; publishing.",
+      "reports": [
+        "REP-188"
+      ]
     }
   ],
   "history": [
@@ -6052,6 +6077,10 @@
     {
       "at": "2026-12-15 07:24",
       "text": "Owner on the PLAN-159 bar: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\". PLAN-160 (DEC-168) built: each stall's bought (or offered) dice on the bar; one column per stall, all in view at 2 to 6 stalls; the bar also while the lorry unloads. verify and speed budget PASS. Publishing not yet asked (PLAN-158, PLAN-159 also wait)."
+    },
+    {
+      "at": "2026-12-15 23:05",
+      "text": "Owner asked to redesign the Dice Market's How to play as Learn to Play, Quick Reference, Full Rules and Practice Game, with the engine as the source of truth and no rule change. PLAN-161 (DEC-169) built on branch claude/dice-how-to-play-redesign: ten one-screen Learn pages with the game's own pieces, Quick ref from the game menu, full rules in sections, Practice with tips. verify and speed budget PASS. Publishing not yet asked."
     }
   ]
 }

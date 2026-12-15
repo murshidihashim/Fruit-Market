@@ -121,14 +121,21 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);
     expect(html).not.toMatch(/asking price|open to the table/);
   });
-  it('PLAN-154: the Classic book keeps its seven pages and no longer links to the Dice Market; the Dice Market\'s book is the owner\'s page', () => {
+  it('PLAN-154: the Classic book keeps its seven pages and no longer links to the Dice Market; the Dice Market\'s book is its own (PLAN-161: Learn first, the Quick ref from a game)', () => {
     expect(PAGES).toHaveLength(7);
     const html = toStaticHtml(h(HowTo, { onDone: () => undefined, inTab: true }));
     expect(html).toContain('1/7');
     expect(html).not.toMatch(/howto-dice|Dice Market/);
     const dice = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true }));
-    expect(dice).toContain('Fruit Market — How to Play');
+    expect(dice).toContain('data-a="learn-next"');
+    expect(dice).toContain('1 / 10 · Goal');
+    expect(dice).not.toContain('data-a="learn-tab-practice"'); // no Practice without a way to start a game
     expect(dice).not.toContain('1/7');
+    const inGame = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, start: 'ref' }));
+    expect(inGame).toContain('data-a="quick-ref"');
+    expect(inGame).toContain('Back to the game');
+    const home = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, onPlay: () => undefined }));
+    expect(home).toContain('data-a="learn-tab-practice"');
     expect(dice).not.toMatch(/howto-standard|Standard game/);
   });
 });

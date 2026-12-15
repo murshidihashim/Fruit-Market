@@ -336,7 +336,7 @@ function Main({ askFullscreen, onAsked }: { askFullscreen: boolean; onAsked: () 
     case 'trophies': return <trophyScreen.Screen onBack={toHome} />;
     case 'wardrobe': return <Wardrobe onBack={toHome} />;
     // PLAN-154: the Dice Market's How to play (the owner's sheet).
-    case 'guide': return <HowTo dice onDone={toHome} />;
+    case 'guide': return <HowTo dice onDone={toHome} onPlay={run.toSetup('computer', 'home')} />;
     default: break;
   }
   return <OverHome nav={nav} saves={saves} run={run} askFullscreen={askFullscreen} onAsked={onAsked} />;

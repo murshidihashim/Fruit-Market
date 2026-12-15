@@ -60,6 +60,14 @@ export function skipTutorial() {
   markSeen('off');
 }
 
+/** PLAN-161, How to play's Practice: the Dice Market's first-game tips show again in the next Dice Market game. The
+ *  standard game's tips keep what this phone has seen ('off' goes, so 'day2' still ends those). */
+export function replayDiceTips() {
+  const keep = load().filter((id) => !id.startsWith(DICE) && id !== 'off');
+  if (load().includes('off')) keep.push('day2');
+  try { localStorage.setItem(KEY, JSON.stringify([...new Set(keep)])); } catch { /* storage blocked: every tip shows anyway */ }
+}
+
 export function resetTutorial() {
   try { localStorage.removeItem(KEY); } catch { /* storage blocked: no tip was kept as seen, so every tip shows anyway */ }
 }

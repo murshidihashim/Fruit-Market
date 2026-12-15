@@ -43,3 +43,24 @@
 .dg-full { padding-top: 4px; }
 .dg-foot { display: flex; margin: 0 auto; max-width: 560px; box-sizing: border-box; padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
 .dg-foot .btn { flex: 1; }
+
+/* PLAN-161, Quick ref: the day at a glance, one row for each step with the step's tag as the game shows it. */
+.qr { gap: 8px; }
+.qr-win { padding: 10px 12px; background: var(--x-ink); color: var(--x-paper); }
+.qr-win h2 { margin: 0 0 4px; font: 800 1.125rem/1.15 var(--f-display); color: var(--x-mustard); }
+.qr-win p { margin: 0; font-size: 0.8125rem; line-height: 1.4; }
+.qr-day { list-style: none; margin: 0; padding: 0; border: 2px solid var(--x-ink); background: var(--x-paper); box-shadow: 0 3px 0 var(--x-ink); }
+.qr-row { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: start; padding: 7px 10px; border-bottom: 2px solid var(--x-edge); font-size: 0.8125rem; line-height: 1.35; color: var(--x-ink); }
+.qr-row:last-child { border-bottom: 0; }
+.qr-tag { justify-self: start; }
+.qr-row small { color: var(--x-slate); }
+.qr-box { padding: 8px 10px; background: var(--x-paper); border: 2px solid var(--x-ink); }
+.qr-box .dg-h { margin-bottom: 6px; }
+.qr-fresh { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.qr .dg-chip { padding: 2px 6px; font-size: 0.6875rem; }
+.qr .dg-fruit { padding: 4px 2px; }
+.qr .dg-note { margin-top: 4px; }
+.qr-marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.qr-marks span { display: flex; flex-direction: column; align-items: center; padding: 4px; border: 2px solid var(--x-edge); font-size: 0.75rem; font-weight: 700; color: var(--x-ink); }
+.qr-marks b { font: 800 1rem/1.1 var(--f-display); }
+.qr-marks small { font-weight: 600; color: var(--x-slate); }

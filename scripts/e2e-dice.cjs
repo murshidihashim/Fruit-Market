@@ -1,5 +1,5 @@
 // PLAN-154: the app opens on the Dice Market's home. This run checks, in a phone-sized headless browser: the home with
-// its two ways to play, How to play (the owner's sheet) and back, a game against the computers started from the set-up
+// its two ways to play, How to play (Learn, Quick ref, Full rules) and back, a game against the computers started from the set-up
 // (no choice of rules on it), left for Home and waiting there with Continue; then the Classic icon opens the Classic
 // home (none of the Dice Market's buttons on it) and its own button, and Back, return to the Dice Market.
 // Usage: node scripts/e2e-dice.cjs <dist-single/index.html> <outdir>
@@ -27,14 +27,18 @@ const path = require('path');
   if (await page.locator('.dh [data-tab]').count()) await fail('the Classic modes are on the Dice Market\'s home');
   await page.screenshot({ path: `${out}/dice-01-home.png` });
 
-  // How to play: the owner's sheet, then Done back home
+  // How to play (PLAN-161): Learn opens first, Next steps through, Quick ref and Full rules are tabs, Close goes home
   await page.click('[data-a="guide"]');
-  if (!await shown('.dg h2:has-text("How to Play")')) await fail('How to play did not open the owner\'s page');
+  if (!await shown('[data-a="learn-next"]')) await fail('How to play did not open on Learn');
   await page.screenshot({ path: `${out}/dice-02-guide.png` });
-  await page.click('[data-a="guide-more"]');
+  await page.click('[data-a="learn-next"]');
+  if (!await shown('.dl-prog small:has-text("2 / 10")', 2000)) await fail('Next did not move to page 2');
+  await page.click('[data-a="learn-tab-ref"]');
+  if (!await shown('[data-a="quick-ref"]', 2000)) await fail('the Quick ref did not open');
+  await page.click('[data-a="learn-tab-rules"]');
   if (!await shown('[data-a="guide-full"]', 2000)) await fail('the full rules did not open');
   await page.click('[data-a="guide-done"]');
-  if (!await shown('.dh [data-a="dice-computer"]')) await fail('Done did not return to the Dice Market\'s home');
+  if (!await shown('.dh [data-a="dice-computer"]')) await fail('Close did not return to the Dice Market\'s home');
 
   // A game against the computers: the set-up has no choice of rules, and starts a Dice Market game
   await page.click('[data-a="dice-computer"]');

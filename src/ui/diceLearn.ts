@@ -1,0 +1,143 @@
+// PLAN-161: How to play for the Dice Market, the data behind its walkthrough (DiceLearn.tsx). Every example here is made
+// from the engine: the customers are real cards of the mode's deck at the mode's prices, the table is a real Day 1
+// state, and the rush's outcome is worked out with the engine's own order (tests/dice-learn.test.ts plays each example
+// through the engine's Offer, Price and Rush and checks that it comes out as the pages say). Nothing here reads a game
+// in progress, so the pages can never show what a player should not see.
+import { FRUITS, RIVALS, prefOf, type FruitId } from '../engine/data';
+import {
+  DICE_RULES, activePlayer, beginBuying, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, newGame, passOffer, placeDie,
+  type Customer, type GameConfig, type GameState, type Stock,
+} from '../engine/game';
+
+/** A Day 1 Dice Market table of three stalls: you, Raj and Kiki (no event, no perks, so the pages show the plain rule). */
+export const LEARN_CONFIG: GameConfig = {
+  players: [
+    { name: 'You', kind: 'human', avatar: RIVALS[0].avatar },
+    { name: 'Raj', kind: 'ai', level: 'easy', avatar: RIVALS.find((r) => r.name === 'Raj')!.avatar },
+    { name: 'Kiki', kind: 'ai', level: 'easy', avatar: RIVALS.find((r) => r.name === 'Kiki')!.avatar },
+  ],
+  days: 7, unripe: true, upgrades: false, events: false, marketDays: false, core: true, street: false, pulse: false, seed: 11, dice: true,
+};
+
+/** A real customer card of the mode, at the mode's prices, as the engine deals it (makeCustomer). */
+export function learnCustomer(cfg: GameConfig, id: number, name: string): Customer {
+  const card = customerCards(cfg).find((x) => x.name === name);
+  if (!card) throw new Error(`no customer card ${name}`);
+  const wants = card.wants.map((w) => ({ ...w }));
+  return { id, name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(name), vp: cardVp(diceRules(cfg), card) };
+}
+
+/** Dice by fruit, as the numbers they show: { watermelon: [4, 3] }. */
+export type Dice = Partial<Record<FruitId, number[]>>;
+export function stockOf(dice: Dice): Stock {
+  const stock = emptyStock(true);
+  for (const f of FRUITS) for (const n of dice[f] ?? []) stock[f][n - 1]++;
+  return stock;
+}
+
+/** The sample table: Day 1, buying open, no event; the market holds what a lorry brings (fresh dice, a green mango). */
+export function learnTable(): GameState {
+  const s = structuredClone(beginBuying(newGame(LEARN_CONFIG)));
+  s.event = null;
+  s.market = stockOf({ blueberry: [3, 3, 3], watermelon: [4, 4], apple: [6, 6], mango: [5] });
+  return s;
+}
+
+/** The customer the card page reads: Sleepy Zul, 2 blueberries and 2 watermelons, Fresh or Okay, 2 stars. */
+export const CARD_CUSTOMER = 'Zul';
+/** The customer of the rush pages: Zara Zapp, 3 watermelons, Fresh or Okay, 2 stars (RULES.md's own example). */
+export const RUSH_CUSTOMER = 'Aisyah';
+
+/** One stall in the rush example: who, the dice it placed, and its one price for watermelons. */
+export interface RushStall { seat: number; name: string; dice: number[]; price: number }
+export const RUSH_FRUIT: FruitId = 'watermelon';
+export const RUSH_STALLS: RushStall[] = [
+  { seat: 0, name: 'You', dice: [4, 3], price: 6 },
+  { seat: 1, name: 'Raj', dice: [4], price: 5 },
+  { seat: 2, name: 'Kiki', dice: [2, 2], price: 4 },
+];
+
+/** A die in the rush example, and where the customer's buying order puts it (0 = not bought). */
+export interface RushDie { seat: number; n: number; price: number; pick: number }
+
+/**
+ * The customer's choice, die by die, by the mode's rule (engine settlePooled with `pooledOrder` 'price'): the lowest
+ * price, then the highest number, then (no Haggler here) the earlier place in today's buying order. A die priced above
+ * what the card pays is never bought. Buying order in the example: You, Raj, Kiki.
+ */
+export function rushPicks(stalls: RushStall[], want: number, pays: number): RushDie[] {
+  const dice = stalls.flatMap((st) => st.dice.map((n) => ({ seat: st.seat, n, price: st.price, pick: 0 })));
+  const pool = dice.filter((d) => d.price <= pays).sort((a, b) => (DICE_RULES.pooledOrder === 'price'
+    ? a.price - b.price || b.n - a.n
+    : b.n - a.n || a.price - b.price) || a.seat - b.seat);
+  pool.slice(0, want).forEach((d, i) => { d.pick = i + 1; });
+  return dice;
+}
+
+/** What each stall takes home from a customer, and who keeps the card: the most dice sold, then the higher total of the
+ *  numbers sold, then the lower total paid, then the LATER buyer (engine settlePooled's keep tests). */
+export function rushResult(dice: RushDie[], want: number): { paid: Record<number, number>; sold: Record<number, number>; keeper: number | null } {
+  const sold: Record<number, number> = {};
+  const paid: Record<number, number> = {};
+  const nums: Record<number, number> = {};
+  for (const d of dice.filter((x) => x.pick > 0)) {
+    sold[d.seat] = (sold[d.seat] ?? 0) + 1;
+    paid[d.seat] = (paid[d.seat] ?? 0) + d.price;
+    nums[d.seat] = (nums[d.seat] ?? 0) + d.n;
+  }
+  const filled = dice.filter((x) => x.pick > 0).length === want;
+  const seats = Object.keys(sold).map(Number).sort((a, b) => sold[b] - sold[a] || nums[b] - nums[a] || paid[a] - paid[b] || b - a);
+  return { paid, sold, keeper: filled ? seats[0] ?? null : null };
+}
+
+/**
+ * The rush example played through the engine up to the Price step: Zara Zapp is today's customer (id 101), each stall
+ * holds the dice of RUSH_STALLS, buys nothing, and places them all on her in its one Offer turn (last buyer first).
+ * The Price page draws the real price book from this state (FlipStrip), so its limits are the engine's.
+ */
+export function learnAtPrice(): GameState {
+  let s = learnTable();
+  s.order = RUSH_STALLS.map((st) => st.seat);
+  s.turn = 0;
+  s.forecast = learnCustomer(s.config, 101, RUSH_CUSTOMER);
+  s.queue = [];
+  s.players.forEach((pl) => { pl.trait = null; pl.favours = []; pl.upgrades = []; pl.cash = DICE_RULES.startCash; });
+  for (const st of RUSH_STALLS) s.players[st.seat].stock = stockOf({ [RUSH_FRUIT]: st.dice });
+  for (const p of s.order) s = endBuyTurn(s, p);
+  const plan = new Map(RUSH_STALLS.map((st) => [st.seat, [...st.dice]]));
+  for (let i = 0; i < 50 && s.phase === 'stall'; i++) {
+    const p = activePlayer(s);
+    const n = plan.get(p)?.shift();
+    s = n ? placeDie(s, p, 101, RUSH_FRUIT, n - 1) : passOffer(s, p);
+  }
+  return s;
+}
+
+/** The steps of a day, as the game names them on its step bar (PhaseBar) and in the morning. */
+export const DAY_STEPS: { step: string; say: string }[] = [
+  { step: 'Morning', say: 'News and the lorry' },
+  { step: 'Buy', say: 'Buy dice at the market' },
+  { step: 'Offer', say: 'Put dice on customers' },
+  { step: 'Price', say: 'Set secret prices' },
+  { step: 'Rush', say: 'Customers buy' },
+  { step: 'Evening', say: 'Favours and upgrades' },
+  { step: 'Night', say: 'Every die ages' },
+];
+
+/** The night page's rack: three blueberries at 3, 2 and 1, before and after one night. */
+export const NIGHT_BEFORE: Dice = { blueberry: [3, 2, 1] };
+/** Every die drops by one; a die that would show 0 is gone (spoiled). */
+export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
+  const kept: Dice = {};
+  let spoiled = 0;
+  for (const f of FRUITS) {
+    for (const n of d[f] ?? []) {
+      if (n - 1 >= 1) (kept[f] ??= []).push(n - 1);
+      else spoiled++;
+    }
+  }
+  return { kept, spoiled };
+}
+
+/** The pages' names, in order (the progress line and the tests). */
+export const LEARN_PAGES = ['Goal', 'A day', 'Customers', 'Dice', 'Buy', 'Offer', 'Price', 'Rush', 'The card', 'Night'] as const;

@@ -1,0 +1,198 @@
+/* How to play for the Dice Market (PLAN-161, DiceLearn.tsx): the four tabs, the ten Learn pages and Practice. Each Learn
+   page is sized to fit a phone (390 x 844, 360 x 640 at a squeeze) without scrolling: the step tag and heading, one
+   picture made of the game's own pieces, and at most three short lines. Colours from the palette (exchange.css --x-...,
+   styles.css --fresh/--okay/--notso). */
+
+.dl-frame { position: relative; }
+.dl-frame .topbar .dl-skip {
+  min-height: 32px; padding: 0 12px; border: 2px solid var(--x-ink); background: var(--x-paper); color: var(--x-ink);
+  font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.dl-tabs { justify-content: center; }
+.dl-tabs button { flex: 1 1 0; max-width: 132px; }
+.dl-main { flex: 1; min-height: 0; }
+.dl-main.dl-learn { display: flex; flex-direction: column; overflow-x: hidden; }
+
+/* ---------- a Learn page ---------- */
+.dl-page {
+  flex: 1; display: flex; flex-direction: column; gap: 8px; margin: 0 auto; width: 100%; max-width: 560px; box-sizing: border-box;
+  padding: 10px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  animation: dl-in 0.22s ease-out;
+}
+@keyframes dl-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dl-page { animation: none; } }
+.dl-hd { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.dl-hd h2 { margin: 0; font: 800 1.375rem/1.15 var(--f-display); color: var(--x-ink); }
+.dl-tag { display: inline-block; }
+/* the step's tag as the game draws it when the move is yours (dicePoster.css .dp-phase.turn > .dp-step) */
+.dl-frame .dl-tag, .dl-frame .qr-tag { background: var(--x-mustard); color: var(--x-ink); box-shadow: 0 0 0 2px var(--x-ink); }
+.dl-frame .dl-loop .dl-tag { background: var(--x-ink); color: var(--x-mustard); box-shadow: none; }
+.dl-vis { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; }
+.dl-say { margin: 0; padding: 8px 10px 8px 26px; background: var(--x-paper); border: 2px solid var(--x-ink); box-shadow: 0 3px 0 var(--x-ink); }
+.dl-say li { margin: 0 0 3px; font-size: 0.875rem; line-height: 1.35; color: var(--x-ink); }
+.dl-say li:last-child { margin-bottom: 0; }
+.dl-try { margin: 0; min-height: 1.3em; font: 700 0.8125rem/1.3 var(--f-label); color: var(--x-red-d); text-align: center; }
+.dl-cap { margin: 4px 0 0; font: 800 0.6875rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-slate); }
+
+/* the game's customer cards at their own size; the small ones are scaled down as a whole */
+.dl-vis .dp-card { width: 118px; flex: none; --dp-lines: 2; }
+.dl-mini { flex: none; zoom: 0.745; }
+.dl-big, .dl-mid { flex: none; }
+.dl-big .dp-card, .dl-mid .dp-card { width: 138px; }
+
+.dl-who { display: inline-flex; align-items: center; gap: 6px; padding-left: 6px; border-left: 4px solid var(--seat); }
+.dl-who b { font: 800 0.8125rem/1 var(--f-label); color: var(--x-ink); }
+
+/* 1 goal */
+.dl-goal { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.dl-op { font: 800 1.25rem/1 var(--f-display); color: var(--x-ink); }
+.dl-cash { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 80px; padding: 10px 4px; background: var(--x-paper); border: 2px solid var(--x-ink); box-shadow: 0 3px 0 var(--x-ink); }
+.dl-cash b { font: 800 1.5rem/1 var(--f-display); color: var(--x-green); }
+.dl-cash small { font: 800 0.625rem/1 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-slate); }
+.dl-cash span { margin-top: 4px; font-size: 0.875rem; }
+.dl-sum { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 6px 16px; background: var(--x-ink); color: var(--x-mustard); font: 800 1.5rem/1 var(--f-display); }
+.dl-sum small { font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; }
+.dl-sum .vp-star, .dl-sum svg { width: 22px; height: 22px; }
+
+/* 2 a day */
+.dl-loop { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; }
+.dl-loop li { display: grid; grid-template-columns: 26px 92px 1fr; align-items: center; gap: 8px; padding: 6px 8px; background: var(--x-paper); border: 2px solid var(--x-ink); }
+.dl-loop .dp-step { justify-self: start; }
+.dl-loop small { font-size: 0.8125rem; color: var(--x-ink); }
+.dl-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--x-ink); color: var(--x-mustard); font: 800 0.75rem/1 var(--f-label); }
+.dl-again { margin: 2px 0 0; font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-red-d); }
+
+/* 3 a customer card */
+.dl-read { display: flex; align-items: center; gap: 12px; width: 100%; }
+.dl-key { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.dl-key li { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; line-height: 1.25; color: var(--x-ink); }
+.dl-k { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 30px; padding: 0 4px; background: var(--x-paper); border: 2px solid var(--x-ink); }
+.dl-price { font: 800 1rem/1 var(--f-display); color: var(--x-ink); }
+.dl-mark { font: 800 0.875rem/1 var(--f-label); }
+.dl-k-back { height: auto; padding: 0; border: 0; background: none; }
+.dl-k-back > .dp-card { zoom: 0.42; }
+
+/* 4 dice */
+.dl-dice { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dl-hero { display: flex; align-items: center; gap: 10px; }
+.dl-hero p { margin: 0; font: 800 1rem/1.2 var(--f-label); color: var(--x-ink); }
+.dl-hero p b { font: 800 2rem/1 var(--f-display); color: var(--x-red-d); }
+.dl-scale { display: grid; grid-template-columns: repeat(4, 72px); gap: 4px; }
+.dl-st { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--x-ink); }
+.dl-st b { font: 800 0.9375rem/1 var(--f-display); color: var(--x-ink); }
+.dl-st small { font: 800 0.625rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-ink); }
+.dl-st.fresh { background: var(--fresh); }
+.dl-st.okay { background: var(--okay); }
+.dl-st.soft { background: var(--notso); }
+.dl-st.gone { background: var(--x-edge); }
+.dl-x { display: grid; place-items: center; width: 34px; height: 34px; font: 800 1.25rem/1 var(--f-display); color: var(--x-slate); }
+.dl-arrive { display: flex; gap: 10px; }
+.dl-arrive span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dl-arrive small { font-size: 0.6875rem; font-weight: 700; color: var(--x-ink); }
+
+/* the game's own pieces keep their own colours in here (howto.css paints every b in ink) */
+.dl-frame .dk-awning > b { color: var(--x-paper); }
+
+/* 5 buy: the game's market, its wants row hidden (it reads today's customers, which this page has none of) */
+.dl-buy { width: 100%; }
+.dl-buy .dk-wants { display: none; }
+.dl-buy .dk-market { margin: 0; }
+.dl-rackrow { display: flex; align-items: center; gap: 10px; width: 100%; }
+.dl-rackrow .dice-rack { flex: 1; min-width: 0; }
+.dl-wallet { flex: none; display: grid; grid-template-columns: auto auto; gap: 2px 6px; align-items: baseline; font-size: 0.75rem; }
+.dl-wallet small { font: 800 0.625rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-slate); }
+.dl-wallet b { font: 800 0.9375rem/1 var(--f-display); color: var(--x-ink); }
+
+/* 6 offer */
+.dl-offer { display: flex; align-items: center; gap: 12px; }
+.dl-tray { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--x-kraft); border: 2px solid var(--x-ink); }
+.dl-tray > span { display: flex; gap: 4px; min-height: 42px; align-items: center; }
+.dl-slot { display: inline-block; width: 38px; height: 38px; border: 2px dashed var(--x-ink); opacity: 0.45; }
+.dl-myrack { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 60px; padding: 6px; box-sizing: border-box;
+  background: var(--x-wood); border: 2px solid var(--x-ink); border-bottom-width: 6px; }
+.dl-die { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 2px solid transparent; background: transparent; cursor: pointer; }
+.dl-die:focus-visible, .dl-die:hover { border-color: var(--x-mustard); }
+.dl-myrack small { font: 800 0.75rem/1 var(--f-label); color: var(--x-paper); text-transform: uppercase; }
+
+/* 7 price: the game's own price book */
+.dl-price { width: 100%; }
+.dl-price .sl-book { margin: 0; }
+.dl-rivals { display: flex; justify-content: center; gap: 16px; }
+.dl-rivals > span { display: flex; align-items: center; gap: 8px; }
+.dl-frame .dl-secret { padding: 4px 8px; background: var(--x-ink); color: var(--x-mustard); font: 800 0.9375rem/1 var(--f-display); }
+
+/* 8 rush */
+.dl-ask { margin: 0; font: 700 0.875rem/1.3 var(--f-label); color: var(--x-ink); text-align: center; }
+.dl-stalls { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.dl-stall { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; background: var(--x-paper); border: 2px solid var(--x-ink); }
+.dl-sd { display: flex; gap: 6px; }
+.dl-sdie { position: relative; display: inline-grid; place-items: center; transition: transform 0.25s ease-out, opacity 0.25s; }
+.dl-sdie.sold { transform: translateY(-3px); }
+.dl-sdie.sold::after { content: ''; position: absolute; inset: -3px; border: 3px solid var(--x-green); }
+.dl-sdie.back { opacity: 0.35; }
+.dl-pick { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--x-green); color: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); font-style: normal; }
+.dl-ptag { padding: 4px 8px; background: var(--x-mustard); border: 2px solid var(--x-ink); font: 800 1rem/1 var(--f-display); color: var(--x-ink); }
+.dl-rule { display: flex; align-items: center; gap: 10px; width: 100%; }
+.dl-play { flex: none; min-height: 44px; }
+.dl-ties { margin: 0; padding-left: 18px; font-size: 0.75rem; line-height: 1.35; color: var(--x-ink); }
+.dl-ties li:first-child { font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .dl-sdie { transition: none; } }
+
+/* 9 the card */
+.dl-keep { display: flex; align-items: center; gap: 10px; width: 100%; }
+.dl-res { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.dl-res li { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; background: var(--x-paper); border: 2px solid var(--x-ink); }
+.dl-res li.keeps { background: var(--x-mustard); box-shadow: 0 3px 0 var(--x-ink); }
+.dl-res li.none { opacity: 0.6; }
+.dl-got { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.dl-got small { font-size: 0.75rem; color: var(--x-ink); }
+.dl-got b { font: 800 0.9375rem/1 var(--f-display); color: var(--x-green); }
+.dl-got em { font: 800 0.75rem/1.2 var(--f-label); font-style: normal; color: var(--x-ink); }
+
+/* 10 night */
+.dl-night { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 260px; }
+.dl-night > div { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.dl-arrow { font: 800 1.125rem/1 var(--f-display); color: var(--x-red-d); }
+.dl-spoil { margin: 0; font: 700 0.75rem/1.2 var(--f-label); color: var(--x-red-d); }
+.dl-nlist { display: flex; gap: 8px; }
+.dl-nlist span { display: flex; flex-direction: column; padding: 6px 10px; background: var(--x-paper); border: 2px solid var(--x-ink); font-size: 0.75rem; color: var(--x-ink); }
+.dl-nlist b { font: 800 0.6875rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ---------- the footer: progress, Back and Next ---------- */
+.dl-foot .dl-prog { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 auto; max-width: 560px; padding: 8px 14px 0; box-sizing: border-box; }
+.dl-dot { width: 10px; height: 10px; padding: 0; border: 2px solid var(--x-ink); border-radius: 50%; background: var(--x-paper); cursor: pointer; }
+.dl-dot.done { background: var(--x-ink); }
+.dl-dot.on { width: 22px; border-radius: 6px; background: var(--x-mustard); }
+.dl-prog small { margin-left: 6px; font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--x-ink); white-space: nowrap; }
+.dl-nav { display: flex; gap: 10px; }
+.dl-nav .btn { flex: 1; min-height: 48px; }
+.dl-nav .btn.ghost { flex: 0 0 34%; }
+.dl-nav .btn:disabled { opacity: 0.4; }
+
+/* ---------- full rules and practice ---------- */
+.dl-rules { padding-bottom: 12px; }
+.dl-rules .ht-sec { border-bottom: 2px solid var(--x-edge); }
+.dl-rules .ht-sec > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; }
+.dl-rules .ht-sec > summary::-webkit-details-marker { display: none; }
+.dl-rules .ht-sec > summary::after { content: '+'; font: 800 1.25rem/1 var(--f-display); color: var(--x-ink); }
+.dl-rules .ht-sec[open] > summary::after { content: '−'; }
+.dl-rules .ht-sec > summary .ht-h3 { flex: 1; margin: 0; padding: 0; border: 0; }
+.dl-rules .ht-sec > p, .dl-rules .ht-sec > ul, .dl-rules .ht-sec > ol { margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.4; }
+
+.dl-practice { display: flex; flex-direction: column; gap: 12px; margin: 0 auto; max-width: 560px; padding: 16px max(14px, env(safe-area-inset-right)) 16px max(14px, env(safe-area-inset-left)); box-sizing: border-box; }
+.dl-practice h2 { margin: 0; font: 800 1.375rem/1.15 var(--f-display); color: var(--x-ink); }
+.dl-practice p { margin: 0; font-size: 0.9375rem; line-height: 1.4; }
+.dl-practice .dl-hint { font-size: 0.8125rem; color: var(--x-slate); }
+.dl-faces { display: flex; gap: 8px; }
+
+/* a short phone: a little less air */
+@media (max-height: 700px) {
+  .dl-page { gap: 6px; padding-top: 6px; padding-bottom: 2px; }
+  .dl-hd h2 { font-size: 1.125rem; }
+  .dl-say li { font-size: 0.8125rem; }
+  .dl-say { padding-top: 6px; padding-bottom: 6px; }
+  .dl-vis { zoom: 0.8; }
+  .dl-foot .dl-prog { padding-top: 5px; }
+  .dl-nav .btn { min-height: 44px; }
+  .dl-frame .ht-tabs { padding-top: 5px; padding-bottom: 5px; }
+}
