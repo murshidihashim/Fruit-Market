@@ -1,8 +1,9 @@
 # Current state · Fruit Market
 
-Updated 2026-12-15 09:16 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
+Updated 2026-12-15 21:41 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE: PLAN-161 (DEC-169; REP-188), 2026-12-15.** Owner chose set-up mockup 2: the big card tagged "Stall 1 · You", your own card first in the table row joined by a yellow line, name in a box, no "On this phone", card centred. `src/ui/Setup.tsx`, `setup.css`; `tests/plan161.test.ts`. verify and browser runs PASS; perf budget fails in this box for the published code too (CI decides). **Next:** owner playtest; publish as 1.49.0 on the owner's word.
 - **LIVE: release 1.48.0 (PLAN-158, PLAN-159, PLAN-160), published 2026-12-15** (main 96f1e01, PR #58, Deploy LIVE game run 71, tag v1.48.0). Owner: "push this live". Lorry cards with real counts; turn bar over your shelf with each stall's dice. Live site checked. **Next:** owner playtest; play by a person NOT RUN.
 - **ACTIVE: PLAN-160 (DEC-168; REP-187), verified, not released, 2026-12-15.** Owner: "the bar needs to include info on what customers buy ... show for all players without having to scroll". Each stall's dice on the turn bar; one column per stall, all in view; bar also while the lorry unloads. verify PASS, speed budget PASS. Released in 1.48.0.
 - **ACTIVE: PLAN-159 (DEC-167; REP-186), verified, not released, 2026-12-15.** Owner: "fix the buying order turn indicator ... a bar above the players shelf / ... same shelf ... on the offer phase". One turn bar over your shelf in buying and Offer steps (`src/ui/diceTurns.tsx`, `diceTurns.css`; Game.tsx, DiceDay.tsx RackDock, diceSell.css); `tests/plan159.test.ts`. verify PASS, speed budget PASS. **Next:** publishing on the owner's word, together with PLAN-158 (would be 1.48.0).

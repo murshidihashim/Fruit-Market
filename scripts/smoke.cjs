@@ -14,7 +14,7 @@ const table = require('./table-checks.cjs');
 /** Sets the number of rival stalls on the set-up page's table (PLAN-125: small cards): the open card adds a computer,
  *  the last card's × removes it. */
 async function setRivals(page, n) {
-  const tiles = page.locator('.sb-row .sb-card:not(.open)');
+  const tiles = page.locator('.sb-row .sb-card:not(.open):not(.mine)');
   while (await tiles.count() < Number(n)) await page.click('.sb-row .sb-card.open .sb-cin');
   while (await tiles.count() > Number(n)) await tiles.last().locator('.sb-x').click();
 }

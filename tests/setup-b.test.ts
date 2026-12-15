@@ -42,17 +42,26 @@ describe('the one-page set-up (Setup.tsx LocalSetup)', () => {
   it('Computer: the header, the deck with the name row, three computers with a Level band, Add a computer, the length and Start game', () => {
     mem.set('fm.name', 'Mblabla');
     const html = toStaticHtml(h(LocalSetup, { mode: 'computer', onBack: noop, onStart: noop }));
-    expect(html).toContain('<h1>Computer</h1><small>On this phone</small>');
+    // PLAN-161 (owner): no "On this phone" under the title; the big card is tagged Stall 1, the name has its own box
+    expect(html).toContain('<h1>Computer</h1></div>');
+    expect(html).not.toContain('On this phone');
     expect(html).toContain('aria-label="Choose your shopkeeper"');
     expect(html).toContain('aria-label="Previous shopkeeper"');
     expect(html).toContain('aria-label="Next shopkeeper"');
-    expect(html).toMatch(/<input class="sb-name" aria-label="Your name" value="Mblabla"/);
-    expect(html).toContain('· swipe to choose');
+    expect(html).toContain('data-a="deck-tag">Stall 1 · You</b>');
+    expect(html).toContain('Swipe the card for another shopkeeper');
+    expect(html).toMatch(/<label class="sb-nmbox"><span>Your name<\/span><input class="sb-name box" aria-label="Your name" value="Mblabla"/);
+    expect(html).not.toContain('swipe to choose');
     // your card in the middle, selected; the next and previous cards drawn beside it
     expect(count(html, /class="sb-dcard on"/g)).toBe(1);
     expect(count(html, /class="sb-dcard"/g)).toBe(2);
     expect(html).toContain('The table · 4 stalls');
     expect(count(html, /<small>Level<\/small><b>(Easy|Normal|Hard)<\/b>/g)).toBe(3);
+    // your own stall heads the row, in yellow, and a line joins it to the big card
+    expect(html).toMatch(/<div class="sb-card on mine"><div class="sb-cin" role="img" aria-label="Stall 1: you, Mblabla, [^"]+">/);
+    expect(html).toContain('class="sb-cband b-y"><small>You</small><b>Mblabla</b>');
+    expect(html).toContain('class="sb-link1"');
+    expect(html).toContain('class="sb-sec sb-linked" style="--n:5;--at:0"');
     expect(html).toContain('Add a computer');
     expect(count(html, /aria-label="Remove stall \d"/g)).toBe(3);
     expect(html).toContain('aria-label="Game length"');
