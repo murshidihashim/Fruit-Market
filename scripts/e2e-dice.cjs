@@ -27,14 +27,15 @@ const path = require('path');
   if (await page.locator('.dh [data-tab]').count()) await fail('the Classic modes are on the Dice Market\'s home');
   await page.screenshot({ path: `${out}/dice-01-home.png` });
 
-  // How to play (PLAN-161): Learn opens first, Next steps through, Quick ref and Full rules are tabs, Close goes home
+  // How to play (PLAN-161): Learn opens first with no tab bar, Next steps through, Skip opens the Quick ref, Full rules is a tab, Close goes home
   await page.click('[data-a="guide"]');
   if (!await shown('[data-a="learn-next"]')) await fail('How to play did not open on Learn');
   await page.screenshot({ path: `${out}/dice-02-guide.png` });
   await page.click('[data-a="learn-next"]');
   if (!await shown('.dl-prog small:has-text("2 / 6")', 2000)) await fail('Next did not move to page 2');
-  await page.click('[data-a="learn-tab-ref"]');
-  if (!await shown('[data-a="quick-ref"]', 2000)) await fail('the Quick ref did not open');
+  if (await page.locator('.dl-tabs').count()) await fail('the tab bar shows during Learn');
+  await page.click('[data-a="learn-skip"]');
+  if (!await shown('[data-a="quick-ref"]', 2000)) await fail('Skip did not open the Quick ref');
   await page.click('[data-a="learn-tab-rules"]');
   if (!await shown('[data-a="guide-full"]', 2000)) await fail('the full rules did not open');
   await page.click('[data-a="guide-done"]');

@@ -69,7 +69,7 @@ describe('the story, played through the engine', () => {
     expect(card.winner).toBe(0);
     expect(card.complete).toBe(true);
     const picks = rushPicks(RUSH_STALLS, 3, 7);
-    expect(rushResult(picks, 3)).toEqual({ paid: { 0: 10, 2: 4 }, sold: { 0: 2, 2: 1 }, keeper: 0 });
+    expect(rushResult(picks, 3)).toEqual({ paid: { 0: 10, 2: 4 }, sold: { 0: 2, 2: 1 }, keeper: 0, reason: 'quantity' });
     // the night page: yesterday's blueberry and your unsold 4; the engine's rack after the rush agrees
     expect(rackAfter(picks)).toEqual({ blueberry: [1], watermelon: [4] });
     const after = finishReveal(s);
@@ -84,6 +84,7 @@ describe('the story, played through the engine', () => {
       expect(res.paid, `$${price}`).toEqual(paid);
       expect(res.sold, `$${price}`).toEqual(sold);
       expect(res.keeper, `$${price}`).toBe(card.winner);
+      expect(res.reason, `$${price}: why the card went where it did`).toBe(card.reason);
     }
   });
   it('the order the pages name is the engine\'s: lowest price, highest number, Haggler, earlier buyer', () => {
@@ -122,14 +123,14 @@ describe('Quick ref and full rules', () => {
   it('the Quick ref has the seven steps in order and the mode\'s numbers', () => {
     let from = 0;
     for (const step of ['Morning', 'Buy', 'Offer', 'Price', 'Rush', 'Evening', 'Night']) { const i = ref.indexOf(`>${step}</b>`, from); expect(i, step).toBeGreaterThan(-1); from = i; }
-    expect(ref).toContain(`<b>${DICE_RULES.buy}</b> dice max`);
+    expect(ref).toContain(`Up to <b>${DICE_RULES.buy}</b> dice`);
     expect(ref).toContain(`rack <b>${DICE_RULES.rack}</b>`);
     expect(ref).toContain(`Every $${DICE_RULES.cashPerStar} left`);
-    expect(ref).toContain('last buyer first');
+    expect(ref).toContain('<em class="top">last buyer</em>');
     expect(ref).toContain('upgrades Days 3 &amp; 6');
     // the four orders a player looks up mid-game, each in the engine's order
     for (const what of ['Buying', 'Offering', 'Each die sold', 'Card kept']) expect(ref).toContain(`<b>${what}</b>`);
-    expect(ref).toContain(`Green mangoes can be sold from ${FRUIT.mango.ripe.length}`);
+    expect(ref).toContain(`sells from ${FRUIT.mango.ripe.length}`);
     expect(ref).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2B50}\u{2605}]/u);
   });
   it('the full rules open and close by section and no longer speak of set-up switches', () => {

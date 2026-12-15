@@ -128,13 +128,14 @@ describe('How to play for a Dice Market', () => {
     expect(html).not.toMatch(/howto-dice|Dice Market/);
     const dice = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true }));
     expect(dice).toContain('data-a="learn-next"');
-    expect(dice).toContain('1 / 6 · Goal');
+    expect(dice).toContain('1 / 6 · Win');
     expect(dice).not.toContain('data-a="learn-tab-practice"'); // no Practice without a way to start a game
     expect(dice).not.toContain('1/7');
     const inGame = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, start: 'ref' }));
     expect(inGame).toContain('data-a="quick-ref"');
     expect(inGame).toContain('Back to the game');
-    const home = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, onPlay: () => undefined }));
+    expect(dice).not.toContain('class="ht-tabs'); // Learn runs with no tab bar
+    const home = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, onPlay: () => undefined, start: 'ref' }));
     expect(home).toContain('data-a="learn-tab-practice"');
     expect(dice).not.toMatch(/howto-standard|Standard game/);
   });

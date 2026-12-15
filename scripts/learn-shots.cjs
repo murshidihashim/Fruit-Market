@@ -33,6 +33,9 @@ const path = require('path');
       await page.screenshot({ path: `${out}/${size}-learn-${String(i).padStart(2, '0')}.png` });
       if (i < 6) await page.click('[data-a="learn-next"]');
     }
+    // Learn has no tab bar: its Skip (on the last page, "Quick ref") leads to the other tabs
+    if (await page.locator('.dl-tabs').count()) { bad++; report.push(`${size}: the tab bar shows during Learn`); }
+    await page.click('[data-a="learn-skip"]');
     for (const t of ['ref', 'rules', 'practice']) {
       await page.click(`[data-a="learn-tab-${t}"]`);
       await page.waitForTimeout(250);

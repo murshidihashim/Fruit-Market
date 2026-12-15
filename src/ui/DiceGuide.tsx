@@ -6,7 +6,6 @@
 import type { ComponentChildren } from 'preact';
 import { FRUIT, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
-import { FruitSvg } from './fruitIcons';
 import { Gem, VpStar } from './gem';
 import { Icon } from './icons';
 import type { IconName } from './exchangeArt';
@@ -29,77 +28,72 @@ export const RUSH_ORDER: string[] = [...(R.pooledOrder === 'price' ? ['lowest pr
 /** Who keeps a filled card (settlePooled's keep tests). */
 export const KEEP_ORDER: string[] = ['most dice sold', 'higher numbers', 'lower total paid', 'later buyer'];
 
-/** One step of the day: its icon, its tag as the game shows it, a few words, and its numbers as chips. */
-function Row({ icon, step, chips, children }: { icon: IconName; step: string; chips?: ComponentChildren[]; children?: ComponentChildren }) {
-  return (
-    <li class="qr-row">
-      <Icon name={icon} size={20} />
-      <b class="dp-step qr-tag">{step}</b>
-      <div>{chips && <span class="qr-chips">{chips.map((c) => <i>{c}</i>)}</span>}{children && <small>{children}</small>}</div>
-    </li>
-  );
+/** One step of the day: its icon, its tag as the game shows it, and its essentials (numbers in bold). */
+function Row({ icon, step, children }: { icon: IconName; step: string; children: ComponentChildren }) {
+  return <li class="qr-row"><Icon name={icon} size={18} /><b class="dp-step qr-tag">{step}</b><span>{children}</span></li>;
 }
 
 /** A priority line: what decides first, then what breaks a tie, in order. */
-function Order({ what, steps }: { what: string; steps: string[] }) {
+function Order({ what, steps, kind = '' }: { what: string; steps: readonly string[]; kind?: string }) {
   return (
-    <li class="qr-ord"><b>{what}</b><span>{steps.map((x, i) => <>{i > 0 && <i aria-hidden="true">→</i>}<em class={i === 0 ? 'top' : ''}>{x}</em></>)}</span></li>
+    <li class={`qr-ord ${kind}`}><b>{what}</b><span aria-label={`${what}: ${steps.join(', then ')}`}>{steps.map((x, i) => <>{i > 0 && <i aria-hidden="true">→</i>}<em class={i === 0 ? 'top' : ''}>{x}</em></>)}</span></li>
   );
+}
+
+/** A section of the player aid, lettered A to D. */
+function Part({ k, title, children }: { k: string; title: string; children: ComponentChildren }) {
+  return <section class="qr-part" aria-label={title}><h3 class="qr-h"><b>{k}</b>{title}</h3>{children}</section>;
 }
 
 export function DiceGuide() {
   const md = diceMarketDays().map((m) => m.day).join(' & ');
   return (
     <div class="dg qr" data-a="quick-ref">
-      <header class="qr-win">
-        <h2>Most stars after Day 7 wins</h2>
-        <p><span>Filled card: its <VpStar /></span><span>Every ${R.cashPerStar} left: 1 <VpStar /></span><span>Tie: most cash</span></p>
-      </header>
+      <Part k="A" title="Winning">
+        <p class="qr-score">
+          <span><b>Filled cards</b><VpStar /> their stars</span><i>+</i>
+          <span><b>Every ${R.cashPerStar} left</b><VpStar /> 1 star</span><i>=</i>
+          <span class="win"><b>Most stars after Day 7 wins</b></span>
+        </p>
+        <p class="qr-note">Level on stars: most leftover cash.</p>
+      </Part>
 
-      <ol class="qr-day" aria-label="A day">
-        <Row icon="sun" step="Morning" chips={md ? [`Days ${md}: standing order`] : undefined}>Event, lorry, today's customers.{R.walkInsDown ? ' Walk-ins face down until buying ends.' : ''}</Row>
-        <Row icon="cart" step="Buy" chips={[<><b>{R.buy}</b> dice max</>, <>rack <b>{R.rack}</b></>]}>{R.marketCarry ? '' : 'Unbought market fruit is gone tonight.'}</Row>
-        <Row icon="crate" step="Offer" chips={['1 turn each', R.offerOrder === 'reverse' ? 'last buyer first' : 'buying order']}>Right fruit, fresh enough, no more than wanted.</Row>
-        <Row icon="tag" step="Price" chips={['1 secret price per fruit', `$${R.minAsk} to card price`]}>Same price for every customer.</Row>
-        <Row icon="coin" step="Rush" chips={[`${RUSH_ORDER[0]} first`]}>Each die pays its stall. Filled card: most dice sold keeps it. Part order: cash only.</Row>
-        <Row icon="lantern" step="Evening" chips={md ? ['favour cards', `upgrades Days ${md}`] : ['favour cards']} />
-        <Row icon="moon" step="Night" chips={['every die −1', 'below 1: spoiled']}>Unsold dice stay on your rack.</Row>
-      </ol>
+      <Part k="B" title="A day">
+        <ol class="qr-day" aria-label="A day">
+          <Row icon="sun" step="Morning">Event, lorry, customers.{R.walkInsDown ? ' Walk-ins face down.' : ''}{md ? <> Days {md}: standing order.</> : null}</Row>
+          <Row icon="cart" step="Buy">Up to <b>{R.buy}</b> dice · rack <b>{R.rack}</b></Row>
+          <Row icon="crate" step="Offer"><b>1 turn</b>: right fruit, fresh enough, ≤ wanted</Row>
+          <Row icon="tag" step="Price"><b>1 secret price</b> per fruit · ${R.minAsk} to card price</Row>
+          <Row icon="coin" step="Rush">Each die pays its stall · filled card: most dice</Row>
+          <Row icon="lantern" step="Evening">Favour cards{md ? <> · upgrades Days {md}</> : null}</Row>
+          <Row icon="moon" step="Night">Every die <b>−1</b> · market cleared</Row>
+        </ol>
+      </Part>
 
-      <section class="qr-box" aria-label="Who goes first">
-        <h3 class="dg-h"><Icon name="scales" size={18} />Who goes first</h3>
-        <ul class="qr-ords">
-          <Order what="Buying" steps={['least cash', 'round the table']} />
-          <Order what="Offering" steps={['last buyer', 'first buyer']} />
-          <Order what="Each die sold" steps={RUSH_ORDER} />
-          <Order what="Card kept" steps={KEEP_ORDER} />
-        </ul>
-        <p class="dg-note">Day 1's buying order is drawn at random.</p>
-      </section>
-
-      <section class="qr-box" aria-label="Dice and customers">
-        <h3 class="dg-h">Dice: the number is days left</h3>
+      <Part k="C" title="Freshness">
         <div class="qr-fresh">
-          {([[3, 'fresh', '3+ Fresh'], [2, 'okay', '2 Okay'], [1, 'soft', '1 Soft']] as const).map(([n, k, w]) => <span class={`dg-chip ${k}`}><Gem f="watermelon" pos={n - 1} size={22} />{w}</span>)}
-          <span class="dg-chip gone">0 Spoiled</span>
+          {([[3, 'fresh', '3+', 'Fresh'], [2, 'okay', '2', 'Okay'], [1, 'soft', '1', 'Soft']] as const).map(([n, k, num, w]) => (
+            <span class={`qr-st ${k}`}><Gem f="watermelon" pos={n - 1} size={26} /><b>{num}</b><small>{w}</small></span>
+          ))}
+          <span class="qr-st gone"><i aria-hidden="true">✕</i><b>0</b><small>Spoiled</small></span>
         </div>
-        <div class="qr-marks">
-          <span><b>3+</b>Premium<small>Fresh only</small></span>
-          <span><b>2+</b>Everyday<small>Fresh or Okay</small></span>
-          <span><b>1+</b>Bargain<small>any die</small></span>
-        </div>
-        <div class="dg-fruits">
+        <div class="qr-starts">
           {FRUITS.map((f) => (
-            <div class="dg-fruit">
-              <Gem f={f} pos={startsAt(f) - 1} size={30} />
-              <b>{FRUIT[f].name}</b>
-              <span class="dg-price">${buysAt(f)}</span>
-              <small>arrives {startsAt(f)}{FRUIT[f].unripeSlots ? ', Green' : ''}</small>
-            </div>
+            <span><Gem f={f} pos={startsAt(f) - 1} size={28} label={`${FRUIT[f].name}: arrives showing ${startsAt(f)}, costs $${buysAt(f)}`} /><small>{FRUIT[f].name} <b>${buysAt(f)}</b></small></span>
           ))}
         </div>
-        <p class="dg-note dg-mango"><FruitSvg id="mango" size={16} alt="" /> Green mangoes can be sold from {FRUIT.mango.ripe.length}.</p>
-      </section>
+        <p class="qr-note"><b>Marks:</b> 3+ Premium · 2+ Everyday · 1+ Bargain. Mango green at 5, 4; sells from {FRUIT.mango.ripe.length}. Every night −1.</p>
+      </Part>
+
+      <Part k="D" title="Who goes first">
+        <ul class="qr-ords">
+          <Order what="Buying" steps={['least cash', 'round the table']} />
+          <Order what="Offering" steps={['last buyer', '…', 'first buyer']} />
+          <Order what="Each die sold" steps={RUSH_ORDER} kind="sell" />
+          <Order what="Card kept" steps={KEEP_ORDER} kind="card" />
+        </ul>
+        <p class="qr-note">Day 1's buying order is drawn at random.</p>
+      </Part>
     </div>
   );
 }

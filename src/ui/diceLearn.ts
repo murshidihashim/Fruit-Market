@@ -87,9 +87,12 @@ export function rushPicks(stalls: RushStall[], want: number, pays: number): Rush
   return dice;
 }
 
-/** What each stall takes home from a customer, and who keeps the card: the most dice sold, then the higher total of the
- *  numbers sold, then the lower total paid, then the LATER buyer (engine settlePooled's keep tests). */
-export function rushResult(dice: RushDie[], want: number): { paid: Record<number, number>; sold: Record<number, number>; keeper: number | null } {
+/** Why a card went to its keeper, in the engine's words (RushReason): the most dice sold ('quantity'), then the higher
+ *  total of numbers sold ('freshness'), then the lower total paid ('price'), then the LATER buyer ('order'). */
+export type KeepReason = 'quantity' | 'freshness' | 'price' | 'order';
+
+/** What each stall takes home from a customer, who keeps the card, and why (engine settlePooled's keep tests). */
+export function rushResult(dice: RushDie[], want: number): { paid: Record<number, number>; sold: Record<number, number>; keeper: number | null; reason: KeepReason | null } {
   const sold: Record<number, number> = {};
   const paid: Record<number, number> = {};
   const nums: Record<number, number> = {};
@@ -99,8 +102,12 @@ export function rushResult(dice: RushDie[], want: number): { paid: Record<number
     nums[d.seat] = (nums[d.seat] ?? 0) + d.n;
   }
   const filled = dice.filter((x) => x.pick > 0).length === want;
-  const seats = Object.keys(sold).map(Number).sort((a, b) => sold[b] - sold[a] || nums[b] - nums[a] || paid[a] - paid[b] || b - a);
-  return { paid, sold, keeper: filled ? seats[0] ?? null : null };
+  const tests: [KeepReason, (a: number, b: number) => number][] = [
+    ['quantity', (a, b) => sold[b] - sold[a]], ['freshness', (a, b) => nums[b] - nums[a]], ['price', (a, b) => paid[a] - paid[b]], ['order', (a, b) => b - a],
+  ];
+  const seats = Object.keys(sold).map(Number).sort((a, b) => { for (const [, t] of tests) { const d = t(a, b); if (d) return d; } return 0; });
+  const reason = seats.length > 1 ? tests.find(([, t]) => t(seats[0], seats[1]) !== 0)?.[0] ?? 'order' : 'quantity';
+  return { paid, sold, keeper: filled ? seats[0] ?? null : null, reason: filled && seats.length ? reason : null };
 }
 
 /**
@@ -142,4 +149,4 @@ export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
 }
 
 /** The pages' names, in order (the progress line and the tests). */
-export const LEARN_PAGES = ['Goal', 'Customers', 'Buy', 'Offer & price', 'Rush', 'Night'] as const;
+export const LEARN_PAGES = ['Win', 'Customers', 'Buy', 'Offer & price', 'Sell', 'New day'] as const;

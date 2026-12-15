@@ -4218,7 +4218,8 @@
       "reviewTrigger": "The owner's playtest with a new player; publishing.",
       "reports": [
         "REP-188",
-        "REP-189"
+        "REP-189",
+        "REP-190"
       ]
     }
   ],
@@ -6086,6 +6087,10 @@
     {
       "at": "2026-12-15 23:47",
       "text": "Owner on PLAN-161's ten Learn pages: still a rulebook in slides; asked for at most six pages telling one continuous story, playful headings, pictures doing the teaching, Offer and Price on one page, both rush outcomes on one page, a glanceable Quick ref and a simpler Practice; no rule change. Built on the same branch: six pages following Zara Zapp's 3 watermelons; your price carries into the rush (checked against the engine at every price from $1 to $7); Quick ref with icons, number chips and 'Who goes first'; Practice with one obvious button. verify PASS. Publishing not yet asked."
+    },
+    {
+      "at": "2026-12-16 00:31",
+      "text": "Owner asked for a final visual refinement of the six Learn pages, the Quick ref as a player aid, and small touches to Full rules and Practice; same six pages, same story, no rule change. Built: no tab bar during Learn (Skip leads to the Quick ref and the tabs); each page in three levels (headline, large demonstration, notes) with one set of spacing steps; Sell fruit as stages A demand, B sales in buying order, C the card with the engine's reason; Quick ref in four lettered parts; calmer Full rules accordion; Practice recomposed. verify PASS. Publishing not yet asked."
     }
   ]
 }

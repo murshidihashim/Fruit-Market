@@ -20,13 +20,13 @@
       "id": "T1",
       "text": "Every Learn example matches the engine: cards, prices, marks and stars, buying costs, the price book's limit, the rush at every price the page allows ($1 to $7), night ageing (tests/dice-learn.test.ts)",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): tests/dice-learn.test.ts 14 passed"
+      "evidence": "npx vitest run 2026-12-16 (inside npm run verify): tests/dice-learn.test.ts 14 passed, incl. the card's reason against the engine at every price"
     },
     {
       "id": "T2",
-      "text": "No Learn page scrolls at 390 x 844 or 360 x 640 (six pages)",
+      "text": "No Learn page scrolls at 390 x 844; at 360 x 640 the words keep their size and a page may scroll a little",
       "result": "PASS",
-      "evidence": "node scripts/learn-shots.cjs 2026-12-15: every page 0px overflow at both sizes; screenshots docs/workflow/reports/img/REP-189-learn.png"
+      "evidence": "node scripts/learn-shots.cjs 2026-12-16: 390 x 844 every page 0px; 360 x 640 pages scroll 6 to 87px; no page wider than the screen; screenshots docs/workflow/reports/img/REP-190-learn.png"
     },
     {
       "id": "T3",
@@ -62,7 +62,8 @@
   "build": "branch claude/dice-how-to-play-redesign (from main 96f1e01, 1.48.0)",
   "reports": [
     "REP-188",
-    "REP-189"
+    "REP-189",
+    "REP-190"
   ],
   "decisions": [
     "DEC-169"

@@ -36,20 +36,20 @@ const diceCfg = (seed = 3): GameConfig => localGame(me, seats, ['a', 'b'], ['', 
 const classicCfg = (seed = 4): GameConfig => localGame(me, seats, ['a', 'b'], ['', ''], 10, seed);
 const at = (more: Partial<NavState> = {}): NavState => ({ screen: 'home', homeTab: 'market', popup: null, swap: false, from: 'home', edition: 'dice', ...more });
 
-describe('How to play, Quick ref (the owner\'s sheet before PLAN-161)', () => {
+describe('How to play, Quick ref: the player aid (the owner\'s sheet before PLAN-161)', () => {
   const html = toStaticHtml(h(DiceGuide, {}));
-  it('the day in order, then the dice and the customers\' marks; the goal on top', () => {
-    const parts = ['Most stars after Day 7 wins', 'Morning', 'Buy', 'Offer', 'Price', 'Rush', 'Evening', 'Night', 'Who goes first', 'Dice: the number is days left'];
+  it('four parts in order: winning, a day, freshness, who goes first', () => {
+    const parts = ['Winning', 'A day', 'Morning', 'Buy', 'Offer', 'Price', 'Rush', 'Evening', 'Night', 'Freshness', 'Who goes first'];
     let from = 0;
     for (const p of parts) { const i = html.indexOf(p, from); expect(i, p).toBeGreaterThan(-1); from = i; }
     expect(GUIDE_TITLE).toBe('Fruit Market — How to Play');
+    expect(html).toContain('Most stars after Day 7 wins');
+    expect(html).toContain('Level on stars: most leftover cash.');
     expect(html).toContain('least cash');
-    expect(html).toContain('Walk-ins face down until buying ends.');
-    expect(html).toContain('Part order: cash only.');
-    expect(html).toContain('Tie: most cash');
+    expect(html).toContain('Walk-ins face down.');
   });
   it('its numbers are the game\'s: 4 to buy, 8 on the rack, $1 at least, $10 a star, the fruits\' prices and start numbers', () => {
-    expect(html).toContain(`<b>${DICE_RULES.buy}</b> dice max`);
+    expect(html).toContain(`Up to <b>${DICE_RULES.buy}</b> dice`);
     expect(DICE_RULES.buy).toBe(4);
     expect(html).toContain(`rack <b>${DICE_RULES.rack}</b>`);
     expect(DICE_RULES.rack).toBe(8);
@@ -57,12 +57,12 @@ describe('How to play, Quick ref (the owner\'s sheet before PLAN-161)', () => {
     expect(html).toMatch(/Every \$10 left/);
     expect([buysAt('blueberry'), buysAt('watermelon'), buysAt('apple'), buysAt('mango')]).toEqual([2, 3, 3, 4]);
     expect([startsAt('blueberry'), startsAt('watermelon'), startsAt('apple'), startsAt('mango')]).toEqual([3, 4, 6, 5]);
-    expect(html).toContain('Green mangoes can be sold from 3.');
+    expect(html).toContain('Mango green at 5, 4; sells from 3.');
     expect(DICE_RULES.offerOrder).toBe('reverse');
     expect(DICE_RULES.pooledOrder).toBe('price');
   });
-  it('the customers\' marks: 3+ Premium Fresh only, 2+ Everyday Fresh or Okay, 1+ Bargain any', () => {
-    expect(html).toMatch(/<b>3\+<\/b>Premium<small>Fresh only<\/small>.*<b>2\+<\/b>Everyday<small>Fresh or Okay<\/small>.*<b>1\+<\/b>Bargain<small>any die<\/small>/s);
+  it('the customers\' marks: 3+ Premium, 2+ Everyday, 1+ Bargain', () => {
+    expect(html).toContain('3+ Premium · 2+ Everyday · 1+ Bargain');
   });
   it('no emoji', () => {
     expect(html).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2B50}\u{2605}]/u);
