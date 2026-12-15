@@ -13,7 +13,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aiActFor, aiStep } from '../src/engine/ai';
-import { beginBuying, endEvening, eveningOpen, finishReveal, newGame, type GameState } from '../src/engine/game';
+import { beginBuying, buy as buyDie, endBuyTurn, endEvening, eveningOpen, finishReveal, newGame, type GameState } from '../src/engine/game';
+import type { FruitId } from '../src/engine/data';
 import { RIVALS } from '../src/engine/data';
 import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
 import { dealsOf } from '../src/ui/game/animator';
@@ -58,6 +59,25 @@ for (let i = 0; i < 10 && at.phase === 'buy' && at.order[at.turn] !== 0; i++) {
   at = next;
 }
 if (at.phase !== 'buy' || at.order[at.turn] !== 0) throw new Error('the buying did not reach your turn');
+
+// After your purchase from a lane and Done buying: the stalls still to buy (their dice, as above).
+type Turn = { p: number; name: string; deals: { f: string; pos: number; n: number }[] };
+function laterBuyers(lane: string): Turn[] {
+  const [, f, pos] = lane.split('-');
+  let g = endBuyTurn(buyDie(at, 0, f as FruitId, Number(pos)), 0);
+  const out: Turn[] = [];
+  for (let i = 0; i < 20 && g.phase === 'buy'; i++) {
+    const p = g.order[g.turn];
+    const next = aiStep(g);
+    if (!next) break;
+    const deals = dealsOf(g, next).filter((d) => d.n > 0);
+    const last = out[out.length - 1];
+    if (last && last.p === p) last.deals.push(...deals);
+    else out.push({ p, name: g.players[p].name, deals });
+    g = next;
+  }
+  return out;
+}
 
 const EDITOR = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'buying-editor.html'), 'utf8');
 
@@ -114,15 +134,19 @@ const main = async () => {
   await until(p, `!!document.querySelector('[data-a^="m-"]:not([disabled])') && document.body.innerText.includes('Your turn')`);
   await p.waitForTimeout(600);
   const yours = await shot(p);
-  const css = await p.evaluate(() => {
+  // every style rule the pages used (the Offer step's may come later, so each page adds its own)
+  const rules = new Set<string>();
+  const css = async (pg: import('playwright').Page) => (await pg.evaluate(() => {
     const out: string[] = [];
-    for (const sh of Array.from(document.styleSheets)) { try { out.push(Array.from(sh.cssRules).map((r) => r.cssText).join('\n')); } catch { /* a sheet from elsewhere */ } }
-    return out.join('\n');
-  });
+    for (const sh of Array.from(document.styleSheets)) { try { out.push(...Array.from(sh.cssRules).map((r) => r.cssText)); } catch { /* a sheet from elsewhere */ } }
+    return out;
+  })).forEach((r) => rules.add(r));
+  await css(p);
   const lanes = await p.evaluate(() => Array.from(document.querySelectorAll('[data-a^="m-"]:not([disabled])')).map((b) => b.getAttribute('data-a')!));
   await ctx.close();
   // 4. Your turn after buying one die from each lane (a fresh game each time).
   const bought: Record<string, Shot> = {};
+  const after: Record<string, { buyWait: Shot; offerWait: Shot; offerYours: Shot; buyMs: number; offerMs: number }> = {};
   for (const lane of lanes) {
     const g = await start();
     await until(g.p, `!!document.querySelector('[data-a^="m-"]:not([disabled])') && document.body.innerText.includes('Your turn')`);
@@ -130,6 +154,21 @@ const main = async () => {
     await g.p.click(`[data-a="${lane}"]`);
     await g.p.waitForTimeout(1400);
     bought[lane] = await shot(g.p);
+    // 5. Done buying: the stalls after you buy, then the Offer step (owner, 2026-12-15: "the screen shifts from
+    //    buying phase to offering, that part feels abrupt"): a stall placing its dice, then your turn to offer.
+    await g.p.click('button:has-text("Done buying")');
+    await until(g.p, `document.body.innerText.includes('is buying')`);
+    const t1 = Date.now();
+    const buyWait = await shot(g.p);
+    await until(g.p, `document.querySelector('[data-a="dice-phase"]')?.innerText.includes('Offer') || document.querySelector('[data-a="dice-phase"]')?.innerText.includes('OFFER')`, 15000);
+    const t2 = Date.now();
+    const offerWait = await shot(g.p);
+    await until(g.p, `[...document.querySelectorAll('button')].some((b) => /done offering/i.test(b.textContent))`, 15000);
+    const t3 = Date.now();
+    await g.p.waitForTimeout(500);
+    const offerYours = await shot(g.p);
+    after[lane] = { buyWait, offerWait, offerYours, buyMs: t2 - t1, offerMs: t3 - t2 };
+    await css(g.p);
     await g.ctx.close();
   }
   await browser.close();
@@ -156,9 +195,12 @@ const main = async () => {
   const screens = {
     unload: pack(unload), rival: pack(rival), yours: pack(yours),
     bought: Object.fromEntries(Object.entries(bought).map(([k, v]) => [k, pack(v)])),
+    after: Object.fromEntries(Object.entries(after).map(([k, v]) => [k, {
+      buyWait: pack(v.buyWait), offerWait: pack(v.offerWait), offerYours: pack(v.offerYours), buyMs: v.buyMs, offerMs: v.offerMs, buyers: laterBuyers(k),
+    }])),
   };
   const data = { crates, rivals, screens, pics };
-  const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Lorry and buying animation · Fruit Market ${VERSION}</title><style>${css}</style>`;
+  const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Lorry, buying and offer animation · Fruit Market ${VERSION}</title><style>${[...rules].join('\n')}</style>`;
   let html = `<html lang="en"><head>${head}</head><body class="${yours.body}"><div id="app"></div>${EDITOR.replace('/*DATA*/', () => JSON.stringify(data)).split('/*VERSION*/').join(VERSION)}</body></html>`;
   // pictures the style rules name by address: put in the file as well
   html = html.replace(/(?:\.{0,2}\/)?(art-ticket|art)\/([A-Za-z0-9_./-]+\.(svg|png|webp))/g, (m: string, dir: string, rest: string, ext: string) => {

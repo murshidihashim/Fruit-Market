@@ -27,7 +27,7 @@ Remake it:
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/morning-extract.ts`
 (the editor itself is `scripts/morning-editor.html`).
 
-# Lorry and buying animation (from Start buying until you buy)
+# Lorry, buying and offer animation (from Start buying until your turn to offer)
 
 - `buying-animation.html`: the Day 2 of the morning animation, just after Start buying (owner, 2026-12-15: "extract the
   animation from when fruits are being stocked to when players are buying fruit"), version 1.49.0, phone size. The
@@ -38,8 +38,15 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/mor
   game; the moves between them use the game's own timings. **Replay** plays it, **Watch slowly** plays it four times
   slower, **Edit** changes timings and choices (each marked "game today" where it matches the game), **Copy my
   settings** copies them to send back. Changing the real game still needs an approved plan.
+- Then (owner, 2026-12-15: "the screen shifts from buying phase to offering, that part feels abrupt as well"): after your
+  purchase, **Done buying**: Uncle Benny buys (his lanes' numbers drop), then the Offer step comes, Uncle Benny places
+  his dice, then it is your turn to offer. Start values: the market keeps its place while Uncle Benny buys (in the game
+  it moves up), the market fades and the customer cards grow down into its room (in the game the screen simply
+  changes), and your rack stays where it is while you wait (in the game it drops about 60 px and comes back up on your
+  turn). Edit has the game's way for each. **Play all** plays everything, your purchase and Done buying included.
 - `buying-current.mp4`: how the game plays it today (about 4 seconds; Ah Chen's dice leave the market without moving).
-- `buying-copy.mp4`: a recording of the copy with the start values, including one purchase.
+- `offer-current.mp4`: how the game goes from Done buying to your turn to offer today.
+- `buying-copy.mp4`: a recording of the copy's Play all with the start values.
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buying-extract.ts`
 (the editor itself is `scripts/buying-editor.html`).

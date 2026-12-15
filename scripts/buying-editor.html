@@ -26,11 +26,11 @@
   .mx-toast { position: fixed; left: 50%; bottom: 96px; z-index: 75; transform: translateX(-50%); max-width: 330px; padding: 10px 14px; background: #1f272a; color: #fffcf5; font: 700 13px/1.3 Archivo, sans-serif; text-align: center; box-shadow: 0 3px 0 #000; }
 </style>
 <div class="mx-layer" aria-hidden="true"></div>
-<div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
+<div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="all">Play all</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
 <section class="mx-panel" aria-label="Edit the lorry and buying animation">
-  <h2>Lorry and buying</h2>
-  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2, just after Start buying: the lorry's crates go into the market (on the buying screen, your shelf in view), the market opens, the first stall (a computer) buys, then it is your turn. Tap a price to buy a die; Undo puts it back. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
-  <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
+  <h2>Lorry, buying, offer</h2>
+  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 2, just after Start buying: the lorry's crates go into the market (on the buying screen, your shelf in view), the market opens, the first stall (a computer) buys, then it is your turn. Tap a price to buy a die (Undo puts it back), then Done buying: the last stall buys and the Offer step comes, the first stall placing its dice, then your turn to offer. Play all does all of it by itself. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
+  <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="all">Play all</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
   <div id="mx-fields"></div>
   <p class="mx-time" id="mx-time"></p>
   <div class="mx-btns"><button class="mx-btn" data-mx="copy">Copy my settings</button><button class="mx-btn light" data-mx="reset">Back to the start values</button></div>
@@ -50,6 +50,10 @@
   const easeNames = Object.keys(EASES);
   const ARCS = ['Low arc (game today)', 'Straight', 'High arc'];
   const who = DATA.rivals.map((r) => r.name).join(' and ') || 'the computer';
+  const FIRST = DATA.screens.after[Object.keys(DATA.screens.after)[0]];
+  const later = FIRST.buyers.map((r) => r.name).join(' and ') || 'The last stall';
+  // who offers first (the phase line of the Offer step: "Uncle Benny is placing…")
+  const placer = ((FIRST.offerWait.html.match(/>([^<>]+?) is placing/) || [])[1] || 'The first stall').trim();
   // Every setting: [key, section, label, kind, start value, min, max, step] (kind: ms, px, pick). Start values: the game's.
   const FIELDS = [
     ['layout', 'The screen', 'While the lorry unloads', 'pick', 'Buying screen: shelf shown, market its buying size', ['Buying screen: shelf shown, market its buying size', 'Game today: taller market, no shelf']],
@@ -76,17 +80,23 @@
     ['numbers', 'You buy a die', 'The numbers (lane, shelf, cash) change', 'pick', 'As the die leaves (game today)', ['As the die leaves (game today)', 'As the die lands']],
     ['pieceLand', 'You buy a die', 'When it lands', 'pick', 'Your shelf swells (game today)', ['Your shelf swells (game today)', 'Nothing']],
     ['cost', 'You buy a die', 'The price', 'pick', 'Floats up from your cash (game today)', ['Floats up from your cash (game today)', 'Off']],
+    ['laterLayout', 'After Done buying', 'The screen', 'pick', 'Steady: the market and your shelf stay where they are', ['Steady: the market and your shelf stay where they are', 'Game today: the market moves up, your rack drops while you wait']],
+    ['laterWait', 'After Done buying', `${later} buys for (ms)`, 'ms', FIRST.buyMs, 0, 5000, 10],
+    ['offerHow', 'The Offer step comes', 'How', 'pick', 'The market fades, the customer cards grow down', ['Appears at once (game today)', 'The market fades, the customer cards grow down', 'Fades in']],
+    ['offerMs', 'The Offer step comes', 'Its time (ms)', 'ms', 450, 0, 3000, 10],
+    ['offerEase', 'The Offer step comes', 'Movement', 'pick', 'Game: sheet (quick, then settles)', easeNames],
+    ['placeWait', 'The Offer step comes', `${placer} places dice for (ms)`, 'ms', FIRST.offerMs, 0, 6000, 10],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.buying.2';
+  const KEY = 'mx.buying.3';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
 
   // ---------- the screens (copied from the game) ----------
   const app = document.getElementById('app');
   let screen = '';
-  const show = (name) => {
-    const sc = name.startsWith('m-') ? DATA.screens.bought[name] : DATA.screens[name];
+  const show = (name, given) => {
+    const sc = given || (name.startsWith('m-') ? DATA.screens.bought[name] : DATA.screens[name]);
     app.innerHTML = sc.html;
     app.querySelectorAll('[data-mx-pic]').forEach((im) => { im.src = DATA.pics[Number(im.getAttribute('data-mx-pic'))]; });
     document.body.className = sc.body;
@@ -113,6 +123,7 @@
 
   // ---------- the clock: every wait can be stopped by a new Replay ----------
   let run = 0;
+  let played = 0;
   const wait = (ms, id) => new Promise((ok, no) => setTimeout(() => (id === run ? ok() : no('stopped')), ms * speed));
 
   // ---------- a piece travelling (the game's anim.ts fly: a low arc, growing as it rises) ----------
@@ -148,7 +159,7 @@
     return c;
   };
   // the lane's number ("×4"): the text holding a number after × or x
-  const numberIn = (el) => { if (!el) return null; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/^\s*[×x]?\s*\d+\s*$/.test(n.nodeValue)) return n; return null; };
+  const numberIn = (el) => { if (!el) return null; const b = el.querySelector('.dk-n b'); if (b && b.firstChild) return b.firstChild; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/^\s*[×x]?\s*\d+\s*$/.test(n.nodeValue)) return n; return null; };
 
   // ---------- the animation ----------
   const timeline = () => {
@@ -160,6 +171,7 @@
   };
   async function play() {
     const id = ++run;
+    played = id;
     layer.innerHTML = '';
     try {
       if (cfg.layout.startsWith('Buying')) opening(); else show('unload');
@@ -222,10 +234,15 @@
     const t = e.target;
     const undo = t.closest('button') && /undo/i.test(t.closest('button').textContent) ? t.closest('button') : null;
     if (undo) { e.preventDefault(); if (screen.startsWith('m-')) show('yours'); return; }
+    const btn = t.closest('button');
+    if (btn && /done buying/i.test(btn.textContent) && screen.startsWith('m-')) { e.preventDefault(); if (!busy) later_(screen); return; }
     const lane = t.closest('[data-a^="m-"]');
-    if (!lane) { if (t.closest('button')) toast('This copy plays the lorry and buying only. Tap a price to buy a die.'); return; }
+    if (!lane) { if (btn) toast(screen.startsWith('m-') ? 'Tap Done buying to go on to the Offer step.' : 'This copy plays the lorry, buying and the start of the Offer step. Tap a price to buy a die.'); return; }
     e.preventDefault();
     if (busy) return;
+    void buyFrom(lane);
+  });
+  async function buyFrom(lane) {
     const key = lane.getAttribute('data-a');
     if (screen !== 'yours') { toast(screen.startsWith('m-') ? 'This copy shows one purchase. Tap Undo to put it back, or Replay.' : 'Wait for your turn.'); return; }
     if (!DATA.screens.bought[key]) { toast('This lane is not for sale now.'); return; }
@@ -257,7 +274,110 @@
       if (!early) done();
       if (cfg.pieceLand.startsWith('Your')) swell($a([`p0-${f}`, 'p0']));
     } finally { busy = false; }
-  });
+  }
+
+  // ---------- after Done buying: the last stall buys, then the Offer step (owner, 2026-12-15: "the screen shifts from
+  // buying phase to offering, that part feels abrupt") ----------
+  const steadyLater = () => cfg.laterLayout.startsWith('Steady');
+  async function later_(lane) {
+    const A = DATA.screens.after[lane];
+    if (!A) return;
+    busy = true;
+    const id = ++run;
+    layer.innerHTML = '';
+    try {
+      // the buying screen with the others still to buy: in the game the customers' part gets shorter and the market
+      // moves up; held at its height here (steady)
+      const top = app.querySelector('.dz-top');
+      const keep = top ? top.getBoundingClientRect().height : 0;
+      show('later', A.buyWait);
+      if (steadyLater() && keep) { const t2 = app.querySelector('.dz-top'); if (t2) t2.style.minHeight = `${keep}px`; }
+      const t0 = performance.now();
+      for (const r of A.buyers) {
+        await wait(cfg.rivalPause, id);
+        const pieces = r.deals.flatMap((d) => Array.from({ length: Math.min(d.n, 5) }, () => d));
+        const fly_ = cfg.rivalShow.startsWith('Fly');
+        const end = $a([`turn-${r.p}`, `p${r.p}`, 'turn-bar']);
+        await Promise.all(pieces.map(async (d, i) => {
+          if (fly_) await wait(i * cfg.rivalGap, id);
+          const el = $a([`m-${d.f}-${d.pos}`, `mk-${d.f}`]);
+          if (!el) return;
+          const from = mid(el), node = pictureIn(el);
+          // the lane's number drops as the die leaves (the game commits each piece at lift-off)
+          const n = numberIn(el);
+          if (n) n.nodeValue = n.nodeValue.replace(/\d+/, (k) => String(Math.max(0, Number(k) - 1)));
+          if (fly_ && end) await fly(from, mid(end), node, cfg.rivalMs, 'Low arc (game today)', easeNames[0], 1);
+        }));
+        if (fly_ && end) swell(end);
+      }
+      await wait(Math.max(0, cfg.laterWait - (performance.now() - t0) / speed), id);
+      // the Offer step
+      await offerIn(A, id);
+      await wait(cfg.placeWait, id);
+      show('offer-yours', A.offerYours);
+    } catch (e) { if (e !== 'stopped') throw e; } finally { busy = false; }
+  }
+  // the Offer step's screen while the first stall places its dice: steady, its rack where it will be on your turn
+  // (the game leaves the room of the buttons out while you wait, so the rack drops, and comes back up on your turn)
+  const offerWaiting = (A) => {
+    show('offer-wait', A.offerWait);
+    if (!steadyLater()) return;
+    const dock = app.querySelector('.sl-dock');
+    const t = document.createElement('template');
+    t.innerHTML = A.offerYours.html;
+    const btns = t.content.querySelector('.sl-rk-btns');
+    if (!dock || !btns) return;
+    const hold = document.createElement('div');
+    hold.className = 'sl-rk-btns';
+    // as tall as the buttons it stands for, so the rack is where it will be on your turn
+    hold.style.height = '60px'; hold.style.overflow = 'hidden';
+    hold.style.boxSizing = 'border-box';
+    hold.innerHTML = `<div class="hint-bar dz-hint"><span>Waiting for ${placer}…</span><small>then you offer</small></div>`;
+    dock.appendChild(hold);
+  };
+  async function offerIn(A, id) {
+    const how = cfg.offerHow;
+    const ms = cfg.offerMs;
+    if (how.startsWith('Appears')) { offerWaiting(A); return; }
+    if (how.startsWith('Fades in')) {
+      offerWaiting(A);
+      app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * speed, easing: 'ease-out' });
+      await wait(ms, id);
+      return;
+    }
+    // the market fades away; the customer cards then grow down into its room, the rest of the Offer step showing on them
+    const market = app.querySelector('.market-stall');
+    const cols = Array.from(app.querySelectorAll('.dz-cust .dp-col')).map((c) => c.getBoundingClientRect());
+    if (market) market.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.4 * speed, easing: 'ease-in', fill: 'forwards' });
+    await wait(ms * 0.4, id);
+    offerWaiting(A);
+    const now = Array.from(app.querySelectorAll('.sl-cards .dp-col'));
+    now.forEach((c, i) => {
+      const was = cols[i];
+      const r = c.getBoundingClientRect();
+      if (!was) return;
+      const cut = Math.max(0, r.bottom - was.bottom);
+      c.animate([{ clipPath: `inset(0 0 ${cut}px 0)`, transform: `translateY(${was.top - r.top}px)` }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: ms * 0.6 * speed, easing: EASES[cfg.offerEase] });
+    });
+    const under = app.querySelectorAll('.sl-under');
+    under.forEach((u) => u.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * 0.6 * speed, easing: 'ease-out' }));
+    await wait(ms * 0.6, id);
+  }
+
+  // Play all: the lorry, your purchase from the first lane, Done buying, the Offer step
+  async function playAll() {
+    await play();
+    const id = played;
+    if (id !== run) return;
+    await wait(700, id).catch(() => null);
+    if (id !== run) return;
+    const lane = app.querySelector(`[data-a="${Object.keys(DATA.screens.after).slice(-1)[0]}"]`);
+    if (!lane) return;
+    await buyFrom(lane);
+    await wait(900, id).catch(() => null);
+    if (id !== run) return;
+    await later_(screen);
+  }
 
   // ---------- the panel ----------
   const box = document.getElementById('mx-fields');
@@ -265,7 +385,7 @@
   const summary = () => {
     const lines = FIELDS.map((f) => `- ${f[1]} · ${f[2]}: ${cfg[f[0]]}${unit(f)}${cfg[f[0]] !== f[4] ? ` (start value: ${f[4]})` : ''}`);
     const same = FIELDS.every((f) => cfg[f[0]] === f[4]);
-    return `Lorry and buying animation settings (Fruit Market /*VERSION*/)\n${lines.join('\n')}\n${same ? 'No changes from the start values.\n' : ''}Your turn starts ${(timeline().yours / 1000).toFixed(2)} s after Start buying\n\n${JSON.stringify(cfg)}`;
+    return `Lorry, buying and offer animation settings (Fruit Market /*VERSION*/)\n${lines.join('\n')}\n${same ? 'No changes from the start values.\n' : ''}Your turn starts ${(timeline().yours / 1000).toFixed(2)} s after Start buying\n\n${JSON.stringify(cfg)}`;
   };
   const save = () => {
     localStorage.setItem(KEY, JSON.stringify(cfg));
@@ -307,6 +427,7 @@
     if (!b) return;
     const what = b.getAttribute('data-mx');
     if (what === 'replay') { speed = 1; panel.classList.remove('open'); setTimeout(() => play(), 250); }
+    if (what === 'all') { speed = 1; panel.classList.remove('open'); setTimeout(() => playAll(), 250); }
     if (what === 'slow') { speed = 4; panel.classList.remove('open'); setTimeout(() => play(), 250); }
     if (what === 'edit') panel.classList.toggle('open');
     if (what === 'close') panel.classList.remove('open');
