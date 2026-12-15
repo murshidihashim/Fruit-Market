@@ -75,5 +75,5 @@
     "A turn bar above your shelf shows whose turn it is and which way the turn moves, while buying and while offering",
     "Your rack in the Offer step looks like your shelf while buying"
   ],
-  "release": "unreleased"
+  "release": "1.48.0"
 }

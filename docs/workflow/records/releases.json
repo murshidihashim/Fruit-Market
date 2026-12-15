@@ -1070,6 +1070,21 @@
       "date": "2026-12-15",
       "commit": "32af238",
       "tagged": true
+    },
+    {
+      "version": "1.48.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-158",
+        "PLAN-159",
+        "PLAN-160"
+      ],
+      "notes": [
+        "The lorry cards in the Dice Market show how many dice really arrive",
+        "A turn bar above your shelf shows whose turn it is and which way the turn moves, while buying and while offering",
+        "The turn bar shows the dice each stall has bought or offered, with every stall in view",
+        "Your rack in the Offer step looks like your shelf while buying"
+      ]
     }
   ]
 }

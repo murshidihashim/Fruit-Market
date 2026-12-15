@@ -347,9 +347,9 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-155 | Dice Market UX fixes: no set-up switches, no Classic leftovers, clearer prices and stars, the buying line and rivals' dice in full view | Approved (owner, 2026-12-14) | Released | 1.45.0 |
 | PLAN-156 | Dice Market buying screen: the 'wanted' counts above the market, tomorrow's lorry deck in the Tomorrow row, fewer labels | Approved (owner, 2026-12-14) | Released | 1.46.0 |
 | PLAN-157 | Dice Market morning: the day's event and lorry cards dealt on the table (the morning animation in the game) | Approved (owner, 2026-12-15) | Released | 1.47.0 |
-| PLAN-158 | Dice Market morning: the lorry cards show what really arrives | Approved (owner, 2026-12-15) | Verified | Unreleased |
-| PLAN-159 | Dice Market: one turn bar over your rack for buying and offering; the Offer step shows your buying shelf | Approved (owner, 2026-12-15) | Verified | Unreleased |
-| PLAN-160 | Dice Market turn bar: each stall's dice on the bar; every stall in view at once | Approved (owner, 2026-12-15) | Verified | Unreleased |
+| PLAN-158 | Dice Market morning: the lorry cards show what really arrives | Approved (owner, 2026-12-15) | Verified | 1.48.0 |
+| PLAN-159 | Dice Market: one turn bar over your rack for buying and offering; the Offer step shows your buying shelf | Approved (owner, 2026-12-15) | Verified | 1.48.0 |
+| PLAN-160 | Dice Market turn bar: each stall's dice on the bar; every stall in view at once | Approved (owner, 2026-12-15) | Verified | 1.48.0 |
 
 ## Decision details
 
