@@ -93,6 +93,11 @@ export const BEAT = {
    *  lorry card lands this table's row is boxed and the others dim (`hl`), then the row pulses (`pulse`); Start buying
    *  fades in over `button`. On Start buying both cards go into the event button at the top in `leave`. */
   deal: { cloth: 300, piles: 300, event: 350, lorryAfter: 350, travel: 450, flipWait: 110, flip: 550, hlWait: 150, hl: 400, pulse: 350, button: 250, leave: 400 },
+  /** PLAN-162, a Dice Market's buying turning into the Offer step (the owner's flow from docs/ux/buying-animation.html):
+   *  the market and the customers' label fade (`fade`) as a face-down walk-in turns over in its place (`turn`); a
+   *  `pause`; the customer cards rise to their Offer-step place (`rise`); from 60% of the rise each card's tray unrolls
+   *  down out of it (`tray`), `gap` apart. About 1.6 s. */
+  offerIn: { fade: 350, turn: 550, pause: 120, rise: 280, tray: 420, gap: 90 },
   /** Coins that carry a payment between a stall's cash and the table (the dawn's top-up and fine, a standing order's
    *  stake, an upgrade's price): the gap between two coins. Each coin takes FEEL.coin. */
   coins: { gap: 60 },

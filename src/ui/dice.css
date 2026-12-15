@@ -269,8 +269,8 @@ button.dice-tm-card { cursor: pointer; }
    the top bar's rank and cash as a button, and the stalls as a sheet. */
 /* (--mk-min: the morning's and the lorry's rows; once the stalls buy the market is as tall as its crates) */
 .dice-table.dz-buy { --mk-min: 232px; grid-template-rows: max-content max-content max-content minmax(var(--mk-min), 1fr) max-content max-content max-content !important; }
-.dice-table.dz-buy.dz-opening { --mk-min: 180px; }
 .dice-table.dz-buy > .centre > .market-stall { padding: 4px 12px 4px !important; gap: 4px !important; justify-content: flex-start; }
+@media (max-height: 899px) { .dice-table.dz-buy > .centre > .market-stall { padding: 2px 12px 2px !important; } }
 .dice-table.dz-buy.ph-morning > .centre > .market-stall { display: none !important; }
 /* Nothing on the buying side is squeezed and nothing scrolls inside the market: the table is as tall as the screen
    when what it holds fits (the market takes the spare height), and grows past it when it does not (a short phone, or

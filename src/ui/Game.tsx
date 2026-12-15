@@ -212,8 +212,9 @@ interface DiceNow {
   now: number | null;
   /** The stall whose rack the customers' cards speak of (null: nobody's). */
   me: number | null;
-  /** No stalls' row on the table (they are a sheet from the top bar), and no rack (the morning, while the lorry
-   *  unloads, and the selling steps, where the board has your rack in its own dock). */
+  /** No stalls' row on the table (they are a sheet from the top bar), and no rack (the selling steps, where the board
+   *  has your rack in its own dock). PLAN-162 (the owner): your rack shows while the lorry unloads too, so the screen
+   *  does not change size as the market opens. */
   noRow: boolean; noRack: boolean;
 }
 function diceNow(s: GameState, c: GameController, t: Layout): DiceNow {
@@ -229,7 +230,7 @@ function diceNow(s: GameState, c: GameController, t: Layout): DiceNow {
   const mine = buy && !opening && c.activeHuman && !c.handoffDue && !rivalBeat && (!c.busy || c.ownBeat);
   const now = buy ? (c.busy ? c.mover : null) ?? heldBuyer() ?? s.order[s.turn] ?? null : null;
   const person = s.players[c.viewer]?.kind === 'human' && !t.together && !c.handoffDue;
-  return { on, bid, buying, opening, mine, now, me: person ? c.viewer : null, noRow: true, noRack: opening };
+  return { on, bid, buying, opening, mine, now, me: person ? c.viewer : null, noRow: true, noRack: false };
 }
 
 /** The table's classes: the phase, the first-game tip's room, the round table, the night, the last days. */
