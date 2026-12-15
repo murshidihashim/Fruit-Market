@@ -6097,6 +6097,10 @@
     {
       "at": "2026-12-15 22:30",
       "text": "PLAN-161 (DEC-169) delivery: implemented again after the second round. verify and three browser runs pass; the performance budget is left to the CI run (this cloud box fails it for the published code too)."
+    },
+    {
+      "at": "2026-12-15 22:35",
+      "text": "Owner: \"push this live\" for PLAN-161 (DEC-169). Release 1.49.0 prepared as a candidate."
     }
   ]
 }

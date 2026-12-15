@@ -1088,6 +1088,17 @@
       "date": "2026-12-15",
       "commit": "96f1e01",
       "tagged": true
+    },
+    {
+      "version": "1.49.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-161"
+      ],
+      "notes": [
+        "Setting up a game is clearer: pick your shopkeeper on the big card, with your name between the arrows",
+        "Your own card leads the table row, in yellow, with every stall on one row"
+      ]
     }
   ]
 }
