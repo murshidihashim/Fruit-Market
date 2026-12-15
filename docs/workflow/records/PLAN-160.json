@@ -49,7 +49,7 @@
     "evidence": "Owner, 2026-12-15, on the PLAN-159 bar: \"the bar needs to  include  info on what customers buy during the day, and needs to show for all players without having to scroll\". Building approved; publishing not yet asked.",
     "date": "2026-12-15"
   },
-  "delivery": "verified",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on PLAN-159)",
   "reports": [
     "REP-187"
