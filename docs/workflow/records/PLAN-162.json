@@ -43,8 +43,8 @@
     {
       "id": "T6",
       "text": "Performance budget (npm run perf)",
-      "result": "NOT RUN",
-      "evidence": "Left to the CI run on the pull request (this cloud box fails the budget for the published code too); it must pass before publishing."
+      "result": "PASS",
+      "evidence": "CI on PR #60 (head fb7c547): checks (verify:full, including the performance budget) success, 2026-12-16"
     },
     {
       "id": "T5",
@@ -58,7 +58,7 @@
     "evidence": "Owner, 2026-12-15/16: \"build this into the game and push it live\" (the extract docs/ux/buying-animation.html after \"edit so that the shelf appears from the start and the market doesnt change size throughout the animation\", \"now do the same edit for when the screen shifts from buying phase to offering\" and \"do for customer cards,make it so that it flows nicely from the buying to offer scrreen\"). Building and publishing approved.",
     "date": "2026-12-16"
   },
-  "delivery": "verified",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.49.0)",
   "reports": [
     "REP-190"

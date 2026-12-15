@@ -1105,14 +1105,17 @@
     },
     {
       "version": "1.50.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-162"
       ],
       "notes": [
         "The Dice Market holds still from the lorry to the Offer step: your shelf is there from the start and nothing jumps or scrolls",
         "The customer cards flow into the Offer step: the walk-in turns over, the cards rise and their trays unroll"
-      ]
+      ],
+      "date": "2026-12-16",
+      "commit": "e87a553",
+      "tagged": true
     }
   ]
 }
