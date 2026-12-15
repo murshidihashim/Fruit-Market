@@ -18,11 +18,14 @@
    screen's edge says that more cards lie that way (until the last one is in view).
    The padding keeps a picked card's outline and a raised card's shadow inside the scrolling box. */
 .dp-row {
-  --dp-gap: 4px; --dp-art: clamp(34px, calc((100vh - 560px) * 0.27), 96px);
+  --dp-gap: 4px; --dp-art: clamp(34px, min(calc((100vh - 560px) * 0.27), calc(100vh - 767px)), 96px);
   flex: none; container-type: inline-size; box-sizing: border-box; min-width: 0; display: flex; align-items: stretch; gap: var(--dp-gap);
   padding: 5px 5px 4px; margin: -5px -5px -4px; overflow: hidden;
 }
-@supports (height: 100dvh) { .dp-row { --dp-art: clamp(34px, calc((100dvh - 560px) * 0.27), 96px); } }
+@supports (height: 100dvh) { .dp-row { --dp-art: clamp(34px, min(calc((100dvh - 560px) * 0.27), calc(100dvh - 767px)), 96px); } }
+/* PLAN-163: under 844px of height the portrait gives up a pixel for each pixel the screen loses (the second term), so
+   the buying page fits a phone whose browser bars take some of the screen; from 844px up the first term is the smaller
+   and nothing changes. The Offer step's cards use the same row, so the cards keep one size from buying to offering. */
 .dp-row.scrolls {
   overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: 5px; overscroll-behavior-x: contain; scrollbar-width: none;
   /* to the screen's edge on the right, so the next card is cut by the screen, not by a margin */

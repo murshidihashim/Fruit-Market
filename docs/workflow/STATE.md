@@ -1,8 +1,9 @@
 # Current state · Fruit Market
 
-Updated 2026-12-16 06:35 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
+Updated 2026-12-16 07:00 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE: PLAN-163 (DEC-171; REP-191), verified, not released, 2026-12-16.** Owner: "currently i need to scroll vertically (just a tiny bit) during the buying phase ...". Under 844 px of height the customers' portraits give way (`dicePoster.css` `--dp-art`), shut crates keep the open height; no scroll from about 800 px up, unchanged from 844 px up. `tests/plan163.test.ts`. **Next:** verify, then publishing on the owner's word (would be 1.50.1).
 - **LIVE: release 1.50.0 (PLAN-162, DEC-170; REP-190), published 2026-12-16** (main e87a553, PR #60, Deploy LIVE game run 73, tag v1.50.0). Owner: "build this into the game and push it live". The Dice Market holds still from the lorry to the Offer step; the customer cards carry over (`src/ui/game/diceOfferIn.ts`, `BEAT.offerIn`). Live site checked. **Next:** owner playtest on a real phone (NOT RUN); no active package.
 - **Previous: release 1.49.0 (PLAN-161), published 2026-12-15** (main a475b5e, PR #59, Deploy LIVE game run 72, tag v1.49.0). Owner: "push this live". Computer set-up: yellow "Select a shopkeeper" tag over the big card, name box between the arrows, your yellow card first in the table row; no "On this phone", swipe line, connector, table label or level hint. **Next:** owner playtest on a real phone (NOT RUN); no active package.
 - **Previous: release 1.48.0 (PLAN-158, PLAN-159, PLAN-160), published 2026-12-15** (main 96f1e01, PR #58, Deploy LIVE game run 71, tag v1.48.0). Owner: "push this live". Lorry cards with real counts; turn bar over your shelf with each stall's dice. Live site checked. **Next:** owner playtest; play by a person NOT RUN.

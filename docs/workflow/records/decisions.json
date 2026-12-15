@@ -4244,6 +4244,31 @@
       "reports": [
         "REP-190"
       ]
+    },
+    {
+      "id": "DEC-171",
+      "title": "On a shorter screen the customers' portraits give way, and the market keeps one size",
+      "question": "Where the buying page finds height on a phone with less than 844 px of usable screen",
+      "choice": "The customers' portraits (on every customers' row, so the Offer step matches) lose a pixel per pixel under 844 px, down to 34 px; shut crates keep the open crates' height. Nothing changes from 844 px up.",
+      "rationale": "Owner: \"currently i need to scroll vertically (just a tiny bit) during the buying phase despite the space available, fix this keeping in mind the changes for the alignment\". The portraits are the part of the page made to give way with the height; the alignment of PLAN-162 is kept because the change is the same in every step of the day.",
+      "impact": {
+        "player": "No scroll while buying on phones with at least about 800 px of usable height; smaller portraits there.",
+        "technical": "dicePoster.css .dp-row --dp-art, diceBuy.css (tall and four-kinds rows; shut crate sizes removed). tests/plan163.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-163). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-163",
+      "reviewTrigger": "The owner's phone; publishing.",
+      "reports": [
+        "REP-191"
+      ]
     }
   ],
   "history": [
@@ -6146,6 +6171,14 @@
     {
       "at": "2026-12-16 06:35",
       "text": "Release 1.50.0 (PLAN-162, DEC-170) published: PR #60 squash-merged as e87a553 after build and checks passed; Deploy LIVE run 73 succeeded; tag v1.50.0; live site carries 1.50.0 and the Offer step's waiting line."
+    },
+    {
+      "at": "2026-12-16 07:00",
+      "text": "Owner: \"currently i need to scroll vertically (just a tiny bit) during the buying phase despite the space available, fix this keeping in mind the changes for the alignment\". PLAN-163 (DEC-171) approved and implemented: the buying page fits from about 800 px of height up, lorry and your turn the same height at every size; nothing changes from 844 px up."
+    },
+    {
+      "at": "2026-12-16 07:08",
+      "text": "PLAN-163 (DEC-171) delivery: verified. verify passes (1,987 tests) and three browser runs pass; the performance budget is left to the CI run."
     }
   ]
 }
