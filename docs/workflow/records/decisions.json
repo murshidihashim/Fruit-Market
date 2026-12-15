@@ -4213,7 +4213,7 @@
         "evidence": "Owner, 2026-12-15 (quoted in PLAN-161). Publishing not yet asked.",
         "date": "2026-12-15"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-161",
       "reviewTrigger": "Publishing; the owner's playtest.",
       "reports": [
@@ -6101,6 +6101,10 @@
     {
       "at": "2026-12-15 22:35",
       "text": "Owner: \"push this live\" for PLAN-161 (DEC-169). Release 1.49.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-15 23:08",
+      "text": "Release 1.49.0 (PLAN-161, DEC-169) published: PR #59 squash-merged as a475b5e after build and checks passed; Deploy LIVE run 72 succeeded; tag v1.49.0; live site carries 1.49.0 and \"Select a shopkeeper\"."
     }
   ]
 }
