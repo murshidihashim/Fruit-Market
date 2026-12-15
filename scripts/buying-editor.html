@@ -82,13 +82,20 @@
     ['cost', 'You buy a die', 'The price', 'pick', 'Floats up from your cash (game today)', ['Floats up from your cash (game today)', 'Off']],
     ['laterLayout', 'After Done buying', 'The screen', 'pick', 'Steady: the market and your shelf stay where they are', ['Steady: the market and your shelf stay where they are', 'Game today: the market moves up, your rack drops while you wait']],
     ['laterWait', 'After Done buying', `${later} buys for (ms)`, 'ms', FIRST.buyMs, 0, 5000, 10],
-    ['offerHow', 'The Offer step comes', 'How', 'pick', 'The market fades, the customer cards grow down', ['Appears at once (game today)', 'The market fades, the customer cards grow down', 'Fades in']],
-    ['offerMs', 'The Offer step comes', 'Its time (ms)', 'ms', 450, 0, 3000, 10],
+    ['offerHow', 'The Offer step comes', 'How', 'pick', 'Customer cards flow: the walk-in turns over, the cards rise, their trays unroll', ['Customer cards flow: the walk-in turns over, the cards rise, their trays unroll', 'Appears at once (game today)', 'The market fades, the customer cards grow down', 'Fades in']],
+    ['walkMs', 'The customer cards (flow)', 'The face-down walk-in turns over (ms; 0 = it is simply face up)', 'ms', 550, 0, 2000, 10],
+    ['fadeMs', 'The customer cards (flow)', 'Meanwhile the market and the label fade (ms)', 'ms', 350, 0, 2000, 10],
+    ['flowWait', 'The customer cards (flow)', 'Then a pause (ms)', 'ms', 120, 0, 2000, 10],
+    ['riseMs', 'The customer cards (flow)', 'The cards rise to their place (ms)', 'ms', 280, 0, 2000, 10],
+    ['zoneMs', 'The customer cards (flow)', 'A tray unrolls under each card (ms)', 'ms', 420, 0, 2000, 10],
+    ['zoneGap', 'The customer cards (flow)', 'Gap between two cards\' trays (ms)', 'ms', 90, 0, 1000, 10],
+    ['zoneEase', 'The customer cards (flow)', 'Movement', 'pick', 'Game: sheet (quick, then settles)', easeNames],
+    ['offerMs', 'The Offer step comes', 'Its time (ms; the other ways)', 'ms', 450, 0, 3000, 10],
     ['offerEase', 'The Offer step comes', 'Movement', 'pick', 'Game: sheet (quick, then settles)', easeNames],
     ['placeWait', 'The Offer step comes', `${placer} places dice for (ms)`, 'ms', FIRST.offerMs, 0, 6000, 10],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.buying.3';
+  const KEY = 'mx.buying.4';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
 
@@ -339,6 +346,7 @@
     const how = cfg.offerHow;
     const ms = cfg.offerMs;
     if (how.startsWith('Appears')) { offerWaiting(A); return; }
+    if (how.startsWith('Customer cards flow')) { await flow(A, id); return; }
     if (how.startsWith('Fades in')) {
       offerWaiting(A);
       app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * speed, easing: 'ease-out' });
@@ -362,6 +370,61 @@
     const under = app.querySelectorAll('.sl-under');
     under.forEach((u) => u.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * 0.6 * speed, easing: 'ease-out' }));
     await wait(ms * 0.6, id);
+  }
+
+  // The customer cards carry over from the buying screen to the Offer step (owner, 2026-12-15: "for customer cards, make
+  // it so that it flows nicely from the buying to offer screen"). Both screens draw the same cards at the same size;
+  // buying shows the walk-in face down under a "Today's customers" label, the Offer step shows it face up, 20 px
+  // higher, with a tray under each card. So: the walk-in turns over where it is while the market and the label fade;
+  // then the screen changes under the cards, which rise the 20 px, and each card's tray unrolls down out of it.
+  async function flow(A, id) {
+    const t = document.createElement('template');
+    t.innerHTML = A.offerWait.html;
+    const faces = Array.from(t.content.querySelectorAll('.sl-cards .dp-col > .dp-card'));
+    const oldCols = Array.from(app.querySelectorAll('.dz-cust .dp-col'));
+    const was = oldCols.map((c) => c.getBoundingClientRect());
+    // 1. the market and the label fade; a face-down card turns over in its place (perspective, sideways like a page)
+    const fade = [app.querySelector('.market-stall'), app.querySelector('.dz-cust .dz-label')].filter(Boolean);
+    fade.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: cfg.fadeMs * speed, easing: 'ease-in', fill: 'forwards' }));
+    const turns = [];
+    oldCols.forEach((col, i) => {
+      const back = col.querySelector('.dp-card.back');
+      const face = faces[i];
+      if (!back || !face) return;
+      const f = face.cloneNode(true);
+      f.querySelectorAll('[data-mx-pic]').forEach((im) => { im.src = DATA.pics[Number(im.getAttribute('data-mx-pic'))]; });
+      col.style.position = 'relative';
+      col.style.perspective = '900px';
+      Object.assign(f.style, { position: 'absolute', left: '0', top: '0', width: '100%', margin: '0', backfaceVisibility: 'hidden' });
+      back.style.backfaceVisibility = 'hidden';
+      col.appendChild(f);
+      const half = Math.max(1, cfg.walkMs / 2) * speed;
+      if (!cfg.walkMs) { back.style.visibility = 'hidden'; return; }
+      f.style.transform = 'rotateY(-90deg)';
+      back.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: half, easing: 'ease-in', fill: 'forwards' });
+      turns.push(new Promise((ok) => setTimeout(() => {
+        f.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: half, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(ok, half);
+      }, half)));
+    });
+    await Promise.all([wait(Math.max(cfg.fadeMs, cfg.walkMs), id), ...turns]);
+    await wait(cfg.flowWait, id);
+    // 2. the Offer step under the cards: they rise to their place, then each tray unrolls down out of its card
+    offerWaiting(A);
+    const cols = Array.from(app.querySelectorAll('.sl-cards .dp-col'));
+    cols.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const card = c.querySelector('.dp-card');
+      const zone = c.querySelector('.dp-zone');
+      const dy = was[i] ? was[i].top - r.top : 0;
+      if (card && dy) card.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: cfg.riseMs * speed, easing: EASES['Game: travel (gentle start and end)'] });
+      if (zone) {
+        zone.animate([{ clipPath: 'inset(0 0 100% 0)', transform: `translateY(${dy - 24}px)` }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }],
+          { duration: cfg.zoneMs * speed, delay: (cfg.riseMs * 0.6 + i * cfg.zoneGap) * speed, easing: EASES[cfg.zoneEase], fill: 'backwards' });
+      }
+    });
+    app.querySelectorAll('.sl-under').forEach((u) => u.animate([{ opacity: 0 }, { opacity: 1 }], { duration: cfg.zoneMs * speed, delay: cfg.riseMs * 0.6 * speed, easing: 'ease-out', fill: 'backwards' }));
+    await wait(cfg.riseMs * 0.6 + Math.max(0, cols.length - 1) * cfg.zoneGap + cfg.zoneMs, id);
   }
 
   // Play all: the lorry, your purchase from the first lane, Done buying, the Offer step

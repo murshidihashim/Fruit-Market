@@ -41,8 +41,9 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/mor
 - Then (owner, 2026-12-15: "the screen shifts from buying phase to offering, that part feels abrupt as well"): after your
   purchase, **Done buying**: Uncle Benny buys (his lanes' numbers drop), then the Offer step comes, Uncle Benny places
   his dice, then it is your turn to offer. Start values: the market keeps its place while Uncle Benny buys (in the game
-  it moves up), the market fades and the customer cards grow down into its room (in the game the screen simply
-  changes), and your rack stays where it is while you wait (in the game it drops about 60 px and comes back up on your
+  it moves up), the customer cards flow over (owner, 2026-12-15: "flows nicely from the buying to offer screen"):
+  the face-down walk-in turns over in its place while the market and the "Today's customers" label fade, then the cards
+  rise to their Offer-step place and a tray unrolls down out of each (in the game the screen simply changes), and your rack stays where it is while you wait (in the game it drops about 60 px and comes back up on your
   turn). Edit has the game's way for each. **Play all** plays everything, your purchase and Done buying included.
 - `buying-current.mp4`: how the game plays it today (about 4 seconds; Ah Chen's dice leave the market without moving).
 - `offer-current.mp4`: how the game goes from Done buying to your turn to offer today.
