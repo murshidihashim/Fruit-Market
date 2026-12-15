@@ -11,7 +11,7 @@
 .dl-tabs { justify-content: center; }
 .dl-tabs button { flex: 1 1 0; max-width: 132px; }
 .dl-main { flex: 1; min-height: 0; }
-.dl-main.dl-learn { display: flex; flex-direction: column; overflow-x: hidden; }
+.dl-main.dl-tab-learn { display: flex; flex-direction: column; overflow-x: hidden; }
 .dl-wrap { flex: 1; display: flex; flex-direction: column; }
 
 /* ---------- a Learn page ---------- */

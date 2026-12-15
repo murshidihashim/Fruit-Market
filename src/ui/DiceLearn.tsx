@@ -379,7 +379,7 @@ export function DiceLearn({ onDone, onPlay, start = 'learn', inTab }: { onDone: 
       <nav class="ht-tabs dl-tabs" aria-label="How to play" role="tablist">
         {tabs.map((t) => <button type="button" role="tab" data-a={`learn-tab-${t.id}`} class={t.id === tab ? 'on' : ''} aria-selected={t.id === tab} onClick={() => pick(t.id)}>{t.label}</button>)}
       </nav>
-      <main class={`scroll dl-main dl-${tab}`} ref={main}
+      <main class={`scroll dl-main dl-tab-${tab}`} ref={main}
         onTouchStart={(e) => { touch.current = e.touches[0]?.clientX ?? null; }}
         onTouchEnd={(e) => {
           const x0 = touch.current; touch.current = null;
