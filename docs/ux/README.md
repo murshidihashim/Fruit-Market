@@ -65,6 +65,13 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buy
   Continue to the evening plays it too), **Watch slowly** plays it four times slower, **Edit** changes timings and
   choices (each start value is the game's today), **Copy my settings** copies them to send back. Changing the real game
   still needs an approved plan.
+- Then (owner, 2026-12-16: "edit so the screen stays steady from evening to morning"): the start value is now
+  **Steady: the night on the morning's screen**. The top bar, the Tomorrow strip, the phase line ("Night · Every die
+  drops by one"), the customers' row and your rack stay where the morning has them. The settled day fades away over it;
+  the night's ink lanes lie in the middle, where the morning's cloth then comes; tomorrow's customers walk from the strip
+  into the places they keep in the morning; the morning's cards are dealt over the same screen. The night's list of
+  stalls is left out (the day's results were on the settled screen). Edit · The screen has the game's way (the night's
+  own screen, then the morning's).
 - `evening-current.mp4`: how the game plays it today (about 7 seconds).
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/evening-extract.ts`

@@ -24,6 +24,11 @@
   /* a copied screen's own entrance animations do not play again when the editor puts it up (it plays the moves) */
   #app.mx-quiet .night-shift, #app.mx-quiet .night-shift * { animation: none !important; }
   #app.mx-quiet * { transition: none !important; }
+  /* the screen being left, over the next one as it fades (a copy of the same game page: the game's rules name #app) */
+  .mx-ghost { position: fixed !important; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+  .mx-ghost * { transition: none !important; animation: none !important; }
+  /* the steady night: the night's lanes in the middle of the morning's screen */
+  .mx-mid { position: absolute !important; left: 0; right: 0; z-index: 2; margin: 0 !important; grid-area: auto !important; }
 </style>
 <div class="mx-veil" aria-hidden="true"></div>
 <div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
@@ -54,6 +59,7 @@
   const easeNames = Object.keys(EASES);
   // Every setting: [key, section, label, kind, start value, min, max, step] (kind: ms, pct, pick). Start values: the game's.
   const FIELDS = [
+    ['layout', 'The screen', 'From the evening to the morning', 'pick', "Steady: the night on the morning's screen", ["Steady: the night on the morning's screen", "Game today: the night's own screen, then the morning's"]],
     ['before', 'Before', 'The settled day shows before Continue is tapped (ms)', 'ms', 900, 0, 5000, 50],
     ['duskMs', 'Night falls', "Today's customers leave, the stalls dim, the lanes turn to ink (ms)", 'ms', N.dusk, 0, 3000, 10],
     ['duskEase', 'Night falls', 'Movement', 'pick', 'Even speed', easeNames],
@@ -217,9 +223,121 @@
     if (cfg.nightVeil > 0) anim(veil, [{ opacity: cfg.nightVeil / 100 }], 1, 'linear');
   };
 
+  // ---------- the steady night (owner, 2026-12-16: "edit so the screen stays steady from evening to morning") ----------
+  // The night plays on the morning's own screen: the top bar, the Tomorrow strip, the phase line, the customers' row,
+  // your rack and the foot stay where the morning has them. The settled day fades away over it; the night's ink lanes
+  // lie in the middle (where the morning's cloth will come); tomorrow's customers walk from the strip into the row's
+  // places; the morning's cards are then dealt over the same screen. The stalls' list of the night is left out (the day's
+  // results were on the settled screen; the top bar keeps your place).
+  const steady = () => cfg.layout.startsWith('Steady');
+  const ghost = (name) => {
+    const g = document.createElement('div');
+    g.id = 'app';
+    g.className = 'mx-ghost';
+    g.innerHTML = DATA.screens[name].html;
+    pics(g);
+    document.body.appendChild(g);
+    return g;
+  };
+  const clearGhosts = () => document.querySelectorAll('.mx-ghost').forEach((g) => g.remove());
+  const swap = (from, sel) => { const now = partOf(from, sel), was = q(sel); if (now && was) was.replaceWith(now); return now; };
+  // the night's lanes (from one of the night's screens) in the middle, under the customers' row
+  const setMid = (from) => {
+    q('.mx-mid')?.remove();
+    const panel = partOf(from, '.night-shift');
+    const game = q('.game');
+    if (!panel || !game) return null;
+    // (the game's rules draw the lanes on ink as a child of the table's centre, sized by its own box: from under the
+    // customers' row down to your rack)
+    panel.classList.add('mx-mid');
+    const g = game.getBoundingClientRect();
+    const top = (q('.dz-top')?.getBoundingClientRect().bottom ?? g.top) - g.top;
+    const end = (q('.my-stall')?.getBoundingClientRect().top ?? g.bottom) - g.top;
+    Object.assign(panel.style, { left: '0px', width: `${g.width}px`, top: `${top}px`, height: `${Math.max(120, end - top)}px`, boxSizing: 'border-box' });
+    (q('.game > .centre') || game).appendChild(panel);
+    return panel;
+  };
+  let walkersOf = [];
+  const steadyDusk = () => {
+    show('morning');
+    const game = q('.game');
+    game && game.classList.add('dm-deal');
+    const dm = q('.dm');
+    if (dm) dm.style.display = 'none';
+    // Day 2's top bar and Tomorrow strip (tomorrow's customers, about to walk in), your rack before the drop
+    swap('dusk', '.tk-top');
+    const strip = partOf('dusk', '.tomorrow'), was = q('.dz-tm .tomorrow');
+    if (strip && was) was.replaceWith(strip);
+    swap('dusk', '.my-stall');
+    const ph = q('[data-a="dice-phase"]');
+    if (ph) {
+      const step = ph.querySelector('.dp-step'), line = ph.querySelector(':scope > span');
+      if (step) step.textContent = 'Night';
+      if (line) line.textContent = (partOf('dusk', '.night-shift .tk-side')?.textContent || 'Every die drops by one.').trim();
+    }
+    // the customers' row: tomorrow's walk in at the drop (their places stay empty until then); a guest the morning's
+    // event brings comes with the morning
+    walkersOf = Array.from(new DOMParser().parseFromString(DATA.screens.slide.html, 'text/html').querySelectorAll('[data-walk]')).map((el) => el.getAttribute('data-walk'));
+    qa('.dz-cust .dp-col').forEach((c) => { c.style.opacity = '0'; });
+    qa('.dz-cust .dz-label').forEach((c) => { c.style.opacity = '0'; });
+    const mid = setMid('dusk');
+    app.classList.remove('mx-quiet');
+    // the settled day fades away over it
+    const g = ghost('settled');
+    const ms = cfg.duskMs, ease = EASES[cfg.duskEase];
+    anim(g, [{ opacity: 1 }, { opacity: 0 }], ms, ease);
+    anim(mid, [{ opacity: 0 }, { opacity: 1 }], ms, ease);
+    if (cfg.nightVeil > 0) anim(veil, [{ opacity: 0 }, { opacity: cfg.nightVeil / 100 }], ms, ease);
+    setTimeout(() => g.remove(), (ms + 50) * speed);
+  };
+  const steadyDrop = () => {
+    const mid = setMid('slide');
+    const ease = EASES[cfg.slideEase];
+    if (mid) {
+      mid.querySelectorAll('.ns-piece').forEach((el) => {
+        el.style.transition = 'none';
+        const cs = getComputedStyle(el);
+        if (cs.transform === 'none' && cs.opacity === '1') return;
+        anim(el, [{ transform: 'none', opacity: 1 }, { transform: cs.transform, opacity: cs.opacity }], cfg.slideMs, ease);
+      });
+    }
+    const cols = qa('.dz-cust .dp-col');
+    qa('.dz-cust .dz-label').forEach((c) => { c.style.opacity = ''; anim(c, [{ opacity: 0 }, { opacity: 1 }], cfg.walkMs, ease); });
+    walkersOf.forEach((id, i) => {
+      const col = cols[i];
+      if (!col) return;
+      col.style.opacity = '';
+      const chipEl = q(`[data-tm="${id}"]`);
+      const chip = chipEl?.getBoundingClientRect();
+      if (chipEl) anim(chipEl, [{ opacity: 1 }, { opacity: 0 }], cfg.chipMs, 'ease');
+      if (cfg.walk.startsWith('Simply')) return;
+      if (cfg.walk.startsWith('Fade') || !chip || !chip.width) { anim(col, [{ opacity: 0 }, { opacity: 1 }], cfg.walkMs, ease); return; }
+      const card = col.getBoundingClientRect();
+      const dx = chip.left + chip.width / 2 - (card.left + card.width / 2);
+      const dy = chip.top + chip.height / 2 - (card.top + card.height / 2);
+      const k = Math.min(1, chip.width / card.width, chip.height / card.height);
+      anim(col, [{ transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1 }], cfg.walkMs, ease, 'backwards');
+    });
+  };
+  const steadyRest = () => {
+    setMid('rest');
+    swap('rest', '.my-stall');
+  };
+
   // ---------- the morning (the game: panels/DiceMorning.tsx, BEAT.deal) ----------
   const morning = async (id) => {
-    show('morning');
+    let mid = null;
+    if (steady()) {
+      // the same screen: the morning's top bar, strip, phase line and rack; the deal comes over the night's lanes
+      for (const sel of ['.tk-top', '.dz-tm', '[data-a="dice-phase"]', '.my-stall']) swap('morning', sel);
+      qa('.dz-cust .dp-col').forEach((c) => { c.style.opacity = ''; });
+      const dm = q('.dm');
+      if (dm) dm.style.display = '';
+      mid = q('.mx-mid');
+      app.classList.add('mx-quiet');
+      void app.offsetWidth;
+    } else show('morning');
+    if (mid) { anim(mid, [{ opacity: 1 }, { opacity: 0 }], Math.max(1, cfg.cloth), 'ease-in'); setTimeout(() => mid.remove(), (cfg.cloth + 30) * speed); }
     const game = q('.game');
     game && game.classList.add('dm-deal');
     const btn = q('.actionbar .btn');
@@ -285,6 +403,7 @@
     const id = run;
     toast(null);
     anim(veil, [{ opacity: 0 }], 1, 'linear');
+    clearGhosts();
     show('settled');
     const cont = Array.from(app.querySelectorAll('button')).find((b) => /continue to the evening/i.test(b.textContent));
     try {
@@ -295,11 +414,13 @@
   };
   const go = async (id) => {
     const t = timeline();
-    dusk();
+    clearGhosts();
+    const st = steady();
+    st ? steadyDusk() : dusk();
     await wait(t.slide, id);
-    drop();
+    st ? steadyDrop() : drop();
     await wait(t.rest - t.slide, id);
-    rest();
+    st ? steadyRest() : rest();
     await wait(t.morning - t.rest, id);
     await morning(id);
   };
