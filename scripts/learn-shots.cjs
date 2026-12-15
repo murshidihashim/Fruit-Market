@@ -23,15 +23,15 @@ const path = require('path');
     await page.goto('file://' + path.resolve(file));
     await page.locator('[data-a="guide"]').first().click();
     await page.locator('[data-a="learn-next"]').waitFor({ timeout: 5000 });
-    for (let i = 1; i <= 10; i++) {
-      if (i === 8) { await page.click('[data-a="learn-rush"]'); await page.waitForTimeout(2400); }
+    for (let i = 1; i <= 6; i++) {
+      if (i === 3 || i === 5) await page.waitForTimeout(3600); // let the buying and the rush play out
       await page.waitForTimeout(300);
       const over = await page.evaluate(() => { const m = document.querySelector('.dl-main'); return m ? m.scrollHeight - m.clientHeight : -1; });
       const wide = await page.evaluate(() => { const m = document.querySelector('.dl-main'); return m ? m.scrollWidth - m.clientWidth : -1; });
       report.push(`${size} page ${i}: overflow ${over}px down, ${wide}px across`);
       if (size === '390x844' && (over > 2 || wide > 2)) bad++;
       await page.screenshot({ path: `${out}/${size}-learn-${String(i).padStart(2, '0')}.png` });
-      if (i < 10) await page.click('[data-a="learn-next"]');
+      if (i < 6) await page.click('[data-a="learn-next"]');
     }
     for (const t of ['ref', 'rules', 'practice']) {
       await page.click(`[data-a="learn-tab-${t}"]`);

@@ -39,7 +39,7 @@ export function stockOf(dice: Dice): Stock {
 export function learnTable(): GameState {
   const s = structuredClone(beginBuying(newGame(LEARN_CONFIG)));
   s.event = null;
-  s.market = stockOf({ blueberry: [3, 3, 3], watermelon: [4, 4], apple: [6, 6], mango: [5] });
+  s.market = stockOf({ blueberry: [3, 3, 3], watermelon: [4, 4, 4, 4], apple: [6, 6], mango: [5] });
   return s;
 }
 
@@ -51,11 +51,24 @@ export const RUSH_CUSTOMER = 'Aisyah';
 /** One stall in the rush example: who, the dice it placed, and its one price for watermelons. */
 export interface RushStall { seat: number; name: string; dice: number[]; price: number }
 export const RUSH_FRUIT: FruitId = 'watermelon';
+/** PLAN-161 refinement: one story through all six pages. Your rack starts the day with a blueberry left from yesterday
+ *  (showing 1); you buy three watermelons (4s, $3 each) for Zara Zapp, offer all three and price them $5; Raj offers a 4
+ *  at $6 and Kiki a 2 at $4. The rush: Kiki's 2, then two of your 4s; your third 4 and Raj's go back. You keep the card. */
+export const START_CASH = 11;
+export const RACK_START: Dice = { blueberry: [1] };
+export const BUY_DICE = [4, 4, 4];
+export const YOUR_PRICE = 5;
 export const RUSH_STALLS: RushStall[] = [
-  { seat: 0, name: 'You', dice: [4, 3], price: 6 },
-  { seat: 1, name: 'Raj', dice: [4], price: 5 },
-  { seat: 2, name: 'Kiki', dice: [2, 2], price: 4 },
+  { seat: 0, name: 'You', dice: BUY_DICE, price: YOUR_PRICE },
+  { seat: 1, name: 'Raj', dice: [4], price: 6 },
+  { seat: 2, name: 'Kiki', dice: [2], price: 4 },
 ];
+/** The example's stalls with your price set to `price`. */
+export const stallsAt = (price: number): RushStall[] => RUSH_STALLS.map((st) => (st.seat === 0 ? { ...st, price } : st));
+/** Your rack after the rush: yesterday's blueberry and your watermelons that did not sell. */
+export function rackAfter(dice: RushDie[]): Dice {
+  return { ...RACK_START, [RUSH_FRUIT]: dice.filter((d) => d.seat === 0 && !d.pick).map((d) => d.n) };
+}
 
 /** A die in the rush example, and where the customer's buying order puts it (0 = not bought). */
 export interface RushDie { seat: number; n: number; price: number; pick: number }
@@ -95,16 +108,16 @@ export function rushResult(dice: RushDie[], want: number): { paid: Record<number
  * holds the dice of RUSH_STALLS, buys nothing, and places them all on her in its one Offer turn (last buyer first).
  * The Price page draws the real price book from this state (FlipStrip), so its limits are the engine's.
  */
-export function learnAtPrice(): GameState {
+export function learnAtPrice(stalls: RushStall[] = RUSH_STALLS): GameState {
   let s = learnTable();
   s.order = RUSH_STALLS.map((st) => st.seat);
   s.turn = 0;
   s.forecast = learnCustomer(s.config, 101, RUSH_CUSTOMER);
   s.queue = [];
   s.players.forEach((pl) => { pl.trait = null; pl.favours = []; pl.upgrades = []; pl.cash = DICE_RULES.startCash; });
-  for (const st of RUSH_STALLS) s.players[st.seat].stock = stockOf({ [RUSH_FRUIT]: st.dice });
+  for (const st of stalls) s.players[st.seat].stock = stockOf({ ...(st.seat === 0 ? RACK_START : {}), [RUSH_FRUIT]: st.dice });
   for (const p of s.order) s = endBuyTurn(s, p);
-  const plan = new Map(RUSH_STALLS.map((st) => [st.seat, [...st.dice]]));
+  const plan = new Map(stalls.map((st) => [st.seat, [...st.dice]]));
   for (let i = 0; i < 50 && s.phase === 'stall'; i++) {
     const p = activePlayer(s);
     const n = plan.get(p)?.shift();
@@ -113,19 +126,8 @@ export function learnAtPrice(): GameState {
   return s;
 }
 
-/** The steps of a day, as the game names them on its step bar (PhaseBar) and in the morning. */
-export const DAY_STEPS: { step: string; say: string }[] = [
-  { step: 'Morning', say: 'News and the lorry' },
-  { step: 'Buy', say: 'Buy dice at the market' },
-  { step: 'Offer', say: 'Put dice on customers' },
-  { step: 'Price', say: 'Set secret prices' },
-  { step: 'Rush', say: 'Customers buy' },
-  { step: 'Evening', say: 'Favours and upgrades' },
-  { step: 'Night', say: 'Every die ages' },
-];
-
-/** The night page's rack: three blueberries at 3, 2 and 1, before and after one night. */
-export const NIGHT_BEFORE: Dice = { blueberry: [3, 2, 1] };
+/** The core of a day, as the game names its steps (the morning, evening and night frame them). */
+export const CORE_STEPS = ['Buy', 'Offer', 'Price', 'Rush'] as const;
 /** Every die drops by one; a die that would show 0 is gone (spoiled). */
 export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
   const kept: Dice = {};
@@ -140,4 +142,4 @@ export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
 }
 
 /** The pages' names, in order (the progress line and the tests). */
-export const LEARN_PAGES = ['Goal', 'A day', 'Customers', 'Dice', 'Buy', 'Offer', 'Price', 'Rush', 'The card', 'Night'] as const;
+export const LEARN_PAGES = ['Goal', 'Customers', 'Buy', 'Offer & price', 'Rush', 'Night'] as const;

@@ -4217,7 +4217,8 @@
       "plan": "PLAN-161",
       "reviewTrigger": "The owner's playtest with a new player; publishing.",
       "reports": [
-        "REP-188"
+        "REP-188",
+        "REP-189"
       ]
     }
   ],
@@ -6081,6 +6082,10 @@
     {
       "at": "2026-12-15 23:05",
       "text": "Owner asked to redesign the Dice Market's How to play as Learn to Play, Quick Reference, Full Rules and Practice Game, with the engine as the source of truth and no rule change. PLAN-161 (DEC-169) built on branch claude/dice-how-to-play-redesign: ten one-screen Learn pages with the game's own pieces, Quick ref from the game menu, full rules in sections, Practice with tips. verify and speed budget PASS. Publishing not yet asked."
+    },
+    {
+      "at": "2026-12-15 23:47",
+      "text": "Owner on PLAN-161's ten Learn pages: still a rulebook in slides; asked for at most six pages telling one continuous story, playful headings, pictures doing the teaching, Offer and Price on one page, both rush outcomes on one page, a glanceable Quick ref and a simpler Practice; no rule change. Built on the same branch: six pages following Zara Zapp's 3 watermelons; your price carries into the rush (checked against the engine at every price from $1 to $7); Quick ref with icons, number chips and 'Who goes first'; Practice with one obvious button. verify PASS. Publishing not yet asked."
     }
   ]
 }

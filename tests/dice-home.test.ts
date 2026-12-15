@@ -39,22 +39,22 @@ const at = (more: Partial<NavState> = {}): NavState => ({ screen: 'home', homeTa
 describe('How to play, Quick ref (the owner\'s sheet before PLAN-161)', () => {
   const html = toStaticHtml(h(DiceGuide, {}));
   it('the day in order, then the dice and the customers\' marks; the goal on top', () => {
-    const parts = ['Most stars after Day 7 wins', 'Morning', 'Buy', 'Offer', 'Price', 'Rush', 'Evening', 'Night', 'Dice: the number is days left', 'Customer marks'];
+    const parts = ['Most stars after Day 7 wins', 'Morning', 'Buy', 'Offer', 'Price', 'Rush', 'Evening', 'Night', 'Who goes first', 'Dice: the number is days left'];
     let from = 0;
     for (const p of parts) { const i = html.indexOf(p, from); expect(i, p).toBeGreaterThan(-1); from = i; }
     expect(GUIDE_TITLE).toBe('Fruit Market — How to Play');
-    expect(html).toContain('From Day 2 the poorest stall buys first.');
-    expect(html).toContain('Walk-ins stay face down until buying ends.');
-    expect(html).toContain('Part order: cash, no stars.');
-    expect(html).toContain('Level: most leftover cash');
+    expect(html).toContain('least cash');
+    expect(html).toContain('Walk-ins face down until buying ends.');
+    expect(html).toContain('Part order: cash only.');
+    expect(html).toContain('Tie: most cash');
   });
   it('its numbers are the game\'s: 4 to buy, 8 on the rack, $1 at least, $10 a star, the fruits\' prices and start numbers', () => {
-    expect(html).toContain(`Up to <b>${DICE_RULES.buy}</b> dice a turn`);
+    expect(html).toContain(`<b>${DICE_RULES.buy}</b> dice max`);
     expect(DICE_RULES.buy).toBe(4);
-    expect(html).toContain(`your rack holds <b>${DICE_RULES.rack}</b>`);
+    expect(html).toContain(`rack <b>${DICE_RULES.rack}</b>`);
     expect(DICE_RULES.rack).toBe(8);
-    expect(html).toContain('$1 to the card\'s price');
-    expect(html).toMatch(/Every \$10 left at the end/);
+    expect(html).toContain('$1 to card price');
+    expect(html).toMatch(/Every \$10 left/);
     expect([buysAt('blueberry'), buysAt('watermelon'), buysAt('apple'), buysAt('mango')]).toEqual([2, 3, 3, 4]);
     expect([startsAt('blueberry'), startsAt('watermelon'), startsAt('apple'), startsAt('mango')]).toEqual([3, 4, 6, 5]);
     expect(html).toContain('Green mangoes can be sold from 3.');

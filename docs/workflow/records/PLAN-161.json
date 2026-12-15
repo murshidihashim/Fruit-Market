@@ -1,10 +1,10 @@
 {
   "id": "PLAN-161",
-  "title": "Dice Market How to play: Learn walkthrough, Quick ref, Full rules, Practice",
+  "title": "Dice Market How to play: six-page Learn story, Quick ref, Full rules, Practice",
   "problem": "The Dice Market's How to play was one long scrolling page (the owner's sheet) with the full rules behind a button. A new player had to read it all before playing, the examples were words only, and a game's menu opened the same long page. The full rules also still spoke of set-up switches removed in PLAN-155. Owner, 2026-12-15: redesign How to play so a new player understands the objective and the daily loop within two minutes, as Learn to Play, Quick Reference, Full Rules and Practice Game; refinement only, no rule change.",
   "scope": [
-    "Learn: ten one-screen pages in the order a day is played (goal, the day's seven steps, a customer card, dice and freshness, buying, offering, pricing, the rush's buying order and tie-breaks, who keeps the card, night), each drawn with the game's own pieces (PosterCard, Gem, Rack, DiceCrates, FlipStrip); try-it taps on Buy, Offer and Price and a replayable rush; progress dots, Back, Next, Skip and Start playing",
-    "Quick ref: the day at a glance, one row per step with the step's tag, then dice, customer marks and how to win; a game's menu opens How to play on this tab",
+    "Learn (refined after REP-188, owner 2026-12-15): six one-screen pages telling one story (goal; reading a customer card and dice; buying watermelons; offering and pricing; the rush with who sells and who keeps the card; night), drawn with the game's own pieces (PosterCard, Gem, Rack, DiceCrates, FlipStrip); the price set on page 4 carries into the rush and the night; progress dots, Back, Next, Skip and Start playing",
+    "Quick ref: the day at a glance, one row per step with its icon, tag and numbers as chips, then 'Who goes first' (buying, offering, each die sold, card kept), dice and customer marks; a game's menu opens How to play on this tab",
     "Full rules: the existing complete rules in sections that open and close; the stale set-up switch sentence corrected",
     "Practice: starts a game against the computers from the existing set-up, with the first-game tips turned back on if wanted",
     "Every example played through the engine in tests/dice-learn.test.ts"
@@ -18,15 +18,15 @@
   "acceptance": [
     {
       "id": "T1",
-      "text": "Every Learn example matches the engine: card prices, marks and stars, the price book's limit, the rush's sales and card keeper, night ageing (tests/dice-learn.test.ts)",
+      "text": "Every Learn example matches the engine: cards, prices, marks and stars, buying costs, the price book's limit, the rush at every price the page allows ($1 to $7), night ageing (tests/dice-learn.test.ts)",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-15: tests/dice-learn.test.ts 13 passed"
+      "evidence": "npx vitest run 2026-12-15 (inside npm run verify): tests/dice-learn.test.ts 14 passed"
     },
     {
       "id": "T2",
-      "text": "No Learn page scrolls at 390 x 844 or 360 x 640",
+      "text": "No Learn page scrolls at 390 x 844 or 360 x 640 (six pages)",
       "result": "PASS",
-      "evidence": "node scripts/learn-shots.cjs 2026-12-15: every page 0px overflow at both sizes; screenshots docs/workflow/reports/img/REP-188-how-to-play.png"
+      "evidence": "node scripts/learn-shots.cjs 2026-12-15: every page 0px overflow at both sizes; screenshots docs/workflow/reports/img/REP-189-learn.png"
     },
     {
       "id": "T3",
@@ -61,15 +61,16 @@
   "delivery": "verified",
   "build": "branch claude/dice-how-to-play-redesign (from main 96f1e01, 1.48.0)",
   "reports": [
-    "REP-188"
+    "REP-188",
+    "REP-189"
   ],
   "decisions": [
     "DEC-169"
   ],
   "changes": {
     "added": [
-      "How to play: Learn, ten short visual pages with try-it taps",
-      "How to play: Quick ref, the day at a glance, opened from a game's menu",
+      "How to play: Learn, six short visual pages that follow one customer from card to sale",
+      "How to play: Quick ref, the day at a glance with who goes first, opened from a game's menu",
       "How to play: Practice, a game against the computers with the tips on"
     ],
     "changed": [
@@ -82,7 +83,7 @@
     ]
   },
   "playerNotes": [
-    "New How to play for the Dice Market: a ten-step walkthrough, a quick reference you can open from the game menu, the full rules in sections, and a practice game"
+    "New How to play for the Dice Market: a six-step walkthrough that follows one customer from card to sale, a quick reference you can open from the game menu, the full rules in sections, and a practice game"
   ],
   "release": "unreleased"
 }
