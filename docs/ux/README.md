@@ -26,3 +26,28 @@ Remake it:
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/morning-extract.ts`
 (the editor itself is `scripts/morning-editor.html`).
+
+# Lorry, buying and offer animation (from Start buying until your turn to offer)
+
+- `buying-animation.html`: the Day 2 of the morning animation, just after Start buying (owner, 2026-12-15: "extract the
+  animation from when fruits are being stocked to when players are buying fruit"), version 1.49.0, phone size. The
+  lorry's crates go one by one from the Wholesale Market's name into the four lanes, on the buying screen from the start
+  (owner, 2026-12-15: your shelf in view and the market the same size throughout; Edit can show the game's own taller
+  unloading market instead); the market then opens; the first stall (Ah Chen, a computer) buys 2 green dice; then it is your turn. Tap a price to buy a
+  die: it travels to your shelf and the lane, shelf and cash change; Undo puts it back. The screens are copied from the
+  game; the moves between them use the game's own timings. **Replay** plays it, **Watch slowly** plays it four times
+  slower, **Edit** changes timings and choices (each marked "game today" where it matches the game), **Copy my
+  settings** copies them to send back. Changing the real game still needs an approved plan.
+- Then (owner, 2026-12-15: "the screen shifts from buying phase to offering, that part feels abrupt as well"): after your
+  purchase, **Done buying**: Uncle Benny buys (his lanes' numbers drop), then the Offer step comes, Uncle Benny places
+  his dice, then it is your turn to offer. Start values: the market keeps its place while Uncle Benny buys (in the game
+  it moves up), the customer cards flow over (owner, 2026-12-15: "flows nicely from the buying to offer screen"):
+  the face-down walk-in turns over in its place while the market and the "Today's customers" label fade, then the cards
+  rise to their Offer-step place and a tray unrolls down out of each (in the game the screen simply changes), and your rack stays where it is while you wait (in the game it drops about 60 px and comes back up on your
+  turn). Edit has the game's way for each. **Play all** plays everything, your purchase and Done buying included.
+- `buying-current.mp4`: how the game plays it today (about 4 seconds; Ah Chen's dice leave the market without moving).
+- `offer-current.mp4`: how the game goes from Done buying to your turn to offer today.
+- `buying-copy.mp4`: a recording of the copy's Play all with the start values.
+
+Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buying-extract.ts`
+(the editor itself is `scripts/buying-editor.html`).

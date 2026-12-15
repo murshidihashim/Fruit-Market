@@ -9,7 +9,8 @@
 .tn-seats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 12px; margin: 0; padding: 0; list-style: none; }
 /* every stall in view at once, whatever the number (2 to 6): a seat is a small card; its top line is place, face and
    name, under it the dice the stall bought (or offered), wrapping to a second line */
-.tn-seat { position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 40px; padding: 3px 4px 4px; box-sizing: border-box;
+/* PLAN-162: 42px, the height of a seat with a row of dice, so the bar keeps its height as the stalls buy */
+.tn-seat { position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 42px; padding: 3px 4px 4px; box-sizing: border-box;
   border: 1.5px solid color-mix(in srgb, var(--x-ink) 25%, transparent); border-radius: 6px; background: var(--x-paper); }
 .tn-who { display: flex; align-items: center; gap: 3px; min-width: 0; }
 .tn-who > * { flex: none; }

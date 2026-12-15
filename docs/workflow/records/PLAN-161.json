@@ -59,7 +59,7 @@
     "evidence": "Owner, 2026-12-15: \"go with 2, but remove the \"on your phone\" text / shift your card to be more centred, now its occupying mostly top half\" (mockup 2 on the design canvas). Building approved; publishing not yet asked.",
     "date": "2026-12-15"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.48.0)",
   "reports": [
     "REP-188",

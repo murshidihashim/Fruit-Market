@@ -103,7 +103,9 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   useEffect(() => { if (!canPick && picked !== null) setDicePick(null); }, [canPick]);
   const holds = cards.map((c) => (stock && up(c) ? cardHold(s, c, stock) : null));
   const bands = cards.map((c, i) => bandOf(holds[i], sel === c && stock && me !== null ? cardFill(s, me, c, stock) : null));
-  const zone = canPick || bands.some(Boolean);
+  // PLAN-162 (the owner): the bands' room under the cards is kept for the whole of buying, from the lorry to the last
+  // stall's purchase, so the market below never moves up or down as turns change
+  const zone = s.phase === 'buy' || canPick || bands.some(Boolean);
   const anyHeld = holds.some((h) => h && h.have > 0);
   const items: RowItem[] = cards.map((c, i) => {
     const b = bands[i];

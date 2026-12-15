@@ -77,7 +77,8 @@ describe('PLAN-157: on the game screen', () => {
     expect(game).toContain('c.eventInfo && !d.on && <EventPop');
   });
   it('the rack shows behind the cards; Start buying waits while they are dealt', () => {
-    expect(game).toContain('noRow: true, noRack: opening }');
+    // (PLAN-162: the rack shows while the lorry unloads too, not only behind the morning's cards)
+    expect(game).toContain('noRow: true, noRack: false }');
     expect(game).toContain("d.on && dealing ? ' dm-deal' : ''");
     const css = readFileSync('src/ui/dice.css', 'utf8');
     expect(css).toMatch(/\.dice-table\.dm-deal > \.actionbar \.btn \{ opacity: 0 !important;[^}]*pointer-events: none !important; \}/);

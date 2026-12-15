@@ -298,6 +298,9 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-ink); outline-offset: 
 .sl-shelf-hd > .tk-label { flex: none; font-size: 0.75rem; line-height: 1; }
 .sl-shelf-hd > small { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font: 600 0.6875rem/1 var(--f-label); color: var(--c-2f3a3e); }
 .sl-rk-btns { display: flex; gap: 10px; padding: 8px 12px 0; border-top: 2px solid var(--x-ink); }
+/* PLAN-162: while another stall places its dice the buttons' room says who: as tall as the row of buttons (48px), so
+   the rack does not move when your turn comes */
+.sl-rk-btns.sl-rk-wait > .sl-wait { min-height: 48px; color: var(--x-slate); }
 .sl-rk-btns > .sl-back { min-width: 0; padding: 0 12px; box-shadow: none; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
 .sl-rk-btns > .sl-back:disabled { opacity: 0.4; cursor: default; }
 .sl-cover { all: unset; box-sizing: border-box; width: 100%; min-height: 96px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 8px 10px; border: 2px dashed var(--x-ink); background: var(--x-paper); color: var(--x-ink); text-align: center; cursor: pointer; }

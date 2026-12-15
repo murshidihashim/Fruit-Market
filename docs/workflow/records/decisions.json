@@ -4213,11 +4213,36 @@
         "evidence": "Owner, 2026-12-15 (quoted in PLAN-161). Publishing not yet asked.",
         "date": "2026-12-15"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-161",
       "reviewTrigger": "Publishing; the owner's playtest.",
       "reports": [
         "REP-188"
+      ]
+    },
+    {
+      "id": "DEC-170",
+      "title": "The Dice Market screen holds still; the customer cards carry over into the Offer step",
+      "question": "How the Dice Market moves from the lorry through buying to the Offer step",
+      "choice": "As the owner's extract (docs/ux/buying-animation.html): shelf from the start, market one size, no scroll on your turn, rack in place in the Offer step, and the customer cards flow (fade while the walk-in turns, the cards rise, the trays unroll).",
+      "rationale": "Owner reviewed the extract and asked for each step to be steady and for the cards to flow, then: \"build this into the game and push it live\".",
+      "impact": {
+        "player": "Nothing jumps between the lorry and the Offer step; the customer cards carry over.",
+        "technical": "Game.tsx (rack while unloading), diceBuy.tsx/.css, dice.css, diceTurns.css, diceSell.css, DiceDay.tsx RackDock (waiting line), motion.ts BEAT.offerIn, new game/diceOfferIn.ts played by beatPlayer.ts. tests/plan162.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-162), building and publishing.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-162",
+      "reviewTrigger": "Publishing; the owner's playtest.",
+      "reports": [
+        "REP-190"
       ]
     }
   ],
@@ -6101,6 +6126,22 @@
     {
       "at": "2026-12-15 22:35",
       "text": "Owner: \"push this live\" for PLAN-161 (DEC-169). Release 1.49.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-15 23:08",
+      "text": "Release 1.49.0 (PLAN-161, DEC-169) published: PR #59 squash-merged as a475b5e after build and checks passed; Deploy LIVE run 72 succeeded; tag v1.49.0; live site carries 1.49.0 and \"Select a shopkeeper\"."
+    },
+    {
+      "at": "2026-12-16 05:55",
+      "text": "Owner: \"build this into the game and push it live\" (the buying animation extract). PLAN-162 (DEC-170) approved for building and publishing; implemented on the branch. In the built game the screen holds still from the lorry to the Offer step (positions logged; the published code scrolled 11 px on your turn)."
+    },
+    {
+      "at": "2026-12-16 05:58",
+      "text": "Release 1.50.0 (PLAN-162, DEC-170) prepared as a candidate, on the owner's \"push it live\"."
+    },
+    {
+      "at": "2026-12-16 06:03",
+      "text": "PLAN-162 (DEC-170) delivery: verified. verify passes (1,984 tests) and three browser runs pass; the performance budget is left to the CI run."
     }
   ]
 }

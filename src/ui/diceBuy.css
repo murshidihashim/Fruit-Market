@@ -276,11 +276,9 @@
   .dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, calc((100dvh - 560px) * 0.27 - 28px), 96px); }
   .dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, calc((100dvh - 600px) * 0.27 - 32px), 84px); }
 }
-/* While the lorry unloads on a phone (under 900px of height) the buying order must fit under the crates: the bands
-   under the cards wait for the buying turn (your rack is not on this screen either), the shut crates and the order's
-   own frame stand a little lower. */
+/* While the lorry unloads on a phone (under 900px of height) the shut crates and the order's own frame stand a little
+   lower. PLAN-162: the bands' room under the cards stays (the screen keeps its size as the market opens). */
 @media (max-height: 899px) {
-  .dice-table.dz-opening .dz-cust .dp-zone { display: none; }
   .dk-market.shut .dk-crate:not(.rows) .dk-tag { height: 26px; }
   .dk-market.shut .dk-crate.rows > .dk-comps { grid-auto-rows: minmax(34px, 1fr); }
   .dk-market.shut .dk-crate.rows .dk-lab { padding-top: 0; padding-bottom: 0; }
@@ -288,4 +286,8 @@
   .dice-table.dz-opening .dz-order > h3 { margin-bottom: 4px; }
   .dice-table.dz-opening .dz-order-ft { margin-top: 5px; }
   .dice-table.dz-opening .dz-step { gap: 3px; padding: 5px 1px 5px; }
+  /* PLAN-162: the open market's taller price tags fit a 390x844 phone too (the awning and its pills stand a little
+     tighter), so the page does not grow past the screen, and scroll, when the market opens or your turn starts */
+  .dk-awning { height: 26px; margin-bottom: 9px; }
+  .dk-wants { margin-bottom: 3px; }
 }

@@ -8,6 +8,7 @@ import { holdCash } from '../cashShown';
 import { holdStock } from '../stockShown';
 import { holdRush } from '../rushShown';
 import { holdBuyer } from '../tableShown';
+import { offerArrive, offerComing, offerLeave } from './diceOfferIn';
 import { arrive, arriving, bellRings, dealsOf, delivery, holdArrival, holdDeals, holdDelivery, moves, nightfall, reveal, tieAnswer, tieFrom, tiePlayed, type BellShow, type NightSlide } from './animator';
 import { bidsTurned, firstToken, holdBack, holdFirstToken, rowAppears, type OrderShow } from './dayBeats';
 import { playDiceRush } from './diceRush';
@@ -146,8 +147,13 @@ export async function playBeat(prev: GameState, next: GameState, kind: StepKind,
     ui.setLastNight(overnightLoss(prev, next, ui.viewer));
     ui.setLastJuice(overnightJuice(prev, next, ui.viewer));
   }
+  // PLAN-162: a Dice Market's buying turning into the Offer step: the market fades before the Offer step is drawn, and
+  // the customer cards carry over once it is (their first frame held where they stood, before it is painted).
+  const offer = offerComing(prev, next) ? await offerLeave() : null;
   const held = holdFor(prev, next, kind, ui);
   commit();
+  const carried = offer ? offerArrive(offer) : null;
   await A.frame();
   await playAfter(prev, next, kind, held, ui);
+  if (carried) await carried;
 }

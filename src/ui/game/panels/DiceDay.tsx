@@ -329,6 +329,9 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
   const slots = shelfSize(s.players[viewer], s.config);
   const pl = s.players[viewer];
   const room = Math.max(slots - placed, dice.length);
+  // PLAN-162: who the rack waits for while it is not your turn (the room of the buttons holds it)
+  const active = s.order[s.offerTurn ?? -1] ?? -1;
+  const waitingFor = myTurn ? '' : active === viewer ? 'Your turn next…' : active >= 0 ? `Waiting for ${s.players[active]?.name ?? 'a stall'}…` : 'Waiting…';
   void wide;
   return (
     <Dock cls={`rack shelfy ${myTurn ? 'turn' : ''}`}>
@@ -364,6 +367,9 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
           {!dice.length && <span class="sl-rack-none">{placed ? 'Every die is placed.' : 'No dice on your rack.'}</span>}
         </div>
       </section>
+      {/* PLAN-162 (the owner): while another stall places its dice, the buttons' room holds who is placing, so the rack
+          stays where it will be on your turn */}
+      {!myTurn && waitingFor && <div class="sl-rk-btns sl-rk-wait"><div class="sl-wait" role="status">{waitingFor}</div></div>}
       {myTurn && (
         <div class="sl-rk-btns">
           {once && (

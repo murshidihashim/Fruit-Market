@@ -324,7 +324,10 @@ describe('a screen the buying page does not fit', () => {
   it('a crate of four kinds of die keeps rows of 44px, and the lorry\'s screen gives the buying order its room', () => {
     expect(sheet).toMatch(/\.dk-crate\.rows > \.dk-comps \{[^}]*grid-auto-rows: minmax\(44px, 1fr\)/);
     expect(sheet).toMatch(/:has\(\.dk-crate\.c4\) \.dz-cust > \.dp-row \{ --dp-art:/);
-    expect(sheet).toMatch(/@media \(max-height: 899px\) \{\s*\.dice-table\.dz-opening \.dz-cust \.dp-zone \{ display: none; \}/);
+    // PLAN-162: the bands' room under the cards stays while the lorry unloads (the screen keeps its size); the order's
+    // own frame still stands tighter then
+    expect(sheet).not.toMatch(/\.dice-table\.dz-opening \.dz-cust \.dp-zone \{ display: none; \}/);
+    expect(sheet).toMatch(/@media \(max-height: 899px\) \{[^@]*\.dice-table\.dz-opening \.dz-order \{ padding: 5px 6px 6px; \}/);
   });
   it('a card your rack fills says so in words that fit its band', () => {
     expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top.length).toBeLessThanOrEqual(12);

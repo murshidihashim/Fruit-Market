@@ -1,0 +1,86 @@
+{
+  "id": "PLAN-162",
+  "title": "Dice Market: the screen holds still from the lorry to the Offer step, and the customer cards carry over",
+  "problem": "From the lorry to the Offer step the Dice Market screen jumped: the shelf appeared only after the lorry unloaded, the market changed size as it opened, the page scrolled when your turn started, the rack dropped when another stall placed in the Offer step, and the customer cards cut abruptly from buying to the Offer step. The owner reviewed an extract of the real screens (docs/ux/buying-animation.html), asked for each part to be steady and for the customer cards to flow, then said: \"build this into the game and push it live\".",
+  "scope": [
+    "Your shelf shows from the start, while the lorry unloads",
+    "The customers' bands keep their room under the cards, so the market keeps its size as it opens",
+    "On a 390 x 844 phone the open market fits the screen (awning, pills and market frame a little tighter), so the page no longer scrolls when your turn starts",
+    "The turn bar keeps its height as the stalls buy (every seat 42 px)",
+    "Offer step: while another stall places, the buttons' room says who ('Waiting for Uncle Benny…'), so your rack does not move when your turn comes",
+    "Buying to Offer step: the market and the 'Today's customers' label fade while the walk-in turns over; the cards rise to their place; each tray unrolls out of its card (timings BEAT.offerIn: 350, 550, 120, 280, 420, 90 ms). Reduced motion: the Offer step is simply there"
+  ],
+  "exclusions": [
+    "Any rule change; rules version stays 20",
+    "The standard (non-dice) game",
+    "The Offer step's own placing animations"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Timings, when the carry-over plays, the steady-layout rules (tests/plan162.test.ts 6; tests/plan157.test.ts updated)",
+      "result": "PASS",
+      "evidence": "npx vitest run tests/plan162.test.ts tests/plan157.test.ts 2026-12-16 05:52: 16 pass"
+    },
+    {
+      "id": "T2",
+      "text": "In the built game at 390 x 844 (Day 2, two rivals): positions logged every 15 ms from the lorry to the Offer step",
+      "result": "PASS",
+      "evidence": "2026-12-16 05:50: market top 409 and shelf 684 from the lorry through every buying turn, page never scrolls; turn bar 611 / 73 px throughout; Offer step rack 686 while Uncle Benny places and on your turn; no page errors. The published 1.49.0 code scrolled 11 px when your turn started. Picture docs/workflow/reports/img/REP-190-flow.png"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-16 06:03: lint, types, 1,984 tests in 166 files, build, records check all pass"
+    },
+    {
+      "id": "T4",
+      "text": "Browser runs: Dice Market, a solo game, the phone hand-over",
+      "result": "PASS",
+      "evidence": "2026-12-16 06:03 on the single-file build: scripts/e2e-dice.cjs exit 0, scripts/smoke.cjs (3 rivals) exit 0, scripts/e2e-phone.cjs exit 0"
+    },
+    {
+      "id": "T6",
+      "text": "Performance budget (npm run perf)",
+      "result": "NOT RUN",
+      "evidence": "Left to the CI run on the pull request (this cloud box fails the budget for the published code too); it must pass before publishing."
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, a real phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-15/16: \"build this into the game and push it live\" (the extract docs/ux/buying-animation.html after \"edit so that the shelf appears from the start and the market doesnt change size throughout the animation\", \"now do the same edit for when the screen shifts from buying phase to offering\" and \"do for customer cards,make it so that it flows nicely from the buying to offer scrreen\"). Building and publishing approved.",
+    "date": "2026-12-16"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.49.0)",
+  "reports": [
+    "REP-190"
+  ],
+  "decisions": [
+    "DEC-170"
+  ],
+  "changes": {
+    "added": [
+      "The customer cards carry over from buying to the Offer step: the walk-in turns over, the cards rise, their trays unroll",
+      "In the Offer step the rack says who is placing while you wait"
+    ],
+    "changed": [
+      "Your shelf shows while the lorry unloads"
+    ],
+    "fixed": [
+      "The Dice Market screen no longer jumps or scrolls as the market opens, your turn starts or the Offer step begins"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "The Dice Market holds still from the lorry to the Offer step, and the customer cards flow into the Offer step"
+  ],
+  "release": "1.50.0"
+}
