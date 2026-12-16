@@ -35,14 +35,14 @@
     {
       "id": "T4",
       "text": "npm run verify",
-      "result": "NOT RUN",
-      "evidence": "after the records"
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-16 08:25: records check, palette, lint, types, 1,993 tests in 168 files, build all pass"
     },
     {
       "id": "T5",
       "text": "npm run test:e2e (browser runs, online match, performance budget)",
-      "result": "NOT RUN",
-      "evidence": "running"
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-16 08:22: E2E OK, exit 0 (Dice Market home, solo game, league, one-phone hand-over, performance budget: longest task 128 ms of 200, online match with 0 leaks, quick match, public room, sprint, four players, rejoin, quick match of 4)"
     },
     {
       "id": "T6",
@@ -56,7 +56,7 @@
     "evidence": "Owner, 2026-12-16: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\". Building and publishing approved.",
     "date": "2026-12-16"
   },
-  "delivery": "implemented",
+  "delivery": "verified",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.50.0)",
   "reports": [
     "REP-192"

@@ -4288,7 +4288,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-164), building and publishing.",
         "date": "2026-12-16"
       },
-      "delivery": "implemented",
+      "delivery": "verified",
       "plan": "PLAN-164",
       "reviewTrigger": "The owner's phone after publishing.",
       "reports": [
@@ -6208,6 +6208,10 @@
     {
       "at": "2026-12-16 08:05",
       "text": "Owner: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\". PLAN-164 (DEC-172) approved, building and publishing, and implemented: Day 1 draws a printed Calm Day card; the Dice Market's night plays on the buying screen with the market cleared crate by crate (the night extract's start values). Release 1.51.0 to carry PLAN-163 and PLAN-164."
+    },
+    {
+      "at": "2026-12-16 08:26",
+      "text": "PLAN-164 (DEC-172) delivery: verified. verify passes (1,993 tests) and the full browser and online run passes (E2E OK, performance budget within limits, 0 leaks)."
     }
   ]
 }
