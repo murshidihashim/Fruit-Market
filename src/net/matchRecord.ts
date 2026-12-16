@@ -7,10 +7,10 @@
 // sale went), and how the game ended. A game played on one phone also carries its trail: each person's moves with the
 // time each took. Part 2 (PLAN-134), only for a player who said yes: a random player number, the session and progress.
 import {
-  CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUITS, ORDER_CARDS, TRAITS, UPGRADES, FAVOURS,
+  CHARACTER_TRAIT, CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUITS, ORDER_CARDS, TRAITS, UPGRADES, FAVOURS,
   type FruitId,
 } from '../engine/data';
-import { ranking, type Action, type GameConfig, type GameState } from '../engine/game';
+import { diceOn, fruitAskOf, ranking, starsOf, type Action, type GameConfig, type GameState } from '../engine/game';
 import { AI_VERSION, RULES_VERSION } from './protocol';
 
 export const RECORD_VERSION = 1;
@@ -39,10 +39,17 @@ export interface DaySheet {
   order?: [number, number, number];
   /** A standing order bid for today: each seat's bid (-1: passed). */
   bids?: number[];
+  /** PLAN-167, a Dice Market day (its `prices` are each stall's unit price per fruit; `crate` and `sales` are not
+   *  used): each customer card in the rush as [card, stars printed, offers as [seat, dice offered, asking price, dice
+   *  sold]] ... */
+  rush?: [string, number, [number, number, number, number][]][];
+  /** ... and each stall's stars after the day. */
+  stars?: number[];
 }
 /** One move on the trail: [seat, the move, milliseconds since the last move (0 to 600000), take-backs before it]. */
 export type TrailStep = [number, Action, number, number];
-export interface RecordEnd { over: boolean; day: number; phase: string; cash: number[]; sold: number[]; rank?: number }
+/** `stars` (PLAN-167): a Dice Market game's stars by seat (cash counted as stars once the game is over). */
+export interface RecordEnd { over: boolean; day: number; phase: string; cash: number[]; sold: number[]; rank?: number; stars?: number[] }
 export interface Device { form: 'phone' | 'tablet' | 'desktop'; os: string; scr: string; app: string; slow?: number }
 /** Part 2: sent only when the player said yes to linking their games. */
 export interface PlayerTag { pid: string; sid: string; depth: number; inst: string; ab: string; lvl?: number; stage?: number; looks?: number }
@@ -56,11 +63,12 @@ export interface MatchRecord {
 const FRUIT = new Set<string>(FRUITS);
 const EVENTS = new Set<string>(EVENT_CARDS.map((e) => e.id));
 const LORRIES = new Set<string>(FARMER_CARDS.map((c) => c.name));
-const CUSTOMERS = new Set<string>([...CUSTOMER_CARDS.map((c) => c.name), ...EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra.name] : [])), ...ORDER_CARDS.map((c) => c.name)]);
+const CUSTOMERS = new Set<string>([...CUSTOMER_CARDS.map((c) => c.name), ...DICE_CUSTOMER_CARDS.map((c) => c.name), ...EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra.name] : [])), ...ORDER_CARDS.map((c) => c.name)]);
 const PERKS = new Set<string>(Object.keys(TRAITS));
 const UPS = new Set<string>(Object.keys(UPGRADES));
 const FAVS = new Set<string>(Object.keys(FAVOURS));
-const OPTS = new Set(['unripe', 'upgrades', 'events', 'marketDays', 'core', 'street', 'pulse']);
+// PLAN-167: 'dice', a Dice Market game.
+const OPTS = new Set(['unripe', 'upgrades', 'events', 'marketDays', 'core', 'street', 'pulse', 'dice']);
 const PHASES = new Set(['morning', 'order', 'buy', 'stall', 'bid', 'tie', 'reveal', 'evening', 'over']);
 const HEX = /^[0-9a-f]{16,32}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -110,6 +118,22 @@ export function daySheet(s: GameState): DaySheet | null {
     ups: s.players.map((p) => [...p.upgrades]), favs: s.players.map((p) => p.stats.favours),
     ...(r.order ? { order: [r.order.holder, r.order.price, r.order.short] as [number, number, number] } : {}),
     ...(bids ? { bids } : {}),
+    ...(diceOn(s.config) ? diceDay(s) : {}),
+  };
+}
+
+/** PLAN-167: the Dice Market's part of a day sheet: unit prices, the rush card by card, and the stars. */
+function diceDay(s: GameState): Pick<DaySheet, 'crate' | 'prices' | 'rush' | 'stars'> {
+  const n = s.players.length;
+  const seats = Array.from({ length: n }, (_, p) => p);
+  return {
+    crate: seats.map(() => null),
+    prices: seats.map((p) => {
+      const row = FRUITS.flatMap((f) => { const k = fruitAskOf(s, p, f); return k === null ? [] : [[f, k] as [FruitId, number]]; });
+      return row.length ? row : null;
+    }),
+    rush: (s.results?.rush ?? []).map((c) => [c.name, c.vp, c.offers.map((o) => [o.player, o.count, o.ask, o.sold ? o.sold.length : o.won ? o.count : 0] as [number, number, number, number])]),
+    stars: seats.map((p) => starsOf(s, p)),
   };
 }
 
@@ -117,6 +141,7 @@ export function daySheet(s: GameState): DaySheet | null {
 export function endOf(s: GameState, seat?: number): RecordEnd {
   return {
     over: s.phase === 'over', day: s.day, phase: s.phase, cash: s.players.map((p) => p.cash), sold: s.players.map((p) => p.stats.sold),
+    ...(diceOn(s.config) ? { stars: s.players.map((_, p) => starsOf(s, p)) } : {}),
     ...(seat !== undefined && seat >= 0 ? { rank: ranking(s).indexOf(seat) + 1 } : {}),
   };
 }
@@ -177,6 +202,13 @@ function cleanDay(x: unknown, n: number): DaySheet {
     ups: arr(d.ups, n).map((row) => arr(row, 5).map((u) => word(u, UPS))), favs: ints(d.favs, n, 0, 99),
     ...(d.order !== undefined ? { order: ints(d.order, 3, 0, 99) as [number, number, number] } : {}),
     ...(d.bids !== undefined ? { bids: ints(d.bids, n, -1, 99) } : {}),
+    ...(d.rush !== undefined ? {
+      rush: arr(d.rush, 20).map((x) => {
+        const t = arr(x, 3);
+        return [word(t[0], CUSTOMERS), need(int(t[1], 0, 9)), arr(t[2], n).map((o) => { const q = ints(o, 4, 0, 999); if (q.length !== 4 || q[0] >= n) throw new Error('bad record'); return q as [number, number, number, number]; })] as [string, number, [number, number, number, number][]];
+      }),
+    } : {}),
+    ...(d.stars !== undefined ? { stars: ints(d.stars, n, 0, 999) } : {}),
   };
 }
 
@@ -229,6 +261,7 @@ export function cleanRecord(raw: unknown): MatchRecord {
   const end: RecordEnd = {
     over: e.over === true, day: need(int(e.day, 1, 14)), phase: word(e.phase, PHASES), cash: ints(e.cash, n, 0, 9999), sold: ints(e.sold, n, 0, 999),
     ...(int(e.rank, 1, 6) !== null ? { rank: e.rank as number } : {}),
+    ...(e.stars !== undefined ? { stars: ints(e.stars, n, 0, 999) } : {}),
   };
   const days = arr(r.days, 14).map((d) => cleanDay(d, n));
   const trail = r.trail === undefined ? undefined : arr(r.trail, 1500).map((t) => { const s = arr(t, 4); return [need(int(s[0], 0, n - 1)), cleanAction(s[1]), need(int(s[2], 0, 600_000)), need(int(s[3], 0, 99))] as TrailStep; });

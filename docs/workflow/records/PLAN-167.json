@@ -1,0 +1,75 @@
+{
+  "id": "PLAN-167",
+  "title": "Dice Market: play with friends in a private room",
+  "problem": "The Dice Market (the game the app opens on) can only be played against the computers or on one phone. Online private rooms exist for the Classic game only. Owner: \"ok now lets build the option to play on a private room\".",
+  "scope": [
+    "Dice home: a new way to play, Play with friends: open a private room or join one with its code or invite link",
+    "The room: the same lobby, shopkeeper choice, ready and start as Classic's private room, drawn in the Dice Market's style; 2 to 6 stalls; the Dice Market's game (7 days, its rules as against the computers)",
+    "The game online on the Dice Market's own screens (morning, buying, Offer, Price, rush, evening, night); the room server holds the game and every secret (asking prices, a rival's rack before the reveal), as it does for Classic",
+    "Rejoin after a drop, the grace period and a computer taking over a seat that leaves, as in Classic",
+    "Tests: server tests for a Dice room; a browser run of a two-phone Dice match with the secret-price leak check at 0; Classic's online runs still pass",
+    "PROTOCOL_VERSION 5 to 6 (old apps are told to update); RULES_VERSION stays 20",
+    "Match records for online Dice games, the same as Classic: nameless, only under the Share game data switch, every record through cleanRecord; docs/ANALYTICS.md and the privacy page say so"
+  ],
+  "exclusions": [
+    "Quick Match and public rooms for the Dice Market",
+    "Leaderboard for online Dice games",
+    "Any rule or balance change",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Server: a Dice room starts a Dice Market game for 2 to 6 stalls, plays it to the end with computers, keeps asking prices secret until every price is in",
+      "result": "PASS",
+      "evidence": "tests/plan167.test.ts (7 tests): 2 people with 0, 1 and 4 computers play to the end; no rival price or rack in any view; prices made on an earlier view of the same Price step count; grace period and take-over; old protocol told to update; match record only when everyone shares, passes cleanRecord, no names, code or tokens. npm run verify 2026-12-16: 2,001 tests in 170 files, lint, types, build, records check pass"
+    },
+    {
+      "id": "T2",
+      "text": "Browser: two phones open and join a room, play a Dice match to the end; leak check 0; a refresh rejoins",
+      "result": "PASS",
+      "evidence": "scripts/e2e-dice-online.cjs: two browsers and a computer play the 7 days (15 to 20 dice bought and 9 to 17 offered by each person), 80 price frames and 448 rack frames checked, leaks 0, a refresh on day 2 rejoins, rematch starts, Back to your room from the Dice home returns to the game, no page errors"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify and npm run test:e2e (Classic online runs included)",
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-16 12:47: E2E OK (Dice home, solo, league, phone hand-over, speed budget longest task 143 ms of 200, online match leaks 0, quick match, Dice room leaks 0, public room leaks 0, sprint, four players, rejoin, quick match of 4 leaks 0)"
+    },
+    {
+      "id": "T4",
+      "text": "Play by people: the owner and a friend on two phones (preview copy)",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"ok now lets build the option to play on a private room\"; answers: computers \"Yes, host can add\", joining \"Code and invite link\", match records \"Yes, same as Classic\".",
+    "date": "2026-12-16"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.1)",
+  "reports": [
+    "REP-195",
+    "REP-196"
+  ],
+  "decisions": [
+    "DEC-175"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market private rooms: Play with friends on the Dice home, with a code or an invite link; computers in the stalls the host adds them to",
+      "Online Dice Market games are kept as nameless match records when everyone shares game data"
+    ],
+    "changed": [
+      "Online play needs this version (protocol 6)"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Play the Dice Market with friends online in a private room"
+  ],
+  "release": "1.52.0"
+}

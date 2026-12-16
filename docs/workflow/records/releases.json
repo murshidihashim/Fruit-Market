@@ -1135,7 +1135,7 @@
     },
     {
       "version": "1.51.1",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-165",
         "PLAN-166"
@@ -1143,6 +1143,20 @@
       "notes": [
         "The buying page is simpler: no cost box under the customers' cards, and it fits more phones without scrolling",
         "After Continue to the evening the day fades straight into the night, with no list of stalls in between"
+      ],
+      "date": "2026-12-16",
+      "commit": "ef11a4b",
+      "tagged": true
+    },
+    {
+      "version": "1.52.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-167"
+      ],
+      "notes": [
+        "Play the Dice Market with friends online: Play with friends on the home screen opens a private room with a code and an invite link; the host can add computers",
+        "Online play needs this version: update the app (or refresh the page) to join a room"
       ]
     }
   ]

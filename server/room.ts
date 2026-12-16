@@ -35,13 +35,14 @@
 //   for a seat first (claimSeat), so it never sends more people than there are seats. There is never a host lobby.
 
 import { daySheet, endOf, newRecord, type DaySheet, type MatchRecord } from '../src/net/matchRecord';
-import { aiActFor, aiStep, computersEvening, planOrderBid } from '../src/engine/ai';
+import { aiActFor, aiStep, computersEvening, diceOrderBid, planOrderBid } from '../src/engine/ai';
 import { safeName } from './names';
 import { cleanLook } from '../src/net/looks';
-import { RIVALS, type FavourId } from '../src/engine/data';
-import { bidOrder, canBidOrder, eveningOpen,
+import { RIVALS, type FavourId, type FruitId } from '../src/engine/data';
+import { diceConfig } from '../src/engine/diceSetup';
+import { bidOrder, canBidOrder, diceOn, eveningOpen,
   activePlayer, applyAction, newGame, openStall, RuleError, submitPrices, validateCrate, validatePrices, validateStall,
-  publicView, type Action, type Crate, type Customer, type GameState, type PlayerConfig, type Post, type Stall,
+  publicView, type Action, type Crate, type Customer, type FruitPrices, type GameState, type PlayerConfig, type Post, type Stall,
 } from '../src/engine/game';
 import { LIST_REFRESH_MS, type Listing } from './lobby';
 import {
@@ -119,6 +120,9 @@ export interface RoomData {
   /** PLAN-133: the match record being kept for the game in play (never sent to anyone in the room): its random
    *  number, the game's seed, a sheet for each day played, and whether it has gone to the store. */
   rec?: { id: string; seed: number; days: DaySheet[]; sent?: boolean };
+  /** PLAN-167: the day of the Dice Market Price step now open, and the version it opened at (unset: none open). */
+  bidDay?: number;
+  bidFrom?: number;
 }
 
 export interface Conn {
@@ -144,11 +148,13 @@ export interface RoomIO {
 }
 
 /** `stalls` and `fillMs` (PLAN-125) are used by a quick room only. */
-export function freshRoom(code: string, now: number, quick = false, pub = false, stalls: QuickStalls = 2, fillMs = QUICK_FILL_MS): RoomData {
+export function freshRoom(code: string, now: number, quick = false, pub = false, stalls: QuickStalls = 2, fillMs = QUICK_FILL_MS, dice = false): RoomData {
+  // PLAN-167: a Dice Market room is private: never quick, never listed.
+  if (dice) { quick = false; pub = false; }
   return {
     // Every room starts with the default settings. A quick match keeps upgrades (DEC-120, 2026-11-16, the owner's
     // choice): it always played with them, as its settings are the defaults when the match starts (see hello).
-    code, createdAt: now, lastActive: now, status: 'lobby', seats: [], config: { ...DEFAULT_CONFIG },
+    code, createdAt: now, lastActive: now, status: 'lobby', seats: [], config: { ...DEFAULT_CONFIG, ...(dice ? { dice: true } : {}) },
     game: null, version: 0, pending: [], votes: [], rematch: [], seen: [], aiNames: [], quick,
     // A quick match is never listed: it already finds a stranger on its own.
     ...(pub && !quick ? { public: true } : {}),
@@ -179,6 +185,10 @@ export function redact(g: GameState, seat: number, pending?: readonly unknown[])
   // the stall being asked is named.
   const v: GameState = publicView(g, seat);
   v.rng = 0;
+  // PLAN-167: a Dice Market hides its own secrets in publicView (a rival's prices until every stall's are in, a
+  // rival's rack, face-down cards and favour cards, the decks only as sorted lists, no random state): the views the
+  // computers and the one-phone game use. Only the standing-order bids still held by the room are added here.
+  if (diceOn(g.config)) return orderBids(v, g, seat, pending);
   v.farmerDeck = [];
   v.customerDeck = [];
   v.eventDeck = [];
@@ -190,17 +200,7 @@ export function redact(g: GameState, seat: number, pending?: readonly unknown[])
   // Simultaneous steps: nobody's crate or prices show until every shop has committed.
   if (v.phase === 'stall') { v.stalls = v.stalls.map(() => null); if (v.crates) v.crates = v.crates.map(() => null); }
   if (v.phase === 'bid') v.bids = v.bids.map(() => null);
-  // Rules 17: while a standing order is bid for, everyone sees who is bidding, who passed and who is still deciding;
-  // the prices stay secret until every stall has decided. A person's choice is held in `pending` until then; a
-  // computer stall's choice is what it will bid (planOrderBid does not depend on the other bids).
-  if (v.phase === 'order' && v.standing) {
-    v.standing.bids = g.players.map((pl, i) => {
-      const pb = pending?.[i] as { bid?: number | null } | null | undefined;
-      if (pb && 'bid' in pb) return pb.bid === null || pb.bid === undefined ? 'pass' : i === seat ? pb.bid : 'in';
-      if (pl.kind === 'ai') return planOrderBid(g, i) === null ? 'pass' : 'in';
-      return null;
-    });
-  }
+  orderBids(v, g, seat, pending);
   // Face-down walk-ins: only the fruit on the back, unless this player has seen the card (Gossip or Scout).
   // Rules 16: tomorrow's walk-ins (drawn in the morning) are face down the same way.
   const back = (c: Customer): Customer => (!c.walkIn || c.seenBy?.includes(seat) ? c : {
@@ -211,6 +211,22 @@ export function redact(g: GameState, seat: number, pending?: readonly unknown[])
   });
   v.queue = v.queue.map(back);
   v.nextQueue = (v.nextQueue ?? []).map(back);
+  return v;
+}
+
+/** Rules 17: while a standing order is bid for, everyone sees who is bidding, who passed and who is still deciding;
+ *  the prices stay secret until every stall has decided. A person's choice is held in `pending` until then; a computer
+ *  stall's choice is what it will bid (planOrderBid, and in a Dice Market diceOrderBid from its own view, do not depend
+ *  on the other bids). */
+function orderBids(v: GameState, g: GameState, seat: number, pending?: readonly unknown[]): GameState {
+  if (v.phase !== 'order' || !v.standing) return v;
+  const plan = (i: number) => (diceOn(g.config) ? diceOrderBid(publicView(g, i, true), i) : planOrderBid(g, i));
+  v.standing.bids = g.players.map((pl, i) => {
+    const pb = pending?.[i] as { bid?: number | null } | null | undefined;
+    if (pb && 'bid' in pb) return pb.bid === null || pb.bid === undefined ? 'pass' : i === seat ? pb.bid : 'in';
+    if (pl.kind === 'ai') return plan(i) === null ? 'pass' : 'in';
+    return null;
+  });
   return v;
 }
 
@@ -518,7 +534,7 @@ export class Room {
     const c = config ?? ({} as RoomConfig);
     const days = ([8, 10, 14] as const).includes(c.days) ? c.days : d.config.days;
     const ai = Math.max(0, Math.min(MAX_SEATS - d.seats.length, Math.floor(Number(c.ai) || 0)));
-    d.config = { days, ai, unripe: !!c.unripe, upgrades: !!c.upgrades, events: !!c.events };
+    d.config = { days, ai, unripe: !!c.unripe, upgrades: !!c.upgrades, events: !!c.events, ...(d.config.dice ? { dice: true } : {}) };
     return this.broadcast();
   }
 
@@ -637,7 +653,9 @@ export class Room {
       ...d.aiNames.map((r) => ({ name: r.name, avatar: r.avatar, quip: r.quip, kind: 'ai' as const, level: 'normal' as const })),
     ];
     const seed = (this.io.randomInt(2 ** 31 - 1) + 1) >>> 0;
-    d.game = newGame({ players, days: d.config.days, unripe: d.config.unripe, upgrades: d.config.upgrades, events: d.config.events, seed });
+    // PLAN-167: a Dice Market room plays the Dice Market as the set-up page starts it (every switch on).
+    d.game = newGame(d.config.dice ? diceConfig(players, seed)
+      : { players, days: d.config.days, unripe: d.config.unripe, upgrades: d.config.upgrades, events: d.config.events, seed });
     d.status = 'playing';
     d.pending = players.map(() => null);
     d.votes = [];
@@ -660,6 +678,7 @@ export class Room {
     if (!a || typeof a !== 'object') throw new RuleError('Something went wrong. Try again.');
     if (a.kind === 'begin' || a.kind === 'finish') throw new RuleError('Something went wrong. Try again.');
 
+    if (a.kind === 'stall' && diceOn(g.config)) throw new RuleError('Something went wrong. Try again.');
     if (a.kind === 'stall') {
       if (g.phase !== 'stall') throw new RuleError('It\'s not time to fill crates.');
       if (g.stalls[seat] !== null) throw new RuleError('You have no ripe fruit to sell today');
@@ -694,6 +713,20 @@ export class Room {
       d.pending[seat] = { bid };
       return this.accepted(conn, seat, m.id);
     }
+    if (a.kind === 'prices' && diceOn(g.config)) {
+      // PLAN-167: a Dice Market's prices go straight into the game, which keeps them from every other stall's view
+      // until every stall's are in. Every stall prices at the same time, so another stall's prices arriving meanwhile
+      // do not make these stale; the engine refuses them if this stall's are already in or the step is over.
+      if (g.phase !== 'bid' || !this.sameStep(m.v)) throw new RuleError('The game moved on. Try again.');
+      if (!a.prices || typeof a.prices !== 'object' || Array.isArray(a.prices)) throw new RuleError('Something went wrong. Try again.');
+      const prices: FruitPrices = {};
+      for (const [f, n] of Object.entries(a.prices).slice(0, 8)) prices[f as FruitId] = Number(n);
+      const next = applyAction(g, seat, { kind: 'prices', prices });
+      this.remember(seat, m.id);
+      conn.send({ t: 'ack', id: m.id });
+      return this.commit(next);
+    }
+    if (a.kind === 'asks') throw new RuleError('Something went wrong. Try again.');
     if (a.kind === 'prices') {
       if (g.phase !== 'bid') throw new RuleError('Prices are not being set now');
       if (d.pending[seat]) throw new RuleError('Your prices are already sealed.');
@@ -732,9 +765,20 @@ export class Room {
 
   /** The game has changed: a new version, and actions made on an older one are stale. */
   private moved() {
-    this.d.version++;
-    this.d.gameFrom = this.d.version;
+    const d = this.d;
+    d.version++;
+    d.gameFrom = d.version;
+    // PLAN-167: the version a Dice Market's Price step opened at (see sameStep).
+    const g = d.game;
+    const step = g && diceOn(g.config) && g.phase === 'bid' ? g.day : undefined;
+    if (step !== d.bidDay) { d.bidDay = step; d.bidFrom = step === undefined ? undefined : d.version; }
     this.noteRecord();
+  }
+
+  /** PLAN-167: was a Dice Market's prices message made during the Price step now open? */
+  private sameStep(v: unknown): boolean {
+    const d = this.d;
+    return typeof v === 'number' && d.bidFrom !== undefined && v >= d.bidFrom && v <= d.version;
   }
 
   /**
@@ -756,7 +800,8 @@ export class Room {
     rec.sent = true;
     const people = d.seats.filter((_, p) => g.players[p]?.kind === 'human');
     if (!people.length || !people.every((x) => x.share === true)) return;
-    this.io.record?.({ ...newRecord(rec.id, 'online', g), days: rec.days, end: endOf(g) });
+    // A record the store's gate refuses is dropped: the game goes on whatever happens to its record.
+    try { this.io.record?.({ ...newRecord(rec.id, 'online', g), days: rec.days, end: endOf(g) }); } catch { /* not recorded */ }
   }
 
   /** Remembers the state a person's buying turn began in (the first action of the turn), so they can take purchases back. */
@@ -861,7 +906,20 @@ export class Room {
         continue;
       }
       // Turns taken in the open, one stall at a time: buying and (rules 18) the tie step.
-      if (g.phase === 'buy' || g.phase === 'tie') {
+      // PLAN-167: a Dice Market's Offer step is turns in the open too.
+      const dice = diceOn(g.config);
+      if (dice && g.phase === 'bid') {
+        // Every computer stall prices at once, from its own view; then the room waits for the people.
+        const p = g.players.findIndex((_, i) => g.asks?.[i] === null && this.computer(g, i));
+        if (p < 0) return;
+        const n = aiActFor(g, p);
+        if (!n) return;
+        d.game = n;
+        this.moved();
+        this.broadcast();
+        continue;
+      }
+      if (g.phase === 'buy' || g.phase === 'tie' || (dice && g.phase === 'stall')) {
         const p = activePlayer(g);
         if (p < 0 || (g.players[p].kind !== 'ai' && !isBot(p))) return;
         const n = isBot(p) ? aiActFor(g, p) : aiStep(g);
@@ -900,6 +958,8 @@ export class Room {
   /** Does the game still need this seat's hidden choice in the current simultaneous step? Rules 18: a stall with no
    *  ripe fruit is already open with nothing out, and a stall with nothing out has no prices to set. */
   private owes(g: GameState, i: number): boolean {
+    // PLAN-167: in a Dice Market only the Price step is decided by everyone at once (the game holds the prices).
+    if (diceOn(g.config)) return g.phase === 'bid' ? g.asks?.[i] === null : g.phase === 'order';
     if (g.phase === 'stall') return g.stalls[i] === null;
     if (g.phase === 'bid') return g.bids[i] === null;
     return g.phase === 'order';
@@ -976,7 +1036,9 @@ export class Room {
     }));
     const g = d.game;
     const submitted = g
-      ? g.players.map((pl, i) => (g.phase === 'stall' || g.phase === 'bid' || g.phase === 'order' ? (pl.kind === 'human' ? !!d.pending[i] || !this.owes(g, i) : false) : g.bids[i] !== null))
+      ? g.players.map((pl, i) => (diceOn(g.config)
+        ? (g.phase === 'bid' ? !this.owes(g, i) : g.phase === 'order' && pl.kind === 'human' && !!d.pending[i])
+        : g.phase === 'stall' || g.phase === 'bid' || g.phase === 'order' ? (pl.kind === 'human' ? !!d.pending[i] || !this.owes(g, i) : false) : g.bids[i] !== null))
       : [];
     return {
       t: 'room', code: d.code, status: d.status, you: seat, seats, config: d.config, version: d.version,

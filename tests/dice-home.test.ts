@@ -81,7 +81,7 @@ describe('How to play: the owner\'s sheet', () => {
 
 describe('the Dice Market\'s home', () => {
   const noop = () => undefined;
-  const props = { notice: null, onContinue: noop, onNewGame: noop, onComputer: noop, onOnePhone: noop, onGuide: noop, onClassic: noop, onSettings: noop };
+  const props = { notice: null, onContinue: noop, onNewGame: noop, onComputer: noop, onOnePhone: noop, onGuide: noop, onClassic: noop, onSettings: noop, onFriends: noop, room: null, onRoom: noop };
   it('offers the two ways to play, How to play and, apart, the Classic icon; nothing of the Classic game\'s modes', () => {
     const html = toStaticHtml(h(DiceHome, { ...props, game: null }));
     for (const a of ['dice-computer', 'dice-phone', 'guide', 'classic', 'settings']) expect(html).toContain(`data-a="${a}"`);

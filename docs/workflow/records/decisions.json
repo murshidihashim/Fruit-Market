@@ -4313,7 +4313,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-165). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-165",
       "reviewTrigger": "The owner's phone; publishing.",
       "reports": [
@@ -4338,11 +4338,36 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-166). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-166",
       "reviewTrigger": "The owner's phone; publishing.",
       "reports": [
         "REP-194"
+      ]
+    },
+    {
+      "id": "DEC-175",
+      "title": "The Dice Market can be played with friends in a private room",
+      "question": "How friends play the Dice Market together online",
+      "choice": "A private room from the Dice home's Play with friends: code and invite link, 2 to 6 stalls, computers in the stalls the host adds them to, the 7-day Dice Market as against the computers. The room server holds the game and every secret. Online Dice games are kept as nameless match records under Share game data, as Classic games are. Protocol 6.",
+      "rationale": "Owner: \"ok now lets build the option to play on a private room\"; answers: computers \"Yes, host can add\", joining \"Code and invite link\", records \"Yes, same as Classic\".",
+      "impact": {
+        "player": "A fourth way to play on the Dice home; Back to your room while a room game goes on. Older apps must update to play online.",
+        "technical": "server/room.ts and worker.ts (Dice rooms), src/engine/diceSetup.ts, protocol 6, Online.tsx, OnlineRoom.tsx, DiceHome.tsx, App.tsx, seats.ts (turns online), useGameController shared, DiceDay.tsx. Tests: tests/plan167.test.ts, scripts/e2e-dice-online.cjs. No rule change; rules version 20.",
+        "data": "Match records gain option dice and Dice fields (prices per fruit, rush cards, stars), all through cleanRecord; privacy page and docs/ANALYTICS.md updated. No new personal data."
+      },
+      "cost": "RM0 (the same room server).",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-167). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-167",
+      "reviewTrigger": "Play by people on two phones; publishing.",
+      "reports": [
+        "REP-196"
       ]
     }
   ],
@@ -6282,6 +6307,26 @@
     {
       "at": "2026-12-16 10:44",
       "text": "Owner: \"push it live\". Release 1.51.1 candidate with PLAN-165 and PLAN-166."
+    },
+    {
+      "at": "2026-12-16 11:13",
+      "text": "Release 1.51.1 (PLAN-165, PLAN-166; DEC-173, DEC-174) published: PR #62 squash-merged as ef11a4b after build and checks passed; Deploy LIVE run 75 succeeded; tag v1.51.1; live site carries 1.51.1, no cost box under the buying cards, the Evening line on the night's screen."
+    },
+    {
+      "at": "2026-12-16 11:36",
+      "text": "Owner: \"ok now lets build the option to play on a private room\". PLAN-167 proposed (REP-195): Dice Market private rooms on the existing room server; awaiting approval and three answers."
+    },
+    {
+      "at": "2026-12-16 11:41",
+      "text": "PLAN-167 approved by the owner with answers: computers may fill seats, join by code or invite link, online Dice games send nameless match records as Classic does (data handling added to scope). Delivery in progress."
+    },
+    {
+      "at": "2026-12-16 12:47",
+      "text": "PLAN-167 verified (DEC-175, REP-196): Dice Market private rooms from Play with friends on the Dice home; protocol 6; Dice match records under Share game data. verify PASS (2,001 tests); full browser suite E2E OK, Dice room leak check 0. Play by people NOT RUN. Not released; publishing not yet asked."
+    },
+    {
+      "at": "2026-12-16 12:54",
+      "text": "Owner, 2026-12-16: \"push it live\". Release candidate 1.52.0 (PLAN-167) prepared: pull request to main, CI, merge, Deploy LIVE game."
     }
   ]
 }

@@ -81,7 +81,9 @@ export function useGameController(initial: GameState, onChange: (s: GameState) =
     orderShow: table.orderShow, banner, revealDone: table.revealDone, cardInfo: pop.cardInfo, setCardInfo: pop.setCardInfo, tip: pop.tip,
     setTip: pop.setTip, setTipTick: pop.setTipTick, show: table.show, lastNight: table.lastNight, lastJuice: table.lastJuice, point,
     meta: room.meta, conn: room.conn, layerRef: table.layerRef, humans, active: turn.active, actor: turn.actor, activeHuman: turn.activeHuman,
-    viewer, ...handOverOf(s, turn, multi, handedTo, busy, !!online), ...waits, waitingFor: (idxs: number[]) => namesOf(s, idxs), nowTick,
+    viewer, ...handOverOf(s, turn, multi, handedTo, busy, !!online),
+    /** More than one person plays on this phone (Pass & Play). Online every phone is its own person's (PLAN-167). */
+    shared: !online && multi, ...waits, waitingFor: (idxs: number[]) => namesOf(s, idxs), nowTick,
     say: pop.say, ...hands,
     /** S8: the person's own day not yet shown to them (null when there is none). */
     ownDay: (p: number) => driver.ownDay(p),

@@ -14,6 +14,7 @@ import type { ComponentChildren } from 'preact';
 import { RIVALS, type TraitId } from '../engine/data';
 import { DICE_TRAIT_TEXT, diceCrowdWords, diceMarketDayWords, diceStartWords, diceWinWords } from './diceWords';
 import { DICE_RULES, type GameConfig, type Level, type PlayerConfig } from '../engine/game';
+import { DICE_CHOICE, DICE_DAYS, diceConfig, type DiceChoice } from '../engine/diceSetup';
 import { Face } from './art';
 import { CardArt, StallSign } from './cards';
 import { CardPop } from './cardZoom';
@@ -297,15 +298,12 @@ export function localGame(me: { name: string; avatar: string }, seats: Seat[], k
   // PLAN-137: the Dice Market is always DICE_DAYS long; perks with favour cards, and upgrades, are two of its switches
   // (all off: the plain game the box calls Classic). PLAN-149: Market Days with their standing orders are the third,
   // and the set-up page opens with all three on (DICE_CHOICE). (A choice given without the third switch has none.)
-  if (dice) return { players, days: DICE_DAYS, unripe: true, upgrades: dice.upgrades, events: true, marketDays: dice.marketDays === true, core: !dice.perks, street: false, pulse: false, seed, dice: true };
+  if (dice) return diceConfig(players, seed, dice);
   return { players, days, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed };
 }
 
-/** PLAN-137: the Dice Market's length (a market week) and its switches (PLAN-149: Market Days are the third). */
-export const DICE_DAYS = 7;
-export interface DiceChoice { perks: boolean; upgrades: boolean; marketDays?: boolean }
-/** PLAN-149: how the Dice Market's switches stand when the set-up page opens: every part of the game on. */
-export const DICE_CHOICE: Required<DiceChoice> = { perks: true, upgrades: true, marketDays: true };
+/** PLAN-137, PLAN-149: the Dice Market's length and switches (src/engine/diceSetup.ts, shared with the room server). */
+export { DICE_CHOICE, DICE_DAYS, type DiceChoice };
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',

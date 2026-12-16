@@ -1,6 +1,6 @@
 // The home screen the app opens on (PLAN-154): the Dice Market, the game as it is played now. Top to bottom: the four
 // fruit lanes (the band the opening folds into), the title with the gear for Settings, the waiting game (Continue or a
-// new game), the two ways to play (against the computers, Pass & Play), How to play (DiceGuide.tsx, the owner's
+// new game), the ways to play (against the computers, Pass & Play, PLAN-167: with friends online), How to play (DiceGuide.tsx, the owner's
 // sheet), and apart from them all, one icon for the Classic Fruit Market. Classic is its own edition with its own home
 // (Home.tsx): its modes, rules and saved games are never shown here.
 import type { GameState } from '../engine/game';
@@ -25,6 +25,11 @@ export interface DiceHomeProps {
   onNewGame: () => void;
   onComputer: () => void;
   onOnePhone: () => void;
+  /** PLAN-167: a private room for the Dice Market (open one, or join with a code). */
+  onFriends: () => void;
+  /** PLAN-167: the code of a room match left mid-way on this phone, to go back to (null: none). */
+  room: string | null;
+  onRoom: (code: string) => void;
   onGuide: () => void;
   onClassic: () => void;
   onSettings: () => void;
@@ -90,6 +95,16 @@ export function DiceHome(p: DiceHomeProps) {
             <button class="dh-way dh-phone" data-a="dice-phone" onClick={p.onOnePhone}>
               <span class="dh-wt"><b>Pass &amp; Play</b><small>Friends share this phone</small></span>
             </button>
+            {/* PLAN-167: online with friends; a match left mid-way is gone back to from here */}
+            {p.room ? (
+              <button class="dh-way dh-friends" data-a="dice-room-back" onClick={() => p.onRoom(p.room!)}>
+                <span class="dh-wt"><b>Back to your room</b><small>{`Room ${p.room} · your game goes on`}</small></span>
+              </button>
+            ) : (
+              <button class="dh-way dh-friends" data-a="dice-friends" onClick={p.onFriends}>
+                <span class="dh-wt"><b>Play with friends</b><small>Online, with a code or a link</small></span>
+              </button>
+            )}
             <button class="dh-way dh-guide" data-a="guide" onClick={p.onGuide}>
               <BookIcon /><span class="dh-wt"><b>How to play</b><small>The rules on one page</small></span>
             </button>

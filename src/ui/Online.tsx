@@ -22,7 +22,7 @@ import { syncTiers } from './progress';
 import { Lobby } from './OnlineRoom';
 import { QuickWait } from './OnlineWait';
 import { Picking } from './OnlinePick';
-import { PICK_LATER, PUBLIC_WORDS, waitedWords } from './onlineWords';
+import { DICE_ROOM, DICE_ROOM_LINE, PICK_LATER, PUBLIC_WORDS, waitedWords } from './onlineWords';
 import { useClient } from './onlineHooks';
 
 /** PLAN-125: the Quick Match table size chosen last on this phone. */
@@ -30,8 +30,13 @@ const QUICK_KEY = 'fm.quick.stalls';
 /** How often the Public rooms list is read while it is on screen. */
 const LIST_EVERY_MS = 5000;
 
+/** Which online screen to open: a private room, the public rooms, or (PLAN-167) a private room for the Dice Market. */
+export type OnlineMode = 'room' | 'public' | 'dice';
+
 interface OnlineProps {
-  initialCode?: string; typed?: boolean; quick?: boolean; mode?: 'room' | 'public'; onExit: () => void; onComputer?: (avatar: string, stalls: QuickStalls) => void;
+  initialCode?: string; typed?: boolean; quick?: boolean; mode?: OnlineMode;
+  /** `dice` (PLAN-167): the room left was a Dice Market room, so the app goes back to the Dice Market's home. */
+  onExit: (dice?: boolean) => void; onComputer?: (avatar: string, stalls: QuickStalls) => void;
 }
 
 /**
@@ -46,7 +51,9 @@ function useOnline({ initialCode, quick, mode = 'room', onExit }: OnlineProps) {
   // A private room chooses shopkeepers after everyone has joined (PLAN-102).
   const [avatar, setAvatar] = useState(myAvatar);
   // PLAN-125: the page shown before a room is open: Quick Match's set-up, the Private Room, or the Public rooms.
-  const [page, setPage] = useState<'quick' | 'room' | 'public'>(quick ? 'quick' : mode);
+  const [page, setPage] = useState<'quick' | 'room' | 'public'>(quick ? 'quick' : mode === 'dice' ? 'room' : mode);
+  // PLAN-167: a room opened here is a Dice Market room.
+  const dice = mode === 'dice';
   // PLAN-125: Quick Match's table size, as chosen last on this phone.
   const [stalls, setStalls] = useState<QuickStalls>(() => {
     try { const n = Number(localStorage.getItem(QUICK_KEY)); return isQuickStalls(n) ? n : QUICK_STALLS; } catch { return QUICK_STALLS; }
@@ -91,7 +98,7 @@ function useOnline({ initialCode, quick, mode = 'room', onExit }: OnlineProps) {
     fx.tap();
     setBusy(true);
     track('online', asPublic ? 'public' : 'create');
-    try { begin(await createRoom(asPublic)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    try { begin(await createRoom(asPublic, dice)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const joinListed = (c: string) => { fx.tap(); track('online', 'list_join'); begin(c); };
   const joinTyped = () => {
@@ -111,9 +118,10 @@ function useOnline({ initialCode, quick, mode = 'room', onExit }: OnlineProps) {
   const exit = () => {
     // ON-08: said before Home is drawn, so its "Back to room" ticket is there at once.
     if (client?.view?.status === 'playing' && !client.view.seats[client.view.you]?.left) rememberMatch(client.code);
+    const wasDice = client?.view ? !!client.view.config.dice : dice;
     client?.stop();
     try { history.replaceState(null, '', location.pathname); } catch { /* the address cannot be changed here: Home works without it */ }
-    onExit();
+    onExit(wasDice);
   };
   /** Back to the page this screen opened on, with no room: the address forgets the room too. */
   const leaveRoom = () => {
@@ -121,7 +129,7 @@ function useOnline({ initialCode, quick, mode = 'room', onExit }: OnlineProps) {
     try { history.replaceState(null, '', location.pathname); } catch { /* the address cannot be changed here: the set-up works without it */ }
   };
   return {
-    client, name, setName, avatar, setAvatar, page, setPage, stalls, setStalls, code, setCode, invited, setInvited, busy, err, setErr,
+    client, name, setName, avatar, setAvatar, page, setPage, stalls, setStalls, code, setCode, invited, setInvited, busy, err, setErr, dice,
     create, joinListed, joinTyped, findMatch, exit, leaveRoom, begin,
   };
 }
@@ -157,7 +165,7 @@ export function Online(p: OnlineProps) {
 /** Joined (or joining) a room: connecting, could not join, choosing shopkeepers, the match, the quick wait or the lobby. */
 function InRoom({ o, client, quick, onComputer }: { o: OnlineState; client: OnlineClient; quick: boolean; onComputer?: OnlineProps['onComputer'] }) {
   const v = client.view;
-  const title = quick ? wayName('quick') : v?.public ? 'Public room' : wayName('room');
+  const title = quick ? wayName('quick') : v?.public ? 'Public room' : v?.config.dice || o.dice ? DICE_ROOM : wayName('room');
   if (client.conn === 'failed') {
     const back = () => { fx.tap(); o.leaveRoom(); o.setInvited(undefined); };
     return (
@@ -251,7 +259,7 @@ function RoomPage({ o }: { o: OnlineState }) {
   const available = onlineAvailable();
   const clean = normaliseCode(o.code);
   return (
-    <SbPage title={wayName('room')} sub={wayLine('room')} onBack={o.exit} class="jo sb-room"
+    <SbPage title={o.dice ? DICE_ROOM : wayName('room')} sub={o.dice ? DICE_ROOM_LINE : wayLine('room')} onBack={o.exit} class={`jo sb-room${o.dice ? ' sb-dice-room' : ''}`}
       foot={(
         <>
           <p class="sb-note">You get a link and a code to send to up to {MAX_SEATS - 1} friends, anywhere. {PICK_LATER}</p>
