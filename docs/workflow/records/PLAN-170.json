@@ -1,0 +1,71 @@
+{
+  "id": "PLAN-170",
+  "title": "Plainer losing tags in the Dice Market rush, without Fewer dice",
+  "problem": "Under each customer in the rush, a stall that lost gets a tag saying why. Two short tags use 'dear' (British and Malaysian English for expensive): 'Dearer' for Higher price and 'Dear' for Too dear, which many players will not read as 'expensive'. The tag 'Fewer dice' belongs to the older rule where one stall sold the whole card; since PLAN-150 the customer takes dice one by one, so it can no longer show, but it is still in the code and the tests.",
+  "scope": [
+    "Short tag for Higher price: 'Dearer' becomes 'Pricier'",
+    "Too dear becomes 'Too pricey' everywhere a player sees or hears it (the tag, its short form 'Pricey', the spoken label 'Too pricey for this customer', the offer line, How to play, the rules text in the app, RULES.md and docs/DICE-MARKET-RULES.txt)",
+    "Remove the losing tag 'Fewer dice' (short 'Fewer') from the Dice screens; a reason the Dice Market cannot reach shows no tag",
+    "Tests updated for the new words",
+    "Assumptions: 'Less fresh' (short 'Staler'), 'Haggler' and 'Later buyer' (short 'Later') stay as they are; 'Fewer dice' and 'Most dice' on the offer step stay (they say who keeps the whole card, a rule that still applies)"
+  ],
+  "exclusions": [
+    "Any rule: who wins a die, the tie order and the prices are unchanged (no rules version bump; saves and online games unaffected)",
+    "The Classic game's words",
+    "The rush animation changes in docs/ux/rush-animation.html (a separate plan when the owner has settled them)",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Unit tests: the new short tags and Too pricey; no Fewer dice tag on a lost die; no 'dear' left in a Dice player text",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T2",
+      "text": "Browser check, phone size: a rush showing Pricier and Too pricey tags fits its boxes, no page errors (pictures in the report)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify and the browser suite",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T4",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "awaiting approval",
+    "evidence": "",
+    "date": ""
+  },
+  "delivery": "not started",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1 with PLAN-169)",
+  "reports": [
+    "REP-199"
+  ],
+  "decisions": [
+    "DEC-178"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Plainer words for a stall that lost a customer: Pricier, Too pricey"
+    ],
+    "fixed": [],
+    "removed": [
+      "The unused Fewer dice tag in the Dice Market rush"
+    ]
+  },
+  "playerNotes": [
+    "Clearer tags in the rush: Pricier and Too pricey"
+  ],
+  "release": "unreleased"
+}

@@ -83,7 +83,9 @@ stopped and recommend the next small task. Wait for my approval before implement
 ## Pending approvals (generated)
 
 - DEC-143: Physical edition direction: fruit as dice, a simpler table game (proposed)
+- DEC-178: Plainer losing tags in the Dice Market rush; Fewer dice removed (awaiting approval)
 - PLAN-003: Package C, paid part: capacity and cost evidence (proposed)
 - PLAN-018: Data insights: balance, retention and online health from anonymous counters (proposed)
 - PLAN-136: Physical edition: audit, dice redesign proposal and launch roadmap (documents only) (proposed)
+- PLAN-170: Plainer losing tags in the Dice Market rush, without Fewer dice (awaiting approval)
 <!-- records:pending:end -->
