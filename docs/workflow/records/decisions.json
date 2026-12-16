@@ -4263,7 +4263,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-163). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-163",
       "reviewTrigger": "The owner's phone; publishing.",
       "reports": [
@@ -4288,7 +4288,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-164), building and publishing.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-164",
       "reviewTrigger": "The owner's phone after publishing.",
       "reports": [
@@ -6212,6 +6212,10 @@
     {
       "at": "2026-12-16 08:26",
       "text": "PLAN-164 (DEC-172) delivery: verified. verify passes (1,993 tests) and the full browser and online run passes (E2E OK, performance budget within limits, 0 leaks)."
+    },
+    {
+      "at": "2026-12-16 09:00",
+      "text": "Release 1.51.0 (PLAN-163, PLAN-164; DEC-171, DEC-172) published: PR #61 squash-merged as 50000e6 after build and checks passed; Deploy LIVE run 74 succeeded; tag v1.51.0; live site carries 1.51.0, the Calm Day card and the night's cleared market."
     }
   ]
 }

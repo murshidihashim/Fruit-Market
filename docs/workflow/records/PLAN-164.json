@@ -56,7 +56,7 @@
     "evidence": "Owner, 2026-12-16: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\". Building and publishing approved.",
     "date": "2026-12-16"
   },
-  "delivery": "verified",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.50.0)",
   "reports": [
     "REP-192"
