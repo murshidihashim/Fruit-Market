@@ -50,7 +50,6 @@ const [base = 'http://127.0.0.1:8787', out = '.'] = process.argv.slice(2);
   await Promise.all([A.page.waitForSelector('.game'), B.page.waitForSelector('.game')]);
   console.log('match started on both devices');
 
-  const STEPS = (process.env.DICE_STEPS || '').split(',');
   let refreshed = false;
   const step = async (P) => {
     const p = P.page;
@@ -121,6 +120,8 @@ const [base = 'http://127.0.0.1:8787', out = '.'] = process.argv.slice(2);
     rematch = (await A.page.locator('.tk-day').first().getAttribute('aria-label')).startsWith('Day 1 of 7');
     await A.page.click('[aria-label="Menu"]', { force: true });
     await A.page.locator('.game-menu button:has-text("Home")').click();
+    // "Leave the match?": a computer plays for A until A comes back.
+    await A.page.getByRole('button', { name: 'Leave', exact: true }).click();
     await A.page.waitForSelector('[data-a="dice-room-back"]', { timeout: 10000 });
     await shot(A, '04-home-back-to-room');
     await A.page.click('[data-a="dice-room-back"]');

@@ -1,6 +1,6 @@
 // Runs every browser test against fresh builds:
 //   solo playthrough, the Market League's first stage, a one-phone hand-over and the performance budget (single-file build),
-//   then the online match (with a player leaving), quick match, a public room with reactions (PLAN-112), four players
+//   then the online match (with a player leaving), quick match, a Dice Market room (PLAN-167), a public room with reactions (PLAN-112), four players
 //   in one room and rejoining from a background tab, then (PLAN-125) Quick Match at 4 stalls filled by computers
 //   against a local server
 //   (its log is kept in <out>/server.log).
@@ -35,6 +35,9 @@ if (!process.env.E2E_SKIP_ONLINE) {
   if (server) {
     step('online match', `node scripts/e2e-online.cjs ${server.base} ${out}`);
     step('quick match', `node scripts/e2e-quick.cjs ${server.base} ${out}`);
+    // PLAN-167: a Dice Market room from the Dice home: two phones and a computer play the 7 days, secrets checked,
+    // a refresh rejoins, then a rematch and the way back to the room from the Dice home.
+    step('dice market room', `node scripts/e2e-dice-online.cjs ${server.base} ${out}`);
     // PLAN-112: a public room found in the list and joined from there; reactions both ways, in the lobby and the game.
     step('public room and reactions', `node scripts/e2e-public.cjs ${server.base} ${out}`);
     // PLAN-114: today's Market Sprint played to its results (checked by the server's replay), then Try again.
