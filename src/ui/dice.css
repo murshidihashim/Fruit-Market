@@ -271,27 +271,31 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table.dz-buy { --mk-min: 232px; grid-template-rows: max-content max-content max-content minmax(var(--mk-min), 1fr) max-content max-content max-content !important; }
 .dice-table.dz-buy > .centre > .market-stall { padding: 4px 12px 4px !important; gap: 4px !important; justify-content: flex-start; }
 @media (max-height: 899px) { .dice-table.dz-buy > .centre > .market-stall { padding: 2px 12px 2px !important; } }
-.dice-table.dz-buy.ph-morning > .centre > .market-stall { display: none !important; }
+/* PLAN-164 (the owner): the morning and the night lie on the buying screen as it is while the stalls buy, so the screen
+   stays still from dusk to the last purchase: the market (closed), the buying order's room (empty until buying starts:
+   the order is set then) and your rack keep their places */
+.dice-table.dz-buy > .dz-mid.hold > * { visibility: hidden !important; }
+.dice-table.dz-buy .dz-wait { visibility: hidden !important; }
 /* Nothing on the buying side is squeezed and nothing scrolls inside the market: the table is as tall as the screen
    when what it holds fits (the market takes the spare height), and grows past it when it does not (a short phone, or
    a day with many kinds of dice). Then the page scrolls; the top bar stays at the top, your rack and the main button
    stay at the bottom (sticky). */
-.dice-table.dz-buy:not(.ph-morning) {
+.dice-table.dz-buy {
   --dz-act: calc(56px + max(8px, env(safe-area-inset-bottom)));
   height: auto !important; min-height: 100%; overflow: visible !important;
   grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) max-content max-content max-content !important;
 }
-.dice-table.dz-buy:not(.ph-morning) > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
-.dice-table.dz-buy:not(.ph-morning) > .actionbar { position: sticky !important; bottom: 0 !important; z-index: 7 !important; box-sizing: border-box !important; height: var(--dz-act) !important; padding: 4px 12px max(8px, env(safe-area-inset-bottom)) !important; }
-.dice-table.dz-buy:not(.ph-morning) > .actionbar .btn, .dice-table.dz-buy:not(.ph-morning) > .actionbar .hint-bar { min-height: 44px !important; }
-.dice-table.dz-buy:not(.ph-morning) > .my-stall { position: sticky !important; bottom: var(--dz-act) !important; z-index: 7 !important; }
+.dice-table.dz-buy > .tk-top { position: sticky !important; top: 0 !important; z-index: 8 !important; }
+.dice-table.dz-buy > .actionbar { position: sticky !important; bottom: 0 !important; z-index: 7 !important; box-sizing: border-box !important; height: var(--dz-act) !important; padding: 4px 12px max(8px, env(safe-area-inset-bottom)) !important; }
+.dice-table.dz-buy > .actionbar .btn, .dice-table.dz-buy > .actionbar .hint-bar { min-height: 44px !important; }
+.dice-table.dz-buy > .my-stall { position: sticky !important; bottom: var(--dz-act) !important; z-index: 7 !important; }
 /* (the market's box is a size container on the standard table, which has no height of its own: not here) */
-.dice-table.dz-buy:not(.ph-morning) > .centre > .market-stall { overflow: visible !important; container-type: normal !important; }
+.dice-table.dz-buy > .centre > .market-stall { overflow: visible !important; container-type: normal !important; }
 /* a first-game tip while the stalls buy lies over the customers' cards (the foot of their zone), never over the
    crates' price tags, your rack or the main button it speaks of */
 @media not all and (min-width: 900px) and (min-height: 560px) {
-  .dice-table.dz-buy:not(.ph-morning) { grid-template-areas: "top" "net" "street" "mid" "rivals" "dock" "act" !important; }
-  .dice-table.dz-buy:not(.ph-morning) > .coach { max-height: none !important; grid-area: street !important; grid-row: street !important; grid-column: 1 !important; align-self: end !important; z-index: 9 !important; margin: 0 auto 6px !important; }
+  .dice-table.dz-buy { grid-template-areas: "top" "net" "street" "mid" "rivals" "dock" "act" !important; }
+  .dice-table.dz-buy > .coach { max-height: none !important; grid-area: street !important; grid-row: street !important; grid-column: 1 !important; align-self: end !important; z-index: 9 !important; margin: 0 auto 6px !important; }
 }
 /* the top bar's event and Menu buttons: 44px to tap in a Dice Market (the yellow keeps its height) */
 .dice-table .tk-event { height: 44px !important; border-block-width: 4px !important; }
