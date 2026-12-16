@@ -39,12 +39,8 @@ describe('Dice Market UI craft (PLAN-168)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('the scrolling card row fades on the side with more cards', () => {
-    const css = code(read('dicePoster'));
-    expect(css).toMatch(/animation-timeline: scroll\(self inline\)/);
-    expect(css).toMatch(/mask-image: linear-gradient\(90deg in oklch, transparent, black var\(--dp-fl\) calc\(100% - var\(--dp-fr\)\), transparent\)/);
-    expect(css).toMatch(/--dp-fl: 15%/);
-    expect(css).toMatch(/html\.fm-still \.dp-row\.scrolls \{ animation: dp-edges linear both !important; animation-timeline: scroll\(self inline\) !important; \}/);
+  it('the card row keeps its hard edge (the owner left the fade out, 2026-12-16)', () => {
+    expect(code(read('dicePoster'))).not.toMatch(/animation-timeline|--dp-fl|dp-edges/);
   });
 
   it('on the dark morning cloth depth comes from lighter surfaces, not dark shadows', () => {

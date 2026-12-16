@@ -32,21 +32,6 @@
   margin-right: calc(-1 * var(--dp-bleed, 10px)); padding-right: var(--dp-bleed, 10px);
 }
 .dp-row.scrolls::-webkit-scrollbar { display: none; }
-/* PLAN-168: soft edges on the side that has more cards. The scroll position drives the two fades (15% of the row,
-   the owner's carousel rule); at the start only the right edge fades, at the end only the left. A row that does not
-   scroll, or a browser without scroll timelines, shows no fade, so nothing is ever dimmed by mistake. */
-@property --dp-fl { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-@property --dp-fr { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-@keyframes dp-edges { 0% { --dp-fl: 0%; --dp-fr: 15%; } 8%, 92% { --dp-fl: 15%; --dp-fr: 15%; } 100% { --dp-fl: 15%; --dp-fr: 0%; } }
-@supports (animation-timeline: scroll()) {
-  .dp-row.scrolls {
-    animation: dp-edges linear both; animation-timeline: scroll(self inline);
-    -webkit-mask-image: linear-gradient(90deg in oklch, transparent, black var(--dp-fl) calc(100% - var(--dp-fr)), transparent);
-    mask-image: linear-gradient(90deg in oklch, transparent, black var(--dp-fl) calc(100% - var(--dp-fr)), transparent);
-  }
-  /* the fade follows the finger, it does not move by itself: it stays when Reduce motion stops animations (motion.css) */
-  html.fm-still .dp-row.scrolls { animation: dp-edges linear both !important; animation-timeline: scroll(self inline) !important; }
-}
 .dp-row.scrolls:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: -3px; }
 .dp-col { flex: none; box-sizing: border-box; width: calc((100cqw - 3 * var(--dp-gap)) / 4); max-width: 132px; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; container: dpcol / inline-size; }
 .dp-row:is(.n1, .n2, .n3) > .dp-col { width: min(132px, calc((100cqw - 2 * var(--dp-gap)) / 3)); }

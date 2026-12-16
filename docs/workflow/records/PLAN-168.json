@@ -16,7 +16,8 @@
   "exclusions": [
     "Classic screens (their own sheets) except the palette notation",
     "Any rule, layout or wording change",
-    "Publishing (separate approval)"
+    "Publishing (separate approval)",
+    "The card row's soft edge fade: built, then left out on the owner's word (2026-12-16, \"push it except dor the card fade edge\")"
   ],
   "acceptance": [
     {
@@ -63,12 +64,12 @@
       "The Dice Market's screens follow the owner's UI craft rules"
     ],
     "fixed": [
-      "Face-down walk-ins keep visible empty squares; the card row's fade stays with Reduce motion on"
+      "Face-down walk-ins keep visible empty squares"
     ],
     "removed": []
   },
   "playerNotes": [
-    "Cleaner lines, corners and colours across the Dice Market"
+    "Cleaner lines, corners and colours across the Dice Market; the morning's cards stand out on the dark cloth"
   ],
-  "release": "unreleased"
+  "release": "1.52.1"
 }

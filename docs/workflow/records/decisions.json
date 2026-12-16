@@ -6368,6 +6368,10 @@
     {
       "at": "2026-12-16 19:11",
       "text": "PLAN-168, owner asked for a side-by-side comparison with the live version (docs/ux/plan168-compare/, six pictures). The comparison found two faults in the change, both fixed before release: (1) the empty squares on face-down walk-in cards had vanished (dark see-through ink on a dark card); they now use light see-through ink (--x-line-light). (2) The card row's fade was switched off by the Reduce motion setting; it now stays (it follows the finger, it is not motion). A contrast check of all 937 lines on 22 screen states (3 and 6 stalls) against the live build: none lost; weakest keeps 79% of its contrast. verify PASS (2,009 tests); e2e-dice PASS. REP-197 predates these fixes."
+    },
+    {
+      "at": "2026-12-16 19:25",
+      "text": "Owner, 2026-12-16: \"push it except dor the card fade edge\". The card row's edge fade is removed (dicePoster.css; tests/plan168 now checks it stays out); DEC-176's choice holds otherwise. Release 1.52.1 prepared (PLAN-168); publishing approved by the same message."
     }
   ]
 }
