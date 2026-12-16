@@ -1132,6 +1132,18 @@
       "date": "2026-12-16",
       "commit": "50000e6",
       "tagged": true
+    },
+    {
+      "version": "1.51.1",
+      "status": "candidate",
+      "plans": [
+        "PLAN-165",
+        "PLAN-166"
+      ],
+      "notes": [
+        "The buying page is simpler: no cost box under the customers' cards, and it fits more phones without scrolling",
+        "After Continue to the evening the day fades straight into the night, with no list of stalls in between"
+      ]
     }
   ]
 }

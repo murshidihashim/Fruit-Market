@@ -6278,6 +6278,10 @@
     {
       "at": "2026-12-16 10:36",
       "text": "Owner: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\". PLAN-166 (DEC-174) approved, implemented and verified: the Dice Market's evening lies on the night's screen, no stalls' list; verify passes (1,994 tests) and four browser runs pass."
+    },
+    {
+      "at": "2026-12-16 10:44",
+      "text": "Owner: \"push it live\". Release 1.51.1 candidate with PLAN-165 and PLAN-166."
     }
   ]
 }
