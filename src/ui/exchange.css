@@ -17,6 +17,7 @@
   --x-rule-mid: color-mix(in oklch, var(--x-ink) 44%, transparent);    /* (was a9a08f) */
   --x-rule: color-mix(in oklch, var(--x-ink) 36%, transparent);        /* (was b9b1a2) */
   --x-hair: color-mix(in oklch, var(--x-ink) 19%, transparent);        /* thin paper rules (was wood, edge) */
+  --x-line-light: color-mix(in oklch, var(--x-paper) 40%, transparent); /* a line on a dark surface (was slate on ink) */
   --x-slate: var(--c-5a6266);      /* muted text */
   --x-paper: var(--c-fffcf5);      /* white ticket stock */
   --x-cream: var(--c-f1ece2);      /* page background: pale kraft */

@@ -6364,6 +6364,10 @@
     {
       "at": "2026-12-16 18:28",
       "text": "PLAN-168 verified (DEC-176, REP-197): the owner's UI craft rules on every Dice Market screen. Rule checks PASS; browser audit of 11 Dice screens PASS (one nested corner fixed, fit unchanged); npm run verify PASS; browser suite PASS after the contrast checker learned oklch() (speed budget 1 of 2 runs on both old and new builds on this machine). Owner's phone NOT RUN. Not published."
+    },
+    {
+      "at": "2026-12-16 19:11",
+      "text": "PLAN-168, owner asked for a side-by-side comparison with the live version (docs/ux/plan168-compare/, six pictures). The comparison found two faults in the change, both fixed before release: (1) the empty squares on face-down walk-in cards had vanished (dark see-through ink on a dark card); they now use light see-through ink (--x-line-light). (2) The card row's fade was switched off by the Reduce motion setting; it now stays (it follows the finger, it is not motion). A contrast check of all 937 lines on 22 screen states (3 and 6 stalls) against the live build: none lost; weakest keeps 79% of its contrast. verify PASS (2,009 tests); e2e-dice PASS. REP-197 predates these fixes."
     }
   ]
 }

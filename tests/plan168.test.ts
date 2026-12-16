@@ -16,6 +16,9 @@ describe('Dice Market UI craft (PLAN-168)', () => {
     const LINE = /(?:border(?:-(?:top|right|bottom|left))?|outline)\s*:\s*[\d.]+px\s+(?:solid|dashed|dotted|double)\s+([^;}]+)|border(?:-(?:top|right|bottom|left))?-color\s*:\s*([^;}]+)|inset 0 0 0 [\d.]+px\s+(var\([^)]+\))/g;
     const bad = each((f, css) => [...css.matchAll(LINE)].map((m) => m[1] ?? m[2] ?? m[3] ?? '').filter((v) => SOLID.test(v) && !MEANING.test(v.trim())).map((v) => `${f}: ${v.trim()}`));
     expect(bad).toEqual([]);
+    // a line on a dark surface is light ink: dark ink over the dark walk-in card would vanish
+    expect(code(read('dice'))).toMatch(/\.dice-tm-sqs i \{[^}]*inset 0 0 0 1\.5px var\(--x-line-light\)/);
+    expect(code(read('dicePoster'))).toMatch(/\.dp-sqs > i \{[^}]*inset 0 0 0 1\.5px var\(--x-line-light\)/);
     expect(read('exchange')).toMatch(/--x-line: color-mix\(in oklch, var\(--x-ink\) \d+%, transparent\)/);
   });
 
@@ -41,6 +44,7 @@ describe('Dice Market UI craft (PLAN-168)', () => {
     expect(css).toMatch(/animation-timeline: scroll\(self inline\)/);
     expect(css).toMatch(/mask-image: linear-gradient\(90deg in oklch, transparent, black var\(--dp-fl\) calc\(100% - var\(--dp-fr\)\), transparent\)/);
     expect(css).toMatch(/--dp-fl: 15%/);
+    expect(css).toMatch(/html\.fm-still \.dp-row\.scrolls \{ animation: dp-edges linear both !important; animation-timeline: scroll\(self inline\) !important; \}/);
   });
 
   it('on the dark morning cloth depth comes from lighter surfaces, not dark shadows', () => {

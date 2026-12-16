@@ -177,7 +177,7 @@ button.dice-tm-card { cursor: pointer; }
 .dice-tm-card.back { grid-template-rows: 13px minmax(0, 1fr); background: var(--tk-ink); border-color: var(--tk-yel); box-shadow: 0 0 0 1.5px var(--tk-ink); }
 .dice-tm-card.back .dice-tm-hd { background: var(--tk-ink); color: var(--tk-yel); }
 .dice-tm-sqs { display: grid; grid-template-columns: repeat(2, 17px); grid-auto-rows: 17px; gap: 3px; justify-content: center; align-content: center; }
-.dice-tm-sqs i { display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--x-rule-strong); }
+.dice-tm-sqs i { display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--x-line-light); } /* light ink: always on a walk-in's dark back */
 .dice-tm-sqs i.on { background: var(--tk-paper); box-shadow: none; }
 .dice-tm.many .dice-tm-card { width: 40px; }
 .dice-tm.many .dice-tm-sqs { grid-template-columns: repeat(2, 15px); grid-auto-rows: 15px; gap: 2px; }
