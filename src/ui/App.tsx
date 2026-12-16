@@ -17,6 +17,7 @@ import { Opening } from './Opening';
 import { worn } from './looks';
 import { CODE_LENGTH, normaliseCode } from '../net/protocol';
 import { openMatch } from '../net/client';
+import type { OnlineMode } from './Online';
 import { fx } from './fx';
 import { setStill } from './motion';
 import { shouldAskFullscreen } from './fullscreen';
@@ -177,7 +178,8 @@ interface Swap { slot: SaveSlot; what: string; go: () => void }
 function useOnlineEntry() {
   const [invite, setInvite] = useState(roomFromUrl);
   const [joinCode, setJoinCode] = useState<string | undefined>();
-  const [mode, setMode] = useState<'room' | 'public'>('room');
+  // PLAN-167: 'dice', a private room for the Dice Market.
+  const [mode, setMode] = useState<OnlineMode>('room');
   /** An invite or a typed code is for one visit to the online screen: once it is left, the next visit starts afresh. */
   const forget = useCallback(() => {
     setInvite(undefined);
@@ -235,7 +237,7 @@ function useRun(nav: Nav, saves: Saves, entry: OnlineEntry) {
   const orAsk = (slot: SaveSlot, what: string, yes: () => void) => () => startOrAsk(waitingGame(games[slot] ?? null), yes, (then) => { fx.tap(); nav.setSwap({ slot, what, go: then }); });
   const openIntro = (kind: DailyKind) => { track('mode_view', kind); setIntroKind(kind); nav.go('intro'); };
   const resume = (slot: SaveSlot) => { saves.setActive(slot); nav.go('game'); };
-  const toOnline = (mode: 'room' | 'public', code: string | undefined, back: Screen) => { track('mode_view', mode === 'room' ? 'private' : 'public'); entry.setMode(mode); entry.setJoinCode(code); nav.setFrom(back); nav.go('online'); };
+  const toOnline = (mode: OnlineMode, code: string | undefined, back: Screen) => { track('mode_view', mode === 'public' ? 'public' : 'private'); entry.setMode(mode); entry.setJoinCode(code); nav.setFrom(back); nav.go('online'); };
   const toQuick = (back: Screen) => { track('mode_view', 'quick'); nav.setFrom(back); nav.go('quick'); };
   // PLAN-125: Computer and Pass & Play open their set-up page (asking first when a game against the computer waits).
   // PLAN-154: on the Dice Market's home the set-up starts a Dice Market game, and asks first about the one waiting there.
@@ -319,7 +321,8 @@ function Main({ askFullscreen, onAsked }: { askFullscreen: boolean; onAsked: () 
     case 'settings': return <settingsScreen.Screen onBack={toHome} dice={nav.edition === 'dice'} />;
     // PLAN-113: the online screens go back to where they were opened from: the Play menu, or Home (an invite link, or
     // "Back to room").
-    case 'online': return <onlineScreen.Screen initialCode={entry.joinCode ?? entry.invite} typed={!!entry.joinCode} mode={entry.mode} onExit={() => nav.go(nav.from)} />;
+    case 'online': return <onlineScreen.Screen initialCode={entry.joinCode ?? entry.invite} typed={!!entry.joinCode} mode={entry.mode}
+      onExit={(dice) => { if (dice) nav.setEdition('dice'); nav.go(nav.from); }} />;
     case 'quick':
       return (
         <onlineScreen.Screen quick onExit={() => nav.go(nav.from)} onComputer={(avatar, stalls) => {
@@ -414,6 +417,9 @@ function HomeBody({ nav, saves, run }: { nav: Nav; saves: Saves; run: Run }) {
         onNewGame={() => { run.setContSlot('dice'); nav.open('newgame'); }}
         onComputer={run.toSetup('computer', 'home')}
         onOnePhone={run.toSetup('phone', 'home')}
+        onFriends={() => { fx.tap(); run.toOnline('dice', undefined, 'home'); }}
+        room={openMatch()}
+        onRoom={(code) => { fx.tap(); run.toOnline('dice', code, 'home'); }}
         onGuide={() => whenReady(howTo, () => nav.go('guide'))}
         onClassic={() => { fx.tap(); nav.setEdition('classic'); }}
         onSettings={() => nav.go('settings')} />

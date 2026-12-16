@@ -154,7 +154,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
       {d.buying && (s.phase === 'buy' || s.phase === 'morning' || d.night) && (
         <div class={`dz-mid ${s.phase === 'buy' ? '' : 'hold'}`}>
           {/* PLAN-159: the turn bar (the same bar as in the Offer step) directly above your rack, from the lorry on (no stall lit while it unloads) */}
-          {t.rivals.length > 0 && <TurnBar s={s} viewer={viewer} step="buy" now={d.opening ? -1 : d.now} shared={c.humans.length > 1} />}
+          {t.rivals.length > 0 && <TurnBar s={s} viewer={viewer} step="buy" now={d.opening ? -1 : d.now} shared={c.shared} />}
         </div>
       )}
       {d.on && peek && <DicePeek s={s} viewer={viewer} boards={t.boards} open={t.openRival} off={c.offline.map((x) => x.seat)}

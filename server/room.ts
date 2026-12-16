@@ -800,7 +800,8 @@ export class Room {
     rec.sent = true;
     const people = d.seats.filter((_, p) => g.players[p]?.kind === 'human');
     if (!people.length || !people.every((x) => x.share === true)) return;
-    this.io.record?.({ ...newRecord(rec.id, 'online', g), days: rec.days, end: endOf(g) });
+    // A record the store's gate refuses is dropped: the game goes on whatever happens to its record.
+    try { this.io.record?.({ ...newRecord(rec.id, 'online', g), days: rec.days, end: endOf(g) }); } catch { /* not recorded */ }
   }
 
   /** Remembers the state a person's buying turn began in (the first action of the turn), so they can take purchases back. */

@@ -1,7 +1,7 @@
 // Who is who at the game table as it is drawn: the people at this phone, whose turn it is and whether this phone acts
 // for it, the stall the table is drawn for, the shared phone's hand-over, and online who the room is still waiting
 // for. Pure: the game controller (useGameController.ts) works these out at each drawing; tests read them directly.
-import { activePlayer, eveningOpen, type GameState, type Player } from '../../engine/game';
+import { activePlayer, diceOn, eveningOpen, type GameState, type Player } from '../../engine/game';
 import type { PublicSeat, RoomView } from '../../net/protocol';
 import { awaitsHandOver, openOffer } from './turn';
 
@@ -22,12 +22,17 @@ export interface Turn {
 
 /** `seat`: this phone's seat online (null offline). */
 export function turnOf(s: GameState, seat: number | null, online: boolean): Turn {
-  const active = activePlayer(s);
-  const secret = s.phase === 'stall' || s.phase === 'bid' || s.phase === 'order';
+  const dice = diceOn(s.config);
+  // PLAN-167: online, a Dice Market's Price step is this stall's to decide while its prices are not in, whoever the
+  // game names first (every stall prices at the same time).
+  const pricing = online && dice && s.phase === 'bid' && seat !== null && s.asks?.[seat] === null;
+  const active = pricing ? seat : activePlayer(s);
+  // A Dice Market's Offer step is turns in the open, not a secret step.
+  const secret = (s.phase === 'stall' && !dice) || s.phase === 'bid' || s.phase === 'order';
   // Rules 19: online, every person decides in the evening at the same time, until they say Lights out. (Offline the
   // phone is handed person by person: the evening's `active` is the next person still deciding.)
   const activeHuman = online
-    ? (s.phase === 'evening' ? seat !== null && eveningOpen(s, seat) : active === seat && !secret)
+    ? (s.phase === 'evening' ? seat !== null && eveningOpen(s, seat) : pricing || (active === seat && !secret))
     : active >= 0 && s.players[active].kind === 'human';
   return { active, secret, activeHuman, actor: online ? seat ?? -1 : active };
 }

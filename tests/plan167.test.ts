@@ -1,11 +1,12 @@
 // PLAN-167: Dice Market private rooms. The room server plays the Dice Market as the set-up page starts it, takes the
 // Offer turns in the open and the secret prices from everyone at once, and never shows a stall's prices or rack to
 // anyone else before the game does.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { report } from '../scripts/matches';
 import { diceAction, dicePurchase } from '../src/engine/ai';
 import { activePlayer, eveningOpen, type GameState } from '../src/engine/game';
 import { DICE_DAYS } from '../src/engine/diceSetup';
-import type { MatchRecord } from '../src/net/matchRecord';
+import { cleanRecord, type MatchRecord } from '../src/net/matchRecord';
 import { CHARACTER_AVATARS, DEFAULT_CONFIG, PROTOCOL_VERSION, RULES_VERSION, type ClientMsg, type RoomView, type ServerMsg } from '../src/net/protocol';
 import { freshRoom, GRACE_MS, Room, type Conn, type RoomIO } from '../server/room';
 
@@ -181,13 +182,52 @@ describe('PLAN-167: Dice Market private rooms', () => {
   it('a person who drops is played by the computer after the grace period and can come back', async () => {
     const h = new Harness();
     const [a, b] = await diceRoom(h, 0);
-    for (let i = 0; i < 40; i++) await diceStep(a) || await diceStep(b);
+    for (let i = 0; i < 40; i++) if (!(await diceStep(a))) await diceStep(b);
     h.drop(b);
     h.t += GRACE_MS + 1;
     await h.room.alarm();
     expect(a.view!.seats[1].bot).toBe(true);
     await playOut(h, [a]);
     expect(h.room.d.status).toBe('finished');
+  });
+
+  it('a finished Dice game is recorded only when every person shares game data, nameless and through cleanRecord', async () => {
+    for (const share of [true, false]) {
+      const h = new Harness();
+      const cs = Array.from({ length: 2 }, (_, i) => h.connect(`S${i}`));
+      for (const [i, c] of cs.entries()) await c.say({ t: 'hello', rv: RULES_VERSION, pv: PROTOCOL_VERSION, name: `Secret Name ${i}`, avatar: '', share: share || i === 0 });
+      await cs[0].say({ t: 'config', config: { ...DEFAULT_CONFIG, ai: 1 } });
+      for (const c of cs) await c.say({ t: 'ready', ready: true });
+      await cs[0].say({ t: 'start' });
+      for (const c of cs) {
+        const used = new Set(c.view!.seats.map((x) => x.avatar));
+        await c.say({ t: 'character', avatar: CHARACTER_AVATARS.find((x) => !used.has(x))! });
+        await c.say({ t: 'confirm' });
+      }
+      await playOut(h, cs);
+      if (!share) { expect(h.records).toHaveLength(0); continue; }
+      expect(h.records).toHaveLength(1);
+      const r = h.records[0];
+      const clean = cleanRecord(JSON.parse(JSON.stringify(r)));
+      expect(clean).toEqual(r);
+      expect(r.mode).toBe('online');
+      expect(r.cfg.opts).toContain('dice');
+      expect(r.days).toHaveLength(DICE_DAYS);
+      expect(r.days.every((d) => Array.isArray(d.rush) && d.stars?.length === 3)).toBe(true);
+      expect(r.days.some((d) => d.rush!.some((c) => c[2].some((o) => o[3] > 0)))).toBe(true);
+      expect(r.days.some((d) => d.prices.some((p) => p !== null))).toBe(true);
+      expect(r.end.stars).toHaveLength(3);
+      const raw = JSON.stringify(r);
+      expect(raw).not.toContain('Secret Name');
+      expect(raw).not.toContain(h.room.d.code);
+      for (const x of h.room.d.seats) expect(raw).not.toContain(x.token);
+      // The reader (npm run matches) gives Dice games a section of their own.
+      const out: string[] = [];
+      const log = vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => { out.push(a.join(' ')); });
+      try { report([r, { ...r, id: 'f'.repeat(16) }]); } finally { log.mockRestore(); }
+      expect(out.join('\n')).toContain('Dice Market games: 2 (2 finished)');
+      expect(out.join('\n')).not.toContain('Classic games');
+    }
   });
 
   it('the old protocol is told to update', async () => {

@@ -69,7 +69,8 @@ export function diceByFruit(dice: Die[]): string {
 }
 /** More than one person plays on this phone (Pass & Play): everything on the shared board names its stall; nobody is "You". */
 export const sharedPhone = (s: GameState): boolean => s.players.filter((p) => p.kind === 'human').length > 1;
-const who = (s: GameState, p: number, viewer: number) => (p === viewer && !sharedPhone(s) ? 'You' : s.players[p]?.name ?? 'A stall');
+/** `shared` (PLAN-167): a phone that more than one person plays on; online each phone is one person's. */
+const who = (s: GameState, p: number, viewer: number, shared = sharedPhone(s)) => (p === viewer && !shared ? 'You' : s.players[p]?.name ?? 'A stall');
 const titleOf = (c: { name: string }) => lookOf(c.name).title;
 /** How many pieces a card wants in all. */
 export const cardPieces = (c: Customer): number => (c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0);
@@ -105,9 +106,9 @@ function CustFace({ name, guest, size }: { name: string; guest?: boolean; size: 
 }
 
 /** What a card says under its offers once its customer has been settled in the rush. */
-export function rushLineOf(s: GameState, r: RushCard, viewer: number): string {
+export function rushLineOf(s: GameState, r: RushCard, viewer: number, shared = sharedPhone(s)): string {
   if (r.winner === null) return 'No offer. The customer left.';
-  const name = who(s, r.winner, viewer);
+  const name = who(s, r.winner, viewer, shared);
   const paid = `$${r.paid}${r.juice ? ` + $${r.juice} juice` : ''}${r.premium ? ` + $${r.premium} Premium Display` : ''}`;
   const reason = r.reason && r.reason !== 'alone' ? ` (${REASON_WORD[r.reason]})` : '';
   const got = r.complete ? `whole card: ${plural(r.vpAwarded, 'star')}` : 'part order: no star';
@@ -115,7 +116,7 @@ export function rushLineOf(s: GameState, r: RushCard, viewer: number): string {
   // PLAN-150 (the pooled rule): the customer bought from several stalls; the one that sold the most keeps the card.
   const also = (r.sales ?? []).filter((x) => x.player !== r.winner);
   if (r.sales) {
-    const rest = also.map((x) => `${who(s, x.player, viewer)} $${x.paid + x.juice + x.premium}`).join(', ');
+    const rest = also.map((x) => `${who(s, x.player, viewer, shared)} $${x.paid + x.juice + x.premium}`).join(', ');
     const keeps = r.complete ? `keeps the card: ${plural(r.vpAwarded, 'star')}` : 'part order: no star';
     return `${name} sold ${plural(r.offers.find((o) => o.player === r.winner)?.sold?.length ?? 0, 'die', 'dice')} for ${paid}${reason}${rest ? ` · also sold: ${rest}` : ''} · ${keeps}`;
   }
@@ -433,7 +434,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const at = useDiceRush();
   const [sel, setSel] = useState<{ f: FruitId; pos: number } | null>(null);
   const [armed, setArmed] = useState(false);
-  const shared = c.humans.length > 1;
+  const shared = c.shared;
   const human = s.players[viewer]?.kind === 'human';
   const mine = c.activeHuman && c.active === viewer && !c.busy && !c.handoffDue;
   const myTurn = s.phase === 'stall' && mine;
@@ -584,7 +585,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     if (r) {
       const stage = stageOf(i);
       const settled = stage !== 'wait';
-      const label = `${posterLabel(s, cu)}${settled ? ` ${rushLineOf(s, r, viewer)}` : ''}`;
+      const label = `${posterLabel(s, cu)}${settled ? ` ${rushLineOf(s, r, viewer, shared)}` : ''}`;
       return {
         key: cu.id, cls: `${stage} ${stage === 'now' ? 'now' : ''}`,
         card: <PosterCard s={s} c={cu} anchor={`dd-c${cu.id}`} label={label} />,
@@ -592,7 +593,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
           <div class={`sl-z rush ${stage}`}>
             {stage === 'now' && <div class="sl-now" aria-hidden="true">Settling now</div>}
             {settled
-              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380) > size.zone - (stage === 'now' ? 22 : 0) - 6} die={size.die} label={rushLineOf(s, r, viewer)} />
+              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380) > size.zone - (stage === 'now' ? 22 : 0) - 6} die={size.die} label={rushLineOf(s, r, viewer, shared)} />
               : <LaneZone s={s} viewer={viewer} shared={shared} r={r} of={of} mode={lanes} die={size.die} pays={pays} />}
           </div>
         ),
@@ -693,15 +694,20 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
                 Lock prices<small>{live.length ? `${plural(live.length, 'offer')} · $${live.reduce((a, l) => a + l.offer.ask, 0)} in all` : myOrder && orderPlaced(s, viewer).length ? 'your order needs no price' : 'no offer at these prices'}</small>
               </button>
             )
-            : <div class="sl-wait" role="status">{left.length ? `Waiting for ${left.map((p) => who(s, p, viewer)).join(', ')}` : 'Every price is in'}</div>}
+            : <div class="sl-wait" role="status">{left.length ? `Waiting for ${left.map((p) => who(s, p, viewer, shared)).join(', ')}` : 'Every price is in'}</div>}
         </Dock>
       )}
       {rush && !done && <Dock><RushProgress at={at} n={steps} order={!!orderRes} onAll={at !== null ? () => c.hurry() : undefined} /></Dock>}
       {done && (
         <Dock>
-          <button type="button" class="sl-btn primary" data-a="dd-continue" onClick={(e) => { e.stopPropagation(); c.proceed(); }}>
-            {s.day >= s.config.days ? 'See the results' : 'Continue to the evening'}<i class="sl-chev" aria-hidden="true" />
-          </button>
+          {/* PLAN-167: online, the day moves on once every person has pressed it; until then, who it waits for */}
+          {c.votedMe
+            ? <div class="sl-wait waiting-dots" role="status" data-a="dd-waiting">Waiting for {c.waitingFor(c.humansNotVoted)}</div>
+            : (
+              <button type="button" class="sl-btn primary" data-a="dd-continue" onClick={(e) => { e.stopPropagation(); c.proceed(); }}>
+                {s.day >= s.config.days ? 'See the results' : 'Continue to the evening'}<i class="sl-chev" aria-hidden="true" />
+              </button>
+            )}
         </Dock>
       )}
     </div>

@@ -31,9 +31,14 @@ const tally = <T,>(xs: T[], key: (x: T) => string): [string, number][] => { cons
 const show = (title: string, rows: [string, string | number][]) => { console.log(`\n${title}`); for (const [k, v] of rows) console.log(`  ${k.padEnd(34)} ${v}`); };
 const day = (t?: number) => (t ? new Date(t).toISOString().slice(0, 10) : '');
 
-export function report(recs: Stored[], sessions: Session[] = []) {
-  console.log(`${recs.length} match records${sessions.length ? `, ${sessions.length} sessions` : ''}`);
+export function report(all: Stored[], sessions: Session[] = []) {
+  console.log(`${all.length} match records${sessions.length ? `, ${sessions.length} sessions` : ''}`);
+  if (!all.length) return;
+  // PLAN-167: Dice Market games (online rooms) have a section of their own; everything else is about Classic games.
+  diceReport(all.filter((r) => r.cfg.opts.includes('dice')));
+  const recs = all.filter((r) => !r.cfg.opts.includes('dice'));
   if (!recs.length) return;
+  console.log(`\nClassic games: ${recs.length}`);
   const done = recs.filter((r) => r.end.over);
   const left = recs.filter((r) => !r.end.over);
   show('Games by mode (finished / left)', tally(recs, (r) => r.mode).map(([m, n]) => [m, `${n}  (${recs.filter((r) => r.mode === m && r.end.over).length} / ${recs.filter((r) => r.mode === m && !r.end.over).length})`]));
@@ -101,6 +106,27 @@ export function report(recs: Stored[], sessions: Session[] = []) {
     show('Level reached', tally(linked.filter((r) => r.who!.lvl !== undefined), (r) => `level ${r.who!.lvl}`).slice(0, 8));
     show('Test bucket', tally(players, (p) => p[0].who!.ab));
   }
+}
+
+/** PLAN-167: the Dice Market games among the records: who wins, how customers are served, the stars. */
+function diceReport(recs: Stored[]) {
+  if (!recs.length) return;
+  const done = recs.filter((r) => r.end.over && r.end.stars);
+  show(`Dice Market games: ${recs.length} (${done.length} finished)`, tally(recs, (r) => `${r.mode}, ${r.cfg.seats.length} stalls`));
+  const seats = done.flatMap((r) => { const top = Math.max(...r.end.stars!); return r.cfg.seats.map((x, p) => ({ ...x, won: r.end.stars![p] === top, stars: r.end.stars![p] })); });
+  let cards = 0, served = 0, contested = 0;
+  for (const r of recs) for (const d of r.days) for (const c of d.rush ?? []) {
+    cards++;
+    if (c[2].some((o) => o[3] > 0)) served++;
+    if (c[2].filter((o) => o[1] > 0).length >= 2) contested++;
+  }
+  show('Dice Market', [
+    ['People win (a shared win counts for each)', `${pct(seats.filter((x) => x.k === 'h' && x.won).length, seats.filter((x) => x.k === 'h').length)} of ${seats.filter((x) => x.k === 'h').length} seats`],
+    ['Computers win', `${pct(seats.filter((x) => x.k === 'c' && x.won).length, seats.filter((x) => x.k === 'c').length)} of ${seats.filter((x) => x.k === 'c').length} seats`],
+    ['Stars per stall at the end (average)', avg(seats.map((x) => x.stars))],
+    ['Customer cards sold to', pct(served, cards)],
+    ['Customer cards offered by two or more stalls', pct(contested, cards)],
+  ]);
 }
 
 async function main() {

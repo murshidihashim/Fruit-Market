@@ -16,6 +16,8 @@ export function controller(s: GameState, over: Partial<GameController> = {}): Ga
     humansNotVoted: [], offline: [], waitingFor: (idxs) => idxs.map((i) => s.players[i]?.name).filter(Boolean).join(' and '), nowTick: 0,
     say: none, act: none, proceed: none, pickMarket: none, playCard: none, reallyPlay: none, pickWalkIn: none, undo: none, endBuy: none,
     ownCrate: (st, p) => st.crates?.[p] ?? null, ownDay: () => null, handTo: none, hurry: none, mover: null, ownBeat: false, rung: false,
+    shared: false,
   };
-  return { ...c, ...over };
+  // As the controller works it out: a phone of more than one person, unless the test says (PLAN-167: online, never).
+  return { ...c, shared: (over.humans ?? c.humans).length > 1, ...over };
 }

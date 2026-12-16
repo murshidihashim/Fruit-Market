@@ -13,7 +13,7 @@ import { lengthWord, wayLine, wayName } from './playMenu';
 import { LengthSeg, OpenCard, SbGo, SbLabel, SbPage, SeatCard, TableRow } from './Setup';
 import { Wardrobe } from './Wardrobe';
 import { ReactButton, ReactionBubbles, ReactPicker, reactionsOn, useMutes } from './Reactions';
-import { PICK_LATER, computersOffer, inviteLine, seatBand, seatChip, startLabel } from './onlineWords';
+import { DICE_ROOM, DICE_ROOM_GAME, DICE_ROOM_LINE, PICK_LATER, computersOffer, inviteLine, seatBand, seatChip, startLabel } from './onlineWords';
 import { seatRow, useNow } from './onlineHooks';
 
 /** Your own name in the lobby: shown as text; tap Rename to change it. The new name is sent when you finish typing. */
@@ -65,7 +65,7 @@ export function Lobby({ client, v, onExit }: { client: OnlineClient; v: RoomView
   if (wardrobe) return <Wardrobe onBack={() => setWardrobe(false)} onChange={(l) => client.wear(l)} />;
 
   return (
-    <SbPage title={v.public ? 'Public room' : wayName('room')} sub={v.public ? 'Anyone can join' : wayLine('room')} onBack={onExit} class="jo sb-lobby"
+    <SbPage title={v.public ? 'Public room' : v.config.dice ? DICE_ROOM : wayName('room')} sub={v.public ? 'Anyone can join' : v.config.dice ? DICE_ROOM_LINE : wayLine('room')} onBack={onExit} class={`jo sb-lobby${v.config.dice ? ' sb-dice-room' : ''}`}
       foot={<LobbyFoot client={client} v={v} />}>
       {client.conn !== 'open' && <div class="net-strip bad">Reconnecting…</div>}
       <InviteBox v={v} copied={copied} setCopied={setCopied} />
@@ -80,7 +80,10 @@ export function Lobby({ client, v, onExit }: { client: OnlineClient; v: RoomView
         <SbLabel right={<ReactButton onOpen={() => setReacting(true)} />}><span class="jl-stalls">{`The table · ${v.seats.length + v.config.ai} of ${MAX_SEATS}`}</span></SbLabel>
         <LobbyTable v={v} host={host} set={set} muteOpen={muteOpen} setMuteOpen={setMuteOpen} mutes={mutes} />
       </section>
-      <RoomLength days={v.config.days} host={host} onDays={(d) => set({ days: d })} />
+      {/* PLAN-167: a Dice Market room plays the Dice Market's own 7 days */}
+      {v.config.dice
+        ? <section class="sb-sec"><SbLabel>The game</SbLabel><p class="sb-note sb-first" data-a="dice-room-game">{DICE_ROOM_GAME}</p></section>
+        : <RoomLength days={v.config.days} host={host} onDays={(d) => set({ days: d })} />}
       <ReactionBubbles client={client} name={(seat) => v.seats[seat]?.name ?? ''} anchor={seatRow} onRow />
       {reacting && <ReactPicker client={client} onClose={() => setReacting(false)} />}
     </SbPage>

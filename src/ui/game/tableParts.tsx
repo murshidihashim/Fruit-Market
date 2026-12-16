@@ -64,7 +64,7 @@ export function DiceBuyTop({ s, c, me, opening, mine, now, night }: { s: GameSta
   /** PLAN-164: the night's slide (undefined by day): the night lies on this screen, and tomorrow's customers walk in */
   night?: ShelfNight }) {
   const { viewer } = c;
-  const shared = c.humans.length > 1;
+  const shared = c.shared;
   const dark = night !== undefined;
   const line = dark ? (c.night ? { step: 'Night', text: 'The market is cleared · tomorrow\u2019s customers come', turn: false } : { step: 'Evening', text: 'The market closes for the night', turn: false }) : buyLine(s, viewer, { opening, mine, now, shared });
   const row = dark ? { cards: walkers(s, viewer), ms: typeof night === 'number' ? night : night === 'done' ? 0 : null, walkIn } : undefined;
@@ -90,13 +90,13 @@ export function DiceBuyTop({ s, c, me, opening, mine, now, night }: { s: GameSta
 export function DiceSellTop({ s, c }: { s: GameState; c: GameController }) {
   const at = useDiceRush();
   const mine = c.activeHuman && c.active === c.viewer && !c.busy && !c.handoffDue && (s.phase === 'stall' || s.phase === 'bid');
-  const line = sellLine(s, c.viewer, mine, c.humans.length > 1, at);
+  const line = sellLine(s, c.viewer, mine, c.shared, at);
   return (
     <section class="dz-top sl-top" data-a="street">
       <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>
       <PhaseBar step={line.step} text={line.text} turn={mine} />
       {/* PLAN-149: a standing order that is held, until its due day (that day its card ends the customers' row) */}
-      {s.standing?.due !== s.day && <HeldStrip s={s} viewer={c.viewer} shared={c.humans.length > 1} />}
+      {s.standing?.due !== s.day && <HeldStrip s={s} viewer={c.viewer} shared={c.shared} />}
     </section>
   );
 }
@@ -107,7 +107,7 @@ export function DiceSellTop({ s, c }: { s: GameState; c: GameController }) {
  * stall the board is drawn for; `ordering`: it bids now.
  */
 export function DiceBidTop({ s, c, seat, ordering }: { s: GameState; c: GameController; seat: number; ordering: boolean }) {
-  const line = bidLine(s, seat, { ordering, shown: !!c.orderShow, shared: c.humans.length > 1 });
+  const line = bidLine(s, seat, { ordering, shown: !!c.orderShow, shared: c.shared });
   return (
     <section class="dz-top sl-top" data-a="street">
       <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>
@@ -119,7 +119,7 @@ export function DiceBidTop({ s, c, seat, ordering }: { s: GameState; c: GameCont
 /** PLAN-149: the bid's board itself, for the stall the phone is with. */
 export function DiceBidBoard({ s, c, seat, ordering }: { s: GameState; c: GameController; seat: number; ordering: boolean }) {
   return (
-    <DiceBid key={`bid-${s.day}-${seat}`} s={s} p={seat} ordering={ordering && !c.busy} shown={c.orderShow} shared={c.humans.length > 1}
+    <DiceBid key={`bid-${s.day}-${seat}`} s={s} p={seat} ordering={ordering && !c.busy} shown={c.orderShow} shared={c.shared}
       onBid={(price) => { if (!ordering) return; fx.card(); c.act({ kind: 'order', price }); }} />
   );
 }
