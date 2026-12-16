@@ -6323,6 +6323,10 @@
     {
       "at": "2026-12-16 12:47",
       "text": "PLAN-167 verified (DEC-175, REP-196): Dice Market private rooms from Play with friends on the Dice home; protocol 6; Dice match records under Share game data. verify PASS (2,001 tests); full browser suite E2E OK, Dice room leak check 0. Play by people NOT RUN. Not released; publishing not yet asked."
+    },
+    {
+      "at": "2026-12-16 12:54",
+      "text": "Owner, 2026-12-16: \"push it live\". Release candidate 1.52.0 (PLAN-167) prepared: pull request to main, CI, merge, Deploy LIVE game."
     }
   ]
 }
