@@ -82,6 +82,8 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buy
   the rack ages a day. In the morning the pill says "Opening soon", the wants and buying order are Day 3's, and the
   cards are dealt over the same screen; the empty market then waits for the lorry (`buying-animation.html`). Edit · The
   market is cleared: how (lift and fade, fade, at once), start, length, gap between crates, movement, the cleared tag.
+- Built into the game (owner, 2026-12-16: "build this into the game together with the other changes and push it live";
+  PLAN-164, release 1.51.0) with the start values above; `evening-current.mp4` shows the game before it.
 - `evening-current.mp4`: how the game plays it today (about 7 seconds).
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/evening-extract.ts`

@@ -1,0 +1,84 @@
+{
+  "id": "PLAN-164",
+  "title": "Dice Market: the Calm Day card on Day 1, and the night on the buying screen with the market cleared",
+  "problem": "On Day 1 the morning showed an empty dashed box where the event card goes, not a card. The night had its own ink screen in which every die slid one box down, although the Dice Market keeps no dice overnight; it did not flow into the market players see while buying. Owner: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\" (the other changes: the night extract's edits, \"change the night falls animation to use the current wholesale market, and dont need to show the fruits sliding downwards, just show the fruit being cleared, this market should flow naturally to the wholesale markets players see during the buying day\", and PLAN-163).",
+  "scope": [
+    "Day 1 (any morning with events on and no event) draws a printed Calm Day card from the event deck and turns it over, like an event card; with events off the \"No events\" note stays",
+    "A Dice Market's night lies on the buying screen: the screen before it fades away; the Wholesale Market says Closed tonight and the dice nobody bought lift off their crates one crate after another, each reading x0 and Cleared; tomorrow's customers walk in from the Tomorrow strip; your rack ages a day",
+    "The morning lies on the same screen: the market (Opening soon) and the buying order's room stay in place under the morning's cards, so nothing moves from dusk to the last purchase",
+    "Release 1.51.0 with PLAN-163"
+  ],
+  "exclusions": [
+    "Any rule change; rules version stays 20 (Day 1 already had no event in the rules)",
+    "The standard (non-dice) game's night is unchanged",
+    "The extract's other choices left at their start values"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Calm Day card and night clearing (tests/plan164.test.ts 6)",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-16 08:00: 1,993 tests in 168 files pass, plan164 6 of them"
+    },
+    {
+      "id": "T2",
+      "text": "Built game, Day 1 morning: the Calm Day card is drawn and turned over; Start buying: nothing moves, no scroll at 390x844",
+      "result": "PASS",
+      "evidence": "2026-12-16 07:58: frames reports/img/REP-192-calm.png; market top 409, rack 684, customers' row 237 px in the morning and while the lorry unloads; page scroll 0"
+    },
+    {
+      "id": "T3",
+      "text": "Built game, Day 2 Continue to the evening to Day 3 morning: the market cleared crate by crate on the buying screen, customers walk in, morning dealt over it",
+      "result": "PASS",
+      "evidence": "2026-12-16 08:00: frames reports/img/REP-192-night.png; no page errors"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify",
+      "result": "NOT RUN",
+      "evidence": "after the records"
+    },
+    {
+      "id": "T5",
+      "text": "npm run test:e2e (browser runs, online match, performance budget)",
+      "result": "NOT RUN",
+      "evidence": "running"
+    },
+    {
+      "id": "T6",
+      "text": "Play by a person, the owner's phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\". Building and publishing approved.",
+    "date": "2026-12-16"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.50.0)",
+  "reports": [
+    "REP-192"
+  ],
+  "decisions": [
+    "DEC-172"
+  ],
+  "changes": {
+    "added": [
+      "Day 1 draws a printed Calm Day card"
+    ],
+    "changed": [
+      "The Dice Market's night plays on the buying screen: the market closes and its leftover dice are cleared crate by crate"
+    ],
+    "fixed": [],
+    "removed": [
+      "The Dice Market's ink night screen with dice sliding down"
+    ]
+  },
+  "playerNotes": [
+    "Day 1 draws the Calm Day card from the event deck",
+    "The night falls on the Wholesale Market itself: the fruit nobody bought is cleared away, and the morning comes on the same screen"
+  ],
+  "release": "1.51.0"
+}

@@ -108,3 +108,8 @@
 }
 /* (a lorry's row for this table is ink on paper, and a number of nothing is faint on purpose: no outline on either) */
 #app :is(.ln-watermelon, .ln-apple):is(.cd-ly-n, .wc-lt-n):is(.nil, .on) { text-shadow: none; }
+
+/* PLAN-164: a Dice Market's screen before the night, fading away over it as dusk falls (game/animator.tsx fadeAway):
+   a still picture lying over the whole screen */
+.game.tkt.night-away { position: fixed !important; inset: 0 auto auto 0 !important; width: 100% !important; z-index: 40 !important; pointer-events: none !important; }
+.game.tkt.night-away, .game.tkt.night-away * { animation: none !important; transition: none !important; }

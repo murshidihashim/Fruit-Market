@@ -27,7 +27,7 @@ import {
 import { LANES } from './boardModel';
 import { fitTitle } from './cardType';
 import {
-  customerArt, customerFocus, eventArt, eventFocus, favourArt, favourFocus, focusCss, guestArt, guestFocus, shopFocus, shopScene, tileArt,
+  CALM_ART, customerArt, customerFocus, eventArt, eventFocus, favourArt, favourFocus, focusCss, guestArt, guestFocus, shopFocus, shopScene, tileArt,
   upgradeArt, upgradeFocus, type DeckId, type Focus,
 } from './deckArt';
 import { cardChips, type Pay } from './eventChips';
@@ -298,6 +298,20 @@ export function Gazette({ event, n, eager, class: cls }: { event: EventCard; n?:
       <Pic src={eventArt(event.id)} alt={event.title} size={ART_SIZE.event} focus={eventFocus(event.id)} eager={eager} tall />
       <Boxes event={event} />
       <p class="cd-txt">{eventCardText(event)}</p>
+      <footer class="cd-ft"><span>Lasts until night</span></footer>
+    </article>
+  );
+}
+
+/** PLAN-164 (the owner, 2026-12-16: "the card drawn on day 1 is always the calm day card"): the Calm Day as a printed
+ *  card of the event deck, drawn and turned over on a morning with no event (Day 1: the rules draw no event that day).
+ *  It has no number: it is not one of the deck's event cards, and it changes nothing. */
+export function CalmCard({ text, eager, class: cls }: { text: string; eager?: boolean; class?: string }) {
+  return (
+    <article class={cx('cd', 'cd-a', 'cd-event', 'cd-calm', cls)}>
+      <Head label="Event" title="Calm Day" oneLine />
+      <Pic src={CALM_ART} alt="Calm Day" size={ART_SIZE.event} focus={eventFocus('calm')} eager={eager} tall />
+      <p class="cd-txt">{text}</p>
       <footer class="cd-ft"><span>Lasts until night</span></footer>
     </article>
   );

@@ -33,7 +33,7 @@ import { C } from './palette';
 import { Icon, LorrySprite, RoofBand } from './icons';
 import { BEAT, FRAME, isReduced, moveMs } from './motion';
 import { firstSaid, seatNo } from './firstBuyer';
-import { DiceCrates, RackBuyHead, TagsBelow, awnPill, buyingRow, useDicePick } from './diceBuy';
+import { DiceCrates, RackBuyHead, TagsBelow, awnPill, buyingRow, useClearing, useDicePick } from './diceBuy';
 import { cardFill } from './dicePoster';
 import { marketDayAhead } from './diceOrder';
 import { shownToken, tokenOnItsWay } from './firstShown';
@@ -166,7 +166,7 @@ export const laneRows = (s: GameState): number => (diceMode() ? 1 : Math.max(...
  * lanes show the market as it stood before the lorry (tableModel.marketBefore), and a box's number drops as a piece
  * lifts out of it (tableShown.ts).
  */
-export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why, opening }: {
+export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why, opening, night }: {
   s: GameState; p: number; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
   onPulse?: () => void;
   /** PLAN-146, Dice Market: the lorry is still unloading (or the First token is on its way): the crates are shut. */
@@ -179,6 +179,8 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
   mover?: number | null;
   /** PLAN-123: why a box cannot be bought from now (MarketLanes). */
   why?: (f: FruitId, pos: number) => string | null;
+  /** PLAN-164, Dice Market: the night's slide (undefined by day): the market is closed and its dice are cleared. */
+  night?: ShelfNight;
 }) {
   // The lorry's load is in the game from dawn; on the table it is unloaded as buying starts.
   const market = s.phase === 'morning' || s.phase === 'order' ? marketBefore(s) : shownMarket(s.market);
@@ -197,7 +199,7 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
   // PLAN-146, Dice Market: the market is an awning over wooden crates (its own component: it keeps a hook, and the
   // standard market stays free of them for the print kit's static render).
   if (diceMode()) {
-    return <DiceMarket s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} note={note} why={why} opening={opening} now={now} foot={turn} />;
+    return <DiceMarket s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} note={note} why={why} opening={opening} now={now} foot={turn} night={night} />;
   }
   return (
     <div class="market-stall tk-market tb-market" style={{ '--rows': laneRows(s) }}>
@@ -229,21 +231,25 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
 
 /** PLAN-146, Dice Market: the Wholesale Market as an awning over wooden crates (diceBuy.tsx). A customer picked in the
  * row lights the crates of the fruit it still needs. */
-function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, note, why, opening, now, foot }: {
+function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, note, why, opening, now, foot, night }: {
   s: GameState; p: number; market: GameState['market']; due: ReturnType<typeof lorryDue>;
   onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean; onPulse?: () => void;
   note?: { text: string; good: boolean }; why?: (f: FruitId, pos: number) => string | null;
-  opening?: boolean; now: number | null; foot: preact.ComponentChildren;
+  opening?: boolean; now: number | null; foot: preact.ComponentChildren; night?: ShelfNight;
 }) {
   const pick = useDicePick();
   const sel = onPick && pick !== null ? buyingRow(s).find((c) => c.id === pick) ?? null : null;
   const lit = sel && s.players[p] ? cardFill(s, p, sel, shownStock(p, s.players[p].stock), market).fruits : undefined;
   const shut = s.phase !== 'buy' || !!opening;
+  // PLAN-164: at night the market is closed, and its leftover dice are cleared as tomorrow's customers walk in
+  const dark = night !== undefined;
+  const root = useRef<HTMLDivElement>(null);
+  const cleared = useClearing(root, night);
   return (
-    <div class="market-stall dk-stall">
-      <DiceCrates s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} shut={shut} lit={lit}
-        why={why && !tokenOnItsWay() ? why : undefined} foot={foot ?? undefined}
-        pill={awnPill(s, p, shut, !!onPick, sel, now)} />
+    <div class="market-stall dk-stall" ref={root}>
+      <DiceCrates s={s} p={p} market={market} due={dark ? null : due} onPick={dark ? undefined : onPick} canPick={canPick} onPulse={onPulse} shut={shut} lit={dark ? undefined : lit}
+        why={why && !tokenOnItsWay() && !dark ? why : undefined} foot={dark ? undefined : foot ?? undefined} night={night} cleared={cleared}
+        pill={dark ? { kind: 'stop', text: 'Closed tonight' } : awnPill(s, p, shut, !!onPick, sel, now)} />
       {note && <span class={`dk-note ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}
       {onPick && !shut && <TagsBelow turn={`${s.config.seed}:${s.day}:${p}`} />}
     </div>
@@ -1085,7 +1091,7 @@ export function Street({ s, viewer, onTip, onScout, away, served, night }: {
  * function, so a card that is drawn again is not sent off again; the night's script ends the walk with the slide
  * (endWalk).
  */
-function walkIn(el: HTMLElement | null): void {
+export function walkIn(el: HTMLElement | null): void {
   if (!el || typeof document === 'undefined' || isReduced()) return;
   const ms = Number(el.dataset.walkMs);
   const chip = document.querySelector(`[data-tm="${el.dataset.walk}"]`)?.getBoundingClientRect();

@@ -2,7 +2,7 @@
 // Each one returns when its animation has finished. They only draw; they never change the game.
 // Every length is named in ../motion.ts (BEAT); pauses to read use A.hold, which reduced motion keeps.
 import { FAVOURS, FRUITS, JUICE_VALUE, stageAt, type FruitId } from '../../engine/data';
-import { leavingTonight, marketCost, nightOutlook, type GameState } from '../../engine/game';
+import { diceOn, leavingTonight, marketCost, nightOutlook, type GameState } from '../../engine/game';
 import { Coin, Fruit } from '../art';
 import * as A from '../anim';
 import { laneClass } from '../cards';
@@ -600,8 +600,27 @@ export type NightSlide = number | 'done' | null;
  *  in motion.ts with the other lengths. */
 export const NIGHT = A.BEAT.night;
 
+/** PLAN-164 (the owner): a Dice Market's night lies on the buying screen; the screen before it (the settled day, or
+ *  the evening) fades away over it as dusk falls: a still picture of it, which nothing can be tapped through. */
+function fadeAway(ms: number): void {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function' || A.isReduced()) return;
+  const was = document.querySelector<HTMLElement>('#app .game');
+  if (!was?.parentElement || typeof was.animate !== 'function') return;
+  const pic = was.cloneNode(true) as HTMLElement;
+  pic.classList.add('night-away');
+  pic.setAttribute('aria-hidden', 'true');
+  pic.setAttribute('inert', '');
+  pic.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+  was.parentElement.appendChild(pic);
+  const top = window.scrollY;
+  if (top) pic.style.marginTop = `${-top}px`;
+  const fade = pic.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease', fill: 'both' });
+  fade.finished.then(() => pic.remove(), () => pic.remove());
+}
+
 export async function nightfall(g: GameState, setNight: (on: boolean) => void, setSlide: (s: NightSlide) => void = () => {}) {
   setSlide(null);
+  if (diceOn(g.config)) fadeAway(A.held(NIGHT.dusk));
   setNight(true);
   fx.night();
   // Dusk falls: the customer row and the stalls stay where they are, dimmed, and the lanes turn to ink (table.css).

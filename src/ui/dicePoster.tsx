@@ -149,7 +149,9 @@ export function PosterBack({ c, label = 'Walk-in' }: { c: Customer; label?: stri
 }
 
 /** One card of the row: the card itself and what lies under it. */
-export interface RowItem { key: string | number; card: ComponentChildren; zone?: ComponentChildren; cls?: string }
+export interface RowItem { key: string | number; card: ComponentChildren; zone?: ComponentChildren; cls?: string;
+  /** PLAN-164: a card walking in from its chip in the Tomorrow strip at night (table.tsx walkIn) */
+  walk?: { id: number; ms: number; ref: (el: HTMLElement | null) => void } }
 
 /**
  * The customer row. Up to four cards share the row's width; with more, each keeps that size, the row scrolls sideways
@@ -175,7 +177,7 @@ export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', chil
       // a card or a tray half out of sight that takes the keyboard is brought into view
       onFocusCapture={scrolls ? (e) => { const t = e.target as HTMLElement; if (t !== e.currentTarget) t.closest<HTMLElement>('.dp-col')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); } : undefined}>
       {items.map((it) => (
-        <div class={`dp-col ${it.cls ?? ''}`} key={it.key}>
+        <div class={`dp-col ${it.cls ?? ''}`} key={it.key} data-walk={it.walk?.id} data-walk-ms={it.walk?.ms} ref={it.walk?.ref}>
           {it.card}
           {zone !== 'none' && <div class="dp-zone">{it.zone}</div>}
         </div>

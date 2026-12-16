@@ -10,7 +10,7 @@
 //                  (a small shape for each die, never a rack) and whose turn it is.
 // Everything is drawn from the game as the stall on this phone may see it (publicView): a rival's purchases are in it
 // while the stalls buy and blank afterwards. Pure helpers are exported for tests. Styles: diceBuy.css.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engine/data';
 import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, pulse, shownColumn, wantText } from './boardModel';
@@ -24,6 +24,7 @@ import { Gem, VpStar } from './gem';
 import { Icon } from './icons';
 import { shownAvatar } from './looks';
 import { useStockShown, shownStock } from './stockShown';
+import { isReduced } from './motion';
 import { STAGE_WORD } from './stageWords';
 import { deliveryBoxes } from './tableModel';
 import { heldBuyer, shownBought, shownBoughtCount } from './tableShown';
@@ -65,6 +66,20 @@ export function buyingRow(s: GameState): Customer[] {
   return [...s.secondMarket, ...s.firstMarket, ...(s.forecast ? [s.forecast] : []), ...s.queue, ...guest];
 }
 
+/** PLAN-164: the row at night: tomorrow's cards (from tonight's table without today's event, as the morning draws them),
+ *  each walking in from its chip as the night's slide starts. The row keeps the room the buying screen gives it. */
+export function NightCustomers({ s, night }: { s: GameState; night: NightRow }) {
+  const items: RowItem[] = night.cards.map(({ c, up }) => (night.ms === null
+    ? { key: `w${c.id}`, cls: 'dz-wait', card: up ? <PosterCard s={s} c={c} /> : <PosterBack c={c} /> }
+    : { key: c.id, walk: { id: c.id, ms: night.ms, ref: night.walkIn }, card: up ? <PosterCard s={s} c={c} /> : <PosterBack c={c} /> }));
+  return (
+    <div class="dz-cust">
+      <div class={`dz-label ${night.ms === null ? 'dz-wait' : ''}`}><b class="tk-label">Today's customers</b><small>price is per piece</small></div>
+      <CardRow items={items} lines={rowLines(s, night.cards.filter((x) => x.up).map((x) => x.c))} zone="auto" label="Tomorrow's customers, walking in" cls="dz-banded" />
+    </div>
+  );
+}
+
 /** The two lines of the band under a card (null: no band). */
 export interface Band { kind: 'tap' | 'part' | 'whole'; top: string; low: string; stars?: boolean }
 export function bandOf(hold: CardHold | null, fill: CardFill | null): Band | null {
@@ -92,6 +107,11 @@ export function cardUp(s: GameState, c: Customer, me: number | null): boolean {
  * Today's customers while the stalls buy. `me`: the stall whose rack the bands and ticks speak of (null: nobody's, as
  * on a shared phone before it is handed over). `canPick`: a tap on a card picks it (the buying step).
  */
+/** PLAN-164: tomorrow's customers at night, walking from the Tomorrow strip into the row on the buying screen (Game.tsx):
+ *  `cards` with whether each is face up, `ms` the walk (null at dusk: they wait, out of sight, in their places), and
+ *  `walkIn` (table.tsx) to send a card off as it is drawn. */
+export interface NightRow { cards: { c: Customer; up: boolean }[]; ms: number | null; walkIn: (el: HTMLElement | null) => void }
+
 export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: number | null; canPick: boolean; onScout?: (id: number) => void }) {
   useStockShown();
   const pick = useDicePick();
@@ -105,7 +125,7 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   const bands = cards.map((c, i) => bandOf(holds[i], sel === c && stock && me !== null ? cardFill(s, me, c, stock) : null));
   // PLAN-162 (the owner): the bands' room under the cards is kept for the whole of buying, from the lorry to the last
   // stall's purchase, so the market below never moves up or down as turns change
-  const zone = s.phase === 'buy' || canPick || bands.some(Boolean);
+  const zone = s.phase === 'buy' || s.phase === 'morning' || canPick || bands.some(Boolean);
   const anyHeld = holds.some((h) => h && h.have > 0);
   const items: RowItem[] = cards.map((c, i) => {
     const b = bands[i];
@@ -167,20 +187,72 @@ function Lock() {
   return <svg class="dk-lock" viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M3.2 6V4.2a2.8 2.8 0 0 1 5.6 0V6" fill="none" stroke="currentColor" stroke-width="1.8" /><rect x="1.2" y="6" width="9.6" height="7" rx="1.4" fill="currentColor" /></svg>;
 }
 
+/** PLAN-164: the night's slide as the night's script sets it (table.tsx ShelfNight): undefined by day, null at dusk,
+ *  its length in ms while it plays, 'done' once it is over. */
+export type CrateNight = number | 'done' | null | undefined;
+/** PLAN-164: how long one crate's dice take to lift off, and the most time between two crates (ms, normal speed; the
+ *  owner's night extract, evening-animation.html). Every crate is cleared within the night's slide. */
+export const CLEAR = { each: 450, gap: 120 } as const;
+
+/** PLAN-164 (the owner): the market's leftover dice lift off their crates one crate after another, within the night's
+ *  slide (`ms`), each crate then reads "Cleared"; `n` crates hold dice. Returns how many have been cleared so far. */
+export function useClearing(root: { current: HTMLElement | null }, night: CrateNight): number {
+  const [cleared, setCleared] = useState(0);
+  const outs = useRef<Animation[][]>([]);
+  const seen = useRef(0);
+  useLayoutEffect(() => {
+    if (night === undefined || night === null) { seen.current = 0; setCleared(0); return; }
+    if (night === 'done') return;
+    const el = root.current;
+    const comps = el ? Array.from(el.querySelectorAll<HTMLElement>('[data-clear]')) : [];
+    if (!el || !comps.length || isReduced() || typeof el.animate !== 'function') { setCleared(comps.length); return; }
+    const each = Math.min(CLEAR.each, night / 2);
+    const gap = comps.length > 1 ? Math.max(0, Math.min(CLEAR.gap, (night - each) / (comps.length - 1))) : 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    outs.current = [];
+    comps.forEach((comp) => {
+      const i = Number(comp.dataset.clear);
+      outs.current[i] = Array.from(comp.querySelectorAll<HTMLElement>('.dk-stack, .dk-n')).map((x) => x.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-16px) scale(0.7)' }],
+        { duration: each, delay: i * gap, easing: 'cubic-bezier(0.45, 0, 0.3, 1)', fill: 'both' }));
+      timers.push(setTimeout(() => setCleared((n) => Math.max(n, i + 1)), i * gap + each));
+    });
+    return () => { timers.forEach(clearTimeout); outs.current.forEach((a) => a?.forEach((x) => x.cancel())); outs.current = []; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the clearing starts once, as the slide is given its length
+  }, [night]);
+  // a crate just cleared: its count and its faint die come back, as an empty crate's
+  useLayoutEffect(() => {
+    const el = root.current;
+    for (let i = seen.current; i < cleared; i++) {
+      const parts = outs.current[i];
+      if (!parts || !el) continue;
+      parts.forEach((x) => x.cancel());
+      outs.current[i] = [];
+      el.querySelectorAll<HTMLElement>(`[data-clear="${i}"] :is(.dk-stack, .dk-n)`).forEach((x) => { if (typeof x.animate === 'function') x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); });
+    }
+    seen.current = cleared;
+  }, [cleared, root]);
+  return cleared;
+}
+
 /**
  * The Wholesale Market in a Dice Market. `shut`: the lorry is still unloading (nothing can be bought, the tags are
  * blank grey). `lit`: the fruit a picked customer still needs. `lorry`: drawn on the awning. The names other parts of
- * the table find a box by (`m-fruit-pos`, `mk-fruit`, `truck`) are kept.
+ * the table find a box by (`m-fruit-pos`, `mk-fruit`, `truck`) are kept. `night` (PLAN-164): the market is closed for
+ * the night and the dice nobody bought are cleared, crate by crate, as the night's slide plays (`cleared`: how many
+ * crates holding dice have been, useClearing; no hooks here: the print kit draws this as it stands).
  */
-export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, shut, lit, pill, lorry, foot }: {
+export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, shut, lit, pill, lorry, foot, night, cleared = 0 }: {
   s: GameState; p: number; market: Stock; due?: Stock | null; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
   why?: (f: FruitId, pos: number) => string | null; onPulse?: () => void; shut?: boolean; lit?: FruitId[]; pill?: AwnPill | null;
-  lorry?: preact.ComponentChildren; foot?: preact.ComponentChildren;
+  lorry?: preact.ComponentChildren; foot?: preact.ComponentChildren; night?: CrateNight; cleared?: number;
 }) {
   const pz = pulse(s);
   const chips = marketChips(s.event);
+  // the compartments still holding dice, numbered in the order they are cleared
+  let k = 0;
   return (
-    <div class={`dk-market ${shut ? 'shut' : ''}`}>
+    <div class={`dk-market ${shut ? 'shut' : ''} ${night !== undefined ? 'dk-night' : ''}`}>
       {/* how many are wanted today: one pill a fruit in a row of their own above the market, next to the customers who
           want them, each over its crate (the owner, 2026-12-14, PLAN-156). Each is a button that opens today's demand. */}
       <div class="dk-wants">
@@ -202,25 +274,30 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
       </div>
       <div class="dk-crates">
         {LANES.map((f) => {
-          const comps = crateComps(s, f, market, due);
+          const comps = crateComps(s, f, market, due).map((c) => {
+            const at = c.n + c.coming > 0 && night !== undefined ? k++ : -1;
+            // PLAN-164: a compartment cleared tonight holds nothing
+            const gone = at >= 0 && (night === 'done' || at < cleared);
+            return { ...c, at, gone, all: gone ? 0 : c.n + c.coming };
+          });
           const rows = comps.length > 2;
           const split = comps.length === 2;
-          const none = comps.every((c) => c.n + c.coming === 0);
+          const none = comps.every((c) => c.all === 0);
           return (
             <div class={`dk-crate ${f} ${split ? 'split' : ''} ${rows ? 'rows' : ''} ${none ? 'out' : ''} ${lit?.includes(f) ? 'need' : ''} c${Math.min(comps.length, 4)}`}>
               <div class="dk-comps">
                 {comps.map((c) => {
-                  const { pos, n, coming } = c;
-                  const all = n + coming;
+                  const { pos, coming, all, gone } = c;
+                  const n = gone ? 0 : c.n;
                   const ok = !shut && !!onPick && n > 0 && (!canPick || canPick(f, pos));
                   const cost = buyCost(s, p, f, pos);
                   const stage = shownColumn(s, f).find((x) => x.pos === pos)?.stage ?? 'fresh';
-                  const left = coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : n ? `${n} left${c.fresh || c.green ? '' : ', from an earlier day'}` : 'sold out';
+                  const left = gone ? 'cleared tonight' : coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : n ? `${n} left${c.fresh || c.green ? '' : ', from an earlier day'}` : 'sold out';
                   const no = shut ? 'The market opens in a moment' : !ok && n > 0 ? why?.(f, pos) ?? null : null;
-                  const word = compWord(s, c, split || rows);
+                  const word = compWord(s, gone ? { ...c, n: 0, coming: 0 } : c, split || rows);
                   return (
                     <button type="button" class={`dk-comp ${ok ? 'pick' : all > 0 ? 'lock' : 'none'} ${c.green ? 'green' : c.fresh || all === 0 ? 'new' : 'old'} ${n === 0 && coming > 0 ? 'due' : ''}`}
-                      data-a={`m-${f}-${pos}`} disabled={!ok} onClick={(e) => { e.stopPropagation(); if (ok) onPick!(f, pos); }}
+                      data-a={`m-${f}-${pos}`} data-clear={c.at >= 0 ? c.at : undefined} disabled={!ok} onClick={(e) => { e.stopPropagation(); if (ok) onPick!(f, pos); }}
                       aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${c.green ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}${ok ? '. Tap to buy one' : ''}`} title={no ?? undefined}>
                       <span class="dk-in" aria-hidden="true">
                         {(split || rows) && <i class="dk-lab">{word}</i>}
@@ -228,7 +305,7 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                         <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>×{all}</b><small>left</small></span>
                       </span>
                       <span class="dk-tag" aria-hidden="true">
-                        {all === 0 ? 'Sold out' : ok ? <><i class="dk-plus">+</i>${cost}</> : <>{!shut && <Lock />}${cost}</>}
+                        {gone ? 'Cleared' : all === 0 ? 'Sold out' : ok ? <><i class="dk-plus">+</i>${cost}</> : <>{!shut && <Lock />}${cost}</>}
                       </span>
                     </button>
                   );

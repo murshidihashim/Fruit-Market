@@ -12,7 +12,7 @@ import { lorryLoadOf, type GameState } from '../../../engine/game';
 import type { FarmerCard, FruitId, Stalls } from '../../../engine/data';
 import type { NightJuice } from '../../../engine/story';
 import { todaysLorry } from '../../boardModel';
-import { DeckBack, Gazette, LorryCard } from '../../cards';
+import { CalmCard, DeckBack, Gazette, LorryCard } from '../../cards';
 import { BEAT, isReduced } from '../../motion';
 import { MorningCard } from './MorningCard';
 import '../../diceMorning.css';
@@ -134,7 +134,8 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
     anim(q('.dm-notes-at'), [{ opacity: 0 }], 1, 'linear');
     for (const [d, at] of [['event', t.evDraw], ['lorry', t.loDraw]] as const) {
       const card = q(`.dm-tc[data-d="${d}"]`);
-      const pile = d === 'event' ? (m0.event ? q('.dm-pile[data-d="event"]') : null) : q('.dm-pile[data-d="lorry"]');
+      // PLAN-164: with events on, the Calm Day is drawn from the event deck too
+      const pile = d === 'event' ? (m0.events ? q('.dm-pile[data-d="event"]') : null) : q('.dm-pile[data-d="lorry"]');
       if (!card) continue;
       const a = card.getBoundingClientRect();
       const b = pile?.getBoundingClientRect();
@@ -223,12 +224,13 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
       <div class="dm-mid">
         <div class="dm-row">
           <div class="dm-tc" data-d="event">
-            {m.event ? (
+            {m.events ? (
               <>
                 {dealing && <div class="dm-back" aria-hidden="true"><DeckBack deck="event" /></div>}
-                <div class="dm-face"><Gazette event={m.event} eager /></div>
+                {/* PLAN-164 (the owner): a morning with no event (Day 1) draws the printed Calm Day card */}
+                <div class="dm-face">{m.event ? <Gazette event={m.event} eager /> : <CalmCard text={`${noEventWords(s)}. Nothing changes today.`} eager />}</div>
               </>
-            ) : <div class="dm-none"><b>{m.events ? 'Calm Day' : 'No events'}</b><span>{noEventWords(s)}</span></div>}
+            ) : <div class="dm-none"><b>No events</b><span>{noEventWords(s)}</span></div>}
           </div>
           <div class="dm-tc" data-d={m.lorry ? 'lorry' : 'none'}>
             {m.lorry

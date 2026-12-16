@@ -263,11 +263,11 @@
 .dk-crate.c4 > .dk-comps { gap: 1px; padding: 2px 3px 2px; }
 .dk-crate.c4 .dk-lab { padding: 1px 3px 2px; }
 .dk-crate.c4 .dk-tag { min-height: 24px; margin: 1px 2px 2px 0; }
-.dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, min(calc((100vh - 560px) * 0.27 - 28px), calc(100vh - 795px)), 96px); }
-.dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, min(calc((100vh - 600px) * 0.27 - 32px), calc(100vh - 810px)), 84px); }
+.dice-table.dz-buy:has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, min(calc((100vh - 560px) * 0.27 - 28px), calc(100vh - 795px)), 96px); }
+.dice-table.dz-buy:has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, min(calc((100vh - 600px) * 0.27 - 32px), calc(100vh - 810px)), 84px); }
 @supports (height: 100dvh) {
-  .dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, min(calc((100dvh - 560px) * 0.27 - 28px), calc(100dvh - 795px)), 96px); }
-  .dice-table.dz-buy:not(.ph-morning):has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, min(calc((100dvh - 600px) * 0.27 - 32px), calc(100dvh - 810px)), 84px); }
+  .dice-table.dz-buy:has(.dk-crate.c4) .dz-cust > .dp-row { --dp-art: clamp(34px, min(calc((100dvh - 560px) * 0.27 - 28px), calc(100dvh - 795px)), 96px); }
+  .dice-table.dz-buy:has(.dk-crate.c4) .dz-cust > .dp-row.tall { --dp-art: clamp(34px, min(calc((100dvh - 600px) * 0.27 - 32px), calc(100dvh - 810px)), 84px); }
 }
 /* While the lorry unloads on a phone (under 900px of height) the order's own frame stands a little lower. PLAN-162: the
    bands' room under the cards stays (the screen keeps its size as the market opens); PLAN-163: so do the crates. */

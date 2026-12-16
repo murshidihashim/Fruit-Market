@@ -9,11 +9,12 @@ import { FirstTimePopup, dismissFirstTime, firstTimeMoment, showFirstTime } from
 import { fx } from '../fx';
 import { HowTo } from '../HowTo';
 import { ReactButton, ReactionBubbles, ReactPicker, useMutes } from '../Reactions';
-import { DiceCustomers, buyLine } from '../diceBuy';
+import { DiceCustomers, NightCustomers, buyLine } from '../diceBuy';
 import { DiceBid, HeldStrip, bidLine } from '../diceOrder';
 import { PhaseBar } from '../dicePoster';
 import { useDiceRush } from '../diceRushShown';
-import { Street, Tomorrow } from '../table';
+import { Street, Tomorrow, walkIn, type ShelfNight } from '../table';
+import { walkTable, walkers } from '../tableModel';
 import { sellLine } from './panels/DiceDay';
 import { OrderStrip } from './panels/OrderPanel';
 import { Results } from './panels/Results';
@@ -59,18 +60,23 @@ export function StreetRows({ s, c }: { s: GameState; c: GameController }) {
  * full width, the step bar (one fixed height), then today's customers as poster cards. `me`: the stall whose rack the
  * cards' bands speak of (null: nobody's); `opening`, `mine`, `now`: as `buyLine`.
  */
-export function DiceBuyTop({ s, c, me, opening, mine, now }: { s: GameState; c: GameController; me: number | null; opening: boolean; mine: boolean; now: number | null }) {
+export function DiceBuyTop({ s, c, me, opening, mine, now, night }: { s: GameState; c: GameController; me: number | null; opening: boolean; mine: boolean; now: number | null;
+  /** PLAN-164: the night's slide (undefined by day): the night lies on this screen, and tomorrow's customers walk in */
+  night?: ShelfNight }) {
   const { viewer } = c;
   const shared = c.humans.length > 1;
-  const line = buyLine(s, viewer, { opening, mine, now, shared });
+  const dark = night !== undefined;
+  const line = dark ? { step: 'Night', text: 'The market is cleared · tomorrow\u2019s customers come', turn: false } : buyLine(s, viewer, { opening, mine, now, shared });
+  const row = dark ? { cards: walkers(s, viewer), ms: typeof night === 'number' ? night : night === 'done' ? 0 : null, walkIn } : undefined;
   return (
     <section class="dz-top" data-a="street">
-      <div class="dz-tm"><Tomorrow s={s} viewer={viewer} onTip={(x) => c.setTip(x)} /></div>
+      <div class="dz-tm"><Tomorrow s={s} viewer={viewer} onTip={(x) => c.setTip(x)} night={night} /></div>
       <PhaseBar step={line.step} text={line.text} turn={line.turn} />
       {/* PLAN-149: a standing order that is held, in one line, until its due day is over */}
       {!(s.phase === 'morning' && s.standing?.due === s.day) && <HeldStrip s={s} viewer={viewer} shared={shared} />}
       <div class="dz-body">
-        <DiceCustomers s={s} me={me} canPick={s.phase === 'buy' && me !== null && !opening && (mine || s.order.indexOf(me) > s.turn)} onScout={c.scout !== null && c.activeHuman ? c.pickWalkIn : undefined} />
+        {row ? <NightCustomers s={walkTable(s)} night={row} />
+          : <DiceCustomers s={s} me={me} canPick={s.phase === 'buy' && me !== null && !opening && (mine || s.order.indexOf(me) > s.turn)} onScout={c.scout !== null && c.activeHuman ? c.pickWalkIn : undefined} />}
       </div>
     </section>
   );

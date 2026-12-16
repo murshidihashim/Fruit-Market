@@ -4269,6 +4269,31 @@
       "reports": [
         "REP-191"
       ]
+    },
+    {
+      "id": "DEC-172",
+      "title": "Day 1 draws the Calm Day card; the Dice Market's night clears the market on the buying screen",
+      "question": "How Day 1's morning and the night look in the Dice Market",
+      "choice": "A printed Calm Day card is drawn and turned over on a morning with no event. The night keeps the buying screen: the market closes, its leftover dice are cleared crate by crate within the night's slide, tomorrow's customers walk in, and the morning's cards are dealt over the same screen (the start values of the owner's night extract).",
+      "rationale": "Owner: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\", after \"change the night falls animation to use the current wholesale market ... just show the fruit being cleared, this market should flow naturally to the wholesale markets players see during the buying day\". The rules already clear the market every night (marketCarry false), so the picture now shows what happens.",
+      "impact": {
+        "player": "Day 1 shows a real card; the night and the morning no longer change screens before buying.",
+        "technical": "Game.tsx (diceNow night, morning keeps the market and the bar's room), diceBuy.tsx (useClearing, Cleared crates, NightCustomers, CLEAR), table.tsx, tableParts.tsx, dicePoster.tsx (walking cards), animator.tsx (fadeAway), cards.tsx CalmCard, DiceMorning.tsx, dice.css, diceBuy.css, ticket-ui.css. tests/plan164.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-164), building and publishing.",
+        "date": "2026-12-16"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-164",
+      "reviewTrigger": "The owner's phone after publishing.",
+      "reports": [
+        "REP-192"
+      ]
     }
   ],
   "history": [
@@ -6179,6 +6204,10 @@
     {
       "at": "2026-12-16 07:08",
       "text": "PLAN-163 (DEC-171) delivery: verified. verify passes (1,987 tests) and three browser runs pass; the performance budget is left to the CI run."
+    },
+    {
+      "at": "2026-12-16 08:05",
+      "text": "Owner: \"fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live\". PLAN-164 (DEC-172) approved, building and publishing, and implemented: Day 1 draws a printed Calm Day card; the Dice Market's night plays on the buying screen with the market cleared crate by crate (the night extract's start values). Release 1.51.0 to carry PLAN-163 and PLAN-164."
     }
   ]
 }
