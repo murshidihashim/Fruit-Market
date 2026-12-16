@@ -4319,6 +4319,31 @@
       "reports": [
         "REP-193"
       ]
+    },
+    {
+      "id": "DEC-174",
+      "title": "The Dice Market's evening lies on the night's screen",
+      "question": "What shows between Continue to the evening and the morning's cards",
+      "choice": "The buying screen with the market closed, as at night; no stalls' list. The settled board fades away once, as the evening comes.",
+      "rationale": "Owner: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\". The stalls' list belonged to the standard game's evening; in the Dice Market the stalls are a sheet from the top bar.",
+      "impact": {
+        "player": "The day fades straight into the night.",
+        "technical": "Game.tsx diceNow (evening as night), tableParts.tsx (Evening line), beatPlayer.ts (fade as the evening comes), animator.tsx fadeAway (one at a time). Test in tests/plan164.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-166). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-166",
+      "reviewTrigger": "The owner's phone; publishing.",
+      "reports": [
+        "REP-194"
+      ]
     }
   ],
   "history": [
@@ -6249,6 +6274,10 @@
     {
       "at": "2026-12-16 10:07",
       "text": "PLAN-165 (DEC-173) delivery: verified. verify passes (1,993 tests) and three browser runs pass; the full online run and performance budget are left to CI."
+    },
+    {
+      "at": "2026-12-16 10:36",
+      "text": "Owner: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\". PLAN-166 (DEC-174) approved, implemented and verified: the Dice Market's evening lies on the night's screen, no stalls' list; verify passes (1,994 tests) and four browser runs pass."
     }
   ]
 }

@@ -602,9 +602,11 @@ export const NIGHT = A.BEAT.night;
 
 /** PLAN-164 (the owner): a Dice Market's night lies on the buying screen; the screen before it (the settled day, or
  *  the evening) fades away over it as dusk falls: a still picture of it, which nothing can be tapped through. */
-function fadeAway(ms: number): void {
+export function fadeAway(ms: number): void {
   if (typeof document === 'undefined' || typeof document.querySelector !== 'function' || A.isReduced()) return;
-  const was = document.querySelector<HTMLElement>('#app .game');
+  // (PLAN-166: one fade at a time; the evening's, when it came first, is already playing)
+  if (document.querySelector('#app .night-away')) return;
+  const was = document.querySelector<HTMLElement>('#app .game:not(.night-away)');
   if (!was?.parentElement || typeof was.animate !== 'function') return;
   const pic = was.cloneNode(true) as HTMLElement;
   pic.classList.add('night-away');

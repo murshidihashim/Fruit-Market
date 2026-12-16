@@ -9,7 +9,7 @@ import { holdStock } from '../stockShown';
 import { holdRush } from '../rushShown';
 import { holdBuyer } from '../tableShown';
 import { offerArrive, offerComing, offerLeave } from './diceOfferIn';
-import { arrive, arriving, bellRings, dealsOf, delivery, holdArrival, holdDeals, holdDelivery, moves, nightfall, reveal, tieAnswer, tieFrom, tiePlayed, type BellShow, type NightSlide } from './animator';
+import { NIGHT, arrive, arriving, bellRings, dealsOf, delivery, fadeAway, holdArrival, holdDeals, holdDelivery, moves, nightfall, reveal, tieAnswer, tieFrom, tiePlayed, type BellShow, type NightSlide } from './animator';
 import { bidsTurned, firstToken, holdBack, holdFirstToken, rowAppears, type OrderShow } from './dayBeats';
 import { playDiceRush } from './diceRush';
 import type { ShowState } from './rush';
@@ -150,6 +150,9 @@ export async function playBeat(prev: GameState, next: GameState, kind: StepKind,
   // PLAN-162: a Dice Market's buying turning into the Offer step: the market fades before the Offer step is drawn, and
   // the customer cards carry over once it is (their first frame held where they stood, before it is painted).
   const offer = offerComing(prev, next) ? await offerLeave() : null;
+  // PLAN-166: a Dice Market's settled day turning into its evening: the evening lies on the night's screen, and the
+  // settled board fades away over it (the night then goes on from there)
+  if (diceOn(next.config) && prev.phase === 'reveal' && next.phase === 'evening') fadeAway(A.held(NIGHT.dusk));
   const held = holdFor(prev, next, kind, ui);
   commit();
   const carried = offer ? offerArrive(offer) : null;

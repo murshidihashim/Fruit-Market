@@ -137,7 +137,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
         again={c.eventInfo} onClose={() => c.setEventInfo(false)} onDeal={setDealing} />}
       {online && <NetStrips c={c} />}
       {d.bid ? <DiceBidTop s={s} c={c} seat={t.orderSeat} ordering={t.ordering} />
-        : d.buying ? <DiceBuyTop s={s} c={c} me={d.me} opening={d.opening} mine={d.mine} now={d.now} night={d.night ? c.nightSlide : undefined} /> : t.dice ? <DiceSellTop s={s} c={c} /> : <StreetRows s={s} c={c} />}
+        : d.buying ? <DiceBuyTop s={s} c={c} me={d.me} opening={d.opening} mine={d.mine} now={d.now} night={d.night ? (c.night ? c.nightSlide : null) : undefined} /> : t.dice ? <DiceSellTop s={s} c={c} /> : <StreetRows s={s} c={c} />}
       <div class={`centre ${mid ? 'covered' : ''}`} ref={sheet.centre}>
         {/* Dice Market 2.0: from the Offer step to the end of the rush the customers' board lies here */}
         {d.bid ? <DiceBidBoard s={s} c={c} seat={t.orderSeat} ordering={t.ordering} /> : t.dice ? <DiceDay s={s} c={c} /> : market(s, c, t, d.opening)}
@@ -188,7 +188,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
 function market(s: GameState, c: GameController, t: Layout, opening: boolean) {
   const { busy, viewer } = c;
   return (
-    <Market s={s} p={viewer} lorry={t.lorryHere} mover={busy ? c.mover : null} opening={opening} night={diceOn(s.config) && c.night ? c.nightSlide : undefined}
+    <Market s={s} p={viewer} lorry={t.lorryHere} mover={busy ? c.mover : null} opening={opening} night={diceOn(s.config) && (c.night || s.phase === 'evening') ? (c.night ? c.nightSlide : null) : undefined}
       note={s.phase === 'evening' && c.activeHuman && !t.eveningChoices && !c.night ? eveningNote(s, t.evP) : undefined}
       onPick={s.phase === 'buy' && c.activeHuman && !c.handoffDue && (!busy || c.ownBeat) ? c.pickMarket : undefined}
       canPick={(f, pos) => c.freeFruit !== null || !canBuy(s, c.active, f, pos)}
@@ -227,7 +227,9 @@ function diceNow(s: GameState, c: GameController, t: Layout): DiceNow {
   const bid = on && !c.night && t.orderUp;
   // PLAN-164 (the owner, 2026-12-16): "this market should flow naturally to the wholesale markets players see during
   // the buying day": the night lies on the buying screen, so the screen stays still from dusk to the last purchase
-  const night = on && c.night;
+  // PLAN-166 (the owner): "dont show the rival stalls thingy after pressing continue to next evening and before the new
+  // event and lorry cards are drawn": the evening lies on the same screen as the night (no stalls' row)
+  const night = on && (c.night || s.phase === 'evening');
   const buying = on && !bid && (night || s.phase === 'morning' || s.phase === 'order' || s.phase === 'buy');
   // the selling steps and the bid: the board draws the customers, your rack and the main button itself
   if (!buying) return { on, bid, buying, night: false, opening: false, mine: false, now: null, me: null, noRow: on && (t.dice || bid), noRack: on && (t.dice || bid) };

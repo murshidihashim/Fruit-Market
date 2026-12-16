@@ -1,0 +1,67 @@
+{
+  "id": "PLAN-166",
+  "title": "Dice Market: no stalls' list between Continue to the evening and the morning's cards",
+  "problem": "After Continue to the evening the Dice Market showed the evening screen for a moment: the standard stalls' list (in buying order, tap a rival) over the market, then the night faded in from it. Owner: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\".",
+  "scope": [
+    "A Dice Market evening lies on the night's screen (the buying screen, the market closed, Evening on the step bar; no stalls' list); an evening choice sheet still comes over the market",
+    "The settled board fades away as the evening comes (one fade, not a second one at night)"
+  ],
+  "exclusions": [
+    "Any rule change; rules version stays 20",
+    "The stalls stay a sheet from the top bar's rank and cash",
+    "Publishing (not asked yet)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Evening on the night's screen; one fade (tests/plan164.test.ts PLAN-166 case)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-16 10:36: 1,994 tests in 169 files, lint, types, build, records check pass"
+    },
+    {
+      "id": "T2",
+      "text": "Built game, Continue to the evening at 390x844, frames every 40 ms",
+      "result": "PASS",
+      "evidence": "the settled board fades straight into the Evening and Night screen; no stalls' list in any frame; no page errors. Picture reports/img/REP-194-evening.png"
+    },
+    {
+      "id": "T3",
+      "text": "Browser runs: Dice Market, a solo game, the phone hand-over, the league",
+      "result": "PASS",
+      "evidence": "2026-12-16 10:36: scripts/e2e-dice.cjs, smoke.cjs (3 rivals), e2e-phone.cjs, e2e-league.cjs all exit 0"
+    },
+    {
+      "id": "T4",
+      "text": "Play by a person, the owner's phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\". Building approved; publishing not yet asked.",
+    "date": "2026-12-16"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.0)",
+  "reports": [
+    "REP-194"
+  ],
+  "decisions": [
+    "DEC-174"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "The Dice Market's evening lies on the night's screen"
+    ],
+    "fixed": [
+      "No stalls' list flashes up after Continue to the evening"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "After Continue to the evening the day fades straight into the night, with no list of stalls in between"
+  ],
+  "release": "unreleased"
+}

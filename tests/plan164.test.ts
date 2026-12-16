@@ -67,3 +67,12 @@ describe('PLAN-164: the night on the buying screen', () => {
     expect(read('src/ui/game/animator.tsx')).toContain('if (diceOn(g.config)) fadeAway(A.held(NIGHT.dusk));');
   });
 });
+
+describe('PLAN-166: no stalls\' row between Continue to the evening and the morning\'s cards', () => {
+  it('a Dice Market evening lies on the night\'s screen, and the settled board fades away as it comes', () => {
+    const g = read('src/ui/Game.tsx');
+    expect(g).toContain("const night = on && (c.night || s.phase === 'evening');");
+    expect(read('src/ui/game/beatPlayer.ts')).toContain("if (diceOn(next.config) && prev.phase === 'reveal' && next.phase === 'evening') fadeAway(A.held(NIGHT.dusk));");
+    expect(read('src/ui/game/animator.tsx')).toContain("if (document.querySelector('#app .night-away')) return;");
+  });
+});
