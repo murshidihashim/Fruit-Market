@@ -1150,14 +1150,17 @@
     },
     {
       "version": "1.52.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-167"
       ],
       "notes": [
         "Play the Dice Market with friends online: Play with friends on the home screen opens a private room with a code and an invite link; the host can add computers",
         "Online play needs this version: update the app (or refresh the page) to join a room"
-      ]
+      ],
+      "date": "2026-12-16",
+      "commit": "cf0051b",
+      "tagged": true
     }
   ]
 }

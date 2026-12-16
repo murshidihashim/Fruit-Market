@@ -4363,7 +4363,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-167). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-167",
       "reviewTrigger": "Play by people on two phones; publishing.",
       "reports": [
@@ -6327,6 +6327,10 @@
     {
       "at": "2026-12-16 12:54",
       "text": "Owner, 2026-12-16: \"push it live\". Release candidate 1.52.0 (PLAN-167) prepared: pull request to main, CI, merge, Deploy LIVE game."
+    },
+    {
+      "at": "2026-12-16 13:30",
+      "text": "Release 1.52.0 published (PLAN-167, DEC-175): PR #63 merged as cf0051b, Deploy LIVE game run 76 success, tagged v1.52.0. Live checked: Play with friends on the Dice home opens the Dice room page, no page errors; POST /api/rooms?dice=1 answers with a room code. Play by people NOT RUN."
     }
   ]
 }
