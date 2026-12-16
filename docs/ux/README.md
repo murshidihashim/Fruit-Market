@@ -115,9 +115,12 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/eve
   the standing order stay the same time (1.3 s each, so Devi Bloom, who had no offers, no longer flashes past). The
   rush now takes about 7.5 s against the game's 6.6 s. Edit · the label (none, shown), the customer being settled (six
   ways, the game's included), how far the box lifts, the pace (even, or the game's).
-- The losing tags (why a stall lost a customer, `LOST_TAG` in `src/ui/diceSell.tsx`, checked in the rules' order):
-  Fewer dice (short: Fewer), Higher price (Dearer), Less fresh (Staler), Haggler, Later buyer (Later); and Too dear
-  (Dear) when none of the stall's dice is cheap enough for the customer. A stall that offered alone has no tag.
+- The losing tags (why a stall's dice went back, `LOST_TAG` in `src/ui/diceSell.tsx`). In the Dice Market today a
+  customer takes dice one by one from every stall (since PLAN-150): the cheapest first, then the freshest, then the
+  Haggler, then the earlier buyer. So a losing stall sees Higher price (short: Dearer), Less fresh (Staler), Haggler or
+  Later buyer (Later); and Too dear (Dear) when none of its dice is cheap enough for the customer. A sixth tag, Fewer
+  dice (Fewer), belongs to the older rule where one stall sold the whole card (the stall offering more dice won); it
+  cannot show in the Dice Market today.
 - `rush-current.mp4`: how the game plays it today (about 9 seconds, from just before the tap).
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/rush-extract.ts`
