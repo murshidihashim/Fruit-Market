@@ -1164,13 +1164,16 @@
     },
     {
       "version": "1.52.1",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-168"
       ],
       "notes": [
         "Cleaner lines, corners and colours across the Dice Market; the morning's cards stand out on the dark cloth"
-      ]
+      ],
+      "date": "2026-12-16",
+      "commit": "371038c",
+      "tagged": true
     }
   ]
 }

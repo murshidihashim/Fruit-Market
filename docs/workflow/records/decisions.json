@@ -4388,7 +4388,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-168). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-168",
       "reviewTrigger": "The owner's look on a phone; publishing.",
       "reports": [
@@ -6372,6 +6372,10 @@
     {
       "at": "2026-12-16 19:25",
       "text": "Owner, 2026-12-16: \"push it except dor the card fade edge\". The card row's edge fade is removed (dicePoster.css; tests/plan168 now checks it stays out); DEC-176's choice holds otherwise. Release 1.52.1 prepared (PLAN-168); publishing approved by the same message."
+    },
+    {
+      "at": "2026-12-16 20:03",
+      "text": "Release 1.52.1 published (PLAN-168, DEC-176): PR #64 merged as 371038c, Deploy LIVE game run 77 success, tagged v1.52.1. Live checked: palette served in OKLCH, see-through line inks and the light walk-in line present, no card-row fade, Dice home and set-up open with no page errors. Owner's phone NOT RUN."
     }
   ]
 }

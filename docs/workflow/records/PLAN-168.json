@@ -50,7 +50,7 @@
     "evidence": "Owner, 2026-12-16: \"apply this for all the ui/ux within dice market\" (the ten UI craft rules now in CLAUDE.md: nested corners, alpha borders, OKLCH palettes and gradients, icon strokes, carousel edges, icon swaps, dark depth, dvh, product shots).",
     "date": "2026-12-16"
   },
-  "delivery": "verified",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.0)",
   "reports": [
     "REP-197"
