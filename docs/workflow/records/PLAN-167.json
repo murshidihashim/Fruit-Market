@@ -21,20 +21,20 @@
     {
       "id": "T1",
       "text": "Server: a Dice room starts a Dice Market game for 2 to 6 stalls, plays it to the end with computers, keeps asking prices secret until every price is in",
-      "result": "NOT RUN",
-      "evidence": "not started"
+      "result": "PASS",
+      "evidence": "tests/plan167.test.ts (7 tests): 2 people with 0, 1 and 4 computers play to the end; no rival price or rack in any view; prices made on an earlier view of the same Price step count; grace period and take-over; old protocol told to update; match record only when everyone shares, passes cleanRecord, no names, code or tokens. npm run verify 2026-12-16: 2,001 tests in 170 files, lint, types, build, records check pass"
     },
     {
       "id": "T2",
       "text": "Browser: two phones open and join a room, play a Dice match to the end; leak check 0; a refresh rejoins",
-      "result": "NOT RUN",
-      "evidence": "not started"
+      "result": "PASS",
+      "evidence": "scripts/e2e-dice-online.cjs: two browsers and a computer play the 7 days (15 to 20 dice bought and 9 to 17 offered by each person), 80 price frames and 448 rack frames checked, leaks 0, a refresh on day 2 rejoins, rematch starts, Back to your room from the Dice home returns to the game, no page errors"
     },
     {
       "id": "T3",
       "text": "npm run verify and npm run test:e2e (Classic online runs included)",
-      "result": "NOT RUN",
-      "evidence": "not started"
+      "result": "PASS",
+      "evidence": "node scripts/e2e.mjs 2026-12-16 12:47: E2E OK (Dice home, solo, league, phone hand-over, speed budget longest task 143 ms of 200, online match leaks 0, quick match, Dice room leaks 0, public room leaks 0, sprint, four players, rejoin, quick match of 4 leaks 0)"
     },
     {
       "id": "T4",
@@ -48,17 +48,23 @@
     "evidence": "Owner, 2026-12-16: \"ok now lets build the option to play on a private room\"; answers: computers \"Yes, host can add\", joining \"Code and invite link\", match records \"Yes, same as Classic\".",
     "date": "2026-12-16"
   },
-  "delivery": "in progress",
+  "delivery": "verified",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.1)",
   "reports": [
-    "REP-195"
+    "REP-195",
+    "REP-196"
   ],
-  "decisions": [],
+  "decisions": [
+    "DEC-175"
+  ],
   "changes": {
     "added": [
-      "Dice Market private rooms: play with friends online"
+      "Dice Market private rooms: Play with friends on the Dice home, with a code or an invite link; computers in the stalls the host adds them to",
+      "Online Dice Market games are kept as nameless match records when everyone shares game data"
     ],
-    "changed": [],
+    "changed": [
+      "Online play needs this version (protocol 6)"
+    ],
     "fixed": [],
     "removed": []
   },
