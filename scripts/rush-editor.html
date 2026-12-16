@@ -60,17 +60,21 @@
     ['offersIn', 'Every price is turned over', "The stalls' dice and prices under each card", 'pick', 'There at once (game today)', ['There at once (game today)', 'Fade in', 'Drop in from the card']],
     ['offersMs', 'Every price is turned over', 'Over (ms)', 'ms', 250, 0, 2000, 10],
     ['prices', 'Every price is turned over', 'A moment to read the prices (ms)', 'ms', R.prices, 0, 5000, 10],
-    ['focus', 'Each customer', 'The customer being settled', 'pick', 'A ring round the card (game today)', ['A ring round the card (game today)', 'Ring, and the card lifts', 'Ring, and the other cards dim', 'Ring, lift and dim']],
+    ['label', 'Each customer', 'The "Settling now" label on the box under the card', 'pick', 'None (owner)', ['None (owner)', 'Shown (game today)']],
+    ['focus', 'Each customer', 'The customer being settled', 'pick', 'Ring, and the box under the card lifts (owner)', ['Ring, and the box under the card lifts (owner)', 'The box under the card lifts, no ring', 'A ring round the card (game today)', 'Ring, and the card lifts', 'Ring, and the other cards dim', 'Ring, the box lifts and the others dim']],
     ['focusMs', 'Each customer', 'The lift or dim takes (ms)', 'ms', 200, 0, 2000, 10],
+    ['liftPx', 'Each customer', 'The box lifts by (px)', 'px', 6, 0, 20, 1],
     ['settleWait', 'Each customer', 'The result shows after the ring (ms; game: at once)', 'ms', 0, 0, 2000, 10],
     ['result', 'Each customer', 'The result (SOLD, what was paid, Whole card)', 'pick', 'Pops in (game today)', ['Pops in (game today)', 'Slides down from the card', 'Fades in', 'Stamps down (big, then settles)', 'Simply there']],
     ['resultMs', 'Each customer', 'Over (ms)', 'ms', G.pop, 0, 2000, 10],
     ['resultEase', 'Each customer', 'Movement', 'pick', 'Game: pop (slows at the end)', easeNames],
     ['losers', 'Each customer', "The other stalls' tags (why they lost)", 'pick', 'With the result (game today)', ['With the result (game today)', 'One after another, after the result']],
     ['loserGap', 'Each customer', 'Gap between two tags (ms)', 'ms', 200, 0, 2000, 10],
-    ['customer', 'Each customer', 'A customer with offers stays (ms)', 'ms', R.customer, 0, 5000, 10],
-    ['empty', 'Each customer', 'A customer nobody offered to stays (ms)', 'ms', R.empty, 0, 5000, 10],
-    ['order', 'The standing order', 'The order stays (ms; game: as a customer)', 'ms', R.customer, 0, 5000, 10],
+    ['pace', 'Each customer', 'Pace', 'pick', 'Even: every customer and the order stay the same time (owner)', ['Even: every customer and the order stay the same time (owner)', 'As the game today: a customer nobody offered to goes quickly']],
+    ['even', 'Each customer', 'Even pace: each customer and the order stay (ms)', 'ms', R.customer, 0, 5000, 10],
+    ['customer', 'Each customer', 'Game pace: a customer with offers stays (ms)', 'ms', R.customer, 0, 5000, 10],
+    ['empty', 'Each customer', 'Game pace: a customer nobody offered to stays (ms)', 'ms', R.empty, 0, 5000, 10],
+    ['order', 'The standing order', 'Game pace: the order stays (ms; game: as a customer)', 'ms', R.customer, 0, 5000, 10],
     ['coin', 'Your cash', 'When you are paid', 'pick', 'The total at the top counts up (game today)', ['The total at the top counts up (game today)', 'A coin flies to the total, then it counts up', 'The total simply changes']],
     ['coinMs', 'Your cash', "The coin's flight (ms)", 'ms', G.coin, 0, 2000, 10],
     ['countStep', 'Your cash', 'Counting up: one step (ms; up to 10 steps)', 'ms', G.countStep, 0, 300, 5],
@@ -80,7 +84,7 @@
     ['rowGap', 'The day is settled', 'Gap between two rows (ms; row by row)', 'ms', 120, 0, 1000, 10],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.rush.1';
+  const KEY = 'mx.rush.2';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
   // which customers had no offer (their zone has no result in the screen where they are settled)
@@ -104,9 +108,10 @@
     t.first = t.turned + Math.max(revealTime(), cfg.offersIn.startsWith('There') ? 0 : cfg.offersMs) + cfg.prices;
     t.customers = [];
     let at = t.first;
-    S.customers.forEach((_, i) => { t.customers.push(at); at += emptyAt[i] ? cfg.empty : cfg.customer; });
+    const even = cfg.pace.startsWith('Even');
+    S.customers.forEach((_, i) => { t.customers.push(at); at += even ? cfg.even : emptyAt[i] ? cfg.empty : cfg.customer; });
     t.order = S.order ? at : null;
-    if (S.order) at += cfg.order;
+    if (S.order) at += even ? cfg.even : cfg.order;
     t.done = at + cfg.end;
     return t;
   };
@@ -134,7 +139,7 @@
     save();
   };
   const panel = document.querySelector('.mx-panel');
-  const unit = (f) => (f[3] === 'ms' ? ' ms' : '');
+  const unit = (f) => (f[3] === 'ms' ? ' ms' : f[3] === 'px' ? ' px' : '');
   const said = () => {
     const t = timeline();
     return `The rush takes ${(t.done / 1000).toFixed(2)} s from Lock prices to the standings (the first customer at ${(t.first / 1000).toFixed(2)} s). The game today: ${(G.at.done / 1000).toFixed(2)} s.`;
@@ -208,8 +213,12 @@
     show(sc);
     const zone = q('.sl-z.rush.now');
     const col = q('.sl-cards .dp-col.now') || zone?.closest('.dp-col') || null;
-    const lift = cfg.focus.includes('lift'), dim = cfg.focus.includes('dim');
+    const f = cfg.focus;
+    const lift = f === 'Ring, and the card lifts', boxLift = f.includes('box'), dim = f.includes('dim');
+    if (f.includes('no ring')) { qa('.dp-col.now, .sl-z.rush.now').forEach((x) => { x.style.outline = 'none'; x.style.boxShadow = 'none'; }); }
+    if (cfg.label.startsWith('None')) qa('.sl-now').forEach((x) => x.remove());
     if (lift && col) anim(col, [{ transform: 'none' }, { transform: 'translateY(-6px) scale(1.03)' }], cfg.focusMs, 'ease-out', 'forwards');
+    if (boxLift && zone) anim(zone, [{ transform: 'none', boxShadow: '0 0 0 rgb(0 0 0 / 0)' }, { transform: `translateY(-${cfg.liftPx}px)`, boxShadow: `0 ${cfg.liftPx}px 0 rgb(0 0 0 / 0.22)` }], cfg.focusMs, 'ease-out', 'forwards');
     if (dim) qa('.sl-cards .dp-col:not(.now)').forEach((c) => anim(c, [{ opacity: 1 }, { opacity: 0.45 }], cfg.focusMs, 'ease-out', 'forwards'));
     if (!zone) return;
     const parts = Array.from(zone.querySelectorAll(':scope > *, :scope > .sl-sold > *'));

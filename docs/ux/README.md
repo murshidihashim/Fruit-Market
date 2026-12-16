@@ -109,6 +109,15 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/eve
   Changing the real game still needs an approved plan.
 - Seen while recording: for one frame at the start of the rush (about 0.9 s after the tap) the game shows the finished
   day before the rush begins. It is a small flicker in the game today; it is not in the copy.
+- Then (owner, 2026-12-16: "theres no need for the \"settling now\" text box, just lify the text box, make the speed
+  even so that its easier for us humans to understand what is happening"): new start values. The "Settling now" label
+  is gone; the box under the card being settled lifts (6 px, with a soft shadow), the ring stays; every customer and
+  the standing order stay the same time (1.3 s each, so Devi Bloom, who had no offers, no longer flashes past). The
+  rush now takes about 7.5 s against the game's 6.6 s. Edit · the label (none, shown), the customer being settled (six
+  ways, the game's included), how far the box lifts, the pace (even, or the game's).
+- The losing tags (why a stall lost a customer, `LOST_TAG` in `src/ui/diceSell.tsx`, checked in the rules' order):
+  Fewer dice (short: Fewer), Higher price (Dearer), Less fresh (Staler), Haggler, Later buyer (Later); and Too dear
+  (Dear) when none of the stall's dice is cheap enough for the customer. A stall that offered alone has no tag.
 - `rush-current.mp4`: how the game plays it today (about 9 seconds, from just before the tap).
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/rush-extract.ts`
