@@ -88,3 +88,28 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buy
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/evening-extract.ts`
 (the editor itself is `scripts/evening-editor.html`).
+
+# Rush animation (from Lock prices until the day's standings)
+
+- `rush-animation.html`: the rush of Day 5 (owner, 2026-12-16: "extract the animation during the rush phase, i want
+  to improve this"), version 1.52.1 plus the no-stars changes waiting to be published (PLAN-169), phone size. On the
+  Price step you have priced one blueberry for Rara Jenab and have three watermelons on your standing order; Lock
+  prices is tapped. "Waiting for Uncle Benny, Ah Chen" while the computers price; every price is turned over (the price
+  table, and each stall's dice and price under each customer); the customers are settled one at a time with a ring round
+  the card (Rara Jenab buys from Ah Chen, cash only; Devi Bloom had no offers; the Hotel Chef buys a whole card from
+  Uncle Benny, +1 favour card); your standing order is settled last (+$30, the $3 stake back, +1 favour card) and your
+  cash counts up from $11 to $44; then the day's standings and Continue to the evening. The screens are copied from the
+  game; the moves between them use the game's own timings (`DICE_RUSH` in `src/ui/game/diceRush.ts`, the result's pop,
+  the cash count). **Replay** plays it (tapping the copied Lock prices plays it too; Settle all goes to the end),
+  **Watch slowly** plays it four times slower, **Edit** changes timings and choices (each start value is the game's
+  today; the panel shows the total time against the game's 6.6 seconds), **Copy my settings** copies them to send back.
+  Choices to try: how the prices are turned over (at once, flipped together, stall by stall, one by one), how the
+  offers appear, how the customer being settled stands out (ring, lift, the others dimmed), how the result arrives
+  (pop, slide, fade, stamp), the losers' tags one after another, a coin flying to your cash, how the standings arrive.
+  Changing the real game still needs an approved plan.
+- Seen while recording: for one frame at the start of the rush (about 0.9 s after the tap) the game shows the finished
+  day before the rush begins. It is a small flicker in the game today; it is not in the copy.
+- `rush-current.mp4`: how the game plays it today (about 9 seconds, from just before the tap).
+
+Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/rush-extract.ts`
+(the editor itself is `scripts/rush-editor.html`).
