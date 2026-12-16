@@ -3,14 +3,14 @@
 .dh { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 .home.hm.jh .dh-top { justify-content: space-between; }
 .home.hm.jh .dh-rest { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
-.home.hm.jh .dh-rec { align-self: flex-start; margin: 0; padding: 4px 8px; border: 2px solid var(--j-ink); background: var(--j-paper); font: 800 0.8125rem/1.2 var(--f-label); color: var(--j-ink); }
+.home.hm.jh .dh-rec { align-self: flex-start; margin: 0; padding: 4px 8px; border: 2px solid var(--x-line); background: var(--j-paper); font: 800 0.8125rem/1.2 var(--f-label); color: var(--j-ink); }
 .home.hm.jh .dh-tag { margin: 0; font: 600 0.9375rem/1.35 var(--f-label); color: var(--j-ink); }
 .home.hm.jh .dh-ways { display: flex; flex-direction: column; gap: 10px; }
 .home.hm.jh .dh-way {
   min-height: 68px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; text-align: left;
-  background: var(--j-paper); color: var(--j-ink); box-shadow: inset 0 0 0 3px var(--j-ink), 0 5px 0 var(--j-ink);
+  background: var(--j-paper); color: var(--j-ink); box-shadow: inset 0 0 0 3px var(--x-line), 0 5px 0 var(--j-ink);
 }
-.home.hm.jh .dh-way:active, .home.hm.jh .dh-classic:active { transform: translateY(3px); box-shadow: inset 0 0 0 3px var(--j-ink), 0 2px 0 var(--j-ink); }
+.home.hm.jh .dh-way:active, .home.hm.jh .dh-classic:active { transform: translateY(3px); box-shadow: inset 0 0 0 3px var(--x-line), 0 2px 0 var(--j-ink); }
 .home.hm.jh .dh-computer { background: var(--j-yel); }
 .home.hm.jh .dh-wt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .home.hm.jh .dh-wt b { font: 400 1.375rem/1 var(--f-display); text-transform: uppercase; }
@@ -18,7 +18,7 @@
 .home.hm.jh .dh-faces { flex: none; display: flex; gap: 2px; }
 .home.hm.jh .dh-classic {
   align-self: center; margin-top: 10px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 14px;
-  background: var(--j-tint); color: var(--j-ink); box-shadow: inset 0 0 0 2px var(--j-ink), 0 4px 0 var(--j-ink); text-align: left;
+  background: var(--j-tint); color: var(--j-ink); box-shadow: inset 0 0 0 2px var(--x-line), 0 4px 0 var(--j-ink); text-align: left;
 }
 .home.hm.jh .dh-classic span { display: flex; flex-direction: column; gap: 2px; }
 .home.hm.jh .dh-classic b { font: 800 0.875rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }

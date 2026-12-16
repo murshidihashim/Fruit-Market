@@ -1,0 +1,72 @@
+{
+  "id": "PLAN-168",
+  "title": "Dice Market: the owner's UI craft rules on every Dice screen",
+  "problem": "The owner set ten UI craft rules (CLAUDE.md, UI craft) and asked for them on all of the Dice Market's screens. Several Dice screens break them: solid-colour rules and outlines, nested corners that do not follow the outer radius, gradients and colour mixes in sRGB, vh in the card-size sums, side-scrolling rows with hard edges.",
+  "scope": [
+    "The palette is written in OKLCH (palette.css generated as oklch() values from the same colours: no visible change anywhere)",
+    "Dice screens (the dice*.css sheets and the Dice home): outlines and rules drawn in alpha ink over any background; borders that carry a colour meaning (a stall's colour, a fruit, a highlight) keep their colour",
+    "Nested corners: inner radius = outer radius minus the padding, checked in the browser on every Dice screen",
+    "Gradients and colour mixes in OKLCH; dvh in place of vh",
+    "Icons beside text: stroke weight matched to the text; an icon on its way out of a swap blurs 4px",
+    "Side-scrolling rows (customers' cards, buying order, stalls strip): soft edges on the side that has more, with the mask from the rule",
+    "Dark surfaces: depth from lighter surfaces, not shadows",
+    "Product shots on white: mix-blend-mode multiply (where there are any)",
+    "Tests that keep the rules: a check over the Dice sheets, and a browser audit of nested corners"
+  ],
+  "exclusions": [
+    "Classic screens (their own sheets) except the palette notation",
+    "Any rule, layout or wording change",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Rule checks over the Dice sheets pass (tests/plan168.test.ts)",
+      "result": "PASS",
+      "evidence": "tests/plan168.test.ts, 7 tests pass (REP-197)"
+    },
+    {
+      "id": "T2",
+      "text": "Browser audit: no nested-corner misfit on the Dice screens; screens still fit without scrolling where they did",
+      "result": "PASS",
+      "evidence": "11 Dice screens at 390x844: nested-corner misfits 6 before, 0 after; element boxes match the old build on 10 screens, set-up within run-to-run noise (REP-197)"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify and the browser suite",
+      "result": "PASS",
+      "evidence": "npm run verify PASS (2,009 tests, 171 files). Browser suite: all steps pass; the solo playthrough re-run passes after the contrast checker learned oklch(); speed budget 1 of 2 runs OK on both the old and the new build on this machine (REP-197)"
+    },
+    {
+      "id": "T4",
+      "text": "The owner's phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"apply this for all the ui/ux within dice market\" (the ten UI craft rules now in CLAUDE.md: nested corners, alpha borders, OKLCH palettes and gradients, icon strokes, carousel edges, icon swaps, dark depth, dvh, product shots).",
+    "date": "2026-12-16"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.0)",
+  "reports": [
+    "REP-197"
+  ],
+  "decisions": [
+    "DEC-176"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "The Dice Market's screens follow the owner's UI craft rules"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Cleaner lines, corners and colours across the Dice Market"
+  ],
+  "release": "unreleased"
+}

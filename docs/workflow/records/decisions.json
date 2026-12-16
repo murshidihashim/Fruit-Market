@@ -4369,6 +4369,31 @@
       "reports": [
         "REP-196"
       ]
+    },
+    {
+      "id": "DEC-176",
+      "title": "The Dice Market's screens follow the owner's UI craft rules",
+      "question": "How the ten UI craft rules apply to the Dice Market's existing screens",
+      "choice": "Palette written in OKLCH (same colours). Dice outlines and rules in see-through ink (five shades in exchange.css); borders that mean something keep their colour. Gradients and colour mixes in OKLCH; dvh for screen-height sums; nested corners checked in a browser (one fixed); the How to play icon's stroke matches its heading; the customers' card row fades on the side with more cards; on the dark morning cloth, lighter mats instead of dark shadows. No layout, rule or wording change.",
+      "rationale": "Owner, 2026-12-16: \"apply this for all the ui/ux within dice market\" (the ten rules in CLAUDE.md, UI craft).",
+      "impact": {
+        "player": "Softer lines, cleaner corners and colours on the Dice screens; nothing moves.",
+        "technical": "scripts/palette.mjs (palette.css in oklch), exchange.css (line inks), the ten dice*.css sheets, DiceHome.tsx, scripts/style-checks.cjs (reads oklch). Tests: tests/plan168.test.ts, tests/palette.test.ts.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-168). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-168",
+      "reviewTrigger": "The owner's look on a phone; publishing.",
+      "reports": [
+        "REP-197"
+      ]
     }
   ],
   "history": [
@@ -6331,6 +6356,14 @@
     {
       "at": "2026-12-16 13:30",
       "text": "Release 1.52.0 published (PLAN-167, DEC-175): PR #63 merged as cf0051b, Deploy LIVE game run 76 success, tagged v1.52.0. Live checked: Play with friends on the Dice home opens the Dice room page, no page errors; POST /api/rooms?dice=1 answers with a room code. Play by people NOT RUN."
+    },
+    {
+      "at": "2026-12-16 17:14",
+      "text": "PLAN-168 approved and in progress: the owner's UI craft rules on every Dice Market screen. Owner, 2026-12-16: \"apply this for all the ui/ux within dice market\" (the ten UI craft rules now in CLAUDE.md: nested corners, alpha borders, OKLCH palettes and gradients, icon strokes, carousel edges, icon swaps, dark depth, dvh, product shots)."
+    },
+    {
+      "at": "2026-12-16 18:28",
+      "text": "PLAN-168 verified (DEC-176, REP-197): the owner's UI craft rules on every Dice Market screen. Rule checks PASS; browser audit of 11 Dice screens PASS (one nested corner fixed, fit unchanged); npm run verify PASS; browser suite PASS after the contrast checker learned oklch() (speed budget 1 of 2 runs on both old and new builds on this machine). Owner's phone NOT RUN. Not published."
     }
   ]
 }

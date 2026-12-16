@@ -317,7 +317,15 @@ function readPieces({ pieces, takings, readable, bare, size }) {
   }
   if (size === 'tall') {
     // faint words and marks against what they lie on
-    const rgb = (c) => { const m = /^rgba?\(([^)]+)\)$/.exec(c); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return { r, g, b, a }; };
+    // any colour the browser computes (rgb(), or oklch() since PLAN-168 wrote the palette in OKLCH) is read back in
+    // sRGB through a one-pixel canvas, as the screen draws it
+    const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const rgb = (c) => {
+      if (!/^(?:rgba?|oklch|oklab|color)\(/.test(c)) return null;
+      pen.clearRect(0, 0, 1, 1); pen.fillStyle = 'rgb(0 0 0 / 0)'; pen.fillStyle = c; pen.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
+      return { r, g, b, a: a / 255 };
+    };
     const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     for (const [what, html, fg, bg] of readable) {
       const game = put(html);
