@@ -19,8 +19,8 @@ export const RULES_VERSION = 20;
 export const AI_VERSION = 8;
 /** Bump whenever the messages between phones and the room server change, so old and new builds never share a room
  *  (3, PLAN-023: undo and rename; 4, PLAN-102: shopkeepers are chosen after the host starts a private room; 5, PLAN-112:
- *  public rooms, starting with computers after a wait, and preset reactions). */
-export const PROTOCOL_VERSION = 5;
+ *  public rooms, starting with computers after a wait, and preset reactions; 6, PLAN-167: Dice Market rooms). */
+export const PROTOCOL_VERSION = 6;
 export const UPDATE_MSG = 'A new version of Fruit Market is out. Update the app (or refresh the page) to play online.';
 
 export const MAX_SEATS = 6;
@@ -66,7 +66,10 @@ export const QUICK_FILL_MS = 30_000;
 /** PLAN-112: one public room still waiting for players, as the Public rooms list shows it. `waited`: ms since it opened. */
 export interface PublicRoom { code: string; host: string; taken: number; days: 8 | 10 | 14; waited: number }
 
-export interface RoomConfig { days: 8 | 10 | 14; ai: number; unripe: boolean; upgrades: boolean; events: boolean }
+/** `dice` (PLAN-167): a Dice Market room. It is set when the room is made and never changes; its game is the Dice
+ *  Market's own (DICE_DAYS long, every switch on, as the set-up page starts it), so `days`, `unripe`, `upgrades` and
+ *  `events` are not read. */
+export interface RoomConfig { days: 8 | 10 | 14; ai: number; unripe: boolean; upgrades: boolean; events: boolean; dice?: boolean }
 export const DEFAULT_CONFIG: RoomConfig = { days: 10, ai: 0, unripe: true, upgrades: true, events: true };
 
 /** 'picking' (PLAN-102): a private room after the host starts, while everyone chooses a shopkeeper. */

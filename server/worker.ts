@@ -1,5 +1,5 @@
 // Cloudflare Worker: serves the web build and hosts the online services.
-//   POST /api/rooms        -> { code }        creates a private room (?public=1: a public one, PLAN-112)
+//   POST /api/rooms        -> { code }        creates a private room (?public=1: a public one, PLAN-112; ?dice=1: a Dice Market room, PLAN-167)
 //   POST /api/quick        -> { code, host }  quick match: join a stranger's room or wait in a new one. PLAN-125: the
 //                             body { stalls: 2 | 4 | 6 } picks the table size (missing or unknown: 2)
 //   GET  /api/public       -> { rooms }       the public rooms still waiting for players (PLAN-112)
@@ -75,11 +75,11 @@ function randomCode(): string {
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
 }
 
-async function newRoom(env: Env, quick = false, pub = false, stalls: QuickStalls = 2): Promise<string | null> {
+async function newRoom(env: Env, quick = false, pub = false, stalls: QuickStalls = 2, dice = false): Promise<string | null> {
   for (let i = 0; i < 5; i++) {
     const code = randomCode();
     const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-    const res = await stub.fetch(`https://room/init?code=${code}${quick ? `&quick=1&stalls=${stalls}` : ''}${pub ? '&public=1' : ''}`, { method: 'POST' });
+    const res = await stub.fetch(`https://room/init?code=${code}${quick ? `&quick=1&stalls=${stalls}` : ''}${pub ? '&public=1' : ''}${dice ? '&dice=1' : ''}`, { method: 'POST' });
     if (res.status === 201) return code;
   }
   return null;
@@ -100,7 +100,9 @@ export default {
       if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
       const stop = await limited(req, env, 'rooms');
       if (stop) return stop;
-      const code = await newRoom(env, false, url.searchParams.get('public') === '1');
+      // PLAN-167: ?dice=1, a Dice Market room (always private).
+      const dice = url.searchParams.get('dice') === '1';
+      const code = await newRoom(env, false, !dice && url.searchParams.get('public') === '1', 2, dice);
       return code ? json({ code }) : json({ error: 'Could not create a room, try again' }, 503);
     }
     if (url.pathname === '/api/public') {
@@ -270,7 +272,7 @@ export class RoomDO extends DurableObject<Env> {
     if (url.pathname === '/init' && req.method === 'POST') {
       if (this.data) return new Response('Exists', { status: 409 });
       this.data = freshRoom(url.searchParams.get('code') ?? '', Date.now(), url.searchParams.get('quick') === '1', url.searchParams.get('public') === '1',
-        quickStalls(Number(url.searchParams.get('stalls'))), quickFillMs(this.env));
+        quickStalls(Number(url.searchParams.get('stalls'))), quickFillMs(this.env), url.searchParams.get('dice') === '1');
       await this.ctx.storage.put('room', this.data);
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       return new Response('Created', { status: 201 });

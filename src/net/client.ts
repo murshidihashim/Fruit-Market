@@ -23,8 +23,9 @@ export function onlineAvailable(): boolean {
 }
 
 /** `pub` (PLAN-112): a public room, listed for people looking for a game while it waits for players. */
-export async function createRoom(pub = false): Promise<string> {
-  const res = await fetch(`${serverBase()}/api/rooms${pub ? '?public=1' : ''}`, { method: 'POST' });
+export async function createRoom(pub = false, dice = false): Promise<string> {
+  // PLAN-167: `dice`, a Dice Market room (always private).
+  const res = await fetch(`${serverBase()}/api/rooms${dice ? '?dice=1' : pub ? '?public=1' : ''}`, { method: 'POST' });
   if (!res.ok) throw new Error('Could not create a room. Check your connection and try again.');
   const body = (await res.json()) as { code?: string };
   if (!body.code) throw new Error('Could not create a room.');
