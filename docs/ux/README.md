@@ -122,6 +122,8 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/eve
   dice (Fewer), belongs to the older rule where one stall sold the whole card (the stall offering more dice won); it
   cannot show in the Dice Market today.
 - `rush-current.mp4`: how the game plays it today (about 9 seconds, from just before the tap).
+- `rush-new.mp4`: `rush-animation.html` playing with the owner's start values (no label, the box lifts, even pace),
+  recorded 2026-12-17 for the owner to watch on a phone (about 11 seconds).
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/rush-extract.ts`
 (the editor itself is `scripts/rush-editor.html`).
