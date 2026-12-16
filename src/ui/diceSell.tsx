@@ -14,12 +14,13 @@ import { render, type ComponentChild, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
-  cardPrice, cashPerStar, cashStarsNow, diceRules, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
+  cardPrice, cashPerStar, cashStarsNow, diceFavourGain, diceRules, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
   type Customer, type FruitPrices, type GameState, type PricedOffer, type RushCard, type RushOffer, type RushReason,
 } from '../engine/game';
 import { STAGE_WORD } from '../engine/data';
 import { FruitSvg } from './fruitIcons';
-import { Gem, VpStar, VpStars } from './gem';
+import { FavourGain, Gem, VpStar } from './gem';
+import { DiceReward, hasStars, noRewardShort } from './diceReward';
 import { shownAvatar } from './looks';
 import { Swatch } from './ticket';
 import './diceSell.css';
@@ -339,7 +340,7 @@ export function PriceZone({ s, viewer, shared = false, c, title, of, placed, off
       <div class="sl-pz-sum" aria-hidden="true">
         {offer
           ? <><b>{offer.dice.length ? `= $${offer.ask}` : 'Too dear'}</b>{offer.premium > 0 && <i>+${offer.premium} display</i>}
-            <span class={offer.complete ? 'whole' : ''}>{offer.complete ? <>Whole <VpStars n={c.vp ?? 0} /></> : offer.dice.length ? 'Part order' : 'No offer'}</span></>
+            <span class={offer.complete ? 'whole' : ''}>{offer.complete ? <>Whole <DiceReward s={s} vp={c.vp ?? 0} /></> : offer.dice.length ? 'Part order' : 'No offer'}</span></>
           : <><b class="wait">{typeof total === 'number' ? `= $${total}` : '$ ?'}</b><span>{placed.length} of {(c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0)}</span></>}
       </div>
     </div>
@@ -539,7 +540,9 @@ export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: G
         {!tight && <span class={`sl-lr sl-paid ${gain > 9 ? 'wide' : ''}`}><b class="sl-sold-w">Sold</b><b class="sl-gain">+${gain}</b></span>}
       </div>
       <div class={`sl-rw ${r.complete ? 'whole' : 'part'}`} aria-hidden="true">
-        {r.complete ? <><span><b>+{r.vpAwarded}</b> <VpStar /></span><span class="sl-rw-w">Whole<i> card</i></span></> : <><span>Cash only</span><span>no star</span></>}
+        {r.complete
+          ? <><span>{hasStars(s) ? <><b>+{r.vpAwarded}</b> <VpStar /></> : <><b>+{diceFavourGain(s.config)}</b> <FavourGain /></>}</span><span class="sl-rw-w">Whole<i> card</i></span></>
+          : <><span>Cash only</span><span>{noRewardShort(s)}</span></>}
       </div>
       {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : ''].filter(Boolean).join(' · ')}</div>}
       {also}
@@ -571,25 +574,31 @@ export function PriceTable({ s, viewer, shared }: { s: GameState; viewer: number
 
 // ---------- Settled ----------
 
-export interface DayTotal { player: number; cash: number; vp: number; cards: number }
+export interface DayTotal { player: number; cash: number; vp: number; cards: number; /** PLAN-169: favour cards won today. */ fav?: number }
 
-/** The day's standings, the leader first: what each stall took today and the stars it won, then its stars and cash. */
+/** The day's standings, the leader first: what each stall took today and the stars it won, then its stars and cash.
+ *  PLAN-169: without stars, the favour cards its whole cards gave, then its cash (the score). */
 export function Standings({ s, viewer, shared, totals }: { s: GameState; viewer: number; shared: boolean; totals: DayTotal[] }) {
   const hawker = s.results?.hawker ?? [];
   return (
     <div class={`sl-res ${totals.length > 4 ? 'many' : ''}`} role="table" aria-label="Today, stall by stall">
       <div class="sl-res-row hd" role="row"><span role="columnheader">Stalls</span><span role="columnheader">Today</span><span role="columnheader">Total</span></div>
       {ranking(s).map((p) => {
-        const t = totals.find((x) => x.player === p) ?? { player: p, cash: 0, vp: 0, cards: 0 };
+        const stars = hasStars(s);
+        const t = totals.find((x) => x.player === p) ?? { player: p, cash: 0, vp: 0, cards: 0, fav: 0 };
         const pl = s.players[p];
         const hk = hawker.filter((h) => h.player === p).reduce((a, h) => a + h.price, 0);
+        // PLAN-169: without stars, the favour cards won today, and the total is the cash alone.
+        const fav = stars ? 0 : t.fav ?? 0;
         return (
           <div class={`sl-res-row ${seat(p)} ${p === viewer && !shared ? 'me' : ''}`} role="row" data-a={`dd-tot-${p}`}>
             <span class="sl-res-who" role="rowheader"><Av s={s} p={p} viewer={viewer} size={22} /><span>{who(s, p, viewer, shared)}</span></span>
-            <span class={`sl-res-gain ${t.cash || t.vp ? '' : 'none'}`} role="cell" aria-label={`today $${t.cash}${t.vp ? `, ${plural(t.vp, 'star')}` : ', no star'}${hk ? `, the hawker paid $${hk} of it` : ''}`}>
-              {t.cash || t.vp ? <>+${t.cash}{t.vp > 0 && <span>+{t.vp}<VpStar /></span>}{hk > 0 && <small>hawker ${hk}</small>}</> : '–'}
+            <span class={`sl-res-gain ${t.cash || t.vp || fav ? '' : 'none'}`} role="cell" aria-label={`today $${t.cash}${stars ? (t.vp ? `, ${plural(t.vp, 'star')}` : ', no star') : fav ? `, ${plural(fav, 'favour card')}` : ''}${hk ? `, the hawker paid $${hk} of it` : ''}`}>
+              {t.cash || t.vp || fav ? <>+${t.cash}{t.vp > 0 && <span>+{t.vp}<VpStar /></span>}{fav > 0 && <span>+{fav}<FavourGain /></span>}{hk > 0 && <small>hawker ${hk}</small>}</> : '–'}
             </span>
-            <span class="sl-res-tot" role="cell" aria-label={`${plural(vpOf(s, p), 'star')} and $${pl.cash} in all`}><span><VpStar />{vpOf(s, p)}</span><b>${pl.cash}</b></span>
+            {stars
+              ? <span class="sl-res-tot" role="cell" aria-label={`${plural(vpOf(s, p), 'star')} and $${pl.cash} in all`}><span><VpStar />{vpOf(s, p)}</span><b>${pl.cash}</b></span>
+              : <span class="sl-res-tot" role="cell" aria-label={`$${pl.cash} in all`}><b>${pl.cash}</b></span>}
           </div>
         );
       })}

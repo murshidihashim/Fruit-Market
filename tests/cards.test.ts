@@ -436,7 +436,9 @@ describe('design A cards: shopkeeper, event, lorry, favour, upgrade, standing or
     expect(HOLD_NOTE).toBe('Hold 3 (Charmer 4)');
     expect(TRAITS.charmer.text).toContain(`Hold up to ${FAVOUR_HAND_LIMIT + 1}.`);
     // The phone's card is opened from its holder's hand, so it gives the holder's limit (game.ts handLimit).
-    expect(readFileSync('src/ui/game/panels/Popovers.tsx', 'utf8')).toContain('<FavourCard id={id} hold={handLimit(s.players[actor])} eager />');
+    // PLAN-169: the game's own limit, which a Dice Market without limits gives as "No hand limit".
+    expect(readFileSync('src/ui/game/panels/Popovers.tsx', 'utf8')).toContain('<FavourCard id={id} hold={handLimit(s.players[actor], s.config)} eager />');
+    expect(html(FavourCard, { id: 'gossip', hold: Infinity })).toContain('<span>No hand limit</span></footer>');
   });
 
   it('an upgrade card is labelled "Upgrade" and shows its name, picture, cost and text', () => {

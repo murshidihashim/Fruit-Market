@@ -1,7 +1,7 @@
 // Long-term goals kept on this device: trophy tiers and what they are counted from, the Market League (a ladder of
 // rivals), looks and the stall colour. The stamp book (stamps.ts) is worked out from these; it is never stored.
 import { RIVALS } from '../engine/data';
-import { starsOf, winners, type GameConfig, type GameState } from '../engine/game';
+import { starsOf, starsOn, winners, type GameConfig, type GameState } from '../engine/game';
 import { lookById } from '../net/looks';
 import { loadDaily, loadDiceStats, loadStats, saveDaily, saveDiceStats, saveStats } from './store';
 import { ACHIEVEMENTS, evaluate, standing, tierById, type Achievement, type Counts, type Facts, type Sets, type Snapshot } from './achievements';
@@ -124,7 +124,13 @@ export function finishGame(g: GameState, me: number, online = false): GameSummar
   // PLAN-155: a Dice Market game counts once in the mode's own record (games, wins, best stars), shown on its home
   if (g.config.dice && !seen.includes(key)) {
     const d = loadDiceStats();
-    saveDiceStats({ played: d.played + 1, wins: d.wins + (winners(g).includes(me) ? 1 : 0), bestStars: Math.max(d.bestStars, starsOf(g, me)) });
+    // PLAN-169: a game without stars counts its cash as the best; one with stars (an older save) its stars.
+    const stars = starsOn(g.config);
+    saveDiceStats({
+      played: d.played + 1, wins: d.wins + (winners(g).includes(me) ? 1 : 0),
+      bestStars: stars ? Math.max(d.bestStars, starsOf(g, me)) : d.bestStars,
+      ...(stars ? (d.bestCash !== undefined ? { bestCash: d.bestCash } : {}) : { bestCash: Math.max(d.bestCash ?? 0, g.players[me].cash) }),
+    });
     try { localStorage.setItem(COUNTED_KEY, JSON.stringify([...seen, key].slice(-12))); } catch { /* storage unavailable */ }
   }
   const have = unlocked();

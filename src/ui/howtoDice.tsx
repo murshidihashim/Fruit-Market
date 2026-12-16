@@ -12,9 +12,6 @@ const cost = (f: FruitId): string => `${FRUIT[f].name} $${R.cost[f].fresh} / $${
 /** PLAN-148, nothing stays at the market overnight: a die is bought on the day it arrives, so Fresh (or Green), or Okay
  *  from the one lorry that brings its ripe fruit Okay. */
 const costToday = (f: FruitId): string => (FRUIT[f].unripeSlots ? `${FRUIT[f].name} $${R.cost[f].unripe} (arrives Green)` : `${FRUIT[f].name} $${R.cost[f].fresh} (Okay $${R.cost[f].okay})`);
-/** The stars of the guests an event brings, from the mode's settings. */
-const guests = Object.entries(R.cardVp).map(([name, vp]) => `${name} ${vp}`).join(', ');
-
 /** "Day 3 and Day 6". */
 const dayList = (days: number[]): string => days.map((d) => `Day ${d}`).join(' and ');
 
@@ -24,21 +21,21 @@ export function DiceHowTo() {
     <>
       <p>A <b>Dice Market</b> is a 7-day game against the computers or in Pass &amp; Play. Every piece of fruit is a <b>die</b> on your rack.</p>
       <h3 class="ht-h3">Goal</h3>
-      <p><b>The most stars wins.</b> Every customer card prints 1, 2 or 3 stars. Fill a <b>whole</b> card and you keep it, with its stars. A standing order delivered in full gives {diceOrderStarWords()}. {diceWinWords()} Dice left at the end are worth nothing.</p>
+      <p><b>The most cash wins.</b> Fill a <b>whole</b> customer card and you keep it and draw a favour card (with favour cards on). A standing order delivered in full gives {diceOrderStarWords()} as well. {diceWinWords()} Dice left at the end are worth nothing.</p>
       <h3 class="ht-h3">Set-up</h3>
       <p>Three switches, all on unless you turn them off: <b>perks and favour cards</b>, <b>upgrades</b>, and <b>Market Days and standing orders</b>. Stalls that buy later on Day 1 start with a little more cash (see Buy).</p>
       <h3 class="ht-h3">The dice</h3>
       <p>A die's number is the days it has left. {LANES.map((f) => `${FRUIT[f].name} arrives showing ${arrives(f)}`).join(', ')}. 3 or more is Fresh, 2 is Okay, 1 is Soft. A mango showing 5 or 4 is Green and cannot be sold yet.</p>
       <p>Every night each die drops by one. A die at 1 is gone the next morning. Your rack holds {R.rack} dice.</p>
       <h3 class="ht-h3">Hidden racks</h3>
-      <p>Only you see your rack. The other stalls see <b>how many</b> dice you hold, not which fruit or how fresh. Everyone sees the market, each purchase as it is made, cash, stars, perks and upgrades,{R.hiddenFavours ? ' how many favour cards each stall holds (not which),' : ''} and every die once it is placed on a customer. In Pass &amp; Play, tap the cover to see your own rack.</p>
+      <p>Only you see your rack. The other stalls see <b>how many</b> dice you hold, not which fruit or how fresh. Everyone sees the market, each purchase as it is made, cash, perks and upgrades,{R.hiddenFavours ? ' how many favour cards each stall holds (not which),' : ''} and every die once it is placed on a customer. In Pass &amp; Play, tap the cover to see your own rack.</p>
       <h3 class="ht-h3">Buy</h3>
       <p>In buying order, each stall buys up to {R.buy} dice. {R.marketCarry ? 'What a die costs, Fresh / Okay / Soft:' : 'What a die costs (only the Seconds Lorry brings Okay dice):'}</p>
       <ul>{LANES.map((f) => <li>{R.marketCarry ? cost(f) : costToday(f)}</li>)}</ul>
       <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} {diceStartWords()} From Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
       <h3 class="ht-h3">Customers</h3>
       <p>{diceCrowdWords()} A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
-      {R.walkInsDown && <p>Walk-ins are <b>face down</b> while the stalls buy: a card's back shows only which fruits it wants, not how many, the price or the stars. They are turned face up when buying ends.</p>}
+      {R.walkInsDown && <p>Walk-ins are <b>face down</b> while the stalls buy: a card's back shows only which fruits it wants, not how many or the price. They are turned face up when buying ends.</p>}
       <h3 class="ht-h3">Offer</h3>
       {R.offerTurns === 'once'
         ? <p>Each stall takes <b>one turn</b>, {R.offerOrder === 'reverse' ? <>the <b>last</b> buyer first and the first buyer last</> : 'in buying order'}. In your turn, place every die you want to offer, on as many customers as you like, then tap <b>Done</b>. Until then <b>Take back</b> lifts your last die off again. From the moment a die is placed, everyone sees it.</p>
@@ -59,7 +56,7 @@ export function DiceHowTo() {
               <li>then the earlier place in today's buying order.</li>
             </ol>
             <p>Each die bought pays its own stall that stall's price and leaves its rack. Dice not bought go back, hidden again.</p>
-            <p><b>The card.</b> When the dice bought fill the whole card, the stall that sold the <b>most dice</b> to that customer keeps the card and its stars. Level: the fresher dice sold, then the lower total paid, then the later buyer. A part order pays for each die and gives no stars.</p>
+            <p><b>The card.</b> When the dice bought fill the whole card, the stall that sold the <b>most dice</b> to that customer keeps the card and draws a favour card. Level: the fresher dice sold, then the lower total paid, then the later buyer. A part order pays for each die and gives no favour card.</p>
             {R.pooledOrder === 'price'
               ? <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $6, Raj a 4 at $5, Kiki two 2s at $4. The customer takes Kiki's two 2s (the lowest price), then Raj's 4. Kiki gets $8 and the card; Raj gets $5; Rosa's dice go back.</p>
               : <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $4, Raj a 4 at $5, Kiki three 2s. The customer takes Rosa's 4, Raj's 4, then Rosa's 3. Rosa gets $8 and the card; Raj gets $5.</p>}
@@ -75,7 +72,7 @@ export function DiceHowTo() {
               <li>then the Haggler perk;</li>
               <li>then the earlier place in today's buying order.</li>
             </ol>
-            <p>The winner is paid its total and those dice leave its rack. A whole card also gives the card and its stars; a part order pays cash only. Every other die goes back to its stall's rack, hidden again.</p>
+            <p>The winner is paid its total and those dice leave its rack. A whole card also gives the card and a favour card; a part order pays cash only. Every other die goes back to its stall's rack, hidden again.</p>
           </>
         )}
       <p>{diceExtrasWords()}</p>
@@ -86,8 +83,6 @@ export function DiceHowTo() {
       <p><b>The bid.</b> {diceOrderBidWords()}</p>
       <p><b>The delivery.</b> {diceOrderDeliverWords()}</p>
       <p>{diceOrderMangoWords()}</p>
-      <h3 class="ht-h3">Stars</h3>
-      <p>Every card starts at {R.vp.base} star. Add {R.vp.big} for a big order (four fruits, or three of one kind), {R.vp.mangoes} for two or more mangoes, and {R.vp.fresh} for a Fresh-only card, up to {R.vp.max} stars. The stars are printed on the card. Guests an event brings: {guests}.</p>
       <h3 class="ht-h3">Evening and night</h3>
       <p>Play a favour card or build an upgrade if you can (upgrades are sold on the evenings of {dayList(md.map((m) => m.day))}). Then every die drops by one and Green mangoes ripen.</p>
       <h3 class="ht-h3">Favour cards</h3>

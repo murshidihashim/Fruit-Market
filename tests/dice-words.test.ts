@@ -50,7 +50,7 @@ describe('the first-game coach in a Dice Market', () => {
   it('has a tip of its own for every moment, and none tells a standard rule', () => {
     expect(DICE_TIPS.map((t) => t.id)).toEqual(TIPS.map((t) => `dice-${t.id}`));
     for (const t of DICE_TIPS) expect(`${t.title} ${t.text}`, t.id).not.toMatch(OLD);
-    expect(DICE_TIPS.find((t) => t.id === 'dice-day2')!.text).toContain('most stars');
+    expect(DICE_TIPS.find((t) => t.id === 'dice-day2')!.text).toContain('the most cash wins'); // PLAN-169
     // PLAN-150: a customer buys from every stall, freshest first; the top seller keeps the card
     expect(DICE_TIPS.find((t) => t.id === 'dice-reveal')!.text).toContain('the dice at the lowest price first, then the freshest'); // PLAN-152
     expect(DICE_TIPS.find((t) => t.id === 'dice-stall')!.text).toContain('Tap Done when you are finished');
@@ -94,11 +94,11 @@ describe('the first-game coach in a Dice Market', () => {
 describe('How to play for a Dice Market', () => {
   it('the full rules (under the owner\'s page since PLAN-154) take every number from the settings', () => {
     const html = toStaticHtml(h(DiceHowTo, {}));
-    expect(html).toContain('The most stars wins.');
-    expect(html).not.toContain('Most cash wins.');
+    expect(html).toContain('The most cash wins.'); // PLAN-169
+    expect(html).not.toMatch(/\bstars?\b/);
     // PLAN-149: starting cash by Day 1's buying order, and leftover cash counted as stars at the end
     expect(html).toContain(`Starting cash goes by Day 1's buying order: first $10, second $11, third and fourth $12, fifth and sixth $13. From Day 2 a stall with less than $${DICE_RULES.topUp} is topped up to $${DICE_RULES.topUp}.`);
-    expect(html).toContain('When the game ends, every $10 you have left is 1 more star. Equal stars: the most cash left over after that.');
+    expect(html).toContain('The most cash at the end of Day 7 wins. Level cash: the win is shared.');
     expect(html).not.toContain('Level on stars: the most cash.');
     // PLAN-148: nothing stays at the market overnight, so the page lists what a die costs on the day it arrives
     expect(html).toContain('Blueberry $2 (Okay $1)');
@@ -107,7 +107,8 @@ describe('How to play for a Dice Market', () => {
     expect(html).not.toMatch(/stays at the market|older and cheaper|\$\d \/ \$\d \/ \$\d/);
     expect(html).toContain('Blueberry arrives showing 3, Watermelon arrives showing 4, Mango arrives showing 5, Apple arrives showing 6');
     for (const step of ['Offer', 'Price', 'Rush']) expect(html).toContain(`<h3 class="ht-h3">${step}</h3>`);
-    expect(html).toContain('Gym Club 1, Wedding Caterer 1, Bakery 1, Hotel Chef 2, Influencer 2');
+    // PLAN-169: no stars, so the guests' stars are no longer listed
+    expect(html).not.toContain('Gym Club 1, Wedding Caterer 1');
     expect(toStaticHtml(h(DiceHowTo, {}))).not.toMatch(/crate|cheapest/i);
     // PLAN-145: hidden racks, one price for each fruit with the worked example, the too-dear rule, Premium Display
     expect(html).toContain('<h3 class="ht-h3">Hidden racks</h3>');
@@ -178,7 +179,7 @@ describe('the end screen of a Dice Market game', () => {
       const words = bestSaleWords(b!);
       expect(words).toContain(`bought ${first.n} ${first.n === 1 ? 'die' : 'dice'} from you for $${top}`);
       expect(words).not.toMatch(/ at \$/);
-      expect(gameRecap(s, p).best).toContain(`Biggest sale: ${first.n} ${first.n === 1 ? 'die' : 'dice'} to ${lookOf(first.c.name).title} for $${top}${first.c.complete ? ` and kept the card (${first.c.vpAwarded} ${first.c.vpAwarded === 1 ? 'star' : 'stars'})` : ''} (Day ${first.day}).`);
+      expect(gameRecap(s, p).best).toContain(`Biggest sale: ${first.n} ${first.n === 1 ? 'die' : 'dice'} to ${lookOf(first.c.name).title} for $${top}${first.c.complete ? ' and kept the card' : ''} (Day ${first.day}).`);
       seen++;
     }
     expect(seen).toBeGreaterThan(12);

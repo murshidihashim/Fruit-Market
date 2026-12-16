@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DICE_AI, diceUpgradeStars, aiActFor, aiStep, diceAction, dicePool, diceUpgrade, diceUpgradeWorth, pickUpgrade } from '../src/engine/ai';
 import { FAVOURS, FRUITS, UPGRADES, prefOf, type FavourId, type FruitId, type UpgradeId } from '../src/engine/data';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_151, DICE_NO_FAVOURS, DICE_PREMIUM_DEAR, DICE_RULES, FAVOUR_BACK, activePlayer, beginBuying, buyUpgrade, canPlayFavour, canUpgrade, cardVp,
   customerCards, diceFavourOut, diceRules, emptyStock, endBuyTurn, eveningOpen, finishReveal, maxAsk, newGame, offerAt, passOffer, placeDie, playFavour, publicView,
   servingCustomers, submitPrices, upgradeCost,
@@ -18,6 +18,8 @@ import { setDiceMode } from '../src/ui/diceMode';
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: false, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
@@ -85,7 +87,7 @@ afterEach(() => { setDiceMode(false); });
 describe('PLAN-149: the switches of the favour, perk and upgrade step', () => {
   it('are on in the game, and one set of replacements turns them back', () => {
     expect(DICE_RULES).toMatchObject({ scout: true, hiddenFavours: true, earPeeks: 2, premiumFirst: true, premiumCost: 5, premiumAsk: 1 });
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_149B }))).toEqual({ ...DICE_RULES, scout: false, hiddenFavours: false, earPeeks: 1, premiumFirst: false });
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_149B }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, scout: false, hiddenFavours: false, earPeeks: 1, premiumFirst: false });
     expect(DICE_PREMIUM_DEAR).toEqual({ premiumFirst: false, premiumCost: 7 });
     // nothing the brief did not name: the other upgrades' costs and the favour hand are as they were
     expect([UPGRADES.juicebar.cost, UPGRADES.barrow.cost, UPGRADES.premium.cost, UPGRADES.ripening.cost]).toEqual([6, 6, 5, 4]);
@@ -544,7 +546,7 @@ describe('PLAN-149: the computers choose upgrades by what they add in stars', ()
 
 describe('PLAN-149: the words for favour cards in the mode', () => {
   it('How to play says the hands are secret and what Scout does', () => {
-    expect(diceFavourWords()).toBe('With perks and favour cards on: fill a customer\'s whole card and you draw a favour card (1 a day; hold up to 3). Your cards are secret: the other stalls see how many you hold, not which. Each card says when it is played. Scout, on your buying turn, turns one of today\'s face-down walk-ins over for you alone.');
+    expect(diceFavourWords()).toBe('With perks and favour cards on: every customer\'s whole card you fill gives you a favour card, and so does a standing order delivered in full. There is no daily limit and no hand limit; when the deck runs out, the played cards are shuffled back in. Your cards are secret: the other stalls see how many you hold, not which. Each card says when it is played. Scout, on your buying turn, turns one of today\'s face-down walk-ins over for you alone.');
     expect(FAVOURS.scout.when).toBe('buy');
   });
 });

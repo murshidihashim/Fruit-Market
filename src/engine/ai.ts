@@ -12,7 +12,7 @@ import {
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
   decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn, handLimit, upgradeCost,
-  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt, diceOrderCard, lorryLoadOf, pooledFreshness,
+  applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt, diceOrderCard, lorryLoadOf, pooledFreshness, starsOn, diceFavourGain,
   type Action, type Ask, type FruitPrices, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
 import { Rng } from './rng';
@@ -768,6 +768,11 @@ export const DICE_AI = {
   endRichCash: 1,
   /** ... and a dollar of cost on the last day weighs this much (in place of `lastDayCash`). */
   endLastDayCash: 1,
+  /** PLAN-169, a game without stars (cash is the score): what one favour card a filled card or a delivered order
+   *  gives is worth, in dollars, with more than one day of buying left; `favourLate` of that on the day before the
+   *  last (one buying turn left to play it) and nothing on the last day (no buying turn left). */
+  favourWorth: 3,
+  favourLate: 0.5,
   /** PLAN-149, Scout: Normal and Hard play it on a face-down walk-in when a look would change what they buy today
    *  for at least this share of the cards the back may be. */
   scoutChange: 0.3,
@@ -911,8 +916,10 @@ function diceStyle(v: GameState, p: number): DiceStyle {
   if (!id || !(id in DICE_PROFILES)) return DICE_STYLE;
   if (id === 'adaptive') {
     // Collected cards are public: behind the best rival it buys stars with low prices, ahead of it it holds out for cash.
-    const best = Math.max(0, ...v.players.map((_, i) => (i === p ? 0 : vpOf(v, i))));
-    const gap = vpOf(v, p) - best;
+    // PLAN-169: without stars, the score is cash (ten dollars counting as one step of the gap).
+    const score = (i: number): number => (starsOn(v.config) ? vpOf(v, i) : v.players[i].cash / diceRules(v.config).cashPerStar);
+    const best = Math.max(0, ...v.players.map((_, i) => (i === p ? 0 : score(i))));
+    const gap = score(p) - best;
     return { ...DICE_STYLE, ...(gap <= -ADAPTIVE_GAP ? DICE_PROFILES.aggressive : gap >= ADAPTIVE_GAP ? { ask: 1.25, askFloor: 0.7 } : {}) };
   }
   return { ...DICE_STYLE, ...DICE_PROFILES[id] };
@@ -978,7 +985,7 @@ function diceFronts(v: GameState, pool: CustomerCard[], back: Customer): DiceFro
   const same = pool.filter((c) => backKey(c.wants) === key);
   return same.map((c) => ({
     wants: FRUITS.flatMap((f) => { const qty = c.wants.reduce((a, w) => a + (w.fruit === f ? w.qty : 0), 0); const w = c.wants.find((x) => x.fruit === f); return w ? [{ ...w, qty }] : []; }),
-    pref: prefOf(c.name), vp: cardVp(rules, c), chance: 1 / same.length,
+    pref: prefOf(c.name), vp: diceGain(v, cardVp(rules, c)), chance: 1 / same.length,
   }));
 }
 
@@ -1015,7 +1022,7 @@ function diceBackWorth(v: GameState, card: DiceCard, dice: Die[], vpW: number, p
 /** A back as an average card of the whole deck (the 'crude' reading, and the only one before PLAN-148). */
 function diceCrudeBack(v: GameState, c: Customer, nights: number, sorted: boolean): DiceCard {
   const fruits = sorted ? FRUITS.filter((f) => c.wants.some((w) => w.fruit === f)) : c.wants.map((w) => w.fruit);
-  return { id: c.id, wants: fruits.map((fruit) => ({ fruit, qty: Math.max(1, Math.round(diceAvg(v)[fruit].qty)), max: diceAvg(v)[fruit].max })), vp: diceAvg(v).vp, nights, back: true };
+  return { id: c.id, wants: fruits.map((fruit) => ({ fruit, qty: Math.max(1, Math.round(diceAvg(v)[fruit].qty)), max: diceAvg(v)[fruit].max })), vp: diceGain(v, diceAvg(v).vp), nights, back: true };
 }
 
 /** PLAN-148: a back read from the deck. It buys for the average order of the cards it may be (each fruit's number
@@ -1043,11 +1050,18 @@ function diceRand(v: GameState, p: number, salt: number): number {
 
 /** PLAN-149: does this seat reckon with leftover cash turning into stars at the end? (The rule is public: it is the
  *  game's set-up.) */
-const diceCashCounts = (v: GameState, st: DiceStyle): boolean => st.endCash && cashPerStar(v) > 0;
+const diceCashCounts = (v: GameState, st: DiceStyle): boolean => st.endCash && (cashPerStar(v) > 0 || (diceOn(v.config) && !starsOn(v.config)));
 
-/** What a star is worth to seat `p` today, in dollars. */
+/** PLAN-169: what a filled card (or, with `order`, a standing order delivered in full) earns, in the units
+ *  `diceVpWorth` prices: its stars (`vp`) in a game with stars; otherwise the favour cards it gives. */
+function diceGain(v: GameState, vp: number | undefined, order = false): number {
+  return starsOn(v.config) ? vp ?? 0 : diceFavourGain(v.config, order);
+}
+
+/** What a star is worth to seat `p` today, in dollars. PLAN-169: without stars, what a favour card is worth. */
 function diceVpWorth(v: GameState, st: DiceStyle): number {
   const left = v.config.days - v.day;
+  if (!starsOn(v.config)) return DICE_AI.favourWorth * (left <= 0 ? 0 : left === 1 ? DICE_AI.favourLate : 1);
   if (diceCashCounts(v, st)) return DICE_AI.endVpWorth * st.vp * (left <= 0 ? DICE_AI.endVpLast : left === 1 ? DICE_AI.endVpLate : 1);
   return DICE_AI.vpWorth * st.vp * (left <= 0 ? DICE_AI.vpLast : left === 1 ? DICE_AI.vpLate : 1);
 }
@@ -1094,7 +1108,7 @@ function diceCards(v: GameState, p: number, ahead: boolean, backs: boolean, read
   const rules = diceRules(v.config);
   const before = v.phase === 'buy' || v.phase === 'morning';
   const row: Customer[] = before ? [...(v.forecast ? [v.forecast] : []), ...v.queue.filter((c) => c.seenBy?.includes(p))] : rowCustomers(v);
-  const cards: DiceCard[] = row.map((c) => ({ id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 }));
+  const cards: DiceCard[] = row.map((c) => ({ id: c.id, wants: c.wants, pref: c.pref, vp: diceGain(v, c.vp), generous: c.generous, guest: c.guest, nights: 0 }));
   // PLAN-148: with the walk-ins face down while stalls buy, a back is read from the deck (the old switch keeps the
   // crude reading of tomorrow's backs, in the card's own fruit order, exactly as before).
   const down = rules.walkInsDown;
@@ -1105,10 +1119,10 @@ function diceCards(v: GameState, p: number, ahead: boolean, backs: boolean, read
   if (guest) cards.push({ wants: guest.wants, pref: prefOf(guest.name), vp: cardVp(rules, guest), guest: true, nights: 0 });
   if (v.day >= v.config.days) return cards;
   const next = before ? v.nextForecast : v.forecast;
-  if (ahead && next) cards.push({ id: next.id, wants: next.wants, pref: next.pref, vp: next.vp ?? 0, generous: next.generous, nights: 1 });
+  if (ahead && next) cards.push({ id: next.id, wants: next.wants, pref: next.pref, vp: diceGain(v, next.vp), generous: next.generous, nights: 1 });
   if (ahead && backs) {
     for (const c of before ? v.nextQueue : v.queue) {
-      if (c.seenBy?.includes(p)) cards.push({ id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, nights: 1 });
+      if (c.seenBy?.includes(p)) cards.push({ id: c.id, wants: c.wants, pref: c.pref, vp: diceGain(v, c.vp), generous: c.generous, nights: 1 });
       else cards.push(backOf(c, 1));
     }
   }
@@ -1357,7 +1371,7 @@ function diceKeep(v: GameState, d: Die, lv: (typeof DICE_LEVEL)[Level], st: Dice
   let keep = DICE_AI.keep * diceAvg(v)[d.fruit].max;
   const next = v.forecast;
   const w = lv.ahead && next ? next.wants.find((x) => x.fruit === d.fruit) : undefined;
-  if (w && next && diceTakes(v, next.pref, d, 1)) keep = Math.max(keep, DICE_AI.keepRegular * (Math.max(1, w.max) + (diceVpWorth(v, st) * (next.vp ?? 0)) / Math.max(1, next.wants.reduce((a, x) => a + x.qty, 0))));
+  if (w && next && diceTakes(v, next.pref, d, 1)) keep = Math.max(keep, DICE_AI.keepRegular * (Math.max(1, w.max) + (diceVpWorth(v, st) * diceGain(v, next.vp)) / Math.max(1, next.wants.reduce((a, x) => a + x.qty, 0))));
   return keep * st.ahead;
 }
 
@@ -1367,7 +1381,7 @@ interface DiceBid { customer: number; adds: Die[]; value: number }
 function diceWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): DiceBid | null {
   if (diceRules(v.config).selling === 'pooled') return dicePooledWeigh(v, p, c, free, lv, st);
   const mine = placedBy(v, p, c.id);
-  const card: DiceCard = { id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 };
+  const card: DiceCard = { id: c.id, wants: c.wants, pref: c.pref, vp: diceGain(v, c.vp), generous: c.generous, guest: c.guest, nights: 0 };
   const open = (who: number): DiceCard => ({ ...card, wants: c.wants.map((w) => ({ ...w, qty: w.qty - placedBy(v, who, c.id).filter((x) => x.fruit === w.fruit).length })) });
   // Rivals: the dice each has on this customer, and how many each could still reach with the free dice this stall
   // can see (all of them with open racks; with hidden racks what the rival bought today and has not placed). `open`
@@ -1390,7 +1404,7 @@ function diceWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeo
   const against = reach.reduce((a, r) => a + (r.now >= total ? 1 : DICE_AI.rivalReach[level(v, p)] * mayReach(r)), 0);
   const dice: Die[] = [...mine.map((x) => ({ fruit: x.fruit, pos: x.pos })), ...got];
   const pays = dice.reduce((a, d) => a + cardPrice(v, c, d.fruit), 0);
-  const stars = missing.length === 0 ? diceVpWorth(v, st) * (c.vp ?? 0) : 0;
+  const stars = missing.length === 0 ? diceVpWorth(v, st) * diceGain(v, c.vp) : 0;
   const kept = dice.reduce((a, d) => a + diceKeep(v, d, lv, st), 0);
   let value = ((pays * (against > 0 ? DICE_AI.contestedAsk : 1) + stars) * diceLean(st, card) - kept) / (1 + against);
   if (st.spread && !mine.length) value += st.spread * 2;
@@ -1428,15 +1442,15 @@ function dicePooledWorth(v: GameState, p: number, c: Customer, dice: Die[], lv: 
     });
   }
   const keep = sold > rivalMost + 0.25 ? 1 : sold >= rivalMost - 0.25 ? 0.5 : 0;
-  const stars = filled && sold > 0 ? keep * diceVpWorth(v, st) * (c.vp ?? 0) : 0;
-  return (pays + stars) * diceLean(st, { id: c.id, wants: c.wants, pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 });
+  const stars = filled && sold > 0 ? keep * diceVpWorth(v, st) * diceGain(v, c.vp) : 0;
+  return (pays + stars) * diceLean(st, { id: c.id, wants: c.wants, pref: c.pref, vp: diceGain(v, c.vp), generous: c.generous, guest: c.guest, nights: 0 });
 }
 const activePlayerOf = (v: GameState): number => v.order[v.offerTurn ?? -1] ?? -1;
 
 /** PLAN-150, the pooled rule: stall `p`'s best next dice on customer `c`: what they add to the dice it has there. */
 function dicePooledWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: (typeof DICE_LEVEL)[Level], st: DiceStyle): DiceBid | null {
   const mine = placedBy(v, p, c.id).map((x) => ({ fruit: x.fruit, pos: x.pos }));
-  const card: DiceCard = { id: c.id, wants: c.wants.map((w) => ({ ...w, qty: w.qty - mine.filter((x) => x.fruit === w.fruit).length })), pref: c.pref, vp: c.vp ?? 0, generous: c.generous, guest: c.guest, nights: 0 };
+  const card: DiceCard = { id: c.id, wants: c.wants.map((w) => ({ ...w, qty: w.qty - mine.filter((x) => x.fruit === w.fruit).length })), pref: c.pref, vp: diceGain(v, c.vp), generous: c.generous, guest: c.guest, nights: 0 };
   // the freshest dice first when freshness decides before price; with the cheapest first (PLAN-152) the oldest it can
   // sell, so the fresher dice stay for later days
   const { got } = diceTake(v, cloneStock(free), card, diceRules(v.config).pooledOrder === 'fresh');
@@ -1461,7 +1475,7 @@ function dicePooledWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: 
 function diceOrderGoal(v: GameState, p: number): DiceCard | null {
   const o = v.standing;
   if (!o || o.holder !== p || o.price === null || o.due < v.day) return null;
-  return { wants: [{ fruit: o.fruit, qty: o.qty, max: o.price, fixed: true }], pref: 'everyday', vp: o.vp ?? 0, nights: o.due - v.day, order: true, stake: o.staked ?? 0 };
+  return { wants: [{ fruit: o.fruit, qty: o.qty, max: o.price, fixed: true }], pref: 'everyday', vp: diceGain(v, o.vp, true), nights: o.due - v.day, order: true, stake: o.staked ?? 0 };
 }
 
 /** PLAN-149, the Offer step: what the dice in `free` are worth on the standing order stall `p` must deliver today
@@ -1472,10 +1486,10 @@ function diceOrderOffer(v: GameState, p: number, free: Stock, lv: (typeof DICE_L
   if (!c?.order || c.order.holder !== p) return null;
   const left = c.wants[0].qty - placedBy(v, p, c.id).length;
   if (left <= 0) return null;
-  const { got } = diceTake(v, cloneStock(free), { wants: [{ ...c.wants[0], qty: left }], pref: c.pref, vp: c.vp ?? 0, nights: 0 });
+  const { got } = diceTake(v, cloneStock(free), { wants: [{ ...c.wants[0], qty: left }], pref: c.pref, vp: diceGain(v, c.vp, !!c.order), nights: 0 });
   if (!got.length) return null;
   const whole = got.length === left;
-  const value = got.length * c.order.price + (whole ? diceVpWorth(v, st) * (c.vp ?? 0) + c.order.stake : 0) - got.reduce((a, d) => a + diceKeep(v, d, lv, st), 0);
+  const value = got.length * c.order.price + (whole ? diceVpWorth(v, st) * diceGain(v, c.vp, true) + c.order.stake : 0) - got.reduce((a, d) => a + diceKeep(v, d, lv, st), 0);
   return value > 0 ? { customer: c.id, adds: got, value } : null;
 }
 
@@ -1550,7 +1564,7 @@ export function diceOrderBid(v: GameState, p: number): number | null {
   if (plan.conf < DICE_AI.orderConf[lv]) return null;
   // The stake is cash it cannot buy with until the due day: what must be bought today has to be paid for today.
   if (pl.cash - stake < plan.today * plan.unit) return null;
-  const stars = diceVpWorth(v, st) * (o.vp ?? 0);
+  const stars = diceVpWorth(v, st) * diceGain(v, o.vp, true);
   const costs = plan.need * (plan.unit + DICE_AI.orderSlot) + plan.held * DICE_AI.keep * diceAvg(v)[o.fruit].max;
   const worth = (b: number): number => plan.conf * (o.qty * b + stars) + (1 - plan.conf) * (DICE_AI.orderPart * o.qty * b - stake) - costs;
   const margin = DICE_AI.orderMargin[lv];
@@ -1564,7 +1578,8 @@ export function diceOrderBid(v: GameState, p: number): number | null {
   const wins = (b: number): number => rivals.reduce((a, { i }) => {
     const bids = o.bids[i] === null ? DICE_AI.orderRivalBids : 1;
     // A tie: Hard knows who takes it (fewest stars, then the earlier buyer); Normal calls it even.
-    const tie = lv === 'hard' ? (vpOf(v, i) < vpOf(v, p) || (vpOf(v, i) === vpOf(v, p) && v.order.indexOf(i) < v.order.indexOf(p)) ? 1 : 0) : 0.5;
+    const sc = (j: number): number => (starsOn(v.config) ? vpOf(v, j) : v.players[j].cash); // PLAN-169: the tie goes to less cash
+    const tie = lv === 'hard' ? (sc(i) < sc(p) || (sc(i) === sc(p) && v.order.indexOf(i) < v.order.indexOf(p)) ? 1 : 0) : 0.5;
     const under = b > top ? 1 : (b - 1 + tie) / top;
     return a * (1 - bids * under);
   }, 1);
@@ -1674,7 +1689,7 @@ function diceAsks(v: GameState, p: number): Ask[] {
     if (!lv.quantity) return fit(max * (0.6 + 0.4 * diceRand(v, p, 11 + k)) * st.ask);
     if (most !== mine.length) return fit(max);
     const whole = c.wants.every((w) => mine.filter((x) => x.fruit === w.fruit).length >= w.qty);
-    const stars = whole ? c.vp ?? 0 : 0;
+    const stars = whole ? diceGain(v, c.vp, !!c.order) : 0;
     if (!lv.model) {
       const rich = stars > 0 && diceRich(v, p);
       const share = (DICE_AI.contestedAsk - DICE_AI.contestedVp * stars) * (last ? DICE_AI.contestedLast : rich ? DICE_AI.contestedRich : 1) * st.ask;
@@ -1793,7 +1808,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     const dice = placedBy(v, r, c.id);
     const kinds = FRUITS.filter((f) => dice.some((x) => x.fruit === f));
     const whole = c.wants.every((w) => dice.filter((x) => x.fruit === w.fruit).length >= w.qty);
-    const stars = whole ? c.vp ?? 0 : 0;
+    const stars = whole ? diceGain(v, c.vp, !!c.order) : 0;
     // Normal: anywhere from the lowest price to the rival's top. Hard: up to the high end of the spread it keeps for
     // such a rival (a unit price can always go to the lowest, so the spread's low end is not used), and that spread
     // moved toward what the rival has shown on earlier days.
@@ -1887,7 +1902,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     }
     const keep = sold > rivalMost + 0.25 ? 1 : sold >= rivalMost - 0.25 ? 0.5 : 0;
     const tip = pl.trait === 'favourite' ? rules.tipJar * dollar : 0;
-    return pays + (filled && sold > 0 ? keep * (vpW * (c.vp ?? 0) + tip) : 0) + (o.premium && sold > 0 ? o.premium * dollar * Math.min(1, sold) : 0);
+    return pays + (filled && sold > 0 ? keep * (vpW * diceGain(v, c.vp) + tip) : 0) + (o.premium && sold > 0 ? o.premium * dollar * Math.min(1, sold) : 0);
   };
   /** A rival level with this stall on freshness and price takes the die when it is ahead in the tie-breaks. */
   const ahead2 = (r: number): boolean => !ahead(r);
@@ -1913,7 +1928,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
       }
       const juice = pl.upgrades.includes('juicebar') ? rules.juiceTip * o.dice.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh').length : 0;
       const tip = o.complete && pl.trait === 'favourite' ? rules.tipJar : 0;
-      const stars = o.complete ? vpW * (t.c.vp ?? 0) : 0;
+      const stars = o.complete ? vpW * diceGain(v, t.c.vp) : 0;
       const kept = o.dice.reduce((a, d) => a + diceKeep(v, d, lv, st), 0);
       value = win * ((o.ask + o.premium + juice + tip) * dollar + Math.max(0, stars - kept));
     }
@@ -1979,7 +1994,8 @@ export function diceUpgradeStars(stalls: number, first = true): Record<DiceUpgra
  * into stars. `v`: the stall's own view. Exported for tests.
  */
 export function diceUpgradeWorth(v: GameState, p: number, u: UpgradeId): number {
-  const per = cashPerStar(v);
+  // PLAN-169: without stars the table's stars are priced at the old rate of dollars a star.
+  const per = starsOn(v.config) ? cashPerStar(v) : diceRules(v.config).cashPerStar;
   const cost = per > 0 ? upgradeCost(v.config, u) / per : 0;
   const left = v.config.days - v.day;
   if (u === 'orderbook' || left <= 0) return -cost;
@@ -2041,7 +2057,7 @@ function diceScout(s: GameState, p: number): number | null {
   const pl = v.players[p];
   const backs = v.queue.filter((c) => c.walkIn && !c.seenBy?.includes(p));
   if (!backs.length) return null;
-  if (pl.favours.length >= handLimit(pl)) return backs[0].id;
+  if (pl.favours.length >= handLimit(pl, v.config)) return backs[0].id;
   // Once it can buy no more today there is nothing left for the look to change: the walk-ins turn over when buying ends.
   if (buyLimit(pl, v.config) - pl.boughtToday <= 0 || shelfSize(pl, v.config) - count(pl.stock) <= 0) return null;
   if (level(v, p) === 'easy') return backs[0].id;

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { DICE_AI, DICE_AI_BEFORE_153, DICE_LEVEL, aiStep } from '../src/engine/ai';
 import { FRUITS } from '../src/engine/data';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_153, DICE_RULES, DICE_VERSION, beginBuying, customerCards, diceRules, finishReveal, newGame, vpOf,
   type GameConfig, type GameState,
 } from '../src/engine/game';
@@ -18,6 +18,8 @@ import { useDiceAiBefore153 } from './diceAiBefore153';
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...over.diceRules },
 });
 function play(c: GameConfig): GameState {
   let s = newGame(c);
@@ -45,8 +47,8 @@ describe('PLAN-153: standing orders pay more than a customer can', () => {
     expect(DICE_RULES.orderVp).toEqual({ blueberry: 2, watermelon: 2, apple: 2, mango: 3 });
   });
   it('DICE_BEFORE_153 turns the old highest bids back; a version-8 game in progress is stale (the rules version stays 20)', () => {
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 } });
-    expect(DICE_VERSION).toBe(9);
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 } });
+    expect(DICE_VERSION).toBe(10); // PLAN-169 raised it from 9
     expect(RULES_VERSION).toBe(20);
   });
 });

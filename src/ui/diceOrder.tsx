@@ -13,18 +13,22 @@
 import { useState } from 'preact/hooks';
 import { FRUIT, ORDER_CARDS, acceptsStage, deliveryPos, stageAt, type FruitId } from '../engine/data';
 import {
-  buyCost, buyLimit, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderStake, shelfPos, vpOf,
+  buyCost, buyLimit, diceFavourGain, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderStake, shelfPos, vpOf,
   type GameState, type OrderResult, type Player, type Standing,
 } from '../engine/game';
 import { customerArt, customerFocus, focusCss } from './deckArt';
 import type { OrderShow } from './game/dayBeats';
 import { FruitSvg } from './fruitIcons';
-import { Gem, VpStar, VpStars } from './gem';
+import { FavourGain, FavourGains, Gem, VpStar, VpStars } from './gem';
+import { DiceReward, hasStars, noRewardShort, rewardWords } from './diceReward';
 import { shownAvatar } from './looks';
 import { Swatch } from './ticket';
 import './diceOrder.css';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+/** PLAN-169: the favour cards an order's poster draws in place of stars (undefined: a game with stars). */
+export const orderFav = (s: GameState): number | undefined => (hasStars(s) ? undefined : diceFavourGain(s.config, true));
 /** "4 watermelon dice", "1 apple die". */
 export const orderDice = (f: FruitId, n: number): string => `${n} ${FRUIT[f].name.toLowerCase()} ${n === 1 ? 'die' : 'dice'}`;
 /** The order's client: "Company Picnic". */
@@ -43,9 +47,10 @@ function Av({ s, p, viewer, size = 18 }: { s: GameState; p: number; viewer: numb
 /**
  * The order's poster card. `price`: what is printed beside the dice ("$3" once it is won, "≤$6" while it is bid for).
  * `onTap`: the card is a button (the holder places the picked die on it). `held`: how many of its dice are covered.
+ * `fav` (PLAN-169, a game without stars): the favour cards a full delivery gives, drawn in place of the stars.
  */
-export function OrderPoster({ name, fruit, qty, price, vp, held = 0, onTap, state = '', label, anchor, id }: {
-  name: string; fruit: FruitId; qty: number; price: string; vp: number; held?: number; onTap?: () => void; state?: string; label: string; anchor?: string; id?: number;
+export function OrderPoster({ name, fruit, qty, price, vp, fav, held = 0, onTap, state = '', label, anchor, id }: {
+  name: string; fruit: FruitId; qty: number; price: string; vp: number; fav?: number; held?: number; onTap?: () => void; state?: string; label: string; anchor?: string; id?: number;
 }) {
   const src = customerArt(name);
   const inner = (
@@ -65,7 +70,7 @@ export function OrderPoster({ name, fruit, qty, price, vp, held = 0, onTap, stat
           <b>{price}</b>
         </span>
       </span>
-      <span class="dp-ft"><b title="Takes Fresh or Okay dice">2+</b><i class="dp-stars"><VpStars n={vp} /></i></span>
+      <span class="dp-ft"><b title="Takes Fresh or Okay dice">2+</b><i class="dp-stars">{fav === undefined ? <VpStars n={vp} /> : <FavourGains n={fav} />}</i></span>
     </>
   );
   const cls = `dp-card do-card ${state}`;
@@ -75,7 +80,7 @@ export function OrderPoster({ name, fruit, qty, price, vp, held = 0, onTap, stat
 
 /** The order's spoken name while it is bid for. */
 export function orderLabel(s: GameState, o: Standing): string {
-  return `Standing order: ${orderName(o)} wants ${orderDice(o.fruit, o.qty)}, Fresh or Okay, ${dueWord(s, o.due)}. Bids up to $${o.ceiling} a die. Stake $${o.stake}. ${plural(o.vp ?? 0, 'star')} for delivering all of them.`;
+  return `Standing order: ${orderName(o)} wants ${orderDice(o.fruit, o.qty)}, Fresh or Okay, ${dueWord(s, o.due)}. Bids up to $${o.ceiling} a die. Stake $${o.stake}. ${cap(rewardWords(s, o.vp ?? 0, true))} for delivering all of them.`;
 }
 
 // ---------- what a stall can get by the due day ----------
@@ -148,11 +153,12 @@ export function orderShortWords(o: Standing, g: OrderGet): string | null {
 /** What a bid means for this stall, in three lines. */
 export function bidLines(s: GameState, p: number, o: Standing, bid: number): { k: string; v: string }[] {
   const stake = orderStake(s, p) || o.stake;
-  const stars = plural(o.vp ?? 0, 'star');
+  const gain = rewardWords(s, o.vp ?? 0, true);
+  const none = hasStars(s) ? 'No stars' : 'No favour card';
   return [
     { k: 'If you win', v: `You put down the $${stake} stake now. You have $${s.players[p].cash}.` },
-    { k: `All ${o.qty}`, v: `$${bid * o.qty}, the $${stake} back and ${stars}.` },
-    { k: 'Fewer', v: `$${bid} for each die. No stars, and the $${stake} is lost.` },
+    { k: `All ${o.qty}`, v: gain === 'nothing more' ? `$${bid * o.qty} and the $${stake} back.` : `$${bid * o.qty}, the $${stake} back and ${gain}.` },
+    { k: 'Fewer', v: `$${bid} for each die. ${none}, and the $${stake} is lost.` },
   ];
 }
 
@@ -169,15 +175,18 @@ export function bidState(b: Standing['bids'][number]): 'wait' | 'pass' | 'in' {
 }
 const STATE_WORD = { wait: 'deciding…', pass: 'passed', in: 'bid in' } as const;
 
-/** Who won, once the bids are turned over, and why when the lowest bids were level (fewer stars, then the buying order). */
+/** Who won, once the bids are turned over, and why when the lowest bids were level (fewer stars, then the buying order;
+ *  PLAN-169, without stars: less cash, then the buying order). */
 export function bidResultWords(s: GameState, viewer: number, shared: boolean, o: Standing): string {
   if (o.holder === null || o.price === null) return `Nobody bid. ${orderName(o)}'s order is put away.`;
   const who = nameOf(s, o.holder, viewer, shared);
   const won = `${who} won the order at $${o.price} a die and put down the $${o.staked ?? o.stake} stake. Due ${dueWord(s, o.due)}.`;
   const tied = o.bids.map((b, i) => (i !== o.holder && b === o.price ? i : -1)).filter((i) => i >= 0);
   if (!tied.length) return won;
-  const fewer = tied.every((i) => vpOf(s, i) > vpOf(s, o.holder!));
-  return `${won} Level at $${o.price}: ${fewer ? 'the stall with fewer stars wins' : 'the stall earlier in today\'s buying order wins'}.`;
+  const stars = hasStars(s);
+  const score = (i: number): number => (stars ? vpOf(s, i) : s.players[i].cash);
+  const fewer = tied.every((i) => score(i) > score(o.holder!));
+  return `${won} Level at $${o.price}: ${fewer ? (stars ? 'the stall with fewer stars wins' : 'the stall with less cash wins') : 'the stall earlier in today\'s buying order wins'}.`;
 }
 
 /** A stall that had less than the stake in cash was passed over before the bidding (cash is public): was `p` one?
@@ -224,13 +233,13 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
     <div class={`sl do-bid ${shown ? 'shown' : ''} n${s.players.length}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>
       <div class="do-main">
         <div class="do-top">
-          <OrderPoster name={orderName(o)} fruit={o.fruit} qty={o.qty} price={o.price !== null && open ? `$${o.price}` : `≤$${o.ceiling}`} vp={o.vp ?? 0} label={orderLabel(s, o)} />
+          <OrderPoster name={orderName(o)} fruit={o.fruit} qty={o.qty} price={o.price !== null && open ? `$${o.price}` : `≤$${o.ceiling}`} vp={o.vp ?? 0} fav={orderFav(s)} label={orderLabel(s, o)} />
           <dl class="do-facts">
             <div><dt>Wants</dt><dd>{orderDice(o.fruit, o.qty)}<small>Fresh or Okay (2 or more)</small></dd></div>
             <div><dt>Due</dt><dd>Day {o.due}<small>{days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`}</small></dd></div>
             <div><dt>Highest bid</dt><dd>${o.ceiling} a die</dd></div>
             <div class={`do-stake ${paid ? 'held' : ''}`} data-a="order-stake"><dt>Stake</dt><dd>${stake}<small>{paid ? 'held on the card' : 'the winner pays it now'}</small></dd></div>
-            <div class="do-win"><dt>All {o.qty}</dt><dd><span class="do-stars" role="img" aria-label={plural(o.vp ?? 0, 'star')}><VpStars n={o.vp ?? 0} /></span><small>and the stake back</small></dd></div>
+            <div class="do-win"><dt>All {o.qty}</dt><dd><span class="do-stars" role="img" aria-label={rewardWords(s, o.vp ?? 0, true)}><DiceReward s={s} vp={o.vp ?? 0} order /></span><small>and the stake back</small></dd></div>
           </dl>
         </div>
         <div class="do-sec">
@@ -368,8 +377,12 @@ export function orderSettleWords(s: GameState, r: OrderResult, viewer: number, s
   const n = r.qty - r.short;
   if (n === 0) return `${who} delivered none of the ${r.qty}. The $${r.stake} stake is lost.`;
   const pay = n * r.price;
-  if (r.short === 0) return `${who} delivered all ${r.qty}: $${pay}, the $${r.stake} stake back and ${plural(r.vpAwarded ?? 0, 'star')}.`;
-  return `${who} delivered ${n} of ${r.qty}: $${pay}. No stars, and the $${r.stake} stake is lost.`;
+  const stars = hasStars(s);
+  if (r.short === 0) {
+    const gain = stars ? plural(r.vpAwarded ?? 0, 'star') : rewardWords(s, 0, true);
+    return gain === 'nothing more' ? `${who} delivered all ${r.qty}: $${pay} and the $${r.stake} stake back.` : `${who} delivered all ${r.qty}: $${pay}, the $${r.stake} stake back and ${gain}.`;
+  }
+  return `${who} delivered ${n} of ${r.qty}: $${pay}. ${stars ? 'No stars' : 'No favour card'}, and the $${r.stake} stake is lost.`;
 }
 
 /** The order's line under the day's standings. */
@@ -406,8 +419,8 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
           ? <div class={`sl-zs ${mine && !shared ? 'me' : ''}`}><span class="sl-lr"><Av s={s} p={holder} viewer={viewer} size={17} /><b class="sl-gain">+${n * result.price}</b></span><span class="do-n-of">{n} of {result.qty}</span></div>
           : <div class="do-none"><Av s={s} p={holder} viewer={viewer} size={17} /><b>None</b></div>}
         {full
-          ? <><div class="sl-rw whole" aria-hidden="true"><span><b>+{result.vpAwarded ?? 0}</b> <VpStar /></span><span class="sl-rw-w">All delivered</span></div><div class="sl-extra" aria-hidden="true">+${result.back} stake back</div></>
-          : <div class="sl-rw part do-lost" aria-hidden="true"><span>Stake lost</span><span>−${result.stake} · no star</span></div>}
+          ? <><div class="sl-rw whole" aria-hidden="true"><span>{hasStars(s) ? <><b>+{result.vpAwarded ?? 0}</b> <VpStar /></> : <><b>+{diceFavourGain(s.config, true)}</b> <FavourGain /></>}</span><span class="sl-rw-w">All delivered</span></div><div class="sl-extra" aria-hidden="true">+${result.back} stake back</div></>
+          : <div class="sl-rw part do-lost" aria-hidden="true"><span>Stake lost</span><span>−${result.stake} · {noRewardShort(s)}</span></div>}
       </div>
     );
   }

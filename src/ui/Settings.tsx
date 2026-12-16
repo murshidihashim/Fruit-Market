@@ -62,7 +62,7 @@ export function SettingsScreen({ onBack, dice = false }: { onBack: () => void; d
               <div class="stats three" data-a="dice-stats">
                 <div><b>{rec.played}</b><small>Games</small></div>
                 <div><b>{rec.wins}</b><small>Wins</small></div>
-                <div><b>{rec.bestStars}</b><small>Best stars</small></div>
+                <div><b>{rec.bestCash !== undefined ? `$${rec.bestCash}` : '–'}</b><small>Best cash</small></div>
               </div>
             )
             : (

@@ -307,7 +307,7 @@ export { DICE_CHOICE, DICE_DAYS, type DiceChoice };
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',
-  `Win with the most stars. Every customer card prints 1, 2 or 3 stars: fill the whole card and it is yours. ${diceWinWords()} ${diceCrowdWords()}`,
+  `Win with the most cash. Fill a customer's whole card and it is yours, with a favour card. ${diceWinWords()} ${diceCrowdWords()}`,
   DICE_RULES.offerTurns === 'once'
     ? 'Offer: one turn each, the last buyer first. Place every die you want to offer on customers\' cards, then tap Done. Everyone sees a die once it is placed.'
     : 'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',
@@ -386,7 +386,7 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
       </section>
       {!edition && <section class="sb-sec sb-rules">
         <SbLabel>Rules</SbLabel>
-        <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most stars' }]} value={rules} onPick={setRules} />
+        <Seg label="Rules" items={[{ v: 'standard' as const, word: 'Standard', small: 'the game as it is' }, { v: 'dice' as const, word: 'Dice Market', small: '7 days · most cash' }]} value={rules} onPick={setRules} />
         {rules === 'dice' && <ul class="sb-dice-how">{diceLines(DICE_CHOICE.marketDays).map((l) => <li>{l}</li>)}</ul>}
       </section>}
       {rules === 'standard' && <LengthSeg days={days} onDays={setDays} />}

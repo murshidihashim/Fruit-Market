@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_150, DICE_BEFORE_151, activePlayer, applyAction, beginBuying, finishReveal, newGame, priceFruits, publicView, rowCustomers,
   type GameConfig, type GameState, type RushOffer,
 } from '../src/engine/game';
@@ -26,6 +26,8 @@ beforeEach(() => setDiceRush(null));
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: i === 0 ? 'human' as const : 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...over.diceRules },
 });
 
 /** Plays every stall by the computer's own choices (the person's seat too) until `stop`. */

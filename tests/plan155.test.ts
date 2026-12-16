@@ -51,15 +51,16 @@ describe('PLAN-155: words and sizes', () => {
   });
   it('the evening asks for no swipe in the Dice Market; the home shows the mode\'s record', () => {
     expect(roomHint()).toBe('A stall has room for two. Tap a card to choose it.');
-    expect(diceRecordWords({ played: 4, wins: 2, bestStars: 13 })).toBe('Your games 4 · Wins 2 · Best 13 stars');
-    expect(diceRecordWords({ played: 1, wins: 0, bestStars: 1 })).toBe('Your games 1 · Wins 0 · Best 1 star');
+    // PLAN-169: the best is cash; a record from before the change has none to show until a game is finished
+    expect(diceRecordWords({ played: 4, wins: 2, bestStars: 13, bestCash: 61 })).toBe('Your games 4 · Wins 2 · Best $61');
+    expect(diceRecordWords({ played: 1, wins: 0, bestStars: 1 })).toBe('Your games 1 · Wins 0');
   });
   it('Settings from the Dice Market: no reactions switch, the mode\'s own record', () => {
     mem.set('fm.dice.stats', JSON.stringify({ played: 3, wins: 1, bestStars: 12 }));
     const dice = toStaticHtml(h(SettingsScreen, { onBack: noop, dice: true }));
     expect(dice).not.toContain('Show reactions');
     expect(dice).toContain('data-a="dice-stats"');
-    expect(dice).toContain('Best stars');
+    expect(dice).toContain('Best cash');
     const classic = toStaticHtml(h(SettingsScreen, { onBack: noop }));
     expect(classic).toContain('Show reactions');
     expect(classic).toContain('Fruit sold');

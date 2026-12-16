@@ -11,7 +11,9 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
   basket: 'Buy 1 extra die each day.',
   bargain: `Your first die each day costs $1 less (never below $${R.minCost}).`,
   favourite: `A customer whose whole card you fill tips you $${R.tipJar}.`,
-  charmer: `Start with ${R.charmerStart} favour cards. Hold up to ${FAVOUR_HAND_LIMIT + 1}. Earn up to ${CHARMER_DAILY_FAVOURS} a day.`,
+  charmer: R.favourLimits
+    ? `Start with ${R.charmerStart} favour cards. Hold up to ${FAVOUR_HAND_LIMIT + 1}. Earn up to ${CHARMER_DAILY_FAVOURS} a day.`
+    : `Start with ${R.charmerStart} favour cards.`,
   // PLAN-149: starting cash goes by Day 1's buying order, so the Nest Egg is said as what it adds.
   nestegg: R.seatCash.length ? `Start with $${R.nestEgg} more. Buy first on Day 3.` : `Start with $${R.startCash + R.nestEgg} instead of $${R.startCash}. Buy first on Day 3.`,
   keeper: 'Each night, name 1 fruit. Your dice of it don\'t drop that night.',
@@ -37,10 +39,15 @@ export const DICE_UPGRADE_TEXT: Partial<Record<UpgradeId, string>> = {
 export const diceExtrasWords = (): string => `A Premium Display pays $${R.premiumAsk} extra for ${R.premiumFirst ? 'the first Fresh die a customer buys from you' : 'each Fresh die you sell'} (never from a guest). A Juice Bar pays $${R.juiceTip} extra for each Okay or Soft die. Both are paid on top and are not part of the total the customer compares.`;
 
 /** PLAN-149: what the How to play page says of favour cards in the mode. */
-export const diceFavourWords = (): string => `With perks and favour cards on: fill a customer's whole card and you draw a favour card (1 a day; hold up to ${FAVOUR_HAND_LIMIT}). ${R.hiddenFavours ? 'Your cards are secret: the other stalls see how many you hold, not which. ' : ''}Each card says when it is played${R.scout && R.walkInsDown ? ". Scout, on your buying turn, turns one of today's face-down walk-ins over for you alone" : ''}.`;
+export const diceFavourWords = (): string => `With perks and favour cards on: ${R.favourLimits
+  ? `fill a customer's whole card and you draw a favour card (1 a day; hold up to ${FAVOUR_HAND_LIMIT})`
+  : `every customer's whole card you fill gives you a favour card${R.orderFavours > 0 ? ', and so does a standing order delivered in full' : ''}. There is no daily limit and no hand limit; when the deck runs out, the played cards are shuffled back in`}. ${R.hiddenFavours ? 'Your cards are secret: the other stalls see how many you hold, not which. ' : ''}Each card says when it is played${R.scout && R.walkInsDown ? ". Scout, on your buying turn, turns one of today's face-down walk-ins over for you alone" : ''}.`;
 
-/** PLAN-149: how the game is won, in one or two sentences: the stars, what leftover cash adds, the tie-break. */
-export const diceWinWords = (): string => (R.cashPerStar > 0
+/** PLAN-149: how the game is won, in one or two sentences: the stars, what leftover cash adds, the tie-break.
+ *  PLAN-169: without stars, the most cash wins and level cash shares the win. */
+export const diceWinWords = (): string => (!R.stars
+  ? 'The most cash at the end of Day 7 wins. Level cash: the win is shared.'
+  : R.cashPerStar > 0
   ? `When the game ends, every $${R.cashPerStar} you have left is 1 more star. Equal stars: the most cash left over after that.`
   : 'Equal stars: the most cash.');
 
@@ -76,8 +83,10 @@ function byFruitWords(n: Record<FruitId, number>, unit: (v: number) => string): 
   for (const f of order) { const g = groups.find((x) => x.v === n[f]); if (g) g.fruits.push(f); else groups.push({ v: n[f], fruits: [f] }); }
   return groups.map((g) => `${unit(g.v)} for ${andList(g.fruits.map((f) => FRUIT[f].plural.toLowerCase()))}`).join(', ');
 }
-/** The stars a full delivery brings, in words: "2 stars (3 for a mango order)". */
+/** The stars a full delivery brings, in words: "2 stars (3 for a mango order)". PLAN-169: without stars, the favour
+ *  cards it gives ("a favour card"). */
 export function diceOrderStarWords(): string {
+  if (!R.stars) return R.orderFavours === 1 ? 'a favour card' : `${R.orderFavours} favour cards`;
   const base = R.orderVp.apple;
   const odd = (Object.keys(R.orderVp) as FruitId[]).filter((f) => R.orderVp[f] !== base);
   return `${base} stars${odd.length ? ` (${odd.map((f) => `${R.orderVp[f]} for a ${FRUIT[f].name.toLowerCase()} order`).join(', ')})` : ''}`;
@@ -88,9 +97,9 @@ export function diceMarketDayWords(days: number = WEEK): string {
   return `Market Days (${andList(md.map((m) => `Day ${m.day}`))}): a standing order is turned over. Stalls bid for it in secret, a price for each die; the lowest bid wins and puts down a stake. On the due day (${andList(md.map((m) => `Day ${m.due}`))}) the winner alone places dice on the order. All of them: the bid for each die, the stake back and ${diceOrderStarWords()}.`;
 }
 /** How to play, standing orders: the bid ... */
-export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Level bids: the stall with fewer stars, then the earlier in today's buying order. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
+export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Level bids: the stall with ${R.stars ? 'fewer stars' : 'less cash'}, then the earlier in today's buying order. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
 /** ... the delivery ... */
-export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, no stars, and the stake is lost.`;
+export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, ${R.stars ? 'no stars' : 'no favour card'}, and the stake is lost.`;
 /** ... and when a mango order is passed over. */
 export const diceOrderMangoWords = (): string => 'A mango order is passed over, and the next card turned, when it could not be met: on the last Market Day (a Green mango needs two nights to ripen), or when that day\'s lorry brings fewer mangoes than the order wants.';
 

@@ -108,12 +108,18 @@ export function report(all: Stored[], sessions: Session[] = []) {
   }
 }
 
-/** PLAN-167: the Dice Market games among the records: who wins, how customers are served, the stars. */
+/** PLAN-167: the Dice Market games among the records: who wins, how customers are served, the stars. PLAN-169: a game
+ *  without stars records none, and is won on cash. */
 function diceReport(recs: Stored[]) {
   if (!recs.length) return;
-  const done = recs.filter((r) => r.end.over && r.end.stars);
+  const done = recs.filter((r) => r.end.over);
   show(`Dice Market games: ${recs.length} (${done.length} finished)`, tally(recs, (r) => `${r.mode}, ${r.cfg.seats.length} stalls`));
-  const seats = done.flatMap((r) => { const top = Math.max(...r.end.stars!); return r.cfg.seats.map((x, p) => ({ ...x, won: r.end.stars![p] === top, stars: r.end.stars![p] })); });
+  const seats = done.flatMap((r) => {
+    const score = r.end.stars ?? r.end.cash;
+    const top = Math.max(...score);
+    return r.cfg.seats.map((x, p) => ({ ...x, won: score[p] === top, stars: r.end.stars?.[p], cash: r.end.cash[p] }));
+  });
+  const starred = seats.filter((x) => x.stars !== undefined).map((x) => x.stars!);
   let cards = 0, served = 0, contested = 0;
   for (const r of recs) for (const d of r.days) for (const c of d.rush ?? []) {
     cards++;
@@ -123,7 +129,8 @@ function diceReport(recs: Stored[]) {
   show('Dice Market', [
     ['People win (a shared win counts for each)', `${pct(seats.filter((x) => x.k === 'h' && x.won).length, seats.filter((x) => x.k === 'h').length)} of ${seats.filter((x) => x.k === 'h').length} seats`],
     ['Computers win', `${pct(seats.filter((x) => x.k === 'c' && x.won).length, seats.filter((x) => x.k === 'c').length)} of ${seats.filter((x) => x.k === 'c').length} seats`],
-    ['Stars per stall at the end (average)', avg(seats.map((x) => x.stars))],
+    ...(starred.length ? [['Stars per stall at the end (average; games before PLAN-169)', avg(starred)] as [string, number]] : []),
+    ['Cash per stall at the end (average)', avg(seats.map((x) => x.cash))],
     ['Customer cards sold to', pct(served, cards)],
     ['Customer cards offered by two or more stalls', pct(contested, cards)],
   ]);

@@ -2,7 +2,7 @@
 // sales the game kept (DayRecord), and what to say when the person made no sales at all. Pure: tests read them
 // without a page. Drawn by panels/Results.tsx.
 import { FRUIT, lookOf, type FruitId } from '../../engine/data';
-import { cashPerStar, diceOn, winners, type GameState } from '../../engine/game';
+import { cashPerStar, diceOn, starsOn, winners, type GameState } from '../../engine/game';
 
 const pieces = (f: FruitId, n: number) => `${n} ${(n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}`;
 
@@ -78,7 +78,8 @@ export function decisiveMoment(s: GameState, owner: number): { day: number; text
     // (PLAN-150, the pooled rule: the dice it sold there, perhaps not all it offered)
     const mine = won?.offers.find((o) => o.player === w);
     const n = mine?.sold?.length ?? mine?.count ?? 0;
-    const kept = won?.complete ? `, kept the card (${won.vpAwarded} ${won.vpAwarded === 1 ? 'star' : 'stars'})` : '';
+    // PLAN-169: without stars the card is kept with no count to say
+    const kept = won?.complete ? (starsOn(s.config) ? `, kept the card (${won.vpAwarded} ${won.vpAwarded === 1 ? 'star' : 'stars'})` : ', kept the card') : '';
     return { day: d.day, text: won
       ? `Day ${d.day}: ${who} sold ${n} ${n === 1 ? 'die' : 'dice'} to ${lookOf(won.name).title} for $${taken(won)}${kept} and ${how}.`
       : `Day ${d.day}: ${who} ${how}.` };

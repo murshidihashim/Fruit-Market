@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiStep } from '../src/engine/ai';
 import { EVENT_CARDS, FRUIT, ORDER_CARDS, type EventId, type FruitId } from '../src/engine/data';
-import {
+import { DICE_BEFORE_169,
   DICE_RULES, activePlayer, beginBuying, bidOrder, diceOrderCard, emptyStock, endBuyTurn, finishReveal, newGame, passOffer, placeDie, priceFruits, publicView,
   starsOf, submitPrices, vpOf, cashStars,
   type GameConfig, type GameState, type Stock,
@@ -43,6 +43,8 @@ beforeEach(() => {
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
@@ -108,7 +110,7 @@ describe('PLAN-149 screens: the set-up page', () => {
   });
   it('says what the switch adds, with the mode\'s own days and stars', () => {
     expect(diceMarketDays()).toEqual([{ day: 3, due: 5 }, { day: 6, due: 7 }]);
-    expect(diceOrderStarWords()).toBe(`${DICE_RULES.orderVp.apple} stars (${DICE_RULES.orderVp.mango} for a mango order)`);
+    expect(diceOrderStarWords()).toBe('a favour card'); // PLAN-169: an order gives a favour card, not stars
     expect(diceMarketDayWords()).toContain('Market Days (Day 3 and Day 6)');
     expect(diceMarketDayWords()).toContain('On the due day (Day 5 and Day 7)');
     expect(DICE_LINES).toContain(diceMarketDayWords());
@@ -333,7 +335,7 @@ describe('PLAN-149 screens: How to play and the first-game tips', () => {
   it('How to play tells the goal with cash counted, starting cash by place, the three switches, events, Market Days and standing orders', () => {
     const page = text(h(DiceHowTo, {}));
     for (const part of [
-      'The most stars wins.', `every $${DICE_RULES.cashPerStar} you have left is 1 more star`, 'Starting cash goes by Day 1\'s buying order',
+      'The most cash wins.', 'Level cash: the win is shared.', 'Starting cash goes by Day 1\'s buying order',
       'Three switches, all on unless you turn them off', 'Market Days and standing orders', 'Day 3 and Day 6 are Market Days', 'due on Day 5 and Day 7',
       'The lowest bid wins', 'the stake comes back', 'the stake is lost', 'one event card for the day', FRUIT.mango.name === 'Mango' ? 'A mango order is passed over' : '',
     ]) expect(page).toContain(part);
@@ -344,7 +346,7 @@ describe('PLAN-149 screens: How to play and the first-game tips', () => {
     const base = DICE_TIPS.find((t) => t.id === 'dice-day2')!.text;
     expect(diceDay2Tip(false)).toBe(base);
     expect(diceDay2Tip(true)).toContain('Day 3 and Day 6 are Market Days: bid in secret for a standing order');
-    expect(diceDay2Tip(true)).toMatch(/1 more star\.$/);
+    expect(diceDay2Tip(true)).toMatch(/the win is shared\.$/);
     const ctx = { myBuyTurn: false, boughtToday: 0, pricing: false, picker: false, evening: false };
     const d2 = until(newGame(config(4, 11)), (x) => x.day === 2 && x.phase === 'morning');
     expect(tipFor(d2, ctx)?.text).toBe(diceDay2Tip(true));

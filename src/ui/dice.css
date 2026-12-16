@@ -236,6 +236,7 @@ button.dice-tm-card { cursor: pointer; }
 
 /* a star of the score, in the colour and at the size of its words */
 .dice-star { flex: none; fill: currentColor; vertical-align: -0.1em; }
+.dice-fav { flex: none; vertical-align: -0.12em; }
 
 /* the stalls' list: stars with the cash; on a short phone many stalls stand two to a row */
 .dice-st-vp { color: var(--c-b98a00); font-weight: 800; white-space: nowrap; }

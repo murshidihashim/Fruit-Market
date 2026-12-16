@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, autoplay, diceAction } from '../src/engine/ai';
 import { CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, JUICE_VALUE, prefOf, type EventId, type FruitId } from '../src/engine/data';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
   canSubmitAsks, cardVp, count, customerCards, dieAt, diceOn, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, legalCustomers, marketCost, maxAsk,
   minAsk, newGame, offerCustomers, openStall, passOffer, placeDie, placedBy, places, publicView, ranking, rowCustomers, servingCustomers, shelfSize,
@@ -19,6 +19,7 @@ import { finishGame } from '../src/ui/progress';
 import { DICE_DAYS, localGame } from '../src/ui/Setup';
 import { SAVE_VERSION, consumeSaveNotice, loadGame, slotKey } from '../src/ui/store';
 import { useDiceAiBefore153 } from './diceAiBefore153';
+import { DICE_STARS } from './diceStars';
 
 // PLAN-145 added two switches to the mode (hidden racks, one price per fruit: tests/dice-prices.test.ts). The tests in
 // this file are the rules both set-ups share and the one-price-per-customer rule with open racks (set-up A: both
@@ -29,7 +30,7 @@ const SETUP_A = { hiddenRacks: false, fruitPricing: false, walkInsDown: false, m
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...SETUP_A, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...SETUP_A, ...over.diceRules },
 });
 
 type Dice = Partial<Record<FruitId, number[]>>;
@@ -52,7 +53,7 @@ function rackOf(s: GameState, p: number): Dice {
 function customer(id: number, name: string, n: number, walkIn = false): Customer {
   const card = DICE_CUSTOMER_CARDS.find((c) => c.name === name)!;
   const wants = card.wants.map((w) => ({ ...w }));
-  return { id, name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(name), vp: cardVp(DICE_RULES, card), ...(walkIn ? { walkIn: true, seenBy: Array.from({ length: n }, (_, i) => i) } : {}) };
+  return { id, name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(name), vp: cardVp(DICE_STARS, card), ...(walkIn ? { walkIn: true, seenBy: Array.from({ length: n }, (_, i) => i) } : {}) };
 }
 
 /**
@@ -397,24 +398,24 @@ describe('Dice Market 2.0: the customers', () => {
     expect(pieces / 12).toBeGreaterThan(3.2);
     expect(pieces / 12).toBeLessThan(3.6);
     expect(DICE_EXTRA_CUSTOMERS.map((c) => prefOf(c.name)).sort().join()).toBe('bargain,bargain,everyday,everyday,everyday,everyday,everyday,everyday,everyday,everyday,premium,premium');
-    expect(DICE_EXTRA_CUSTOMERS.map((c) => cardVp(DICE_RULES, c)).sort().join('')).toBe('111122222233');
+    expect(DICE_EXTRA_CUSTOMERS.map((c) => cardVp(DICE_STARS, c)).sort().join('')).toBe('111122222233');
     const s = newGame(config(4, 9));
     const inPlay = [s.forecast, ...s.queue, s.nextForecast, ...s.nextQueue].filter(Boolean).length;
     expect(s.customerDeck.length + inPlay).toBe(48);
     expect(new Set(s.customerDeck).size).toBe(s.customerDeck.length);
   });
   it('the stars on a card: 1, plus 1 for a big order (four fruits or three of a kind), 1 for two mangoes, 1 for Fresh only, up to 3', () => {
-    const vp = (name: string) => cardVp(DICE_RULES, DICE_CUSTOMER_CARDS.find((c) => c.name === name)!);
+    const vp = (name: string) => cardVp(DICE_STARS, DICE_CUSTOMER_CARDS.find((c) => c.name === name)!);
     // three fruits of two kinds, at most one mango: the easy orders
     expect(['Tan', 'Bala', 'Chong', 'Wei Jie', 'Siti', 'Grace', 'Esther', 'Hana', 'Daniel'].map(vp)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1]);
     // a big order, two mangoes, or Fresh only: one of the three
     expect(['Aisyah', 'Farid', 'Hafiz', 'Faizal', 'John', 'Mei Ling', 'Robert', 'Sarah', 'Dayang'].map(vp)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2]);
     // two or all three of them
     expect(['Kenji', 'Ismail', 'Ahmad', 'Rara Jenab', 'Joyce', 'Devi'].map(vp)).toEqual([3, 3, 3, 3, 3, 3]);
-    const stars = DICE_CUSTOMER_CARDS.map((c) => cardVp(DICE_RULES, c));
+    const stars = DICE_CUSTOMER_CARDS.map((c) => cardVp(DICE_STARS, c));
     expect([1, 2, 3].map((n) => stars.filter((x) => x === n).length)).toEqual([9, 30, 9]);
-    expect(DICE_CUSTOMER_CARDS.every((c) => [1, 2, 3].includes(cardVp(DICE_RULES, c)))).toBe(true);
-    const guests = EVENT_CARDS.filter((e) => e.extra && DICE_EVENTS.includes(e.id)).map((e) => [e.extra!.name, cardVp(DICE_RULES, e.extra!)]);
+    expect(DICE_CUSTOMER_CARDS.every((c) => [1, 2, 3].includes(cardVp(DICE_STARS, c)))).toBe(true);
+    const guests = EVENT_CARDS.filter((e) => e.extra && DICE_EVENTS.includes(e.id)).map((e) => [e.extra!.name, cardVp(DICE_STARS, e.extra!)]);
     expect(Object.fromEntries(guests)).toEqual({ 'Gym Club': 1, Influencer: 2, 'Hotel Chef': 2, 'Wedding Caterer': 1, Bakery: 1 });
     // every customer the game makes carries its stars
     const s = newGame(config(5, 12));
@@ -1169,7 +1170,7 @@ describe('PLAN-148: nothing stays at the Wholesale Market overnight', () => {
   // (Until the computers learned to read card backs these five games were pinned with `marketCarry` alone, against
   // commit 6fad655. With walk-ins face down the computers now buy from the backs, so those games are no longer the
   // same; the comparison that holds, and the stronger one, is with the live game on its own two switches.)
-  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
+  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { ...DICE_BEFORE_169, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
   const BEFORE: [number, number, boolean, number[], number[], string][] = [
     [4, 99, true, [25, 15, 15, 10], [12, 9, 9, 11], '531494ad69065ab2'],
     [3, 7, false, [22, 3, 38], [10, 8, 10], '239ac86ad637e7f3'],

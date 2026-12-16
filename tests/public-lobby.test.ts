@@ -14,7 +14,7 @@ const room = (seats: PublicSeat[], extra: Partial<RoomView> = {}): RoomView => (
 
 describe('versions (PLAN-112)', () => {
   it('the messages changed, the rules and the computer players did not', () => {
-    expect(PROTOCOL_VERSION).toBe(6); // PLAN-167: Dice Market rooms
+    expect(PROTOCOL_VERSION).toBe(7); // PLAN-167: Dice Market rooms; PLAN-169: no stars
     expect(RULES_VERSION).toBe(20);
     // 8 since PLAN-117 (the Daily's rivals all at Normal); online rooms do not use it.
     expect(AI_VERSION).toBe(8);

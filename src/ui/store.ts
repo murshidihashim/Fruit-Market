@@ -12,7 +12,11 @@ import { kindOf, kindSentence, slotOfKind, slotSentence } from './modes';
 export interface Settings { sound: boolean; haptics: boolean; fast: boolean; music: boolean; analytics: boolean; reactions: boolean; still: boolean }
 export interface Stats { played: number; wins: number; bestCash: number; totalSold: number }
 /** PLAN-155: the Dice Market's own record on this phone (its games are not in Stats, which is the Classic game's). */
-export interface DiceStats { played: number; wins: number; bestStars: number }
+export interface DiceStats {
+  played: number; wins: number; bestStars: number;
+  /** PLAN-169: the most cash at the end of a game without stars (absent in a record saved before). */
+  bestCash?: number;
+}
 export interface DailyRecord { [date: string]: number }
 
 const K = { settings: 'fm.settings', stats: 'fm.stats', diceStats: 'fm.dice.stats', save: 'fm.save', daily: 'fm.daily', name: 'fm.name', undo: 'fm.undo' };

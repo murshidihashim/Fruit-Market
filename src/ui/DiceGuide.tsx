@@ -26,15 +26,6 @@ const mangoRipe = (): number => FRUIT.mango.ripe.length;
 export const GUIDE_TITLE = 'Fruit Market — How to Play';
 export const GUIDE_TAG = 'Buy fruit, compete for customers and make money. Sell your fruits before they spoil!';
 
-/** One small star, as the cards draw it (the interface has no emoji). */
-function StarMark() {
-  return (
-    <svg class="dg-star" width="14" height="14" viewBox="0 0 20 20" role="img" aria-label="star">
-      <path d="M10 1.8 12.5 7.1 18.3 7.8 14 11.8 15.2 17.6 10 14.7 4.8 17.6 6 11.8 1.7 7.8 7.5 7.1Z" />
-    </svg>
-  );
-}
-
 /** A part of the day: its heading (a step number when it has one), its points, and the line in small print under them. */
 function Step({ n, title, points, note }: { n?: number; title: string; points: ComponentChildren[]; note?: ComponentChildren }) {
   return (
@@ -60,7 +51,7 @@ export function DiceGuide() {
     <div class="dg">
       <header class="dg-top">
         <h2>{GUIDE_TITLE}</h2>
-        <p class="dg-meta">2–6 players · 7 days · Most stars wins</p>
+        <p class="dg-meta">2–6 players · 7 days · Most cash wins</p>
         <p class="dg-tag">{GUIDE_TAG}</p>
       </header>
 
@@ -93,7 +84,7 @@ export function DiceGuide() {
         R.pooledOrder === 'price' ? 'If prices tie, the freshest fruit sells first.' : 'If freshness ties, the cheapest fruit sells first.',
         'Collect payment for every fruit sold.',
         'If the entire order is fulfilled, the stall that sold the most fruits wins the customer card.',
-      ]} note="Incomplete orders pay cash but award no stars. Return unsold fruits to your rack." />
+      ]} note="A whole card also gives a favour card. Incomplete orders pay cash only. Return unsold fruits to your rack." />
 
       <Step title="Night" points={[
         'Reduce every remaining fruit\'s number by 1.',
@@ -140,7 +131,7 @@ export function DiceGuide() {
       {R.marketDays && (
         <section class="dg-step dg-info">
           <h3 class="dg-h">Market Days — Days {md.map((m) => m.day).join(' & ')}</h3>
-          <p><b>Standing orders:</b> Secretly bid a selling price. The lowest bidder wins and pays a deposit. Complete the order by its deadline to earn cash, stars and your deposit back.</p>
+          <p><b>Standing orders:</b> Secretly bid a selling price. The lowest bidder wins and pays a deposit. Complete the order by its deadline to earn cash, a favour card and your deposit back.</p>
           <p><b>Upgrades:</b> Purchase one stall upgrade in the evening to improve your business.</p>
         </section>
       )}
@@ -148,12 +139,11 @@ export function DiceGuide() {
       <section class="dg-step dg-info dg-win">
         <h3 class="dg-h">How to win</h3>
         <ul class="dg-points">
-          <li>Customer card stars <StarMark /></li>
-          <li>Standing-order stars <StarMark /></li>
-          <li>Every ${R.cashPerStar} remaining = 1 <StarMark /></li>
+          <li>Sell fruit for cash</li>
+          <li>Whole cards and standing orders give favour cards: play them to earn more</li>
         </ul>
-        <p class="dg-big">Most stars after Day 7 wins!</p>
-        <p class="dg-note">If tied, most leftover cash wins.</p>
+        <p class="dg-big">Most cash after Day 7 wins!</p>
+        <p class="dg-note">If tied, the win is shared.</p>
       </section>
 
       <button type="button" class="btn wide dg-more" data-a="guide-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>

@@ -7,7 +7,7 @@
 import { FRUIT, JUICE_VALUE, STAGE_WORD, lookOf, prefOf, type FruitId, type Pref } from './data';
 import {
   diceOn,
-  count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, starsOf, cashLeft,
+  count, dayNet, eligible, places, rowCount, rowStock, minPrice, nightOutlook, ranking, servingCustomers, starsOf, starsOn, diceFavourGain, cashLeft,
   type GameState, type LineResult, type NightOutlook, type Offer, type RushOffer, rushSaleOf,
 } from './game';
 
@@ -456,7 +456,9 @@ export function rushLine(s: GameState, l: LineResult): LineStory {
       quantity: 'More dice offered.', price: 'The lower asking price.', freshness: 'Equal dice and price: the fresher dice win.',
       haggler: 'All equal: the Haggler wins.', order: 'All equal: the earlier buyer wins.',
     };
-    const prize = card.complete ? `The whole card: ${card.vpAwarded} ${card.vpAwarded === 1 ? 'star' : 'stars'}.` : 'A part order: no card.';
+    // PLAN-169: without stars a whole card gives a favour card (with the favour cards on)
+    const gain = starsOn(s.config) ? `${card.vpAwarded} ${card.vpAwarded === 1 ? 'star' : 'stars'}` : diceFavourGain(s.config) ? 'a favour card' : 'the card';
+    const prize = card.complete ? `The whole card: ${gain}.` : 'A part order: no card.';
     return {
       showdown: true, tone: 'neutral',
       headline: rivals.length ? `${who} sold to ${cust} for $${card.paid}, ahead of ${namesAnd(rivals, false)}.` : `${who} sold to ${cust} for $${card.paid}.`,
@@ -507,7 +509,8 @@ export function standing(s: GameState, viewer: number): Standing {
     // left after that (during the game: customers' stars and all the cash, as before).
     const stars = Math.abs(starsOf(s, viewer) - starsOf(s, other));
     const cash = Math.abs(cashLeft(s, viewer) - cashLeft(s, other));
-    const by = stars > 0 ? `${stars} ${stars === 1 ? 'star' : 'stars'}` : `level on stars, $${cash}`;
+    // PLAN-169: without stars both are 0 and the cash is the whole count
+    const by = !starsOn(s.config) ? `$${cash}` : stars > 0 ? `${stars} ${stars === 1 ? 'star' : 'stars'}` : `level on stars, $${cash}`;
     const text = stars === 0 && cash === 0 ? `Tied with ${s.players[other].name}` : `${ord} · ${by} ${rank === 1 ? 'ahead of' : 'behind'} ${s.players[other].name}`;
     return { rank, of: order.length, leader, gap: stars > 0 ? stars : cash, text };
   }
@@ -673,7 +676,7 @@ function diceRecap(s: GameState, viewer: number): Recap {
         if (sale) {
           const rev = sale.paid + sale.juice + sale.premium;
           const n = sale.dice.length;
-          const kept = c.winner === viewer && c.complete ? ` and kept the card (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : '';
+          const kept = c.winner === viewer && c.complete ? ` and kept the card${starsOn(s.config) ? ` (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : ''}` : '';
           if (!biggest || rev > biggest.rev) biggest = { rev, day: d.day, text: `Biggest sale: ${n} ${n === 1 ? 'die' : 'dice'} to ${cust} for $${rev}${kept} (Day ${d.day}).` };
           if (c.winner === viewer) for (const o of c.offers) if (o.player !== viewer && !o.won) { const e = h2h.get(o.player) ?? { won: 0, lost: 0 }; e.won++; h2h.set(o.player, e); }
           continue;
@@ -688,7 +691,7 @@ function diceRecap(s: GameState, viewer: number): Recap {
       }
       if (c.winner === viewer) {
         const rev = c.paid + c.juice;
-        const kept = c.complete ? ` and kept the card (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : '';
+        const kept = c.complete ? ` and kept the card${starsOn(s.config) ? ` (${c.vpAwarded} ${c.vpAwarded === 1 ? 'star' : 'stars'})` : ''}` : '';
         if (!biggest || rev > biggest.rev) biggest = { rev, day: d.day, text: `Biggest sale: ${mine.count} ${mine.count === 1 ? 'die' : 'dice'} to ${cust} for $${rev}${kept} (Day ${d.day}).` };
         for (const o of c.offers) if (o.player !== viewer) { const e = h2h.get(o.player) ?? { won: 0, lost: 0 }; e.won++; h2h.set(o.player, e); }
       } else {

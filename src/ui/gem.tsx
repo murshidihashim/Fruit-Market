@@ -191,3 +191,18 @@ export function VpStar() {
 export function VpStars({ n }: { n: number }) {
   return <>{Array.from({ length: Math.max(0, n) }, () => <VpStar />)}</>;
 }
+
+/** PLAN-169: a favour card won, drawn small in the colour and at the size of the words it stands in: a card's
+ *  outline with a plus (stroke weight close to bold text beside it). */
+export function FavourGain() {
+  return (
+    <svg class="dice-fav" viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true">
+      <rect x="4" y="1.8" width="12" height="16.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M10 6.4v7.2M6.4 10h7.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  );
+}
+/** `n` favour cards in a row. */
+export function FavourGains({ n }: { n: number }) {
+  return <>{Array.from({ length: Math.max(0, n) }, () => <FavourGain />)}</>;
+}

@@ -4394,6 +4394,31 @@
       "reports": [
         "REP-197"
       ]
+    },
+    {
+      "id": "DEC-177",
+      "title": "The Dice Market has no stars: the most cash wins, and filled orders give favour cards",
+      "question": "What replaces stars as the reward and the score in the Dice Market",
+      "choice": "No stars. The most cash at the end of Day 7 wins; level cash shares the win. A whole customer card gives its keeper 1 favour card (Tip Jar stays); a standing order delivered in full pays its bids, returns the stake and gives 1 favour card. No daily or hand limit on favour cards; an empty deck reshuffles the played cards. A level order bid goes to the stall with less cash, then the earlier buyer. The Charmer keeps its extra starting cards. Computers value a card by its cash and a favour card. DICE_BEFORE_169 keeps the old rules replayable. Dice Market version 10, online protocol 7; rules version 20 unchanged.",
+      "rationale": "Owner, 2026-12-16: \"remove the star concept from the game, completed/fulfilled order will only give out favour cards instead\"; answers: winner \"Most cash\", favour cards \"1 each, no daily cap and no hand cap\", order stake \"Yes, stake back\".",
+      "impact": {
+        "player": "Simpler scoring: richest stall wins; filling cards and orders earns favour cards to play. Saved Dice games from before start again; online players on an older app must update.",
+        "technical": "src/engine/game.ts (stars, favourLimits, orderFavours, starsOn, diceFavourGain, ranking, order tie), src/engine/ai.ts (diceGain, favourWorth), src/engine/story.ts, src/ui (diceReward.tsx and the Dice screens), src/net/protocol.ts, src/net/matchRecord.ts, scripts/dice-rules-text.ts, scripts/matches.ts, RULES.md. Tests: tests/dice-plan169.test.ts, tests/diceStars.ts, older Dice tests pinned to DICE_BEFORE_169.",
+        "data": "Online Dice match records no longer carry star counts (less sent; nothing new). docs/ANALYTICS.md updated; the privacy page needs no change."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-169). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-169",
+      "reviewTrigger": "The owner plays a game; publishing; real players' match records.",
+      "reports": [
+        "REP-198"
+      ]
     }
   ],
   "history": [
@@ -6376,6 +6401,14 @@
     {
       "at": "2026-12-16 20:03",
       "text": "Release 1.52.1 published (PLAN-168, DEC-176): PR #64 merged as 371038c, Deploy LIVE game run 77 success, tagged v1.52.1. Live checked: palette served in OKLCH, see-through line inks and the light walk-in line present, no card-row fade, Dice home and set-up open with no page errors. Owner's phone NOT RUN."
+    },
+    {
+      "at": "2026-12-16 20:20",
+      "text": "PLAN-169 approved and in progress: Dice Market without stars. Owner, 2026-12-16: \"remove the star concept from the game, completed/fulfilled order will only give out favour cards instead\"; answers: winner \"Most cash\", favour cards \"1 each, no daily cap and no hand cap\", stake \"Yes, stake back\". Assumptions stated in the plan: an empty favour deck reshuffles the played cards; star tie-breaks use cash (less cash first)."
+    },
+    {
+      "at": "2026-12-16 21:53",
+      "text": "PLAN-169 implemented (DEC-177; REP-198): the Dice Market has no stars; the most cash wins (level shares); a whole card and a full standing order each give 1 favour card, with no daily or hand limit; level order bids go to less cash. Dice Market version 10, protocol 7. Checks: verify PASS (2,014 tests); levels in order (Hard 34.8% / Normal 21.7% a seat; Normal 54% / Easy 15.3%); no star on six Dice screens in a browser; browser suite PASS except the speed budget, which live 1.52.1 also fails on this machine. Owner play NOT RUN; publishing not asked."
     }
   ]
 }
