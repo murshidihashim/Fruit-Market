@@ -15,12 +15,12 @@ import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engi
 import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, pulse, shownColumn, wantText } from './boardModel';
 import { shownCash, useCashShown } from './cashShown';
-import { CardRow, PickIcon, PosterBack, PosterCard, cardFill, cardHold, posterLabel, rowLines, type CardFill, type CardHold, type RowItem } from './dicePoster';
+import { CardRow, PickIcon, PosterBack, PosterCard, cardHold, posterLabel, rowLines, type RowItem } from './dicePoster';
 import { marketChipFruit, marketChips } from './eventChips';
 import { shownToken } from './firstShown';
 import { FruitSvg } from './fruitIcons';
 import { nth } from './game/pricingTable';
-import { Gem, VpStar } from './gem';
+import { Gem } from './gem';
 import { Icon } from './icons';
 import { shownAvatar } from './looks';
 import { useStockShown, shownStock } from './stockShown';
@@ -75,22 +75,9 @@ export function NightCustomers({ s, night }: { s: GameState; night: NightRow }) 
   return (
     <div class="dz-cust">
       <div class={`dz-label ${night.ms === null ? 'dz-wait' : ''}`}><b class="tk-label">Today's customers</b><small>price is per piece</small></div>
-      <CardRow items={items} lines={rowLines(s, night.cards.filter((x) => x.up).map((x) => x.c))} zone="auto" label="Tomorrow's customers, walking in" cls="dz-banded" />
+      <CardRow items={items} lines={rowLines(s, night.cards.filter((x) => x.up).map((x) => x.c))} zone="none" label="Tomorrow's customers, walking in" />
     </div>
   );
-}
-
-/** The two lines of the band under a card (null: no band). */
-export interface Band { kind: 'tap' | 'part' | 'whole'; top: string; low: string; stars?: boolean }
-export function bandOf(hold: CardHold | null, fill: CardFill | null): Band | null {
-  if (fill) {
-    if (fill.need === 0) return { kind: 'tap', top: 'All held', low: `Pays $${fill.pays}` };
-    if (fill.short > 0) return { kind: 'tap', top: fill.short === fill.need ? 'None to buy' : `${fill.short} sold out`, low: `Pays $${fill.pays}` };
-    return { kind: 'tap', top: `Fill from $${fill.cost}`, low: `Pays $${fill.pays}` };
-  }
-  if (!hold || hold.have === 0) return null;
-  // PLAN-156 (the owner, 2026-12-14): no "You hold n of m" box under a card; the card's own ticks show what you hold
-  return hold.whole ? { kind: 'whole', top: 'Whole card', low: `${hold.have} of ${hold.of}`, stars: true } : null;
 }
 
 /**
@@ -122,26 +109,18 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   // a pick does not outlive its screen
   useEffect(() => { if (!canPick && picked !== null) setDicePick(null); }, [canPick]);
   const holds = cards.map((c) => (stock && up(c) ? cardHold(s, c, stock) : null));
-  const bands = cards.map((c, i) => bandOf(holds[i], sel === c && stock && me !== null ? cardFill(s, me, c, stock) : null));
-  // PLAN-162 (the owner): the bands' room under the cards is kept for the whole of buying, from the lorry to the last
-  // stall's purchase, so the market below never moves up or down as turns change
-  const zone = s.phase === 'buy' || s.phase === 'morning' || canPick || bands.some(Boolean);
-  const anyHeld = holds.some((h) => h && h.have > 0);
+  // PLAN-165 (the owner, 2026-12-16): "in the buying phase, remove the cost and how much does it pay per card box, this
+  // is to make it fit in one page without scrolling": no box under the cards (a picked card still lights the crates it
+  // needs), so the row is as tall in the morning, at night and while the stalls buy
   const items: RowItem[] = cards.map((c, i) => {
-    const b = bands[i];
-    const band = b && (
-      <div class={`dz-band ${b.kind}`} role="status">
-        <span>{b.top}</span><i>{b.low}{b.stars && <VpStar />}</i>
-      </div>
-    );
     if (!up(c)) {
-      return { key: c.id, zone: band, card: onScout
+      return { key: c.id, card: onScout
         ? <button type="button" class="dz-scout" aria-label="A walk-in, face down. Tap to look at it" onClick={(e) => { e.stopPropagation(); onScout(c.id); }}><PosterBack c={c} /></button>
         : <PosterBack c={c} /> };
     }
-    const said = `${posterLabel(s, c)}${holds[i]?.have ? ` Your rack holds ${holds[i]!.have} of its ${holds[i]!.of} pieces.` : ''}${canPick ? (sel === c ? ' Picked: the crates it needs are lit.' : ' Tap to see what it costs to fill.') : ''}`;
+    const said = `${posterLabel(s, c)}${holds[i]?.have ? ` Your rack holds ${holds[i]!.have} of its ${holds[i]!.of} pieces.` : ''}${canPick ? (sel === c ? ' Picked: the crates it needs are lit.' : ' Tap to light the crates it needs.') : ''}`;
     return {
-      key: c.id, cls: sel === c ? 'sel' : '', zone: band,
+      key: c.id, cls: sel === c ? 'sel' : '',
       card: <PosterCard s={s} c={c} held={holds[i]?.by} anchor={c.id > 0 ? `c${c.id}` : undefined} label={said} state={sel === c ? 'sel' : ''} pressed={canPick ? sel === c : undefined}
         onTap={canPick ? () => setDicePick(sel === c ? null : c.id) : undefined}
         mark={s.queue.includes(c) ? <i class="dz-walk" title="Walk-in"><Icon name="ear" size={13} /></i> : undefined} />,
@@ -149,11 +128,11 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   });
   const lines = rowLines(s, cards.filter(up));
   // PLAN-156 (the owner, 2026-12-14): no "yellow ticks = pieces on your rack" line
-  const hint = !canPick ? 'price is per piece' : anyHeld ? '' : 'tap one to see what it costs to fill';
+  const hint = !canPick ? 'price is per piece' : 'tap one to light the crates it needs';
   return (
     <div class="dz-cust">
-      <div class="dz-label"><b class="tk-label">Today's customers</b>{hint && <small>{hint}</small>}</div>
-      <CardRow items={items} lines={lines} zone={zone ? 'auto' : 'none'} label="Today's customers" cls={`${zone ? 'dz-banded' : ''} ${lines > 2 ? 'tall' : ''}`} />
+      <div class="dz-label"><b class="tk-label">Today's customers</b><small>{hint}</small></div>
+      <CardRow items={items} lines={lines} zone="none" label="Today's customers" cls={lines > 2 ? 'tall' : ''} />
     </div>
   );
 }

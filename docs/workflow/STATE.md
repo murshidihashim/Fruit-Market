@@ -1,8 +1,9 @@
 # Current state · Fruit Market
 
-Updated 2026-12-16 09:00 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
+Updated 2026-12-16 09:58 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE: PLAN-165 (DEC-173; REP-193), verified, not released, 2026-12-16.** Owner: "in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages". No box under the buying cards (`diceBuy.tsx`, `diceBuy.css`); fits from about 760 px of height up; cards keep one place and size. `tests/plan165.test.ts`. verify PASS, browser runs PASS. **Next:** publishing on the owner's word (would be 1.51.1).
 - **LIVE: release 1.51.0 (PLAN-163, PLAN-164; DEC-171, DEC-172; REP-191, REP-192), published 2026-12-16** (main 50000e6, PR #61, Deploy LIVE game run 74, tag v1.51.0). Owner: "fix so that card drawn on day 1 is always the calm day card, build this into the game together with the other changes and push it live". Day 1 draws a printed Calm Day card; the Dice Market's night plays on the buying screen, its market cleared crate by crate; the buying page fits more phones. Live site checked. **Next:** owner playtest on a real phone (NOT RUN); no active package.
 - **Previous: release 1.50.0 (PLAN-162), published 2026-12-16** (main e87a553, PR #60, Deploy LIVE run 73, tag v1.50.0).
 - **Previous: release 1.49.0 (PLAN-161), published 2026-12-15** (main a475b5e, PR #59, Deploy LIVE game run 72, tag v1.49.0). Owner: "push this live". Computer set-up: yellow "Select a shopkeeper" tag over the big card, name box between the arrows, your yellow card first in the table row; no "On this phone", swipe line, connector, table label or level hint. **Next:** owner playtest on a real phone (NOT RUN); no active package.

@@ -38,10 +38,10 @@ describe('PLAN-162: the customer cards carry over from buying to the Offer step'
 });
 
 describe('PLAN-162: the screen holds still', () => {
-  it('shows your shelf while the lorry unloads and keeps the bands\' room under the cards', () => {
+  it('shows your shelf while the lorry unloads and keeps the row one height', () => {
     expect(read('src/ui/Game.tsx')).toContain('noRow: true, noRack: false }');
-    // (PLAN-164 keeps the room in the morning too)
-    expect(read('src/ui/diceBuy.tsx')).toContain("const zone = s.phase === 'buy' || s.phase === 'morning' || canPick || bands.some(Boolean);");
+    // (PLAN-165: no room under the cards at all now, so the row keeps one height through the whole of buying)
+    expect(read('src/ui/diceBuy.tsx')).toContain('<CardRow items={items} lines={lines} zone="none" label="Today\'s customers"');
     expect(read('src/ui/diceBuy.css')).not.toMatch(/dz-opening \.dz-cust \.dp-zone/);
     expect(read('src/ui/dice.css')).not.toMatch(/dz-buy\.dz-opening \{ --mk-min/);
   });

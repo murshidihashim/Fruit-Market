@@ -9,7 +9,7 @@ import { aiStep } from '../src/engine/ai';
 import { toStaticHtml } from '../src/ui/cards';
 import { DiceCrates } from '../src/ui/diceBuy';
 import { LANES } from '../src/ui/boardModel';
-import { bandOf, buyLine } from '../src/ui/diceBuy';
+import { buyLine } from '../src/ui/diceBuy';
 import { setDiceMode } from '../src/ui/diceMode';
 import { Tomorrow } from '../src/ui/table';
 
@@ -50,10 +50,6 @@ describe('PLAN-156: the rest of the buying screen', () => {
   });
   it('no lorry drawn on the market', () => {
     expect(html).not.toContain('tb-lorry');
-  });
-  it('no "You hold n of m" band; "Whole card" stays', () => {
-    expect(bandOf({ by: {}, have: 2, of: 4, whole: false }, null)).toBeNull();
-    expect(bandOf({ by: {}, have: 4, of: 4, whole: true }, null)?.top).toBe('Whole card');
   });
   it('the step bar says only whose turn it is', () => {
     const me = s.order[s.turn];

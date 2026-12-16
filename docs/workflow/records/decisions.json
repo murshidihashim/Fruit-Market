@@ -4294,6 +4294,31 @@
       "reports": [
         "REP-192"
       ]
+    },
+    {
+      "id": "DEC-173",
+      "title": "No cost and pay box under the buying cards",
+      "question": "Whether the buying cards keep the box that says what a card costs to fill and what it pays",
+      "choice": "The box goes, in the morning, at night and while buying; a tapped card still lights the crates it needs. Card size and place stay as in the Offer step.",
+      "rationale": "Owner: \"in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages\". The box's room was what made the page scroll on shorter phones; the card itself already prints its prices.",
+      "impact": {
+        "player": "No cost or pay box under the customer cards while buying; the page fits from about 760 px of height up.",
+        "technical": "diceBuy.tsx (bandOf and the band gone, rows zone none), diceBuy.css (band styles gone). tests/plan165.test.ts; dice-buy, plan156 and plan162 tests updated. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-165). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-165",
+      "reviewTrigger": "The owner's phone; publishing.",
+      "reports": [
+        "REP-193"
+      ]
     }
   ],
   "history": [
@@ -6216,6 +6241,14 @@
     {
       "at": "2026-12-16 09:00",
       "text": "Release 1.51.0 (PLAN-163, PLAN-164; DEC-171, DEC-172) published: PR #61 squash-merged as 50000e6 after build and checks passed; Deploy LIVE run 74 succeeded; tag v1.51.0; live site carries 1.51.0, the Calm Day card and the night's cleared market."
+    },
+    {
+      "at": "2026-12-16 09:58",
+      "text": "Owner: \"in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages\". PLAN-165 (DEC-173) approved and implemented: no box under the buying cards; the page fits from about 760 px of height up; cards keep one place and size from the morning to the Offer step."
+    },
+    {
+      "at": "2026-12-16 10:07",
+      "text": "PLAN-165 (DEC-173) delivery: verified. verify passes (1,993 tests) and three browser runs pass; the full online run and performance budget are left to CI."
     }
   ]
 }
