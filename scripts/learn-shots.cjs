@@ -23,16 +23,16 @@ const path = require('path');
     await page.goto('file://' + path.resolve(file));
     await page.locator('[data-a="guide"]').first().click();
     await page.locator('[data-a="learn-next"]').waitFor({ timeout: 5000 });
-    for (let i = 1; i <= 6; i++) {
-      if (i === 3 || i === 5) await page.waitForTimeout(3600); // let the buying and the rush play out
+    for (let i = 1; i <= 7; i++) {
+      if (i === 4 || i === 5 || i === 6) await page.waitForTimeout(i === 6 ? 7000 : 3600); // let the buying, the offers and the rush play out
       await page.waitForTimeout(300);
       const over = await page.evaluate(() => { const m = document.querySelector('.dl-main'); return m ? m.scrollHeight - m.clientHeight : -1; });
       const wide = await page.evaluate(() => { const m = document.querySelector('.dl-main'); return m ? m.scrollWidth - m.clientWidth : -1; });
       report.push(`${size} page ${i}: overflow ${over}px down, ${wide}px across`);
-      // PLAN-161: Rush and Market Days may scroll (the owner allowed a denser page there); no page may be wider than the screen
-      if (wide > 2 || (size === '390x844' && over > 2 && i < 5)) bad++;
+      // REP-193: the objective page fits a phone; the others may scroll rather than shrink (the owner: "do not shrink to fit"); none is wider than the screen
+      if (wide > 2 || (size === '390x844' && over > 2 && i === 1)) bad++;
       await page.screenshot({ path: `${out}/${size}-learn-${String(i).padStart(2, '0')}.png` });
-      if (i < 6) await page.click('[data-a="learn-next"]');
+      if (i < 7) await page.click('[data-a="learn-next"]');
     }
     // Learn has no tab bar: its Skip (on the last page, "Quick ref") leads to the other tabs
     if (await page.locator('.dl-tabs').count()) { bad++; report.push(`${size}: the tab bar shows during Learn`); }

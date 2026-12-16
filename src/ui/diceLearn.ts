@@ -3,9 +3,9 @@
 // state, and the rush's outcome is worked out with the engine's own order (tests/dice-learn.test.ts plays each example
 // through the engine's Offer, Price and Rush and checks that it comes out as the pages say). Nothing here reads a game
 // in progress, so the pages can never show what a player should not see.
-import { FRUITS, ORDER_CARDS, RIVALS, orderQty, prefOf, type FruitId } from '../engine/data';
+import { FRUITS, RIVALS, prefOf, type FruitId } from '../engine/data';
 import {
-  DICE_RULES, activePlayer, beginBuying, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, newGame, passOffer, placeDie,
+  DICE_RULES, activePlayer, beginBuying, bidOrder, endEvening, finishReveal, submitPrices, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, newGame, passOffer, placeDie,
   type Customer, type GameConfig, type GameState, type Stock,
 } from '../engine/game';
 
@@ -16,7 +16,7 @@ export const LEARN_CONFIG: GameConfig = {
     { name: 'Raj', kind: 'ai', level: 'easy', avatar: RIVALS.find((r) => r.name === 'Raj')!.avatar },
     { name: 'Kiki', kind: 'ai', level: 'easy', avatar: RIVALS.find((r) => r.name === 'Kiki')!.avatar },
   ],
-  days: 7, unripe: true, upgrades: false, events: false, marketDays: false, core: true, street: false, pulse: false, seed: 11, dice: true,
+  days: 7, unripe: true, upgrades: false, events: false, marketDays: false, core: true, street: false, pulse: false, seed: 36, dice: true,
 };
 
 /** A real customer card of the mode, at the mode's prices, as the engine deals it (makeCustomer). */
@@ -35,14 +35,34 @@ export function stockOf(dice: Dice): Stock {
   return stock;
 }
 
-/** The sample table: Day 1, buying open, no event; the market holds what a lorry brings (fresh dice, a green mango). */
+/** The sample table: Day 1, buying open, no event. The market is what the engine's lorry brought (seed 36: the Watermelon
+ *  Lorry, 7 watermelons). Today's customers are Zara Zapp (the regular, face up) and Grandpa Tan (a walk-in, face down
+ *  until buying ends); tomorrow's are the engine's own draw. Buying order: you, Raj, Kiki, with Day 1's cash. */
 export function learnTable(): GameState {
   const s = structuredClone(beginBuying(newGame(LEARN_CONFIG)));
   s.event = null;
   s.order = [0, 1, 2];
   s.turn = 0;
   s.players.forEach((pl, i) => { pl.trait = null; pl.favours = []; pl.upgrades = []; pl.cash = DICE_RULES.seatCash[i]; pl.stock = emptyStock(true); });
-  s.market = stockOf({ blueberry: [3, 3, 3], watermelon: [4, 4, 4, 4], apple: [6, 6], mango: [5] });
+  s.forecast = learnCustomer(s.config, 101, RUSH_CUSTOMER);
+  s.queue = [{ ...learnCustomer(s.config, 102, WALK_CUSTOMER), walkIn: true }];
+  return s;
+}
+
+/** Every stall ends its turn in whatever step the table is in, until `day` begins (its morning dealt, buying open or
+ *  the standing order up for bids). Nobody buys, offers, prices or bids: the pages only need the next mornings. */
+export function playUntil(start: GameState, day: number): GameState {
+  let s = start;
+  for (let guard = 0; guard < 200 && !(s.day === day && (s.phase === 'buy' || s.phase === 'order')); guard++) {
+    if (s.phase === 'morning') s = beginBuying(s);
+    else if (s.phase === 'order') s = bidOrder(s, activePlayer(s), null);
+    else if (s.phase === 'buy') s = endBuyTurn(s, activePlayer(s));
+    else if (s.phase === 'stall') s = passOffer(s, activePlayer(s));
+    else if (s.phase === 'bid') s = submitPrices(s, s.players.findIndex((_, i) => !s.asks?.[i]), {});
+    else if (s.phase === 'reveal') s = finishReveal(s);
+    else if (s.phase === 'evening') s = endEvening(s, s.players.findIndex((_, i) => !s.eveningDone?.[i]));
+    else break;
+  }
   return s;
 }
 
@@ -50,6 +70,8 @@ export function learnTable(): GameState {
 export const CARD_CUSTOMER = 'Zul';
 /** The customer of the rush pages: Zara Zapp, 3 watermelons, Fresh or Okay, 2 stars (RULES.md's own example). */
 export const RUSH_CUSTOMER = 'Aisyah';
+/** Today's walk-in: Grandpa Tan, 2 apples and 1 watermelon at up to $6, Fresh or Okay. */
+export const WALK_CUSTOMER = 'Tan';
 
 /** One stall in the rush example: who, the dice it placed, and its one price for watermelons. */
 export interface RushStall { seat: number; name: string; dice: number[]; price: number }
@@ -62,16 +84,24 @@ export const START_CASH = DICE_RULES.seatCash[0];
 export const RACK_START: Dice = {};
 export const BUY_DICE = [4, 4, 4];
 export const YOUR_PRICE = 5;
+/** The offers on Zara (you put two of your three there) and on Grandpa Tan (your third, and one of Kiki's). Every die is a
+ *  4: it is Day 1 and every stall bought today. Prices: you $5, Raj $6, Kiki $4. */
 export const RUSH_STALLS: RushStall[] = [
-  { seat: 0, name: 'You', dice: BUY_DICE, price: YOUR_PRICE },
+  { seat: 0, name: 'You', dice: [4, 4], price: YOUR_PRICE },
   { seat: 1, name: 'Raj', dice: [4], price: 6 },
-  { seat: 2, name: 'Kiki', dice: [2], price: 4 },
+  { seat: 2, name: 'Kiki', dice: [4], price: 4 },
+];
+export const TAN_STALLS: RushStall[] = [
+  { seat: 0, name: 'You', dice: [4], price: YOUR_PRICE },
+  { seat: 2, name: 'Kiki', dice: [4], price: 4 },
 ];
 /** The example's stalls with your price set to `price`. */
-export const stallsAt = (price: number): RushStall[] => RUSH_STALLS.map((st) => (st.seat === 0 ? { ...st, price } : st));
-/** Your rack after the rush: yesterday's blueberry and your watermelons that did not sell. */
-export function rackAfter(dice: RushDie[]): Dice {
-  return { ...RACK_START, [RUSH_FRUIT]: dice.filter((d) => d.seat === 0 && !d.pick).map((d) => d.n) };
+export const stallsAt = (price: number, at: RushStall[] = RUSH_STALLS): RushStall[] => at.map((st) => (st.seat === 0 ? { ...st, price } : st));
+/** Your rack after the rush at your price: your dice that neither Zara nor Grandpa Tan bought. */
+export function rackAfter(price: number): Dice {
+  const zara = rushPicks(stallsAt(price), 3, 7).filter((d) => d.seat === 0 && !d.pick).map((d) => d.n);
+  const tan = rushPicks(stallsAt(price, TAN_STALLS), 1, 6).filter((d) => d.seat === 0 && !d.pick).map((d) => d.n);
+  return { ...RACK_START, [RUSH_FRUIT]: [...zara, ...tan] };
 }
 
 /** A die in the rush example, and where the customer's buying order puts it (0 = not bought). */
@@ -119,20 +149,22 @@ export function rushResult(dice: RushDie[], want: number): { paid: Record<number
  * holds the dice of RUSH_STALLS, buys nothing, and places them all on her in its one Offer turn (last buyer first).
  * The Price page draws the real price book from this state (FlipStrip), so its limits are the engine's.
  */
-export function learnAtPrice(stalls: RushStall[] = RUSH_STALLS): GameState {
+export function learnAtPrice(price = YOUR_PRICE, upTo: 'offer' | 'price' = 'price'): GameState {
   let s = learnTable();
-  s.order = RUSH_STALLS.map((st) => st.seat);
-  s.turn = 0;
-  s.forecast = learnCustomer(s.config, 101, RUSH_CUSTOMER);
-  s.queue = [];
-  for (const st of stalls) s.players[st.seat].stock = stockOf({ ...(st.seat === 0 ? RACK_START : {}), [RUSH_FRUIT]: st.dice });
+  s.queue = s.queue.map((c) => ({ ...c, walkIn: true }));
+  const racks: Record<number, number[]> = { 0: [4, 4, 4], 1: [4], 2: [4, 4] };
+  for (const [seat, dice] of Object.entries(racks)) s.players[Number(seat)].stock = stockOf({ [RUSH_FRUIT]: dice });
+  s.players[0].cash = START_CASH - 9;
   for (const p of s.order) s = endBuyTurn(s, p);
-  const plan = new Map(stalls.map((st) => [st.seat, [...st.dice]]));
+  // offers go last buyer first: Kiki (one on Zara, one on Tan), Raj (one on Zara), then you (two on Zara, one on Tan)
+  const plan: Record<number, number[]> = { 2: [101, 102], 1: [101], 0: upTo === 'offer' ? [] : [101, 101, 102] };
   for (let i = 0; i < 50 && s.phase === 'stall'; i++) {
     const p = activePlayer(s);
-    const n = plan.get(p)?.shift();
-    s = n ? placeDie(s, p, 101, RUSH_FRUIT, n - 1) : passOffer(s, p);
+    const to = plan[p]?.shift();
+    if (to === undefined && p === 0 && upTo === 'offer') break;
+    s = to !== undefined ? placeDie(s, p, to, RUSH_FRUIT, 3) : passOffer(s, p);
   }
+  void price;
   return s;
 }
 
@@ -180,19 +212,21 @@ export function afterNight(d: Dice): { kept: Dice; spoiled: number } {
 }
 
 /** The pages' names, in order (the progress line and the tests). */
-export const LEARN_PAGES = ['Objective', 'Customers & fruits', 'Buy', 'Offer', 'Rush', 'Market Days'] as const;
+export const LEARN_PAGES = ['Objective', 'Customers', 'Fruits', 'Buy', 'Offer', 'Rush', 'Market Days'] as const;
 
-/** PLAN-161, the Market Days page: a standing order worked through with the mode's own numbers. Day 3 turns over the
- *  Beach Resort (watermelons). At three stalls it wants 3 dice; bids go up to the mode's ceiling and the winner puts
- *  down the stake. You bid $8, Raj $9, Kiki passes: you win. On Day 5 you place all three and are paid your bid for each,
- *  get the stake back and win the order's stars. */
-export const ORDER_EXAMPLE = (() => {
-  const card = ORDER_CARDS.find((c) => c.fruit === 'watermelon')!;
-  const qty = orderQty(LEARN_CONFIG.players.length);
-  const bids = [{ name: 'You', bid: 8 }, { name: 'Raj', bid: 9 }, { name: 'Kiki', bid: null as number | null }];
-  const win = 8;
-  return {
-    name: card.name, fruit: card.fruit, qty, ceiling: DICE_RULES.orderCeiling[card.fruit], stake: DICE_RULES.orderStake[card.fruit],
-    vp: DICE_RULES.orderVp[card.fruit], bids, win, paid: win * qty, short: win * (qty - 1),
-  };
-})();
+/** PLAN-161, the Market Days page: a real Day 3 of this table with Market Days, events and upgrades on (the full game).
+ *  The morning turns over a standing order (the engine's own: three blueberries, due Day 5). Bids go in buying order:
+ *  Raj $8, Kiki passes, you $7, so you win it at $7 and put down the stake. */
+export const MARKET_CONFIG: GameConfig = { ...LEARN_CONFIG, marketDays: true, events: true, upgrades: true };
+export const ORDER_BIDS: Record<number, number | null> = { 0: 7, 1: 8, 2: null };
+export function learnMarketDay(): { open: GameState; won: GameState } {
+  const open = playUntil(beginBuying(newGame(MARKET_CONFIG)), 3);
+  let won = open;
+  for (let i = 0; i < 6 && won.phase === 'order'; i++) { const p = activePlayer(won); won = bidOrder(won, p, ORDER_BIDS[p] ?? null); }
+  return { open, won };
+}
+/** What delivering the order pays, from the order itself: all of it, or one die short. */
+export function orderPay(o: { price: number | null; qty: number; stake: number; vp?: number }): { all: number; short: number; stake: number; vp: number } {
+  const price = o.price ?? 0;
+  return { all: price * o.qty, short: price * (o.qty - 1), stake: o.stake, vp: o.vp ?? 0 };
+}

@@ -59,6 +59,7 @@
 .qr-note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--x-slate); }
 .qr-day { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .qr-row { display: grid; grid-template-columns: 18px 84px 1fr; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--x-edge); font-size: 0.875rem; line-height: 1.3; color: var(--x-ink); }
+.qr-am .qr-row { grid-template-columns: 18px 116px 1fr; }
 .qr-row:last-child { border-bottom: 0; }
 .qr-tag { justify-self: start; }
 .qr-fresh { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }

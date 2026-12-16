@@ -1,8 +1,8 @@
 // PLAN-161: How to play for the Dice Market.
-//   Learn        six pages, one story, with no tab bar (Skip, Back, Next): Zara Zapp wants 3 watermelons; you buy them,
-//                offer them, price them, sell them in the rush against Raj and Kiki, and see what is left age overnight.
-//                Drawn with the game's own pieces (PosterCard, Gem, Rack, DiceCrates, FlipStrip). Your price on page 4
-//                carries into the rush on page 5 and the night on page 6.
+//   Learn        seven pages with no tab bar (Skip, Back, Next): objective and the day's shape; customers (the classic
+//                guide's reveal on the real row and Tomorrow strip); fruits and the lorry; Buy; Offer (the real offer row:
+//                tap a die, then a lit card); Rush (who buys, cash and cards, the night); Market Days (the real bid panel).
+//                One example throughout: Zara Zapp and Grandpa Tan on a real Day 1 (diceLearn.ts).
 //   Quick ref    the player aid (DiceGuide.tsx), the page a game's menu opens on.
 //   Full rules   every detail in sections that open and close (howtoDice.tsx).
 //   Practice     a game against the computers, with the first-game tips turned back on if the player wants them.
@@ -11,25 +11,27 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOUR_HAND_LIMIT, FRUIT, MAX_UPGRADES, RIVALS, lookOf, prefOf, type FruitId } from '../engine/data';
-import { DICE_RULES as R, buyCost, fruitPriceMax, upgradeCost } from '../engine/game';
-import { Face } from './art';
+import { DICE_RULES as R, buyCost, freeDice, rowCustomers, fruitPriceMax, legalCustomers, placeDie, upgradeCost } from '../engine/game';
+import { Face, Fruit } from './art';
+import { todaysLorry } from './boardModel';
 import { DiceCrates } from './diceBuy';
-import { FavourCard, UpgradeCard } from './cards';
+import { DeckBack, FavourCard, LorryCard, UpgradeCard } from './cards';
 import { DiceGuide, KEEP_ORDER, RUSH_ORDER, startsAt } from './DiceGuide';
-import { OrderPoster } from './diceOrder';
+import { DiceBid } from './diceOrder';
 import { diceMarketDays } from './diceWords';
 import {
-  BUY_DICE, CARD_CUSTOMER, LEARN_PAGES, ORDER_EXAMPLE, RACK_START, RUSH_CUSTOMER, RUSH_FRUIT, RUSH_STALLS, START_CASH, YOUR_PRICE, afterNight, learnAtPrice,
-  learnCustomer, learnTable, rackAfter, rushPicks, rushResult, saleSteps, stallsAt, stockOf, type Dice,
+  BUY_DICE, LEARN_PAGES, ORDER_BIDS, RACK_START, RUSH_CUSTOMER, RUSH_FRUIT, START_CASH, TAN_STALLS, WALK_CUSTOMER, YOUR_PRICE, afterNight, learnAtPrice,
+  learnCustomer, learnMarketDay, learnTable, orderPay, playUntil, rackAfter, rushPicks, rushResult, stallsAt, stockOf, type Dice, type RushStall,
 } from './diceLearn';
-import { PREF_DIE } from './diceMode';
-import { PosterBack, PosterCard } from './dicePoster';
-import { FlipStrip } from './diceSell';
+import { PREF_DIE, diceMode, setDiceMode } from './diceMode';
+import { CardRow, PosterBack, PosterCard } from './dicePoster';
+import { FlipStrip, OfferZone, SELL } from './diceSell';
+import { offersOn } from './game/panels/DiceDay';
 import { fx } from './fx';
 import { Gem, Rack, VpStar, VpStars } from './gem';
 import { DiceHowTo } from './howtoDice';
 import { isReduced } from './motion';
-import { seatColour } from './table';
+import { Tomorrow, seatColour } from './table';
 import { Toggle } from './Toggle';
 import { replayDiceTips } from './tutorial';
 import './diceLearn.css';
@@ -92,82 +94,147 @@ function ObjectivePage() {
   const total = (a.vp ?? 0) + (b.vp ?? 0) + fromCash;
   return (
     <Page title="Objective & game flow" cls="dl-p1"
-      lead={<p>Run your fruit stall for 7 days. Sell fruit, complete customer orders and collect the most stars to win.</p>}
+      lead={<p>Run your fruit stall for 7 days. The stall with the most stars at the end wins.</p>}
       show={<>
+        <div class="dl-two">
+          <div class="dl-box cash"><b class="dl-bh">$ Cash</b><span>Buys fruit and builds your stall.</span></div>
+          <div class="dl-box star"><b class="dl-bh"><VpStar /> Stars</b><span>Win the game. Customer cards give stars.</span></div>
+        </div>
         <section class="dl-sec">
-          <h3 class="dl-h3">How to win</h3>
-          <div class="dl-eq" role="img" aria-label={`Two completed cards, ${a.vp} and ${b.vp} stars, plus $${cash} left, ${fromCash} stars: ${total} stars`}>
-            <figure><div class="dl-c1"><PosterCard s={s} c={a} /></div></figure>
+          <h3 class="dl-h3">Final score</h3>
+          <div class="dl-eq" role="img" aria-label={`A ${a.vp}-star card plus a ${b.vp}-star card plus $${cash} left, worth ${fromCash} stars: ${total} stars`}>
+            <figure><div class="dl-c1"><PosterCard s={s} c={a} /></div><figcaption>{a.vp}<VpStar /></figcaption></figure>
             <b class="dl-op">+</b>
-            <figure><div class="dl-c1"><PosterCard s={s} c={b} /></div></figure>
+            <figure><div class="dl-c1"><PosterCard s={s} c={b} /></div><figcaption>{b.vp}<VpStar /></figcaption></figure>
             <b class="dl-op">+</b>
-            <figure><div class="dl-cash"><b>${cash}</b><small>cash left</small><span><VpStars n={fromCash} /></span></div></figure>
+            <figure><div class="dl-cash"><b>${cash}</b><small>left</small></div><figcaption>{fromCash}<VpStar /></figcaption></figure>
             <b class="dl-op">=</b>
             <b class="dl-total">{total}<VpStar /></b>
           </div>
-          <p class="dl-say">Completed cards earn their printed stars. Every ${R.cashPerStar} left at the end earns 1 more star. Most stars wins; ties go to the most cash.</p>
+          <p class="dl-say">Every ${R.cashPerStar} left after Day 7 is 1 star. Tied on stars? Most cash wins.</p>
         </section>
         <section class="dl-sec">
-          <h3 class="dl-h3">Each day</h3>
-          <ol class="dl-phases">
-            <li><b class="dp-step dl-step">Buy</b><span>Buy fruit from the Wholesale Market.</span></li>
-            <li><b class="dp-step dl-step">Offer</b><span>Offer fruit to customers and set your prices.</span></li>
-            <li><b class="dp-step dl-step">Rush</b><span>Customers buy fruit. Earn cash and win customer cards.</span></li>
+          <h3 class="dl-h3">Every day</h3>
+          <ol class="dl-morning" aria-label="Every morning">
+            <li><span class="dl-mi ev"><DeckBack deck="event" /></span><b>Event</b><small>from Day 2</small></li>
+            <li><span class="dl-mi"><Fruit id="watermelon" size={22} /></span><b>Lorry</b><small>fruit arrives</small></li>
+            <li><span class="dl-mi"><Face who={RUSH_CUSTOMER} size={26} /></span><b>Customers</b><small>arrive</small></li>
+          </ol>
+          <i class="dl-down" aria-hidden="true">↓</i>
+          <ol class="dl-phases row">
+            <li><b class="dp-step dl-step">Buy</b></li><li class="dl-ar" aria-hidden="true">→</li>
+            <li><b class="dp-step dl-step">Offer</b></li><li class="dl-ar" aria-hidden="true">→</li>
+            <li><b class="dp-step dl-step">Rush</b></li>
+            <li class="dl-ar" aria-hidden="true">→</li><li><b class="dp-step dl-step dl-night-tag">Night</b></li>
           </ol>
         </section>
         <section class="dl-sec">
-          <h3 class="dl-h3">Market Days</h3>
+          <h3 class="dl-h3">7 days</h3>
           <Week note />
-          <p class="dl-say">Days 3 and 6 add a standing order to bid for and a chance to build an upgrade.</p>
         </section>
       </>} />
   );
 }
 
-// ---------- 2 customers and fruits ----------
+// ---------- 2 customers ----------
+
+const REVEAL = [
+  { id: 'start', label: 'Start of day', say: 'The regular is face up. Walk-ins stay face down until buying ends: the back shows only the fruit they want.' },
+  { id: 'flip', label: 'Walk-ins turn up', say: 'When buying ends, the walk-ins turn face up. Now everyone offers.' },
+  { id: 'next', label: 'Next morning', say: "Tomorrow's customers become today's. A new Tomorrow strip shows the day after." },
+] as const;
 
 function CustomersPage() {
-  const s = learnTable();
-  const c = learnCustomer(s.config, 1, RUSH_CUSTOMER);
-  const back = learnCustomer(s.config, 2, CARD_CUSTOMER);
+  const [s1] = useState(learnTable);
+  const [s2] = useState(() => playUntil(learnTable(), 2));
+  const [step, setStep] = useState(0);
+  const s = step === 2 ? s2 : s1;
+  const reg = s.forecast;
+  const c = learnCustomer(s1.config, 1, RUSH_CUSTOMER);
   const least = Number(PREF_DIE[prefOf(RUSH_CUSTOMER)].replace('+', ''));
-  const fruits: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
   return (
-    <Page title="Customers & fruits" cls="dl-p2"
+    <Page title="Customers" cls="dl-p2"
+      lead={<p>Each day brings new customers. You see some of them a day ahead.</p>}
       show={<>
+        <div class="ht-seg ht-steps dl-seg" role="group" aria-label="Moment of the day">
+          {REVEAL.map((r, k) => <button type="button" data-a={`learn-reveal-${r.id}`} aria-pressed={k === step} class={k === step ? 'on' : ''} onClick={() => { fx.tap(); setStep(k); }}>{r.label}</button>)}
+        </div>
+        <div class="dl-board" data-step={REVEAL[step].id}>
+          <b class="tk-label dl-today">{step === 2 ? `Today · Day ${s.day} (was tomorrow)` : `Today · Day ${s.day}`}</b>
+          <div class="dl-crow">
+            {reg && <div class="dl-cc"><PosterCard s={s} c={reg} /><small>Regular</small></div>}
+            {s.queue.map((q) => <div class={`dl-cc ${step === 1 ? 'flip' : ''}`} key={`${q.id}-${step}`}>{step === 1 ? <PosterCard s={s} c={q} /> : <PosterBack c={q} />}<small>Walk-in</small></div>)}
+          </div>
+          <div class="dl-tm tkt"><Tomorrow s={s} viewer={0} /></div>
+        </div>
+        <p class="dl-say" role="status">{REVEAL[step].say}</p>
         <section class="dl-sec">
-          <h3 class="dl-h3">Customers</h3>
+          <h3 class="dl-h3">Reading a card</h3>
           <div class="dl-read">
-            <div class="dl-anno"><PosterCard s={s} c={c} /></div>
+            <div class="dl-anno"><PosterCard s={s1} c={c} /></div>
             <ol class="dl-key">
-              <li><b>1</b><span>Wants {count(c.wants[0].qty)} {WORD}.</span></li>
-              <li><b>2</b><span>Pays up to ${c.wants[0].max} each. This is the most {HER} will pay, not a set price.</span></li>
-              <li><b>3</b><span>Accepts dice showing {least} or higher.</span></li>
-              <li><b>4</b><span>Worth {c.vp} stars when completed.</span></li>
+              <li><b>1</b><span>The fruit and how many: {count(c.wants[0].qty)} {WORD}.</span></li>
+              <li><b>2</b><span>Pays up to ${c.wants[0].max} each.</span></li>
+              <li><b>3</b><span>Takes dice showing {least} or more.</span></li>
+              <li><b>4</b><span>{c.vp} stars for the stall that completes it.</span></li>
             </ol>
           </div>
-          <p class="dl-note"><span class="dl-back"><PosterBack c={back} /></span><span>Walk-in customers stay face down until buying ends. The back shows only which fruits they want.</span></p>
-        </section>
-        <section class="dl-sec">
-          <h3 class="dl-h3">Fruits</h3>
-          <p class="dl-say">The number on a die shows how many days the fruit has left. New fruit arrives at its top number.</p>
-          <div class="dl-arrive">
-            {fruits.map((f) => <span><Gem f={f} pos={startsAt(f) - 1} size={34} label={`${FRUIT[f].name}: arrives showing ${startsAt(f)}`} /><small>{FRUIT[f].name}</small></span>)}
-          </div>
-          <div class="dl-scale" role="list" aria-label="Freshness">
-            {([[4, 'fresh', '3+', 'Fresh'], [2, 'okay', '2', 'Okay'], [1, 'soft', '1', 'Soft']] as const).map(([n, k, num, w]) => (
-              <span role="listitem" class={`dl-st ${k} ${n >= least ? 'takes' : 'no'}`}><Gem f={RUSH_FRUIT} pos={n - 1} size={28} /><b>{num}</b><small>{w}</small></span>
-            ))}
-            <span role="listitem" class="dl-st gone no"><span class="dl-x" aria-hidden="true">✕</span><b>0</b><small>Spoiled</small></span>
-          </div>
-          <p class="dl-takes"><span>{HER} accepts {WORD} showing {least} or higher</span></p>
-          <p class="dl-note"><Gem f="mango" pos={4} size={26} /><span>Mangoes arrive green (5 or 4) and can be sold from {FRUIT.mango.ripe.length}. Every die loses 1 each night.</span></p>
         </section>
       </>} />
   );
 }
 
-// ---------- 3 buy ----------
+// ---------- 3 fruits ----------
+
+function FruitsPage() {
+  const s = learnTable();
+  const lorry = todaysLorry(s);
+  const fruits: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+  return (
+    <Page title="Fruits" cls="dl-p3f"
+      lead={<p>The number on a die shows how many days the fruit has left.</p>}
+      show={<>
+        <section class="dl-sec">
+          <h3 class="dl-h3">Four fruits</h3>
+          <div class="dl-life" role="list">
+            {fruits.map((f) => {
+              const top = startsAt(f);
+              return (
+                <div role="listitem" class="dl-lf" aria-label={`${FRUIT[f].name}: arrives showing ${top}${FRUIT[f].unripeSlots ? `, green until ${FRUIT[f].ripe.length}` : ''}`}>
+                  <b class="dl-lfn">{FRUIT[f].name}</b>
+                  <span class="dl-lfd">{Array.from({ length: top }, (_, k) => top - k).map((n) => <span class={n > FRUIT[f].ripe.length ? 'green' : ''}><Gem f={f} pos={n - 1} size={22} /></span>)}</span>
+                  <small>{FRUIT[f].unripeSlots ? `green, ripe at ${FRUIT[f].ripe.length}` : `${top} days`}</small>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+        <section class="dl-sec">
+          <h3 class="dl-h3">Freshness</h3>
+          <div class="dl-scale" role="list" aria-label="Freshness">
+            {([[4, 'fresh', '3+', 'Fresh'], [2, 'okay', '2', 'Okay'], [1, 'soft', '1', 'Soft']] as const).map(([n, k, num, w]) => (
+              <span role="listitem" class={`dl-st ${k}`}><Gem f={RUSH_FRUIT} pos={n - 1} size={24} /><b>{num}</b><small>{w}</small></span>
+            ))}
+            <span role="listitem" class="dl-st gone"><span class="dl-x" aria-hidden="true">✕</span><b>0</b><small>Thrown away</small></span>
+          </div>
+          <p class="dl-note">Each night every die loses 1. Customer cards say how fresh their fruit must be.</p>
+        </section>
+        {lorry && (
+          <section class="dl-sec">
+            <h3 class="dl-h3">The lorry</h3>
+            <div class="dl-lorry">
+              <div class="dl-lc"><LorryCard card={lorry} stalls={s.players.length} /></div>
+              <i class="dl-arrow" aria-hidden="true">→</i>
+              <div class="dl-buy dl-mkt"><DiceCrates s={s} p={0} market={s.market} lit={[]} onPick={() => {}} canPick={() => false} why={() => 'This is the market the lorry stocked'} /></div>
+            </div>
+            <p class="dl-note">Each morning the lorry card shows the fruit arriving at a table of {s.players.length}. The market can hold a little more: one extra die of most fruits, and top-ups for stalls running low.</p>
+          </section>
+        )}
+      </>} />
+  );
+}
+
+// ---------- 4 buy ----------
 
 function BuyPage() {
   const [s] = useState(learnTable);
@@ -204,7 +271,7 @@ function BuyPage() {
           </div>
           <div class="dl-wallet" aria-label={`Cash $${cash}`}><small>Cash</small><b class={n ? 'down' : ''}>${cash}</b></div>
         </div>
-        <p class="dl-say">Example: you buy {count(BUY_DICE.length)} {WORD} at ${cost} each for {HER}. That costs ${total}, leaving you ${START_CASH - total} of your ${START_CASH}.</p>
+        <p class="dl-say">Example: you buy {count(BUY_DICE.length)} {WORD} at ${cost} each. That costs ${total}, leaving you ${START_CASH - total} of your ${START_CASH}.</p>
       </>}
       more={<>
         <ul class="dl-rules-list">
@@ -218,156 +285,251 @@ function BuyPage() {
   );
 }
 
-// ---------- 4 offer ----------
+// ---------- 5 offer ----------
+
+/** Your three watermelons go two to Zara and one to Grandpa Tan, as in the rush that follows. */
+const YOUR_OFFERS = [101, 101, 102];
 
 function OfferPage({ price, setPrice }: { price: number; setPrice: (v: number) => void }) {
-  const [s] = useState(() => learnAtPrice());
-  const c = learnCustomer(s.config, 1, RUSH_CUSTOMER);
-  const pays = c.wants[0].max;
-  const order = [...RUSH_STALLS].reverse().map((st) => (st.seat === 0 ? 'you' : st.name));
+  const [base] = useState(() => learnAtPrice(YOUR_PRICE, 'offer'));
+  const [s, setS] = useState(base);
+  const [sel, setSel] = useState(false);
+  const timer = useRef<number | null>(null);
+  const stop = () => { if (timer.current !== null) { clearInterval(timer.current); timer.current = null; } };
+  const free = freeDice(s, 0)[RUSH_FRUIT][BUY_DICE[0] - 1] ?? 0;
+  const mine = (s.placements ?? []).filter((x) => x.player === 0).length;
+  const legal = sel && free ? legalCustomers(s, 0, RUSH_FRUIT, BUY_DICE[0] - 1) : [];
+  const place = (id: number) => { try { setS(placeDie(s, 0, id, RUSH_FRUIT, BUY_DICE[0] - 1)); fx.tap(); } catch { /* not a legal place: the card is not lit */ } setSel(false); };
+  const show = () => {
+    stop();
+    let at = base;
+    setS(base); setSel(false);
+    let k = 0;
+    const next = () => { at = placeDie(at, 0, YOUR_OFFERS[k], RUSH_FRUIT, BUY_DICE[0] - 1); setS(at); k++; fx.tap(); };
+    if (isReduced()) { while (k < YOUR_OFFERS.length) next(); return; }
+    timer.current = window.setInterval(() => { next(); if (k >= YOUR_OFFERS.length) stop(); }, 800);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- plays once when the page opens; Show me plays it again
+  useEffect(() => { const t = window.setTimeout(show, 900); return () => { clearTimeout(t); stop(); }; }, []);
+  const cards = rowCustomers(s);
+  const items = cards.map((cu) => {
+    const ok = legal.includes(cu.id);
+    return {
+      key: cu.id, cls: `${ok ? 'lit' : ''} ${sel && !ok ? 'off' : ''}`,
+      card: <PosterCard s={s} c={cu} onTap={ok ? () => place(cu.id) : undefined} state={ok ? 'legal' : ''} label={ok ? `Place the die on ${lookOf(cu.name).title}` : undefined} />,
+      zone: <div class="sl-z offer"><OfferZone s={s} viewer={0} shared={false} c={{ id: cu.id, title: lookOf(cu.name).title }} of={cu.wants.reduce((a, w) => a + w.qty, 0)} offers={offersOn(s, cu.id)} mine lit={ok} off={sel && !ok} room={2 * SELL.rival} onPlace={ok ? () => place(cu.id) : undefined} /></div>,
+    };
+  });
+  const order = s.order.slice().reverse().map((p) => (p === 0 ? 'you' : s.players[p].name));
+  const zara = lookOf(RUSH_CUSTOMER).title.split(' ')[0];
+  const tan = lookOf(WALK_CUSTOMER).title;
+  const pays = Math.min(...cards.flatMap((c) => c.wants.filter((w) => w.fruit === RUSH_FRUIT).map((w) => w.max)));
   return (
     <Page title="Offer" cls="dl-p4"
+      lead={<p>Take turns placing dice from your rack beside customers. The last stall to buy places first: today {order.join(', ')}.</p>}
       show={<>
         <section class="dl-sec">
           <h3 class="dl-h3">1 · Place your dice</h3>
-          <div class="dl-chain">
-            <div class="dl-ch"><small class="dl-cap">Your rack</small><div class="dl-from"><span class="dl-moving"><Dice dice={{ [RUSH_FRUIT]: BUY_DICE }} size={26} /></span></div></div>
-            <i class="dl-arrow" aria-hidden="true">→</i>
-            <div class="dl-ch"><small class="dl-cap">{HER}'s card</small><div class="dl-to"><div class="dl-c4"><PosterCard s={s} c={c} /></div><div class="dl-tray"><Dice dice={{ [RUSH_FRUIT]: BUY_DICE }} size={26} /></div></div></div>
+          <div class="dl-offer sl tkt">
+            <CardRow items={items} label="Today's customers" />
           </div>
+          <div class="dl-myrack">
+            <small class="dl-cap">Your rack · tap a die, then a lit card</small>
+            <span class="dl-row">
+              {Array.from({ length: free }, () => (
+                <button type="button" class={`dl-pick-die ${sel ? 'on' : ''}`} data-a="learn-offer-die" aria-pressed={sel} onClick={() => { fx.tap(); setSel(!sel); }}>
+                  <Gem f={RUSH_FRUIT} pos={BUY_DICE[0] - 1} size={30} label={`${FRUIT[RUSH_FRUIT].name} showing ${BUY_DICE[0]}`} />
+                </button>
+              ))}
+              {!free && <em>All placed</em>}
+            </span>
+            <button type="button" class="dl-replay" data-a="learn-offer" onClick={show}>↻ Show me</button>
+          </div>
+          <p class="dl-say" role="status">{mine >= YOUR_OFFERS.length ? `Kiki and Raj offered first. You put two on ${zara} and one on ${tan}. Everyone sees the dice; nobody sees the prices yet.` : `Kiki and Raj have offered. Your turn: ${count(free)} ${WORD} left.`}</p>
           <ul class="dl-rules-list">
-            <li>Each die must be a fruit the customer wants, fresh enough for their card. Never place more than they want.</li>
-            <li>Other stalls may offer to the same customer.</li>
-            <li>Each stall has one Offer turn. The last to buy goes first: today {order.join(', then ')}.</li>
+            <li>Only a fruit the card wants, fresh enough for it, and never more than it wants.</li>
+            <li>Several stalls can offer to the same customer: their dice show above your tray, with their faces.</li>
           </ul>
         </section>
         <section class="dl-sec">
-          <h3 class="dl-h3">2 · Set your prices</h3>
-          <p class="dl-say">When every stall has placed its dice, everyone sets prices in secret. Set your watermelon price to ${price} each; {HER} will pay up to ${pays}.</p>
+          <h3 class="dl-h3">2 · Set one price per fruit</h3>
           <div class="dl-price">
             <FlipStrip s={s} viewer={0} shared={false} mine={[RUSH_FRUIT]} prices={{ [RUSH_FRUIT]: price }} low={{ [RUSH_FRUIT]: pays }} onSet={(_f, x) => { fx.tap(); setPrice(x); }} />
           </div>
-          <p class="dl-note">One price per fruit, for every customer you offered it to. Customers never pay above their card's price. Prices stay secret until the Rush.</p>
+          <div class="dl-applies" aria-label={`Your watermelon price, $${price}, applies to ${zara} and ${tan}`}>
+            <b class="dl-ptag">${price}</b><i aria-hidden="true">→</i>
+            <span><Face who={RUSH_CUSTOMER} size={22} />{zara} <Gem f={RUSH_FRUIT} pos={3} size={18} /><Gem f={RUSH_FRUIT} pos={3} size={18} /></span>
+            <span><Face who={WALK_CUSTOMER} size={22} />{tan} <Gem f={RUSH_FRUIT} pos={3} size={18} /></span>
+          </div>
+          <p class="dl-note">Every stall sets its prices in secret after all the offers. Your price for a fruit counts for every customer you offered it to. A customer never pays above their card.</p>
         </section>
       </>} />
   );
 }
 
-// ---------- 5 rush ----------
+// ---------- 6 rush ----------
+
+function RushStage({ who, s, stalls, want, pays, at, vp }: { who: string; s: ReturnType<typeof learnTable>; stalls: RushStall[]; want: number; pays: number; at: number; vp: number }) {
+  const c = s.forecast?.name === who ? s.forecast : s.queue.find((q) => q.name === who);
+  const dice = rushPicks(stalls, want, pays);
+  const left = Math.max(0, want - Math.min(at, want));
+  const rows = [...stalls].sort((a, b) => a.price - b.price);
+  void vp;
+  return (
+    <div class="dl-rs">
+      {c && <div class="dl-c5"><PosterCard s={s} c={c} /></div>}
+      <div class="dl-sales">
+        <span class="dl-left" role="status">Still wants <b>{left}</b> <Gem f={RUSH_FRUIT} pos={3} size={16} /></span>
+        {rows.map((st) => (
+          <div class="dl-sale">
+            <Who seat={st.seat} name={st.name} size={20} />
+            <b class="dl-ptag">${st.price}</b>
+            <span class="dl-sd">
+              {dice.filter((d) => d.seat === st.seat).map((d) => (
+                <span class={`dl-sdie ${d.pick && d.pick <= at ? 'sold' : ''} ${at > want && !d.pick ? 'back' : ''}`}>
+                  <Gem f={RUSH_FRUIT} pos={d.n - 1} size={24} label={`${FRUIT[RUSH_FRUIT].name} showing ${d.n}`} />
+                  {d.pick > 0 && d.pick <= at && <i class="dl-pick">{d.pick}</i>}
+                </span>
+              ))}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function RushPage({ price }: { price: number }) {
   const s = learnTable();
-  const c = learnCustomer(s.config, 1, RUSH_CUSTOMER);
-  const want = c.wants[0].qty;
-  const pays = c.wants[0].max;
-  const stalls = stallsAt(price);
-  const dice = rushPicks(stalls, want, pays);
-  const res = rushResult(dice, want);
-  const told = saleSteps(stalls, dice, want, HER);
-  const first = (seat: number) => Math.min(...dice.filter((d) => d.seat === seat && d.pick).map((d) => d.pick), 99);
-  const rows = [...stalls].sort((a, b) => first(a.seat) - first(b.seat) || a.price - b.price);
+  const zara = s.forecast!;
+  const tanC = { ...s.queue[0] };
+  const zw = zara.wants[0];
+  const tw = tanC.wants.find((w) => w.fruit === RUSH_FRUIT)!;
+  const zs = stallsAt(price);
+  const ts = stallsAt(price, TAN_STALLS);
+  const zd = rushPicks(zs, zw.qty, zw.max);
+  const td = rushPicks(ts, tw.qty, tw.max);
+  const zr = rushResult(zd, zw.qty);
+  const tr = rushResult(td, tw.qty);
   const [at, setAt] = useState(0);
   const timer = useRef<number | null>(null);
   const stop = () => { if (timer.current !== null) { clearInterval(timer.current); timer.current = null; } };
+  const steps = zw.qty + 1 + tw.qty + 1;
   const play = () => {
     stop();
-    if (isReduced()) { setAt(want + 1); return; }
+    if (isReduced()) { setAt(steps); return; }
     setAt(0);
     let k = 0;
-    timer.current = window.setInterval(() => { k++; setAt(k); if (k <= want) fx.coin(); else { fx.card(); stop(); } }, 800);
+    timer.current = window.setInterval(() => { k++; setAt(k); fx.coin(); if (k >= steps) stop(); }, 750);
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- plays when the page opens; Replay plays it again
   useEffect(() => { const t = window.setTimeout(play, 500); return () => { clearTimeout(t); stop(); }; }, [price]);
-  const done = at > want;
-  const keeper = stalls.find((st) => st.seat === res.keeper);
-  const left = Math.max(0, want - Math.min(at, want));
-  const before = rackAfter(dice);
+  const zAt = Math.min(at, zw.qty + 1);
+  const tAt = Math.max(0, at - (zw.qty + 1));
+  const names: Record<number, string> = { 0: 'You', 1: 'Raj', 2: 'Kiki' };
+  const tName = lookOf(tanC.name).title;
+  const totals = [0, 1, 2].map((p) => ({ p, cash: (zr.paid[p] ?? 0) + (tr.paid[p] ?? 0), card: zr.keeper === p }))
+    .sort((a, b) => Number(b.card) - Number(a.card) || b.cash - a.cash);
+  const before = rackAfter(price);
   const { kept } = afterNight(before);
   return (
     <Page title="Rush" cls="dl-p5"
-      lead={<p>All prices are revealed. Each customer buys the cheapest suitable dice first, from any stall.</p>}
+      lead={<p>Prices are revealed. Each customer buys the cheapest dice they can use, from any stall, until they have what they want.</p>}
       show={<>
-        <div class="dl-want">
-          <div class="dl-c5"><PosterCard s={s} c={c} /></div>
-          <p><b>{HER}</b> wants {count(want)} {WORD} at up to ${pays}. <span class="dl-left" role="status">Still wanted: <b>{left}</b> <button type="button" class="dl-replay" data-a="learn-rush" onClick={play}>↻ Replay</button></span></p>
-        </div>
-        <div class="dl-sales">
-          {rows.map((st) => {
-            const mine = dice.filter((d) => d.seat === st.seat);
-            const sold = res.sold[st.seat] ?? 0;
-            return (
-              <div class={`dl-sale ${done && !sold ? 'none' : ''} ${done && keeper === st ? 'keeps' : ''}`}>
-                <Who seat={st.seat} name={st.name} size={22} />
-                <b class="dl-ptag">${st.price}</b>
-                <span class="dl-sd">
-                  {mine.map((d) => (
-                    <span class={`dl-sdie ${d.pick && d.pick <= at ? 'sold' : ''} ${done && !d.pick ? 'back' : ''}`}>
-                      <Gem f={RUSH_FRUIT} pos={d.n - 1} size={28} label={`${FRUIT[RUSH_FRUIT].name} showing ${d.n}`} />
-                      {d.pick > 0 && d.pick <= at && <i class="dl-pick">{d.pick}</i>}
-                    </span>
-                  ))}
-                </span>
-                <span class="dl-out">{done && (sold ? <b>+${res.paid[st.seat]}</b> : <small>$0</small>)}{done && keeper === st && <em><VpStars n={c.vp ?? 0} /></em>}</span>
+        <section class="dl-sec">
+          <h3 class="dl-h3">A · Customers buy <button type="button" class="dl-replay" data-a="learn-rush" onClick={play}>↻ Replay</button></h3>
+          <RushStage who={zara.name} s={s} stalls={zs} want={zw.qty} pays={zw.max} at={zAt} vp={zara.vp ?? 0} />
+          <RushStage who={tanC.name} s={s} stalls={ts} want={tw.qty} pays={tw.max} at={tAt} vp={tanC.vp ?? 0} />
+          <p class="dl-note">{tName} also wants apples, and nobody offered any.</p>
+        </section>
+        <section class={`dl-sec dl-res ${at >= steps ? 'on' : ''}`}>
+          <h3 class="dl-h3">B · Cash and cards</h3>
+          <div class="dl-results">
+            {totals.map(({ p, cash, card }) => (
+              <div class={`dl-rr ${card ? 'keeps' : ''} ${!cash ? 'none' : ''}`}>
+                <Who seat={p} name={names[p]} size={22} />
+                <b class="dl-cashout">{cash ? `+$${cash}` : '$0'}</b>
+                <span class="dl-cardout">{card ? <><span class="dl-mini"><PosterCard s={s} c={zara} /></span><VpStars n={zara.vp ?? 0} /></> : <small>{cash ? 'cash only' : 'nothing sold'}</small>}</span>
               </div>
-            );
-          })}
-        </div>
-        <ol class="dl-steps">{told.steps.map((x) => <li>{x}</li>)}</ol>
-        <p class={`dl-say dl-card ${done ? 'on' : ''}`}>Each stall earns cash for the dice it sells. When the order is filled, the stall that sold the most dice keeps the card and its stars. <b>{told.card}</b></p>
-      </>}
-      more={<>
-        <p>A part-filled order pays for each die sold, but nobody keeps the card. Dice not bought go back to their rack.</p>
-        <details class="dl-ties">
-          <summary>Which dice sell first, and ties</summary>
-          <p><b>Which dice sell first:</b> {RUSH_ORDER.join(', then ')}.</p>
-          <p><b>Who keeps the card:</b> {KEEP_ORDER.join(', then ')}.</p>
-        </details>
-        <div class="dl-overnight">
-          <h3 class="dl-h3">At night</h3>
-          <div class="dl-night">
-            <div class="dl-nb"><small class="dl-cap">After the Rush</small><Rack stock={stockOf(before)} slots={2} size={34} label="Your rack after the Rush" /></div>
-            <i class="dl-arrow" aria-hidden="true">→</i>
-            <div class="dl-nb"><small class="dl-cap">Next morning</small><Rack stock={stockOf(kept)} slots={2} size={34} label="Your rack the next morning" /></div>
+            ))}
           </div>
-          <p>Unsold fruit stays on your rack. At night every die loses 1. Fruit that reaches 0 is discarded.</p>
-        </div>
+          <ul class="dl-facts">
+            <li><b>Card:</b> only when the whole order is filled. The stall that sold it the most dice keeps it.</li>
+            <li><b>Part order</b> ({tName}): cash for each die sold, no card.</li>
+            <li><b>Unsold</b> dice go back to their rack.</li>
+          </ul>
+          <details class="dl-ties">
+            <summary>Ties</summary>
+            <p><b>Which dice sell first:</b> {RUSH_ORDER.join(', then ')}.</p>
+            <p><b>Who keeps the card:</b> {KEEP_ORDER.join(', then ')}.</p>
+          </details>
+        </section>
+        <section class="dl-sec">
+          <h3 class="dl-h3">C · Night</h3>
+          <div class="dl-night">
+            <div class="dl-nb"><small class="dl-cap">Your rack tonight</small><Rack stock={stockOf(before)} slots={2} size={32} label="Your rack after the Rush" /></div>
+            <i class="dl-arrow" aria-hidden="true">→</i>
+            <div class="dl-nb"><small class="dl-cap">Next morning</small><Rack stock={stockOf(kept)} slots={2} size={32} label="Your rack the next morning" /></div>
+          </div>
+          <p class="dl-note">Every die loses 1. A die at 0 is thrown away. Fruit left at the market is cleared.</p>
+        </section>
       </>} />
   );
 }
 
-// ---------- 6 market days ----------
+// ---------- 7 market days ----------
 
 function MarketDaysPage() {
-  const o = ORDER_EXAMPLE;
   const md = diceMarketDays();
+  const [{ open, won }] = useState(learnMarketDay);
+  const o = won.standing!;
+  const pay = orderPay(o);
+  const fw = FRUIT[o.fruit].plural.toLowerCase();
+  const premium = upgradeCost(learnTable().config, 'premium');
   return (
     <Page title="Market Days" cls="dl-p6"
-      lead={<p>Days {md.map((m) => m.day).join(' and ')} are Market Days. Each brings a standing order to bid for, and that evening you may build an upgrade. Favour cards can come on any day.</p>}
+      lead={<p>Days {md.map((m) => m.day).join(' and ')} are Market Days: a standing order in the morning, and an upgrade in the evening.</p>}
       show={<>
-        <Week />
-        <section class="dl-mech">
-          <div class="dl-mc"><OrderPoster name={o.name} fruit={o.fruit} qty={o.qty} price={`≤$${o.ceiling}`} vp={o.vp} label={`Standing order: ${o.name} wants ${o.qty} ${FRUIT[o.fruit].plural.toLowerCase()}`} /></div>
-          <div>
-            <h3 class="dl-h3">Standing orders · Days {md.map((m) => m.day).join(' and ')}</h3>
-            <p>A big order is turned over in the morning. Stalls bid in secret, a price per die up to ${o.ceiling}. The lowest bid wins and pays a stake (${o.stake} for {FRUIT[o.fruit].plural.toLowerCase()}).</p>
-            <p>Deliver every die on the due day (Day {md.map((m) => m.due).join(' or ')}) in your Offer turn: you are paid your bid for each, get the stake back and win {o.vp} stars. Deliver fewer: paid for those only, no stars, stake lost.</p>
-            <details class="dl-ties"><summary>Example</summary><p>You bid ${o.win}, Raj ${o.bids[1].bid}, Kiki passes. You win and pay ${o.stake}. On Day {md[0].due} you place all {count(o.qty)} {FRUIT[o.fruit].plural.toLowerCase()}: you get ${o.paid}, your ${o.stake} back and {o.vp} stars.</p></details>
+        <Week note />
+        <section class="dl-sec">
+          <h3 class="dl-h3">Standing order · morning</h3>
+          <div class="dl-bidwrap">
+            <div class="dl-bid tkt"><DiceBid s={open} p={0} ordering shared={false} onBid={() => {}} /></div>
+            <small class="dl-cap">Bid in secret, a price per die</small>
           </div>
+          <div class="dl-bidwrap">
+            <small class="dl-cap">Bids turned over: lowest wins</small>
+            <div class="dl-bids" role="list" aria-label="The bids">
+              {won.order.map((p) => {
+                const b = o.bids[p];
+                return <span role="listitem" class={o.holder === p ? 'won' : ''}><Who seat={p} name={p === 0 ? 'You' : won.players[p].name} size={20} /><b class="dl-bn">{typeof b === 'number' ? `$${b}` : '—'}</b><small>{o.holder === p ? 'wins' : typeof b === 'number' ? 'higher' : 'passed'}</small></span>;
+              })}
+            </div>
+          </div>
+          <ul class="dl-facts">
+            <li>You bid ${o.price}, Raj ${ORDER_BIDS[1]}, Kiki passes. <b>You win</b> and pay the ${pay.stake} stake now.</li>
+            <li>Winning means you <b>owe</b> {count(o.qty)} {fw} on Day {o.due}, placed in your Offer turn.</li>
+            <li><b>All {o.qty}:</b> ${pay.all}, your stake back and {pay.vp} stars. <b>Fewer:</b> paid for those only; stake lost, no stars.</li>
+            <li>Losing the bid costs nothing.</li>
+          </ul>
         </section>
         <section class="dl-mech">
           <div class="dl-mc dl-mc-up"><UpgradeCard id="premium" /></div>
           <div>
-            <h3 class="dl-h3">Upgrades · evenings of Days {md.map((m) => m.day).join(' and ')}</h3>
-            <p>Build one upgrade each Market Day evening, paying its cost in cash. It lasts for the rest of the game. Your stall has room for {MAX_UPGRADES}.</p>
-            <details class="dl-ties"><summary>Example</summary><p>A Premium Display costs ${upgradeCost(learnTable().config, 'premium')} and pays +${R.premiumAsk} for the first Fresh die each customer buys from you. With it, {HER}'s two watermelons from you pay ${2 * YOUR_PRICE + R.premiumAsk} instead of ${2 * YOUR_PRICE}.</p></details>
+            <h3 class="dl-h3">Upgrade · evening</h3>
+            <p>Build one each Market Day evening (up to {MAX_UPGRADES}). It lasts all game.</p>
+            <div class="dl-ba">
+              <span><small>Before</small><b>${2 * YOUR_PRICE}</b></span><i aria-hidden="true">→</i><span class="on"><small>With it</small><b>${2 * YOUR_PRICE + R.premiumAsk}</b></span>
+            </div>
+            <p class="dl-note">Premium Display costs ${premium}: +${R.premiumAsk} on the first Fresh die each customer buys from you. Your two watermelons to {HER} pay ${2 * YOUR_PRICE + R.premiumAsk}, not ${2 * YOUR_PRICE}.</p>
           </div>
         </section>
         <section class="dl-mech">
           <div class="dl-mc dl-mc-up"><FavourCard id="freeFruit" hold={FAVOUR_HAND_LIMIT} /></div>
           <div>
-            <h3 class="dl-h3">Favour cards · any day</h3>
-            <p>Keep a customer card and you draw a favour card (one a day, up to {FAVOUR_HAND_LIMIT} in hand). Keep it secret. The card says when to play it; then discard it.</p>
-            <details class="dl-ties"><summary>Example</summary><p>You kept {HER}'s card, so you draw one. Free Fruit, played on your buying turn, gives you 1 die from the market without using one of your {R.buy} buys.</p></details>
+            <h3 class="dl-h3">Favour · any day</h3>
+            <p>Keep a customer card and draw a favour (one a day, up to {FAVOUR_HAND_LIMIT}). Keep it secret; play it when the card says.</p>
+            <p class="dl-note">Free Fruit, on your buying turn: take 1 die without using one of your {R.buy} buys.</p>
           </div>
         </section>
       </>}
@@ -375,7 +537,7 @@ function MarketDaysPage() {
   );
 }
 
-const PAGES = 6;
+const PAGES = 7;
 
 // ---------- the frame ----------
 
@@ -421,8 +583,11 @@ export function DiceLearn({ onDone, onPlay, start = 'learn', inTab }: { onDone: 
   }, [learning]);
   // the price you set on page 4 is the one the rush and the night use, within what the engine lets you ask
   const [max] = useState(() => fruitPriceMax(learnAtPrice(), 0, RUSH_FRUIT));
+  // the pieces draw as dice while the guide is open (a game sets this itself)
+  const [wasDice] = useState(() => { const was = diceMode(); setDiceMode(true); return was; });
+  useEffect(() => () => setDiceMode(wasDice), [wasDice]);
   const setP = (v: number) => setPrice(Math.max(R.minAsk, Math.min(max, v)));
-  const page = [<ObjectivePage />, <CustomersPage />, <BuyPage />, <OfferPage price={price} setPrice={setP} />, <RushPage price={price} />, <MarketDaysPage />][i];
+  const page = [<ObjectivePage />, <CustomersPage />, <FruitsPage />, <BuyPage />, <OfferPage price={price} setPrice={setP} />, <RushPage price={price} />, <MarketDaysPage />][i];
   return (
     <div class={`page howto tk-page dl-frame ${learning ? 'is-learning' : ''}${inTab ? ' howto-tab' : ''}`} data-a="guide">
       <header class="topbar">

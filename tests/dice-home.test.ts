@@ -38,8 +38,8 @@ const at = (more: Partial<NavState> = {}): NavState => ({ screen: 'home', homeTa
 
 describe('How to play, Quick ref: the player aid (the owner\'s sheet before PLAN-161)', () => {
   const html = toStaticHtml(h(DiceGuide, {}));
-  it('five parts in Learn\'s order: objective, daily flow, customers & fruits, Market Days, who goes first', () => {
-    const parts = ['Objective', 'Daily flow', 'Buy', 'Offer', 'Price', 'Rush', 'Night', 'Customers &amp; fruits', 'Market Days', 'Who goes first'];
+  it('six parts in Learn\'s order: scoring, every morning, the day, customers, Market Days, turn order', () => {
+    const parts = ['Objective &amp; scoring', 'Every morning', 'Event', 'Lorry', 'Buy · Offer · Rush', 'Buy', 'Offer', 'Price', 'Rush', 'Night', 'Customers &amp; freshness', 'Market Days', 'Turn order &amp; priorities'];
     let from = 0;
     for (const p of parts) { const i = html.indexOf(p, from); expect(i, p).toBeGreaterThan(-1); from = i; }
     expect(GUIDE_TITLE).toBe('Fruit Market — How to Play');
@@ -53,7 +53,7 @@ describe('How to play, Quick ref: the player aid (the owner\'s sheet before PLAN
     expect(DICE_RULES.buy).toBe(4);
     expect(html).toContain(`rack holds <b>${DICE_RULES.rack}</b>`);
     expect(DICE_RULES.rack).toBe(8);
-    expect(html).toContain('$1 to card price');
+    expect(html).toContain('per fruit for every card you offered it to');
     expect(html).toMatch(/every \$10 left/);
     expect([buysAt('blueberry'), buysAt('watermelon'), buysAt('apple'), buysAt('mango')]).toEqual([2, 3, 3, 4]);
     expect([startsAt('blueberry'), startsAt('watermelon'), startsAt('apple'), startsAt('mango')]).toEqual([3, 4, 6, 5]);

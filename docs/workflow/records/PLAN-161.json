@@ -18,27 +18,27 @@
   "acceptance": [
     {
       "id": "T1",
-      "text": "Every Learn example matches the engine: cards, prices, marks and stars, buying costs, the price book's limit, the rush at every price the page allows ($1 to $7), night ageing (tests/dice-learn.test.ts)",
+      "text": "Every Learn example matches the engine: cards, prices, marks and stars, the lorry and market, the next morning's customers, buying costs, legal offers, the price book's limit, both customers' rush at every price the page allows ($1 to $7), night ageing, the Day 3 standing order and its bids (tests/dice-learn.test.ts)",
       "result": "PASS",
-      "evidence": "npx vitest run 2026-12-16 (inside npm run verify): tests/dice-learn.test.ts 16 passed, incl. buying, the rush at every price, the order example and Premium Display through the engine"
+      "evidence": "npx vitest run 2026-12-16 (inside npm run verify): tests/dice-learn.test.ts 18 passed"
     },
     {
       "id": "T2",
-      "text": "Learn pages fit 390 x 844 (Rush and Market Days may scroll, as the owner allowed); no page wider than the screen",
+      "text": "Page 1 fits 390 x 844; the other pages may scroll rather than shrink (owner, REP-193 brief); no page wider than the screen",
       "result": "PASS",
-      "evidence": "node scripts/learn-shots.cjs 2026-12-16: pages 1 to 4 0px at 390 x 844; Rush 148px, Market Days 155px; 0px across at both sizes; screenshots docs/workflow/reports/img/REP-192-learn.png"
+      "evidence": "node scripts/learn-shots.cjs 2026-12-16: page 1 1px, Buy 0px; others scroll 114 to 617px; 0px across at 390 x 844 and 1280 x 800; docs/workflow/reports/img/REP-193-learn.png"
     },
     {
       "id": "T3",
       "text": "Home: How to play, Next, Quick ref, Full rules, Close back home (scripts/e2e-dice.cjs); Practice opens the set-up; a game's menu opens Quick ref and returns to the game",
       "result": "PASS",
-      "evidence": "node scripts/e2e-dice.cjs 2026-12-15: PASS; in-game check 2026-12-15: Quick ref shown, no Practice tab, back to the game, no page errors"
+      "evidence": "node scripts/e2e-dice.cjs 2026-12-16: PASS; in-game check 2026-12-16: Quick ref shown, no Practice tab, back to the game, no page errors"
     },
     {
       "id": "T4",
       "text": "npm run verify",
       "result": "PASS",
-      "evidence": "npm run verify 2026-12-15: exit 0"
+      "evidence": "npm run verify 2026-12-16: 165 files, 1993 tests passed"
     },
     {
       "id": "T5",
@@ -65,14 +65,15 @@
     "REP-189",
     "REP-190",
     "REP-191",
-    "REP-192"
+    "REP-192",
+    "REP-193"
   ],
   "decisions": [
     "DEC-169"
   ],
   "changes": {
     "added": [
-      "How to play: Learn, six short visual pages that follow one customer from card to sale",
+      "How to play: Learn, seven short visual pages (objective, customers, fruits, Buy, Offer, Rush, Market Days) that show the game being played",
       "How to play: Quick ref, the day at a glance with who goes first, opened from a game's menu",
       "How to play: Practice, a game against the computers with the tips on"
     ],
@@ -86,7 +87,7 @@
     ]
   },
   "playerNotes": [
-    "New How to play for the Dice Market: six short pages (objective, customers and fruits, Buy, Offer, Rush, Market Days) with one worked example, a quick reference you can open from the game menu, the full rules in sections, and a practice game"
+    "New How to play for the Dice Market: seven short pages (objective, customers, fruits, Buy, Offer, Rush, Market Days) with one worked example you can tap through, a quick reference you can open from the game menu, the full rules in sections, and a practice game"
   ],
   "release": "unreleased"
 }

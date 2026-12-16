@@ -128,7 +128,7 @@ describe('How to play for a Dice Market', () => {
     expect(html).not.toMatch(/howto-dice|Dice Market/);
     const dice = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true }));
     expect(dice).toContain('data-a="learn-next"');
-    expect(dice).toContain('1 / 6 · Objective');
+    expect(dice).toContain('1 / 7 · Objective');
     expect(dice).not.toContain('data-a="learn-tab-practice"'); // no Practice without a way to start a game
     expect(dice).not.toContain('1/7');
     const inGame = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, start: 'ref' }));

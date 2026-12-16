@@ -32,7 +32,7 @@ const path = require('path');
   if (!await shown('[data-a="learn-next"]')) await fail('How to play did not open on Learn');
   await page.screenshot({ path: `${out}/dice-02-guide.png` });
   await page.click('[data-a="learn-next"]');
-  if (!await shown('.dl-prog small:has-text("2 / 6")', 2000)) await fail('Next did not move to page 2');
+  if (!await shown('.dl-prog small:has-text("2 / 7")', 2000)) await fail('Next did not move to page 2');
   if (await page.locator('.dl-tabs').count()) await fail('the tab bar shows during Learn');
   await page.click('[data-a="learn-skip"]');
   if (!await shown('[data-a="quick-ref"]', 2000)) await fail('Skip did not open the Quick ref');

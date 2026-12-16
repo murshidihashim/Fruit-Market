@@ -4221,7 +4221,8 @@
         "REP-189",
         "REP-190",
         "REP-191",
-        "REP-192"
+        "REP-192",
+        "REP-193"
       ]
     }
   ],
@@ -6101,6 +6102,10 @@
     {
       "at": "2026-12-16 07:53",
       "text": "Owner asked to restructure Learn as Objective & game flow, Customers & fruits, Buy, Offer, Rush, Market Days, in plain rulebook language, with ageing inside Rush and a Market Days page on standing orders, upgrades and favours at their real timing; Quick ref to follow the same structure. Built and checked against the engine (Market Days 3 and 6, orders due 5 and 7, upgrades on those evenings, favours any day a card is kept; Premium Display example tested). verify PASS. Rush and Market Days scroll a little at 390 x 844. Publishing not yet asked."
+    },
+    {
+      "at": "2026-12-16 11:05",
+      "text": "Owner asked for seven Learn pages (Objective & game flow, Customers, Fruits, Buy, Offer, Rush, Market Days) that show the game being played: the customer reveal from the classic guide, the real offer row with rival dice, one price per fruit across two customers, Rush in three steps, Market Days with the real bidding panel; Quick ref in six parts. Built on real engine states (seed 36, the Watermelon Lorry; Day 2 and Day 3 played through the engine) and tested at every price. verify PASS. Page 1 fits a phone; others scroll. Publishing not yet asked."
     }
   ]
 }
