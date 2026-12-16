@@ -6286,6 +6286,10 @@
     {
       "at": "2026-12-16 11:13",
       "text": "Release 1.51.1 (PLAN-165, PLAN-166; DEC-173, DEC-174) published: PR #62 squash-merged as ef11a4b after build and checks passed; Deploy LIVE run 75 succeeded; tag v1.51.1; live site carries 1.51.1, no cost box under the buying cards, the Evening line on the night's screen."
+    },
+    {
+      "at": "2026-12-16 11:36",
+      "text": "Owner: \"ok now lets build the option to play on a private room\". PLAN-167 proposed (REP-195): Dice Market private rooms on the existing room server; awaiting approval and three answers."
     }
   ]
 }

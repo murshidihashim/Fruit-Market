@@ -1,0 +1,68 @@
+{
+  "id": "PLAN-167",
+  "title": "Dice Market: play with friends in a private room",
+  "problem": "The Dice Market (the game the app opens on) can only be played against the computers or on one phone. Online private rooms exist for the Classic game only. Owner: \"ok now lets build the option to play on a private room\".",
+  "scope": [
+    "Dice home: a new way to play, Play with friends: open a private room or join one with its code or invite link",
+    "The room: the same lobby, shopkeeper choice, ready and start as Classic's private room, drawn in the Dice Market's style; 2 to 6 stalls; the Dice Market's game (7 days, its rules as against the computers)",
+    "The game online on the Dice Market's own screens (morning, buying, Offer, Price, rush, evening, night); the room server holds the game and every secret (asking prices, a rival's rack before the reveal), as it does for Classic",
+    "Rejoin after a drop, the grace period and a computer taking over a seat that leaves, as in Classic",
+    "Tests: server tests for a Dice room; a browser run of a two-phone Dice match with the secret-price leak check at 0; Classic's online runs still pass",
+    "PROTOCOL_VERSION 5 to 6 (old apps are told to update); RULES_VERSION stays 20"
+  ],
+  "exclusions": [
+    "Quick Match and public rooms for the Dice Market",
+    "Leaderboard and match records for online Dice games (no new data is collected)",
+    "Any rule or balance change",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Server: a Dice room starts a Dice Market game for 2 to 6 stalls, plays it to the end with computers, keeps asking prices secret until every price is in",
+      "result": "NOT RUN",
+      "evidence": "not started"
+    },
+    {
+      "id": "T2",
+      "text": "Browser: two phones open and join a room, play a Dice match to the end; leak check 0; a refresh rejoins",
+      "result": "NOT RUN",
+      "evidence": "not started"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify and npm run test:e2e (Classic online runs included)",
+      "result": "NOT RUN",
+      "evidence": "not started"
+    },
+    {
+      "id": "T4",
+      "text": "Play by people: the owner and a friend on two phones (preview copy)",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "awaiting approval",
+    "evidence": "Owner asked for the option, 2026-12-16: \"ok now lets build the option to play on a private room\". This plan awaits the owner's go-ahead and answers.",
+    "date": "2026-12-16"
+  },
+  "delivery": "not started",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.1)",
+  "reports": [
+    "REP-195"
+  ],
+  "decisions": [],
+  "changes": {
+    "added": [
+      "Dice Market private rooms: play with friends online"
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Play the Dice Market with friends online in a private room"
+  ],
+  "release": "unreleased"
+}
