@@ -66,7 +66,7 @@ export function DiceBuyTop({ s, c, me, opening, mine, now, night }: { s: GameSta
   const { viewer } = c;
   const shared = c.humans.length > 1;
   const dark = night !== undefined;
-  const line = dark ? { step: 'Night', text: 'The market is cleared · tomorrow\u2019s customers come', turn: false } : buyLine(s, viewer, { opening, mine, now, shared });
+  const line = dark ? (c.night ? { step: 'Night', text: 'The market is cleared · tomorrow\u2019s customers come', turn: false } : { step: 'Evening', text: 'The market closes for the night', turn: false }) : buyLine(s, viewer, { opening, mine, now, shared });
   const row = dark ? { cards: walkers(s, viewer), ms: typeof night === 'number' ? night : night === 'done' ? 0 : null, walkIn } : undefined;
   return (
     <section class="dz-top" data-a="street">

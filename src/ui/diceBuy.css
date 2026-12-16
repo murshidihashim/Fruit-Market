@@ -6,22 +6,9 @@
 .dz-cust { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .dz-label { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
 .dz-label > small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); }
-/* the band under a card (never over the art): tapped = what it costs to fill; after buying = what you hold */
-.dz-banded { --dp-zone-min: 36px; }
 /* a day whose cards have three fruit lines or more: the portraits stand a little lower, so the market's price tags stay in view */
 .dz-cust > .dp-row.tall { --dp-art: clamp(34px, min(calc((100vh - 600px) * 0.27), calc(100vh - 778px)), 84px); }
 @supports (height: 100dvh) { .dz-cust > .dp-row.tall { --dp-art: clamp(34px, min(calc((100dvh - 600px) * 0.27), calc(100dvh - 778px)), 84px); } }
-.dz-band {
-  box-sizing: border-box; height: 30px; margin-top: 6px; display: grid; place-items: center; align-content: center; gap: 2px; overflow: hidden;
-  border: 2px solid var(--x-ink); background: var(--c-efe9df); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); letter-spacing: -0.02em; text-align: center; text-transform: uppercase; white-space: nowrap;
-}
-.dz-band > i { display: flex; align-items: center; gap: 2px; font-style: normal; }
-.dz-band.tap { background: var(--x-ink); color: var(--x-mustard); box-shadow: 0 0 0 2px var(--x-mustard); }
-.dz-band.tap > i { color: var(--x-paper); }
-.dz-band.part { border-style: dashed; border-color: var(--c-8d8676); color: var(--x-slate); }
-.dz-band.part > i { color: var(--x-ink); }
-.dz-band.whole { background: var(--x-mustard); }
-.dz-band .dice-star { width: 10px; height: 10px; }
 .dz-walk { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--x-ink); background: var(--x-paper); }
 .dz-scout { all: unset; flex: 1 1 auto; display: flex; cursor: pointer; }
 

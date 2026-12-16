@@ -7,7 +7,7 @@ import { aiStep } from '../src/engine/ai';
 import { FRUIT, FRUITS } from '../src/engine/data';
 import { applyAction, beginBuying, buyCost, buyLimit, canBuy, count, finishReveal, newGame, publicView, type GameConfig, type GameState } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
-import { DiceCrates, awnPill, bandOf, belowSpot, buyLine, buyingRow, cardUp, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
+import { DiceCrates, awnPill, belowSpot, buyLine, buyingRow, cardUp, compWord, crateComps, picksOf, stripOf, thenBuys } from '../src/ui/diceBuy';
 import { CardRow, cardFill, cardHold, posterLines, posterPays, posterPieces, rowLines } from '../src/ui/dicePoster';
 import { DICE_TIPS, TIPS } from '../src/ui/tutorial';
 
@@ -87,28 +87,17 @@ describe('the poster card and what a rack holds of it', () => {
     }
     expect(rowLines(s, cards)).toBeGreaterThanOrEqual(2);
   });
-  it('an empty rack holds nothing of a card, and the band under it stays empty', () => {
+  it('an empty rack holds nothing of a card', () => {
     const hold = cardHold(s, cards[0], empty(s));
     expect(hold.have).toBe(0);
     expect(hold.whole).toBe(false);
-    expect(bandOf(hold, null)).toBeNull();
   });
-  it('a picked card says what it costs to fill from the market as it stands, and lights the fruit still needed', () => {
+  it('a picked card lights the fruit still needed (PLAN-165: no box under it says the cost or the pay)', () => {
     const c = cards[0];
     const fill = cardFill(s, 0, c, empty(s));
     expect(fill.need).toBe(posterPieces(posterLines(s, c)));
     expect(fill.pays).toBe(posterPays(posterLines(s, c)));
     expect(fill.fruits.every((f) => c.wants.some((w) => w.fruit === f))).toBe(true);
-    const band = bandOf(cardHold(s, c, empty(s)), fill)!;
-    expect(band.kind).toBe('tap');
-    expect(band.low).toBe(`Pays $${fill.pays}`);
-    if (fill.short === 0) expect(band.top).toBe(`Fill from $${fill.cost}`);
-  });
-  it('the bands after buying: none for part of a card (PLAN-156), "Whole card" once every piece is on the rack', () => {
-    expect(bandOf({ by: {}, have: 2, of: 4, whole: false }, null)).toBeNull();
-    expect(bandOf({ by: {}, have: 3, of: 3, whole: true }, null)).toMatchObject({ kind: 'whole', top: 'Whole card', stars: true });
-    expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top).toBe('All held');
-    expect(bandOf(null, { cost: 2, need: 3, short: 1, pays: 9, fruits: [] })!.top).toBe('1 sold out');
   });
 });
 
@@ -328,8 +317,5 @@ describe('a screen the buying page does not fit', () => {
     // own frame still stands tighter then
     expect(sheet).not.toMatch(/\.dice-table\.dz-opening \.dz-cust \.dp-zone \{ display: none; \}/);
     expect(sheet).toMatch(/@media \(max-height: 899px\) \{[^@]*\.dice-table\.dz-opening \.dz-order \{ padding: 5px 6px 6px; \}/);
-  });
-  it('a card your rack fills says so in words that fit its band', () => {
-    expect(bandOf(null, { cost: 0, need: 0, short: 0, pays: 9, fruits: [] })!.top.length).toBeLessThanOrEqual(12);
   });
 });

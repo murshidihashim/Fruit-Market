@@ -1119,7 +1119,7 @@
     },
     {
       "version": "1.51.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-163",
         "PLAN-164"
@@ -1128,6 +1128,21 @@
         "Day 1 draws the Calm Day card from the event deck",
         "The night falls on the Wholesale Market itself: the fruit nobody bought is cleared away, and the morning comes on the same screen",
         "The Dice Market's buying page fits more phones without scrolling"
+      ],
+      "date": "2026-12-16",
+      "commit": "50000e6",
+      "tagged": true
+    },
+    {
+      "version": "1.51.1",
+      "status": "candidate",
+      "plans": [
+        "PLAN-165",
+        "PLAN-166"
+      ],
+      "notes": [
+        "The buying page is simpler: no cost box under the customers' cards, and it fits more phones without scrolling",
+        "After Continue to the evening the day fades straight into the night, with no list of stalls in between"
       ]
     }
   ]

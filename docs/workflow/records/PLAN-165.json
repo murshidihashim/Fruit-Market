@@ -1,0 +1,79 @@
+{
+  "id": "PLAN-165",
+  "title": "Dice Market: no cost and pay box under the customers' cards while buying",
+  "problem": "While the stalls buy, a box under each customer card said what it costs to fill and what it pays (and \"Whole card\" once it was on your rack). Its room (about 40 px) made the buying page scroll on phones under about 800 px of height. Owner: \"in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages\".",
+  "scope": [
+    "No box under the customers' cards in the morning, at night and while the stalls buy; a tap on a card still lights the crates it needs (hint: tap one to light the crates it needs)",
+    "The cards keep the same place and size in the morning, at night, while buying and as they carry over into the Offer step; the market takes the height freed"
+  ],
+  "exclusions": [
+    "Any rule change; rules version stays 20",
+    "The Offer step's trays under the cards stay",
+    "Publishing (not asked yet)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "No band code or styles; the rows have no zone (tests/plan165.test.ts 3; plan162 test updated)",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-16 09:58: plan165 3 pass, plan162 6 pass; full run before the test update 1,989 of 1,990 (the one was the plan162 line now updated)"
+    },
+    {
+      "id": "T2",
+      "text": "Built game, buying page at six phone sizes",
+      "result": "PASS",
+      "evidence": "No scroll at 390x844, 412x820, 390x780, 393x760 (before: 11 and 35 px at 780 and 760); still scrolls 390x740 18 px (before 54), 375x667 64 px (before 100). Picture reports/img/REP-193-fit.png"
+    },
+    {
+      "id": "T3",
+      "text": "Cards keep one place and size: morning, buying, night at 390x844",
+      "result": "PASS",
+      "evidence": "first card 190,12 119x181 in the morning, while buying and at night; the Offer step's cards rise 20 px as before (PLAN-162 carry-over); no page errors"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-16 10:07: records check, palette, lint, types, 1,993 tests in 169 files, build all pass"
+    },
+    {
+      "id": "T6",
+      "text": "Browser runs: Dice Market, a solo game, the phone hand-over",
+      "result": "PASS",
+      "evidence": "2026-12-16 10:07 on the single-file build: scripts/e2e-dice.cjs, scripts/smoke.cjs (3 rivals), scripts/e2e-phone.cjs all exit 0"
+    },
+    {
+      "id": "T5",
+      "text": "Play by a person, the owner's phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages\". Building approved; publishing not yet asked.",
+    "date": "2026-12-16"
+  },
+  "delivery": "verified",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.0)",
+  "reports": [
+    "REP-193"
+  ],
+  "decisions": [
+    "DEC-173"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "The buying page fits phones down to about 760 px of height without scrolling"
+    ],
+    "fixed": [],
+    "removed": [
+      "The cost and pay box under the customers' cards while buying"
+    ]
+  },
+  "playerNotes": [
+    "The buying page is simpler: no cost box under the customers' cards, and it fits more phones without scrolling"
+  ],
+  "release": "1.51.1"
+}

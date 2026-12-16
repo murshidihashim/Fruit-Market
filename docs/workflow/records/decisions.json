@@ -4263,7 +4263,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-163). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-163",
       "reviewTrigger": "The owner's phone; publishing.",
       "reports": [
@@ -4288,11 +4288,61 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-164), building and publishing.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-164",
       "reviewTrigger": "The owner's phone after publishing.",
       "reports": [
         "REP-192"
+      ]
+    },
+    {
+      "id": "DEC-173",
+      "title": "No cost and pay box under the buying cards",
+      "question": "Whether the buying cards keep the box that says what a card costs to fill and what it pays",
+      "choice": "The box goes, in the morning, at night and while buying; a tapped card still lights the crates it needs. Card size and place stay as in the Offer step.",
+      "rationale": "Owner: \"in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages\". The box's room was what made the page scroll on shorter phones; the card itself already prints its prices.",
+      "impact": {
+        "player": "No cost or pay box under the customer cards while buying; the page fits from about 760 px of height up.",
+        "technical": "diceBuy.tsx (bandOf and the band gone, rows zone none), diceBuy.css (band styles gone). tests/plan165.test.ts; dice-buy, plan156 and plan162 tests updated. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-165). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-165",
+      "reviewTrigger": "The owner's phone; publishing.",
+      "reports": [
+        "REP-193"
+      ]
+    },
+    {
+      "id": "DEC-174",
+      "title": "The Dice Market's evening lies on the night's screen",
+      "question": "What shows between Continue to the evening and the morning's cards",
+      "choice": "The buying screen with the market closed, as at night; no stalls' list. The settled board fades away once, as the evening comes.",
+      "rationale": "Owner: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\". The stalls' list belonged to the standard game's evening; in the Dice Market the stalls are a sheet from the top bar.",
+      "impact": {
+        "player": "The day fades straight into the night.",
+        "technical": "Game.tsx diceNow (evening as night), tableParts.tsx (Evening line), beatPlayer.ts (fade as the evening comes), animator.tsx fadeAway (one at a time). Test in tests/plan164.test.ts. No rule change.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-166). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "verified",
+      "plan": "PLAN-166",
+      "reviewTrigger": "The owner's phone; publishing.",
+      "reports": [
+        "REP-194"
       ]
     }
   ],
@@ -6212,6 +6262,26 @@
     {
       "at": "2026-12-16 08:26",
       "text": "PLAN-164 (DEC-172) delivery: verified. verify passes (1,993 tests) and the full browser and online run passes (E2E OK, performance budget within limits, 0 leaks)."
+    },
+    {
+      "at": "2026-12-16 09:00",
+      "text": "Release 1.51.0 (PLAN-163, PLAN-164; DEC-171, DEC-172) published: PR #61 squash-merged as 50000e6 after build and checks passed; Deploy LIVE run 74 succeeded; tag v1.51.0; live site carries 1.51.0, the Calm Day card and the night's cleared market."
+    },
+    {
+      "at": "2026-12-16 09:58",
+      "text": "Owner: \"in the buying phase, remove the cost and and how much does it pay per card box, this is to make it fit in one page without scrolling, align to ensure flow and continuity with other pages\". PLAN-165 (DEC-173) approved and implemented: no box under the buying cards; the page fits from about 760 px of height up; cards keep one place and size from the morning to the Offer step."
+    },
+    {
+      "at": "2026-12-16 10:07",
+      "text": "PLAN-165 (DEC-173) delivery: verified. verify passes (1,993 tests) and three browser runs pass; the full online run and performance budget are left to CI."
+    },
+    {
+      "at": "2026-12-16 10:36",
+      "text": "Owner: \"dont show the rival stalls thingy after pressing continue to next evening and before the new event and lorry cards are drawn\". PLAN-166 (DEC-174) approved, implemented and verified: the Dice Market's evening lies on the night's screen, no stalls' list; verify passes (1,994 tests) and four browser runs pass."
+    },
+    {
+      "at": "2026-12-16 10:44",
+      "text": "Owner: \"push it live\". Release 1.51.1 candidate with PLAN-165 and PLAN-166."
     }
   ]
 }
