@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { paletteCss, paletteValues } from '../scripts/palette.mjs';
+import { oklchToHex, paletteCss, paletteValues } from '../scripts/palette.mjs';
 
 const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const read = (f: string) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
@@ -26,5 +26,14 @@ describe('one palette (PLAN-027)', () => {
     const inPalette = new Set(paletteValues(ts));
     const missing = [...new Set((guide.match(/`#[0-9a-fA-F]{6}`/g) ?? []).map((h) => h.slice(1, -1).toLowerCase()))].filter((h) => !inPalette.has(h));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('the palette in OKLCH (PLAN-168)', () => {
+  it('every value is written in OKLCH and is exactly its hex name', () => {
+    const css = read('src/ui/palette.css');
+    const rows = [...css.matchAll(/--c-([0-9a-f]{6}): oklch\(([\d.]+) ([\d.]+) ([\d.]+)\);/g)];
+    expect(rows.length).toBe(new Set(paletteValues(read('src/ui/palette.ts'))).size);
+    for (const [, hex, L, C, H] of rows) expect(oklchToHex([+L, +C, +H])).toBe(`#${hex}`);
   });
 });

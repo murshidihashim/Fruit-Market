@@ -10,6 +10,14 @@
   /* colours (palette.ts, x... roles) */
   --x-ink: var(--c-1f272a);        /* rich black ink: text, outlines, dark panels */
   --x-ink-2: var(--c-2f3a3e);      /* lighter black for panels on black */
+  /* PLAN-168 (UI craft rules): lines are ink at an alpha, not a solid colour, so they sit right on any background. Each
+     matches the solid colour it replaced on white stock. */
+  --x-line: color-mix(in oklch, var(--x-ink) 92%, transparent);        /* outlines */
+  --x-rule-strong: color-mix(in oklch, var(--x-ink) 76%, transparent); /* dark rules (was 4b5457, slate) */
+  --x-rule-mid: color-mix(in oklch, var(--x-ink) 44%, transparent);    /* (was a9a08f) */
+  --x-rule: color-mix(in oklch, var(--x-ink) 36%, transparent);        /* (was b9b1a2) */
+  --x-hair: color-mix(in oklch, var(--x-ink) 19%, transparent);        /* thin paper rules (was wood, edge) */
+  --x-line-light: color-mix(in oklch, var(--x-paper) 40%, transparent); /* a line on a dark surface (was slate on ink) */
   --x-slate: var(--c-5a6266);      /* muted text */
   --x-paper: var(--c-fffcf5);      /* white ticket stock */
   --x-cream: var(--c-f1ece2);      /* page background: pale kraft */

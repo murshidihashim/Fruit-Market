@@ -48,7 +48,7 @@
     "evidence": "Owner, 2026-12-16: \"ok now lets build the option to play on a private room\"; answers: computers \"Yes, host can add\", joining \"Code and invite link\", match records \"Yes, same as Classic\".",
     "date": "2026-12-16"
   },
-  "delivery": "verified",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.1)",
   "reports": [
     "REP-195",

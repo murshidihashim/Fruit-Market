@@ -5,7 +5,7 @@
 .dg-meta { margin: 0 0 6px; font: 800 0.75rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-red-d); }
 .dg .dg-tag { margin: 0; font-size: 0.9375rem; line-height: 1.4; }
 
-.dg-step { background: var(--x-paper); border: 2px solid var(--x-ink); box-shadow: 0 3px 0 var(--x-ink); padding: 10px 12px; }
+.dg-step { background: var(--x-paper); border: 2px solid var(--x-line); box-shadow: 0 3px 0 var(--x-ink); padding: 10px 12px; }
 .dg-step.dg-time { background: var(--x-cream); }
 .dg-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 800 0.875rem/1.2 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink); }
 .dg-n { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--x-ink); color: var(--x-mustard); font: 800 0.8125rem/1 var(--f-label); }
@@ -15,12 +15,12 @@
 .dg .dg-step p { margin: 0 0 6px; font-size: 0.9375rem; line-height: 1.4; }
 
 .dg-fruits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.dg-fruit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--x-edge); text-align: center; }
+.dg-fruit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--x-hair); text-align: center; }
 .dg-fruit b { font-size: 0.75rem; }
 .dg-price { font: 800 1rem/1 var(--f-display); color: var(--x-red-d); }
 .dg-fruit small { font-size: 0.6875rem; color: var(--x-slate); }
 .dg-fresh { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.dg-chip { padding: 3px 8px; border: 2px solid var(--x-ink); font: 800 0.75rem/1.2 var(--f-label); color: var(--x-ink); }
+.dg-chip { padding: 3px 8px; border: 2px solid var(--x-line); font: 800 0.75rem/1.2 var(--f-label); color: var(--x-ink); }
 .dg-chip.fresh { background: var(--fresh); }
 .dg-chip.okay { background: var(--okay); }
 .dg-chip.soft { background: var(--notso); }
@@ -28,7 +28,7 @@
 .dg .dg-mango { display: flex; align-items: center; gap: 6px; font-style: normal; }
 
 .dg-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-.dg-table th, .dg-table td { padding: 5px 4px; border-bottom: 2px solid var(--x-edge); text-align: center; }
+.dg-table th, .dg-table td { padding: 5px 4px; border-bottom: 2px solid var(--x-hair); text-align: center; }
 .dg-table th[scope="row"] { text-align: left; }
 .dg-table th small { color: var(--x-slate); font-weight: 600; }
 .dg-table td.yes { color: var(--x-green); font-weight: 800; }

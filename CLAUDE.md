@@ -55,6 +55,19 @@ Never run `npm run deploy:web` or `wrangler deploy` (without `--env staging`) wi
 - Strict TypeScript; no new type escapes, disabled tests or swallowed errors without explanation.
 - No new dependency unless its benefit outweighs the maintenance cost (say why in the plan).
 
+## UI craft (owner's standing rules, 2026-12-16; for every UI built from now on)
+- Nested corners: inner radius = outer radius minus the padding between them.
+- Borders: alpha over the background, e.g. `rgb(0 0 0 / 0.12)`, not a solid hex, so they work on any surface.
+- Palettes in OKLCH (not HSL); new colours go in as palette variables, as today.
+- Gradients interpolate in OKLCH: `linear-gradient(90deg in oklch, …)`.
+- Icon stroke weight matches the weight of the text beside it.
+- Carousels and side-scrolling rows: soft edges with `mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)`.
+- Icon swaps: the outgoing icon gets `filter: blur(4px)` as it leaves.
+- Dark surfaces: show depth with lighter surfaces, not shadows.
+- Tall sections and viewport sums: `dvh`, not `vh`.
+- Product shots on a white background: `mix-blend-mode: multiply`.
+Existing screens change to these only through an approved plan (their layout and fit are tested).
+
 ## Code map
 - `src/engine/`: pure rules, AI, story text, daily config. No UI.
 - `src/ui/`: Preact screens. `Game.tsx` is layout; `game/useGameController.ts` holds state and turns;

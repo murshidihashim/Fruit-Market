@@ -5,7 +5,7 @@
 
 .dd-pm:focus-visible, .dd-q:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
 
-.dd-face { flex: none; width: var(--s); height: var(--s); overflow: hidden; border: 2px solid var(--tk-ink); background: var(--tk-tint); box-sizing: border-box; }
+.dd-face { flex: none; width: var(--s); height: var(--s); overflow: hidden; border: 2px solid var(--x-line); background: var(--tk-tint); box-sizing: border-box; }
 .dd-face img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(2.1); transform-origin: 50% 46%; }
 .dd-row .dd-face.guest img { transform: none; }
 .dd-id { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
@@ -29,18 +29,18 @@
 .dd-sheet-hd { flex: none; display: grid; gap: 2px; }
 .dd-sheet-hd > span { font: 600 0.6875rem/1.25 var(--tk-txt); color: var(--tk-slate); }
 .dd-rows { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; display: grid; grid-auto-rows: min-content; align-content: start; gap: 6px; padding: 1px; }
-.dd-row { display: grid; gap: 4px; padding: 6px 7px; border: 2px solid var(--tk-ink); background: var(--x-cream, var(--tk-paper)); }
+.dd-row { display: grid; gap: 4px; padding: 6px 7px; border: 2px solid var(--x-line); background: var(--x-cream, var(--tk-paper)); }
 .dd-row-who { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .dd-my-dice { flex: none; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; max-width: 46%; }
 .dd-row-rivals { font: 600 0.6875rem/1.2 var(--tk-txt); color: var(--tk-slate); }
 .dd-row-set { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .dd-quick { display: flex; gap: 4px; min-width: 0; }
-.dd-q { all: unset; box-sizing: border-box; min-width: 44px; height: 44px; display: grid; place-items: center; align-content: center; padding: 0 5px; border: 2px solid var(--tk-ink); background: var(--tk-paper); font: 800 0.8125rem/1 var(--tk-txt); cursor: pointer; }
+.dd-q { all: unset; box-sizing: border-box; min-width: 44px; height: 44px; display: grid; place-items: center; align-content: center; padding: 0 5px; border: 2px solid var(--x-line); background: var(--tk-paper); font: 800 0.8125rem/1 var(--tk-txt); cursor: pointer; }
 .dd-q small { display: block; font: 700 0.625rem/1.1 var(--tk-txt); color: var(--tk-slate); text-transform: uppercase; }
 .dd-q.on { background: var(--tk-yel); box-shadow: 0 2px 0 var(--tk-ink); }
 .dd-q.on small { color: var(--tk-ink); }
 .dd-step { flex: none; display: flex; align-items: center; gap: 4px; }
-.dd-pm { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--tk-ink); background: var(--tk-ink); color: var(--tk-yel); font: 800 1.375rem/1 var(--tk-txt); cursor: pointer; }
+.dd-pm { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--x-line); background: var(--tk-ink); color: var(--tk-yel); font: 800 1.375rem/1 var(--tk-txt); cursor: pointer; }
 .dd-pm:disabled { opacity: 0.3; cursor: default; }
 .dd-price { min-width: 50px; text-align: center; font: 400 1.5rem/1 var(--tk-disp); }
 .dd .dd-go {
@@ -68,7 +68,7 @@
 .sbk .dice-sc-vp { flex: none; padding: 2px 6px; background: var(--x-mustard); color: var(--x-ink); font: 400 1.0625rem/1 var(--f-display); }
 .sbk .dice-sc-cash { flex: none; font: 800 0.875rem/1 var(--f-label); }
 .sbk .dice-sc-cards { display: flex; flex-wrap: wrap; gap: 4px; }
-.sbk .dice-sc-card { padding: 2px 5px; border: 1.5px solid var(--x-ink); background: var(--x-cream, var(--x-paper)); font: 600 0.6875rem/1.2 var(--f-label); white-space: nowrap; }
+.sbk .dice-sc-card { padding: 2px 5px; border: 1.5px solid var(--x-line); background: var(--x-cream, var(--x-paper)); font: 600 0.6875rem/1.2 var(--f-label); white-space: nowrap; }
 .sbk .dice-sc-card b { color: var(--c-b98a00); }
 .sbk .dice-sc-card.guest { border-style: dashed; }
 .sbk .dice-sc-sum { display: flex; flex-wrap: wrap; gap: 0 5px; }
@@ -82,7 +82,7 @@
 .dd-sheet.tight .dd-q { min-width: 42px; }
 /* with more rows than fit, a mark at the foot of the list says there is more below (it goes at the list's end) */
 .dd-rows-box { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.dd-more { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 4px 10px; border: 2px solid var(--tk-ink); background: var(--tk-yel); color: var(--tk-ink); box-shadow: 0 2px 0 var(--tk-ink); font: 800 0.6875rem/1 var(--tk-txt); text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.dd-more { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 4px 10px; border: 2px solid var(--x-line); background: var(--tk-yel); color: var(--tk-ink); box-shadow: 0 2px 0 var(--tk-ink); font: 800 0.6875rem/1 var(--tk-txt); text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 /* ... and the line under the name a size down, so "Fresh only" is read whole beside three stars on a narrow phone */
 .dd.many .dd-sub { font-size: 0.625rem; gap: 3px; }
 
