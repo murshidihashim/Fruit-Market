@@ -6290,6 +6290,10 @@
     {
       "at": "2026-12-16 11:36",
       "text": "Owner: \"ok now lets build the option to play on a private room\". PLAN-167 proposed (REP-195): Dice Market private rooms on the existing room server; awaiting approval and three answers."
+    },
+    {
+      "at": "2026-12-16 11:41",
+      "text": "PLAN-167 approved by the owner with answers: computers may fill seats, join by code or invite link, online Dice games send nameless match records as Classic does (data handling added to scope). Delivery in progress."
     }
   ]
 }

@@ -8,11 +8,12 @@
     "The game online on the Dice Market's own screens (morning, buying, Offer, Price, rush, evening, night); the room server holds the game and every secret (asking prices, a rival's rack before the reveal), as it does for Classic",
     "Rejoin after a drop, the grace period and a computer taking over a seat that leaves, as in Classic",
     "Tests: server tests for a Dice room; a browser run of a two-phone Dice match with the secret-price leak check at 0; Classic's online runs still pass",
-    "PROTOCOL_VERSION 5 to 6 (old apps are told to update); RULES_VERSION stays 20"
+    "PROTOCOL_VERSION 5 to 6 (old apps are told to update); RULES_VERSION stays 20",
+    "Match records for online Dice games, the same as Classic: nameless, only under the Share game data switch, every record through cleanRecord; docs/ANALYTICS.md and the privacy page say so"
   ],
   "exclusions": [
     "Quick Match and public rooms for the Dice Market",
-    "Leaderboard and match records for online Dice games (no new data is collected)",
+    "Leaderboard for online Dice games",
     "Any rule or balance change",
     "Publishing (separate approval)"
   ],
@@ -43,11 +44,11 @@
     }
   ],
   "approval": {
-    "status": "awaiting approval",
-    "evidence": "Owner asked for the option, 2026-12-16: \"ok now lets build the option to play on a private room\". This plan awaits the owner's go-ahead and answers.",
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"ok now lets build the option to play on a private room\"; answers: computers \"Yes, host can add\", joining \"Code and invite link\", match records \"Yes, same as Classic\".",
     "date": "2026-12-16"
   },
-  "delivery": "not started",
+  "delivery": "in progress",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.51.1)",
   "reports": [
     "REP-195"
