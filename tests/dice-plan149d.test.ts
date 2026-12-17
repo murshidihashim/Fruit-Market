@@ -290,7 +290,7 @@ describe('PLAN-149 screens: the order while it is held, and on its due day', () 
     expect(sellLine(full, 0, false, false, n + 1).text).toBe('The standing order');
     expect(sellLine(full, 0, false, false, null).text).toBe('The day is settled');
     const zone = text(h(OrderZone, { s: full, viewer: 0, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: r, stage: 'done' }));
-    for (const part of ['+$12', '4 of 4', 'All delivered', `+$${r.stake} stake back`]) expect(zone).toContain(part);
+    for (const part of ['+$12', '4 of 4', `+$${r.stake} stake back`, `+${r.vpAwarded} Stars`]) expect(zone).toContain(part);
     // while the customers are settled the dice still lie on the order
     expect(text(h(OrderZone, { s: full, viewer: 0, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: r, stage: 'wait' }))).toContain('Settled last');
     const line = toStaticHtml(h(OrderLine, { s: full, viewer: 0, shared: false }));
@@ -301,7 +301,7 @@ describe('PLAN-149 screens: the order while it is held, and on its due day', () 
     const rp = part.results!.order!;
     expect(orderSettleWords(part, rp, 0, false)).toBe(`You delivered 2 of 4: $6. No stars, and the $${rp.stake} stake is lost.`);
     expect(rushTotals(part).find((t) => t.player === 0)).toMatchObject({ cash: 6, vp: 0, cards: 0 });
-    expect(text(h(OrderZone, { s: part, viewer: 1, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: rp, stage: 'done' }))).toContain('Stake lost');
+    expect(text(h(OrderZone, { s: part, viewer: 1, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: rp, stage: 'done' }))).toContain('stake lost');
 
     const none = settle(dueDay(4, 11, { apple: [0, 0, 0, 0, 0, 4] }), 0);
     expect(orderSettleWords(none, none.results!.order!, 0, false)).toBe(`You delivered none of the 4. The $${none.results!.order!.stake} stake is lost.`);

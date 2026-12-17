@@ -51,8 +51,8 @@ describe('Dice Market UI craft (PLAN-168)', () => {
   });
 
   it('a nested corner is the outer radius minus the padding', () => {
-    expect(code(read('diceSell'))).toMatch(/\.sl-also \{[^}]*padding: 2px 6px;[^}]*border-radius: 8px;/);
-    expect(code(read('diceSell'))).toMatch(/\.sl-also > \.tk-swatch \{ border-radius: 2px; \}/);
+    // (PLAN-170: the rounded row for another stall that sold is gone; every seller has the square SOLD box)
+    expect(code(read('diceSell'))).not.toMatch(/\.sl-also/);
   });
 
   it('the How to play icon is drawn as heavy as its heading', () => {

@@ -124,8 +124,9 @@ Morning, standing-order bid (Market Days only), buying, offer, price, rush, even
     on, that a card pays today for one die of it (the event's change included; a guest's price is
     fixed).
   - When every price is in, all are turned over together. No changes after that.
-  - Too dear: a customer never pays more than their own card's price for a die. A stall's dice of a
-    fruit priced above what a customer pays are not bought by that customer and go back to the rack.
+  - Too pricey: a customer never pays more than their own card's price for a die. A stall's dice of
+    a fruit priced above what a customer pays are not bought by that customer and go back to the
+    rack.
 
 5.5 Rush
 --------

@@ -19,8 +19,9 @@ import {
 import { customerArt, customerFocus, focusCss } from './deckArt';
 import type { OrderShow } from './game/dayBeats';
 import { FruitSvg } from './fruitIcons';
-import { FavourGain, FavourGains, Gem, VpStar, VpStars } from './gem';
-import { DiceReward, hasStars, noRewardShort, rewardWords } from './diceReward';
+import { FavourGains, Gem, VpStars } from './gem';
+import { DiceReward, hasStars, rewardWords } from './diceReward';
+import { RewardFoot } from './diceSell';
 import { shownAvatar } from './looks';
 import { Swatch } from './ticket';
 import './diceOrder.css';
@@ -418,9 +419,9 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
         {n > 0
           ? <div class={`sl-zs ${mine && !shared ? 'me' : ''}`}><span class="sl-lr"><Av s={s} p={holder} viewer={viewer} size={17} /><b class="sl-gain">+${n * result.price}</b></span><span class="do-n-of">{n} of {result.qty}</span></div>
           : <div class="do-none"><Av s={s} p={holder} viewer={viewer} size={17} /><b>None</b></div>}
-        {full
-          ? <><div class="sl-rw whole" aria-hidden="true"><span>{hasStars(s) ? <><b>+{result.vpAwarded ?? 0}</b> <VpStar /></> : <><b>+{diceFavourGain(s.config, true)}</b> <FavourGain /></>}</span><span class="sl-rw-w">All delivered</span></div><div class="sl-extra" aria-hidden="true">+${result.back} stake back</div></>
-          : <div class="sl-rw part do-lost" aria-hidden="true"><span>Stake lost</span><span>−${result.stake} · {noRewardShort(s)}</span></div>}
+        {/* PLAN-170: the stake under the box, what the order gave at the foot of the tray */}
+        <div class={`sl-extra ${full ? '' : 'do-lost'}`} aria-hidden="true">{full ? `+$${result.back} stake back` : `−$${result.stake} stake lost`}</div>
+        <RewardFoot s={s} viewer={viewer} p={full ? holder : null} vp={result.vpAwarded ?? 0} order />
       </div>
     );
   }

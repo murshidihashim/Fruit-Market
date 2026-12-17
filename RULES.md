@@ -531,7 +531,7 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    every customer it offered that fruit to. A price is at least $1 and at most the highest price, among the customers
    it placed that fruit on, that a card pays today for one die of it (the event's change included; a guest's price is
    fixed). When every price is in, all are turned over together. No changes after that.
-   **Too dear.** A card never pays more than its own price for a die. If a stall's price for a fruit is above what a
+   **Too pricey.** A card never pays more than its own price for a die. If a stall's price for a fruit is above what a
    customer's card pays for it, that stall's dice of that fruit are not eligible for that customer: they are not
    bought and go back to the rack.
 3. **Rush.** The customers are settled one at a time in row order. For each fruit on the card the customer takes as

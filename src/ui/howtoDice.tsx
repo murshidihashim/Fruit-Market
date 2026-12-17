@@ -42,7 +42,7 @@ export function DiceHowTo() {
         : <p>Going round in buying order, the stall whose turn it is places <b>one die</b> on a customer's card, or passes. A pass is final for the day. A placed die cannot be moved or taken back. From the moment it is placed, everyone sees it.</p>}
       <h3 class="ht-h3">Price</h3>
       <p>In secret, set <b>one price for each fruit</b> you offered: whole dollars, at least ${R.minAsk}. The same price goes for every customer. All prices are turned over together.</p>
-      <p><b>Too dear.</b> A card never pays more than its own price for a die. Price a fruit above what a customer's card pays, and your dice of that fruit are not for sale to that customer: they do not count, are not sold, and come back to your rack. If none of your dice count, you have made no offer there.</p>
+      <p><b>Too pricey.</b> A card never pays more than its own price for a die. Price a fruit above what a customer's card pays, and your dice of that fruit are not for sale to that customer: they do not count, are not sold, and come back to your rack. If none of your dice count, you have made no offer there.</p>
       <h3 class="ht-h3">Rush</h3>
       {R.selling === 'pooled'
         ? (
@@ -50,8 +50,8 @@ export function DiceHowTo() {
             <p>A customer buys from <b>every stall</b> that offered. For each fruit on the card it takes the dice it wants:</p>
             <ol>
               {R.pooledOrder === 'price'
-                ? <><li>the lowest price first (too-dear dice are never bought);</li><li>then the freshest (the highest number);</li></>
-                : <><li>the freshest first (the highest number);</li><li>then the lowest price (too-dear dice are never bought);</li></>}
+                ? <><li>the lowest price first (too-pricey dice are never bought);</li><li>then the freshest (the highest number);</li></>
+                : <><li>the freshest first (the highest number);</li><li>then the lowest price (too-pricey dice are never bought);</li></>}
               <li>then the Haggler perk;</li>
               <li>then the earlier place in today's buying order.</li>
             </ol>
@@ -66,7 +66,7 @@ export function DiceHowTo() {
           <>
             <p>Each customer buys from <b>one stall</b>, the one with:</p>
             <ol>
-              <li>the most dice offered (too-dear dice do not count);</li>
+              <li>the most dice offered (too-pricey dice do not count);</li>
               <li>then the lowest total;</li>
               <li>then the highest total on its dice (the fresher dice);</li>
               <li>then the Haggler perk;</li>

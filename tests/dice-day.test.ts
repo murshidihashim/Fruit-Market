@@ -457,7 +457,7 @@ describe('PLAN-145: one price for each fruit', () => {
     for (const l of dear) {
       const c = rowCustomers(view).find((x) => x.id === l.id)!;
       const n = placedBy(view, p, c.id).filter((x) => x.fruit === f).length;
-      expect(l.dear).toEqual([`${FRUIT[f].plural} too dear for ${l.name} (pays $${cardPrice(view, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`]);
+      expect(l.dear).toEqual([`${FRUIT[f].plural} too pricey for ${l.name} (pays $${cardPrice(view, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`]);
       expect(l.offer.out).toHaveLength(n);
       expect(l.state).not.toBe('whole');
       if (l.offer.dice.length === 0) { expect(l.state).toBe('none'); expect(l.text).toBe(`${l.name} · no offer`); }
@@ -488,8 +488,8 @@ describe('PLAN-145: one price for each fruit', () => {
     expect(rushExtras(made)).toBe(card.juice + 2);
     const shown: GameState = { ...view, results: { ...view.results!, rush: view.results!.rush!.map((r) => (r === card ? made : r)) } };
     const done = toStaticHtml(h(DiceDay, { s: shown, c: { ...c, busy: false } }));
-    expect(done).toContain('Too dear for this customer, back on the rack');
-    expect(done).toContain('>Too dear<');
+    expect(done).toContain('Too pricey for this customer, back on the rack');
+    expect(done).toContain('>Too pricey<');
     expect(done).toContain(`back · ${TOO_DEAR}`);
     expect(done).toContain(`+$${card.paid + card.juice + 2}`);
     expect(done).toContain('$2 display');

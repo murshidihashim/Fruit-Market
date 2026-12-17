@@ -55,11 +55,11 @@ export const REASON_WORD: Record<RushReason, string> = {
 };
 /** The same from a losing stall's side. */
 export const LOST_WORD: Record<RushReason, string> = {
-  alone: '', quantity: 'fewer dice', price: 'asked more', freshness: 'older dice', haggler: 'no Haggler', order: 'later in the buying order',
+  alone: '', quantity: '', price: 'asked more', freshness: 'older dice', haggler: 'no Haggler', order: 'later in the buying order',
 };
 
 /** PLAN-145: an offer with no die the customer may buy at the stall's prices. */
-export const TOO_DEAR = 'too dear';
+export const TOO_DEAR = 'too pricey';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 type Die = { fruit: FruitId; pos: number };
@@ -240,7 +240,7 @@ export function priceLines(s: GameState, p: number, prices: FruitPrices): PriceL
     const state = offer.dice.length === 0 ? 'none' as const : offer.complete ? 'whole' as const : 'part' as const;
     const dear = FRUITS.filter((f) => offer.out.some((d) => d.fruit === f)).map((f) => {
       const n = offer.out.filter((d) => d.fruit === f).length;
-      return `${FRUIT[f].plural} too dear for ${name} (pays $${cardPrice(s, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`;
+      return `${FRUIT[f].plural} too pricey for ${name} (pays $${cardPrice(s, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`;
     });
     const dice = diceByFruit(offer.dice);
     return {
@@ -588,6 +588,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     if (r) {
       const stage = stageOf(i);
       const settled = stage !== 'wait';
+      /** The height the zone has for a settled card (less the Settling now label). */
+      const room = size.zone - (stage === 'now' ? 22 : 0) - 6;
       const label = `${posterLabel(s, cu)}${settled ? ` ${rushLineOf(s, r, viewer, shared)}` : ''}`;
       return {
         key: cu.id, cls: `${stage} ${stage === 'now' ? 'now' : ''}`,
@@ -596,7 +598,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
           <div class={`sl-z rush ${stage}`}>
             {stage === 'now' && <div class="sl-now" aria-hidden="true">Settling now</div>}
             {settled
-              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380) > size.zone - (stage === 'now' ? 22 : 0) - 6} die={size.die} label={rushLineOf(s, r, viewer, shared)} />
+              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380, true) > room} compact={soldNeed(r, fit.wide < 380) > room} die={size.die} label={rushLineOf(s, r, viewer, shared)} />
               : <LaneZone s={s} viewer={viewer} shared={shared} r={r} of={of} mode={lanes} die={size.die} pays={pays} />}
           </div>
         ),

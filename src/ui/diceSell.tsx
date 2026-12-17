@@ -14,13 +14,13 @@ import { render, type ComponentChild, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
-  cardPrice, cashPerStar, cashStarsNow, diceFavourGain, diceRules, dieAt, fruitPriceMax, minAsk, ranking, vpOf,
+  cardPrice, cashPerStar, cashStarsNow, diceFavourGain, diceRules, dieAt, fruitPriceMax, minAsk, ranking, rushSales, vpOf,
   type Customer, type FruitPrices, type GameState, type PricedOffer, type RushCard, type RushOffer, type RushReason,
 } from '../engine/game';
 import { STAGE_WORD } from '../engine/data';
 import { FruitSvg } from './fruitIcons';
 import { FavourGain, Gem, VpStar } from './gem';
-import { DiceReward, hasStars, noRewardShort } from './diceReward';
+import { DiceReward, hasStars } from './diceReward';
 import { shownAvatar } from './looks';
 import { Swatch } from './ticket';
 import './diceSell.css';
@@ -339,7 +339,7 @@ export function PriceZone({ s, viewer, shared = false, c, title, of, placed, off
       </div>
       <div class="sl-pz-sum" aria-hidden="true">
         {offer
-          ? <><b>{offer.dice.length ? `= $${offer.ask}` : 'Too dear'}</b>{offer.premium > 0 && <i>+${offer.premium} display</i>}
+          ? <><b>{offer.dice.length ? `= $${offer.ask}` : 'Too pricey'}</b>{offer.premium > 0 && <i>+${offer.premium} display</i>}
             <span class={offer.complete ? 'whole' : ''}>{offer.complete ? <>Whole <DiceReward s={s} vp={c.vp ?? 0} /></> : offer.dice.length ? 'Part order' : 'No offer'}</span></>
           : <><b class="wait">{typeof total === 'number' ? `= $${total}` : '$ ?'}</b><span>{placed.length} of {(c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0)}</span></>}
       </div>
@@ -438,24 +438,25 @@ export function PricingLine({ s, viewer, shared }: { s: GameState; viewer: numbe
 
 /** Why a stall lost a customer, as the tag under the card says it. */
 export const LOST_TAG: Record<RushReason, string> = {
-  alone: '', quantity: 'Fewer dice', price: 'Higher price', freshness: 'Less fresh', haggler: 'Haggler', order: 'Later buyer',
+  // PLAN-170: 'quantity' (more dice won the whole offer) cannot happen under the pooled rule; it shows no tag
+  alone: '', quantity: '', price: 'Higher price', freshness: 'Less fresh', haggler: 'Haggler', order: 'Later buyer',
 };
 /** The tag of one losing offer (an offer with no die the customer may buy is too dear, whatever beat it). */
-export const lostTag = (o: RushOffer): string => (o.count === 0 ? 'Too dear' : LOST_TAG[o.why]);
+export const lostTag = (o: RushOffer): string => (o.count === 0 ? 'Too pricey' : LOST_TAG[o.why]);
 /** The same in one short word, for a zone with many stalls to name (the full words are spoken). */
-export const LOST_SHORT: Record<RushReason, string> = { alone: '', quantity: 'Fewer', price: 'Dearer', freshness: 'Staler', haggler: 'Haggler', order: 'Later' };
-export const lostShort = (o: RushOffer): string => (o.count === 0 ? 'Dear' : LOST_SHORT[o.why]);
+export const LOST_SHORT: Record<RushReason, string> = { alone: '', quantity: '', price: 'Pricier', freshness: 'Staler', haggler: 'Haggler', order: 'Later' };
+export const lostShort = (o: RushOffer): string => (o.count === 0 ? 'Pricey' : LOST_SHORT[o.why]);
 
 /** A rush offer's spoken name: whose, which dice, how many of the card's pieces, its total and its prices. */
 export function offerWords(s: GameState, viewer: number, shared: boolean, o: RushOffer, of: number, res?: string): string {
   const units = o.unit && unitWords(o.unit);
-  const dear = o.out?.length ? `. Too dear for this customer, back on the rack: ${diceWords(o.out)}` : '';
-  return `${who(s, o.player, viewer, shared)}: ${o.dice.length ? `${diceWords(o.dice)}. ` : ''}${o.dice.length} of ${of} pieces${o.count ? `, asks $${o.ask}` : ', too dear'}${units ? `. Prices: ${units}` : ''}${dear}${res ? `. ${res}` : ''}`;
+  const dear = o.out?.length ? `. Too pricey for this customer, back on the rack: ${diceWords(o.out)}` : '';
+  return `${who(s, o.player, viewer, shared)}: ${o.dice.length ? `${diceWords(o.dice)}. ` : ''}${o.dice.length} of ${of} pieces${o.count ? `, asks $${o.ask}` : ', too pricey'}${units ? `. Prices: ${units}` : ''}${dear}${res ? `. ${res}` : ''}`;
 }
 
 /** The tag of a fruit priced above what the card pays for it: "$4 > $3 max". */
 function dearTags(o: RushOffer, pays: (f: FruitId) => number | undefined): string[] {
-  return FRUITS.filter((f) => o.out?.some((d) => d.fruit === f)).map((f) => (o.unit?.[f] !== undefined && pays(f) !== undefined ? `$${o.unit[f]} > $${pays(f)} max` : 'too dear'));
+  return FRUITS.filter((f) => o.out?.some((d) => d.fruit === f)).map((f) => (o.unit?.[f] !== undefined && pays(f) !== undefined ? `$${o.unit[f]} > $${pays(f)} max` : 'too pricey'));
 }
 
 /** Under a card in the rush, before its customer is settled: one lane for each stall that offered. */
@@ -494,31 +495,30 @@ export function LaneZone({ s, viewer, shared, r, of, mode, die, pays }: {
 /** What a winner was paid on top of its price: the Juice Bar's tip and the Premium Display's bonus. */
 export const rushExtras = (r: RushCard): number => r.juice + (r.premium ?? 0);
 
-/** What a settled card needs of a zone at its full size (the banner, the reward, a tag for each stall that lost). */
-export const soldNeed = (r: RushCard, narrow = false): number => (r.winner === null
-  ? 40 + r.offers.length * 33
+/** What a settled card needs of a zone (PLAN-170: a SOLD box for each stall that sold, what was paid on top, a tag for
+ *  each stall that lost, the foot). `compact`: the other sellers' boxes on one line. */
+export const soldNeed = (r: RushCard, narrow = false, compact = false): number => {
+  if (r.winner === null) return 40 + r.offers.length * 33;
   // (on a narrow phone, or with $10 or more, "Sold" and what was paid may stand on two lines)
-  : 50 + (narrow || r.paid + rushExtras(r) > 9 ? 16 : 0) + 33 + (rushExtras(r) ? 17 : 0) + (r.offers.length - 1) * 33);
+  const full = (got: number) => 53 + (narrow || got > 9 ? 16 : 0);
+  const others = rushSales(r).filter((x) => x.player !== r.winner);
+  return full(r.paid + rushExtras(r)) + others.reduce((a, x) => a + (compact ? 27 : full(x.paid + x.juice + x.premium)), 0)
+    + (rushExtras(r) ? 17 : 0) + r.offers.filter((o) => !o.won).length * 33 + 36;
+};
 
 /**
- * Under a card once its customer is settled: a yellow SOLD banner (who, the dice, what was paid), the reward (stars
- * for the whole card, or cash only), what was paid on top (Juice Bar, Premium Display), then one tag for each stall
- * that lost, saying why. `tight`: the zone has not the height for all of it at full size.
+ * Under a card once its customer is settled (PLAN-170): a yellow SOLD box for every stall that sold (the stall that
+ * keeps the card first: who, the dice, what was paid), what was paid on top (Juice Bar, Premium Display), one tag for
+ * each stall that lost saying why, and at the foot what the card gave: "+1 Favour Card" with the face of the stall that
+ * gets it, or "No Favour Card". `compact`: the other sellers' boxes on one line (no dice). `tight`: every box on one
+ * line and the tags short (the zone has not the height for more).
  */
-export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: GameState; viewer: number; shared: boolean; r: RushCard; of: number; tight: boolean; die: number; label: string }) {
+export function SoldZone({ s, viewer, shared, r, of, tight, compact = false, die, label }: {
+  s: GameState; viewer: number; shared: boolean; r: RushCard; of: number; tight: boolean; compact?: boolean; die: number; label: string;
+}) {
   const losers = r.offers.filter((o) => !o.won);
-  // PLAN-150 (the pooled rule): the other stalls that sold dice to this customer, under the stall that keeps the card.
-  const also = (r.sales ?? []).filter((x) => x.player !== r.winner).map((x) => {
-    const got = x.paid + x.juice + x.premium;
-    return (
-      <div class={`sl-also ${seat(x.player)} ${x.player === viewer && !shared ? 'me' : ''}`} role="img" data-a={`dd-also-${r.customerId}-${x.player}`}
-        aria-label={`${who(s, x.player, viewer, shared)} also sold ${diceWords(x.dice)} for $${got}`}>
-        <Av s={s} p={x.player} viewer={viewer} size={tight ? 15 : 17} />{!tight && <Dice dice={x.dice} size={13} />}<b class="sl-gain">+${got}</b>
-      </div>
-    );
-  });
   const lost = losers.map((o) => (
-    <div class={`sl-lose ${seat(o.player)}`} role="img" data-a={`dd-of-${r.customerId}-${o.player}`} aria-label={offerWords(s, viewer, shared, o, of, `back · ${lostTag(o).toLowerCase()}`)}>
+    <div class={`sl-lose ${seat(o.player)}`} role="img" data-a={`dd-of-${r.customerId}-${o.player}`} aria-label={offerWords(s, viewer, shared, o, of, lostTag(o) ? `back · ${lostTag(o).toLowerCase()}` : 'back')}>
       <Av s={s} p={o.player} viewer={viewer} size={tight ? 15 : 17} /><b class="sl-why" title={lostTag(o)}>{tight ? lostShort(o) : lostTag(o)}</b>
     </div>
   ));
@@ -530,23 +530,44 @@ export function SoldZone({ s, viewer, shared, r, of, tight, die, label }: { s: G
   // the dice the stall that keeps the card sold (the pooled rule: perhaps not all it offered)
   const win = top && (top.sold ? { ...top, dice: top.sold } : top);
   const gain = r.paid + rushExtras(r);
+  /** One stall's SOLD box. `one`: on one line (its face, SOLD, what it was paid). */
+  const box = (p: number, dice: { fruit: FruitId; pos: number }[], got: number, words: string | undefined, data: string, one: boolean) => (
+    <div class={`sl-zs ${one ? 'one' : ''} ${p === viewer && !shared ? 'me' : ''}`} data-a={data}>
+      <span class={`sl-lr ${dice.length > 3 ? 'd4' : ''}`} role="img" aria-label={words}>
+        <Av s={s} p={p} viewer={viewer} size={one ? 13 : 17} />{!one && <Dice dice={dice} size={dice.length > 3 ? 13 : dice.length === 3 ? 14 : Math.min(die, 18)} />}
+        {one && <><b class="sl-sold-w">Sold</b><b class="sl-gain">+${got}</b></>}
+      </span>
+      {!one && <span class={`sl-lr sl-paid ${got > 9 ? 'wide' : ''}`}><b class="sl-sold-w">Sold</b><b class="sl-gain">+${got}</b></span>}
+    </div>
+  );
+  // PLAN-150 (the pooled rule): the other stalls that sold dice to this customer, under the stall that keeps the card
+  const also = rushSales(r).filter((x) => x.player !== r.winner).map((x) => {
+    const got = x.paid + x.juice + x.premium;
+    return box(x.player, x.dice, got, `${who(s, x.player, viewer, shared)} sold ${diceWords(x.dice)} for $${got}`, `dd-also-${r.customerId}-${x.player}`, tight || compact);
+  });
   return (
     <div class={`sl-sold ${tight ? 'tight' : ''}`} role="group" aria-label={label}>
-      <div class={`sl-zs ${r.winner === viewer && !shared ? 'me' : ''}`} data-a={`dd-res-${r.customerId}`}>
-        <span class={`sl-lr ${(win?.dice.length ?? 0) > 3 ? 'd4' : ''}`} role="img" aria-label={win ? offerWords(s, viewer, shared, win, of, 'sold') : undefined}>
-          <Av s={s} p={r.winner} viewer={viewer} />{!tight && win && <Dice dice={win.dice} size={win.dice.length > 3 ? 13 : win.dice.length === 3 ? 14 : Math.min(die, 18)} />}
-          {tight && <><b class="sl-sr">Sold</b><b class="sl-gain">+${gain}</b></>}
-        </span>
-        {!tight && <span class={`sl-lr sl-paid ${gain > 9 ? 'wide' : ''}`}><b class="sl-sold-w">Sold</b><b class="sl-gain">+${gain}</b></span>}
-      </div>
-      <div class={`sl-rw ${r.complete ? 'whole' : 'part'}`} aria-hidden="true">
-        {r.complete
-          ? <><span>{hasStars(s) ? <><b>+{r.vpAwarded}</b> <VpStar /></> : <><b>+{diceFavourGain(s.config)}</b> <FavourGain /></>}</span><span class="sl-rw-w">Whole<i> card</i></span></>
-          : <><span>Cash only</span><span>{noRewardShort(s)}</span></>}
-      </div>
-      {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : ''].filter(Boolean).join(' · ')}</div>}
+      {box(r.winner, win?.dice ?? [], gain, win ? offerWords(s, viewer, shared, win, of, 'sold') : undefined, `dd-res-${r.customerId}`, tight)}
       {also}
+      {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : ''].filter(Boolean).join(' · ')}</div>}
       {lost}
+      <RewardFoot s={s} viewer={viewer} p={r.complete ? r.winner : null} vp={r.vpAwarded} tight={tight} />
+    </div>
+  );
+}
+
+/**
+ * The foot of a settled tray (PLAN-170): "+1 Favour Card" with the face of stall `p`, which gets it (a whole customer
+ * card, a standing order delivered in full), or, with `p` null, "No Favour Card". Games under the old rules with stars
+ * say the stars instead.
+ */
+export function RewardFoot({ s, viewer, p, vp, order = false, tight = false }: { s: GameState; viewer: number; p: number | null; vp: number; order?: boolean; tight?: boolean }) {
+  const stars = hasStars(s);
+  if (p === null) return <div class="sl-rw sl-foot part" aria-hidden="true"><span>{stars ? 'No star' : 'No Favour Card'}</span></div>;
+  return (
+    <div class="sl-rw sl-foot whole" aria-hidden="true">
+      <span>{!tight && <Av s={s} p={p} viewer={viewer} size={15} />}{stars ? <><b>+{vp}</b> <VpStar /></> : <><b>+{diceFavourGain(s.config, order)}</b> <FavourGain /></>}</span>
+      <span class="sl-rw-w">{stars ? (vp === 1 ? 'Star' : 'Stars') : 'Favour Card'}</span>
     </div>
   );
 }

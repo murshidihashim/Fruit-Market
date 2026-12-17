@@ -24,38 +24,39 @@
     {
       "id": "T1",
       "text": "Unit tests: a SOLD box for each seller; the foot says +1 Favour Card (with the keeper) or No Favour Card for customers and standing orders; the new tags; no Fewer dice tag; no 'dear' left in a Dice player text",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "tests/dice-plan170.test.ts (5 tests on a real game where one customer buys from three stalls: a SOLD box per seller, keeper first; the foot +1 Favour Card / No Favour Card; one line when short; a standing order's stake and foot; Pricier, Too pricey, no Fewer dice tag, no 'dear' in Dice player text). dice-sell, dice-day, dice-plan149d and plan168 tests updated (REP-201)"
     },
     {
       "id": "T2",
       "text": "Browser check, phone size, on real games including three sellers and a standing order: nothing cut off, the foot at the bottom of each tray, no page errors (pictures in the report)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "Built game at 390 and 360 wide, 16 real rushes (three sellers, four customers, standing orders, Too pricey and Pricey tags): every tray checked through the rush and at the end, 32 of 32 with nothing cut off, the foot last, no old words, no page errors. Fixed on the way: one-line box 3 px too wide at 360; a $12 amount wraps; the tightest tray 7 px short beside the Settling now label (REP-201 pictures)"
     },
     {
       "id": "T3",
       "text": "npm run verify and the browser suite",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "FAIL",
+      "evidence": "npm run verify PASS (2,019 tests). Browser suite: every part PASS (Dice home, solo, League, one phone, online with a leaver, reconnect, quick match, Dice rooms; leaks 0) except the speed budget (249 and 241 ms > 200), which the live 1.52.1 build also fails on this machine (248 and 220 ms, PLAN-169); the check plays Classic only. CI decides before merge"
     },
     {
       "id": "T4",
       "text": "Play by the owner",
       "result": "NOT RUN",
-      "evidence": ""
+      "evidence": "waiting for the owner"
     }
   ],
   "approval": {
-    "status": "awaiting approval",
-    "evidence": "",
-    "date": ""
+    "status": "approved",
+    "evidence": "Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes).",
+    "date": "2026-12-17"
   },
-  "delivery": "not started",
+  "delivery": "implemented",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1 with PLAN-169)",
   "reports": [
     "REP-199",
-    "REP-200"
+    "REP-200",
+    "REP-201"
   ],
   "decisions": [
     "DEC-178"
@@ -75,5 +76,5 @@
   "playerNotes": [
     "Clearer rush: every stall that sells shows SOLD, and each tray ends with +1 Favour Card or No Favour Card"
   ],
-  "release": "unreleased"
+  "release": "1.53.0"
 }

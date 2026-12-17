@@ -4434,16 +4434,17 @@
       "cost": "RM0.",
       "owner": "Murshidi",
       "approval": {
-        "status": "awaiting approval",
-        "evidence": "",
-        "date": ""
+        "status": "approved",
+        "evidence": "Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes). Publishing approved with PLAN-169: Owner, 2026-12-17: \"approve both, thanks\" (after \"Both can go out together in one release\": the no-stars rule, PLAN-169, and PLAN-170).",
+        "date": "2026-12-17"
       },
-      "delivery": "not started",
+      "delivery": "implemented",
       "plan": "PLAN-170",
       "reviewTrigger": "The owner's answer to the plan; the owner's play.",
       "reports": [
         "REP-199",
-        "REP-200"
+        "REP-200",
+        "REP-201"
       ]
     }
   ],
@@ -6443,6 +6444,18 @@
     {
       "at": "2026-12-17 13:47",
       "text": "PLAN-170 widened before approval (DEC-178; REP-200): every stall that sold gets a SOLD box; the reward moves to the foot of the tray as \"+1 Favour Card\" or \"No Favour Card\"; with the plainer tags and Fewer dice removed. Owner, 2026-12-17: \"put the \"whole card\", \"all delivered\" & \"cash only no card\" at the bottom of the tray, and words should be simplified to \"+1 Favour Card\" and \"No Favour Card\"\" and \"now its also abit confusing cause only the main player is indicated \"sold\"\". Previewed on three real games and the Day 5 copy; still awaiting approval."
+    },
+    {
+      "at": "2026-12-17 13:54",
+      "text": "PLAN-170 approved and in progress (DEC-178): SOLD for every seller, the favour card at the foot of the tray (+1 Favour Card / No Favour Card), Pricier and Too pricey, Fewer dice removed. Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes)."
+    },
+    {
+      "at": "2026-12-17 15:00",
+      "text": "PLAN-170 implemented (DEC-178; REP-201): every stall that sold has a SOLD box (keeper first; one line when short; yours outlined); the tray's foot says +1 Favour Card with the keeper's face, or No Favour Card; a standing order's stake under its box; Pricier, Too pricey (Pricey); no Fewer dice tag. Checks: verify PASS (2,019 tests); browser check of 16 real rushes at 390 and 360 wide PASS (32 of 32); browser suite PASS except the speed budget, as live 1.52.1 on this machine. Owner play NOT RUN."
+    },
+    {
+      "at": "2026-12-17 15:00",
+      "text": "Publishing approved for PLAN-169 and PLAN-170 together. Owner, 2026-12-17: \"approve both, thanks\" (after \"Both can go out together in one release\": the no-stars rule, PLAN-169, and PLAN-170). Release 1.53.0 prepared as a candidate."
     }
   ]
 }

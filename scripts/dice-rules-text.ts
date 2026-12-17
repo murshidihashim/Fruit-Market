@@ -122,7 +122,7 @@ h2('5.4 Price');
 li('Every stall with at least one die placed sets, in secret, ONE whole-dollar price for each fruit kind it placed today, and for no other. The same price holds for every customer it offered that fruit to.');
 li(`A price is at least $${R.minAsk} and at most the highest price, among the customers it placed that fruit on, that a card pays today for one die of it (the event's change included; a guest's price is fixed).`);
 li('When every price is in, all are turned over together. No changes after that.');
-li('Too dear: a customer never pays more than their own card\'s price for a die. A stall\'s dice of a fruit priced above what a customer pays are not bought by that customer and go back to the rack.');
+li('Too pricey: a customer never pays more than their own card\'s price for a die. A stall\'s dice of a fruit priced above what a customer pays are not bought by that customer and go back to the rack.');
 end();
 h2('5.5 Rush');
 li('The customers are settled one at a time, in row order (the regular, the walk-ins in the order they were drawn, then a guest; a standing order due today last).');

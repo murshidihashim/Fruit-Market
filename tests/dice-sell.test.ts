@@ -194,18 +194,19 @@ describe('the same row of cards on all four steps', () => {
 describe('the words and sums of the selling screens', () => {
   it('a losing offer\'s tag says why in two words; an offer with no die the customer buys is too dear', () => {
     const o = (why: RushOffer['why'], n: number): RushOffer => ({ player: 1, dice: [], count: n, ask: 4, total: 4, won: false, why });
-    expect(lostTag(o('quantity', 2))).toBe('Fewer dice');
+    // PLAN-170: more dice never wins a die under the pooled rule, so that reason has no tag
+    expect(lostTag(o('quantity', 2))).toBe('');
     expect(lostTag(o('price', 2))).toBe('Higher price');
     expect(lostTag(o('freshness', 2))).toBe('Less fresh');
     expect(lostTag(o('haggler', 2))).toBe('Haggler');
     expect(lostTag(o('order', 2))).toBe('Later buyer');
-    expect(lostTag(o('price', 0))).toBe('Too dear');
+    expect(lostTag(o('price', 0))).toBe('Too pricey');
     expect(lostTag(o('price', 0)).toLowerCase()).toBe(TOO_DEAR);
     for (const w of Object.values(LOST_TAG)) expect(w.length).toBeLessThanOrEqual(12);
     // a zone with many stalls to name says it in one word (the full words stay as the tag's title and spoken name)
-    expect(lostShort(o('quantity', 2))).toBe('Fewer');
-    expect(lostShort(o('price', 2))).toBe('Dearer');
-    expect(lostShort(o('price', 0))).toBe('Dear');
+    expect(lostShort(o('quantity', 2))).toBe('');
+    expect(lostShort(o('price', 2))).toBe('Pricier');
+    expect(lostShort(o('price', 0))).toBe('Pricey');
     for (const w of Object.values(LOST_SHORT)) expect(w.length).toBeLessThanOrEqual(7);
   });
 

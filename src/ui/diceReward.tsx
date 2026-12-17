@@ -23,5 +23,3 @@ export function rewardWords(s: GameState, vp: number, order = false): string {
 
 /** What a part order misses: "no star", or "no favour card". */
 export const noRewardWords = (s: GameState): string => (hasStars(s) ? 'no star' : 'no favour card');
-/** The same, short, for a narrow tag under a card: "no star", or "no card" (no favour card, and the card not kept). */
-export const noRewardShort = (s: GameState): string => (hasStars(s) ? 'no star' : 'no card');
