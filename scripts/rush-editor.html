@@ -1,0 +1,362 @@
+<!-- Rush animation editor (scripts/rush-extract.ts puts this in the page with the captured screens). Fruit Market /*VERSION*/ -->
+<style>
+  /* the editor's own parts: mx-... (nothing of the game uses these names) */
+  .mx-tabs { position: fixed; right: 8px; top: 132px; z-index: 70; display: flex; gap: 6px; }
+  .mx-tab { all: unset; box-sizing: border-box; min-width: 64px; padding: 6px 10px; border: 2px solid #1f272a; background: #f6c400; color: #1f272a; font: 800 12px/1 Archivo, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-align: center; cursor: pointer; box-shadow: 0 2px 0 #1f272a; }
+  .mx-tab.alt { background: #fffcf5; }
+  .mx-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; max-height: 74vh; overflow-y: auto; box-sizing: border-box; padding: 12px 14px 18px; background: #fffcf5; border-top: 3px solid #1f272a; box-shadow: 0 -6px 18px rgb(0 0 0 / .25); font: 600 13px/1.35 Archivo, system-ui, sans-serif; color: #1f272a; transform: translateY(105%); transition: transform .22s; }
+  .mx-panel.open { transform: none; }
+  .mx-panel h2 { margin: 0 0 2px; font: 400 20px/1.1 'Archivo Black', Archivo, sans-serif; text-transform: uppercase; }
+  .mx-panel .mx-sub { margin: 0 0 10px; color: #55605f; font-size: 12px; }
+  .mx-sec { margin: 0 0 10px; padding: 8px 10px; border: 2px solid #1f272a; background: #fff; }
+  .mx-sec > b { display: block; margin-bottom: 6px; font: 800 12px/1 Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .mx-row { display: grid; grid-template-columns: 1fr 120px 54px; align-items: center; gap: 8px; min-height: 34px; }
+  .mx-row > span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+  .mx-row select, .mx-row input[type=range] { width: 100%; }
+  .mx-row.pick { grid-template-columns: 1fr 174px; }
+  .mx-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .mx-btn { all: unset; box-sizing: border-box; flex: 1 1 30%; min-height: 44px; display: grid; place-items: center; padding: 0 8px; background: #1f272a; color: #f6c400; font: 800 12px/1.1 Archivo, sans-serif; letter-spacing: .05em; text-transform: uppercase; text-align: center; cursor: pointer; }
+  .mx-btn.light { background: #fff; color: #1f272a; box-shadow: inset 0 0 0 2px #1f272a; }
+  .mx-out { width: 100%; box-sizing: border-box; min-height: 120px; font: 12px/1.35 ui-monospace, monospace; }
+  .mx-time { margin: 6px 0 0; font-weight: 800; }
+  .mx-toast { position: fixed; left: 50%; bottom: 96px; z-index: 75; transform: translateX(-50%); max-width: 330px; padding: 10px 14px; background: #1f272a; color: #fffcf5; font: 700 13px/1.3 Archivo, sans-serif; text-align: center; box-shadow: 0 3px 0 #000; }
+  /* a copied screen's own entrance animations do not play again when the editor puts it up (it plays the moves) */
+  #app.mx-quiet *, #app.mx-quiet *::before, #app.mx-quiet *::after { animation: none !important; transition: none !important; }
+  /* a coin on its way to your cash */
+  .mx-coin { position: fixed; z-index: 60; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #f6c400; box-shadow: inset 0 0 0 2px #1f272a, 0 2px 0 #1f272a; display: grid; place-items: center; font: 900 12px/1 Archivo, sans-serif; color: #1f272a; pointer-events: none; }
+</style>
+<div class="mx-tabs"><button class="mx-tab" data-mx="replay">Replay</button><button class="mx-tab alt" data-mx="edit">Edit</button></div>
+<section class="mx-panel" aria-label="Edit the rush animation">
+  <h2>Rush animation</h2>
+  <p class="mx-sub">Fruit Market /*VERSION*/ · Day 5, the Price step: you have offered one blueberry to Rara Jenab and three watermelons on your standing order. Lock prices is tapped; the computers price; every price is turned over; the customers are settled one at a time (Rara Jenab buys, Devi Bloom had no offers, the Hotel Chef buys a whole card); your standing order is settled last and your cash counts up; then the day's standings. Every start value is the game's today. Change anything, then Replay. When you like it, tap Copy my settings and paste them to Claude.</p>
+  <div class="mx-btns"><button class="mx-btn" data-mx="replay">Replay</button><button class="mx-btn light" data-mx="slow">Watch slowly</button><button class="mx-btn light" data-mx="close">Close panel</button></div>
+  <div id="mx-fields"></div>
+  <p class="mx-time" id="mx-time"></p>
+  <div class="mx-btns"><button class="mx-btn" data-mx="copy">Copy my settings</button><button class="mx-btn light" data-mx="reset">Back to the start values</button></div>
+  <textarea class="mx-out" id="mx-out" readonly aria-label="Your settings"></textarea>
+</section>
+<script>
+/*TRAY*/
+</script>
+<script>
+(() => {
+  const DATA = /*DATA*/;
+  const G = DATA.game, R = G.rush, S = DATA.screens;
+  const EASES = {
+    'Game: travel (gentle start and end)': 'cubic-bezier(.3, 0, .2, 1)',
+    'Game: sheet (quick, then settles)': 'cubic-bezier(.2, .8, .2, 1)',
+    'Game: pop (slows at the end)': 'ease-out',
+    'Even speed': 'linear',
+    'Slow start': 'ease-in',
+    'Springy (overshoots a little)': 'cubic-bezier(.34, 1.56, .64, 1)',
+  };
+  const easeNames = Object.keys(EASES);
+  const others = G.at.turned;
+  // Every setting: [key, section, label, kind, start value, min, max, step] (kind: ms, pick). Start values: the game's.
+  const FIELDS = [
+    ['before', 'Before', 'The Price step shows before Lock prices is tapped (ms)', 'ms', 1200, 0, 5000, 50],
+    ['othersMs', 'Before', 'The computers set their prices: from the tap until every price is turned over (ms; the game: as long as they think)', 'ms', others, 0, 3000, 10],
+    ['reveal', 'Every price is turned over', 'The price table', 'pick', 'There at once (game today)', ['There at once (game today)', 'Slides up, then the prices flip together', 'Slides up, then the prices flip stall by stall', 'Slides up, then the prices flip one by one']],
+    ['tableMs', 'Every price is turned over', 'The table slides up over (ms)', 'ms', 250, 0, 2000, 10],
+    ['flipMs', 'Every price is turned over', 'A price card turns over in (ms)', 'ms', 280, 0, 2000, 10],
+    ['flipGap', 'Every price is turned over', 'Gap between two flips (ms; stall by stall or one by one)', 'ms', 120, 0, 1000, 10],
+    ['offersIn', 'Every price is turned over', "The stalls' dice and prices under each card", 'pick', 'There at once (game today)', ['There at once (game today)', 'Fade in', 'Drop in from the card']],
+    ['offersMs', 'Every price is turned over', 'Over (ms)', 'ms', 250, 0, 2000, 10],
+    ['prices', 'Every price is turned over', 'A moment to read the prices (ms)', 'ms', R.prices, 0, 5000, 10],
+    ['tray', 'Each customer', 'The tray under the card once it is settled', 'pick', 'SOLD for every stall that sold; the favour card at the foot (owner)', ['SOLD for every stall that sold; the favour card at the foot (owner)', 'As the game today (SOLD for the stall keeping the card; Whole card / Cash only under it)']],
+    ['label', 'Each customer', 'The "Settling now" label on the box under the card', 'pick', 'None (owner)', ['None (owner)', 'Shown (game today)']],
+    ['focus', 'Each customer', 'The customer being settled', 'pick', 'Ring, and the box under the card lifts (owner)', ['Ring, and the box under the card lifts (owner)', 'The box under the card lifts, no ring', 'A ring round the card (game today)', 'Ring, and the card lifts', 'Ring, and the other cards dim', 'Ring, the box lifts and the others dim']],
+    ['focusMs', 'Each customer', 'The lift or dim takes (ms)', 'ms', 200, 0, 2000, 10],
+    ['liftPx', 'Each customer', 'The box lifts by (px)', 'px', 6, 0, 20, 1],
+    ['settleWait', 'Each customer', 'The result shows after the ring (ms; game: at once)', 'ms', 0, 0, 2000, 10],
+    ['result', 'Each customer', 'The result (SOLD, what was paid, Whole card)', 'pick', 'Pops in (game today)', ['Pops in (game today)', 'Slides down from the card', 'Fades in', 'Stamps down (big, then settles)', 'Simply there']],
+    ['resultMs', 'Each customer', 'Over (ms)', 'ms', G.pop, 0, 2000, 10],
+    ['resultEase', 'Each customer', 'Movement', 'pick', 'Game: pop (slows at the end)', easeNames],
+    ['losers', 'Each customer', "The other stalls' tags (why they lost)", 'pick', 'With the result (game today)', ['With the result (game today)', 'One after another, after the result']],
+    ['loserGap', 'Each customer', 'Gap between two tags (ms)', 'ms', 200, 0, 2000, 10],
+    ['pace', 'Each customer', 'Pace', 'pick', 'Even: every customer and the order stay the same time (owner)', ['Even: every customer and the order stay the same time (owner)', 'As the game today: a customer nobody offered to goes quickly']],
+    ['even', 'Each customer', 'Even pace: each customer and the order stay (ms)', 'ms', R.customer, 0, 5000, 10],
+    ['customer', 'Each customer', 'Game pace: a customer with offers stays (ms)', 'ms', R.customer, 0, 5000, 10],
+    ['empty', 'Each customer', 'Game pace: a customer nobody offered to stays (ms)', 'ms', R.empty, 0, 5000, 10],
+    ['order', 'The standing order', 'Game pace: the order stays (ms; game: as a customer)', 'ms', R.customer, 0, 5000, 10],
+    ['coin', 'Your cash', 'When you are paid', 'pick', 'The total at the top counts up (game today)', ['The total at the top counts up (game today)', 'A coin flies to the total, then it counts up', 'The total simply changes']],
+    ['coinMs', 'Your cash', "The coin's flight (ms)", 'ms', G.coin, 0, 2000, 10],
+    ['countStep', 'Your cash', 'Counting up: one step (ms; up to 10 steps)', 'ms', G.countStep, 0, 300, 5],
+    ['end', 'The day is settled', 'A last beat after the last customer (ms)', 'ms', R.end, 0, 3000, 10],
+    ['endHow', 'The day is settled', 'The standings', 'pick', 'There at once (game today)', ['There at once (game today)', 'Slide up', 'Fade in', 'Row by row']],
+    ['endMs', 'The day is settled', 'Over (ms)', 'ms', 300, 0, 2000, 10],
+    ['rowGap', 'The day is settled', 'Gap between two rows (ms; row by row)', 'ms', 120, 0, 1000, 10],
+  ];
+  const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
+  const KEY = 'mx.rush.3';
+  let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  let speed = 1;
+  // which customers had no offer (their zone has no result in the screen where they are settled)
+  const parse = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
+  const emptyAt = S.customers.map((sc) => !parse(sc.html).querySelector('.sl-z.rush.now .sl-zs, .sl-z.rush.now .sl-sold'));
+
+  // ---------- the timeline (ms from the tap on Lock prices) ----------
+  const flipsOf = () => {
+    const rows = parse(S.turned.html).querySelectorAll('.sl-ptab .sl-pt-row:not(.hd)');
+    const cells = Array.from(rows).map((r) => r.querySelectorAll('[role=cell]').length);
+    return { rows: cells.length, cells: cells.reduce((a, b) => a + b, 0) };
+  };
+  const revealTime = () => {
+    if (cfg.reveal.startsWith('There')) return 0;
+    const f = flipsOf();
+    const gaps = cfg.reveal.includes('together') ? 0 : cfg.reveal.includes('stall by stall') ? f.rows - 1 : f.cells - 1;
+    return cfg.tableMs + cfg.flipMs + cfg.flipGap * Math.max(0, gaps);
+  };
+  const timeline = () => {
+    const t = { turned: cfg.othersMs };
+    t.first = t.turned + Math.max(revealTime(), cfg.offersIn.startsWith('There') ? 0 : cfg.offersMs) + cfg.prices;
+    t.customers = [];
+    let at = t.first;
+    const even = cfg.pace.startsWith('Even');
+    S.customers.forEach((_, i) => { t.customers.push(at); at += even ? cfg.even : emptyAt[i] ? cfg.empty : cfg.customer; });
+    t.order = S.order ? at : null;
+    if (S.order) at += even ? cfg.even : cfg.order;
+    t.done = at + cfg.end;
+    return t;
+  };
+
+  // ---------- the panel ----------
+  const box = document.getElementById('mx-fields');
+  const draw = () => {
+    box.innerHTML = '';
+    let sec = null, name = '';
+    for (const [k, s, label, kind, , a, b, st] of FIELDS) {
+      if (s !== name) { name = s; sec = document.createElement('div'); sec.className = 'mx-sec'; sec.innerHTML = `<b>${s}</b>`; box.appendChild(sec); }
+      const row = document.createElement('label');
+      if (kind === 'pick') {
+        row.className = 'mx-row pick';
+        row.innerHTML = `<span>${label}</span><select>${a.map((o) => `<option${o === cfg[k] ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+        row.querySelector('select').onchange = (e) => { cfg[k] = e.target.value; save(); };
+      } else {
+        row.className = 'mx-row';
+        row.innerHTML = `<span>${label}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${cfg[k]}"><span>${cfg[k]}</span>`;
+        const out = row.lastElementChild;
+        row.querySelector('input').oninput = (e) => { cfg[k] = Number(e.target.value); out.textContent = cfg[k]; save(); };
+      }
+      sec.appendChild(row);
+    }
+    save();
+  };
+  const panel = document.querySelector('.mx-panel');
+  const unit = (f) => (f[3] === 'ms' ? ' ms' : f[3] === 'px' ? ' px' : '');
+  const said = () => {
+    const t = timeline();
+    return `The rush takes ${(t.done / 1000).toFixed(2)} s from Lock prices to the standings (the first customer at ${(t.first / 1000).toFixed(2)} s). The game today: ${(G.at.done / 1000).toFixed(2)} s.`;
+  };
+  const summary = () => {
+    const lines = FIELDS.map((f) => `- ${f[1]} · ${f[2]}: ${cfg[f[0]]}${unit(f)}${cfg[f[0]] !== f[4] ? ` (start value: ${f[4]})` : ''}`);
+    const same = FIELDS.every((f) => cfg[f[0]] === f[4]);
+    return `Rush animation settings (Fruit Market /*VERSION*/)\n${lines.join('\n')}\n${same ? 'No changes from the start values.\n' : ''}${said()}\n\n${JSON.stringify(cfg)}`;
+  };
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(cfg)); document.getElementById('mx-out').value = summary(); document.getElementById('mx-time').textContent = said(); };
+
+  // ---------- the screens (copied from the game) ----------
+  const app = document.getElementById('app');
+  const pics = (root) => root.querySelectorAll('[data-mx-pic]').forEach((im) => { im.src = DATA.pics[Number(im.getAttribute('data-mx-pic'))]; });
+  const show = (sc) => {
+    app.classList.add('mx-quiet');
+    app.innerHTML = sc.html;
+    pics(app);
+    if (cfg.tray.startsWith('SOLD')) mxTray(app);
+    document.body.className = sc.body;
+    const c = app.querySelector('[data-mx-cash]');
+    if (c && sc.cash != null) c.textContent = `$${sc.cash}`;
+    void app.offsetWidth;
+  };
+  const q = (sel) => app.querySelector(sel);
+  const qa = (sel) => Array.from(app.querySelectorAll(sel));
+  // your cash once this screen was done (the game counts up; a copy can catch the count halfway)
+  const cashOf = (sc) => sc.cash ?? (Number((parse(sc.html).querySelector('[data-mx-cash]')?.textContent || '').replace(/\D/g, '')) || 0);
+
+  // ---------- the clock: every wait and move can be stopped by a new Replay ----------
+  let run = 0, anims = [], timers = [];
+  const wait = (ms, id) => new Promise((ok, no) => setTimeout(() => (id === run ? ok() : no('stopped')), ms * speed));
+  const later = (ms, f) => { timers.push(setTimeout(f, ms * speed)); };
+  const anim = (el, frames, ms, ease = 'ease', fill = 'both', delay = 0) => {
+    if (!el) return null;
+    const a = el.animate(frames, { duration: Math.max(1, ms * speed), delay: delay * speed, easing: ease, fill });
+    anims.push(a);
+    return a;
+  };
+  const stop = () => { run++; anims.forEach((a) => a.cancel()); anims = []; timers.forEach(clearTimeout); timers = []; document.querySelectorAll('.mx-coin').forEach((c) => c.remove()); };
+
+  // ---------- the moves ----------
+  // Every price turned over: the price table (and the dice and prices under the cards) as the game shows them, then
+  // the ways to try.
+  const turned = () => {
+    show(S.turned);
+    const tab = q('.sl-ptab');
+    if (!cfg.reveal.startsWith('There') && tab) {
+      anim(tab, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], cfg.tableMs, EASES['Game: sheet (quick, then settles)']);
+      const rows = Array.from(tab.querySelectorAll('.sl-pt-row:not(.hd)'));
+      let k = 0;
+      rows.forEach((r, ri) => {
+        r.querySelectorAll('[role=cell]').forEach((c) => {
+          const at = cfg.tableMs + (cfg.reveal.includes('together') ? 0 : cfg.reveal.includes('stall by stall') ? ri * cfg.flipGap : k * cfg.flipGap);
+          k++;
+          c.style.display = c.style.display || '';
+          anim(c, [{ transform: 'perspective(200px) rotateX(90deg)', opacity: 0.2 }, { transform: 'perspective(200px) rotateX(0deg)', opacity: 1 }], cfg.flipMs, 'cubic-bezier(0.4, 0, 0.2, 1)', 'both', at);
+        });
+      });
+    }
+    if (!cfg.offersIn.startsWith('There')) {
+      for (const z of qa('.sl-z.rush.wait')) {
+        for (const c of Array.from(z.children)) {
+          if (cfg.offersIn.startsWith('Fade')) anim(c, [{ opacity: 0 }, { opacity: 1 }], cfg.offersMs, 'ease-out');
+          else anim(c, [{ opacity: 0, transform: 'translateY(-18px)' }, { opacity: 1, transform: 'none' }], cfg.offersMs, EASES['Game: sheet (quick, then settles)']);
+        }
+      }
+    }
+  };
+  // One customer (or the order) settled: the screen the game shows, then the ways to try.
+  const settle = (sc, prevCash, id) => {
+    show(sc);
+    const zone = q('.sl-z.rush.now');
+    const col = q('.sl-cards .dp-col.now') || zone?.closest('.dp-col') || null;
+    const f = cfg.focus;
+    const lift = f === 'Ring, and the card lifts', boxLift = f.includes('box'), dim = f.includes('dim');
+    if (f.includes('no ring')) { qa('.dp-col.now, .sl-z.rush.now').forEach((x) => { x.style.outline = 'none'; x.style.boxShadow = 'none'; }); }
+    if (cfg.label.startsWith('None')) qa('.sl-now').forEach((x) => x.remove());
+    if (lift && col) anim(col, [{ transform: 'none' }, { transform: 'translateY(-6px) scale(1.03)' }], cfg.focusMs, 'ease-out', 'forwards');
+    if (boxLift && zone) anim(zone, [{ transform: 'none', boxShadow: '0 0 0 rgb(0 0 0 / 0)' }, { transform: `translateY(-${cfg.liftPx}px)`, boxShadow: `0 ${cfg.liftPx}px 0 rgb(0 0 0 / 0.22)` }], cfg.focusMs, 'ease-out', 'forwards');
+    if (dim) qa('.sl-cards .dp-col:not(.now)').forEach((c) => anim(c, [{ opacity: 1 }, { opacity: 0.45 }], cfg.focusMs, 'ease-out', 'forwards'));
+    if (!zone) return;
+    const parts = Array.from(zone.querySelectorAll(':scope > *, :scope > .sl-sold > *'));
+    const result = parts.filter((x) => !x.matches('.sl-sold') && !x.matches('.sl-lose') && !x.matches('.sl-now'));
+    const lose = parts.filter((x) => x.matches('.sl-lose'));
+    const delay = cfg.settleWait;
+    const ease = EASES[cfg.resultEase];
+    const frames = {
+      Pops: [{ transform: 'scale(0.7)', opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+      Slides: [{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      Fades: [{ opacity: 0 }, { opacity: 1 }],
+      Stamps: [{ transform: 'scale(1.7)', opacity: 0 }, { transform: 'scale(0.94)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }],
+    }[cfg.result.split(' ')[0]];
+    // the game pops only the SOLD box (diceSell.css .sl-zs); the other ways move the whole result
+    const moving = cfg.result.startsWith('Pops') ? result.filter((x) => x.matches('.sl-zs, .do-none') || x.querySelector('.sl-zs')) : result;
+    result.forEach((x, i) => {
+      if (cfg.result.startsWith('Simply')) { if (delay) anim(x, [{ opacity: 0 }, { opacity: 0 }], delay, 'linear', 'backwards'); return; }
+      if (moving.includes(x)) anim(x, frames, cfg.resultMs, ease, 'both', delay);
+      else if (delay) anim(x, [{ opacity: 0 }, { opacity: 0 }], delay, 'linear', 'backwards');
+    });
+    lose.forEach((x, i) => {
+      if (cfg.losers.startsWith('With')) { if (delay) anim(x, [{ opacity: 0 }, { opacity: 0 }], delay, 'linear', 'backwards'); return; }
+      anim(x, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], 200, 'ease-out', 'both', delay + cfg.resultMs + i * cfg.loserGap);
+    });
+    // your cash
+    const cashEl = q('[data-mx-cash]');
+    const now = cashOf(sc);
+    if (cashEl && now !== prevCash) {
+      const count = (from) => {
+        if (cfg.coin.startsWith('The total simply')) { cashEl.textContent = `$${now}`; return; }
+        const diff = now - from, steps = Math.min(Math.abs(diff), 10);
+        cashEl.textContent = `$${from}`;
+        let shown = from;
+        for (let i = 0; i < steps; i++) later((cfg.coin.startsWith('A coin') ? cfg.coinMs : 0) + delay + i * cfg.countStep, () => {
+          if (id !== run) return;
+          shown += Math.ceil((now - shown) / (steps - i));
+          cashEl.textContent = `$${shown}`;
+        });
+      };
+      count(prevCash);
+      if (cfg.coin.startsWith('A coin')) {
+        const from = (zone.querySelector('.sl-gain') || zone).getBoundingClientRect(), to = cashEl.getBoundingClientRect();
+        const c = document.createElement('div');
+        c.className = 'mx-coin'; c.textContent = '$';
+        c.style.left = `${from.left + from.width / 2}px`; c.style.top = `${from.top + from.height / 2}px`;
+        c.style.opacity = '0';
+        document.body.appendChild(c);
+        const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+        anim(c, [{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 40}px) scale(1.15)`, opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.8)`, opacity: 1 }], cfg.coinMs, 'cubic-bezier(.3, 0, .2, 1)', 'both', delay);
+        later(delay + cfg.coinMs, () => c.remove());
+      }
+    }
+  };
+  // The day settled: the standings under the cards, Continue to the evening at the foot.
+  const settled = () => {
+    show(S.done);
+    const res = q('.sl-res'), line = q('[data-a="order-line"]');
+    const parts = [line, res].filter(Boolean);
+    if (cfg.endHow.startsWith('Slide')) parts.forEach((x, i) => anim(x, [{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], cfg.endMs, EASES['Game: sheet (quick, then settles)'], 'both', i * 60));
+    if (cfg.endHow.startsWith('Fade')) parts.forEach((x) => anim(x, [{ opacity: 0 }, { opacity: 1 }], cfg.endMs, 'ease-out'));
+    if (cfg.endHow.startsWith('Row')) {
+      const rows = [line, ...(res ? Array.from(res.querySelectorAll('.sl-res-row')) : [])].filter(Boolean);
+      rows.forEach((x, i) => anim(x, [{ opacity: 0, transform: 'translateX(-24px)' }, { opacity: 1, transform: 'none' }], cfg.endMs, 'ease-out', 'both', i * cfg.rowGap));
+    }
+  };
+
+  // ---------- the whole thing ----------
+  const play = async () => {
+    stop();
+    const id = run;
+    toast(null);
+    show(S.price);
+    const lock = q('[data-a="dd-confirm"]');
+    try {
+      await wait(cfg.before, id);
+      if (lock) { anim(lock, [{ transform: 'none' }, { transform: 'scale(.96)' }, { transform: 'none' }], 160, 'ease-in-out', 'none'); await wait(160, id); }
+      await go(id);
+    } catch (e) { /* stopped by a new Replay */ }
+  };
+  const go = async (id) => {
+    const t = timeline();
+    let now = 0;
+    const until = async (at) => { await wait(Math.max(0, at - now), id); now = at; };
+    show(S.waiting);
+    await until(t.turned);
+    turned();
+    let cash = cashOf(S.turned);
+    for (let i = 0; i < S.customers.length; i++) {
+      await until(t.customers[i]);
+      settle(S.customers[i], cash, id);
+      cash = cashOf(S.customers[i]);
+    }
+    if (S.order) { await until(t.order); settle(S.order, cash, id); }
+    await until(t.done);
+    settled();
+  };
+
+  let tt = null;
+  const toast = (text) => {
+    document.querySelectorAll('.mx-toast').forEach((x) => x.remove());
+    clearTimeout(tt);
+    if (!text) return;
+    const d = document.createElement('div'); d.className = 'mx-toast'; d.textContent = text; document.body.appendChild(d);
+    tt = setTimeout(() => d.remove(), 3500);
+  };
+
+  // ---------- the buttons ----------
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mx]');
+    if (!b) {
+      // a tap on the copied Lock prices plays the rush from there; Settle all goes to the end, as in the game (quickly)
+      const own = e.target.closest('#app button');
+      if (!own) return;
+      e.preventDefault();
+      if (/lock prices/i.test(own.textContent)) { stop(); const id = run; go(id).catch(() => {}); }
+      else if (/settle all/i.test(own.textContent)) { stop(); settled(); }
+      else if (/continue to the evening/i.test(own.textContent)) toast('Continue to the evening tapped: the night comes (evening-animation.html). Replay to see the rush again.');
+      return;
+    }
+    const what = b.getAttribute('data-mx');
+    if (what === 'replay') { speed = 1; panel.classList.remove('open'); setTimeout(() => play(), 250); }
+    if (what === 'slow') { speed = 4; panel.classList.remove('open'); setTimeout(() => play(), 250); }
+    if (what === 'edit') panel.classList.toggle('open');
+    if (what === 'close') panel.classList.remove('open');
+    if (what === 'reset') { cfg = { ...DEFAULTS }; draw(); }
+    if (what === 'copy') {
+      const text = summary();
+      const done = () => toast('Copied. Paste it in your message to Claude.');
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { document.getElementById('mx-out').select(); toast('Select the text in the box and copy it.'); });
+      else { document.getElementById('mx-out').select(); toast('Select the text in the box and copy it.'); }
+    }
+  }, true);
+  draw();
+  setTimeout(() => play(), 400);
+})();
+</script>

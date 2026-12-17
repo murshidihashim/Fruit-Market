@@ -402,7 +402,7 @@ export function FavourCard({ id, hold, eager, class: cls }: { id: FavourId; hold
       <Pic src={favourArt(id)} alt="" size={ART_SIZE.small} focus={favourFocus(id)} eager={eager} />
       <div class="cd-two"><div class="cd-blk cd-blk-b"><small>When to play</small><b>{FAVOUR_WHEN[d.when]}</b></div></div>
       <p class="cd-txt">{d.text}</p>
-      <footer class="cd-ft"><span>Discard after use</span><span>{hold === undefined ? HOLD_NOTE : `Hold up to ${hold}`}</span></footer>
+      <footer class="cd-ft"><span>Discard after use</span><span>{hold === undefined ? HOLD_NOTE : Number.isFinite(hold) ? `Hold up to ${hold}` : 'No hand limit'}</span></footer>
     </article>
   );
 }

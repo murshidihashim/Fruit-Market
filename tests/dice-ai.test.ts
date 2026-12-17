@@ -6,12 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import { DICE_LEVEL, DICE_PROFILES, DICE_PROFILE_IDS, aiStep, autoplay, diceAction, dicePool, dicePurchase, diceWish, pickUpgrade } from '../src/engine/ai';
 import { DICE_CUSTOMER_CARDS, FARMER_CARDS, FRUITS, prefOf, type CustomerCard, type FruitId } from '../src/engine/data';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, beginBuying, boughtStock, buy, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, diceRules, emptyStock,
   finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, minAsk, newGame, offerAt, offerCustomers, placeDie, passOffer, placedBy, priceFruits, publicView, rackHidden, rowCustomer, customerCards, shelfSize, vpOf,
   type Customer, type DiceOverrides, type DiceProfile, type FruitPrices, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
 import { useDiceAiBefore153 } from './diceAiBefore153';
+import { DICE_STARS } from './diceStars';
 
 // PLAN-145: the four set-ups of the two new switches. D is the game's own rule (DICE_RULES) and what `config` gives;
 // A is the rule before PLAN-145 (open racks, one asking price per customer), which the tests of that rule name.
@@ -27,7 +28,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}, profile
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: levels[i % levels.length], avatar: 'a', ...(profiles[i] ? { diceProfile: profiles[i] } : {}) })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 
 type Dice = Partial<Record<FruitId, number[]>>;
@@ -39,7 +40,7 @@ function setRack(s: GameState, p: number, dice: Dice) {
 function customer(id: number, name: string, n: number, walkIn = false): Customer {
   const card = DICE_CUSTOMER_CARDS.find((c) => c.name === name)!;
   const wants = card.wants.map((w) => ({ ...w }));
-  return { id, name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(name), vp: cardVp(DICE_RULES, card), ...(walkIn ? { walkIn: true, seenBy: Array.from({ length: n }, (_, i) => i) } : {}) };
+  return { id, name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(name), vp: cardVp(DICE_STARS, card), ...(walkIn ? { walkIn: true, seenBy: Array.from({ length: n }, (_, i) => i) } : {}) };
 }
 /** A day-1 table at the Offer step: these customers (ids 101, 102, ...), these racks, the buying order 0, 1, 2, ... */
 function table(names: string[], racks: Dice[], levels: Level[], profiles: (DiceProfile | undefined)[] = [], tweak?: (s: GameState) => void, over: Partial<GameConfig> = SETUP_A): GameState {
@@ -579,7 +580,7 @@ describe('Dice Market computers: planning from card backs (PLAN-148)', () => {
   /** A walk-in made from a printed card, as the game makes it; face down for every stall not in `seenBy`. */
   const walkIn = (id: number, card: CustomerCard, seenBy: number[] = []): Customer => {
     const wants = card.wants.map((w) => ({ ...w }));
-    return { id, name: card.name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(card.name), vp: cardVp(DICE_RULES, card), walkIn: true, seenBy };
+    return { id, name: card.name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(card.name), vp: cardVp(DICE_STARS, card), walkIn: true, seenBy };
   };
   const named = (wants: [FruitId, number][], pref: string): CustomerCard => {
     const card = CARDS.find((c) => prefOf(c.name) === pref && c.wants.length === wants.length && wants.every(([f, q]) => c.wants.some((w) => w.fruit === f && w.qty === q)));
@@ -663,7 +664,7 @@ describe('Dice Market computers: planning from card backs (PLAN-148)', () => {
     // The card of four was collected by a rival: the back is a card of three.
     const collected = buying('hard', [walkIn(201, THREE)], [], (s) => {
       s.customerDeck = s.customerDeck.filter((i) => CARDS[i].name !== FOUR.name);
-      s.players[1].cards = [{ name: FOUR.name, vp: cardVp(DICE_RULES, FOUR), day: 1 }];
+      s.players[1].cards = [{ name: FOUR.name, vp: cardVp(DICE_STARS, FOUR), day: 1 }];
     });
     expect(turn(collected).length).toBe(3);
     // The card of four is tomorrow's regular, face up on the strip: the same.

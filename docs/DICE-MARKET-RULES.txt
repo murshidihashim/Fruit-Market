@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.44.0 with the rules of PLAN-153 (Dice Market version 9; the standard game's rules
+Game version 1.52.1 with the rules of PLAN-169 (Dice Market version 10; the standard game's rules
 version stays 20). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -14,21 +14,20 @@ Game design by Murshidi bin Md Hashim.
 where every piece is a die whose number is the days it has left. Customers come to the market
 wanting certain fruits; stalls put their dice on the customers they want to serve, then each sets
 one secret price per fruit. Customers buy the dice at the lowest price first. The stall that sold
-the most dice to a customer whose order is filled keeps that customer's card and its stars. Twice a
-game a big standing order is put up for secret bidding. At the end every whole $10 left is one more
-star. Most stars wins.
+the most dice to a customer whose order is filled keeps that customer's card and draws a favour
+card. Twice a game a big standing order is put up for secret bidding. The stall with the most cash
+at the end wins.
 
 ====================================================================================================
 2. GOAL AND END OF THE GAME
 ====================================================================================================
 
   - The game lasts 7 days and ends after the rush and evening of Day 7.
-  - Score = the stars on the customer cards and standing-order cards you kept, plus 1 star for every
-    whole $10 of cash you have left at the end.
-  - Level on stars: the most cash left over after that (the dollars under $10) wins. Still level:
-    the win is shared.
-  - Dice left on your rack at the end are worth nothing. Upgrades are worth nothing at the end. Cash
-    counts only at the end.
+  - The winner is the stall with the most cash at the end of Day 7. Level on cash: the win is
+    shared.
+  - There are no stars in this mode: customer cards and standing orders print none, and cash is
+    never turned into stars.
+  - Dice left on your rack at the end are worth nothing. Upgrades are worth nothing at the end.
 
 ====================================================================================================
 3. SET-UP
@@ -66,9 +65,9 @@ Mango       5                3           2     1     5, 4
     can be sold.
   - A rack holds 8 dice (10 with a Handcart).
   - Hidden racks: your rack is yours to see. The other stalls see only how many dice it holds.
-    Everyone sees the Wholesale Market, every purchase as it is made, every stall's cash, stars,
-    perk and upgrades, and every die once it is placed on a customer. In Pass & Play the phone
-    covers the rack of the person whose turn it is until they tap it.
+    Everyone sees the Wholesale Market, every purchase as it is made, every stall's cash, perk and
+    upgrades, and every die once it is placed on a customer. In Pass & Play the phone covers the
+    rack of the person whose turn it is until they tap it.
 
 ====================================================================================================
 5. A DAY, STEP BY STEP
@@ -97,8 +96,8 @@ Morning, standing-order bid (Market Days only), buying, offer, price, rush, even
   - Everything bought is public. Fruit nobody buys is taken away at night: each morning the market
     holds only that day's lorry load (exception: Lorry Breakdown).
   - Today's walk-in customers lie face down while stalls buy. A card back shows which fruits the
-    card wants, not how many, how fresh, the price or the stars. They turn face up when buying ends.
-    A walk-in you were shown (Sharp Ears, Gossip, Scout) stays face up for you.
+    card wants, not how many, how fresh or the price. They turn face up when buying ends. A walk-in
+    you were shown (Sharp Ears, Gossip, Scout) stays face up for you.
   - Favour cards Free Fruit, Fridge and Scout are played in your buying turn.
 
 5.3 Offer
@@ -125,8 +124,9 @@ Morning, standing-order bid (Market Days only), buying, offer, price, rush, even
     on, that a card pays today for one die of it (the event's change included; a guest's price is
     fixed).
   - When every price is in, all are turned over together. No changes after that.
-  - Too dear: a customer never pays more than their own card's price for a die. A stall's dice of a
-    fruit priced above what a customer pays are not bought by that customer and go back to the rack.
+  - Too pricey: a customer never pays more than their own card's price for a die. A stall's dice of
+    a fruit priced above what a customer pays are not bought by that customer and go back to the
+    rack.
 
 5.5 Rush
 --------
@@ -145,15 +145,15 @@ Morning, standing-order bid (Market Days only), buying, offer, price, rush, even
     compares.
   - Every die not bought goes back to its stall's rack (and still ages tonight).
   - The card: if the dice bought fill every piece on the card, the stall that sold the MOST dice to
-    that customer keeps the card and its stars (and the Tip Jar tip and a favour card). Level on
-    dice sold: the higher total of the numbers on the dice it sold; then the lower total it was
-    paid; then the LATER place in today's buying order.
-  - A card not filled in full pays each die sold and gives no stars; it is discarded.
+    that customer keeps the card and draws 1 favour card (and the Tip Jar tip). Level on dice sold:
+    the higher total of the numbers on the dice it sold; then the lower total it was paid; then the
+    LATER place in today's buying order.
+  - A card not filled in full pays cash for each die sold and nothing more; it is discarded.
 
 Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4
 and a 3 and priced watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. The customer
 takes Kiki's two 2s (the cheapest), then Raj's 4. Kiki is paid $8, Raj $5; Rosa's dice go back. Kiki
-sold the most, so she keeps the card and its stars.
+sold the most, so she keeps the card and draws a favour card.
 
 5.6 Evening and night
 ---------------------
@@ -226,9 +226,6 @@ Tomorrow's lorry is shown the evening before.
   - The first 2 days have no customer who wants a mango (every mango arrives Green).
   - Freshness: Premium customers take Fresh dice only; Everyday take Fresh or Okay; Bargain take any
     die.
-  - Stars on a card: 1 to start; +1 for a big order (four or more pieces, or three of one kind); +1
-    for two or more mangoes; +1 for a Premium card; never more than 3. Guests: Gym Club 1, Wedding
-    Caterer 1, Bakery 1, Hotel Chef 2, Influencer 2.
   - Prices: every card pays the mode's own price for each die (blueberry $5 to $6, watermelon $6 to
     $7, apple $6 to $7, mango $8 to $10). A guest pays a fixed blueberry $7, watermelon $8, apple
     $8, mango $12 for each die.
@@ -238,58 +235,56 @@ Tomorrow's lorry is shown the evening before.
 The 48 customer cards (card name as the player sees it, then the code name; price per die in this
 mode):
 
-Customer           Code        Wants                                   Freshness              Stars
------------------  ----------  --------------------------------------  ---------------------  -----
-Cowboy Jack        John        2 apple at $6 + 2 watermelon at $6      Everyday (Fresh/Okay)  2
-Bobby Books        Robert      3 blueberry at $5 + 1 mango at $9       Everyday (Fresh/Okay)  2
-Dr Bubbles         Daniel      2 apple at $7 + 1 mango at $9           Everyday (Fresh/Okay)  1
-Rara Jenab         Rara Jenab  2 mango at $9 + 1 blueberry at $6       Premium (Fresh only)   3
-Zara Zapp          Aisyah      3 watermelon at $7                      Everyday (Fresh/Okay)  2
-Ravi Rocket        Ravi        2 mango at $10 + 1 apple at $7          Premium (Fresh only)   3
-Coral Mei          Mei Ling    2 blueberry at $5 + 2 watermelon at $6  Bargain (any)          2
-Postman Pip        Farid       3 apple at $6                           Bargain (any)          2
-Madam Siti         Siti        2 watermelon at $6 + 1 mango at $8      Everyday (Fresh/Okay)  1
-Magic Kumar        Kumar       2 watermelon at $6 + 2 blueberry at $5  Bargain (any)          2
-Rockstar Grace     Grace       2 apple at $6 + 1 mango at $8           Bargain (any)          1
-Professor Pebble   Hafiz       3 blueberry at $5                       Bargain (any)          2
-Inspector Wei      Wei Jie     2 apple at $6 + 1 watermelon at $6      Bargain (any)          1
-Miss Marigold      Nurul       3 watermelon at $7                      Everyday (Fresh/Okay)  2
-Dr Priya           Priya       2 apple at $7 + 2 blueberry at $6       Everyday (Fresh/Okay)  2
-Captain Ahmad      Ahmad       3 mango at $9                           Premium (Fresh only)   3
-Lola Lens          Sarah       2 mango at $9 + 1 blueberry at $5       Everyday (Fresh/Okay)  2
-Grandpa Tan        Tan         2 apple at $6 + 1 watermelon at $6      Everyday (Fresh/Okay)  1
-Miss Cha-Cha       Lina        2 mango at $10 + 1 apple at $7          Premium (Fresh only)   3
-Sleepy Zul         Zul         2 blueberry at $5 + 2 watermelon at $7  Everyday (Fresh/Okay)  2
-Anna the Artist    Anna        3 mango at $9                           Premium (Fresh only)   3
-Otto Oddjob        Vijay       2 blueberry at $6 + 2 apple at $7       Everyday (Fresh/Okay)  2
-Mina Moss          Hui Min     3 watermelon at $7                      Everyday (Fresh/Okay)  2
-Firefighter Osman  Osman       2 watermelon at $6 + 2 apple at $6      Everyday (Fresh/Okay)  2
-Marina Wen         Jia Wen     2 mango at $9 + 1 apple at $6           Everyday (Fresh/Okay)  2
-DJ Rizal           Rizal       3 blueberry at $6 + 1 watermelon at $7  Everyday (Fresh/Okay)  2
-Devi Bloom         Devi        3 mango at $10                          Premium (Fresh only)   3
-Marcus Hook        Marcus      3 apple at $6 + 1 blueberry at $5       Everyday (Fresh/Okay)  2
-Professor Fatimah  Fatimah     2 watermelon at $6 + 2 blueberry at $5  Everyday (Fresh/Okay)  2
-Benny Bell         Ben         3 watermelon at $7                      Everyday (Fresh/Okay)  2
-Akira Swift        Yuki        2 mango at $9 + 1 apple at $7           Everyday (Fresh/Okay)  2
-Hadi Hammer        Hadi        3 blueberry at $5                       Everyday (Fresh/Okay)  2
-Baker Lakshmi      Lakshmi     3 apple at $6 + 1 watermelon at $6      Everyday (Fresh/Okay)  2
-Kenji Kaze         Kenji       2 mango at $9 + 2 blueberry at $5       Everyday (Fresh/Okay)  3
-Herbalist Mira     Mira        2 mango at $9 + 1 apple at $7           Everyday (Fresh/Okay)  2
-Uncle Hock Seng    Hock Seng   3 apple at $6 + 1 watermelon at $7      Everyday (Fresh/Okay)  2
-Coach Aiman        Aiman       3 apple at $6                           Everyday (Fresh/Okay)  2
-Busker Bala        Bala        2 blueberry at $5 + 1 watermelon at $7  Everyday (Fresh/Okay)  1
-Trader Chong       Chong       2 watermelon at $6 + 1 apple at $6      Bargain (any)          1
-Chef Dayang        Dayang      2 watermelon at $7 + 1 blueberry at $6  Premium (Fresh only)   2
-Nurse Esther       Esther      2 apple at $6 + 1 mango at $9           Everyday (Fresh/Okay)  1
-Farmer Faizal      Faizal      4 blueberry at $5                       Everyday (Fresh/Okay)  2
-Driver Gopal       Gopal       3 watermelon at $6                      Bargain (any)          2
-Teacher Hana       Hana        2 watermelon at $7 + 1 mango at $9      Everyday (Fresh/Okay)  1
-Captain Ismail     Ismail      2 mango at $9 + 2 watermelon at $6      Everyday (Fresh/Okay)  3
-Pastry Joyce       Joyce       2 apple at $7 + 2 blueberry at $6       Premium (Fresh only)   3
-Kamal the Tailor   Kamal       2 blueberry at $5 + 2 apple at $6       Everyday (Fresh/Okay)  2
-Auntie Leela       Leela       3 blueberry at $5 + 1 mango at $9       Everyday (Fresh/Okay)  2
-
-Stars in the deck: 9 cards of 1 star, 30 of 2, 9 of 3.
+Customer           Code        Wants                                   Freshness
+-----------------  ----------  --------------------------------------  ---------------------
+Cowboy Jack        John        2 apple at $6 + 2 watermelon at $6      Everyday (Fresh/Okay)
+Bobby Books        Robert      3 blueberry at $5 + 1 mango at $9       Everyday (Fresh/Okay)
+Dr Bubbles         Daniel      2 apple at $7 + 1 mango at $9           Everyday (Fresh/Okay)
+Rara Jenab         Rara Jenab  2 mango at $9 + 1 blueberry at $6       Premium (Fresh only)
+Zara Zapp          Aisyah      3 watermelon at $7                      Everyday (Fresh/Okay)
+Ravi Rocket        Ravi        2 mango at $10 + 1 apple at $7          Premium (Fresh only)
+Coral Mei          Mei Ling    2 blueberry at $5 + 2 watermelon at $6  Bargain (any)
+Postman Pip        Farid       3 apple at $6                           Bargain (any)
+Madam Siti         Siti        2 watermelon at $6 + 1 mango at $8      Everyday (Fresh/Okay)
+Magic Kumar        Kumar       2 watermelon at $6 + 2 blueberry at $5  Bargain (any)
+Rockstar Grace     Grace       2 apple at $6 + 1 mango at $8           Bargain (any)
+Professor Pebble   Hafiz       3 blueberry at $5                       Bargain (any)
+Inspector Wei      Wei Jie     2 apple at $6 + 1 watermelon at $6      Bargain (any)
+Miss Marigold      Nurul       3 watermelon at $7                      Everyday (Fresh/Okay)
+Dr Priya           Priya       2 apple at $7 + 2 blueberry at $6       Everyday (Fresh/Okay)
+Captain Ahmad      Ahmad       3 mango at $9                           Premium (Fresh only)
+Lola Lens          Sarah       2 mango at $9 + 1 blueberry at $5       Everyday (Fresh/Okay)
+Grandpa Tan        Tan         2 apple at $6 + 1 watermelon at $6      Everyday (Fresh/Okay)
+Miss Cha-Cha       Lina        2 mango at $10 + 1 apple at $7          Premium (Fresh only)
+Sleepy Zul         Zul         2 blueberry at $5 + 2 watermelon at $7  Everyday (Fresh/Okay)
+Anna the Artist    Anna        3 mango at $9                           Premium (Fresh only)
+Otto Oddjob        Vijay       2 blueberry at $6 + 2 apple at $7       Everyday (Fresh/Okay)
+Mina Moss          Hui Min     3 watermelon at $7                      Everyday (Fresh/Okay)
+Firefighter Osman  Osman       2 watermelon at $6 + 2 apple at $6      Everyday (Fresh/Okay)
+Marina Wen         Jia Wen     2 mango at $9 + 1 apple at $6           Everyday (Fresh/Okay)
+DJ Rizal           Rizal       3 blueberry at $6 + 1 watermelon at $7  Everyday (Fresh/Okay)
+Devi Bloom         Devi        3 mango at $10                          Premium (Fresh only)
+Marcus Hook        Marcus      3 apple at $6 + 1 blueberry at $5       Everyday (Fresh/Okay)
+Professor Fatimah  Fatimah     2 watermelon at $6 + 2 blueberry at $5  Everyday (Fresh/Okay)
+Benny Bell         Ben         3 watermelon at $7                      Everyday (Fresh/Okay)
+Akira Swift        Yuki        2 mango at $9 + 1 apple at $7           Everyday (Fresh/Okay)
+Hadi Hammer        Hadi        3 blueberry at $5                       Everyday (Fresh/Okay)
+Baker Lakshmi      Lakshmi     3 apple at $6 + 1 watermelon at $6      Everyday (Fresh/Okay)
+Kenji Kaze         Kenji       2 mango at $9 + 2 blueberry at $5       Everyday (Fresh/Okay)
+Herbalist Mira     Mira        2 mango at $9 + 1 apple at $7           Everyday (Fresh/Okay)
+Uncle Hock Seng    Hock Seng   3 apple at $6 + 1 watermelon at $7      Everyday (Fresh/Okay)
+Coach Aiman        Aiman       3 apple at $6                           Everyday (Fresh/Okay)
+Busker Bala        Bala        2 blueberry at $5 + 1 watermelon at $7  Everyday (Fresh/Okay)
+Trader Chong       Chong       2 watermelon at $6 + 1 apple at $6      Bargain (any)
+Chef Dayang        Dayang      2 watermelon at $7 + 1 blueberry at $6  Premium (Fresh only)
+Nurse Esther       Esther      2 apple at $6 + 1 mango at $9           Everyday (Fresh/Okay)
+Farmer Faizal      Faizal      4 blueberry at $5                       Everyday (Fresh/Okay)
+Driver Gopal       Gopal       3 watermelon at $6                      Bargain (any)
+Teacher Hana       Hana        2 watermelon at $7 + 1 mango at $9      Everyday (Fresh/Okay)
+Captain Ismail     Ismail      2 mango at $9 + 2 watermelon at $6      Everyday (Fresh/Okay)
+Pastry Joyce       Joyce       2 apple at $7 + 2 blueberry at $6       Premium (Fresh only)
+Kamal the Tailor   Kamal       2 blueberry at $5 + 2 apple at $6       Everyday (Fresh/Okay)
+Auntie Leela       Leela       3 blueberry at $5 + 1 mango at $9       Everyday (Fresh/Okay)
 
 ====================================================================================================
 8. WHO BUYS FIRST, AND OTHER TIES
@@ -300,8 +295,8 @@ Stars in the deck: 9 cards of 1 star, 30 of 2, 9 of 3.
     5.5).
   - A customer card: most dice sold, then higher total of numbers sold, then lower total paid, then
     the LATER buyer.
-  - A standing-order bid: the stall with fewer stars, then the earlier buyer.
-  - The game: most stars, then the most cash left over under $10, then shared.
+  - A standing-order bid: the stall with less cash, then the earlier buyer.
+  - The game: most cash at the end of Day 7, then shared.
 
 ====================================================================================================
 9. MARKET DAYS AND STANDING ORDERS
@@ -317,12 +312,12 @@ Stars in the deck: 9 cards of 1 star, 30 of 2, 9 of 3.
     Green mango needs two nights, and whenever today's lorry brings fewer mangoes than the order
     wants.
 
-Order       Cards                           Highest bid a die  Dearest customer card  Stake  Stars
-----------  ------------------------------  -----------------  ---------------------  -----  -----
-Blueberry   School Canteen, Smoothie Stand  $9                 $6                     $2     2
-Watermelon  Beach Resort, Company Picnic    $10                $7                     $3     2
-Apple       Pie Factory, Cider Press        $10                $7                     $3     2
-Mango       Airline Caterer, Royal Banquet  $13                $10                    $4     3
+Order       Cards                           Highest bid a die  Dearest customer card  Stake
+----------  ------------------------------  -----------------  ---------------------  -----
+Blueberry   School Canteen, Smoothie Stand  $9                 $6                     $2
+Watermelon  Beach Resort, Company Picnic    $10                $7                     $3
+Apple       Pie Factory, Cider Press        $10                $7                     $3
+Mango       Airline Caterer, Royal Banquet  $13                $10                    $4
 
 The highest bid is $3 above the dearest customer card for the fruit (and above a guest), so winning
 an order can pay more for a die than any customer (PLAN-153).
@@ -331,7 +326,7 @@ an order can pay more for a die than any customer (PLAN-153).
     for one die, from $1 to the highest bid, or passes. A stall without the stake has passed (cash
     is public). Who is bidding and who has passed is public; prices are secret. A stall may change
     its bid while another is still deciding.
-  - The lowest bid wins. Level bids: the stall with fewer stars, then the earlier place in today's
+  - The lowest bid wins. Level bids: the stall with less cash, then the earlier place in today's
     buying order. The winner puts the stake down at once. Then every bid is shown. If nobody bids,
     the order is gone.
   - Deliver: on the due day the order is one more card at the end of the row, extra to the
@@ -340,8 +335,8 @@ an order can pay more for a die than any customer (PLAN-153).
     take the order.
   - Settle (after the last customer): each die delivered is paid the winning bid, whatever the day's
     event; no Juice Bar tip and no Premium Display bonus. Every die the order wanted: the stake
-    comes back and the holder keeps the order card with its stars (no Tip Jar, no favour card).
-    Fewer, or none: cash for the dice delivered, no stars, and the stake is lost.
+    comes back and the holder draws 1 favour card (no Tip Jar). Fewer, or none: cash for the dice
+    delivered, no favour card, and the stake is lost.
 
 ====================================================================================================
 10. EVENT CARDS
@@ -365,11 +360,11 @@ Market rules:
   🎉 Festival: Every customer pays $1 more for each die. Add 1 walk-in (2 at 4 to 6 stalls). The row
       still holds at most the number of stalls plus 2.
   💪 Superfood Trend: Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2
-      blueberries, Fresh or Okay, and pays $7 a blueberry (1 star).
+      blueberries, Fresh or Okay, and pays $7 a blueberry.
   📱 Mango Craze: Customers pay $2 more for each mango. Guest: the Influencer wants 1 mango, Fresh
-      only, and pays $12 a mango (2 stars).
+      only, and pays $12 a mango.
   🏨 Hotel Order: Guest: the Hotel Chef wants 1 apple, 1 watermelon, 1 blueberry, Fresh or Okay, and
-      pays $8 an apple, $8 a watermelon, $7 a blueberry (2 stars).
+      pays $8 an apple, $8 a watermelon, $7 a blueberry.
   🔥 Heatwave: Customers pay $2 more for each watermelon. Tonight all fruit ages 2 steps.
   🍎 Apple Blight: The lorry brings no apples. Customers pay $2 more for each apple.
   🫐 Blueberry Glut: The lorry brings 1 extra blueberry for every 2 stalls (round up). Blueberries
@@ -392,13 +387,13 @@ Market rules:
   🌰 Durian Season: Every die at the Wholesale Market costs $1 less (never below $1). Every customer
       pays $1 less for each die.
   💍 Kenduri: Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays $8 a
-      watermelon (1 star).
+      watermelon.
   🥭 Mango Windfall: The lorry brings 1 extra ripe mango for every 2 stalls (round up). Customers
       pay $2 less for each mango.
   🏮 Pasar Malam: After the rush, the night hawker pays $3 for ONE die of each fruit a stall offered
       today and did not sell (its oldest).
   🥧 Bake-Off: Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or
-      Okay, and pays $8 an apple (1 star).
+      Okay, and pays $8 an apple.
 
 ====================================================================================================
 11. UPGRADES
@@ -422,7 +417,7 @@ Market rules:
   - Rosa, Haggler: Wins the third tie-break in the rush: a level price and a level number.
   - Uncle Benny, Big Basket: Buy 1 extra die each day.
   - Raj, Bargain Hunter: Your first die each day costs $1 less (never below $1).
-  - Ah Chen, Charmer: Start with 2 favour cards. Hold up to 4. Earn up to 2 a day.
+  - Ah Chen, Charmer: Start with 2 favour cards.
   - Kiki, Tip Jar: $2 for each whole customer card you fill (keep).
   - Saleh, Nest Egg: Start with $3 more. Buy first on Day 3 (a Priority card goes ahead).
   - Pak Din, Shade Cloth: Each night, name 1 fruit. Your dice of it don't age that night.
@@ -435,8 +430,9 @@ Market rules:
 
   - A deck of 10: 2 each of Gossip, Free Fruit, Priority, Scout, Fridge. Favoured Trade is out of
     this mode.
-  - Draw one when you keep a whole customer card: at most 1 a day (Charmer 2); a hand holds at most
-    3 (Charmer 4).
+  - Draw 1 when you keep a whole customer card, and 1 when you deliver a standing order in full.
+    There is no daily limit and no hand limit.
+  - When the favour deck runs out, the played cards (those not in any hand) are shuffled back in.
   - A hand is secret: the other stalls see how many cards a stall holds and that it drew one, never
     which, until a card is played.
 
@@ -476,7 +472,6 @@ Setting                                       Value
 --------------------------------------------  ----------------------------------------------------------
 Days                                          7
 Starting cash by Day 1 buying place           $10, $11, $12, $12, $13, $13
-Cash per end star                             $10
 Morning top-up                                to $4
 Dice bought a day                             4 (Handcart 5, Big Basket +1)
 Rack                                          8 (Handcart 10)
@@ -485,7 +480,6 @@ Lowest price                                  $1
 Guest prices                                  blueberry $7, watermelon $8, apple $8, mango $12
 Standing order highest bid                    blueberry $9, watermelon $10, apple $10, mango $13
 Standing order stake                          blueberry $2, watermelon $3, apple $3, mango $4
-Standing order stars                          blueberry 2, watermelon 2, apple 2, mango 3
 Lorry extra dice                              blueberry 1, watermelon 1, apple 1, mango 0
 Juice Bar tip / Tip Jar / Pasar Malam hawker  $1 / $2 / $3
 

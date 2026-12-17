@@ -154,7 +154,20 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl-why { flex: 1 1 auto; align-self: stretch; margin: 2px 0; display: grid; place-items: center; padding: 0 1px; background: var(--c-3b4549); color: var(--x-paper); font: 800 0.6875rem/1.05 var(--f-label); letter-spacing: -0.02em; text-transform: uppercase; text-align: center; }
 .sl-sold.tight .sl-zs { padding: 2px; }
 .sl-sold.tight .sl-rw { height: 19px; margin-top: 0; grid-auto-flow: column; gap: 3px; letter-spacing: -0.05em; }
-.sl-sold.tight .sl-rw.part > span:last-child, .sl-sold.tight .sl-rw-w > i { display: none; }
+.sl-sold.tight .sl-rw-w > i { display: none; }
+/* PLAN-170: every stall that sold has a SOLD box (one line each when the zone is short; yours outlined); what the card
+   gave stands at the foot of the tray */
+.sl-zs.one { flex-direction: row; align-items: center; padding: 2px 1px; }
+.sl-zs.one > .sl-lr { flex: 1 1 auto; flex-wrap: wrap; gap: 1px; }
+.sl-zs.one > .sl-lr > .tk-swatch { margin-right: 0; }
+.sl-zs.one .sl-sold-w { padding: 2px 1px; font-size: 0.625rem; letter-spacing: -0.04em; }
+.sl-zs.one .sl-gain { font-size: 0.75rem; letter-spacing: -0.07em; }
+.sl-zs.me { outline: 2px solid var(--x-line); outline-offset: 1px; }
+.sl-foot { margin-top: auto; height: auto; min-height: 30px; padding: 3px 2px; white-space: normal; text-align: center; line-height: 1.05; }
+.sl-foot > span:first-child { display: inline-flex; align-items: center; gap: 3px; }
+.sl-sold.tight { gap: 2px; }
+.sl-sold.tight .sl-foot { height: auto; min-height: 19px; padding: 1px 2px; }
+.sl-sold.tight .sl-zs.one { padding: 1px; }
 .sl-rw-w > i { font-style: normal; }
 .sl-sold.tight .sl-lose { height: 21px; }
 .sl-sold.tight .sl-why { margin: 1px 0; letter-spacing: -0.05em; white-space: nowrap; }
@@ -329,9 +342,4 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 }
 @media (prefers-reduced-motion: reduce) { .sl-zs { animation: none; } }
 
-/* PLAN-150: another stall that sold dice to the same customer (the pooled rule), under the stall that keeps the card. */
-.sl-also { display: flex; align-items: center; gap: 4px; min-height: 29px; padding: 2px 6px; margin-top: 4px; border-radius: 8px; background: rgba(255, 214, 80, 0.22); font-size: 12px; }
-.sl-also.me { outline: 2px solid currentColor; }
-.sl-also .sl-gain { margin-left: auto; }
 .sl-btn.sl-back { margin-left: auto; margin-right: 6px; }
-.sl-also > .tk-swatch { border-radius: 2px; } /* PLAN-168: nested corner, 8px minus the 6px padding */

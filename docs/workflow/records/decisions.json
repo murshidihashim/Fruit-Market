@@ -4388,11 +4388,63 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-168). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "verified",
+      "delivery": "released",
       "plan": "PLAN-168",
       "reviewTrigger": "The owner's look on a phone; publishing.",
       "reports": [
         "REP-197"
+      ]
+    },
+    {
+      "id": "DEC-177",
+      "title": "The Dice Market has no stars: the most cash wins, and filled orders give favour cards",
+      "question": "What replaces stars as the reward and the score in the Dice Market",
+      "choice": "No stars. The most cash at the end of Day 7 wins; level cash shares the win. A whole customer card gives its keeper 1 favour card (Tip Jar stays); a standing order delivered in full pays its bids, returns the stake and gives 1 favour card. No daily or hand limit on favour cards; an empty deck reshuffles the played cards. A level order bid goes to the stall with less cash, then the earlier buyer. The Charmer keeps its extra starting cards. Computers value a card by its cash and a favour card. DICE_BEFORE_169 keeps the old rules replayable. Dice Market version 10, online protocol 7; rules version 20 unchanged.",
+      "rationale": "Owner, 2026-12-16: \"remove the star concept from the game, completed/fulfilled order will only give out favour cards instead\"; answers: winner \"Most cash\", favour cards \"1 each, no daily cap and no hand cap\", order stake \"Yes, stake back\".",
+      "impact": {
+        "player": "Simpler scoring: richest stall wins; filling cards and orders earns favour cards to play. Saved Dice games from before start again; online players on an older app must update.",
+        "technical": "src/engine/game.ts (stars, favourLimits, orderFavours, starsOn, diceFavourGain, ranking, order tie), src/engine/ai.ts (diceGain, favourWorth), src/engine/story.ts, src/ui (diceReward.tsx and the Dice screens), src/net/protocol.ts, src/net/matchRecord.ts, scripts/dice-rules-text.ts, scripts/matches.ts, RULES.md. Tests: tests/dice-plan169.test.ts, tests/diceStars.ts, older Dice tests pinned to DICE_BEFORE_169.",
+        "data": "Online Dice match records no longer carry star counts (less sent; nothing new). docs/ANALYTICS.md updated; the privacy page needs no change."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-16 (quoted in PLAN-169). Publishing not yet asked.",
+        "date": "2026-12-16"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-169",
+      "reviewTrigger": "The owner plays a game; publishing; real players' match records.",
+      "reports": [
+        "REP-198"
+      ]
+    },
+    {
+      "id": "DEC-178",
+      "title": "Clearer rush trays in the Dice Market: SOLD for every seller, the favour card at the foot, plainer tags",
+      "question": "How the tray under a settled customer shows who sold and what the card gave, and which words tell a stall why it lost",
+      "choice": "Proposed: every stall that sold gets the same yellow SOLD box (the keeper first; one line each when the tray is full; yours outlined). The reward goes to the foot of the tray as \"+1 Favour Card\" with the keeper's face, or \"No Favour Card\"; \"Whole card\", \"All delivered\" and \"Cash only, no card\" go. A standing order's stake back or stake lost stays under its box. \"Dearer\" becomes \"Pricier\"; \"Too dear\" becomes \"Too pricey\" (short \"Pricey\"); the unreachable \"Fewer dice\" tag is removed. No rule changes.",
+      "rationale": "Owner, 2026-12-17: \"yes, plan it with removing fewer dice\"; then Owner, 2026-12-17: \"put the \"whole card\", \"all delivered\" & \"cash only no card\" at the bottom of the tray, and words should be simplified to \"+1 Favour Card\" and \"No Favour Card\"\" and \"now its also abit confusing cause only the main player is indicated \"sold\"\". Previewed on real games (docs/ux/rush-3stalls/, docs/ux/rush-animation.html; REP-200).",
+      "impact": {
+        "player": "Easier to read who sold and who got the favour card; nothing about play changes.",
+        "technical": "src/ui/diceSell.tsx (SoldZone, LOST_TAG, LOST_SHORT, lostTag, lostShort, offerWords, the offer line, the tray height sum), src/ui/diceOrder.tsx (OrderZone), src/ui/diceReward.tsx, src/ui/diceSell.css, src/ui/howtoDice.tsx, scripts/dice-rules-text.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes). Publishing approved with PLAN-169: Owner, 2026-12-17: \"approve both, thanks\" (after \"Both can go out together in one release\": the no-stars rule, PLAN-169, and PLAN-170).",
+        "date": "2026-12-17"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-170",
+      "reviewTrigger": "The owner's answer to the plan; the owner's play.",
+      "reports": [
+        "REP-199",
+        "REP-200",
+        "REP-201"
       ]
     }
   ],
@@ -6372,6 +6424,38 @@
     {
       "at": "2026-12-16 19:25",
       "text": "Owner, 2026-12-16: \"push it except dor the card fade edge\". The card row's edge fade is removed (dicePoster.css; tests/plan168 now checks it stays out); DEC-176's choice holds otherwise. Release 1.52.1 prepared (PLAN-168); publishing approved by the same message."
+    },
+    {
+      "at": "2026-12-16 20:03",
+      "text": "Release 1.52.1 published (PLAN-168, DEC-176): PR #64 merged as 371038c, Deploy LIVE game run 77 success, tagged v1.52.1. Live checked: palette served in OKLCH, see-through line inks and the light walk-in line present, no card-row fade, Dice home and set-up open with no page errors. Owner's phone NOT RUN."
+    },
+    {
+      "at": "2026-12-16 20:20",
+      "text": "PLAN-169 approved and in progress: Dice Market without stars. Owner, 2026-12-16: \"remove the star concept from the game, completed/fulfilled order will only give out favour cards instead\"; answers: winner \"Most cash\", favour cards \"1 each, no daily cap and no hand cap\", stake \"Yes, stake back\". Assumptions stated in the plan: an empty favour deck reshuffles the played cards; star tie-breaks use cash (less cash first)."
+    },
+    {
+      "at": "2026-12-16 21:53",
+      "text": "PLAN-169 implemented (DEC-177; REP-198): the Dice Market has no stars; the most cash wins (level shares); a whole card and a full standing order each give 1 favour card, with no daily or hand limit; level order bids go to less cash. Dice Market version 10, protocol 7. Checks: verify PASS (2,014 tests); levels in order (Hard 34.8% / Normal 21.7% a seat; Normal 54% / Easy 15.3%); no star on six Dice screens in a browser; browser suite PASS except the speed budget, which live 1.52.1 also fails on this machine. Owner play NOT RUN; publishing not asked."
+    },
+    {
+      "at": "2026-12-17 04:13",
+      "text": "PLAN-170 proposed (DEC-178; REP-199), awaiting approval: plainer losing tags in the Dice Market rush ('Pricier' for 'Dearer', 'Too pricey' for 'Too dear') and the unused 'Fewer dice' tag removed. Owner, 2026-12-17: \"yes, plan it with removing fewer dice\" (after asking why the short tag for Higher price is \"Dearer\")."
+    },
+    {
+      "at": "2026-12-17 13:47",
+      "text": "PLAN-170 widened before approval (DEC-178; REP-200): every stall that sold gets a SOLD box; the reward moves to the foot of the tray as \"+1 Favour Card\" or \"No Favour Card\"; with the plainer tags and Fewer dice removed. Owner, 2026-12-17: \"put the \"whole card\", \"all delivered\" & \"cash only no card\" at the bottom of the tray, and words should be simplified to \"+1 Favour Card\" and \"No Favour Card\"\" and \"now its also abit confusing cause only the main player is indicated \"sold\"\". Previewed on three real games and the Day 5 copy; still awaiting approval."
+    },
+    {
+      "at": "2026-12-17 13:54",
+      "text": "PLAN-170 approved and in progress (DEC-178): SOLD for every seller, the favour card at the foot of the tray (+1 Favour Card / No Favour Card), Pricier and Too pricey, Fewer dice removed. Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes)."
+    },
+    {
+      "at": "2026-12-17 15:00",
+      "text": "PLAN-170 implemented (DEC-178; REP-201): every stall that sold has a SOLD box (keeper first; one line when short; yours outlined); the tray's foot says +1 Favour Card with the keeper's face, or No Favour Card; a standing order's stake under its box; Pricier, Too pricey (Pricey); no Fewer dice tag. Checks: verify PASS (2,019 tests); browser check of 16 real rushes at 390 and 360 wide PASS (32 of 32); browser suite PASS except the speed budget, as live 1.52.1 on this machine. Owner play NOT RUN."
+    },
+    {
+      "at": "2026-12-17 15:00",
+      "text": "Publishing approved for PLAN-169 and PLAN-170 together. Owner, 2026-12-17: \"approve both, thanks\" (after \"Both can go out together in one release\": the no-stars rule, PLAN-169, and PLAN-170). Release 1.53.0 prepared as a candidate."
     }
   ]
 }

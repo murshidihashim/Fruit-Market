@@ -56,7 +56,7 @@ One record per game, sent when the game ends or is left (and at the end of each 
 | Opens | the name of each rule page or card opened mid-game, with the day |
 | End | finished or left, the day and step, each stall's cash and pieces sold, the leaver's rank |
 | Device | phone, tablet or desktop; operating system family; rounded screen size; app version; a 0 to 3 bucket of long pauses |
-| Dice Market (PLAN-167) | option `dice` in the set-up; on each day's sheet each stall's unit price per fruit (`prices`), each customer card in the rush (`rush`: the card, its stars, each stall's dice offered, asking price and dice sold) and each stall's stars (`stars`); the end adds each stall's stars. Only online Dice games are recorded; a Dice game on one phone sends nothing |
+| Dice Market (PLAN-167) | option `dice` in the set-up; on each day's sheet each stall's unit price per fruit (`prices`), each customer card in the rush (`rush`: the card, its stars, each stall's dice offered, asking price and dice sold) and each stall's stars (`stars`); the end adds each stall's stars. Since PLAN-169 the game has no stars: a card's stars are 0 and `stars` is left out (less is sent, nothing new). Only online Dice games are recorded; a Dice game on one phone sends nothing |
 
 - **Who sends it:** the app for games on one phone; the room server for online matches, and only when every person in the match has "Share game data" on.
 - **Where it is kept:** `RecordsDO`, one object per calendar month, deleted 12 months later. Live and preview are separate.
@@ -68,4 +68,4 @@ Asked once on Home after a first game ("Help improve the game?"). Until a yes, n
 
 ## Reading the records
 
-`STATS_KEY=… npm run matches -- https://<your-worker> [YYYY-MM] [--save file.ndjson]` downloads a month and prints: Dice Market games on their own (PLAN-167: wins by people and computers, stars, customer cards sold to and contested), then for Classic games: games by mode, where games are left, the price contest (orders with two sellers, pieces sold near the top price), wins by people, computer level and perk, time per move, take-backs, cards opened, devices, and for players with a number: games per player, return on a later day by first mode, levels and test buckets. `npm run matches -- file.ndjson` reads a saved file.
+`STATS_KEY=… npm run matches -- https://<your-worker> [YYYY-MM] [--save file.ndjson]` downloads a month and prints: Dice Market games on their own (PLAN-167: wins by people and computers, stars (PLAN-169: cash), customer cards sold to and contested), then for Classic games: games by mode, where games are left, the price contest (orders with two sellers, pieces sold near the top price), wins by people, computer level and perk, time per move, take-backs, cards opened, devices, and for players with a number: games per player, return on a later day by first mode, levels and test buckets. `npm run matches -- file.ndjson` reads a saved file.

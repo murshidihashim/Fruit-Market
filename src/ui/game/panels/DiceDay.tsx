@@ -24,14 +24,15 @@ import {
 } from '../../../engine/game';
 import { customerArt, customerFocus, focusCss, guestArt, guestFocus } from '../../deckArt';
 import { CardRow, PosterCard, posterLabel, posterLines, rowLines, type RowItem } from '../../dicePoster';
-import { OrderLine, OrderPoster, OrderZone, orderLabel, orderSettleWords } from '../../diceOrder';
+import { OrderLine, OrderPoster, OrderZone, orderFav, orderLabel, orderSettleWords } from '../../diceOrder';
+import { DiceReward, hasStars, noRewardWords, rewardWords } from '../../diceReward';
 import { useDiceRush } from '../../diceRushShown';
 import {
   Dock, FlipStrip, LaneZone, OfferZone, PriceTable, PriceZone, PricingLine, Quiet, RushProgress, SELL, SoldZone, Standings, dieWords, laneMode,
   rushExtras, sellSize, soldNeed, unitWords, type BoardOffer,
 } from '../../diceSell';
 import { fx } from '../../fx';
-import { Gem, VpStars, rackPieces } from '../../gem';
+import { Gem, rackPieces } from '../../gem';
 import { Awning } from '../../table';
 import { TurnBar } from '../../diceTurns';
 import { useMoreBelow } from '../moreBelow';
@@ -54,11 +55,11 @@ export const REASON_WORD: Record<RushReason, string> = {
 };
 /** The same from a losing stall's side. */
 export const LOST_WORD: Record<RushReason, string> = {
-  alone: '', quantity: 'fewer dice', price: 'asked more', freshness: 'older dice', haggler: 'no Haggler', order: 'later in the buying order',
+  alone: '', quantity: '', price: 'asked more', freshness: 'older dice', haggler: 'no Haggler', order: 'later in the buying order',
 };
 
 /** PLAN-145: an offer with no die the customer may buy at the stall's prices. */
-export const TOO_DEAR = 'too dear';
+export const TOO_DEAR = 'too pricey';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 type Die = { fruit: FruitId; pos: number };
@@ -86,13 +87,14 @@ export function quickAsks(min: number, max: number): number[] {
   return [...new Set([min, Math.max(min, Math.round(max / 2)), max])].filter((x) => x >= min && x <= max);
 }
 
-/** Each stall's day at the end of the rush: cash taken and stars won. */
-export function rushTotals(s: GameState): { player: number; cash: number; vp: number; cards: number }[] {
+/** Each stall's day at the end of the rush: cash taken and stars won (PLAN-169: and favour cards won). */
+export function rushTotals(s: GameState): { player: number; cash: number; vp: number; cards: number; fav: number }[] {
   const r = s.results;
   return s.order.map((p) => ({
     player: p, cash: r?.income[p] ?? 0,
     vp: (r?.rush ?? []).reduce((a, c) => a + (c.winner === p ? c.vpAwarded : 0), 0) + (r?.order?.holder === p ? r.order.vpAwarded ?? 0 : 0),
-    cards: (r?.rush ?? []).filter((c) => c.winner === p && c.complete).length + (r?.order?.holder === p && (r.order.vpAwarded ?? 0) > 0 ? 1 : 0),
+    cards: (r?.rush ?? []).filter((c) => c.winner === p && c.complete).length + (r?.order?.holder === p && r.order.short === 0 ? 1 : 0),
+    fav: (r?.favours ?? []).filter((x) => x.player === p).length,
   }));
 }
 
@@ -111,13 +113,14 @@ export function rushLineOf(s: GameState, r: RushCard, viewer: number, shared = s
   const name = who(s, r.winner, viewer, shared);
   const paid = `$${r.paid}${r.juice ? ` + $${r.juice} juice` : ''}${r.premium ? ` + $${r.premium} Premium Display` : ''}`;
   const reason = r.reason && r.reason !== 'alone' ? ` (${REASON_WORD[r.reason]})` : '';
-  const got = r.complete ? `whole card: ${plural(r.vpAwarded, 'star')}` : 'part order: no star';
+  const gain = hasStars(s) ? plural(r.vpAwarded, 'star') : rewardWords(s, 0);
+  const got = r.complete ? `whole card: ${gain}` : `part order: ${noRewardWords(s)}`;
   const back = r.offers.length > 1 || r.offers.some((o) => o.out?.length);
   // PLAN-150 (the pooled rule): the customer bought from several stalls; the one that sold the most keeps the card.
   const also = (r.sales ?? []).filter((x) => x.player !== r.winner);
   if (r.sales) {
     const rest = also.map((x) => `${who(s, x.player, viewer, shared)} $${x.paid + x.juice + x.premium}`).join(', ');
-    const keeps = r.complete ? `keeps the card: ${plural(r.vpAwarded, 'star')}` : 'part order: no star';
+    const keeps = r.complete ? `keeps the card: ${gain}` : `part order: ${noRewardWords(s)}`;
     return `${name} sold ${plural(r.offers.find((o) => o.player === r.winner)?.sold?.length ?? 0, 'die', 'dice')} for ${paid}${reason}${rest ? ` · also sold: ${rest}` : ''} · ${keeps}`;
   }
   return `${name} sold for ${paid}${reason} · ${got}${back ? ' · other dice go back' : ''}`;
@@ -164,7 +167,7 @@ function PriceSheet({ s, viewer, shared, onConfirm }: { s: GameState; viewer: nu
                 <CustFace name={c.name} guest={c.guest} size={34} />
                 <span class="dd-id">
                   <span class="dd-name">{titleOf(c)}</span>
-                  <span class="dd-sub">{whole ? <>Whole card <b class="dd-vp won"><VpStars n={c.vp ?? 0} /></b></> : `${mine.length} of ${of} · cash only`}</span>
+                  <span class="dd-sub">{whole ? <>Whole card <b class="dd-vp won"><DiceReward s={s} vp={c.vp ?? 0} /></b></> : `${mine.length} of ${of} · cash only`}</span>
                 </span>
                 <MyDice dice={mine} />
               </span>
@@ -237,7 +240,7 @@ export function priceLines(s: GameState, p: number, prices: FruitPrices): PriceL
     const state = offer.dice.length === 0 ? 'none' as const : offer.complete ? 'whole' as const : 'part' as const;
     const dear = FRUITS.filter((f) => offer.out.some((d) => d.fruit === f)).map((f) => {
       const n = offer.out.filter((d) => d.fruit === f).length;
-      return `${FRUIT[f].plural} too dear for ${name} (pays $${cardPrice(s, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`;
+      return `${FRUIT[f].plural} too pricey for ${name} (pays $${cardPrice(s, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`;
     });
     const dice = diceByFruit(offer.dice);
     return {
@@ -585,6 +588,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     if (r) {
       const stage = stageOf(i);
       const settled = stage !== 'wait';
+      /** The height the zone has for a settled card (less the Settling now label). */
+      const room = size.zone - (stage === 'now' ? 22 : 0) - 6;
       const label = `${posterLabel(s, cu)}${settled ? ` ${rushLineOf(s, r, viewer, shared)}` : ''}`;
       return {
         key: cu.id, cls: `${stage} ${stage === 'now' ? 'now' : ''}`,
@@ -593,7 +598,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
           <div class={`sl-z rush ${stage}`}>
             {stage === 'now' && <div class="sl-now" aria-hidden="true">Settling now</div>}
             {settled
-              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380) > size.zone - (stage === 'now' ? 22 : 0) - 6} die={size.die} label={rushLineOf(s, r, viewer, shared)} />
+              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380, true) > room} compact={soldNeed(r, fit.wide < 380) > room} die={size.die} label={rushLineOf(s, r, viewer, shared)} />
               : <LaneZone s={s} viewer={viewer} shared={shared} r={r} of={of} mode={lanes} die={size.die} pays={pays} />}
           </div>
         ),
@@ -605,8 +610,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       const l = lines.find((x) => x.id === cu.id);
       const rivals = offers.filter((o) => o.player !== viewer);
       const said = l
-        ? [l.text, ...l.dear, l.fell ? (l.state === 'none' ? `No offer to ${l.name} at these prices` : `Now a part order for ${l.name}: cash only, no star`) : '',
-          l.state === 'whole' ? `whole card, ${plural(cu.vp ?? 0, 'star')}` : l.state === 'part' ? 'part order' : TOO_DEAR,
+        ? [l.text, ...l.dear, l.fell ? (l.state === 'none' ? `No offer to ${l.name} at these prices` : `Now a part order for ${l.name}: cash only, ${noRewardWords(s)}`) : '',
+          l.state === 'whole' ? `whole card, ${rewardWords(s, cu.vp ?? 0)}` : l.state === 'part' ? 'part order' : TOO_DEAR,
           l.offer.premium > 0 ? `Premium Display: +$${l.offer.premium} if you win` : '', rivalsLine(s, viewer, cu.id, l.offer.dice.length)].filter(Boolean).join('. ')
         : `${title}: ${placed.length ? `${diceByFruit(placed)}, ${askOf(s, viewer, cu.id) !== null || s.asks?.[viewer] ? 'price set' : 'no price yet'}` : 'no offer from you'}. ${rivalsLine(s, viewer, cu.id, placed.length)}`;
       return {
@@ -634,7 +639,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     const said = s.standing ? orderLabel(s, s.standing) : orderCard.name;
     if (f) items.push({
       key: orderCard.id, cls: `do-col ${ok ? 'lit' : ''} ${sel && !ok ? 'off' : ''}`,
-      card: <OrderPoster name={orderCard.name} fruit={f} qty={orderQty} price={`$${o.price}`} vp={orderCard.vp ?? 0} held={placed.length} id={orderCard.id} anchor="dd-order"
+      card: <OrderPoster name={orderCard.name} fruit={f} qty={orderQty} price={`$${o.price}`} vp={orderCard.vp ?? 0} fav={orderFav(s)} held={placed.length} id={orderCard.id} anchor="dd-order"
         onTap={ok ? () => place(orderCard.id) : undefined} state={ok ? 'legal' : ''} label={ok ? `Place the die on your order. ${said}` : said} />,
       zone: (
         <div class={`sl-z do-z ${s.phase === 'bid' ? 'price' : 'offer'}`}>
@@ -648,7 +653,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     const stage = stageOf(rush.length);
     items.push({
       key: 'order', cls: `do-col ${stage} ${stage === 'now' ? 'now' : ''}`,
-      card: <OrderPoster name={orderRes.name} fruit={orderRes.fruit} qty={orderRes.qty} price={`$${orderRes.price}`} vp={orderRes.vp ?? 0} held={stage === 'wait' ? orderRes.qty - orderRes.short : 0} anchor="dd-order"
+      card: <OrderPoster name={orderRes.name} fruit={orderRes.fruit} qty={orderRes.qty} price={`$${orderRes.price}`} vp={orderRes.vp ?? 0} fav={orderFav(s)} held={stage === 'wait' ? orderRes.qty - orderRes.short : 0} anchor="dd-order"
         label={`Standing order: ${orderRes.name}. ${stage === 'wait' ? 'Settled after the customers.' : orderSettleWords(s, orderRes, viewer, shared)}`} />,
       zone: (
         <div class={`sl-z do-z rush ${stage}`}>

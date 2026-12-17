@@ -213,10 +213,11 @@ describe('PLAN-167: Dice Market private rooms', () => {
       expect(r.mode).toBe('online');
       expect(r.cfg.opts).toContain('dice');
       expect(r.days).toHaveLength(DICE_DAYS);
-      expect(r.days.every((d) => Array.isArray(d.rush) && d.stars?.length === 3)).toBe(true);
+      // PLAN-169: the game has no stars, so the record carries none
+      expect(r.days.every((d) => Array.isArray(d.rush) && d.stars === undefined)).toBe(true);
       expect(r.days.some((d) => d.rush!.some((c) => c[2].some((o) => o[3] > 0)))).toBe(true);
       expect(r.days.some((d) => d.prices.some((p) => p !== null))).toBe(true);
-      expect(r.end.stars).toHaveLength(3);
+      expect(r.end.stars).toBeUndefined();
       const raw = JSON.stringify(r);
       expect(raw).not.toContain('Secret Name');
       expect(raw).not.toContain(h.room.d.code);

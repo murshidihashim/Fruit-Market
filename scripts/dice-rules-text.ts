@@ -3,11 +3,11 @@
 // Run:  npx vite-node scripts/dice-rules-text.ts        (or with check=on: fail when the file is out of date)
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
-  DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOURS, FAVOUR_HAND_LIMIT, CHARMER_DAILY_FAVOURS, FRUIT, FRUITS, MAX_UPGRADES,
+  DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, MAX_UPGRADES,
   NO_MANGO_DAYS, ORDER_CARDS, ORDER_LEAD, STAGE_WORD, TRAITS, UPGRADES, orderQty, prefOf, stageAt, type FruitId,
 } from '../src/engine/data';
 import { CUSTOMER_LOOKS } from '../src/engine/data';
-import { DICE_RULES, DICE_VERSION, cardVp, customerCards, diceFavourOut, upgradeCost, type GameConfig } from '../src/engine/game';
+import { DICE_RULES, DICE_VERSION, customerCards, diceFavourOut, upgradeCost, type GameConfig } from '../src/engine/game';
 import { DICE_AI } from '../src/engine/ai';
 import { RULES_VERSION } from '../src/net/protocol';
 import pkg from '../package.json';
@@ -54,7 +54,7 @@ const cheapest = (f: FruitId) => Math.min(...cards.flatMap((c) => c.wants.filter
 const arrives = (f: FruitId) => FRUIT[f].ripe.length + (f === 'mango' ? 2 : 0);
 
 out.push('FRUIT MARKET: DICE MARKET, THE COMPLETE RULES');
-out.push(wrap(`Game version ${pkg.version} with the rules of PLAN-153 (Dice Market version ${DICE_VERSION}; the standard game's rules version stays ${RULES_VERSION}). ` +
+out.push(wrap(`Game version ${pkg.version} with the rules of PLAN-169 (Dice Market version ${DICE_VERSION}; the standard game's rules version stays ${RULES_VERSION}). ` +
   'Made by scripts/dice-rules-text.ts from the game\'s own code: every number and card below is what the app plays. The standard game (online, ' +
   'Daily market, Market League) has its own rules in RULES.md.'));
 out.push('', 'Game design by Murshidi bin Md Hashim.');
@@ -63,14 +63,14 @@ h1('1. The game in one paragraph');
 p(`2 to 6 fruit stalls compete for ${7} days. Every day each stall buys fruit at the Wholesale Market, where every piece is a die ` +
   'whose number is the days it has left. Customers come to the market wanting certain fruits; stalls put their dice on the customers they ' +
   'want to serve, then each sets one secret price per fruit. Customers buy the dice at the lowest price first. The stall that sold the most ' +
-  'dice to a customer whose order is filled keeps that customer\'s card and its stars. Twice a game a big standing order is put up for ' +
-  `secret bidding. At the end every whole $${R.cashPerStar} left is one more star. Most stars wins.`);
+  'dice to a customer whose order is filled keeps that customer\'s card and draws a favour card. Twice a game a big standing order is put up ' +
+  'for secret bidding. The stall with the most cash at the end wins.');
 
 h1('2. Goal and end of the game');
 li('The game lasts 7 days and ends after the rush and evening of Day 7.');
-li('Score = the stars on the customer cards and standing-order cards you kept, plus 1 star for every whole $' + R.cashPerStar + ' of cash you have left at the end.');
-li(`Level on stars: the most cash left over after that (the dollars under $${R.cashPerStar}) wins. Still level: the win is shared.`);
-li('Dice left on your rack at the end are worth nothing. Upgrades are worth nothing at the end. Cash counts only at the end.');
+li('The winner is the stall with the most cash at the end of Day 7. Level on cash: the win is shared.');
+li('There are no stars in this mode: customer cards and standing orders print none, and cash is never turned into stars.');
+li('Dice left on your rack at the end are worth nothing. Upgrades are worth nothing at the end.');
 end();
 
 h1('3. Set-up');
@@ -93,7 +93,7 @@ out.push(table(['Fruit', 'Arrives showing', 'Fresh', 'Okay', 'Soft', 'Green (can
 })), '');
 li('Fresh is 3 or more, Okay is 2, Soft is 1. A mango arrives Green and needs two nights before it can be sold.');
 li(`A rack holds ${R.rack} dice (${R.handcartRack} with a Handcart).`);
-li('Hidden racks: your rack is yours to see. The other stalls see only how many dice it holds. Everyone sees the Wholesale Market, every purchase as it is made, every stall\'s cash, stars, perk and upgrades, and every die once it is placed on a customer. In Pass & Play the phone covers the rack of the person whose turn it is until they tap it.');
+li('Hidden racks: your rack is yours to see. The other stalls see only how many dice it holds. Everyone sees the Wholesale Market, every purchase as it is made, every stall\'s cash, perk and upgrades, and every die once it is placed on a customer. In Pass & Play the phone covers the rack of the person whose turn it is until they tap it.');
 end();
 
 h1('5. A day, step by step');
@@ -109,7 +109,7 @@ end();
 h2('5.2 Buying');
 li(`In buying order each stall takes one whole turn and may buy up to ${R.buy} dice (${R.handcartBuy} with a Handcart, 1 more with Big Basket) while it has rack space and cash.`);
 li('Everything bought is public. Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load (exception: Lorry Breakdown).');
-li(`Today's walk-in customers lie face down while stalls buy. A card back shows which fruits the card wants, not how many, how fresh, the price or the stars. They turn face up when buying ends. A walk-in you were shown (Sharp Ears, Gossip, Scout) stays face up for you.`);
+li(`Today's walk-in customers lie face down while stalls buy. A card back shows which fruits the card wants, not how many, how fresh or the price. They turn face up when buying ends. A walk-in you were shown (Sharp Ears, Gossip, Scout) stays face up for you.`);
 li('Favour cards Free Fruit, Fridge and Scout are played in your buying turn.');
 end();
 h2('5.3 Offer');
@@ -122,7 +122,7 @@ h2('5.4 Price');
 li('Every stall with at least one die placed sets, in secret, ONE whole-dollar price for each fruit kind it placed today, and for no other. The same price holds for every customer it offered that fruit to.');
 li(`A price is at least $${R.minAsk} and at most the highest price, among the customers it placed that fruit on, that a card pays today for one die of it (the event's change included; a guest's price is fixed).`);
 li('When every price is in, all are turned over together. No changes after that.');
-li('Too dear: a customer never pays more than their own card\'s price for a die. A stall\'s dice of a fruit priced above what a customer pays are not bought by that customer and go back to the rack.');
+li('Too pricey: a customer never pays more than their own card\'s price for a die. A stall\'s dice of a fruit priced above what a customer pays are not bought by that customer and go back to the rack.');
 end();
 h2('5.5 Rush');
 li('The customers are settled one at a time, in row order (the regular, the walk-ins in the order they were drawn, then a guest; a standing order due today last).');
@@ -133,10 +133,10 @@ li('the Haggler perk;', '   3.');
 li('the earlier place in today\'s buying order.', '   4.');
 li('Each die bought leaves its stall\'s rack and pays that stall its own price. Juice Bar: +$' + R.juiceTip + ' for each Okay or Soft die sold. Premium Display: +$' + R.premiumAsk + ' for the first Fresh die each customer buys from you (never from a guest). Both are paid on top and are not part of the price the customer compares.');
 li('Every die not bought goes back to its stall\'s rack (and still ages tonight).');
-li('The card: if the dice bought fill every piece on the card, the stall that sold the MOST dice to that customer keeps the card and its stars (and the Tip Jar tip and a favour card). Level on dice sold: the higher total of the numbers on the dice it sold; then the lower total it was paid; then the LATER place in today\'s buying order.');
-li('A card not filled in full pays each die sold and gives no stars; it is discarded.');
+li('The card: if the dice bought fill every piece on the card, the stall that sold the MOST dice to that customer keeps the card and draws 1 favour card (and the Tip Jar tip). Level on dice sold: the higher total of the numbers on the dice it sold; then the lower total it was paid; then the LATER place in today\'s buying order.');
+li('A card not filled in full pays cash for each die sold and nothing more; it is discarded.');
 end();
-p('Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4 and a 3 and priced watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. The customer takes Kiki\'s two 2s (the cheapest), then Raj\'s 4. Kiki is paid $8, Raj $5; Rosa\'s dice go back. Kiki sold the most, so she keeps the card and its stars.');
+p('Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4 and a 3 and priced watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. The customer takes Kiki\'s two 2s (the cheapest), then Raj\'s 4. Kiki is paid $8, Raj $5; Rosa\'s dice go back. Kiki sold the most, so she keeps the card and draws a favour card.');
 h2('5.6 Evening and night');
 li('Evening: play evening favour cards (Gossip, Priority). On the evenings of Day 3 and Day 6 each stall may build one upgrade (section 11). Shade Cloth names tonight\'s fruit. Sharp Ears looks at tomorrow\'s walk-ins.');
 li('Night: every die drops by one (Heatwave: two; Monsoon: none). Green mangoes ripen after two nights (one with a Ripening Room). Dice at the market are taken away.');
@@ -160,26 +160,23 @@ li(`Customers a day, before events: ${[2, 3, 4, 5, 6].map((n) => `${n - (n >= R.
 li(`Events add or remove walk-ins scaled per 3 stalls (round up). The row never holds more than the number of stalls plus ${R.rowExtra}; a guest joins the end even then.`);
 li(`The first ${NO_MANGO_DAYS} days have no customer who wants a mango (every mango arrives Green).`);
 li('Freshness: Premium customers take Fresh dice only; Everyday take Fresh or Okay; Bargain take any die.');
-li(`Stars on a card: ${R.vp.base} to start; +${R.vp.big} for a big order (four or more pieces, or three of one kind); +${R.vp.mangoes} for two or more mangoes; +${R.vp.fresh} for a Premium card; never more than ${R.vp.max}. Guests: ${Object.entries(R.cardVp).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
 li(`Prices: every card pays the mode's own price for each die (blueberry $${cheapest('blueberry')} to $${dearest('blueberry')}, watermelon $${cheapest('watermelon')} to $${dearest('watermelon')}, apple $${cheapest('apple')} to $${dearest('apple')}, mango $${cheapest('mango')} to $${dearest('mango')}). A guest pays a fixed ${byFruit(R.guestPay)} for each die.`);
 li('A card a stall has won never comes back; the others are shuffled again when the deck runs out. If no card is left, the day has fewer customers.');
 end();
 p(`The ${cards.length} customer cards (card name as the player sees it, then the code name; price per die in this mode):`);
 const tiers = { premium: 'Premium (Fresh only)', everyday: 'Everyday (Fresh/Okay)', bargain: 'Bargain (any)' } as const;
-out.push(table(['Customer', 'Code', 'Wants', 'Freshness', 'Stars'], DICE_CUSTOMER_CARDS.map((c, i) => [
+out.push(table(['Customer', 'Code', 'Wants', 'Freshness'], DICE_CUSTOMER_CARDS.map((c, i) => [
   CUSTOMER_LOOKS[c.name]?.title ?? c.name, c.name,
   cards[i].wants.map((w) => `${w.qty} ${lower(w.fruit)} at $${w.max}`).join(' + '),
-  tiers[prefOf(c.name)], cardVp(R, c),
+  tiers[prefOf(c.name)],
 ])), '');
-const counts = [1, 2, 3].map((v) => DICE_CUSTOMER_CARDS.filter((c) => cardVp(R, c) === v).length);
-p(`Stars in the deck: ${counts[0]} cards of 1 star, ${counts[1]} of 2, ${counts[2]} of 3.`);
 
 h1('8. Who buys first, and other ties');
 li('Buying order: section 5.1, step 6.');
 li('A die in the rush: lowest price, then highest number, then Haggler, then earlier buyer (section 5.5).');
 li('A customer card: most dice sold, then higher total of numbers sold, then lower total paid, then the LATER buyer.');
-li('A standing-order bid: the stall with fewer stars, then the earlier buyer.');
-li('The game: most stars, then the most cash left over under $' + R.cashPerStar + ', then shared.');
+li('A standing-order bid: the stall with less cash, then the earlier buyer.');
+li('The game: most cash at the end of Day 7, then shared.');
 end();
 
 h1('9. Market Days and standing orders');
@@ -188,14 +185,14 @@ li(`It wants dice of one fruit, Fresh or Okay: ${[2, 3, 4, 5, 6].map((n) => `${o
 li(`It is due ${ORDER_LEAD} days later, or on the last day if that comes first: Day 3's order is due on Day 5, Day 6's on Day 7.`);
 li('A mango order is passed over (put under the deck, the next card turned) on Day 6, because a Green mango needs two nights, and whenever today\'s lorry brings fewer mangoes than the order wants.');
 end();
-out.push(table(['Order', 'Cards', 'Highest bid a die', 'Dearest customer card', 'Stake', 'Stars'], FRUITS.map((f) => [
-  NAME[f], ORDER_CARDS.filter((o) => o.fruit === f).map((o) => o.name).join(', '), `$${R.orderCeiling[f]}`, `$${dearest(f)}`, `$${R.orderStake[f]}`, R.orderVp[f],
+out.push(table(['Order', 'Cards', 'Highest bid a die', 'Dearest customer card', 'Stake'], FRUITS.map((f) => [
+  NAME[f], ORDER_CARDS.filter((o) => o.fruit === f).map((o) => o.name).join(', '), `$${R.orderCeiling[f]}`, `$${dearest(f)}`, `$${R.orderStake[f]}`,
 ])), '');
 p(`The highest bid is $3 above the dearest customer card for the fruit (and above a guest), so winning an order can pay more for a die than any customer (PLAN-153).`);
 li('Bid: before anyone buys, every stall with the stake in cash names in secret a whole-dollar price for one die, from $1 to the highest bid, or passes. A stall without the stake has passed (cash is public). Who is bidding and who has passed is public; prices are secret. A stall may change its bid while another is still deciding.');
-li('The lowest bid wins. Level bids: the stall with fewer stars, then the earlier place in today\'s buying order. The winner puts the stake down at once. Then every bid is shown. If nobody bids, the order is gone.');
+li('The lowest bid wins. Level bids: the stall with less cash, then the earlier place in today\'s buying order. The winner puts the stake down at once. Then every bid is shown. If nobody bids, the order is gone.');
 li('Deliver: on the due day the order is one more card at the end of the row, extra to the customers. Only its holder may place dice on it, in its Offer turn: ripe Fresh or Okay dice of its fruit, never more than it wants. Order dice get no price in the Price step and no rival can take the order.');
-li('Settle (after the last customer): each die delivered is paid the winning bid, whatever the day\'s event; no Juice Bar tip and no Premium Display bonus. Every die the order wanted: the stake comes back and the holder keeps the order card with its stars (no Tip Jar, no favour card). Fewer, or none: cash for the dice delivered, no stars, and the stake is lost.');
+li(`Settle (after the last customer): each die delivered is paid the winning bid, whatever the day's event; no Juice Bar tip and no Premium Display bonus. Every die the order wanted: the stake comes back and the holder draws ${R.orderFavours} favour card (no Tip Jar). Fewer, or none: cash for the dice delivered, no favour card, and the stake is lost.`);
 end();
 
 h1('10. Event cards');
@@ -218,7 +215,7 @@ for (const e of EVENT_CARDS) {
   if (e.extra) {
     const g = e.extra;
     const fresh = prefOf(g.name) === 'premium' ? 'Fresh only' : 'Fresh or Okay';
-    text = text.replace(/Guest:.*$/, `Guest: the ${g.name} wants ${g.wants.map((w) => `${w.qty} ${lower(w.fruit)}${w.qty > 1 ? (w.fruit === 'mango' ? 'es' : 's') : ''}`).join(', ')}, ${fresh}, and pays ${g.wants.map((w) => `$${R.guestPay[w.fruit]} ${w.fruit === 'apple' ? 'an' : 'a'} ${lower(w.fruit)}`).join(', ')} (${R.cardVp[g.name]} star${R.cardVp[g.name] === 1 ? '' : 's'}).`);
+    text = text.replace(/Guest:.*$/, `Guest: the ${g.name} wants ${g.wants.map((w) => `${w.qty} ${lower(w.fruit)}${w.qty > 1 ? (w.fruit === 'mango' ? 'es' : 's') : ''}`).join(', ')}, ${fresh}, and pays ${g.wants.map((w) => `$${R.guestPay[w.fruit]} ${w.fruit === 'apple' ? 'an' : 'a'} ${lower(w.fruit)}`).join(', ')}.`);
   }
   text = text.replace(/The row still holds 5 customers at most\./, `The row still holds at most the number of stalls plus ${R.rowExtra}.`).replace(/pieces?/g, (m) => (m === 'piece' ? 'die' : 'dice')).replace(/blueberrys/g, 'blueberries');
   out.push(wrap(text, `  ${e.icon} ${e.title}: `, '      '));
@@ -244,7 +241,7 @@ const perk: Record<string, string> = {
   haggler: 'Wins the third tie-break in the rush: a level price and a level number.',
   basket: 'Buy 1 extra die each day.',
   bargain: 'Your first die each day costs $1 less (never below $1).',
-  charmer: `Start with ${R.charmerStart} favour cards. Hold up to ${FAVOUR_HAND_LIMIT + 1}. Earn up to ${CHARMER_DAILY_FAVOURS} a day.`,
+  charmer: `Start with ${R.charmerStart} favour cards.`,
   favourite: `$${R.tipJar} for each whole customer card you fill (keep).`,
   nestegg: `Start with $${R.nestEgg} more. Buy first on Day 3 (a Priority card goes ahead).`,
   keeper: TRAITS.keeper.text.replace('pieces', 'dice'),
@@ -256,7 +253,8 @@ end();
 h1('13. Favour cards');
 const outCards = diceFavourOut(R);
 li(`A deck of ${FAVOUR_DECK_SIZE()}: 2 each of ${Object.values(FAVOURS).filter((f) => !outCards.includes(f.id)).map((f) => f.title).join(', ')}. ${outCards.map((f) => FAVOURS[f].title).join(', ')} ${outCards.length === 1 ? 'is' : 'are'} out of this mode.`);
-li(`Draw one when you keep a whole customer card: at most 1 a day (Charmer ${CHARMER_DAILY_FAVOURS}); a hand holds at most ${FAVOUR_HAND_LIMIT} (Charmer ${FAVOUR_HAND_LIMIT + 1}).`);
+li(`Draw 1 when you keep a whole customer card, and ${R.orderFavours} when you deliver a standing order in full. There is no daily limit and no hand limit.`);
+li('When the favour deck runs out, the played cards (those not in any hand) are shuffled back in.');
 li('A hand is secret: the other stalls see how many cards a stall holds and that it drew one, never which, until a card is played.');
 end();
 const when: Record<string, string> = { buy: 'Your buying turn', evening: 'Evening', tie: 'After prices' };
@@ -275,7 +273,6 @@ h1('15. Numbers at a glance');
 out.push(table(['Setting', 'Value'], [
   ['Days', 7],
   ['Starting cash by Day 1 buying place', R.seatCash.map((c) => `$${c}`).join(', ')],
-  ['Cash per end star', `$${R.cashPerStar}`],
   ['Morning top-up', `to $${R.topUp}`],
   ['Dice bought a day', `${R.buy} (Handcart ${R.handcartBuy}, Big Basket +1)`],
   ['Rack', `${R.rack} (Handcart ${R.handcartRack})`],
@@ -284,7 +281,6 @@ out.push(table(['Setting', 'Value'], [
   ['Guest prices', byFruit(R.guestPay)],
   ['Standing order highest bid', byFruit(R.orderCeiling)],
   ['Standing order stake', byFruit(R.orderStake)],
-  ['Standing order stars', byFruit(R.orderVp, false)],
   ['Lorry extra dice', byFruit(R.supplyShift, false)],
   ['Juice Bar tip / Tip Jar / Pasar Malam hawker', `$${R.juiceTip} / $${R.tipJar} / $${R.hawker}`],
 ]), '');

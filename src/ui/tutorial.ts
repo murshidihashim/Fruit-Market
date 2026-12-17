@@ -38,10 +38,10 @@ export const DICE_TIPS: Tip[] = [
     : 'Tap a die on your rack, then a tray that lights up under a customer. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
   { id: `${DICE}bid`, title: 'Secret prices', text: 'Set one price for each fruit you offered. It is the same for every customer, and each customer\'s total is worked out for you. Price a fruit above what a card pays and those dice come back unsold. Rivals see your prices only at the rush.' },
   { id: `${DICE}reveal`, title: 'The rush', text: DICE_RULES.selling === 'pooled'
-    ? `Each customer buys from every stall: ${DICE_RULES.pooledOrder === 'price' ? 'the dice at the lowest price first, then the freshest' : 'the freshest dice first, then the lowest price'}. Each die pays its own stall. When the card is filled, the stall that sold the most dice keeps it, with its stars. Dice not bought go back to their rack.`
-    : 'Each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. Fill the whole card and you keep it, with its stars. Dice that lose go back to their rack.' },
+    ? `Each customer buys from every stall: ${DICE_RULES.pooledOrder === 'price' ? 'the dice at the lowest price first, then the freshest' : 'the freshest dice first, then the lowest price'}. Each die pays its own stall. When the card is filled, the stall that sold the most dice keeps it and draws a favour card. Dice not bought go back to their rack.`
+    : 'Each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. Fill the whole card and you keep it, with a favour card. Dice that lose go back to their rack.' },
   { id: `${DICE}evening`, title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
-  { id: `${DICE}day2`, title: 'From Day 2', text: `From now on the poorest stall buys first, then the others clockwise. The most stars after the last day wins.${DICE_RULES.cashPerStar > 0 ? ` Every $${DICE_RULES.cashPerStar} you have left then is 1 more star.` : ' Level on stars, the most cash.'}` },
+  { id: `${DICE}day2`, title: 'From Day 2', text: `From now on the poorest stall buys first, then the others clockwise. When the last day ends, the most cash wins.${DICE_RULES.stars ? (DICE_RULES.cashPerStar > 0 ? ` Every $${DICE_RULES.cashPerStar} you have left then is 1 more star.` : ' Level on stars, the most cash.') : ' Level on cash: the win is shared.'}` },
 ];
 
 function load(): string[] {
@@ -94,7 +94,7 @@ export function diceDay2Tip(marketDays: boolean): string {
   if (!marketDays) return base;
   const md = diceMarketDays();
   const days = md.map((m) => `Day ${m.day}`).join(' and ');
-  return base.replace('The most stars', `${days} ${md.length === 1 ? 'is a Market Day' : 'are Market Days'}: bid in secret for a standing order, then deliver it on its due day for cash and stars. The most stars`);
+  return base.replace('When the last day ends', `${days} ${md.length === 1 ? 'is a Market Day' : 'are Market Days'}: bid in secret for a standing order, then deliver it on its due day for cash and a favour card. When the last day ends`);
 }
 
 /** The mark a phone kept once it had played the guided first sale to the bell (PLAN-113; the owner removed the guided

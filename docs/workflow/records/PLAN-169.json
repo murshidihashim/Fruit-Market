@@ -1,0 +1,82 @@
+{
+  "id": "PLAN-169",
+  "title": "Dice Market without stars: most cash wins, filled orders give favour cards",
+  "problem": "The owner wants the star concept out of the Dice Market. A filled customer card or a delivered standing order should give a favour card instead of stars.",
+  "scope": [
+    "Rules: no stars anywhere in the Dice Market. The winner is the stall with the most cash at the end of Day 7; level on cash, the win is shared",
+    "A filled customer card gives its keeper 1 favour card (the Tip Jar tip stays); a delivered standing order gives 1 favour card and its stake back",
+    "No daily limit and no hand limit on favour cards; when the deck is empty, the played cards are shuffled into a new deck",
+    "Ties that used stars (a standing-order bid) use cash instead: the stall with less cash wins the tie, then the earlier buyer",
+    "Charmer: keeps its extra starting cards; its daily and hand extras go, as there are no limits",
+    "Computer players value a card by its cash and its favour card; the three levels stay in order (simulated)",
+    "Screens: no stars on cards, standings, results, the Dice home record, How to play and the rules text; match records stop recording stars",
+    "Rules version bump: Dice games saved under the old rules start again; online players must update",
+    "Tests"
+  ],
+  "exclusions": [
+    "The Classic game and its League and campaign progress stars",
+    "Card prices, dice costs and the rest of the balance (unless the simulation shows the levels out of order: then a new plan)",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Engine tests: cash decides the winner; favour cards for filled cards and delivered orders, no caps; old fingerprints kept",
+      "result": "PASS",
+      "evidence": "tests/dice-plan169.test.ts (5 tests): cash winner, shared win, one favour card per whole card and full order, more than one a day, past the old hand limit, level bid to less cash, DICE_BEFORE_169 restores stars; old fingerprint tests still match with DICE_BEFORE_169 (REP-198)"
+    },
+    {
+      "id": "T2",
+      "text": "Simulation: Hard above Normal above Easy; favour deck behaviour",
+      "result": "PASS",
+      "evidence": "4 stalls, 300 games, all switches on: Hard 34.8% vs Normal 21.7% a seat; Normal 54% vs Easy 15.3% a seat; Hard 55.5% vs Easy 14.8% a seat (with stars: Hard 41.2% vs Normal 19.6%) (REP-198)"
+    },
+    {
+      "id": "T3",
+      "text": "No star left on any Dice screen (browser check)",
+      "result": "PASS",
+      "evidence": "Browser 390x844, six moments of one game (order bid, Day 2/5/7 rush, Day 5 offer, results): 0 star words, 0 star icons, favour marks shown, no page errors; one cut-off label shortened (REP-198 pictures)"
+    },
+    {
+      "id": "T4",
+      "text": "npm run verify and the browser suite",
+      "result": "FAIL",
+      "evidence": "npm run verify PASS (2,014 tests). Browser suite: every part PASS (Dice home, solo, League, one phone, online with a leaver, reconnect, quick match, leaks 0) except the speed budget (266 and 223 ms > 200), which the live 1.52.1 build also fails on this machine (248 and 220 ms; the check plays Classic only). CI decides before merge"
+    },
+    {
+      "id": "T5",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-16: \"remove the star concept from the game, completed/fulfilled order will only give out favour cards instead\"; answers: winner \"Most cash\", favour cards \"1 each, no daily cap and no hand cap\", stake \"Yes, stake back\".",
+    "date": "2026-12-16"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1)",
+  "reports": [
+    "REP-198"
+  ],
+  "decisions": [
+    "DEC-177"
+  ],
+  "changes": {
+    "added": [
+      "A favour-card mark where stars used to be"
+    ],
+    "changed": [
+      "The Dice Market has no stars: the most cash wins, and filled orders give favour cards"
+    ],
+    "fixed": [],
+    "removed": [
+      "Stars in the Dice Market"
+    ]
+  },
+  "playerNotes": [
+    "No more stars: the richest stall wins. Every order you fill gives you a favour card"
+  ],
+  "release": "1.53.0"
+}

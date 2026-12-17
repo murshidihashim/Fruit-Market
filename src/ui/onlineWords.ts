@@ -75,6 +75,6 @@ export function pickState(x: PublicSeat): string {
 
 /** PLAN-167: the Dice Market's private room: its title and the line under it. */
 export const DICE_ROOM = 'Play with friends';
-export const DICE_ROOM_LINE = 'A Dice Market room · 7 days · most stars wins';
+export const DICE_ROOM_LINE = 'A Dice Market room · 7 days · most cash wins';
 /** PLAN-167: what a Dice Market room's lobby says of the game in place of the length choice. */
-export const DICE_ROOM_GAME = 'Dice Market · 7 days · most stars wins. Computers fill the stalls the host adds them to.';
+export const DICE_ROOM_GAME = 'Dice Market · 7 days · most cash wins. Computers fill the stalls the host adds them to.';

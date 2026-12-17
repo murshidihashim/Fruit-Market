@@ -79,7 +79,7 @@ export function FavourPopView({ s, actor, idx, onPlay, onClose }: { s: GameState
   const why = canPlayFavour(s, actor, idx);
   return (
     <div class="cd-pop-in" onClick={(e) => e.stopPropagation()}>
-      <FavourCard id={id} hold={handLimit(s.players[actor])} eager />
+      <FavourCard id={id} hold={handLimit(s.players[actor], s.config)} eager />
       {why && <p class="cd-pop-why">{why}</p>}
       {/* Rules 19: a Priority card played after one from a stall earlier in today's line-up goes back to the hand. */}
       {!why && id === 'priority' && priorityWouldReturn(s, actor) && <p class="cd-pop-why">{priorityNote(s, actor)}</p>}

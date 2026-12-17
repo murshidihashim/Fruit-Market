@@ -499,7 +499,7 @@ export function EveningPanel({ s, p, onCard, onShade, pick = null, onPick, onOpe
       {pl.trait === 'keeper' && onShade && <ShadePick s={s} p={p} onShade={onShade} />}
       {(pl.favours.length > 0 || first) && (
         <section class="ev-sec">
-          <div class="ev-lab"><b class="tk-label">Your favours</b><span>{pl.favours.length} of {handLimit(pl)} held</span></div>
+          <div class="ev-lab"><b class="tk-label">Your favours</b><span>{Number.isFinite(handLimit(pl, s.config)) ? `${pl.favours.length} of ${handLimit(pl, s.config)} held` : `${pl.favours.length} held`}</span></div>
           <FavourRow s={s} p={p} phase="evening" onCard={onCard} />
           {first && <p class="ev-hint" role="status">{first}</p>}
         </section>

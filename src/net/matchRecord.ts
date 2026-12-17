@@ -10,7 +10,7 @@ import {
   CHARACTER_TRAIT, CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUITS, ORDER_CARDS, TRAITS, UPGRADES, FAVOURS,
   type FruitId,
 } from '../engine/data';
-import { diceOn, fruitAskOf, ranking, starsOf, type Action, type GameConfig, type GameState } from '../engine/game';
+import { diceOn, fruitAskOf, ranking, starsOf, starsOn, type Action, type GameConfig, type GameState } from '../engine/game';
 import { AI_VERSION, RULES_VERSION } from './protocol';
 
 export const RECORD_VERSION = 1;
@@ -133,7 +133,8 @@ function diceDay(s: GameState): Pick<DaySheet, 'crate' | 'prices' | 'rush' | 'st
       return row.length ? row : null;
     }),
     rush: (s.results?.rush ?? []).map((c) => [c.name, c.vp, c.offers.map((o) => [o.player, o.count, o.ask, o.sold ? o.sold.length : o.won ? o.count : 0] as [number, number, number, number])]),
-    stars: seats.map((p) => starsOf(s, p)),
+    // PLAN-169: a game without stars records none
+    ...(starsOn(s.config) ? { stars: seats.map((p) => starsOf(s, p)) } : {}),
   };
 }
 
@@ -141,7 +142,7 @@ function diceDay(s: GameState): Pick<DaySheet, 'crate' | 'prices' | 'rush' | 'st
 export function endOf(s: GameState, seat?: number): RecordEnd {
   return {
     over: s.phase === 'over', day: s.day, phase: s.phase, cash: s.players.map((p) => p.cash), sold: s.players.map((p) => p.stats.sold),
-    ...(diceOn(s.config) ? { stars: s.players.map((_, p) => starsOf(s, p)) } : {}),
+    ...(starsOn(s.config) ? { stars: s.players.map((_, p) => starsOf(s, p)) } : {}),
     ...(seat !== undefined && seat >= 0 ? { rank: ranking(s).indexOf(seat) + 1 } : {}),
   };
 }

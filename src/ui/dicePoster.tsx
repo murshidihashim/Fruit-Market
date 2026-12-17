@@ -16,11 +16,11 @@ import { byLane, prefClass } from './cards';
 import { GUEST_EVENT, customerArt, customerFocus, focusCss, guestArt, guestFocus } from './deckArt';
 import { PREF_DIE, PREF_DIE_WORDS } from './diceMode';
 import { FruitSvg } from './fruitIcons';
-import { VpStars, gemSides } from './gem';
+import { gemSides } from './gem';
+import { DiceReward, rewardWords } from './diceReward';
 import { C } from './palette';
 import './dicePoster.css';
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const fruitWord = (f: FruitId, n: number) => (n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase();
 
 /** One fruit on a poster: how many pieces, and what the card pays for one today. */
@@ -85,7 +85,7 @@ export function posterLabel(s: GameState, c: Customer): string {
   const lines = posterLines(s, c);
   const vp = posterStars(s, c);
   const guest = !!GUEST_EVENT[c.name] || !!c.guest;
-  return `${lookOf(c.name).title}${guest ? ', guest' : ''}. ${plural(vp, 'star')} for the whole card. Wants ${lines.map((l) => `${l.qty} ${fruitWord(l.fruit, l.qty)} at $${l.price} each`).join(' and ')}. ${PREF_DIE_WORDS[prefFor(c)]}`;
+  return `${lookOf(c.name).title}${guest ? ', guest' : ''}. ${rewardWords(s, vp)} for the whole card. Wants ${lines.map((l) => `${l.qty} ${fruitWord(l.fruit, l.qty)} at $${l.price} each`).join(' and ')}. ${PREF_DIE_WORDS[prefFor(c)]}`;
 }
 
 /**
@@ -126,7 +126,7 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
           </span>
         ))}
       </span>
-      <span class="dp-ft"><b title={PREF_INFO[pref].text}>{PREF_DIE[pref]}</b><i class="dp-stars"><VpStars n={vp} /></i></span>
+      <span class="dp-ft"><b title={PREF_INFO[pref].text}>{PREF_DIE[pref]}</b><i class="dp-stars"><DiceReward s={s} vp={vp} /></i></span>
     </>
   );
   const cls = `dp-card ${prefClass(pref)} ${guest ? 'guest' : ''} ${state}`;

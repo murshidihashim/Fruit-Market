@@ -88,3 +88,66 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/buy
 
 Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/evening-extract.ts`
 (the editor itself is `scripts/evening-editor.html`).
+
+# Rush animation (from Lock prices until the day's standings)
+
+- `rush-animation.html`: the rush of Day 5 (owner, 2026-12-16: "extract the animation during the rush phase, i want
+  to improve this"), version 1.52.1 plus the no-stars changes waiting to be published (PLAN-169), phone size. On the
+  Price step you have priced one blueberry for Rara Jenab and have three watermelons on your standing order; Lock
+  prices is tapped. "Waiting for Uncle Benny, Ah Chen" while the computers price; every price is turned over (the price
+  table, and each stall's dice and price under each customer); the customers are settled one at a time with a ring round
+  the card (Rara Jenab buys from Ah Chen, cash only; Devi Bloom had no offers; the Hotel Chef buys a whole card from
+  Uncle Benny, +1 favour card); your standing order is settled last (+$30, the $3 stake back, +1 favour card) and your
+  cash counts up from $11 to $44; then the day's standings and Continue to the evening. The screens are copied from the
+  game; the moves between them use the game's own timings (`DICE_RUSH` in `src/ui/game/diceRush.ts`, the result's pop,
+  the cash count). **Replay** plays it (tapping the copied Lock prices plays it too; Settle all goes to the end),
+  **Watch slowly** plays it four times slower, **Edit** changes timings and choices (each start value is the game's
+  today; the panel shows the total time against the game's 6.6 seconds), **Copy my settings** copies them to send back.
+  Choices to try: how the prices are turned over (at once, flipped together, stall by stall, one by one), how the
+  offers appear, how the customer being settled stands out (ring, lift, the others dimmed), how the result arrives
+  (pop, slide, fade, stamp), the losers' tags one after another, a coin flying to your cash, how the standings arrive.
+  Changing the real game still needs an approved plan.
+- Seen while recording: for one frame at the start of the rush (about 0.9 s after the tap) the game shows the finished
+  day before the rush begins. It is a small flicker in the game today; it is not in the copy.
+- Then (owner, 2026-12-16: "theres no need for the \"settling now\" text box, just lify the text box, make the speed
+  even so that its easier for us humans to understand what is happening"): new start values. The "Settling now" label
+  is gone; the box under the card being settled lifts (6 px, with a soft shadow), the ring stays; every customer and
+  the standing order stay the same time (1.3 s each, so Devi Bloom, who had no offers, no longer flashes past). The
+  rush now takes about 7.5 s against the game's 6.6 s. Edit · the label (none, shown), the customer being settled (six
+  ways, the game's included), how far the box lifts, the pace (even, or the game's).
+- The losing tags (why a stall's dice went back, `LOST_TAG` in `src/ui/diceSell.tsx`). In the Dice Market today a
+  customer takes dice one by one from every stall (since PLAN-150): the cheapest first, then the freshest, then the
+  Haggler, then the earlier buyer. So a losing stall sees Higher price (short: Dearer), Less fresh (Staler), Haggler or
+  Later buyer (Later); and Too dear (Dear) when none of its dice is cheap enough for the customer. A sixth tag, Fewer
+  dice (Fewer), belongs to the older rule where one stall sold the whole card (the stall offering more dice won); it
+  cannot show in the Dice Market today.
+- `rush-current.mp4`: how the game plays it today (about 9 seconds, from just before the tap).
+- `rush-new.mp4`: `rush-animation.html` playing with the owner's start values (no label, the box lifts, even pace),
+  recorded 2026-12-17 for the owner to watch on a phone (about 11 seconds).
+
+Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/rush-extract.ts`
+(the editor itself is `scripts/rush-editor.html`).
+
+## Rush examples: one customer buying from three stalls
+
+Owner, 2026-12-17: "i need examples when customer buys from 3 separate stalls". Three real games (you against an Easy
+and a Normal computer, the computers also choosing your prices), played in the built game (1.52.1 plus PLAN-169) and
+recorded at phone size. In `rush-3stalls/`: a video of each rush (the game today) and a picture of the settled day as
+the game shows it today (left) and with the owner's tray (right; see below).
+
+| Files | Day, customer | Who sold |
+|---|---|---|
+| `ex-seed2.mp4`, `ex-seed2-compare.png` | Day 1, Pastry Joyce (game seed 2) | Ah Chen 2 dice and keeps the card; Uncle Benny 1 (1 back); you 1 (1 back) |
+| `ex-seed1.mp4`, `ex-seed1-compare.png` | Day 5, Firefighter Osman (seed 1) | Ah Chen 2 and keeps the card; Uncle Benny 1 (3 back); you 1 (2 back) |
+| `ex-seed3.mp4`, `ex-seed3-compare.png` | Day 2, Grandpa Tan (seed 3) | 1 each; Uncle Benny keeps the card; Ah Chen 1 back |
+
+Seen: the stall keeping the card gets the SOLD box and Whole card; the other two get a small "+$" row each. A stall
+that sold some dice but had others sent back gets no tag saying why its other dice went back. In these 60 games a
+customer bought from all three stalls about once a game.
+
+Then (owner, 2026-12-17: "put the "whole card", "all delivered" & "cash only no card" at the bottom of the tray, and
+words should be simplified to "+1 Favour Card" and "No Favour Card"" and "only the main player is indicated "sold""):
+`scripts/rush-tray-preview.js` puts the owner's tray over copies of the game's screens. Every stall that sold gets the
+SOLD box (one line each when the tray is full; yours outlined). The foot of the tray says "+1 Favour Card" with the face
+of the stall that gets it, or "No Favour Card". It is the start value of `rush-animation.html` (Edit · The tray brings
+back the game's way) and the right half of each `-compare.png`. Planned for the game as PLAN-170 (REP-200).

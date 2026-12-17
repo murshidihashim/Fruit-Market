@@ -215,6 +215,8 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  10: PLAN-169 (no stars: the most cash wins; a filled card or a delivered standing order gives a favour card, with no
+ *  daily or hand limit).
  *  9: PLAN-153 (a standing order's highest bid is $3 above the dearest customer card for its fruit).
  *  8: PLAN-152 (a customer takes the cheapest dice first, then the freshest).
  *  7: PLAN-151 (customer cards and guests pay $2 more a die; one customer fewer a day from 3 stalls).
@@ -223,7 +225,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 9;
+export const DICE_VERSION = 10;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -237,6 +239,15 @@ export interface DiceSettings {
   /** PLAN-149: ... or, when this list is not empty, by its place in the Day 1 buying order (the first entry is the
    *  first buyer's; a place past the end of the list gets the last entry). Empty: every stall starts with `startCash`. */
   seatCash: number[];
+  /** PLAN-169: are there stars in the mode? False (the rule): no card or standing order prints stars, the most cash at
+   *  the end wins (level on cash: the win is shared), and a tie that went to the stall with fewer stars goes to the
+   *  stall with less cash. True: stars as before (cards, orders and `cashPerStar`). */
+  stars: boolean;
+  /** PLAN-169: are favour cards limited (true: one a day, two for a Charmer, and a hand of `FAVOUR_HAND_LIMIT`, one
+   *  more for a Charmer, as before)? False (the rule): every filled card gives one, and a hand holds any number. */
+  favourLimits: boolean;
+  /** PLAN-169: favour cards a standing order delivered in full gives its holder (1, the rule; 0 before). */
+  orderFavours: number;
   /** PLAN-149: when the game ends, every whole this-many dollars a stall has left counts as one more star; the
    *  dollars left over after that are the first tie-break. 0: cash is not counted as stars (it only breaks ties). */
   cashPerStar: number;
@@ -377,6 +388,9 @@ export interface DiceSettings {
 export const DICE_RULES: DiceSettings = {
   startCash: 10,
   seatCash: [10, 11, 12, 12, 13, 13],
+  stars: false,
+  favourLimits: false,
+  orderFavours: 1,
   cashPerStar: 10,
   fullEvents: true,
   inspectorFine: 1,
@@ -438,6 +452,23 @@ export const DICE_RULES: DiceSettings = {
   pooledFresh: 'number',
   pooledOrder: 'price',
 };
+
+/** PLAN-169: what a game sets in `GameConfig.diceRules` to play with stars and limited favour cards, as release 1.52.1
+ *  does (cards and standing orders print stars, leftover cash counts $10 a star; a favour card a day, two for a
+ *  Charmer, a hand of 3 or 4; a standing order gives none). For tests and simulations. */
+export const DICE_BEFORE_169 = { stars: true, favourLimits: true, orderFavours: 0 } as const;
+
+/** PLAN-169: the favour cards a filled card (or, with `order`, a standing order delivered in full) gives in a Dice
+ *  Market without stars (0 with stars, in a core game, or with the favour cards switched off). */
+export function diceFavourGain(c: GameConfig, order = false): number {
+  if (!diceOn(c) || diceRules(c).stars || c.core || !partOn(c, 'favours')) return 0;
+  return order ? diceRules(c).orderFavours : 1;
+}
+
+/** PLAN-169: does this game score with stars? Only a Dice Market played with `stars` (rules before PLAN-169). */
+export function starsOn(c: GameConfig): boolean {
+  return diceOn(c) && diceRules(c).stars;
+}
 
 /** PLAN-150: what a game sets in `GameConfig.diceRules` to play the Offer step and the rush as release 1.42.0 does
  *  (one die a turn in buying order; a customer buys from one stall). For tests and simulations. */
@@ -564,6 +595,7 @@ export function eventGuest(s: GameState): CustomerCard | undefined {
 
 /** The stars (VP) a customer card prints in a Dice Market (see DiceSettings.vp and cardVp). */
 export function cardVp(rules: DiceSettings, card: CustomerCard): number {
+  if (!rules.stars) return 0; // PLAN-169
   const named = rules.cardVp[card.name];
   if (named !== undefined) return named;
   const mangoes = card.wants.reduce((a, w) => a + (w.fruit === 'mango' ? w.qty : 0), 0);
@@ -917,7 +949,10 @@ export function buyLimit(p: Player, c?: GameConfig): number {
   return base + (p.trait === 'basket' ? 1 : 0);
 }
 
-export function handLimit(p: Player): number {
+/** How many favour cards stall `p` may hold. PLAN-169: in a Dice Market without favour limits (`favourLimits` off, the
+ *  rule), any number (Infinity). */
+export function handLimit(p: Player, c?: GameConfig): number {
+  if (c && diceOn(c) && !diceRules(c).favourLimits) return Infinity;
   return FAVOUR_HAND_LIMIT + (p.trait === 'charmer' ? 1 : 0);
 }
 
@@ -1713,7 +1748,7 @@ function drawDiceStanding(s: GameState) {
     const card = s.orderDeck.shift()!;
     const c = ORDER_CARDS[card];
     if (c.fruit === 'mango' && (due - s.day < ORDER_LEAD || mangoes < qty)) { s.orderDeck.push(card); continue; }
-    s.standing = { card, fruit: c.fruit, qty, ceiling: rules.orderCeiling[c.fruit], stake: rules.orderStake[c.fruit], due, bids: s.players.map(() => null), holder: null, price: null, vp: rules.orderVp[c.fruit] };
+    s.standing = { card, fruit: c.fruit, qty, ceiling: rules.orderCeiling[c.fruit], stake: rules.orderStake[c.fruit], due, bids: s.players.map(() => null), holder: null, price: null, vp: rules.stars ? rules.orderVp[c.fruit] : 0 };
     return;
   }
 }
@@ -1762,8 +1797,9 @@ function awardOrder(s: GameState) {
   } else {
     // Lowest bid wins. Ties: an Order Book, then the earlier stall in today's buying order (the poorer one).
     // PLAN-149, Dice Market (no Order Book there): ties go to the stall with the fewest stars, then the buying order.
+    // PLAN-169: with no stars, to the stall with less cash, then the buying order.
     const book = (p: number) => Number(s.players[p].upgrades.includes('orderbook'));
-    const stars = (p: number) => (diceOn(s.config) ? vpOf(s, p) : 0);
+    const stars = (p: number) => (!diceOn(s.config) ? 0 : starsOn(s.config) ? vpOf(s, p) : s.players[p].cash);
     bidders.sort((a, b) => a.b - b.b || book(b.p) - book(a.p) || stars(a.p) - stars(b.p) || s.order.indexOf(a.p) - s.order.indexOf(b.p));
     o.holder = bidders[0].p;
     o.price = bidders[0].b;
@@ -2622,7 +2658,7 @@ export function vpOf(s: GameState, p: number): number {
 /** PLAN-149: the dollars that make one more star at the end of this game (0: cash is not counted as stars). A game
  *  finished under the rules before PLAN-149 keeps its result. */
 export function cashPerStar(s: GameState): number {
-  if (!diceOn(s.config)) return 0;
+  if (!starsOn(s.config)) return 0; // PLAN-169: no stars, so cash is never turned into them
   if (s.phase === 'over' && (s.diceVersion ?? 0) < DICE_CASH_STARS_FROM) return 0;
   return Math.max(0, Math.floor(diceRules(s.config).cashPerStar));
 }
@@ -2783,8 +2819,8 @@ function resolveDice(s: GameState) {
       pay(win.player, rules.tipJar);
       (res.tipJar ??= []).push({ player: win.player, customer: c.name, tip: rules.tipJar });
     }
-    const daily = pl.trait === 'charmer' ? CHARMER_DAILY_FAVOURS : 1;
-    if (!s.config.core && partOn(s.config, 'favours') && pl.favours.length < handLimit(pl) && res.favours.filter((x) => x.player === win.player).length < daily) {
+    // PLAN-169: with no favour limits every filled card gives one, however many the stall holds or won today.
+    if (!s.config.core && partOn(s.config, 'favours') && diceFavourRoom(s, pl, res, win.player)) {
       const fav = drawFavour(s);
       if (fav) {
         pl.favours.push(fav);
@@ -2950,8 +2986,8 @@ function settlePooled(
     pay(top.player, rules.tipJar);
     (res.tipJar ??= []).push({ player: top.player, customer: c.name, tip: rules.tipJar });
   }
-  const daily = pl.trait === 'charmer' ? CHARMER_DAILY_FAVOURS : 1;
-  if (!s.config.core && partOn(s.config, 'favours') && pl.favours.length < handLimit(pl) && res.favours.filter((x) => x.player === top.player).length < daily) {
+  // PLAN-169: with no favour limits every filled card gives one, however many the stall holds or won today.
+  if (!s.config.core && partOn(s.config, 'favours') && diceFavourRoom(s, pl, res, top.player)) {
     const fav = drawFavour(s);
     if (fav) {
       pl.favours.push(fav);
@@ -2961,11 +2997,20 @@ function settlePooled(
   }
 }
 
+/** May stall `p` (`pl`) draw a favour card for a filled card in a Dice Market? With `favourLimits` (before PLAN-169):
+ *  only below its hand limit and its daily number (one, two for a Charmer). Without: always. */
+function diceFavourRoom(s: GameState, pl: Player, res: DayResult, p: number): boolean {
+  if (!diceRules(s.config).favourLimits) return true;
+  const daily = pl.trait === 'charmer' ? CHARMER_DAILY_FAVOURS : 1;
+  return pl.favours.length < handLimit(pl, s.config) && res.favours.filter((x) => x.player === p).length < daily;
+}
+
 /**
  * PLAN-149: a Dice Market's standing order on its due day. The dice its holder placed on the order's card leave the
  * rack and are paid the winning bid each (no event, Juice Bar or Premium Display changes that). Every die the order
  * wanted: the stake comes back and the holder keeps the order as a card with its stars (they count like a customer's;
  * it is not a customer, so no Tip Jar and no favour card). Fewer, or none: the stake is lost and there are no stars.
+ * PLAN-169: no stars; a full delivery gives `orderFavours` favour cards (still no Tip Jar).
  */
 function settleDiceOrder(s: GameState, res: DayResult, sold: Set<Placement>, pay: (p: number, n: number) => void) {
   const c = diceOrderCard(s);
@@ -2985,12 +3030,20 @@ function settleDiceOrder(s: GameState, res: DayResult, sold: Set<Placement>, pay
   if (full) pl.cash += stake;
   const vp = full ? c.vp ?? 0 : 0;
   if (full) (pl.cards ??= []).push({ name: c.name, vp, day: s.day, order: true });
+  const favours = full && !s.config.core && partOn(s.config, 'favours') ? diceRules(s.config).orderFavours : 0;
+  for (let k = 0; k < favours; k++) {
+    const fav = drawFavour(s);
+    if (!fav) break;
+    pl.favours.push(fav);
+    pl.stats.favours++;
+    res.favours.push({ player: holder, customer: c.name, favour: fav });
+  }
   res.order = {
     name: c.name, fruit: o.fruit, qty: want, holder, price: c.order.price, ceiling: c.order.ceiling,
     sales: n ? [{ player: holder, n, price: c.order.price }] : [], short: want - n, stake, back: full ? stake : 0,
     vp: c.vp ?? 0, vpAwarded: vp, dice: mine.map((x) => ({ fruit: x.fruit, pos: x.pos })),
   };
-  s.log.push(full ? `${pl.name} delivered the standing order in full: $${n * c.order.price}, the $${stake} stake back and ${vp} stars` : `${pl.name} delivered ${n} of ${want} for the standing order and lost the $${stake} stake`);
+  s.log.push(full ? `${pl.name} delivered the standing order in full: $${n * c.order.price}, the $${stake} stake back and ${starsOn(s.config) ? `${vp} stars` : `${favours} favour card${favours === 1 ? '' : 's'}`}` : `${pl.name} delivered ${n} of ${want} for the standing order and lost the $${stake} stake`);
 }
 
 /** A Dice Market game saved in progress under older rules of the mode: the trial's (no placements, asking prices or
@@ -3603,20 +3656,23 @@ export function notSoCount(stock: Stock): number {
  *  left after that break ties (`cashLeft`); during the game cash is not counted as stars. */
 export function ranking(s: GameState): number[] {
   const seats = s.players.map((_, i) => i);
-  if (diceOn(s.config)) return seats.sort((a, b) => starsOf(s, b) - starsOf(s, a) || cashLeft(s, b) - cashLeft(s, a));
+  if (starsOn(s.config)) return seats.sort((a, b) => starsOf(s, b) - starsOf(s, a) || cashLeft(s, b) - cashLeft(s, a));
+  // PLAN-169: a Dice Market without stars ranks by cash alone (level cash: a shared place).
+  if (diceOn(s.config)) return seats.sort((a, b) => s.players[b].cash - s.players[a].cash);
   return seats.sort((a, b) => s.players[b].cash - s.players[a].cash || s.players[b].stats.sold - s.players[a].stats.sold);
 }
 
 /** Are two stalls level at the end: the same cash and the same number of fruit sold? In a Dice Market: the same stars
  *  and the same cash. */
 function level(s: GameState, a: number, b: number): boolean {
-  if (diceOn(s.config)) return starsOf(s, a) === starsOf(s, b) && cashLeft(s, a) === cashLeft(s, b);
+  if (starsOn(s.config)) return starsOf(s, a) === starsOf(s, b) && cashLeft(s, a) === cashLeft(s, b);
+  if (diceOn(s.config)) return s.players[a].cash === s.players[b].cash; // PLAN-169
   return s.players[a].cash === s.players[b].cash && s.players[a].stats.sold === s.players[b].stats.sold;
 }
 
 /** Rules 18: the stalls that win. Most cash wins; a tie goes to the stall that sold more fruit; stalls still tied
  *  share the win (there is no seat-number tie-break). Dice Market 2.0: most stars; a tie goes to the stall with more
- *  cash; stalls still tied share the win. */
+ *  cash; stalls still tied share the win. PLAN-169 (no stars): most cash; level cash shares the win. */
 export function winners(s: GameState): number[] {
   const order = ranking(s);
   return order.filter((i) => level(s, i, order[0]));

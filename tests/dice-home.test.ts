@@ -43,25 +43,25 @@ describe('How to play: the owner\'s sheet', () => {
     let from = 0;
     for (const p of parts) { const i = html.indexOf(p, from); expect(i, p).toBeGreaterThan(-1); from = i; }
     expect(html).toContain(GUIDE_TITLE);
-    expect(html).toContain('2–6 players · 7 days · Most stars wins');
+    expect(html).toContain('2–6 players · 7 days · Most cash wins');
     expect(html).toContain('From Day 2, the poorest stall buys first, followed clockwise.');
     expect(html).toContain('Walk-ins remain face down until buying ends.');
     expect(html).toContain('Take turns in reverse buying order. Each fruit can only serve one customer.');
     expect(html).toContain('Customers buy the cheapest eligible fruits first.');
     expect(html).toContain('If prices tie, the freshest fruit sells first.');
     expect(html).toContain('the stall that sold the most fruits wins the customer card');
-    expect(html).toContain('Incomplete orders pay cash but award no stars.');
+    expect(html).toContain('A whole card also gives a favour card. Incomplete orders pay cash only.'); // PLAN-169
     expect(html).toContain('Market Days — Days 3 &amp; 6');
-    expect(html).toContain('Most stars after Day 7 wins!');
-    expect(html).toContain('If tied, most leftover cash wins.');
+    expect(html).toContain('Most cash after Day 7 wins!');
+    expect(html).toContain('If tied, the win is shared.'); // PLAN-169
   });
-  it('its numbers are the game\'s: 4 to buy, 8 on the rack, $1 at least, $10 a star, the fruits\' prices and start numbers', () => {
+  it('its numbers are the game\'s: 4 to buy, 8 on the rack, $1 at least, the fruits\' prices and start numbers', () => {
     expect(html).toContain(`Buy up to ${DICE_RULES.buy} fruits`);
     expect(DICE_RULES.buy).toBe(4);
     expect(html).toContain(`Store up to ${DICE_RULES.rack} fruits`);
     expect(DICE_RULES.rack).toBe(8);
     expect(html).toContain('Charge at least $1.');
-    expect(html).toMatch(/Every \$10 remaining = 1/);
+    expect(html).not.toMatch(/remaining = 1|\bstars?\b/); // PLAN-169: no stars
     // the owner's sheet: Blueberry $2 starts at 3, Watermelon $3 at 4, Apple $3 at 6, Mango $4 at 5
     expect([buysAt('blueberry'), buysAt('watermelon'), buysAt('apple'), buysAt('mango')]).toEqual([2, 3, 3, 4]);
     expect([startsAt('blueberry'), startsAt('watermelon'), startsAt('apple'), startsAt('mango')]).toEqual([3, 4, 6, 5]);

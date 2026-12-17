@@ -1,0 +1,80 @@
+{
+  "id": "PLAN-170",
+  "title": "Clearer rush trays in the Dice Market: SOLD for every seller, the favour card at the foot, plainer tags",
+  "problem": "Under each customer in the rush, a stall that lost gets a tag saying why. Two short tags use 'dear' (British and Malaysian English for expensive): 'Dearer' for Higher price and 'Dear' for Too dear, which many players will not read as 'expensive'. The tag 'Fewer dice' belongs to the older rule where one stall sold the whole card; since PLAN-150 the customer takes dice one by one, so it can no longer show, but it is still in the code and the tests. Once a customer is settled, only the stall that keeps the card gets the yellow SOLD box; the other stalls that sold get a small \"+$\" row, which reads as if they did not sell. The reward line (\"Whole card\", \"All delivered\", \"Cash only, no card\", \"Stake lost\") sits in the middle of the tray in four different wordings.",
+  "scope": [
+    "Every stall that sold to a customer gets the same yellow SOLD box (its face, its dice, SOLD and what it was paid); the stall that keeps the card comes first, as today. When the tray has no room, the other sellers' boxes go on one line (face, SOLD, what was paid), like the game's tight mode today",
+    "Your own SOLD box is outlined, as your row is today",
+    "The reward moves to the foot of the tray, in two wordings: \"+1 Favour Card\" with the face of the stall that gets it (a whole customer card or a standing order delivered in full), or \"No Favour Card\" (a part order, or a standing order not delivered in full). \"Whole card\", \"All delivered\" and \"Cash only, no card\" go",
+    "A standing order: \"+$3 stake back\" or \"−$3 stake lost\" stays under its box",
+    "Short tag for Higher price: \"Dearer\" becomes \"Pricier\"",
+    "Too dear becomes \"Too pricey\" everywhere a player sees or hears it (the tag, its short form \"Pricey\", the spoken label, the offer line, How to play, the rules text in the app, RULES.md and docs/DICE-MARKET-RULES.txt)",
+    "Remove the losing tag \"Fewer dice\" (short \"Fewer\") from the Dice screens; a reason the Dice Market cannot reach shows no tag",
+    "Spoken labels (screen readers) say the same as the screen",
+    "Tests updated for the new layout and words",
+    "Assumptions: \"Less fresh\" (short \"Staler\"), \"Haggler\" and \"Later buyer\" (short \"Later\") stay; \"Fewer dice\" and \"Most dice\" on the offer step stay; the favour-card words elsewhere (card posters, the order poster, How to play) are not part of this plan; a stall that sold some dice but had others sent back still gets no tag for those (raised 2026-12-17, not yet decided)"
+  ],
+  "exclusions": [
+    "Any rule: who wins a die, who keeps the card, the tie order, prices and rewards are unchanged (no rules version bump; saves and online games unaffected)",
+    "The Classic game",
+    "The rush timing and the \"Settling now\" label, lift and even pace tried in docs/ux/rush-animation.html (a separate plan when the owner has settled them)",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Unit tests: a SOLD box for each seller; the foot says +1 Favour Card (with the keeper) or No Favour Card for customers and standing orders; the new tags; no Fewer dice tag; no 'dear' left in a Dice player text",
+      "result": "PASS",
+      "evidence": "tests/dice-plan170.test.ts (5 tests on a real game where one customer buys from three stalls: a SOLD box per seller, keeper first; the foot +1 Favour Card / No Favour Card; one line when short; a standing order's stake and foot; Pricier, Too pricey, no Fewer dice tag, no 'dear' in Dice player text). dice-sell, dice-day, dice-plan149d and plan168 tests updated (REP-201)"
+    },
+    {
+      "id": "T2",
+      "text": "Browser check, phone size, on real games including three sellers and a standing order: nothing cut off, the foot at the bottom of each tray, no page errors (pictures in the report)",
+      "result": "PASS",
+      "evidence": "Built game at 390 and 360 wide, 16 real rushes (three sellers, four customers, standing orders, Too pricey and Pricey tags): every tray checked through the rush and at the end, 32 of 32 with nothing cut off, the foot last, no old words, no page errors. Fixed on the way: one-line box 3 px too wide at 360; a $12 amount wraps; the tightest tray 7 px short beside the Settling now label (REP-201 pictures)"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify and the browser suite",
+      "result": "FAIL",
+      "evidence": "npm run verify PASS (2,019 tests). Browser suite: every part PASS (Dice home, solo, League, one phone, online with a leaver, reconnect, quick match, Dice rooms; leaks 0) except the speed budget (249 and 241 ms > 200), which the live 1.52.1 build also fails on this machine (248 and 220 ms, PLAN-169); the check plays Classic only. CI decides before merge"
+    },
+    {
+      "id": "T4",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes).",
+    "date": "2026-12-17"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1 with PLAN-169)",
+  "reports": [
+    "REP-199",
+    "REP-200",
+    "REP-201"
+  ],
+  "decisions": [
+    "DEC-178"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Every stall that sold to a customer shows SOLD",
+      "The favour card shows at the foot of the tray: +1 Favour Card or No Favour Card",
+      "Plainer words for a stall that lost a customer: Pricier, Too pricey"
+    ],
+    "fixed": [],
+    "removed": [
+      "The unused Fewer dice tag in the Dice Market rush"
+    ]
+  },
+  "playerNotes": [
+    "Clearer rush: every stall that sells shows SOLD, and each tray ends with +1 Favour Card or No Favour Card"
+  ],
+  "release": "1.53.0"
+}

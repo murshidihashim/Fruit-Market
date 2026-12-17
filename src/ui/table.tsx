@@ -9,7 +9,7 @@ import { Gem, HiddenRack, Rack, VpStar, hiddenRackWords, rackWords } from './gem
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FAVOURS, FRUIT, FRUITS, PREF_INFO, TRAITS, UPGRADES, lookOf, prefOf, trackSlots, type FruitId, type Stage } from '../engine/data';
 import {
-  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, effectiveMax, eventGuest, eveningOpen, forSale, fruitPricingOn, outCount, rackHidden, shelfSize, vpOf,
+  activePlayer, buyCost, buyLimit, cardVp, count, diceOn, diceRules, effectiveMax, eventGuest, eveningOpen, forSale, fruitPricingOn, outCount, rackHidden, shelfSize, starsOn, vpOf,
   type Customer, type GameState, type Stock,
 } from '../engine/game';
 import { partsOf, stallOf, type LookSet } from '../net/looks';
@@ -561,7 +561,9 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
           const active = s.phase === 'evening' ? eveningOpen(s, p) : s.phase === 'stall' ? activePlayer(s) === p
             : s.phase === 'bid' ? s.asks?.[p] === null : s.phase === 'buy' && (heldBuyer() ?? s.order[s.turn]) === p && (!token || token.landed);
           // Dice Market 2.0: the stars of the customer cards a stall has completed stand with its cash all day.
+          // PLAN-169: without stars, cash alone is the score shown.
           const vp = vpOf(s, p);
+          const stars = starsOn(s.config);
           // From the Offer step to the end of the rush your own rack is in your row too (your shelf is not drawn then).
           const board = s.phase === 'stall' || s.phase === 'bid' || s.phase === 'reveal';
           const word = token && !token.landed ? '' : diceStallWord(s, p, viewer, boards[p]);
@@ -571,14 +573,14 @@ function DiceStalls({ s, viewer, boards, open, onOpen, onClose, off, mute }: {
           // Where the box has no room for the rack (five or six stalls on a short phone: dice.css), the number of dice
           // a hidden rack holds stands with the cash and the stars: it is all a rival's rack tells, so it is at a glance.
           const counted = hiddenCountShown(secret, me, board);
-          const label = `${me && !named ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}, ${vp} ${vp === 1 ? 'star' : 'stars'}${word ? `, ${word}` : ''}${me && !board ? '' : `. Rack: ${secret ? hiddenRackWords(held) : rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
+          const label = `${me && !named ? 'Your stall' : `${pl.name}'s stall`}: buys ${nth(k + 1)}, $${cash}${stars ? `, ${vp} ${vp === 1 ? 'star' : 'stars'}` : ''}${word ? `, ${word}` : ''}${me && !board ? '' : `. Rack: ${secret ? hiddenRackWords(held) : rackWords(stock)}`}${p === s.order[0] && said ? `. ${said}` : ''}`;
           const inner = (
             <>
               <i class="dice-st-ord" aria-hidden="true">{k + 1}</i>
               <span class="dice-st-face"><StallFace who={me ? shownAvatar(s.players, p) : pl.avatar} look={pl.look} size={24} /></span>
               <span class="dice-st-id">
                 <span class="dice-st-name">{me && !named ? 'You' : pl.name}</span>
-                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b> <b class="dice-st-vp" data-a={`p${p}-vp`}><VpStar />{vp}</b>{counted && <b class="dice-st-held" data-a={`p${p}-held`}>{held}</b>}{word && <span> · {word}</span>}</span>
+                <span class="dice-st-sub"><b class="dice-st-cash" data-a={`p${p}-cash`}>${cash}</b> {stars && <b class="dice-st-vp" data-a={`p${p}-vp`}><VpStar />{vp}</b>}{counted && <b class="dice-st-held" data-a={`p${p}-held`}>{held}</b>}{word && <span> · {word}</span>}</span>
               </span>
               {me && !board ? <span class="dice-st-own" aria-hidden="true">{ownWord(s, p)}</span>
                 : (
@@ -720,7 +722,7 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
         // Dice Market: nothing of a stall is behind a shutter but its asking prices. What it has won is said here.
         <span class="tk-note">
           {pl.cards?.length
-            ? `${vpOf(s, p)} ${vpOf(s, p) === 1 ? 'star' : 'stars'} from ${pl.cards.length} ${pl.cards.length === 1 ? 'card' : 'cards'}: ${pl.cards.map((c) => (c.order ? `${c.name} (an order)` : lookOf(c.name).title)).join(', ')}. `
+            ? `${starsOn(s.config) ? `${vpOf(s, p)} ${vpOf(s, p) === 1 ? 'star' : 'stars'} from ` : ''}${pl.cards.length} ${pl.cards.length === 1 ? 'card' : 'cards'}${starsOn(s.config) ? '' : ' filled'}: ${pl.cards.map((c) => (c.order ? `${c.name} (an order)` : lookOf(c.name).title)).join(', ')}. `
             : 'No whole customer card yet. '}
           {rackNote(s)}
         </span>

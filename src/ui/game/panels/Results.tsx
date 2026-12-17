@@ -6,7 +6,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CUSTOMER_CARDS, JUICE_VALUE, lookOf } from '../../../engine/data';
-import { cashLeft, cashPerStar, cashStars, diceOn, marketDaysOn, places, ranking, starsOf, vpOf, winners, type GameState } from '../../../engine/game';
+import { cashLeft, cashPerStar, cashStars, diceOn, marketDaysOn, places, ranking, starsOf, starsOn, vpOf, winners, type GameState } from '../../../engine/game';
 import { gameRecap } from '../../../engine/story';
 import { lookById, partsOf, tagOf, titleOf, type Look, type LookSet } from '../../../net/looks';
 import { TIER_NAME, customersServed } from '../../achievements';
@@ -90,6 +90,11 @@ export function finishWords(s: GameState, viewer: number, named = false): { win:
  *  PLAN-149: the stars are the customers' and the ones leftover cash turned into (`starsOf`); the cash that breaks a
  *  tie is what is left over after that (`cashLeft`). */
 export function diceMargin(s: GameState, order: number[], shared: boolean): string {
+  // PLAN-169: without stars, cash is the score.
+  if (!starsOn(s.config)) {
+    if (shared) return 'Level on cash.';
+    return order.length < 2 ? '' : `By $${s.players[order[0]].cash - s.players[order[1]].cash}.`;
+  }
   const counted = cashPerStar(s) > 0;
   if (shared) return counted ? 'Level on stars and on the cash left over.' : 'Level on stars and on cash.';
   if (order.length < 2) return '';
@@ -112,6 +117,7 @@ export function diceCount(s: GameState, p: number): string {
   const all = starsOf(s, p);
   const word = (n: number) => `${n} ${n === 1 ? 'star' : 'stars'}`;
   const cash = s.players[p].cash;
+  if (!starsOn(s.config)) return `$${cash}`; // PLAN-169
   if (cashPerStar(s) <= 0 || s.phase !== 'over') return `${word(all)}, $${cash}`;
   const orders = orderStars(s, p);
   return `${word(all)}: ${vpOf(s, p) - orders} from customers, ${ordersCounted(s) ? `${orders} from orders, ` : ''}${cashStars(s, p)} from $${cash} ($${cashLeft(s, p)} left over)`;
@@ -135,9 +141,10 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
   // PLAN-149: leftover cash is counted as stars at the end; each stall's row says both parts of its score.
   const rate = cashPerStar(s);
   const counted = rate > 0;
+  const stars = starsOn(s.config);
   return (
     <div class="sbk-sec dice-scores" data-a="dice-scores">
-      <span class="sbk-lab">{counted ? `Most stars wins · customer cards, ${ordersCounted(s) ? 'orders delivered, ' : ''}and 1 star for every $${rate} left · then the cash left over` : 'Customer cards won · most stars wins, then cash'}</span>
+      <span class="sbk-lab">{!stars ? 'Most cash wins · the customer cards each stall filled' : counted ? `Most stars wins · customer cards, ${ordersCounted(s) ? 'orders delivered, ' : ''}and 1 star for every $${rate} left · then the cash left over` : 'Customer cards won · most stars wins, then cash'}</span>
       {ranking(s).map((i) => {
         const pl = s.players[i];
         const n = diceGameNumbers(s, i);
@@ -148,8 +155,9 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
             <div class="dice-sc-hd">
               <i class="dice-sc-pl" aria-hidden="true">{place[i]}</i>
               <b class="dice-sc-nm">{name}</b>
-              <b class="dice-sc-vp"><VpStar /> {starsOf(s, i)}</b>
-              <span class="dice-sc-cash">{counted ? `$${cashLeft(s, i)} left` : `$${pl.cash}`}</span>
+              {stars
+                ? <><b class="dice-sc-vp"><VpStar /> {starsOf(s, i)}</b><span class="dice-sc-cash">{counted ? `$${cashLeft(s, i)} left` : `$${pl.cash}`}</span></>
+                : <b class="dice-sc-vp">${pl.cash}</b>}
             </div>
             {counted && (
               <span class="sbk-sub dice-sc-sum" data-a={`dice-sum-${i}`}>
@@ -159,10 +167,10 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
               </span>
             )}
             <div class="dice-sc-cards">
-              {cards.length ? cards.map((c) => <span class={`dice-sc-card ${c.guest ? 'guest' : ''} ${c.order ? 'order' : ''}`} title={`Day ${c.day}`}>{c.order ? `Order: ${c.name}` : lookOf(c.name).title} <b><VpStars n={c.vp} /></b></span>)
+              {cards.length ? cards.map((c) => <span class={`dice-sc-card ${c.guest ? 'guest' : ''} ${c.order ? 'order' : ''}`} title={`Day ${c.day}`}>{c.order ? `Order: ${c.name}` : lookOf(c.name).title} {stars && <b><VpStars n={c.vp} /></b>}</span>)
                 : <span class="sbk-sub">No whole card filled.</span>}
             </div>
-            <span class="sbk-sub">{`${n.cards} whole ${n.cards === 1 ? 'card' : 'cards'} · ${n.part} part ${n.part === 1 ? 'order' : 'orders'} · ${n.dice} dice sold · ${n.lost} ${n.lost === 1 ? 'offer' : 'offers'} lost · ${pl.stats.spoiled} spoiled`}</span>
+            <span class="sbk-sub">{`${n.cards} whole ${n.cards === 1 ? 'card' : 'cards'} · ${n.part} part ${n.part === 1 ? 'order' : 'orders'} · ${n.dice} dice sold · ${n.lost} ${n.lost === 1 ? 'offer' : 'offers'} lost${stars ? '' : ` · ${pl.stats.favours} favour ${pl.stats.favours === 1 ? 'card' : 'cards'} won`} · ${pl.stats.spoiled} spoiled`}</span>
           </div>
         );
       })}
@@ -445,14 +453,14 @@ function Podium({ s, owner, named, medals, lookOfSeat }: { s: GameState; owner: 
         return (
           <li class={`jp-pod ${you ? 'me' : ''} ${place[i] === 1 ? 'first' : ''}`}
             title={`Sold ${pl.stats.sold} · spoiled ${pl.stats.spoiled} · best sale $${pl.stats.bestSale}${pl.stats.juiced ? ` · juice +$${pl.stats.juiced * JUICE_VALUE}` : ''}`}>
-            <span class="jp-sr">{`${medals[i]}: ${name}${sub ? `, ${sub}` : ''}${diceOn(s.config) ? `, ${starsOf(s, i)} ${starsOf(s, i) === 1 ? 'star' : 'stars'}` : ''}, $${pl.cash}`}</span>
+            <span class="jp-sr">{`${medals[i]}: ${name}${sub ? `, ${sub}` : ''}${starsOn(s.config) ? `, ${starsOf(s, i)} ${starsOf(s, i) === 1 ? 'star' : 'stars'}` : ''}, $${pl.cash}`}</span>
             <i class="jp-pl" aria-hidden="true">{place[i]}</i>
             <Awning p={i} look={look} thin />
             <span class="jp-pod-face" aria-hidden="true"><FramedFace who={shownAvatar(s.players, i)} size={place[i] === 1 ? 46 : 38} look={look} /></span>
             <b class="jp-pod-nm" aria-hidden="true">{name}</b>
             {look?.stamp && <span class="sbk-stamp" aria-hidden="true">Sold out</span>}
-            {diceOn(s.config) && <strong class="jp-pod-cs jp-pod-vp" aria-hidden="true"><VpStar /> {starsOf(s, i)}</strong>}
-            <strong class={`jp-pod-cs ${diceOn(s.config) ? 'second' : ''}`} aria-hidden="true">${pl.cash}</strong>
+            {starsOn(s.config) && <strong class="jp-pod-cs jp-pod-vp" aria-hidden="true"><VpStar /> {starsOf(s, i)}</strong>}
+            <strong class={`jp-pod-cs ${starsOn(s.config) ? 'second' : ''}`} aria-hidden="true">${pl.cash}</strong>
           </li>
         );
       })}
@@ -500,8 +508,8 @@ export function resultsHead(s: GameState, owner: number, named: boolean, words: 
   const champSeat = words.win ? owner : order[0];
   const second = order.length > 1 && !words.shared ? order[1] : -1;
   const gap = second >= 0 ? s.players[champSeat].cash - s.players[second].cash : 0;
-  // (a Dice Market is counted in stars: finishWords has said by how many)
-  const margin = gap > 0 && !diceOn(s.config) ? `By $${gap} over ${second === owner && !named ? 'you' : s.players[second].name}.` : words.margin;
+  // (a Dice Market with stars is counted in stars: finishWords has said by how many; PLAN-169: without, in cash)
+  const margin = gap > 0 && !starsOn(s.config) ? `By $${gap} over ${second === owner && !named ? 'you' : s.players[second].name}.` : words.margin;
   const headline = words.win || named || order.length < 2 ? words.headline : `${words.headline}\u00a0· You are ${placeWord(place[owner])}`;
   return { headline, margin, champSeat };
 }
@@ -567,7 +575,7 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const mode = modeName ? ` · ${modeName}` : '';
   // REP-140 B-18: with no share sheet (a computer), the link is copied and the page says so, or says it could not be.
   const [shareSaid, setShareSaid] = useState<string | null>(null);
-  const share = () => shareResult(`Fruit Market: ${words.mine} with ${diceOn(s.config) ? `${starsOf(s, named ? champSeat : owner)} stars and ` : ''}$${s.players[named ? champSeat : owner].cash} after ${s.config.days} days.`, setShareSaid);
+  const share = () => shareResult(`Fruit Market: ${words.mine} with ${starsOn(s.config) ? `${starsOf(s, named ? champSeat : owner)} stars and ` : ''}$${s.players[named ? champSeat : owner].cash} after ${s.config.days} days.`, setShareSaid);
   // A tap on the page (not on a button) hurries the stamps.
   const hurry = (e: MouseEvent) => { if (!landed && !(e.target as Element).closest?.('button')) A.hurryUp(); };
   // The board's words: "Rematch" and "Home" (the owner, 2026-11-13; the board said "Main menu").

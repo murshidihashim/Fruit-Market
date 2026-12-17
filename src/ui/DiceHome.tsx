@@ -77,7 +77,7 @@ export function DiceHome(p: DiceHomeProps) {
         {inDesktopMode() && <p class="save-notice jh-desk" role="status">{DESKTOP_MODE_NOTE}</p>}
         <div class="hm-rest dh-rest">
           {p.notice && <p class="save-notice" role="status">{p.notice}</p>}
-          <p class="dh-tag">2–6 players · 7 days · Most stars wins. {GUIDE_TAG}</p>
+          <p class="dh-tag">2–6 players · 7 days · Most cash wins. {GUIDE_TAG}</p>
           {rec.played > 0 && <p class="dh-rec" data-a="dice-record">{diceRecordWords(rec)}</p>}
           {w && (
             <div class="jh-go-row dh-wait">
@@ -120,5 +120,6 @@ export function DiceHome(p: DiceHomeProps) {
 
 /** PLAN-155: the line of the Dice Market's own record on its home (shown once a game is finished). */
 export function diceRecordWords(r: DiceStats): string {
-  return `Your games ${r.played} · Wins ${r.wins} · Best ${r.bestStars} ${r.bestStars === 1 ? 'star' : 'stars'}`;
+  // PLAN-169: the best is cash now; a record from before keeps no best until a game without stars is finished.
+  return `Your games ${r.played} · Wins ${r.wins}${r.bestCash !== undefined ? ` · Best $${r.bestCash}` : ''}`;
 }

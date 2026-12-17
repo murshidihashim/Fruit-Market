@@ -34,7 +34,6 @@
 .dg-table td.yes { color: var(--x-green); font-weight: 800; }
 .dg-table td.no { color: var(--x-slate); }
 
-.dg-star { vertical-align: -2px; fill: var(--x-mustard); stroke: var(--x-ink); stroke-width: 1.6; stroke-linejoin: round; }
 .dg-win { background: var(--x-ink); color: var(--x-paper); }
 .dg-win .dg-h { color: var(--x-mustard); }
 .dg .dg-win .dg-big { margin: 8px 0 2px; font: 800 1.125rem/1.2 var(--f-display); color: var(--x-mustard); }

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_150, DICE_BEFORE_151, activePlayer, applyAction, beginBuying, finishReveal, newGame, priceFruits, publicView, rowCustomers,
   type GameConfig, type GameState, type RushOffer,
 } from '../src/engine/game';
@@ -26,6 +26,8 @@ beforeEach(() => setDiceRush(null));
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: i === 0 ? 'human' as const : 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
+  // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...over.diceRules },
 });
 
 /** Plays every stall by the computer's own choices (the person's seat too) until `stop`. */
@@ -192,18 +194,19 @@ describe('the same row of cards on all four steps', () => {
 describe('the words and sums of the selling screens', () => {
   it('a losing offer\'s tag says why in two words; an offer with no die the customer buys is too dear', () => {
     const o = (why: RushOffer['why'], n: number): RushOffer => ({ player: 1, dice: [], count: n, ask: 4, total: 4, won: false, why });
-    expect(lostTag(o('quantity', 2))).toBe('Fewer dice');
+    // PLAN-170: more dice never wins a die under the pooled rule, so that reason has no tag
+    expect(lostTag(o('quantity', 2))).toBe('');
     expect(lostTag(o('price', 2))).toBe('Higher price');
     expect(lostTag(o('freshness', 2))).toBe('Less fresh');
     expect(lostTag(o('haggler', 2))).toBe('Haggler');
     expect(lostTag(o('order', 2))).toBe('Later buyer');
-    expect(lostTag(o('price', 0))).toBe('Too dear');
+    expect(lostTag(o('price', 0))).toBe('Too pricey');
     expect(lostTag(o('price', 0)).toLowerCase()).toBe(TOO_DEAR);
     for (const w of Object.values(LOST_TAG)) expect(w.length).toBeLessThanOrEqual(12);
     // a zone with many stalls to name says it in one word (the full words stay as the tag's title and spoken name)
-    expect(lostShort(o('quantity', 2))).toBe('Fewer');
-    expect(lostShort(o('price', 2))).toBe('Dearer');
-    expect(lostShort(o('price', 0))).toBe('Dear');
+    expect(lostShort(o('quantity', 2))).toBe('');
+    expect(lostShort(o('price', 2))).toBe('Pricier');
+    expect(lostShort(o('price', 0))).toBe('Pricey');
     for (const w of Object.values(LOST_SHORT)) expect(w.length).toBeLessThanOrEqual(7);
   });
 

@@ -120,7 +120,7 @@ describe('the Sprint set-up', () => {
   it('leaves the Daily market and the version numbers as they were', () => {
     expect(dailyConfig(DATE, 'Me').sprint).toBeUndefined();
     expect(RULES_VERSION).toBe(20);
-    expect(PROTOCOL_VERSION).toBe(6); // PLAN-167: Dice Market rooms
+    expect(PROTOCOL_VERSION).toBe(7); // PLAN-167: Dice Market rooms; PLAN-169: no stars
     // 8 since PLAN-117 (the Daily's and the Sprint's rivals all at Normal: new boards).
     expect(AI_VERSION).toBe(8);
   });

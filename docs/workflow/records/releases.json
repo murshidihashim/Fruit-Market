@@ -1164,12 +1164,27 @@
     },
     {
       "version": "1.52.1",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-168"
       ],
       "notes": [
         "Cleaner lines, corners and colours across the Dice Market; the morning's cards stand out on the dark cloth"
+      ],
+      "date": "2026-12-16",
+      "commit": "371038c",
+      "tagged": true
+    },
+    {
+      "version": "1.53.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-169",
+        "PLAN-170"
+      ],
+      "notes": [
+        "No more stars in the Dice Market: the richest stall wins, and every order you fill gives you a favour card",
+        "Clearer rush: every stall that sells shows SOLD, and each customer ends with +1 Favour Card or No Favour Card"
       ]
     }
   ]

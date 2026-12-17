@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
 import { DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FRUIT, FRUITS, TRAITS, UPGRADES } from '../src/engine/data';
-import {
+import { DICE_BEFORE_169,
   DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, applyAction, beginBuying, cardPrice, count, finishReveal, freeDice, fruitPriceMax, newGame, offerAt, offerCustomers, placedBy, priceFruits,
   publicView, ranking, rowCustomers, validateFruitPrices, vpOf,
   type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -45,7 +45,7 @@ const config = (n: number, seed: number, people = 1, over: Partial<GameConfig> =
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: i < people ? 'human' as const : 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 
 /** Plays every stall by the computer's own choices (a person's seat too) until `stop`. */
@@ -244,7 +244,8 @@ describe('Dice Market 2.0: the rush on the board', () => {
 describe('Dice Market 2.0: the words of the mode', () => {
   it('the set-up page states the new rules, and none of the trial\'s', () => {
     const text = DICE_LINES.join(' ');
-    expect(text).toMatch(/most stars/);
+    expect(text).toMatch(/most cash/); // PLAN-169
+    expect(text).not.toMatch(/\bstars?\b/);
     expect(text).toContain(`$${DICE_RULES.startCash}`);
     expect(text).toMatch(/one die/);
     expect(text).toMatch(/one price for each fruit/);
@@ -456,7 +457,7 @@ describe('PLAN-145: one price for each fruit', () => {
     for (const l of dear) {
       const c = rowCustomers(view).find((x) => x.id === l.id)!;
       const n = placedBy(view, p, c.id).filter((x) => x.fruit === f).length;
-      expect(l.dear).toEqual([`${FRUIT[f].plural} too dear for ${l.name} (pays $${cardPrice(view, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`]);
+      expect(l.dear).toEqual([`${FRUIT[f].plural} too pricey for ${l.name} (pays $${cardPrice(view, c, f)}): ${n === 1 ? '1 die comes back' : `${n} dice come back`}`]);
       expect(l.offer.out).toHaveLength(n);
       expect(l.state).not.toBe('whole');
       if (l.offer.dice.length === 0) { expect(l.state).toBe('none'); expect(l.text).toBe(`${l.name} · no offer`); }
@@ -487,8 +488,8 @@ describe('PLAN-145: one price for each fruit', () => {
     expect(rushExtras(made)).toBe(card.juice + 2);
     const shown: GameState = { ...view, results: { ...view.results!, rush: view.results!.rush!.map((r) => (r === card ? made : r)) } };
     const done = toStaticHtml(h(DiceDay, { s: shown, c: { ...c, busy: false } }));
-    expect(done).toContain('Too dear for this customer, back on the rack');
-    expect(done).toContain('>Too dear<');
+    expect(done).toContain('Too pricey for this customer, back on the rack');
+    expect(done).toContain('>Too pricey<');
     expect(done).toContain(`back · ${TOO_DEAR}`);
     expect(done).toContain(`+$${card.paid + card.juice + 2}`);
     expect(done).toContain('$2 display');
