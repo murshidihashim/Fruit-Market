@@ -6489,6 +6489,10 @@
     {
       "at": "2026-12-17 15:51",
       "text": "PLAN-169 follow-up (a missed spot, owner's screenshot 2026-12-17: \"fix this, why does it show the dice etc etc\"): the strip at the foot of an opened customer card still said \"3+ dice · fill the card for its stars\", squeezed into a third of the strip. It now reads \"3+ dice\" (2+, 1+) across the whole strip, on the opened card and the phone card. Live 1.53.0 still shows the old line until a patch release is approved."
+    },
+    {
+      "at": "2026-12-17 18:45",
+      "text": "Publishing approved for PLAN-171 (DEC-179) with the customer-card strip fix. Owner, 2026-12-17: \"push it live, just push the dice version first if it will be faster that way\" (both games share the fruit, so they go out together). Release 1.54.0 prepared as a candidate."
     }
   ]
 }

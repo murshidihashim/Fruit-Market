@@ -1189,6 +1189,18 @@
       "date": "2026-12-17",
       "commit": "9f410f6",
       "tagged": true
+    },
+    {
+      "version": "1.54.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-171"
+      ],
+      "notes": [
+        "Grapes replace blueberries: cheap and forgiving, they last 4 days",
+        "Watermelons now last 3 days, and in the Dice Market they cost less to buy",
+        "An opened customer card now simply says how many dice it wants"
+      ]
     }
   ]
 }
