@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.54.0 with the rules of PLAN-169 (Dice Market version 12; the standard game's rules
+Game version 1.55.0 with the rules of PLAN-169 (Dice Market version 12; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.

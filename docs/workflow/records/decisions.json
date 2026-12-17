@@ -6522,6 +6522,14 @@
     {
       "at": "2026-12-17 21:21",
       "text": "PLAN-172 (DEC-180) implemented on branch claude/dice-economic-rebalance: the owner's Dice Market economic rebalance (lorries, eleven customers, prices by type, standing-order bids). Not published. REP-203."
+    },
+    {
+      "at": "2026-12-17 21:47",
+      "text": "Release 1.54.0 published (PLAN-171; DEC-179): PR #66 merged as c9cb975, Deploy LIVE game run success, tagged v1.54.0. Owner confirmed it is live."
+    },
+    {
+      "at": "2026-12-17 21:47",
+      "text": "Publishing approved for PLAN-172 (DEC-180). Owner, 2026-12-17: \"push it live\". Release 1.55.0 prepared as a candidate."
     }
   ]
 }
