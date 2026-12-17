@@ -4422,13 +4422,13 @@
     },
     {
       "id": "DEC-178",
-      "title": "Plainer losing tags in the Dice Market rush; Fewer dice removed",
-      "question": "Which words tell a stall why it lost a customer in the Dice Market rush",
-      "choice": "Proposed: 'Dearer' becomes 'Pricier'; 'Too dear' becomes 'Too pricey' (short 'Pricey') in every player text; the unreachable 'Fewer dice' tag is removed. Less fresh / Staler, Haggler and Later buyer / Later stay. No rule changes.",
-      "rationale": "Owner, 2026-12-17: \"yes, plan it with removing fewer dice\" (after asking why the short tag for Higher price is \"Dearer\"). 'Dear' for expensive is not plain English for every player; 'Fewer dice' cannot show since PLAN-150 (dice are sold one by one).",
+      "title": "Clearer rush trays in the Dice Market: SOLD for every seller, the favour card at the foot, plainer tags",
+      "question": "How the tray under a settled customer shows who sold and what the card gave, and which words tell a stall why it lost",
+      "choice": "Proposed: every stall that sold gets the same yellow SOLD box (the keeper first; one line each when the tray is full; yours outlined). The reward goes to the foot of the tray as \"+1 Favour Card\" with the keeper's face, or \"No Favour Card\"; \"Whole card\", \"All delivered\" and \"Cash only, no card\" go. A standing order's stake back or stake lost stays under its box. \"Dearer\" becomes \"Pricier\"; \"Too dear\" becomes \"Too pricey\" (short \"Pricey\"); the unreachable \"Fewer dice\" tag is removed. No rule changes.",
+      "rationale": "Owner, 2026-12-17: \"yes, plan it with removing fewer dice\"; then Owner, 2026-12-17: \"put the \"whole card\", \"all delivered\" & \"cash only no card\" at the bottom of the tray, and words should be simplified to \"+1 Favour Card\" and \"No Favour Card\"\" and \"now its also abit confusing cause only the main player is indicated \"sold\"\". Previewed on real games (docs/ux/rush-3stalls/, docs/ux/rush-animation.html; REP-200).",
       "impact": {
-        "player": "Clearer tags; nothing about play changes.",
-        "technical": "src/ui/diceSell.tsx (LOST_TAG, LOST_SHORT, lostTag, lostShort, offerWords, the offer line), src/ui/howtoDice.tsx, scripts/dice-rules-text.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests (dice-sell, dice-day and any others with the old words).",
+        "player": "Easier to read who sold and who got the favour card; nothing about play changes.",
+        "technical": "src/ui/diceSell.tsx (SoldZone, LOST_TAG, LOST_SHORT, lostTag, lostShort, offerWords, the offer line, the tray height sum), src/ui/diceOrder.tsx (OrderZone), src/ui/diceReward.tsx, src/ui/diceSell.css, src/ui/howtoDice.tsx, scripts/dice-rules-text.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.",
         "data": "None."
       },
       "cost": "RM0.",
@@ -4442,7 +4442,8 @@
       "plan": "PLAN-170",
       "reviewTrigger": "The owner's answer to the plan; the owner's play.",
       "reports": [
-        "REP-199"
+        "REP-199",
+        "REP-200"
       ]
     }
   ],
@@ -6438,6 +6439,10 @@
     {
       "at": "2026-12-17 04:13",
       "text": "PLAN-170 proposed (DEC-178; REP-199), awaiting approval: plainer losing tags in the Dice Market rush ('Pricier' for 'Dearer', 'Too pricey' for 'Too dear') and the unused 'Fewer dice' tag removed. Owner, 2026-12-17: \"yes, plan it with removing fewer dice\" (after asking why the short tag for Higher price is \"Dearer\")."
+    },
+    {
+      "at": "2026-12-17 13:47",
+      "text": "PLAN-170 widened before approval (DEC-178; REP-200): every stall that sold gets a SOLD box; the reward moves to the foot of the tray as \"+1 Favour Card\" or \"No Favour Card\"; with the plainer tags and Fewer dice removed. Owner, 2026-12-17: \"put the \"whole card\", \"all delivered\" & \"cash only no card\" at the bottom of the tray, and words should be simplified to \"+1 Favour Card\" and \"No Favour Card\"\" and \"now its also abit confusing cause only the main player is indicated \"sold\"\". Previewed on three real games and the Day 5 copy; still awaiting approval."
     }
   ]
 }

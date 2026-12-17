@@ -1,30 +1,35 @@
 {
   "id": "PLAN-170",
-  "title": "Plainer losing tags in the Dice Market rush, without Fewer dice",
-  "problem": "Under each customer in the rush, a stall that lost gets a tag saying why. Two short tags use 'dear' (British and Malaysian English for expensive): 'Dearer' for Higher price and 'Dear' for Too dear, which many players will not read as 'expensive'. The tag 'Fewer dice' belongs to the older rule where one stall sold the whole card; since PLAN-150 the customer takes dice one by one, so it can no longer show, but it is still in the code and the tests.",
+  "title": "Clearer rush trays in the Dice Market: SOLD for every seller, the favour card at the foot, plainer tags",
+  "problem": "Under each customer in the rush, a stall that lost gets a tag saying why. Two short tags use 'dear' (British and Malaysian English for expensive): 'Dearer' for Higher price and 'Dear' for Too dear, which many players will not read as 'expensive'. The tag 'Fewer dice' belongs to the older rule where one stall sold the whole card; since PLAN-150 the customer takes dice one by one, so it can no longer show, but it is still in the code and the tests. Once a customer is settled, only the stall that keeps the card gets the yellow SOLD box; the other stalls that sold get a small \"+$\" row, which reads as if they did not sell. The reward line (\"Whole card\", \"All delivered\", \"Cash only, no card\", \"Stake lost\") sits in the middle of the tray in four different wordings.",
   "scope": [
-    "Short tag for Higher price: 'Dearer' becomes 'Pricier'",
-    "Too dear becomes 'Too pricey' everywhere a player sees or hears it (the tag, its short form 'Pricey', the spoken label 'Too pricey for this customer', the offer line, How to play, the rules text in the app, RULES.md and docs/DICE-MARKET-RULES.txt)",
-    "Remove the losing tag 'Fewer dice' (short 'Fewer') from the Dice screens; a reason the Dice Market cannot reach shows no tag",
-    "Tests updated for the new words",
-    "Assumptions: 'Less fresh' (short 'Staler'), 'Haggler' and 'Later buyer' (short 'Later') stay as they are; 'Fewer dice' and 'Most dice' on the offer step stay (they say who keeps the whole card, a rule that still applies)"
+    "Every stall that sold to a customer gets the same yellow SOLD box (its face, its dice, SOLD and what it was paid); the stall that keeps the card comes first, as today. When the tray has no room, the other sellers' boxes go on one line (face, SOLD, what was paid), like the game's tight mode today",
+    "Your own SOLD box is outlined, as your row is today",
+    "The reward moves to the foot of the tray, in two wordings: \"+1 Favour Card\" with the face of the stall that gets it (a whole customer card or a standing order delivered in full), or \"No Favour Card\" (a part order, or a standing order not delivered in full). \"Whole card\", \"All delivered\" and \"Cash only, no card\" go",
+    "A standing order: \"+$3 stake back\" or \"−$3 stake lost\" stays under its box",
+    "Short tag for Higher price: \"Dearer\" becomes \"Pricier\"",
+    "Too dear becomes \"Too pricey\" everywhere a player sees or hears it (the tag, its short form \"Pricey\", the spoken label, the offer line, How to play, the rules text in the app, RULES.md and docs/DICE-MARKET-RULES.txt)",
+    "Remove the losing tag \"Fewer dice\" (short \"Fewer\") from the Dice screens; a reason the Dice Market cannot reach shows no tag",
+    "Spoken labels (screen readers) say the same as the screen",
+    "Tests updated for the new layout and words",
+    "Assumptions: \"Less fresh\" (short \"Staler\"), \"Haggler\" and \"Later buyer\" (short \"Later\") stay; \"Fewer dice\" and \"Most dice\" on the offer step stay; the favour-card words elsewhere (card posters, the order poster, How to play) are not part of this plan; a stall that sold some dice but had others sent back still gets no tag for those (raised 2026-12-17, not yet decided)"
   ],
   "exclusions": [
-    "Any rule: who wins a die, the tie order and the prices are unchanged (no rules version bump; saves and online games unaffected)",
-    "The Classic game's words",
-    "The rush animation changes in docs/ux/rush-animation.html (a separate plan when the owner has settled them)",
+    "Any rule: who wins a die, who keeps the card, the tie order, prices and rewards are unchanged (no rules version bump; saves and online games unaffected)",
+    "The Classic game",
+    "The rush timing and the \"Settling now\" label, lift and even pace tried in docs/ux/rush-animation.html (a separate plan when the owner has settled them)",
     "Publishing (separate approval)"
   ],
   "acceptance": [
     {
       "id": "T1",
-      "text": "Unit tests: the new short tags and Too pricey; no Fewer dice tag on a lost die; no 'dear' left in a Dice player text",
+      "text": "Unit tests: a SOLD box for each seller; the foot says +1 Favour Card (with the keeper) or No Favour Card for customers and standing orders; the new tags; no Fewer dice tag; no 'dear' left in a Dice player text",
       "result": "NOT RUN",
       "evidence": ""
     },
     {
       "id": "T2",
-      "text": "Browser check, phone size: a rush showing Pricier and Too pricey tags fits its boxes, no page errors (pictures in the report)",
+      "text": "Browser check, phone size, on real games including three sellers and a standing order: nothing cut off, the foot at the bottom of each tray, no page errors (pictures in the report)",
       "result": "NOT RUN",
       "evidence": ""
     },
@@ -49,7 +54,8 @@
   "delivery": "not started",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1 with PLAN-169)",
   "reports": [
-    "REP-199"
+    "REP-199",
+    "REP-200"
   ],
   "decisions": [
     "DEC-178"
@@ -57,6 +63,8 @@
   "changes": {
     "added": [],
     "changed": [
+      "Every stall that sold to a customer shows SOLD",
+      "The favour card shows at the foot of the tray: +1 Favour Card or No Favour Card",
       "Plainer words for a stall that lost a customer: Pricier, Too pricey"
     ],
     "fixed": [],
@@ -65,7 +73,7 @@
     ]
   },
   "playerNotes": [
-    "Clearer tags in the rush: Pricier and Too pricey"
+    "Clearer rush: every stall that sells shows SOLD, and each tray ends with +1 Favour Card or No Favour Card"
   ],
   "release": "unreleased"
 }

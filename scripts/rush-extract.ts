@@ -46,7 +46,9 @@ let s = newGame(cfg);
 for (let i = 0; i < 9000 && !(s.day === DAY && s.phase === 'bid' && s.asks?.[0] === null); i++) s = step(s);
 if (!(s.day === DAY && s.phase === 'bid')) throw new Error(`never reached the Day ${DAY} Price step`);
 
-const EDITOR = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'rush-editor.html'), 'utf8');
+const HERE = dirname(fileURLToPath(import.meta.url));
+// the owner's tray layout, as a preview the editor can put on the copied screens (scripts/rush-tray-preview.js)
+const EDITOR = readFileSync(resolve(HERE, 'rush-editor.html'), 'utf8').replace('/*TRAY*/', () => readFileSync(resolve(HERE, 'rush-tray-preview.js'), 'utf8'));
 
 interface Shot { name: string; at: number; html: string; body: string; srcs: string[]; cash?: string }
 

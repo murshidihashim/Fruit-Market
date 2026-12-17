@@ -132,15 +132,22 @@ Remake the HTML: `npx vite build --mode single`, then `npx vite-node scripts/rus
 
 Owner, 2026-12-17: "i need examples when customer buys from 3 separate stalls". Three real games (you against an Easy
 and a Normal computer, the computers also choosing your prices), played in the built game (1.52.1 plus PLAN-169) and
-recorded at phone size. In `rush-3stalls/`: a video of each rush and a picture of the customer being settled beside the
-settled day.
+recorded at phone size. In `rush-3stalls/`: a video of each rush (the game today) and a picture of the settled day as
+the game shows it today (left) and with the owner's tray (right; see below).
 
 | Files | Day, customer | Who sold |
 |---|---|---|
-| `ex-seed2.mp4`, `ex-seed2-both.png` | Day 1, Pastry Joyce (game seed 2) | Ah Chen 2 dice and keeps the card; Uncle Benny 1 (1 back); you 1 (1 back) |
-| `ex-seed1.mp4`, `ex-seed1-both.png` | Day 5, Firefighter Osman (seed 1) | Ah Chen 2 and keeps the card; Uncle Benny 1 (3 back); you 1 (2 back) |
-| `ex-seed3.mp4`, `ex-seed3-both.png` | Day 2, Grandpa Tan (seed 3) | 1 each; Uncle Benny keeps the card; Ah Chen 1 back |
+| `ex-seed2.mp4`, `ex-seed2-compare.png` | Day 1, Pastry Joyce (game seed 2) | Ah Chen 2 dice and keeps the card; Uncle Benny 1 (1 back); you 1 (1 back) |
+| `ex-seed1.mp4`, `ex-seed1-compare.png` | Day 5, Firefighter Osman (seed 1) | Ah Chen 2 and keeps the card; Uncle Benny 1 (3 back); you 1 (2 back) |
+| `ex-seed3.mp4`, `ex-seed3-compare.png` | Day 2, Grandpa Tan (seed 3) | 1 each; Uncle Benny keeps the card; Ah Chen 1 back |
 
 Seen: the stall keeping the card gets the SOLD box and Whole card; the other two get a small "+$" row each. A stall
 that sold some dice but had others sent back gets no tag saying why its other dice went back. In these 60 games a
 customer bought from all three stalls about once a game.
+
+Then (owner, 2026-12-17: "put the "whole card", "all delivered" & "cash only no card" at the bottom of the tray, and
+words should be simplified to "+1 Favour Card" and "No Favour Card"" and "only the main player is indicated "sold""):
+`scripts/rush-tray-preview.js` puts the owner's tray over copies of the game's screens. Every stall that sold gets the
+SOLD box (one line each when the tray is full; yours outlined). The foot of the tray says "+1 Favour Card" with the face
+of the stall that gets it, or "No Favour Card". It is the start value of `rush-animation.html` (Edit · The tray brings
+back the game's way) and the right half of each `-compare.png`. Planned for the game as PLAN-170 (REP-200).

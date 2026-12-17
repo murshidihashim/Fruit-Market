@@ -36,6 +36,9 @@
   <textarea class="mx-out" id="mx-out" readonly aria-label="Your settings"></textarea>
 </section>
 <script>
+/*TRAY*/
+</script>
+<script>
 (() => {
   const DATA = /*DATA*/;
   const G = DATA.game, R = G.rush, S = DATA.screens;
@@ -60,6 +63,7 @@
     ['offersIn', 'Every price is turned over', "The stalls' dice and prices under each card", 'pick', 'There at once (game today)', ['There at once (game today)', 'Fade in', 'Drop in from the card']],
     ['offersMs', 'Every price is turned over', 'Over (ms)', 'ms', 250, 0, 2000, 10],
     ['prices', 'Every price is turned over', 'A moment to read the prices (ms)', 'ms', R.prices, 0, 5000, 10],
+    ['tray', 'Each customer', 'The tray under the card once it is settled', 'pick', 'SOLD for every stall that sold; the favour card at the foot (owner)', ['SOLD for every stall that sold; the favour card at the foot (owner)', 'As the game today (SOLD for the stall keeping the card; Whole card / Cash only under it)']],
     ['label', 'Each customer', 'The "Settling now" label on the box under the card', 'pick', 'None (owner)', ['None (owner)', 'Shown (game today)']],
     ['focus', 'Each customer', 'The customer being settled', 'pick', 'Ring, and the box under the card lifts (owner)', ['Ring, and the box under the card lifts (owner)', 'The box under the card lifts, no ring', 'A ring round the card (game today)', 'Ring, and the card lifts', 'Ring, and the other cards dim', 'Ring, the box lifts and the others dim']],
     ['focusMs', 'Each customer', 'The lift or dim takes (ms)', 'ms', 200, 0, 2000, 10],
@@ -84,7 +88,7 @@
     ['rowGap', 'The day is settled', 'Gap between two rows (ms; row by row)', 'ms', 120, 0, 1000, 10],
   ];
   const DEFAULTS = Object.fromEntries(FIELDS.map((f) => [f[0], f[4]]));
-  const KEY = 'mx.rush.2';
+  const KEY = 'mx.rush.3';
   let cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   let speed = 1;
   // which customers had no offer (their zone has no result in the screen where they are settled)
@@ -158,6 +162,7 @@
     app.classList.add('mx-quiet');
     app.innerHTML = sc.html;
     pics(app);
+    if (cfg.tray.startsWith('SOLD')) mxTray(app);
     document.body.className = sc.body;
     const c = app.querySelector('[data-mx-cash]');
     if (c && sc.cash != null) c.textContent = `$${sc.cash}`;
