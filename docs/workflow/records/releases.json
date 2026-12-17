@@ -1237,13 +1237,16 @@
     },
     {
       "version": "1.57.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-174"
       ],
       "notes": [
         "Dice Market: build an upgrade any evening from Day 1 (one an evening, two in all)"
-      ]
+      ],
+      "date": "2026-12-18",
+      "commit": "33d2c07",
+      "tagged": true
     }
   ]
 }
