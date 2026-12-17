@@ -6,7 +6,7 @@
 // On the table the sheet lies over the rivals and the lanes, from under the customers' tickets down to your shelf
 // (reach.ts), so nothing needs a scroll on a phone 844 px tall; on a shorter phone it scrolls inside itself.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { EVENT_CARDS, FRUIT, TOP_UP } from '../../../engine/data';
+import { ALL_EVENT_CARDS, FRUIT, TOP_UP } from '../../../engine/data';
 import { count, diceOn, diceRules, type GameState } from '../../../engine/game';
 import { closingNote, overnightLines, type NightJuice } from '../../../engine/story';
 import { hurryUp, resetHurry } from '../../anim';
@@ -252,7 +252,7 @@ export function MorningCard({ s, viewer: holder, lost, juice, table, shared, not
       <div class={`wc-flip ${ready ? 'go' : ''}`} key={`${s.day}-${card.id}`}>
         <div class="wc-flip-back" aria-hidden="true"><EventBack wide /></div>
         <div class="wc-flip-face">
-          <EventTicket card={card} n={s.event ? EVENT_CARDS.findIndex((e) => e.id === s.event!.id) + 1 : undefined} art={art} focus={eventFocus(card.id)} chips={newsChips(s.event)}>
+          <EventTicket card={card} n={s.event ? ALL_EVENT_CARDS.findIndex((e) => e.id === s.event!.id) + 1 : undefined} art={art} focus={eventFocus(card.id)} chips={newsChips(s.event)}>
             {s.event?.maxPrice && (
               <span class="minprices" aria-label={`Most a stall may charge today: ${LANES.map((f) => `${FRUIT[f].plural} $${s.event!.maxPrice![f]}`).join(', ')}`}>
                 {LANES.map((f) => <span aria-hidden="true"><Fruit id={f} size={16} />≤${s.event!.maxPrice![f]}</span>)}

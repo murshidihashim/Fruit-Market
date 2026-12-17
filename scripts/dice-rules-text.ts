@@ -3,11 +3,11 @@
 // Run:  npx vite-node scripts/dice-rules-text.ts        (or with check=on: fail when the file is out of date)
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
-  DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, MAX_UPGRADES,
+  ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, MAX_UPGRADES,
   NO_MANGO_DAYS, ORDER_CARDS, ORDER_LEAD, STAGE_WORD, TRAITS, UPGRADES, orderQty, prefOf, stageAt, type FruitId,
 } from '../src/engine/data';
 import { CUSTOMER_LOOKS } from '../src/engine/data';
-import { DICE_RULES, DICE_VERSION, customerCards, diceFavourOut, farmerCards, upgradeCost, type GameConfig } from '../src/engine/game';
+import { DICE_RULES, DICE_VERSION, customerCards, diceEvent, diceFavourOut, farmerCards, upgradeCost, type GameConfig } from '../src/engine/game';
 import { DICE_AI } from '../src/engine/ai';
 import { RULES_VERSION } from '../src/net/protocol';
 import pkg from '../package.json';
@@ -196,26 +196,39 @@ li(`Settle (after the last customer): each die delivered is paid the winning bid
 end();
 
 h1('10. Event cards');
-p('One event a day from Day 2. All 20 are in the deck. Each plays as printed, for dice, with these Dice Market rules:');
+const deck = R.events40 ? ALL_EVENT_CARDS.map((e) => diceEvent(R, e)) : EVENT_CARDS;
+p(`One event a day from Day 2. All ${deck.length} are in the deck, one of each${R.events40 ? ': six for each fruit and sixteen for the whole market' : ''}. Each plays as printed, for dice, with these Dice Market rules:`);
 li('Lorry Breakdown: no lorry. The dice nobody bought yesterday are still at the market, one step older, at that freshness\'s price.');
 li(`Price Controls: every customer card pays $${R.priceControls} less for each die today (never below $1; not a guest, not an order).`);
 li(`Health Inspector: before buying, $${R.inspectorFine} for each Soft die on the rack, never more than the stall's cash. Never on the last day.`);
-li('The five guests pay the guest prices of section 7. No price a customer pays for a die falls below $1.');
+li(`The ${deck.filter((e) => e.extra).length} guests pay the guest prices of section 7. No price a customer pays for a die, and no price at the Wholesale Market, falls below $1.`);
 li(`Pasar Malam: after the rush the night hawker pays $${R.hawker} for ONE die of each fruit a stall offered today and did not sell (its oldest).`);
-li('Walk-in changes are per 3 stalls, rounded up. Mango Craze is never Day 2\'s event.');
+li(R.events40
+  ? 'A card printed with days (Only from Day 3, Only on Days 2 to 5) drawn on another day goes under the deck, and the next card is turned over. So does the Health Inspector on the last day. Lorry changes count the dice the lorry brings: half is rounded up, and a fruit the lorry brings never falls below 1 die.'
+  : 'Walk-in changes are per 3 stalls, rounded up. Mango Craze is never Day 2\'s event.');
 end();
 const DICE_EVENT_TEXT: Partial<Record<string, string>> = {
   strike: 'No lorry today. The dice nobody bought yesterday are still at the market, one step older.',
   pasarMalam: `After the rush, the night hawker pays $${R.hawker} for ONE die of each fruit a stall offered today and did not sell (its oldest).`,
   priceControls: `Every customer card pays $${R.priceControls} less for each die today (never below $1; not a guest, not an order).`,
   inspector: `Before buying, pay $${R.inspectorFine} for each Soft die on your rack (never more than your cash). Never on the last day.`,
+  ...(R.events40 ? {
+    mangoCraze: 'Customers pay $1 more for each mango. Guest: the Influencer. Only from Day 3.',
+    mangoWindfall: 'The lorry brings 1 extra ripe mango for every 2 stalls (round up). Customers pay $2 less for each mango (never below $1). Only from Day 3.',
+    blight: 'The lorry brings half the apples on its card (round up). Customers pay $1 more for each apple.',
+    festival: 'Every customer pays $1 more for each die. Add 1 walk-in. The row still holds 5 customers at most.',
+    touristBus: 'Add 2 walk-ins (1 at 2 stalls). The row still holds 5 customers at most.',
+    monsoon: 'Remove 1 walk-in (2 at 5 or 6 stalls).',
+  } : {}),
 };
-for (const e of EVENT_CARDS) {
+for (const e of deck) {
   let text = DICE_EVENT_TEXT[e.id] ?? e.text;
   if (e.extra) {
     const g = e.extra;
-    const fresh = prefOf(g.name) === 'premium' ? 'Fresh only' : 'Fresh or Okay';
-    text = text.replace(/Guest:.*$/, `Guest: the ${g.name} wants ${g.wants.map((w) => `${w.qty} ${lower(w.fruit)}${w.qty > 1 ? (w.fruit === 'mango' ? 'es' : 's') : ''}`).join(', ')}, ${fresh}, and pays ${g.wants.map((w) => `$${R.guestPay[w.fruit]} ${w.fruit === 'apple' ? 'an' : 'a'} ${lower(w.fruit)}`).join(', ')}.`);
+    const pref = g.pref ?? prefOf(g.name);
+    const fresh = pref === 'premium' ? 'Fresh only' : pref === 'bargain' ? 'any ripe die' : 'Fresh or Okay';
+    const when = / Only (from|on) Days? [^.]*\.$/.exec(text)?.[0] ?? '';
+    text = text.replace(/Guest:.*$/, `Guest: the ${g.name} wants ${g.wants.map((w) => `${w.qty} ${lower(w.fruit)}${w.qty > 1 ? (w.fruit === 'mango' ? 'es' : 's') : ''}`).join(', ')}, ${fresh}, and pays ${g.wants.map((w) => `$${R.guestPay[w.fruit]} ${w.fruit === 'apple' ? 'an' : 'a'} ${lower(w.fruit)}`).join(', ')}.${when}`);
   }
   text = text.replace(/The row still holds 5 customers at most\./, `The row still holds at most the number of stalls plus ${R.rowExtra}.`).replace(/pieces?/g, (m) => (m === 'piece' ? 'die' : 'dice')).replace(/grapes/g, 'grapes');
   out.push(wrap(text, `  ${e.icon} ${e.title}: `, '      '));

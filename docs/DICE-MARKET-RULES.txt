@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.55.0 with the rules of PLAN-169 (Dice Market version 12; the standard game's rules
+Game version 1.55.0 with the rules of PLAN-169 (Dice Market version 13; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -163,7 +163,7 @@ most, so she keeps the card and draws a favour card.
     tomorrow's walk-ins.
   - Night: every die drops by one (Heatwave: two; Monsoon: none). Green mangoes ripen after two
     nights (one with a Ripening Room). Dice at the market are taken away.
-  - Pasar Malam nights: after the rush the night hawker pays $3 for ONE die of each fruit a stall
+  - Pasar Malam nights: after the rush the night hawker pays $2 for ONE die of each fruit a stall
     offered today and did not sell (its oldest).
 
 ====================================================================================================
@@ -342,8 +342,8 @@ an order can pay more for a die than any customer (PLAN-153).
 10. EVENT CARDS
 ====================================================================================================
 
-One event a day from Day 2. All 20 are in the deck. Each plays as printed, for dice, with these Dice
-Market rules:
+One event a day from Day 2. All 40 are in the deck, one of each: six for each fruit and sixteen for
+the whole market. Each plays as printed, for dice, with these Dice Market rules:
 
   - Lorry Breakdown: no lorry. The dice nobody bought yesterday are still at the market, one step
     older, at that freshness's price.
@@ -351,22 +351,26 @@ Market rules:
     guest, not an order).
   - Health Inspector: before buying, $1 for each Soft die on the rack, never more than the stall's
     cash. Never on the last day.
-  - The five guests pay the guest prices of section 7. No price a customer pays for a die falls
-    below $1.
-  - Pasar Malam: after the rush the night hawker pays $3 for ONE die of each fruit a stall offered
+  - The 10 guests pay the guest prices of section 7. No price a customer pays for a die, and no
+    price at the Wholesale Market, falls below $1.
+  - Pasar Malam: after the rush the night hawker pays $2 for ONE die of each fruit a stall offered
     today and did not sell (its oldest).
-  - Walk-in changes are per 3 stalls, rounded up. Mango Craze is never Day 2's event.
+  - A card printed with days (Only from Day 3, Only on Days 2 to 5) drawn on another day goes under
+    the deck, and the next card is turned over. So does the Health Inspector on the last day. Lorry
+    changes count the dice the lorry brings: half is rounded up, and a fruit the lorry brings never
+    falls below 1 die.
 
-  🎉 Festival: Every customer pays $1 more for each die. Add 1 walk-in (2 at 4 to 6 stalls). The row
-      still holds at most the number of stalls plus 2.
-  💪 Superfood Trend: Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes,
+  🎉 Festival: Every customer pays $1 more for each die. Add 1 walk-in. The row still holds at most
+      the number of stalls plus 2.
+  💪 Grape Health Trend: Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes,
       Fresh or Okay, and pays $7 a grape.
-  📱 Mango Craze: Customers pay $2 more for each mango. Guest: the Influencer wants 1 mango, Fresh
-      only, and pays $12 a mango.
+  📱 Mango Craze: Customers pay $1 more for each mango. Guest: the Influencer wants 1 mango, Fresh
+      only, and pays $12 a mango. Only from Day 3.
   🏨 Hotel Order: Guest: the Hotel Chef wants 1 apple, 1 watermelon, 1 grape, Fresh or Okay, and
       pays $8 an apple, $8 a watermelon, $7 a grape.
   🔥 Heatwave: Customers pay $2 more for each watermelon. Tonight all fruit ages 2 steps.
-  🍎 Apple Blight: The lorry brings no apples. Customers pay $2 more for each apple.
+  🍎 Apple Blight: The lorry brings half the apples on its card (round up). Customers pay $1 more
+      for each apple.
   🍇 Grape Glut: The lorry brings 1 extra grape for every 2 stalls (round up). Grapes cost $1 less
       to buy (never below $1). Customers pay $1 less for each.
   🌾 Good Harvest: The lorry brings 1 extra of each fruit for every 4 stalls (round up). Every
@@ -380,20 +384,48 @@ Market rules:
       cash). Never on the last day.
   🚚 Lorry Breakdown: No lorry today. The dice nobody bought yesterday are still at the market, one
       step older.
-  🚌 Tourist Bus: Add 2 walk-ins (3 at 4 stalls, 4 at 5 or 6 stalls). The row still holds at most
-      the number of stalls plus 2.
-  🌧️ Monsoon Downpour: Remove 1 walk-in (2 at 4 to 6 stalls). No fruit ages tonight, at the stalls
-      or at the Wholesale Market.
+  🚌 Tourist Bus: Add 2 walk-ins (1 at 2 stalls). The row still holds at most the number of stalls
+      plus 2.
+  🌧️ Monsoon Downpour: Remove 1 walk-in (2 at 5 or 6 stalls).
   🌰 Durian Season: Every die at the Wholesale Market costs $1 less (never below $1). Every customer
       pays $1 less for each die.
   💍 Kenduri: Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays $8 a
       watermelon.
-  🥭 Mango Windfall: The lorry brings 1 extra ripe mango for every 2 stalls (round up). Customers
-      pay $2 less for each mango.
-  🏮 Pasar Malam: After the rush, the night hawker pays $3 for ONE die of each fruit a stall offered
+  🥭 Ripe Mango Glut: The lorry brings 1 extra ripe mango for every 2 stalls (round up). Customers
+      pay $2 less for each mango (never below $1). Only from Day 3.
+  🏮 Pasar Malam: After the rush, the night hawker pays $2 for ONE die of each fruit a stall offered
       today and did not sell (its oldest).
-  🥧 Bake-Off: Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or
+  🥧 Bakery Rush: Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or
       Okay, and pays $8 an apple.
+  🧃 Juice Stall Order: Guest: the Juice Stall wants 3 grapes, any ripe die, and pays $7 a grape.
+  🏷️ Grape Wholesaler Sale: A grape costs $1 less to buy at the Wholesale Market (never below $1).
+  🥀 Grape Shortage: The lorry brings 1 grape fewer for every 3 stalls (round up), but at least 1 if
+      its card carries grapes. Customers pay $1 more for each grape.
+  🛒 Supermarket Grape Sale: Customers pay $1 less for each grape (never below $1).
+  🍉 Melon Clearance: The lorry brings 1 extra watermelon for every 4 stalls (round up). A
+      watermelon costs $1 less to buy (never below $1).
+  ⛱️ Picnic Cancelled: Customers pay $1 less for each watermelon (never below $1).
+  🥵 Poor Melon Harvest: The lorry brings half the watermelons on its card (round up). Customers pay
+      $1 more for each watermelon.
+  ⛽ Melon Freight Costs: A watermelon costs $1 more to buy at the Wholesale Market.
+  🥧 Pie Stall Order: Guest: the Pie Stall wants 2 apples, any ripe die, and pays $8 an apple.
+  🏷️ Apple Wholesaler Sale: An apple costs $1 less to buy at the Wholesale Market (never below $1).
+  🚢 Apple Imports: The lorry brings 1 extra apple for every 2 stalls (round up). Customers pay $1
+      less for each apple (never below $1).
+  ⛽ Apple Freight Costs: An apple costs $1 more to buy at the Wholesale Market.
+  🍨 Hotel Dessert Order: Guest: the Pastry Chef wants 2 mangoes, Fresh or Okay, and pays $12 a
+      mango. Only from Day 3.
+  🏷️ Mango Grower Sale: A mango costs $1 less to buy at the Wholesale Market (never below $1). Only
+      on Days 2 to 5.
+  📉 Mango Demand Slump: Customers pay $2 less for each mango (never below $1). Only from Day 3.
+  ✈️ Mango Export Rush: The lorry brings half the mangoes on its card (round up). Only on Days 2 to
+      5.
+  🍃 Quiet Market: Remove 1 walk-in.
+  🏪 Wholesale Market Sale: Every die at the Wholesale Market costs $1 less (never below $1).
+  🏝️ Resort Fruit Platter: Guest: the Resort Chef wants 1 grape, 1 watermelon, 1 mango, Fresh or
+      Okay, and pays $7 a grape, $8 a watermelon, $12 a mango. Only from Day 3.
+  🍽️ Restaurant Fruit Order: Guest: the Restaurant wants 1 apple, 1 mango, Fresh or Okay, and pays
+      $8 an apple, $12 a mango. Only from Day 3.
 
 ====================================================================================================
 11. UPGRADES
@@ -481,5 +513,5 @@ Guest prices                                  grape $7, watermelon $8, apple $8,
 Standing order highest bid                    grape $9, watermelon $11, apple $11, mango $14
 Standing order stake                          grape $2, watermelon $3, apple $3, mango $4
 Lorry extra dice                              grape 1, watermelon 1, apple 1, mango 0
-Juice Bar tip / Tip Jar / Pasar Malam hawker  $1 / $2 / $3
+Juice Bar tip / Tip Jar / Pasar Malam hawker  $1 / $2 / $2
 

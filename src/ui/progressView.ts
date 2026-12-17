@@ -1,6 +1,7 @@
 // What the progress screens (PLAN-113: the results, the Market League, the stamp book and the Wardrobe) read from a
 // finished game and from what the phone keeps. Words and choices only, no drawing: the screens draw them.
-import { EVENT_CARDS, FRUIT, ORDER_CARDS, RIVALS, lookOf, type FruitId } from '../engine/data';
+import { shownEvent } from './diceWords';
+import { FRUIT, ORDER_CARDS, RIVALS, lookOf, type FruitId } from '../engine/data';
 import { diceOn, rushSaleOf, type GameState, type Level } from '../engine/game';
 import type { Look } from '../net/looks';
 import type { CardLine } from './cards';
@@ -44,7 +45,7 @@ export function bestSale(s: GameState, viewer: number): BestSale | null {
       if (!mine || (best && total <= best.total)) continue;
       best = {
         day: d.day,
-        event: d.event ? EVENT_CARDS.find((e) => e.id === d.event)?.title : undefined,
+        event: d.event ? shownEvent(d.event)?.title : undefined,
         who: c.name, name: lookOf(c.name).title, kind: c.guest ? 'guest' : 'customer',
         fruit: mine.dice[0]?.fruit ?? 'apple', sold: mine.dice.length, price: total, total,
         wants: d.lines.filter((x) => x.customerId === c.customerId).map((x) => ({ fruit: x.fruit, qty: x.want, max: x.max })),
@@ -63,7 +64,7 @@ export function bestSale(s: GameState, viewer: number): BestSale | null {
       const order = ORDER_CARDS.find((o) => o.name === l.name);
       best = {
         day: d.day,
-        event: d.event ? EVENT_CARDS.find((e) => e.id === d.event)?.title : undefined,
+        event: d.event ? shownEvent(d.event)?.title : undefined,
         who: l.name,
         name: order ? order.title : lookOf(l.name).title,
         kind: order ? 'order' : GUEST_EVENT[l.name] ? 'guest' : 'customer',

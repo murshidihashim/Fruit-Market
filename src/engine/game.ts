@@ -11,7 +11,7 @@
 // evening favours; rules 19: every stall decides at the same time) -> night (fruit ages).
 
 import {
-  BARROW_BUY, BARROW_SHELF, BASE_BUY, BASE_SHELF, CHARMER_DAILY_FAVOURS, CHARMER_START_FAVOURS, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS,
+  BARROW_BUY, BARROW_SHELF, BASE_BUY, BASE_SHELF, CHARMER_DAILY_FAVOURS, CHARMER_START_FAVOURS, ALL_EVENT_CARDS, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS,
   FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, FRUITS, GENEROUS_BONUS, JUICE_CAP, JUICE_TIP, JUICE_VALUE,
   LOCAL_FAVOURITE_TIP, MARKET_DAY_EVERY, MAX_STALLS, MIN_STALLS, NEST_EGG_BONUS, PULSE_MAX, PULSE_MIN, START_CASH, STREET_PRICE,
   CHARACTER_TRAIT, TRAIT_OFFER, TRAITS, UPGRADES, BIG_TABLE, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, ROW_CAP,
@@ -215,6 +215,8 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  13: PLAN-173 (a deck of 40 event cards, six for each fruit and sixteen for the whole market; eleven of the first
+ *  20 revised; the night hawker pays $2).
  *  12: PLAN-172 (the owner's economic rebalance: the mode's own lorry loads, eleven customer orders, Bargain and
  *  Premium prices apart, standing orders' highest bids $9, $11, $11 and $14).
  *  11: PLAN-171 (Grape replaces Blueberry and lasts 4 days; Watermelon lasts 3 days and costs $2 Fresh, $1 Okay; the
@@ -229,7 +231,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 12;
+export const DICE_VERSION = 13;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -257,6 +259,9 @@ export interface DiceSettings {
   cashPerStar: number;
   /** PLAN-149: does the mode draw from all 20 event cards (true) or only from the 11 of `DICE_EVENTS`? */
   fullEvents: boolean;
+  /** PLAN-173: does the mode draw from its deck of 40 event cards (the 20 of EVENT_CARDS as `DICE_EVENT_REVISIONS`
+   *  makes them, and DICE_EVENT_CARDS), each with its own days (`EventCard.days`)? Off: the 20 as before. */
+  events40: boolean;
   /** PLAN-149, Health Inspector in this mode: the fine for each Soft die on a rack at dawn. */
   inspectorFine: number;
   /** PLAN-149, Price Controls in this mode: every customer card pays this much less for each die that day (never
@@ -416,6 +421,7 @@ export const DICE_RULES: DiceSettings = {
   orderFavours: 1,
   cashPerStar: 10,
   fullEvents: true,
+  events40: true,
   inspectorFine: 1,
   priceControls: 1,
   breakdownKeeps: true,
@@ -461,7 +467,7 @@ export const DICE_RULES: DiceSettings = {
   juiceTip: 1,
   tipJar: 2,
   sharpEars: { two: 1, more: 2 },
-  hawker: 3,
+  hawker: 2,
   vp: { base: 1, big: 1, mangoes: 1, fresh: 1, max: 3 },
   cardVp: { 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 },
   extraCards: true,
@@ -551,6 +557,25 @@ export const DICE_BEFORE_172 = {
   lorries: {}, cards: {}, typeShift: {}, orderCeiling: { grape: 9, watermelon: 10, apple: 10, mango: 13 },
 } as const;
 
+/** PLAN-173: what a game sets in `GameConfig.diceRules` to play with the 20 event cards of release 1.55.0 (and the night
+ *  hawker's $3). For tests and simulations. */
+export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
+
+/**
+ * PLAN-173: what the deck of 40 changes on eleven of the first 20 cards (the rest come as `diceEvent` already makes
+ * them). Every change uses an effect the cards already have. A field set to undefined is taken off the card.
+ */
+export const DICE_EVENT_REVISIONS: Partial<Record<EventCard['id'], Partial<EventCard>>> = {
+  superfood: { title: 'Grape Health Trend' },
+  bakeOff: { title: 'Bakery Rush' },
+  mangoCraze: { price: { mango: 1 }, days: [3, 99] },
+  mangoWindfall: { title: 'Ripe Mango Glut', days: [3, 99] },
+  blight: { noFruit: undefined, halveFruit: ['apple'], price: { apple: 1 } },
+  festival: { walkInTable: { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } },
+  touristBus: { walkInTable: { 2: 1, 3: 2, 4: 2, 5: 2, 6: 2 } },
+  monsoon: { ageExtra: undefined, walkInTable: { 2: -1, 3: -1, 4: -1, 5: -2, 6: -2 } },
+};
+
 export const DICE_BEFORE_153 = { orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } } as const;
 
 /** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
@@ -594,6 +619,8 @@ export function diceStartCash(r: DiceSettings, place: number): number {
  *  Price Controls takes `priceControls` off what every card pays for a die (its printed limits belong to the standard
  *  game's prices); every other card is as printed (Lorry Breakdown: see `breakdownKeeps`). */
 export function diceEvent(r: DiceSettings, card: EventCard): EventCard {
+  const revised = r.events40 ? DICE_EVENT_REVISIONS[card.id] : undefined;
+  if (revised) card = { ...card, ...revised };
   if (card.id === 'inspector') return { ...card, inspector: r.inspectorFine };
   if (card.id === 'priceControls') {
     const { maxPrice: _limits, ...rest } = card;
@@ -1209,6 +1236,10 @@ export function progress(s: GameState, day = s.day): number {
 export function scaledWalkIns(k: number, stalls: number): number {
   return k === 0 ? 0 : Math.sign(k) * Math.ceil((Math.abs(k) * stalls) / 3);
 }
+/** An event's walk-in change at this table: its own number for the table size (PLAN-173 `walkInTable`), else per 3 stalls. */
+export function eventWalkIns(e: EventCard | null | undefined, stalls: number): number {
+  return e?.walkInTable?.[stalls] ?? scaledWalkIns(e?.walkIns ?? 0, stalls);
+}
 
 /** Walk-ins on a day: stalls - 1, so the crowd is one customer per stall with the regular. Rules 14: the row never
  *  holds more than ROW_CAP customers, and Market Days no longer add walk-ins. Walk-in events add or remove walk-ins
@@ -1221,9 +1252,9 @@ export function walkInsOn(s: GameState, day: number, event: EventCard | null): n
   if (diceOn(s.config)) {
     const r = diceRules(s.config);
     const fewer = n >= r.fewerFrom ? r.fewerCustomers : 0;
-    return Math.max(0, Math.min(rowCap(s) - 1, n - 1 - fewer + scaledWalkIns(event?.walkIns ?? 0, n)));
+    return Math.max(0, Math.min(rowCap(s) - 1, n - 1 - fewer + eventWalkIns(event, n)));
   }
-  return Math.max(0, Math.min(ROW_CAP - 1, Math.min(n, ROW_CAP) - 1 + scaledWalkIns(event?.walkIns ?? 0, n)));
+  return Math.max(0, Math.min(ROW_CAP - 1, Math.min(n, ROW_CAP) - 1 + eventWalkIns(event, n)));
 }
 
 /** The most customers in the row, a guest aside: ROW_CAP; in a Dice Market the number of stalls plus `rowExtra`. */
@@ -1249,6 +1280,10 @@ export function lorryLoadOf(c: GameConfig, card: FarmerCard, e: EventCard | null
   if (e?.noFruit === f) n = 0;
   if (e?.supplyMult) n = Math.ceil(n * e.supplyMult);
   if (diceOn(c) && n > 0) n = Math.ceil(n * diceRules(c).supplyMult) + diceRules(c).supplyShift[f];
+  // PLAN-173: one fruit halved (round up), or fewer of it per 3 stalls (still 1 if the lorry brings any), counted on
+  // the dice the lorry brings, as its card shows them.
+  if (e?.halveFruit?.includes(f)) n = Math.ceil(n / 2);
+  if (e?.supplyLess?.[f] && n > 0) n = Math.max(1, n - Math.ceil((e.supplyLess[f]! * shops) / 3));
   return Math.max(0, n);
 }
 
@@ -1257,6 +1292,7 @@ export function eventSupply(e: EventCard | null | undefined, f: FruitId, shops: 
   let n = 0;
   if (e?.supplyAll) n += e.supplyAll * Math.ceil(shops / 4);
   if (e?.supplyEach?.[f]) n += Math.ceil((e.supplyEach[f]! * shops) / 2);
+  if (e?.supplyFour?.[f]) n += Math.ceil((e.supplyFour[f]! * shops) / 4);
   return n;
 }
 
@@ -1380,18 +1416,35 @@ const DICE_LORRIES = new WeakMap<DiceSettings, FarmerCard[]>();
  * morning it is drawn: extra walk-ins join the end of the row face down; fewer means the last ones go back under the
  * customer deck.
  */
-function eventWalkIns(s: GameState) {
-  const k = scaledWalkIns(s.event?.walkIns ?? 0, s.players.length);
+function joinWalkIns(s: GameState) {
+  const k = eventWalkIns(s.event, s.players.length);
   for (let i = 0; i < k && s.queue.length < rowCap(s) - 1; i++) drawInto(s, s.queue, s.day);
   if (k < 0) for (const c of s.queue.splice(Math.max(0, s.queue.length + k))) underDeck(s, c);
 }
 
 /** Is this event in the game's deck? Every card, except in a Dice Market that keeps to its older 11 (`fullEvents` off). */
 const inEventDeck = (c: GameConfig, id: EventCard['id']): boolean => !diceOn(c) || diceRules(c).fullEvents || DICE_EVENTS.includes(id);
+/** PLAN-173: does this game draw from the Dice Market's deck of 40? */
+const deckOf40 = (c: GameConfig): boolean => diceOn(c) && diceRules(c).events40;
+/** A new shuffled event deck (indexes into ALL_EVENT_CARDS). The deck of 20 is shuffled as it always was. */
+function newEventDeck(c: GameConfig, r: Rng, filterFirst: boolean): number[] {
+  if (deckOf40(c)) return r.shuffle(ALL_EVENT_CARDS.map((_, i) => i));
+  const all = EVENT_CARDS.map((_, i) => i);
+  const keep = (i: number) => inEventDeck(c, EVENT_CARDS[i].id);
+  return filterFirst ? r.shuffle(all.filter(keep)) : r.shuffle(all).filter(keep);
+}
+/** PLAN-173: may this card be today's event (deck of 40)? Its own days; never the Health Inspector on the last day; never
+ *  a mango guest or a dearer mango on a mango-free day. */
+function eventFits(s: GameState, e: EventCard): boolean {
+  if (e.days && (s.day < e.days[0] || s.day > e.days[1])) return false;
+  if (s.day === s.config.days && (e.inspector || e.id === 'inspector')) return false;
+  if (mangoFree(s, s.day) && ((e.price?.mango ?? 0) > 0 || e.extra?.wants.some((w) => w.fruit === 'mango'))) return false;
+  return true;
+}
 
 function drawEvent(s: GameState): EventCard {
-  if (s.eventDeck.length === 0) s.eventDeck = withRng(s, (r) => r.shuffle(EVENT_CARDS.map((_, i) => i).filter((i) => inEventDeck(s.config, EVENT_CARDS[i].id))));
-  const card = EVENT_CARDS[s.eventDeck.shift()!];
+  if (s.eventDeck.length === 0) s.eventDeck = withRng(s, (r) => newEventDeck(s.config, r, true));
+  const card = ALL_EVENT_CARDS[s.eventDeck.shift()!];
   return diceOn(s.config) ? diceEvent(diceRules(s.config), card) : card;
 }
 
@@ -1517,7 +1570,7 @@ export function newGame(config: GameConfig): GameState {
     market: emptyStock(config.unripe),
     farmerDeck: r.shuffle(FARMER_CARDS.map((_, i) => i)),
     customerDeck: r.shuffle(customerCards(config).map((_, i) => i)),
-    eventDeck: r.shuffle(EVENT_CARDS.map((_, i) => i)).filter((i) => inEventDeck(config, EVENT_CARDS[i].id)),
+    eventDeck: newEventDeck(config, r, false),
     favourDeck: r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !diceFavourOut(diceRules(config)).includes(f)),
     event: null,
     nextEvent: null,
@@ -1673,7 +1726,15 @@ function drawTodaysEvent(s: GameState) {
   if (s.day > 1 && s.config.events && script) {
     // PLAN-115: a league stage says which card comes on which day; the deck is not drawn.
     s.event = EVENT_CARDS.find((e) => e.id === script[s.day]) ?? null;
-    eventWalkIns(s);
+    joinWalkIns(s);
+  } else if (s.day > 1 && s.config.events && deckOf40(s.config)) {
+    // PLAN-173: a card that may not come today goes under the deck and the next is turned over.
+    for (let tries = 0; tries < ALL_EVENT_CARDS.length; tries++) {
+      s.event = drawEvent(s);
+      if (eventFits(s, s.event)) break;
+      s.eventDeck.push(ALL_EVENT_CARDS.findIndex((e) => e.id === s.event!.id));
+    }
+    joinWalkIns(s);
   } else if (s.day > 1 && s.config.events) {
     s.event = drawEvent(s);
     if (s.day === s.config.days && (s.event.inspector || s.event.id === 'inspector')) s.event = drawEvent(s);
@@ -1683,7 +1744,7 @@ function drawTodaysEvent(s: GameState) {
       s.eventDeck.push(EVENT_CARDS.findIndex((e) => e.id === 'mangoCraze'));
       s.event = drawEvent(s);
     }
-    eventWalkIns(s);
+    joinWalkIns(s);
   }
 }
 

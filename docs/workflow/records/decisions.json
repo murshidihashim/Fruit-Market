@@ -4496,6 +4496,31 @@
       "reports": [
         "REP-203"
       ]
+    },
+    {
+      "id": "DEC-181",
+      "title": "Dice Market event deck of 40 (PLAN-173)",
+      "question": "How to give each fruit its own events and make the Dice Market's days less repetitive without new mechanics",
+      "choice": "The owner's deck: the first 20 retained or refined, 20 new, six per fruit and sixteen for the whole market, one copy each, all from existing effects; mango events on their own days; Pasar Malam $2. Dice Market only. DICE_VERSION 13, PROTOCOL_VERSION 9.",
+      "rationale": "Owner, 2026-12-17, the build spec \"Fruit Market — Event Deck Expansion and Economic Rebalance\" (the Dice Market deck from 20 to 40 unique cards: the first 20 retained or refined, 20 new; six per fruit and sixteen for the whole market; only existing effect types; mango day windows; validation and a 20-card against 40-card simulation; \"Proceed directly with implementation\"). Simulations (REP-204): the economy barely moves; the Day 3 leader's edge at 4 stalls is the one concern.",
+      "impact": {
+        "player": "Dice Market days vary more: 40 different events, six for each fruit. Dice games in progress are set aside; a phone on an older version cannot join a Dice room.",
+        "technical": "src/engine/data.ts (EventCard fields, DICE_EVENT_CARDS, ALL_EVENT_CARDS), src/engine/game.ts (events40, DICE_EVENT_REVISIONS, diceEvent, lorryLoadOf, eventWalkIns, newEventDeck, eventFits, DICE_BEFORE_173, DICE_VERSION), src/net/protocol.ts, src/net/matchRecord.ts, src/ui/diceWords.ts, eventChips.ts and the event lists, scripts/dice-rules-text.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.",
+        "data": "Match records may name the new events and guests; nothing new is collected."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-17, the build spec \"Fruit Market — Event Deck Expansion and Economic Rebalance\" (the Dice Market deck from 20 to 40 unique cards: the first 20 retained or refined, 20 new; six per fruit and sixteen for the whole market; only existing effect types; mango day windows; validation and a 20-card against 40-card simulation; \"Proceed directly with implementation\").",
+        "date": "2026-12-17"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-173",
+      "reviewTrigger": "Owner's play and real Dice match records: the Day 3 leader at 4 stalls, mango buying, whether players read the new cards easily.",
+      "reports": [
+        "REP-204"
+      ]
     }
   ],
   "history": [
@@ -6530,6 +6555,18 @@
     {
       "at": "2026-12-17 21:47",
       "text": "Publishing approved for PLAN-172 (DEC-180). Owner, 2026-12-17: \"push it live\". Release 1.55.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-17 22:27",
+      "text": "Release 1.55.0 published (PLAN-172; DEC-180): PR #67 merged as 52af12c, Deploy LIVE game run success (verify, deploy, smoke test), tagged v1.55.0."
+    },
+    {
+      "at": "2026-12-17 23:30",
+      "text": "PLAN-173 (DEC-181) implemented on branch claude/dice-event-deck-40: the owner's Dice Market event deck of 40. Not published. REP-204."
+    },
+    {
+      "at": "2026-12-17 23:38",
+      "text": "Publishing approved for PLAN-173 (DEC-181). Owner, 2026-12-17: \"push it live then update the tracker\". Release 1.56.0 prepared as a candidate."
     }
   ]
 }

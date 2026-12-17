@@ -2,8 +2,8 @@
 // standard game's (data.ts holds the standard words). The game screen says which game is on the table (diceMode.ts),
 // so the many places that print a card's words need no new parameter. Only words: every number comes from the mode's
 // own settings (engine DICE_RULES), and no rule reads this file.
-import { CHARMER_DAILY_FAVOURS, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, MARKET_DAY_EVERY, ORDER_LEAD, TRAITS, UPGRADES, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
-import { DICE_RULES as R } from '../engine/game';
+import { ALL_EVENT_CARDS, CHARMER_DAILY_FAVOURS, EVENT_CARDS, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, MARKET_DAY_EVERY, ORDER_LEAD, TRAITS, UPGRADES, type EventCard, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
+import { DICE_RULES as R, diceEvent } from '../engine/game';
 import { diceMode } from './diceMode';
 
 export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
@@ -141,6 +141,16 @@ export const DICE_EVENT_TEXT: Record<string, string> = {
   pasarMalam: `After the rush, the night hawker pays $${R.hawker} for one die of each fruit a stall offered today and did not sell (its oldest).`,
 };
 
+// PLAN-173: the deck of 40 revises eleven of the first 20; these are their words (the 20 new cards print their own).
+if (R.events40) Object.assign(DICE_EVENT_TEXT, {
+  mangoCraze: `Customers pay $1 more for each mango. Guest: the Influencer wants 1 Fresh mango and pays up to $${G.mango}. Only from Day 3.`,
+  mangoWindfall: 'The lorry brings 1 extra ripe mango for every 2 stalls (round up). Customers pay $2 less for each mango (never below $1). Only from Day 3.',
+  blight: 'The lorry brings half the apples on its card (round up). Customers pay $1 more for each apple.',
+  festival: `Every customer pays $1 more for each die. Add 1 walk-in. The row holds at most ${R.rowExtra} customers more than there are stalls.`,
+  touristBus: `Add 2 walk-ins (1 at 2 stalls). The row holds at most ${R.rowExtra} customers more than there are stalls.`,
+  monsoon: 'Remove 1 walk-in (2 at 5 or 6 stalls).',
+} satisfies Record<string, string>);
+
 /** A perk's words for the game on the table. */
 export const traitText = (id: TraitId): string => (diceMode() ? DICE_TRAIT_TEXT[id] : undefined) ?? TRAITS[id].text;
 /** An upgrade's words for the game on the table. */
@@ -151,5 +161,13 @@ export const upgradePrice = (id: UpgradeId): number => (diceMode() && id === 'pr
 export const upgradeFigure = (id: UpgradeId): { big: string; small: string } | undefined => (diceMode() && id === 'premium'
   ? { big: `+$${R.premiumAsk}`, small: R.premiumFirst ? 'First Fresh die of a customer' : 'Each Fresh die sold' }
   : undefined);
+/** PLAN-173: the event cards of the game on the table, as its players see them: in a Dice Market its deck of 40 (the
+ *  first 20 as the mode makes them, titles included); otherwise the 20. */
+export const shownEvents = (): EventCard[] => (diceMode() && R.events40 ? ALL_EVENT_CARDS.map((e) => diceEvent(R, e)) : EVENT_CARDS);
+/** One event card by its code key, as `shownEvents` shows it (any card of any deck, for a game saved earlier). */
+export const shownEvent = (id: string): EventCard | undefined => {
+  const e = ALL_EVENT_CARDS.find((c) => c.id === id);
+  return e && diceMode() ? diceEvent(R, e) : e;
+};
 /** An event's words for the game on the table. */
 export const eventText = (e: { id?: string; text: string }): string => (diceMode() && e.id ? DICE_EVENT_TEXT[e.id] : undefined) ?? e.text;

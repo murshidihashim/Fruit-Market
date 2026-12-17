@@ -4,9 +4,10 @@
 // stamps, and the whole ladder with nothing hidden. The cards: every trophy with its tiers and a progress line. The collection: the customers, guests and
 // events you have met (a page is a shadow until then; a page that has been met opens its whole card). The Wardrobe is
 // the fourth page (Wardrobe.tsx).
+import { shownEvent, shownEvents } from './diceWords';
 import type { VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, RIVALS, TRAITS, lookOf } from '../engine/data';
+import { ALL_EVENT_CARDS, CHARACTER_TRAIT, CUSTOMER_CARDS, RIVALS, TRAITS, lookOf } from '../engine/data';
 import { frameOf, lookById, stallOf, titleOf, type Look, type LookSet } from '../net/looks';
 import { ALL_GUESTS, CARDS, GROUPS, TIER_COUNT, TIER_NAME, customersServed, eventsSeen, guestsServed, nextStep, stepMet, stepValue, type Card, type Snapshot } from './achievements';
 import { Gazette, TradingCard } from './cards';
@@ -196,10 +197,10 @@ export function FullCard({ page, onClose }: { page: CollectionPage; onClose: () 
 /** A collection page's whole card and its title, or null for a page that is not in the game's decks. */
 export function cardOf(page: CollectionPage): { title: string; card: VNode } | null {
   if (page.kind === 'event') {
-    const event = EVENT_CARDS.find((e) => e.id === page.id);
+    const event = shownEvent(page.id);
     return event ? { title: event.title, card: <Gazette event={event} eager /> } : null;
   }
-  const person = page.kind === 'customer' ? CUSTOMER_CARDS.find((c) => c.name === page.who) : EVENT_CARDS.find((e) => e.extra?.name === page.who)?.extra;
+  const person = page.kind === 'customer' ? CUSTOMER_CARDS.find((c) => c.name === page.who) : ALL_EVENT_CARDS.find((e) => e.extra?.name === page.who)?.extra;
   return person ? { title: lookOf(person.name).title, card: <TradingCard who={person.name} wants={person.wants} guest={page.kind === 'guest'} eager /> } : null;
 }
 
@@ -228,8 +229,8 @@ export function CollectionTab({ snap, setOpen }: { snap: Snapshot; setOpen: (pag
         <div class="sbk-thumbs">{ALL_GUESTS.map((n) => <Page met={guests.has(n)} src={guestArt(n)} pos={focusCss(guestFocus(n))} name={lookOf(n).title} onOpen={() => setOpen({ kind: 'guest', who: n })} />)}</div>
       </div>
       <div class="sbk-sec">
-        <div class="sbk-row"><span class="sbk-lab">Events</span><span>{events.size} of {EVENT_CARDS.length} seen</span></div>
-        <div class="sbk-thumbs">{EVENT_CARDS.map((e) => <Page met={events.has(e.id)} src={eventArt(e.id)} pos={focusCss(eventFocus(e.id))} name={e.title} onOpen={() => setOpen({ kind: 'event', id: e.id })} />)}</div>
+        <div class="sbk-row"><span class="sbk-lab">Events</span><span>{events.size} of {shownEvents().length} seen</span></div>
+        <div class="sbk-thumbs">{shownEvents().map((e) => <Page met={events.has(e.id)} src={eventArt(e.id)} pos={focusCss(eventFocus(e.id))} name={e.title} onOpen={() => setOpen({ kind: 'event', id: e.id })} />)}</div>
       </div>
       <p class="sbk-sub" style="padding: 12px">A page stays dark until you serve that customer or see that event.</p>
     </>

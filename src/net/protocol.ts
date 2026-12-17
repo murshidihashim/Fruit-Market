@@ -23,8 +23,9 @@ export const AI_VERSION = 9;
  *  (3, PLAN-023: undo and rename; 4, PLAN-102: shopkeepers are chosen after the host starts a private room; 5, PLAN-112:
  *  public rooms, starting with computers after a wait, and preset reactions; 6, PLAN-167: Dice Market rooms; 7, PLAN-169:
  *  the Dice Market without stars, so a phone on older rules shows no stars a room no longer has; 8, PLAN-172: the Dice
- *  Market's own lorries, orders and prices, which each phone reads from its own copy of the rules). */
-export const PROTOCOL_VERSION = 8;
+ *  Market's own lorries, orders and prices, which each phone reads from its own copy of the rules; 9, PLAN-173: the Dice
+ *  Market's deck of 40 event cards, whose words and effects each phone reads from its own copy). */
+export const PROTOCOL_VERSION = 9;
 export const UPDATE_MSG = 'A new version of Fruit Market is out. Update the app (or refresh the page) to play online.';
 
 export const MAX_SEATS = 6;
