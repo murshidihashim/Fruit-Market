@@ -102,3 +102,10 @@ describe('PLAN-170: the tray under a settled customer', () => {
     expect(readFileSync('docs/DICE-MARKET-RULES.txt', 'utf8')).not.toMatch(/too dear/i);
   });
 });
+
+describe('PLAN-169 follow-up: a customer card\'s dice strip', () => {
+  it('names only the dice it takes, across the whole strip, and no longer promises stars', () => {
+    for (const f of ['src/ui/cards.tsx', 'src/ui/phoneCards.tsx']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/fill the card for its stars/);
+    expect(readFileSync('src/ui/cards.css', 'utf8')).toMatch(/\.cd-leg\.dice-leg \{ grid-template-columns: 1fr; \}/);
+  });
+});

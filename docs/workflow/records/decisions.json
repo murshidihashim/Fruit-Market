@@ -6460,6 +6460,10 @@
     {
       "at": "2026-12-17 15:39",
       "text": "Release 1.53.0 published (PLAN-169, PLAN-170; DEC-177, DEC-178): PR #65 merged as 9f410f6 after CI passed (checks incl. browser suite and speed budget; Android build), Deploy LIVE game run 78 success (verify, deploy, smoke test), tagged v1.53.0. Live checked: serves 1.53.0, 'No Favour Card' and 'Too pricey' in the game, the Dice home says 'Most cash wins', no page errors. Owner's phone NOT RUN."
+    },
+    {
+      "at": "2026-12-17 15:51",
+      "text": "PLAN-169 follow-up (a missed spot, owner's screenshot 2026-12-17: \"fix this, why does it show the dice etc etc\"): the strip at the foot of an opened customer card still said \"3+ dice · fill the card for its stars\", squeezed into a third of the strip. It now reads \"3+ dice\" (2+, 1+) across the whole strip, on the opened card and the phone card. Live 1.53.0 still shows the old line until a patch release is approved."
     }
   ]
 }
