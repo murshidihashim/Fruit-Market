@@ -500,7 +500,8 @@ every die once it is placed on a card. Dice that lose an offer go back to their 
 Play the phone covers the rack of the person whose turn it is until they tap it.
 
 **The Wholesale Market.** Each day's lorry brings the load printed on its card, as the day's event changes it, and one
-more die of each fruit it carries except mango. Fruit nobody buys is taken away at night, whatever the night's event:
+more die of each fruit it carries except mango. The mode's lorry cards print their own loads (PLAN-172: about 15 dice a
+day at 4 stalls, 11 at 2 and 3, 19 at 5, 24 at 6; docs/DICE-MARKET-RULES.txt lists every card). Fruit nobody buys is taken away at night, whatever the night's event:
 each morning the market holds only that day's lorry load (PLAN-148). So every die at the market is as fresh as it
 arrived; the Seconds Lorry brings Okay dice, and a mango is bought Green. Two events are the exceptions: on a Lorry
 Breakdown yesterday's unsold dice are still there, one step older, and a Mango Windfall's extra mangoes arrive ripe.
@@ -523,10 +524,14 @@ guest joins the end. Today's walk-ins lie face down while the stalls buy: a back
 not how many, how fresh or the price. They turn face up when buying ends (PLAN-147). A walk-in you were
 shown (Sharp Ears, Gossip, Scout) stays face up for you. Days 1 and 2 have no customer who wants a mango.
 Premium customers take Fresh dice only, Everyday take Fresh or Okay, Bargain take any die. The deck has 48 cards:
-the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a grape pays $5 or
-$6, a watermelon or an apple $6 or $7, a mango $8 to $10 (standard price to Dice Market price: grape 4, 5, 6 to
-5, 5, 6; watermelon and apple 5, 6, 7, 8 to 6, 6, 7, 7; mango 10, 11, 12, 13 to 8, 9, 9, 10; PLAN-151 added $2 to
-each). A guest pays a fixed $7 a grape, $8 a watermelon or an apple and $12 a mango. A card a stall has won never comes back; the others are
+the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices (standard price to Dice
+Market price: grape 4, 5, 6 to 5, 5, 6; watermelon and apple 5, 6, 7, 8 to 6, 6, 7, 7; mango 10, 11, 12, 13 to 8, 9,
+9, 10; PLAN-151 added $2 to each). PLAN-172: eleven customers order differently in this mode (Miss Marigold, Mina
+Moss, Benny Bell, Coach Aiman, DJ Rizal, Otto Oddjob, Dr Bubbles, Captain Ahmad, now Everyday, Anna the Artist, Bobby
+Books, Lola Lens, now Bargain), and prices follow the customer's type: a Bargain card pays $1 less for every fruit, a
+Premium card $1 more for a watermelon, an apple or a mango. A grape pays $4 to $6, a watermelon or an apple $5 to $8,
+a mango $7 to $11 (Bargain, Everyday, Premium: grape $4, $5 to $6, $6; watermelon and apple $5, $6 to $7, $8; mango
+$7, $8 to $9, $10 to $11). The deck asks for 163 dice and pays $1,059 in full. A guest pays a fixed $7 a grape, $8 a watermelon or an apple and $12 a mango. A card a stall has won never comes back; the others are
 shuffled again when the deck runs out. If no card is left, the day has fewer customers.
 
 **A day:** morning, bid (Market Days only), buy, offer, price, rush, evening, night. In the morning, in this order:
@@ -573,9 +578,9 @@ brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
 | Order | Highest bid a die | Stake |
 |---|---|---|
 | Grape | $9 | $2 |
-| Watermelon | $10 | $3 |
-| Apple | $10 | $3 |
-| Mango | $13 | $4 |
+| Watermelon | $11 | $3 |
+| Apple | $11 | $3 |
+| Mango | $14 | $4 |
 
 The highest bid is $3 above the dearest customer card of the fruit (and above a guest), so an order can pay more for a
 die than any customer (PLAN-153; before it $5, $6, $6 and $10).

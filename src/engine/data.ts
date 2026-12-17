@@ -162,7 +162,8 @@ export function deliveredGreen(f: FruitId): boolean {
 
 /** `fixed`: an event customer's printed price is final; the day's price modifiers are not added to it. */
 export interface Want { fruit: FruitId; qty: number; max: number; fixed?: boolean }
-export interface CustomerCard { name: string; wants: Want[] }
+/** `pref`: the customer's type where a deck sets it (PLAN-172: the Dice Market's own); otherwise `prefOf(name)`. */
+export interface CustomerCard { name: string; wants: Want[]; pref?: Pref }
 
 /** How fresh a customer insists on: Premium takes Fresh only, Everyday Fresh or Okay, Bargain anything the shop sells. */
 export type Pref = 'premium' | 'everyday' | 'bargain';

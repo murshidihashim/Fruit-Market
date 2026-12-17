@@ -2,7 +2,7 @@
 // customer ticket. They are the printed game's own marks (the board's F, O, S, G boxes, the six stall-sheet patterns,
 // the customer card's rows), so the phone and the table read the same way. Drawing only: nothing here changes a rule.
 import { PREF_DIE, PREF_DIE_WORDS, diceMode, pieceMark } from './diceMode';
-import { FRUIT, lookOf, prefOf, type FruitId, type Stage } from '../engine/data';
+import { FRUIT, lookOf, prefOf, type FruitId, type Pref, type Stage } from '../engine/data';
 import { partsOf, type LookSet } from '../net/looks';
 import { Face, Fruit } from './art';
 import { FruitSvg } from './fruitIcons';
@@ -61,12 +61,12 @@ export function dotsNeed(lines: { qty: number; max: number; done?: boolean }[]):
  * and the legend: which freshness they buy. `order`: a standing order collected today, which stands in the row like a
  * customer; it takes Fresh or Okay pieces at its own price, so its legend is not a price key.
  */
-export function Ticket({ who, lines, class: cls, order, vp }: { who: string; lines: TicketLine[]; class?: string; order?: boolean; /** Dice Market 2.0: the stars the card gives the stall that fills all of it. */ vp?: number }) {
+export function Ticket({ who, lines, class: cls, order, vp, pref: own }: { who: string; lines: TicketLine[]; class?: string; order?: boolean; /** Dice Market 2.0: the stars the card gives the stall that fills all of it. */ vp?: number; /** PLAN-172: the customer's type where the game's deck sets it. */ pref?: Pref }) {
   const look = lookOf(who);
   const guest = !!GUEST_EVENT[who];
   const num = guest ? undefined : customerNumber(who);
   const src = guest ? guestArt(who) : customerArt(who);
-  const pref = prefOf(who);
+  const pref = own ?? prefOf(who);
   const rows = byLane(lines);
   const need = dotsNeed(rows);
   return (

@@ -7,7 +7,7 @@
 
 import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, acceptsStage, freshPos, orderQty, prefOf, stageAt, type CustomerCard, type FarmerCard, type FruitId, type Pref, type UpgradeId, type Want } from './data';
 import {
-  activePlayer, beginBuying, bestCap, buy, maxPrice, printedSupply, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
+  activePlayer, beginBuying, bestCap, buy, maxPrice, printedSupply, farmerCards, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
@@ -985,7 +985,7 @@ function diceFronts(v: GameState, pool: CustomerCard[], back: Customer): DiceFro
   const same = pool.filter((c) => backKey(c.wants) === key);
   return same.map((c) => ({
     wants: FRUITS.flatMap((f) => { const qty = c.wants.reduce((a, w) => a + (w.fruit === f ? w.qty : 0), 0); const w = c.wants.find((x) => x.fruit === f); return w ? [{ ...w, qty }] : []; }),
-    pref: prefOf(c.name), vp: diceGain(v, cardVp(rules, c)), chance: 1 / same.length,
+    pref: c.pref ?? prefOf(c.name), vp: diceGain(v, cardVp(rules, c)), chance: 1 / same.length,
   }));
 }
 
@@ -1528,7 +1528,7 @@ export function diceOrderPlan(v: GameState, p: number, o: Standing): DiceOrderPl
     const good = (card: FarmerCard): boolean => { const at = lands(card); return at >= 0 && at < FRUIT[f].ripe.length && stageAt(f, at) !== 'notso'; };
     const load = known
       ? (good(known) ? lorryLoadOf(v.config, known, null, f, n) : 0) * DICE_AI.orderShare
-      : FARMER_CARDS.reduce((a, card) => a + (good(card) ? lorryLoadOf(v.config, card, null, f, n) : 0), 0) / FARMER_CARDS.length * DICE_AI.orderShareUnknown;
+      : farmerCards(v.config).reduce((a, card) => a + (good(card) ? lorryLoadOf(v.config, card, null, f, n) : 0), 0) / FARMER_CARDS.length * DICE_AI.orderShareUnknown;
     later += Math.min(limit, load);
   }
   const short = need - today;
@@ -2073,7 +2073,7 @@ function diceScout(s: GameState, p: number): number | null {
     for (const card of fronts) {
       // The view with this walk-in face up as that card, as Scout would show it.
       const wants = card.wants.map((w) => ({ ...w }));
-      const shown: Customer = { id: c.id, name: card.name, wants, original: wants.map((w) => ({ ...w })), pref: prefOf(card.name), vp: cardVp(rules, card), walkIn: true, seenBy: [...(c.seenBy ?? []), p] };
+      const shown: Customer = { id: c.id, name: card.name, wants, original: wants.map((w) => ({ ...w })), pref: card.pref ?? prefOf(card.name), vp: cardVp(rules, card), walkIn: true, seenBy: [...(c.seenBy ?? []), p] };
       const seen: GameState = { ...v, queue: v.queue.map((q) => (q.id === c.id ? shown : q)) };
       if (dicePlanKey(seen, p) !== blind) changed++;
     }

@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, diceAction } from '../src/engine/ai';
 import { EVENT_CARDS, FRUITS, prefOf, type EventId, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169,
+import { DICE_BEFORE_169, DICE_BEFORE_172,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, boughtStock, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, customerCards,
   dieAt, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, fruitAskOf, fruitPriceMax, fruitPricingOn, newGame, offerAt, offerCustomers, passOffer,
   placeDie, placedBy, priceFruits, publicView, rackHidden, rowCustomers, servingCustomers, staleDiceGame, submitAsks, submitPrices, validateFruitPrices, vpOf,
@@ -23,7 +23,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 /** The four set-ups a simulation compares: A is the mode as it was before PLAN-145 (and so before every later rule:
  *  it alone turns PLAN-148 and PLAN-149 back). B, C and D are today's rules with only the two PLAN-145 switches set. */
@@ -682,11 +682,13 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   // PLAN-154: a Dice Market game has its own slot.
   const save = (g: GameState) => mem.set(slotKey(g.config.dice ? 'dice' : 'play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 11 (PLAN-171), and a version-10, 9, 8, 7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(11);
+  it('the mode\'s version is 12 (PLAN-172), and a version-11, 10, 9, 8, 7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(12);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(11);
+    expect(now.diceVersion).toBe(12);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 11 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 11, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 10 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 10, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 9 })).toBe(true);
