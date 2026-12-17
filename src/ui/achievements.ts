@@ -233,7 +233,7 @@ export const CARDS: Card[] = [
   // 8. Milestones
   { id: 'played', group: 'milestones', title: 'Games finished', pic: { kind: 'event', id: 'touristBus' }, unit: 'games finished', value: (s) => s.stats.played,
     steps: [step('played_10', 'bronze', 10, 'Finish 10 games.'), step('played_50', 'silver', 50, 'Finish 50 games.'), step('played_200', 'gold', 200, 'Finish 200 games.')] },
-  { id: 'sold', group: 'milestones', title: 'Pieces sold', pic: { kind: 'fruit', id: 'blueberry' }, unit: 'pieces sold', value: (s) => s.stats.totalSold,
+  { id: 'sold', group: 'milestones', title: 'Pieces sold', pic: { kind: 'fruit', id: 'grape' }, unit: 'pieces sold', value: (s) => s.stats.totalSold,
     steps: [step('sold_100', 'bronze', 100, 'Sell 100 pieces of fruit.'), step('sold_500', 'silver', 500, 'Sell 500 pieces of fruit.'), step('sold_2000', 'gold', 2000, 'Sell 2,000 pieces of fruit.')] },
 ];
 

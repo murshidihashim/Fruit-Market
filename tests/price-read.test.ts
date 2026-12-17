@@ -47,9 +47,9 @@ describe('the Stocking panel counts only orders your fruit can serve', () => {
   it('Premium buyers and okay fruit: "Nobody takes yours"; no orders: "Nobody wants these"', () => {
     const s = market(['Ahmad', 'mango'], ['Sarah', 'apple']);
     s.players[0].stock.mango[OKAY('mango')] = 3;
-    s.players[0].stock.blueberry[FRESH('blueberry')] = 1;
+    s.players[0].stock.grape[FRESH('grape')] = 1;
     expect(stallWantText(s, 0, 'mango')).toBe('Nobody takes yours');
-    expect(stallWantText(s, 0, 'blueberry')).toBe('Nobody wants these');
+    expect(stallWantText(s, 0, 'grape')).toBe('Nobody wants these');
     s.players[0].stock.mango[FRESH('mango')] = 1;
     expect(stallWantText(s, 0, 'mango')).toBe(`${buyersFor(s, 'mango')[0].w.qty} wanted`);
   });

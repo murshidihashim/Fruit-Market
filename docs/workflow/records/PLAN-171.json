@@ -1,0 +1,87 @@
+{
+  "id": "PLAN-171",
+  "title": "Grape replaces Blueberry; the watermelon lasts 3 days and costs less in the Dice Market (rules 21)",
+  "problem": "The two short-lived fruits played alike. The owner wants a clear role for each: the grape cheap and forgiving (4 days), the watermelon fragile (3 days) and cheaper to buy so its risk pays, the apple steady, the mango premium.",
+  "scope": [
+    "Blueberry becomes Grape everywhere: the fruit's id, name, plural, colour (purple), picture, die and gem, rules text, how-to screens, cards, logs, print kit and physical-edition text. All of the blueberry's customers, card prices, guest prices, standing orders and buying costs stay with the grape",
+    "Shelf life, in both the Classic game and the Dice Market: grape 4 days (Fresh, Fresh, Okay, Soft), watermelon 3 days (Fresh, Okay, Soft). The fruit notes follow",
+    "Dice Market buying cost of a watermelon: $2 Fresh, $1 Okay, $1 Soft (was $3 / $2 / $1). One line in DICE_RULES.cost, with the milder option (Fresh $3, Okay $1) noted beside it. The Classic watermelon still costs $3 / $2 / $1",
+    "Every lorry card swaps its grape and watermelon numbers. Cards are named by what they now bring (owner's answer): Watermelon Lorry, Grape Lorry, Grapes and Melons, Grapes and Mangoes, Melons and Apples",
+    "Superfood Trend (Gym Club), Grape Glut (now 🍇), Hotel Order and the two standing orders (School Canteen, Smoothie Stand) name the grape, same numbers",
+    "Dice: a grape die shows 4 to 1, a watermelon die 3 to 1. The board's lanes run watermelon (3 boxes), grape (4), mango (5), apple (6)",
+    "Computers read lives and costs from the data (checked: no fruit-specific shelf or cost assumption in ai.ts)",
+    "Versions: RULES_VERSION 21, DICE_VERSION 11, AI_VERSION 9 (new Daily and Sprint boards). A game saved in progress under the old rules is set aside as after earlier rule changes",
+    "League stages whose lesson no longer worked on their old seed get a new seed (7 stages)",
+    "RULES.md (rules version 21), docs/DICE-MARKET-RULES.txt, physical-edition components and rules, tests",
+    "Rides along (owner: \"Wait for grape\"): the customer-card strip fix (\"2+ dice\" without the stars line)"
+  ],
+  "exclusions": [
+    "Customer prices, guest prices, standing-order limits and stakes, and every other rule are unchanged",
+    "The Classic watermelon buying cost (only the Dice Market's changes)",
+    "App icon, store art, 3D-print files and old mock-ups (they still draw the blueberry; a separate art task)",
+    "The physical edition's worked 4-player example (marked as written for the old fruit) and its simulations",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Unit tests and checks: the grape everywhere, the new lives, the watermelon's Dice cost, the swapped and renamed lorries, versions",
+      "result": "PASS",
+      "evidence": "npm run verify PASS: lint, types, records, palette, 2,020 tests, build. Whole-game recordings re-recorded under rules 21; scenarios moved to the new die numbers; two checks relaxed with the reason written in the test (REP-202)"
+    },
+    {
+      "id": "T2",
+      "text": "AI-only simulations, 2 to 6 stalls, 200 games each: per fruit dice bought, % sold, % spoiled, average sale, profit per die; and the milder watermelon cost",
+      "result": "PASS",
+      "evidence": "REP-202 tables. 3 to 6 stalls: grape spoiled 4.0 to 5.0%, watermelon 6.9 to 8.8%, apple 0.7 to 1.1%; profit per die watermelon above apple (by $0.07 to $0.30), grape below apple. Fresh $3 / Okay $1 puts the watermelon $0.50 to $0.63 below apple at 4 to 6 stalls, so the owner's $2 / $1 stays. Classic: cash, sales and spoilage within $1 and 0.1 of before"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify:full (browser suite)",
+      "result": "FAIL",
+      "evidence": "Every browser part PASS (Dice home, solo, League, one phone, online with a leaver and reconnect, quick match, Sprint, Dice rooms; leaks 0) except the speed budget (longest task 314 ms > 200, opening 378 ms > 350). The live 1.53.0 build also fails it on this machine (251 and 299 ms); timed alone, opening the game screen is no slower than live (273 to 319 ms against 308 to 424). CI decides before merge (REP-202)"
+    },
+    {
+      "id": "T4",
+      "text": "Browser pictures at phone size: the grape on the board, the dice and a customer card",
+      "result": "PASS",
+      "evidence": "Dice Market Day 2 at 390 wide, no page errors; the fruit pictures at every freshness (REP-202 pictures)"
+    },
+    {
+      "id": "T5",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-17, the build spec \"Fruit Market – Dice Market rule change: Grape replaces Blueberry, Watermelon gets shorter life\" (rename Blueberry to Grape everywhere; grape 4 days, watermelon 3 days; Dice Market watermelon cost fresh 2 / okay 1; swap the grape and watermelon numbers on every lorry; events, guests and standing orders name grape; dice faces; computers read the data; bump DICE_VERSION and RULES_VERSION; then AI-only simulations at 2 to 6 stalls). Answers the same day: \"Both games (Recommended)\" (Classic and Dice Market), \"By what they bring (Recommended)\" (lorry names), \"Wait for grape\" (the card-strip fix ships with this).",
+    "date": "2026-12-17"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/release-153-published-179749325314807 (on release 1.53.0)",
+  "reports": [
+    "REP-202"
+  ],
+  "decisions": [
+    "DEC-179"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "The grape replaces the blueberry and lasts 4 days",
+      "The watermelon lasts 3 days; in the Dice Market it costs $2 Fresh and $1 Okay",
+      "Lorries carry the grape and watermelon amounts the other way round, with new card names"
+    ],
+    "fixed": [
+      "A customer card's dice strip no longer promises stars"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Grapes replace blueberries: cheap and forgiving, they last 4 days",
+    "Watermelons now last 3 days, and in the Dice Market they cost less to buy"
+  ],
+  "release": "unreleased"
+}

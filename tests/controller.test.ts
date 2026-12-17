@@ -129,11 +129,13 @@ function threeInARow(s: GameState): boolean {
 }
 
 /** A person's buying turn with room to buy several pieces (one person and two computers). */
-function personBuying(seed = 3): GameState {
+/** `boxes`: how many market boxes the person must be able to buy from (rules 21, PLAN-171: the first table found has
+ *  only three, and the rapid-taps test taps four). */
+function personBuying(seed = 3, boxes = 3): GameState {
   for (let k = seed; k < seed + 40; k++) {
     const states = playByEngine(game(['Mia'], 2, k), (s) => s.phase === 'buy' && activePlayer(s) === 0 && s.players[0].boughtToday === 0);
     const s = states[states.length - 1];
-    if (s.phase === 'buy' && threeInARow(s)) return s;
+    if (s.phase === 'buy' && threeInARow(s) && legalBoxes(s, 0).length >= boxes) return s;
   }
   throw new Error('no buying turn found');
 }
@@ -164,7 +166,7 @@ describe('the buy queue (turnDriver.ts pick)', () => {
   });
 
   it('rapid taps: no more than three are kept, and never one the rules would refuse once the others are bought', async () => {
-    const start = structuredClone(personBuying());
+    const start = structuredClone(personBuying(3, 4));
     const t = table(start, { hold: true });
     const boxes = legalBoxes(start, 0);
     t.d.pick(boxes[0].f, boxes[0].pos);

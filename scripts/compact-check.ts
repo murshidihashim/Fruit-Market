@@ -20,7 +20,7 @@ const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
 console.log(`Compact rules check: ${G} games per table size, Hard computer in every seat, 10 days.\n`);
 console.log('Stalls | Final cash per stall | Pieces sold per stall | Spoiled per stall | Close finishes (<= $3)');
 const wins: Record<number, Record<string, [number, number]>> = {};
-const fruitProfit: Record<FruitId, number> = { blueberry: 0, watermelon: 0, apple: 0, mango: 0 };
+const fruitProfit: Record<FruitId, number> = { grape: 0, watermelon: 0, apple: 0, mango: 0 };
 for (const n of SIZES) {
   let cash = 0, sold = 0, spoiled = 0, close = 0;
   wins[n] = {};

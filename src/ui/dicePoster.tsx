@@ -205,7 +205,7 @@ export function PhaseBar({ step, text, turn, children }: { step: string; text: s
 
 const pt = (r: number, deg: number): string => `${(r * Math.cos(deg * Math.PI / 180)).toFixed(2)},${(-r * Math.sin(deg * Math.PI / 180)).toFixed(2)}`;
 const PICK: Record<FruitId, [string, string]> = {
-  blueberry: [C.gemBlueberry, C.gemBlueberryEdge], watermelon: [C.gemWatermelon, C.gemWatermelonEdge], mango: [C.gemMango, C.gemMangoEdge], apple: [C.gemApple, C.gemAppleEdge],
+  grape: [C.gemGrape, C.gemGrapeEdge], watermelon: [C.gemWatermelon, C.gemWatermelonEdge], mango: [C.gemMango, C.gemMangoEdge], apple: [C.gemApple, C.gemAppleEdge],
 };
 /** A die as a small flat shape in its fruit's colour, with no number: the shape and colour say which fruit, and
  *  nothing says how fresh. `green`: a mango bought green (pale, as its die's number is). */

@@ -58,8 +58,8 @@ export function DiceHowTo() {
             <p>Each die bought pays its own stall that stall's price and leaves its rack. Dice not bought go back, hidden again.</p>
             <p><b>The card.</b> When the dice bought fill the whole card, the stall that sold the <b>most dice</b> to that customer keeps the card and draws a favour card. Level: the fresher dice sold, then the lower total paid, then the later buyer. A part order pays for each die and gives no favour card.</p>
             {R.pooledOrder === 'price'
-              ? <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $6, Raj a 4 at $5, Kiki two 2s at $4. The customer takes Kiki's two 2s (the lowest price), then Raj's 4. Kiki gets $8 and the card; Raj gets $5; Rosa's dice go back.</p>
-              : <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers a 4 and a 3 at $4, Raj a 4 at $5, Kiki three 2s. The customer takes Rosa's 4, Raj's 4, then Rosa's 3. Rosa gets $8 and the card; Raj gets $5.</p>}
+              ? <p><b>Example.</b> A customer wants 3 watermelons. Rosa offers two 3s at $6, Raj a 3 at $5, Kiki two 2s at $4. The customer takes Kiki's two 2s (the lowest price), then Raj's 3. Kiki gets $8 and the card; Raj gets $5; Rosa's dice go back.</p>
+              : <p><b>Example.</b> A customer wants 3 grapes. Rosa offers a 4 and a 3 at $4, Raj a 4 at $5, Kiki three 2s. The customer takes Rosa's 4, Raj's 4, then Rosa's 3. Rosa gets $8 and the card; Raj gets $5.</p>}
           </>
         )
         : (

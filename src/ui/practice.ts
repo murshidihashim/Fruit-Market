@@ -69,7 +69,7 @@ export function practiceRound(n: number, mine = ''): PracticeRound {
 
 const fruitWord = (f: FruitId, n: number) => (n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase();
 
-/** The question under the card: "Hadi Hammer wants 3 blueberries, up to $5. Saleh asks $6 for Fresh ones. Your price
+/** The question under the card: "Hadi Hammer wants 3 grapes, up to $5. Saleh asks $6 for Fresh ones. Your price
  *  for Fresh?" */
 export function practiceQuestion(r: PracticeRound): string {
   return `${lookOf(r.who).title} wants ${r.qty} ${fruitWord(r.fruit, r.qty)}, up to $${r.max}. `

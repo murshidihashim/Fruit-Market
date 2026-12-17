@@ -55,7 +55,7 @@
     "evidence": "Owner, 2026-12-16: \"remove the star concept from the game, completed/fulfilled order will only give out favour cards instead\"; answers: winner \"Most cash\", favour cards \"1 each, no daily cap and no hand cap\", stake \"Yes, stake back\".",
     "date": "2026-12-16"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1)",
   "reports": [
     "REP-198"

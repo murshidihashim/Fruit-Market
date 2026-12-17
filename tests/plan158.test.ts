@@ -1,5 +1,5 @@
 // PLAN-158 (the owner, 2026-12-15: "yes show the real numbers"): in a Dice Market the lorry cards on the morning table
-// show what really arrives at each table size (the printed load plus the mode's extra die of blueberry, watermelon and
+// show what really arrives at each table size (the printed load plus the mode's extra die of grape, watermelon and
 // apple), so the card, tomorrow's lorry tile and the morning's note agree. The printed card elsewhere is unchanged.
 import { readFileSync } from 'node:fs';
 import { h } from 'preact';
@@ -18,7 +18,7 @@ const cells = (html: string) => [...html.matchAll(/class="cd-ly-n[^"]*">(\d+)</g
 
 describe('PLAN-158: a Dice Market lorry card shows what really arrives', () => {
   const s = newGame(config);
-  const card = FARMER_CARDS.find((c) => c.name === 'Berries and Melons') ?? FARMER_CARDS[0];
+  const card = FARMER_CARDS.find((c) => c.name === 'Grapes and Melons') ?? FARMER_CARDS[0];
   it('every row is the printed load with the mode\'s extra (the owner\'s example: 7/6/1/1 at 4 stalls comes as 8/7/2/1)', () => {
     const count = lorryCount(s, card);
     for (const n of [2, 3, 4, 5, 6] as Stalls[]) for (const f of LANES) {

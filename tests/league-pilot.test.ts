@@ -41,7 +41,7 @@ const allAi = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p)
 const plain = (s: GameState) => JSON.stringify({ ...s, config: null });
 /** Every new stage option at once. */
 const EVERY_OPTION: StageSetup = {
-  events: { 2: 'pasarMalam' }, lorry: { 1: 'Mango Lorry', 2: 'Convoy' }, cash: [3, 20, 7], shelf: [{ blueberry: [2, 0, 0] }, {}, { apple: [0, 1, 0, 0, 0, 0] }],
+  events: { 2: 'pasarMalam' }, lorry: { 1: 'Mango Lorry', 2: 'Convoy' }, cash: [3, 20, 7], shelf: [{ grape: [2, 0, 0, 0] }, {}, { apple: [0, 1, 0, 0, 0, 0] }],
   open: { day: 2, at: 'buy' }, first: 2, off: ['favours', 'perks', 'orders', 'upgrades'], overbuy: [{ seat: 1, fruit: 'watermelon', n: 3 }],
   bidLow: [{ seat: 2, price: 4 }], undercut: [1],
 };
@@ -82,10 +82,10 @@ describe('the new stage options change nothing outside the Market League', () =>
 describe('the new stage options in a League stage', () => {
   const cfg = (setup: StageSetup, days = 3): GameConfig => ({ ...allAi(leagueConfig(0, 'You', '')), stage: setup, days, seed: 12 });
   it('set each stall\'s cash and shelf, and the first-player token', () => {
-    const s = newGame(cfg({ cash: [3, 20], shelf: [{ blueberry: [2, 0, 0], watermelon: [0, 1, 0, 0] }], first: 1 }));
+    const s = newGame(cfg({ cash: [3, 20], shelf: [{ grape: [2, 0, 0, 0], watermelon: [0, 1, 0] }], first: 1 }));
     expect(s.players.map((p) => p.cash)).toEqual([3, 20]);
-    expect(s.players[0].stock.blueberry).toEqual([2, 0, 0]);
-    expect(s.players[0].stock.watermelon).toEqual([0, 1, 0, 0]);
+    expect(s.players[0].stock.grape).toEqual([2, 0, 0, 0]);
+    expect(s.players[0].stock.watermelon).toEqual([0, 1, 0]);
     expect(count(s.players[1].stock)).toBe(0);
     expect(s.order[0]).toBe(1);
     expect(s.dayStartCash).toEqual([3, 20]);
@@ -333,7 +333,7 @@ describe('starting a stage in the app', () => {
   it('a stage game is the same every time, from where it opens', () => {
     expect(plain(played(8))).toBe(plain(played(8)));
     const s = start(7);
-    expect(s.players[0].stock.blueberry).toEqual([2, 0, 0]);
+    expect(s.players[0].stock.grape).toEqual([2, 0, 0, 0]);
     expect(s.players[0].cash).toBe(6);
     expect(beginBuying(s).phase).toBe('buy');
     expect(() => finishReveal(s)).toThrow();

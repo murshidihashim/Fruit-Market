@@ -76,9 +76,9 @@ export function diceMarketDays(days: number = WEEK): { day: number; due: number 
   return out;
 }
 const andList = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-/** A number for each fruit, said by its groups: "$5 for blueberries, $6 for watermelons and apples, $10 for mangoes". */
+/** A number for each fruit, said by its groups: "$5 for grapes, $6 for watermelons and apples, $10 for mangoes". */
 function byFruitWords(n: Record<FruitId, number>, unit: (v: number) => string): string {
-  const order: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+  const order: FruitId[] = ['grape', 'watermelon', 'apple', 'mango'];
   const groups: { v: number; fruits: FruitId[] }[] = [];
   for (const f of order) { const g = groups.find((x) => x.v === n[f]); if (g) g.fruits.push(f); else groups.push({ v: n[f], fruits: [f] }); }
   return groups.map((g) => `${unit(g.v)} for ${andList(g.fruits.map((f) => FRUIT[f].plural.toLowerCase()))}`).join(', ');
@@ -117,14 +117,14 @@ const G = R.guestPay;
 
 export const DICE_EVENT_TEXT: Record<string, string> = {
   // PLAN-149: the five guests pay the mode's own prices (the standard cards print the standard game's).
-  superfood: `Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries, Fresh or Okay, and pays up to $${G.blueberry} for each.`,
+  superfood: `Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes, Fresh or Okay, and pays up to $${G.grape} for each.`,
   mangoCraze: `Customers pay $2 more for each mango. Guest: the Influencer wants 1 Fresh mango and pays up to $${G.mango}.`,
-  hotel: `Guest: the Hotel Chef wants 1 apple ($${G.apple}), 1 watermelon ($${G.watermelon}) and 1 blueberry ($${G.blueberry}), Fresh or Okay.`,
+  hotel: `Guest: the Hotel Chef wants 1 apple ($${G.apple}), 1 watermelon ($${G.watermelon}) and 1 grape ($${G.grape}), Fresh or Okay.`,
   kenduri: `Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays up to $${G.watermelon} for each.`,
   bakeOff: `Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or Okay, and pays up to $${G.apple} for each.`,
   // PLAN-149: the nine events back in the mode. Six as printed, in the mode's words ...
   durian: `Every die at the Wholesale Market costs $1 less (never below $${R.minCost}). Every customer pays $1 less for each die (never below $1).`,
-  glut: `The lorry brings 1 extra blueberry for every 2 stalls (round up). A blueberry costs $1 less to buy (never below $${R.minCost}). Customers pay $1 less for each blueberry.`,
+  glut: `The lorry brings 1 extra grape for every 2 stalls (round up). A grape costs $1 less to buy (never below $${R.minCost}). Customers pay $1 less for each grape.`,
   blight: 'The lorry brings no apples. Customers pay $2 more for each apple.',
   goodHarvest: 'The lorry brings 1 extra die of each fruit for every 4 stalls (round up). Every customer pays $1 less for each die (never below $1).',
   badHarvest: 'The lorry brings half the load on its card (round up). Every customer pays $1 more for each die.',

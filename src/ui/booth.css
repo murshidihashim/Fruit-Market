@@ -9,7 +9,7 @@
 :root {
   --hm-ink: var(--x-ink); --hm-paper: var(--x-paper); --hm-yel: var(--x-mustard); --hm-kraft: var(--x-wood); --hm-tint: var(--c-efe9df);
   --hm-red: var(--x-red-d); --hm-slate: var(--x-slate);
-  --hm-berry: var(--c-3558a2); --hm-melon: var(--c-0e9a58); --hm-mango: var(--c-fec400); --hm-apple: var(--c-e73c35);
+  --hm-berry: var(--c-3558a2); --hm-grape: var(--c-763b96); --hm-melon: var(--c-0e9a58); --hm-mango: var(--c-fec400); --hm-apple: var(--c-e73c35);
 }
 
 .home.hm { min-height: 100%; display: flex; flex-direction: column; background: var(--hm-paper); color: var(--hm-ink); color-scheme: light; font-family: var(--f-label); }
@@ -30,11 +30,11 @@
   .home.hm.jh .hm-lanes { height: 47px; }
 }
 .hm-lane { display: grid; place-items: center; min-width: 0; }
-.hm-lane.f-blueberry { background: var(--hm-berry); }
+.hm-lane.f-grape { background: var(--hm-grape); }
 .hm-lane.f-watermelon { background: var(--hm-melon); }
 .hm-lane.f-mango { background: var(--hm-mango); }
 .hm-lane.f-apple { background: var(--hm-apple); }
-/* PLAN-132: the fruit sits straight on its lane; a paper edge keeps the blueberry on blue and the mango on yellow in sight */
+/* PLAN-132: the fruit sits straight on its lane; a paper edge keeps the grape on blue and the mango on yellow in sight */
 .hm-lane i { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; }
 .hm-lane i .x-fruit { width: 28px; height: 28px; display: block; filter: drop-shadow(1.5px 0 0 var(--x-paper)) drop-shadow(-1.5px 0 0 var(--x-paper)) drop-shadow(0 1.5px 0 var(--x-paper)) drop-shadow(0 -1.5px 0 var(--x-paper)); }
 

@@ -13,7 +13,7 @@ import { diceMarketDays } from './diceWords';
 import './diceGuide.css';
 
 /** The fruits in the order the owner's sheet lists them. */
-const FRUITS: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+const FRUITS: FruitId[] = ['grape', 'watermelon', 'apple', 'mango'];
 /** The number a fruit's die shows when the lorry brings it (a mango comes Green, so its green days count too). */
 export const startsAt = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
 /** What a die costs on the day it arrives: Fresh, or Green for a fruit that comes Green. */

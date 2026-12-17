@@ -387,10 +387,11 @@ describe('PLAN-149: Sharp Ears looks at two of tomorrow\'s walk-ins each evening
 });
 
 describe('PLAN-149: the Premium Display pays for the first Fresh die of each customer', () => {
-  // Aisyah: Everyday, 3 watermelons $5. Aiman: Everyday, 3 apples $4. A watermelon die showing 4 or 3 is Fresh.
+  // Aisyah: Everyday, 3 watermelons $5. Aiman: Everyday, 3 apples $4. A watermelon die showing 3 is Fresh (rules 21,
+  // PLAN-171: a watermelon die shows 3 to 1).
   const make = (rules: DiceOverrides | undefined, upgrade = true) => offer(
-    table(['Aisyah', 'Aiman'], [{ watermelon: [4, 4, 3], apple: [6, 5, 2] }, {}], { diceRules: { ...DICE_BEFORE_151, ...rules } }, (x) => { if (upgrade) x.players[0].upgrades = ['premium']; }), // PLAN-150's card prices
-    { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 3], [102, 'apple', 6], [102, 'apple', 5], [102, 'apple', 2]] },
+    table(['Aisyah', 'Aiman'], [{ watermelon: [3, 3, 3], apple: [6, 5, 2] }, {}], { diceRules: { ...DICE_BEFORE_151, ...rules } }, (x) => { if (upgrade) x.players[0].upgrades = ['premium']; }), // PLAN-150's card prices
+    { 0: [[101, 'watermelon', 3], [101, 'watermelon', 3], [101, 'watermelon', 3], [102, 'apple', 6], [102, 'apple', 5], [102, 'apple', 2]] },
   );
   it('$1 for the customer however many Fresh dice they buy; $1 for each customer', () => {
     const s = make(undefined);
@@ -421,9 +422,9 @@ describe('PLAN-149: the Premium Display pays for the first Fresh die of each cus
     expect(maxAsk(make({ fruitPricing: false }, false), 0, 101)).toBe(15);
   });
   it('never from a guest', () => {
-    const s = table(['Aisyah'], [{ watermelon: [4, 4, 4, 4] }, {}], {}, (x) => { x.event = { id: 'kenduri', title: 'Kenduri', icon: '', text: '', extra: { name: 'Wedding Caterer', wants: [{ fruit: 'watermelon', qty: 3, max: 8, fixed: true }] } }; x.players[0].upgrades = ['premium']; });
+    const s = table(['Aisyah'], [{ watermelon: [3, 3, 3, 3] }, {}], {}, (x) => { x.event = { id: 'kenduri', title: 'Kenduri', icon: '', text: '', extra: { name: 'Wedding Caterer', wants: [{ fruit: 'watermelon', qty: 3, max: 8, fixed: true }] } }; x.players[0].upgrades = ['premium']; });
     const guest = servingCustomers(s).find((c) => c.guest)!;
-    const put = offer(s, { 0: [[guest.id, 'watermelon', 4], [101, 'watermelon', 4]] });
+    const put = offer(s, { 0: [[guest.id, 'watermelon', 3], [101, 'watermelon', 3]] });
     expect(offerAt(put, 0, guest.id, { watermelon: 5 }).premium).toBe(0);
     expect(offerAt(put, 0, 101, { watermelon: 5 }).premium).toBe(1);
   });

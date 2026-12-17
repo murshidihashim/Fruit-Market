@@ -51,9 +51,9 @@ describe('S4: the bid counts only fruit that can still be delivered on the due d
     return canGetLine(s, 0, s.standing!);
   };
 
-  it('a blueberry on the shelf or bought today is Soft by the due day; one from tomorrow\'s lorry is Okay', () => {
-    const lorry = FARMER_CARDS.find((c) => !c.okay && c.table[4].blueberry > 0)!.table[4].blueberry;
-    expect(at('blueberry', [0, 0, 3], [0, 0, 2])).toBe(`Your shelf 0 · Wholesale Market 0 · tomorrow's lorry ${lorry}`);
+  it('a grape on the shelf or bought today is Soft by the due day; one from tomorrow\'s lorry is Okay', () => {
+    const lorry = FARMER_CARDS.find((c) => !c.okay && c.table[4].grape > 0)!.table[4].grape;
+    expect(at('grape', [0, 0, 3], [0, 0, 2])).toBe(`Your shelf 0 · Wholesale Market 0 · tomorrow's lorry ${lorry}`);
   });
 
   it('an apple stays Fresh for days: only its Okay and Soft pieces and the last Fresh one are too old', () => {

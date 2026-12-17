@@ -23,14 +23,14 @@ describe('rules version 7', () => {
     s.phase = 'buy';
     const pl = s.players[0];
     pl.trait = 'basket';
-    const plain = marketCost(s, 'blueberry', 2);
+    const plain = marketCost(s, 'grape', 2);
     for (const bought of [3, 4]) {
       pl.boughtToday = bought;
-      expect(buyCost(s, 0, 'blueberry', 2)).toBe(plain);
+      expect(buyCost(s, 0, 'grape', 2)).toBe(plain);
     }
     pl.upgrades.push('barrow');
     pl.boughtToday = 5;
-    expect(buyCost(s, 0, 'blueberry', 2)).toBe(plain);
+    expect(buyCost(s, 0, 'grape', 2)).toBe(plain);
   });
 
   it('prices a mango at $6 fresh (rules 14) and $4 green (rules 18)', () => {

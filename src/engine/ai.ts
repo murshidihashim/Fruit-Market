@@ -193,7 +193,7 @@ function scarceTomorrow(s: GameState, f: FruitId): boolean {
  * docs/studio/review-17/balance). They stand in for the older stock a Normal or Easy computer cannot see; a Hard
  * computer recalls the real shelves and uses neither.
  */
-export const UNSEEN_RIPE: Record<FruitId, number> = { blueberry: 0.2, watermelon: 0.2, apple: 0.2, mango: 1.2 };
+export const UNSEEN_RIPE: Record<FruitId, number> = { grape: 0.2, watermelon: 0.2, apple: 0.2, mango: 1.2 };
 export const UNSEEN_GREEN = 0.5;
 
 /** What one piece is worth to this shop, before its cost (the caller takes that off). `s` is the shop's planning view
@@ -1541,7 +1541,7 @@ export function diceOrderPlan(v: GameState, p: number, o: Standing): DiceOrderPl
  * own view `v`.
  *
  * It plans the delivery first (`diceOrderPlan`): which of its dice will do on the due day, what it can buy today and
- * what later lorries may bring. A blueberry bought two days early is Soft by then; a green mango must be bought today
+ * what later lorries may bring. A grape bought two days early is Soft by then; a green mango must be bought today
  * and nothing stays at the market overnight. It passes when its chance of a full delivery is too thin, or when the
  * stake and today's dice are more than its cash. A bid of `b` is then worth: with a full delivery `b` for each die and
  * the order's stars (a star at what it is worth to this stall in dollars); otherwise a part of the dice at `b` and the

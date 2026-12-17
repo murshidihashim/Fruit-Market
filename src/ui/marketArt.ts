@@ -6,7 +6,7 @@ import { C } from './palette';
 
 const K = {
   ink: C.xInk, woodD: C.xWoodDark, woodL: C.xWoodLight,
-  apple: C.xApple, mango: C.xMango, mangoD: C.xMangoDark, berry: C.xBerry, melon: C.xMelon, melonD: C.xMelonDark,
+  apple: C.xApple, mango: C.xMango, mangoD: C.xMangoDark, berry: C.xGrape, melon: C.xMelon, melonD: C.xMelonDark,
   leaf: C.xLeaf, ice: C.xIce, white: C.c_ffffff,
 };
 

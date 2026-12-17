@@ -1,10 +1,10 @@
 // Static game data: fruits, cards, upgrades.
 // Values are taken from the original paper prototype and tuned by simulation.
 
-export type FruitId = 'blueberry' | 'watermelon' | 'apple' | 'mango';
+export type FruitId = 'grape' | 'watermelon' | 'apple' | 'mango';
 export type Stage = 'notso' | 'okay' | 'fresh' | 'unripe';
 
-export const FRUITS: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+export const FRUITS: FruitId[] = ['grape', 'watermelon', 'apple', 'mango'];
 
 export interface FruitDef {
   id: FruitId;
@@ -22,22 +22,22 @@ export interface FruitDef {
 }
 
 // Each fruit plays differently:
-//  blueberry  - cheap, big margin, but turns to mush in 3 days (high risk, high reward)
-//  watermelon - the steady middle: one spare Fresh day
+//  grape      - cheap and forgiving: one spare Fresh day (PLAN-171; was the blueberry, which lasted 3 days)
+//  watermelon - fragile: Fresh, Okay, Soft in 3 days (PLAN-171; was 4)
 //  apple      - the keeper: four Fresh days; never the best price, never a loss
 //  mango      - always arrives green for $4 (rules 18), ripens on your shelf in two nights, sells at a premium for one Fresh day
-// Rules 14: lives of 3, 4, 5 and 6 boxes. Every fruit ends Okay then Soft; every day before that is Fresh.
+// Rules 14: lives of 3, 4, 5 and 6 boxes (rules 21: watermelon 3, grape 4). Every fruit ends Okay then Soft; every day before that is Fresh.
 export const FRUIT: Record<FruitId, FruitDef> = {
-  blueberry: {
-    id: 'blueberry', name: 'Blueberry', plural: 'Blueberries', color: '#4f5bd5',
-    theme: 'Cheap. Lasts 3 days: Fresh, Okay, Soft.',
-    ripe: ['notso', 'okay', 'fresh'], drop: [2, 1, 0], unripeSlots: 0,
+  grape: {
+    id: 'grape', name: 'Grape', plural: 'Grapes', color: '#763b96',
+    theme: 'Cheap and forgiving. Lasts 4 days: 2 Fresh, then Okay, then Soft.',
+    ripe: ['notso', 'okay', 'fresh', 'fresh'], drop: [2, 1, 0, 0], unripeSlots: 0,
     cost: { fresh: 2, okay: 1, notso: 1, unripe: 1 },
   },
   watermelon: {
     id: 'watermelon', name: 'Watermelon', plural: 'Watermelons', color: '#2e9e4f',
-    theme: 'Lasts 4 days: 2 Fresh, then Okay, then Soft.',
-    ripe: ['notso', 'okay', 'fresh', 'fresh'], drop: [2, 1, 0, 0], unripeSlots: 0,
+    theme: 'Fragile. Lasts 3 days: Fresh, Okay, Soft.',
+    ripe: ['notso', 'okay', 'fresh'], drop: [2, 1, 0], unripeSlots: 0,
     cost: { fresh: 3, okay: 2, notso: 1, unripe: 1 },
   },
   apple: {
@@ -100,7 +100,7 @@ export const MIN_STALLS = 2;
 export const MAX_STALLS = 6;
 
 /**
- * A lorry (farmer) card. `table` is what it delivers (blueberry / watermelon / apple / mango) with 2 to 6 stalls,
+ * A lorry (farmer) card. `table` is what it delivers (grape / watermelon / apple / mango) with 2 to 6 stalls,
  * printed on the card. `unripe` marks a fruit that arrives green and ripens on the shelf in two nights. `okay` (the
  * Seconds Lorry) puts every fruit into its freshest Okay space instead of its Fresh one.
  */
@@ -108,37 +108,39 @@ export interface FarmerCard { name: string; table: Record<Stalls, Record<FruitId
 
 const lorry = (...rows: [string, string, string, string, string]): FarmerCard['table'] => {
   const row = (s: string): Record<FruitId, number> => {
-    const [blueberry, watermelon, apple, mango] = s.split('/').map(Number);
-    return { blueberry, watermelon, apple, mango };
+    const [grape, watermelon, apple, mango] = s.split('/').map(Number);
+    return { grape, watermelon, apple, mango };
   };
   return { 2: row(rows[0]), 3: row(rows[1]), 4: row(rows[2]), 5: row(rows[3]), 6: row(rows[4]) };
 };
 
 // 20 unique lorry cards: five gluts, four pairs, six mixed, two light, two heavy and the Seconds Lorry. Shuffled at
 // set-up; reshuffled when empty. Rules 14: loads average 8 / 11 / 15 / 19 / 24 pieces at 2 to 6 stalls. Rules 18: Short
-// Load's 3-stall row carries one more watermelon, and Berries and Melons brings more apples at 5 and 6
-// stalls. A name says what is on the lorry (DEC-087); the rules never look a card up by its name.
+// Load's 3-stall row carries one more watermelon, and Berries and Melons (now Grapes and Melons) brings more apples at 5
+// and 6 stalls. PLAN-171: grape and watermelon numbers swapped on every card (watermelon takes the old blueberry
+// supply); the cards are named by what they now bring. A name says what is on the lorry (DEC-087); the rules never
+// look a card up by its name.
 const RAW_LORRIES: Omit<FarmerCard, 'unripe'>[] = [
-  { name: 'Blueberry Lorry', table: lorry('4/1/1/1', '6/2/1/1', '8/3/2/1', '10/3/3/2', '13/4/3/2') },
-  { name: 'Watermelon Lorry', table: lorry('1/4/1/1', '2/6/2/1', '3/8/2/2', '3/10/3/2', '4/13/3/3') },
-  { name: 'Apple Lorry', table: lorry('2/1/4/1', '2/2/5/1', '3/3/7/1', '4/3/9/2', '5/4/12/2') },
+  { name: 'Watermelon Lorry', table: lorry('1/4/1/1', '2/6/1/1', '3/8/2/1', '3/10/3/2', '4/13/3/2') },
+  { name: 'Grape Lorry', table: lorry('4/1/1/1', '6/2/2/1', '8/3/2/2', '10/3/3/2', '13/4/3/3') },
+  { name: 'Apple Lorry', table: lorry('1/2/4/1', '2/2/5/1', '3/3/7/1', '3/4/9/2', '4/5/12/2') },
   { name: 'Highland Apples', table: lorry('1/1/5/0', '1/1/6/0', '1/1/9/0', '2/2/11/0', '2/2/14/0') },
-  { name: 'Mango Lorry', table: lorry('2/2/1/5', '2/2/1/6', '3/3/1/9', '4/3/2/11', '5/5/2/14') },
-  { name: 'Mango Growers', table: lorry('2/2/2/4', '3/3/2/5', '4/3/3/6', '4/4/4/8', '6/5/5/11') },
-  { name: 'Mango Season', table: lorry('2/1/1/4', '2/2/2/6', '4/3/2/8', '5/3/3/10', '7/4/3/13') },
-  { name: 'Berries and Melons', table: lorry('3/4/1/1', '4/5/1/1', '7/6/1/1', '8/8/2/2', '10/11/2/2') },
-  { name: 'Melons and Mangoes', table: lorry('1/3/1/4', '1/4/1/5', '2/7/1/6', '2/7/2/8', '3/10/2/11') },
-  { name: 'Berries and Apples', table: lorry('3/1/3/1', '4/2/4/1', '6/2/6/1', '8/3/7/2', '10/3/9/2') },
-  { name: 'Apples and Mangoes', table: lorry('1/1/3/4', '1/2/3/5', '2/2/6/6', '2/3/6/8', '3/3/8/11') },
+  { name: 'Mango Lorry', table: lorry('2/2/1/5', '2/2/1/6', '3/3/1/9', '3/4/2/11', '5/5/2/14') },
+  { name: 'Mango Growers', table: lorry('2/2/2/4', '3/3/2/5', '3/4/3/6', '4/4/4/8', '5/6/5/11') },
+  { name: 'Mango Season', table: lorry('1/2/1/4', '2/2/2/6', '3/4/2/8', '3/5/3/10', '4/7/3/13') },
+  { name: 'Grapes and Melons', table: lorry('4/3/1/1', '5/4/1/1', '6/7/1/1', '8/8/2/2', '11/10/2/2') },
+  { name: 'Grapes and Mangoes', table: lorry('3/1/1/4', '4/1/1/5', '7/2/1/6', '7/2/2/8', '10/3/2/11') },
+  { name: 'Melons and Apples', table: lorry('1/3/3/1', '2/4/4/1', '2/6/6/1', '3/8/7/2', '3/10/9/2') },
+  { name: 'Apples and Mangoes', table: lorry('1/1/3/4', '2/1/3/5', '2/2/6/6', '3/2/6/8', '3/3/8/11') },
   { name: 'Mixed Basket', table: lorry('2/2/2/2', '3/3/2/2', '4/4/4/3', '5/5/4/5', '6/6/6/7') },
-  { name: 'Even Load', table: lorry('3/2/2/2', '3/3/3/3', '5/4/3/4', '5/5/4/5', '8/7/5/6') },
-  { name: 'Farmer\'s Choice', table: lorry('2/2/2/3', '3/3/3/3', '4/5/3/4', '5/5/4/5', '6/7/5/8') },
-  { name: 'Kampung Lorry', table: lorry('3/3/0/3', '4/3/0/3', '5/5/0/5', '6/6/0/6', '9/8/0/8') },
-  { name: 'Small Load', table: lorry('1/1/1/1', '2/2/2/1', '3/2/2/2', '3/3/3/2', '4/4/3/3') },
-  { name: 'Short Load', table: lorry('2/1/1/1', '2/2/1/1', '3/2/1/1', '3/3/2/2', '5/3/2/2') },
-  { name: 'Convoy', table: lorry('3/3/3/2', '5/4/4/4', '6/6/5/6', '8/7/7/7', '9/9/8/9') },
-  { name: 'Overstock', table: lorry('3/3/3/1', '4/4/4/2', '5/6/6/3', '6/7/8/4', '8/10/10/4') },
-  { name: 'Seconds Lorry', table: lorry('3/3/2/1', '3/3/3/2', '5/4/4/3', '5/6/5/4', '8/8/6/4'), okay: true },
+  { name: 'Even Load', table: lorry('2/3/2/2', '3/3/3/3', '4/5/3/4', '5/5/4/5', '7/8/5/6') },
+  { name: 'Farmer\'s Choice', table: lorry('2/2/2/3', '3/3/3/3', '5/4/3/4', '5/5/4/5', '7/6/5/8') },
+  { name: 'Kampung Lorry', table: lorry('3/3/0/3', '3/4/0/3', '5/5/0/5', '6/6/0/6', '8/9/0/8') },
+  { name: 'Small Load', table: lorry('1/1/1/1', '2/2/2/1', '2/3/2/2', '3/3/3/2', '4/4/3/3') },
+  { name: 'Short Load', table: lorry('1/2/1/1', '2/2/1/1', '2/3/1/1', '3/3/2/2', '3/5/2/2') },
+  { name: 'Convoy', table: lorry('3/3/3/2', '4/5/4/4', '6/6/5/6', '7/8/7/7', '9/9/8/9') },
+  { name: 'Overstock', table: lorry('3/3/3/1', '4/4/4/2', '6/5/6/3', '7/6/8/4', '10/8/10/4') },
+  { name: 'Seconds Lorry', table: lorry('3/3/2/1', '3/3/3/2', '4/5/4/3', '6/5/5/4', '8/8/6/4'), okay: true },
 ];
 
 /** Rules 14: every lorry brings its mangoes green (they ripen on the shelf in two nights). */
@@ -166,51 +168,51 @@ export interface CustomerCard { name: string; wants: Want[] }
 export type Pref = 'premium' | 'everyday' | 'bargain';
 
 // 36 customers. Max price is what they pay for a fresh fruit. Rules 14: one or two fruits a card, about 3.4 pieces,
-// and a price spread by type: Bargain pays $1 or $2 under the usual price (blueberry $5, watermelon $7, apple $6,
-// mango $11), Premium $1 or $2 over, Everyday within $1 of it. Rules 18: the three Bargain blueberry cards pay $4 (was $3).
+// and a price spread by type: Bargain pays $1 or $2 under the usual price (grape $5, watermelon $7, apple $6,
+// mango $11), Premium $1 or $2 over, Everyday within $1 of it. Rules 18: the three Bargain grape cards pay $4 (was $3).
 const RAW_CUSTOMERS: CustomerCard[] = [
   { name: 'John', wants: [{ fruit: 'apple', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 2, max: 6 }] },
-  { name: 'Robert', wants: [{ fruit: 'blueberry', qty: 3, max: 5 }, { fruit: 'mango', qty: 1, max: 11 }] },
+  { name: 'Robert', wants: [{ fruit: 'grape', qty: 3, max: 5 }, { fruit: 'mango', qty: 1, max: 11 }] },
   { name: 'Daniel', wants: [{ fruit: 'apple', qty: 2, max: 7 }, { fruit: 'mango', qty: 1, max: 12 }] },
-  { name: 'Rara Jenab', wants: [{ fruit: 'mango', qty: 2, max: 12 }, { fruit: 'blueberry', qty: 1, max: 6 }] },
+  { name: 'Rara Jenab', wants: [{ fruit: 'mango', qty: 2, max: 12 }, { fruit: 'grape', qty: 1, max: 6 }] },
   { name: 'Aisyah', wants: [{ fruit: 'watermelon', qty: 3, max: 7 }] },
   { name: 'Ravi', wants: [{ fruit: 'mango', qty: 2, max: 13 }, { fruit: 'apple', qty: 1, max: 8 }] },
-  { name: 'Mei Ling', wants: [{ fruit: 'blueberry', qty: 2, max: 4 }, { fruit: 'watermelon', qty: 2, max: 5 }] },
+  { name: 'Mei Ling', wants: [{ fruit: 'grape', qty: 2, max: 4 }, { fruit: 'watermelon', qty: 2, max: 5 }] },
   { name: 'Farid', wants: [{ fruit: 'apple', qty: 3, max: 5 }] },
   { name: 'Siti', wants: [{ fruit: 'watermelon', qty: 2, max: 6 }, { fruit: 'mango', qty: 1, max: 10 }] },
-  { name: 'Kumar', wants: [{ fruit: 'watermelon', qty: 2, max: 5 }, { fruit: 'blueberry', qty: 2, max: 4 }] },
+  { name: 'Kumar', wants: [{ fruit: 'watermelon', qty: 2, max: 5 }, { fruit: 'grape', qty: 2, max: 4 }] },
   { name: 'Grace', wants: [{ fruit: 'apple', qty: 2, max: 5 }, { fruit: 'mango', qty: 1, max: 10 }] },
-  { name: 'Hafiz', wants: [{ fruit: 'blueberry', qty: 3, max: 4 }] },
+  { name: 'Hafiz', wants: [{ fruit: 'grape', qty: 3, max: 4 }] },
   { name: 'Wei Jie', wants: [{ fruit: 'apple', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 1, max: 6 }] },
   { name: 'Nurul', wants: [{ fruit: 'watermelon', qty: 3, max: 7 }] },
-  { name: 'Priya', wants: [{ fruit: 'apple', qty: 2, max: 7 }, { fruit: 'blueberry', qty: 2, max: 6 }] },
+  { name: 'Priya', wants: [{ fruit: 'apple', qty: 2, max: 7 }, { fruit: 'grape', qty: 2, max: 6 }] },
   { name: 'Ahmad', wants: [{ fruit: 'mango', qty: 3, max: 12 }] },
-  { name: 'Sarah', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'blueberry', qty: 1, max: 5 }] },
+  { name: 'Sarah', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'grape', qty: 1, max: 5 }] },
   { name: 'Tan', wants: [{ fruit: 'apple', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 1, max: 6 }] },
   { name: 'Lina', wants: [{ fruit: 'mango', qty: 2, max: 13 }, { fruit: 'apple', qty: 1, max: 8 }] },
-  { name: 'Zul', wants: [{ fruit: 'blueberry', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 2, max: 7 }] },
+  { name: 'Zul', wants: [{ fruit: 'grape', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 2, max: 7 }] },
   { name: 'Anna', wants: [{ fruit: 'mango', qty: 3, max: 12 }] },
-  { name: 'Vijay', wants: [{ fruit: 'blueberry', qty: 2, max: 6 }, { fruit: 'apple', qty: 2, max: 7 }] },
+  { name: 'Vijay', wants: [{ fruit: 'grape', qty: 2, max: 6 }, { fruit: 'apple', qty: 2, max: 7 }] },
   { name: 'Hui Min', wants: [{ fruit: 'watermelon', qty: 3, max: 7 }] },
   { name: 'Osman', wants: [{ fruit: 'watermelon', qty: 2, max: 6 }, { fruit: 'apple', qty: 2, max: 5 }] },
   { name: 'Jia Wen', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'apple', qty: 1, max: 6 }] },
-  { name: 'Rizal', wants: [{ fruit: 'blueberry', qty: 3, max: 6 }, { fruit: 'watermelon', qty: 1, max: 8 }] },
+  { name: 'Rizal', wants: [{ fruit: 'grape', qty: 3, max: 6 }, { fruit: 'watermelon', qty: 1, max: 8 }] },
   { name: 'Devi', wants: [{ fruit: 'mango', qty: 3, max: 13 }] },
-  { name: 'Marcus', wants: [{ fruit: 'apple', qty: 3, max: 6 }, { fruit: 'blueberry', qty: 1, max: 5 }] },
-  { name: 'Fatimah', wants: [{ fruit: 'watermelon', qty: 2, max: 6 }, { fruit: 'blueberry', qty: 2, max: 4 }] },
+  { name: 'Marcus', wants: [{ fruit: 'apple', qty: 3, max: 6 }, { fruit: 'grape', qty: 1, max: 5 }] },
+  { name: 'Fatimah', wants: [{ fruit: 'watermelon', qty: 2, max: 6 }, { fruit: 'grape', qty: 2, max: 4 }] },
   { name: 'Ben', wants: [{ fruit: 'watermelon', qty: 3, max: 7 }] },
   { name: 'Yuki', wants: [{ fruit: 'mango', qty: 2, max: 12 }, { fruit: 'apple', qty: 1, max: 7 }] },
-  { name: 'Hadi', wants: [{ fruit: 'blueberry', qty: 3, max: 5 }] },
+  { name: 'Hadi', wants: [{ fruit: 'grape', qty: 3, max: 5 }] },
   { name: 'Lakshmi', wants: [{ fruit: 'apple', qty: 3, max: 5 }, { fruit: 'watermelon', qty: 1, max: 6 }] },
-  { name: 'Kenji', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'blueberry', qty: 2, max: 5 }] },
+  { name: 'Kenji', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'grape', qty: 2, max: 5 }] },
   { name: 'Mira', wants: [{ fruit: 'mango', qty: 2, max: 12 }, { fruit: 'apple', qty: 1, max: 7 }] },
   { name: 'Hock Seng', wants: [{ fruit: 'apple', qty: 3, max: 6 }, { fruit: 'watermelon', qty: 1, max: 7 }] },
 ];
 
 // Card prices are written on an older scale; this shifts them to today's prices. Rules 9: apples a further $1 lower and
-// mangoes a further $1 higher than the rules 8 deck; blueberry and watermelon prices are unchanged. Rules 11: apples $1
+// mangoes a further $1 higher than the rules 8 deck; grape and watermelon prices are unchanged. Rules 11: apples $1
 // higher again (apple -3 -> -2).
-const PRICE_SHIFT: Record<FruitId, number> = { blueberry: 0, watermelon: 0, apple: 0, mango: 0 };
+const PRICE_SHIFT: Record<FruitId, number> = { grape: 0, watermelon: 0, apple: 0, mango: 0 };
 export const CUSTOMER_CARDS: CustomerCard[] = RAW_CUSTOMERS.map((c) => ({
   ...c,
   wants: c.wants.map((w) => ({ ...w, max: w.max + PRICE_SHIFT[w.fruit] })),
@@ -226,17 +228,17 @@ export const BARGAIN_CUSTOMERS = ['Kumar', 'Hafiz', 'Farid', 'Mei Ling', 'Grace'
 // play, the League, the Daily market and every deck shuffle of those games) is not touched.
 export const DICE_EXTRA_CUSTOMERS: CustomerCard[] = [
   { name: 'Aiman', wants: [{ fruit: 'apple', qty: 3, max: 6 }] },
-  { name: 'Bala', wants: [{ fruit: 'blueberry', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 1, max: 7 }] },
+  { name: 'Bala', wants: [{ fruit: 'grape', qty: 2, max: 5 }, { fruit: 'watermelon', qty: 1, max: 7 }] },
   { name: 'Chong', wants: [{ fruit: 'watermelon', qty: 2, max: 5 }, { fruit: 'apple', qty: 1, max: 5 }] },
-  { name: 'Dayang', wants: [{ fruit: 'watermelon', qty: 2, max: 8 }, { fruit: 'blueberry', qty: 1, max: 6 }] },
+  { name: 'Dayang', wants: [{ fruit: 'watermelon', qty: 2, max: 8 }, { fruit: 'grape', qty: 1, max: 6 }] },
   { name: 'Esther', wants: [{ fruit: 'apple', qty: 2, max: 6 }, { fruit: 'mango', qty: 1, max: 11 }] },
-  { name: 'Faizal', wants: [{ fruit: 'blueberry', qty: 4, max: 5 }] },
+  { name: 'Faizal', wants: [{ fruit: 'grape', qty: 4, max: 5 }] },
   { name: 'Gopal', wants: [{ fruit: 'watermelon', qty: 3, max: 5 }] },
   { name: 'Hana', wants: [{ fruit: 'watermelon', qty: 2, max: 7 }, { fruit: 'mango', qty: 1, max: 12 }] },
   { name: 'Ismail', wants: [{ fruit: 'mango', qty: 2, max: 11 }, { fruit: 'watermelon', qty: 2, max: 6 }] },
-  { name: 'Joyce', wants: [{ fruit: 'apple', qty: 2, max: 8 }, { fruit: 'blueberry', qty: 2, max: 6 }] },
-  { name: 'Kamal', wants: [{ fruit: 'blueberry', qty: 2, max: 5 }, { fruit: 'apple', qty: 2, max: 6 }] },
-  { name: 'Leela', wants: [{ fruit: 'blueberry', qty: 3, max: 5 }, { fruit: 'mango', qty: 1, max: 12 }] },
+  { name: 'Joyce', wants: [{ fruit: 'apple', qty: 2, max: 8 }, { fruit: 'grape', qty: 2, max: 6 }] },
+  { name: 'Kamal', wants: [{ fruit: 'grape', qty: 2, max: 5 }, { fruit: 'apple', qty: 2, max: 6 }] },
+  { name: 'Leela', wants: [{ fruit: 'grape', qty: 3, max: 5 }, { fruit: 'mango', qty: 1, max: 12 }] },
 ];
 /** The Dice Market's deck: the 36 cards and its own 12, in that order (so a card's number in the 36 is the same). */
 export const DICE_CUSTOMER_CARDS: CustomerCard[] = [...CUSTOMER_CARDS, ...DICE_EXTRA_CUSTOMERS];
@@ -312,23 +314,23 @@ export interface EventCard {
 
 export const EVENT_CARDS: EventCard[] = [
   { id: 'festival', title: 'Festival', icon: '🎉', priceAll: 1, walkIns: 1, text: 'Every customer pays $1 more for each piece. Add 1 walk-in (2 at 4 to 6 stalls). The row still holds 5 customers at most.' },
-  { id: 'superfood', title: 'Superfood Trend', icon: '💪', price: { blueberry: 1 },
-    extra: { name: 'Gym Club', wants: [{ fruit: 'blueberry', qty: 2, max: 8, fixed: true }] },
-    text: 'Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries, Fresh or Okay, top price $8.' },
+  { id: 'superfood', title: 'Superfood Trend', icon: '💪', price: { grape: 1 },
+    extra: { name: 'Gym Club', wants: [{ fruit: 'grape', qty: 2, max: 8, fixed: true }] },
+    text: 'Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes, Fresh or Okay, top price $8.' },
   { id: 'mangoCraze', title: 'Mango Craze', icon: '📱', price: { mango: 2 },
     extra: { name: 'Influencer', wants: [{ fruit: 'mango', qty: 1, max: 15, fixed: true }] },
     text: 'Customers pay $2 more for each mango. Guest: the Influencer wants 1 Fresh mango, top price $15.' },
   { id: 'hotel', title: 'Hotel Order', icon: '🏨',
-    extra: { name: 'Hotel Chef', wants: [{ fruit: 'apple', qty: 1, max: 8, fixed: true }, { fruit: 'watermelon', qty: 1, max: 8, fixed: true }, { fruit: 'blueberry', qty: 1, max: 7, fixed: true }] },
-    text: 'Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 blueberry ($7), Fresh or Okay.' },
+    extra: { name: 'Hotel Chef', wants: [{ fruit: 'apple', qty: 1, max: 8, fixed: true }, { fruit: 'watermelon', qty: 1, max: 8, fixed: true }, { fruit: 'grape', qty: 1, max: 7, fixed: true }] },
+    text: 'Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 grape ($7), Fresh or Okay.' },
   { id: 'heatwave', title: 'Heatwave', icon: '🔥', price: { watermelon: 2 }, ageExtra: 1, text: 'Customers pay $2 more for each watermelon. Tonight all fruit ages 2 steps.' },
   { id: 'blight', title: 'Apple Blight', icon: '🍎', noFruit: 'apple', price: { apple: 2 }, text: 'The lorry brings no apples. Customers pay $2 more for each apple.' },
-  { id: 'glut', title: 'Blueberry Glut', icon: '🫐', supplyEach: { blueberry: 1 }, price: { blueberry: -1 }, costFruit: { blueberry: -1 }, text: 'The lorry brings 1 extra blueberry for every 2 stalls (round up). Blueberries cost $1 less to buy (never below $1). Customers pay $1 less for each.' },
+  { id: 'glut', title: 'Grape Glut', icon: '🍇', supplyEach: { grape: 1 }, price: { grape: -1 }, costFruit: { grape: -1 }, text: 'The lorry brings 1 extra grape for every 2 stalls (round up). Grapes cost $1 less to buy (never below $1). Customers pay $1 less for each.' },
   { id: 'goodHarvest', title: 'Good Harvest', icon: '🌾', supplyAll: 1, priceAll: -1, text: 'The lorry brings 1 extra of each fruit for every 4 stalls (round up). Every customer pays $1 less for each piece.' },
   { id: 'badHarvest', title: 'Bad Harvest', icon: '🐛', supplyMult: 0.5, priceAll: 1, text: 'The lorry brings half of each fruit (round up). Every customer pays $1 more for each piece.' },
   { id: 'priceHike', title: 'Price Hike', icon: '📈', cost: 1, text: 'Every piece at the Wholesale Market costs $1 more today.' },
   { id: 'priceControls', title: 'Price Controls', icon: '⚖️', text: 'Today no stall may set a price above the limit shown for each fruit.',
-    maxPrice: { blueberry: 5, watermelon: 7, apple: 6, mango: 10 } },
+    maxPrice: { grape: 5, watermelon: 7, apple: 6, mango: 10 } },
   { id: 'inspector', title: 'Health Inspector', icon: '🕵️', inspector: 2, text: 'Before buying, pay $2 for each Soft piece on your shelf (never more than your cash). Never on the last day.' },
   { id: 'strike', title: 'Lorry Breakdown', icon: '🚚', noDelivery: true, text: 'No lorry today. Fruit already at the Wholesale Market stays.' },
   { id: 'touristBus', title: 'Tourist Bus', icon: '🚌', walkIns: 2, text: 'Add 2 walk-ins (3 at 4 stalls, 4 at 5 or 6 stalls). The row still holds 5 customers at most.' },
@@ -424,8 +426,8 @@ export const MAX_UPGRADES = 2;
 export interface OrderCard { name: string; title: string; quirk: string; fruit: FruitId; /** The highest bid allowed (rules 19: $2 more). */ ceiling: number; /** What the winner puts down when it wins (rules 18; before, the fine per missed piece; rules 19: $2 less). */ stake: number }
 
 export const ORDER_CARDS: OrderCard[] = [
-  { name: 'School Canteen', title: 'The School Canteen', quirk: 'Fruit cups for Friday recess.', fruit: 'blueberry', ceiling: 11, stake: 4 },
-  { name: 'Smoothie Stand', title: 'The Smoothie Stand', quirk: 'Sells blueberry smoothies at the pasar malam.', fruit: 'blueberry', ceiling: 11, stake: 4 },
+  { name: 'School Canteen', title: 'The School Canteen', quirk: 'Fruit cups for Friday recess.', fruit: 'grape', ceiling: 11, stake: 4 },
+  { name: 'Smoothie Stand', title: 'The Smoothie Stand', quirk: 'Sells grape smoothies at the pasar malam.', fruit: 'grape', ceiling: 11, stake: 4 },
   { name: 'Beach Resort', title: 'The Beach Resort', quirk: 'Cut watermelon for the guests by the pool.', fruit: 'watermelon', ceiling: 14, stake: 6 },
   { name: 'Company Picnic', title: 'The Company Picnic', quirk: 'For the company family day.', fruit: 'watermelon', ceiling: 14, stake: 6 },
   { name: 'Pie Factory', title: 'The Pie Factory', quirk: 'Apple pies for the cafes in town.', fruit: 'apple', ceiling: 13, stake: 5 },
@@ -457,7 +459,7 @@ export const BIG_TABLE = 6;
 /** Market Days (and the upgrade draft) fall on every 3rd day: 3, 6, 9, 12. */
 export const MARKET_DAY_EVERY = 3;
 /** Street prices (beginner option): what every customer pays for a fresh fruit; generous customers pay $2 more. */
-export const STREET_PRICE: Record<FruitId, number> = { blueberry: 5, watermelon: 7, apple: 6, mango: 11 };
+export const STREET_PRICE: Record<FruitId, number> = { grape: 5, watermelon: 7, apple: 6, mango: 11 };
 export const GENEROUS_BONUS = 2;
 /** Market pulse (advanced option): each fruit's price marker runs from -$1 to +$2. */
 export const PULSE_MIN = -1;
@@ -545,7 +547,7 @@ export const CUSTOMER_LOOKS: Record<string, Look> = {
   Mira: { icon: '🧑', title: 'Herbalist Mira', quirk: 'Sells jamu and herbal tea.' },
   'Hock Seng': { icon: '🧓', title: 'Uncle Hock Seng', quirk: 'Has strong opinions about the price of apples.' },
   Influencer: { icon: '🤳', title: 'The Influencer', quirk: 'Filming a mango video today.' },
-  'Gym Club': { icon: '🏋️', title: 'The Gym Club', quirk: 'Blueberries after training.' },
+  'Gym Club': { icon: '🏋️', title: 'The Gym Club', quirk: 'Grapes after training.' },
   'Hotel Chef': { icon: '👨‍🍳', title: 'The Hotel Chef', quirk: 'Buying for the hotel breakfast.' },
   'Wedding Caterer': { icon: '💍', title: 'The Wedding Caterer', quirk: 'Cooking for a kenduri tonight.' },
   Bakery: { icon: '🥧', title: 'The Bakery', quirk: 'Needs apples for the pies.' },
@@ -555,7 +557,7 @@ export const CUSTOMER_LOOKS: Record<string, Look> = {
   Chong: { icon: '🧑', title: 'Trader Chong', quirk: 'Never pays full price.' },
   Dayang: { icon: '🧑', title: 'Chef Dayang', quirk: 'Only the freshest for her kitchen.' },
   Esther: { icon: '🧑', title: 'Nurse Esther', quirk: 'Buys fruit after the night shift.' },
-  Faizal: { icon: '🧑', title: 'Farmer Faizal', quirk: 'Grows everything but blueberries.' },
+  Faizal: { icon: '🧑', title: 'Farmer Faizal', quirk: 'Grows everything but grapes.' },
   Gopal: { icon: '🧑', title: 'Driver Gopal', quirk: 'Keeps watermelon in the lorry cab.' },
   Hana: { icon: '🧑', title: 'Teacher Hana', quirk: 'A treat for the staff room.' },
   Ismail: { icon: '🧑', title: 'Captain Ismail', quirk: 'Stocking the ferry kitchen.' },

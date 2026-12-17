@@ -20,13 +20,13 @@ import { EveningPanel } from '../src/ui/panel';
 
 const HEATWAVE = EVENT_CARDS.find((e) => e.id === 'heatwave')!;
 const TIRED = 0; // last day on the shelf
-const OKAY_BLUEBERRY = 1; // tired tomorrow; leaves tonight in a Heatwave
+const OKAY_GRAPE = 1; // tired tomorrow; leaves tonight in a Heatwave
 
 /**
  * Day `day` at the sales card (reveal), 2 people, nobody bought or sold, no events. Your shelf (player 0) holds
- * `blueberries` (pieces per slot) and these upgrades; `heat` makes today a Heatwave.
+ * `grapes` (pieces per slot) and these upgrades; `heat` makes today a Heatwave.
  */
-function salesCard(day: number, blueberries: number[], upgrades: UpgradeId[] = [], heat = false): GameState {
+function salesCard(day: number, grapes: number[], upgrades: UpgradeId[] = [], heat = false): GameState {
   let s = beginBuying(newGame({
     players: [{ name: 'You', kind: 'human', avatar: '🧑‍🍳' }, { name: 'Rosa', kind: 'human', avatar: '🦊' }],
     days: 10, unripe: true, upgrades: true, events: false, seed: 5,
@@ -39,7 +39,7 @@ function salesCard(day: number, blueberries: number[], upgrades: UpgradeId[] = [
   s.day = day;
   s.event = heat ? HEATWAVE : null;
   for (const pl of s.players) { pl.stock = emptyStock(true); pl.upgrades = []; }
-  blueberries.forEach((n, pos) => { s.players[0].stock.blueberry[pos] = n; });
+  grapes.forEach((n, pos) => { s.players[0].stock.grape[pos] = n; });
   s.players[0].upgrades = upgrades;
   return s;
 }
@@ -71,8 +71,8 @@ describe('nightOutlook: tonight by the night\'s own rules', () => {
   });
 
   it('a Heatwave counts the okay pieces that leave a step early', () => {
-    const shelf = [0, 3]; // 3 okay blueberries
-    expect(shelf[OKAY_BLUEBERRY]).toBe(3);
+    const shelf = [0, 3]; // 3 okay grapes
+    expect(shelf[OKAY_GRAPE]).toBe(3);
     expect(forecastAndNight(salesCard(4, shelf, [], true)).o).toEqual({ spoil: 3, juice: 0 });
     expect(forecastAndNight(salesCard(4, shelf, ['juicebar'], true)).o).toEqual({ spoil: 1, juice: 2 });
     expect(forecastAndNight(salesCard(4, shelf)).o).toEqual({ spoil: 0, juice: 0 });
@@ -81,9 +81,9 @@ describe('nightOutlook: tonight by the night\'s own rules', () => {
   it('counts each fruit that leaves the shelf, and nothing on the final day (no night follows)', () => {
     const s = salesCard(4, [2, 1], [], true);
     s.players[0].stock.apple[TIRED] = 1;
-    const leaving: Record<FruitId, number> = { blueberry: 3, watermelon: 0, apple: 1, mango: 0 };
+    const leaving: Record<FruitId, number> = { grape: 3, watermelon: 0, apple: 1, mango: 0 };
     expect(leavingTonight(s, 0)).toEqual(leaving);
-    expect(s.players[0].stock.blueberry.slice(0, 2)).toEqual([2, 1]); // the forecast never changes the shelf
+    expect(s.players[0].stock.grape.slice(0, 2)).toEqual([2, 1]); // the forecast never changes the shelf
     const last = salesCard(10, [3], ['juicebar']);
     expect(nightOutlook(last, 0)).toEqual({ spoil: 0, juice: 0 });
     expect(tonightLine(last, 0)).toBeNull();
@@ -140,7 +140,7 @@ describe('tonight in words', () => {
     for (const day of [4, 5]) {
       const hot = salesCard(day, [0, 3], [], true);
       expect(heatwaveLine(hot, 0)).toBe('Heatwave: all fruit ages 2 steps tonight.');
-      // The night agrees: the okay blueberries leave a step early.
+      // The night agrees: the okay grapes leave a step early.
       expect(forecastAndNight(hot).o.spoil).toBe(3);
     }
     expect(heatwaveLine(salesCard(4, [0, 3]), 0)).toBeNull(); // no Heatwave today

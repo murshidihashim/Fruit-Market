@@ -1,6 +1,6 @@
 # Fruit Market: Rules
 
-*Game design by Murshidi bin Md Hashim. Tabletop edition rules (rules version 20: no Closing Day and no jam maker, so the last day is an ordinary day, and in the app's Daily market and Market League you are offered only perks no rival holds; before it, rules version 19: standing orders pay up to $2 more and need a $2 smaller stake, and every stall decides its evening at the same time; the lists are in "Rules version 20" and "Rules version 19" below).*
+*Game design by Murshidi bin Md Hashim. Tabletop edition rules (rules version 21: the grape replaces the blueberry and lasts 4 days, the watermelon lasts 3, and the lorries carry the grape and watermelon amounts the other way round; rules version 20: no Closing Day and no jam maker, so the last day is an ordinary day, and in the app's Daily market and Market League you are offered only perks no rival holds; before it, rules version 19: standing orders pay up to $2 more and need a $2 smaller stake, and every stall decides its evening at the same time; the lists are in "Rules version 21", "Rules version 20" and "Rules version 19" below).*
 
 Fruit Market is a game about buying and selling fruit. Each player runs a small fruit stall that buys fruit at the Wholesale Market and sells it to the town. Fruit ages every night, so you have to turn it into cash fast. Every day ends with one question: **how much can I charge before my rival, or the rot, gets me?**
 
@@ -18,11 +18,11 @@ You do not need to be the best at everything. Often the winner is simply the sta
 
 ### One customer, start to finish
 
-Hadi Hammer wants **3 blueberries** and pays up to **$5** for a Fresh one (so $4 for Okay; he is an Everyday customer, so he will not take Soft fruit).
+Hadi Hammer wants **3 grapes** and pays up to **$5** for a Fresh one (so $4 for Okay; he is an Everyday customer, so he will not take Soft fruit).
 
-- Stall A has 2 **Fresh** blueberries, bought at $2 each, and sets its price at **$4**.
-- Stall B has 1 **Okay** blueberry, bought at $1, and sets its price at **$3**.
-- Stall C has 2 **Fresh** blueberries and sets its price at **$5**.
+- Stall A has 2 **Fresh** grapes, bought at $2 each, and sets its price at **$4**.
+- Stall B has 1 **Okay** grape, bought at $1, and sets its price at **$3**.
+- Stall C has 2 **Fresh** grapes and sets its price at **$5**.
 
 Hadi Hammer buys from the **cheapest stall** first. Stall B sells 1 at $3 (+$3, which cost $1). He still wants 2, so he moves to the next cheapest, Stall A, which sells 2 at $4 (+$8, which cost $4). His order is full, so Stall C sells nothing, even though its fruit was Fresh. Because two stalls served him, nobody draws a favour card.
 
@@ -46,8 +46,8 @@ Every fruit uses the same freshness rule: it sells at the customer's top price w
 
 | Fruit | Play style | Track (oldest → freshest) | Cost: Fresh / Okay / Soft | Green |
 |---|---|---|---|---|
-| 🫐 Blueberry | Cheap. Lasts 3 days: Fresh, Okay, Soft. | Soft · Okay · Fresh | $2 / $1 / $1 | none |
-| 🍉 Watermelon | Lasts 4 days: 2 Fresh, then Okay, then Soft. | Soft · Okay · Fresh ×2 | $3 / $2 / $1 | none |
+| 🍉 Watermelon | Fragile. Lasts 3 days: Fresh, Okay, Soft. | Soft · Okay · Fresh | $3 / $2 / $1 | none |
+| 🍇 Grape | Cheap and forgiving. Lasts 4 days: 2 Fresh, then Okay, then Soft. | Soft · Okay · Fresh ×2 | $2 / $1 / $1 | none |
 | 🥭 Mango | Arrives Green for $4. Ripens in 2 nights, then lasts 3 days: Fresh, Okay, Soft. | Soft · Okay · Fresh | $6 / $3 / $1 | 2 nights ($4) |
 | 🍎 Apple | Lasts 6 days: 4 Fresh, then Okay, then Soft. | Soft · Okay · Fresh ×4 | $3 / $2 / $1 | none |
 
@@ -55,8 +55,8 @@ Every night all fruit ages one step: it moves one space left. Fruit that falls o
 
 ## Cards
 
-- **Lorry cards (20):** twenty different lorries. Every card prints how many blueberries / watermelons / apples / mangoes it brings with **2, 3, 4, 5 and 6 stalls**; use the column for your table. A lorry brings about 8, 11, 15, 19 or 24 pieces. Five gluts load up on one fruit (Highland Apples brings no mangoes), four pairs carry two fruits, six mixed loads carry everything (Kampung Lorry brings no apples), two light loads and two heavy loads. **Every lorry brings its mangoes Green** (they ripen on the shelf in two nights; with Green fruit switched off they arrive ripe). The **Seconds Lorry** brings its other fruit **Okay**: it goes into each fruit's freshest Okay space at the Wholesale Market, so it costs Okay prices and Fresh-only customers will not buy it.
-- **Customer cards (36):** a name and one or two fruits (about 3 pieces a card), each with an amount and the most they pay for a *Fresh* one. Prices follow the type: a Bargain customer pays $1 or $2 under the usual price (blueberry $5, watermelon $7, apple $6, mango $11), a Premium customer $1 or $2 over, an Everyday customer within $1 of it. The back of each card shows the fruits they want. Each customer also has a **freshness type** (below), printed on the front. The type stays secret while a walk-in is face down.
+- **Lorry cards (20):** twenty different lorries. Every card prints how many grapes / watermelons / apples / mangoes it brings with **2, 3, 4, 5 and 6 stalls**; use the column for your table. A lorry brings about 8, 11, 15, 19 or 24 pieces. Five gluts load up on one fruit (Highland Apples brings no mangoes), four pairs carry two fruits, six mixed loads carry everything (Kampung Lorry brings no apples), two light loads and two heavy loads. **Every lorry brings its mangoes Green** (they ripen on the shelf in two nights; with Green fruit switched off they arrive ripe). The **Seconds Lorry** brings its other fruit **Okay**: it goes into each fruit's freshest Okay space at the Wholesale Market, so it costs Okay prices and Fresh-only customers will not buy it.
+- **Customer cards (36):** a name and one or two fruits (about 3 pieces a card), each with an amount and the most they pay for a *Fresh* one. Prices follow the type: a Bargain customer pays $1 or $2 under the usual price (grape $5, watermelon $7, apple $6, mango $11), a Premium customer $1 or $2 over, an Everyday customer within $1 of it. The back of each card shows the fruits they want. Each customer also has a **freshness type** (below), printed on the front. The type stays secret while a walk-in is face down.
 - **Event cards (20):** one is drawn each morning from Day 2 onward. Nobody knows it in advance: it is turned over that morning. Mango Craze, Superfood Trend, Hotel Order, Kenduri and Bake-Off bring a **guest card** (below).
 - **Guest cards (5):** the Influencer, the Gym Club, the Hotel Chef, the Wedding Caterer and the Bakery. A guest joins the customers at the end of the row on the day of its event, even when the row is full, and is served like any other customer.
 - **Standing-order cards (8):** two for each fruit. One is turned over on each Market Day morning (see Standing orders).
@@ -66,9 +66,9 @@ Every night all fruit ages one step: it moves one space left. Fruit that falls o
 
 | Guest | Event | Wants (fixed price for each) | Freshness type |
 |---|---|---|---|
-| The Gym Club | Superfood Trend | 2 blueberries at $8 | Everyday (Fresh or Okay) |
+| The Gym Club | Superfood Trend | 2 grapes at $8 | Everyday (Fresh or Okay) |
 | The Influencer | Mango Craze | 1 mango at $15 | Premium (Fresh only) |
-| The Hotel Chef | Hotel Order | 1 apple at $8, 1 watermelon at $8, 1 blueberry at $7 | Everyday (Fresh or Okay) |
+| The Hotel Chef | Hotel Order | 1 apple at $8, 1 watermelon at $8, 1 grape at $7 | Everyday (Fresh or Okay) |
 | The Wedding Caterer | Kenduri | 3 watermelons at $8 | Everyday (Fresh or Okay) |
 | The Bakery | Bake-Off | 2 apples at $7 | Everyday (Fresh or Okay) |
 
@@ -157,7 +157,7 @@ A standing order is one big public order, turned over on a Market Day morning an
 
 | Standing order | Fruit | Highest bid | Stake | Stake with an Order Book |
 |---|---|---|---|---|
-| The School Canteen, The Smoothie Stand | Blueberry | $11 | $4 | $2 |
+| The School Canteen, The Smoothie Stand | Grape | $11 | $4 | $2 |
 | The Beach Resort, The Company Picnic | Watermelon | $14 | $6 | $3 |
 | The Pie Factory, The Cider Press | Apple | $13 | $5 | $2 |
 | The Airline Caterer, The Royal Banquet | Mango | $20 | $10 | $5 |
@@ -169,16 +169,16 @@ A standing order draws no favour card and pays no tips (a Juice Bar adds nothing
 | Card | Effect |
 |---|---|
 | 🎉 Festival | Every customer pays $1 more for each piece. Add 1 walk-in (2 at 4 to 6 stalls). The row still holds 5 customers at most. |
-| 💪 Superfood Trend | Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries, Fresh or Okay, top price $8. |
+| 💪 Superfood Trend | Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes, Fresh or Okay, top price $8. |
 | 📱 Mango Craze | Customers pay $2 more for each mango. Guest: the Influencer wants 1 Fresh mango, top price $15. |
-| 🏨 Hotel Order | Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 blueberry ($7), Fresh or Okay. |
+| 🏨 Hotel Order | Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 grape ($7), Fresh or Okay. |
 | 🔥 Heatwave | Customers pay $2 more for each watermelon. Tonight all fruit ages 2 steps. |
 | 🍎 Apple Blight | The lorry brings no apples. Customers pay $2 more for each apple. |
-| 🫐 Blueberry Glut | The lorry brings 1 extra blueberry for every 2 stalls (round up). Blueberries cost $1 less to buy (never below $1). Customers pay $1 less for each. |
+| 🍇 Grape Glut | The lorry brings 1 extra grape for every 2 stalls (round up). Grapes cost $1 less to buy (never below $1). Customers pay $1 less for each. |
 | 🌾 Good Harvest | The lorry brings 1 extra of each fruit for every 4 stalls (round up). Every customer pays $1 less for each piece. |
 | 🐛 Bad Harvest | The lorry brings half of each fruit (round up). Every customer pays $1 more for each piece. |
 | 📈 Price Hike | Every piece at the Wholesale Market costs $1 more today. |
-| ⚖️ Price Controls | Today no stall may set a price above the limit shown for each fruit. (Blueberry $5, watermelon $7, apple $6, mango $10.) |
+| ⚖️ Price Controls | Today no stall may set a price above the limit shown for each fruit. (Grape $5, watermelon $7, apple $6, mango $10.) |
 | 🕵️ Health Inspector | Before buying, pay $2 for each Soft piece on your shelf (never more than your cash). Never on the last day. |
 | 🚚 Lorry Breakdown | No lorry today. Fruit already at the Wholesale Market stays. |
 | 🚌 Tourist Bus | Add 2 walk-ins (3 at 4 stalls, 4 at 5 or 6 stalls). The row still holds 5 customers at most. |
@@ -238,7 +238,7 @@ In the app, Farah looks at the first walk-in in tomorrow's row she has not alrea
 | Option | Effect |
 |---|---|
 | Basic game | No shopkeepers, perks, favour cards, upgrades or standing orders: just buying, stocking and the bell. |
-| Fixed prices (beginner) | Every customer pays one fixed price per fruit (Fresh): blueberry $5, watermelon $7, apple $6, mango $11. Generous customers pay $2 more. A customer is generous when any fruit on their card pays at least $2 above that fruit's fixed price. The 3 generous customers are numbers 6, 19 and 27 in the customer card list (Ravi Rocket, Miss Cha-Cha and Devi Bloom). |
+| Fixed prices (beginner) | Every customer pays one fixed price per fruit (Fresh): grape $5, watermelon $7, apple $6, mango $11. Generous customers pay $2 more. A customer is generous when any fruit on their card pays at least $2 above that fruit's fixed price. The 3 generous customers are numbers 6, 19 and 27 in the customer card list (Ravi Rocket, Miss Cha-Cha and Devi Bloom). |
 | Price drift (advanced) | After each day, a fruit that ran short gets a +$1 price marker (up to +$2); a fruit with a glut at the Wholesale Market gets −$1 (down to −$1); otherwise the marker drifts back to 0. |
 
 ## Playing on a table
@@ -281,7 +281,7 @@ The rules above are the same on a table and in the app. These are the ways to ru
 
 **Day chips instead of moving fruit.** Fruit piles keep still. A *fruit clock* marker shows the clock number: it starts at 1 and moves on 1 each night (2 after a Heatwave night). Every pile of fruit carries a chip with the clock number on the day it became Fresh. A pile's **age** is the clock number minus its chip. A fruit bought **Green** (only mangoes arrive Green) gets the chip of the clock number on which it ripens: the clock number now plus 2 from the far Green box (where the lorry unloads), plus 1 from the near one. With a Ripening Room every Green mango gets plus 1, and on the evening you build one, give each Green mango already on your shelf the chip of the clock number plus 1. A pile is Green until the clock reaches its chip.
 
-| Age | Blueberry | Watermelon | Apple | Mango |
+| Age | Watermelon | Grape | Apple | Mango |
 |---|---|---|---|---|
 | 0 | Fresh | Fresh | Fresh | Fresh |
 | 1 | Okay | Fresh | Fresh | Okay |
@@ -304,6 +304,20 @@ At dawn, throw away piles that have reached "spoiled". A Health Inspector, if on
 - **After stocking, one number.** When every stall is ready, each says how many pieces are in its crate. Not which fruit, not how fresh.
 - **At the bell, crates open.** Prices and crates are revealed together: which fruit each stall is selling, how many, and at what price. Shelves stay hidden.
 - **Computer stalls play by the same rule.** They price from the piece counts, today's orders and what they saw each stall buy; they never read a crate before the bell, so they can be fooled. Rules 18: an Easy computer uses none of what it saw bought, a Normal computer only today's purchases, a Hard computer everything it saw.
+
+## Rules version 21
+
+What changed from rules version 20, in plain words (PLAN-171, the owner's rule change of 17 December 2026).
+
+- **The grape replaces the blueberry.** Same customers, prices, guests, standing orders and buying costs as the
+  blueberry had. It now lasts **4 days**: Fresh, Fresh, Okay, Soft. A cheap fruit that forgives a slow sale.
+- **The watermelon lasts 3 days**: Fresh, Okay, Soft. A fragile fruit: sell it quickly.
+- **Lorries.** Every lorry card carries the grape and watermelon amounts the other way round: the watermelon takes the
+  blueberry's old supply and the grape takes the watermelon's. The cards are named by what they now bring: Grape Lorry,
+  Watermelon Lorry, Grapes and Melons, Grapes and Mangoes, Melons and Apples.
+- **Dice Market.** A grape die shows 4 to 1, a watermelon die 3 to 1. A watermelon costs $2 Fresh and $1 Okay at the
+  Wholesale Market (was $3 and $2), so its risk pays. In the standard game the watermelon still costs $3 / $2 / $1.
+- The board's lanes run watermelon (3 boxes), grape (4), mango (5), apple (6).
 
 ## Rules version 20
 
@@ -336,7 +350,7 @@ No shopkeeper moved by more than 3 points but one: Ah Chen at 3 stalls, Hard lev
 
 What changed from rules version 18, in plain words.
 
-- **Standing orders.** Every standing-order card allows a highest bid $2 higher and asks a stake $2 lower: blueberry $11 and $4, watermelon $14 and $6, apple $13 and $5, mango $20 and $10 (half the stake, rounded down, with an Order Book). Nothing else about standing orders changed. The owner's choice (DEC-113) after the measurement in REP-114: a little less risk for the winner and a little more room to bid, more mango orders taken (about one in twenty more) and the shopkeepers as even as before.
+- **Standing orders.** Every standing-order card allows a highest bid $2 higher and asks a stake $2 lower: grape $11 and $4, watermelon $14 and $6, apple $13 and $5, mango $20 and $10 (half the stake, rounded down, with an Order Book). Nothing else about standing orders changed. The owner's choice (DEC-113) after the measurement in REP-114: a little less risk for the winner and a little more room to bid, more mango orders taken (about one in twenty more) and the shopkeepers as even as before.
 - **The evening, everyone at once.** Every stall with something to decide in the evening decides at the same time and says Lights out when it is done; nobody waits for the stalls before it. Any number of stalls may play Priority (one card each): at nightfall the one earliest in today's line-up goes first tomorrow, and the other Priority cards played go back to their owners' hands. Rules 18 allowed one Priority card an evening. Gossip and the Shade Cloth are not affected. In the app the computer stalls decide as the evening opens.
 
 ## Rules version 18
@@ -353,10 +367,10 @@ What changed from rules version 17, in plain words.
 - **Charmer.** Ah Chen starts with 3 favour cards (4 before). She still holds up to 4 and earns up to 2 a day.
 - **Sharp Ears.** The tip is $2 at 3 to 6 stalls and $1 at 2 stalls, at most once a day. Farah looks at a walk-in in the evening.
 - **Green mango.** $4 at the Wholesale Market.
-- **Customers.** Coral Mei, Magic Kumar and Professor Pebble pay $4 for a blueberry.
+- **Customers.** Coral Mei, Magic Kumar and Professor Pebble pay $4 for a grape.
 - **Lorries.** Short Load brings 2/2/1/1 at 3 stalls. Berries and Melons brings 2 apples at 5 and 6 stalls.
 - **Mango Windfall.** The extra mangoes arrive ripe.
-- **Blueberry Glut.** Blueberries also cost $1 less at the Wholesale Market that day.
+- **Grape Glut.** Grapes also cost $1 less at the Wholesale Market that day.
 - **Days 1 and 2.** No customer wants a mango, and Mango Craze is never Day 2's event.
 - **Today's purchases** are seen only while buying is going on; after buying they are hidden like the rest of the shelf (the owner's ruling of 12 November 2026; rules 18 first had them public until the bell). Older fruit stays secret.
 - **Favoured Trade** is played after prices flip, in the open, by a stall with a tied price.
@@ -400,7 +414,7 @@ Rules version 11, the compact rules (PLAN-057, the owner's build spec of 9 Novem
 
 Rules version 8 (REP-086 and a second round of about 25,000 computer games): every shopkeeper now wins within about 3 points of a fair share (before, Big Basket won about 10 points more and Haggler about 9 points fewer). Haggler's first sale each day pays $1 more; Big Basket's extra piece costs $2 more (was $1); Nest Egg buys first on day 3; Charmer starts with 4 favour cards; two stalls get one walk-in a day, so a 2-player game is no longer decided by a single customer; and quick matches online have no upgrades. The Daily market also gets a small twist that rotates through the week (see below). (Note, 2026-11-16, DEC-120: quick matches online keep upgrades. The room's settings had been reset to the usual ones, upgrades included, when a quick match started, so quick matches were in fact played with upgrades; the owner chose to keep them and correct this text.)
 
-Rules version 9 (PLAN-047): every stall starts with $15 and buys up to 6 pieces a day (a Handcart 8). The lorry deck is ten named cards (two copies each) with the amounts for 2, 3 and 4 stalls printed on the card; Mango Growers and Mango Season arrive Green. Customers have a freshness type (Premium, Everyday or Bargain). Customer quantities and prices were rebalanced (more watermelon, blueberry and apple, fewer mangoes asked; apples $1 lower and mangoes $1 higher). Event cards were rebalanced, Minimum Price became Price Controls (a maximum), and the Health Inspector fines at the start of the day. Nest Egg now starts with $20.
+Rules version 9 (PLAN-047): every stall starts with $15 and buys up to 6 pieces a day (a Handcart 8). The lorry deck is ten named cards (two copies each) with the amounts for 2, 3 and 4 stalls printed on the card; Mango Growers and Mango Season arrive Green. Customers have a freshness type (Premium, Everyday or Bargain). Customer quantities and prices were rebalanced (more watermelon, grape and apple, fewer mangoes asked; apples $1 lower and mangoes $1 higher). Event cards were rebalanced, Minimum Price became Price Controls (a maximum), and the Health Inspector fines at the start of the day. Nest Egg now starts with $20.
 
 Computer players, still rules version 9 (PLAN-051, REP-089): the rules did not change, only how the app's computer players price. On Closing Day they now count each leftover ripe fruit at the jam maker's $1, and when they plan prices they follow the tie order above (Favoured Trade, then the Haggler, then the fresher fruit, then the earlier buyer). The rules version 8 aim, every shopkeeper within about 3 points of a fair share, is not met, and it was not met before this change either. In computer-player games (3 stalls, 10 days, 2,000 games for each shopkeeper at each level; fair is 33%): at Normal level the Haggler fell from about 41% to 37% and Big Basket rose from about 27% to 31%, but the Tip Jar now wins about 38%, about 4 points more than fair. At Hard level the Haggler still wins about 45%, 10 to 12 points more than fair, the same as before within chance, and Big Basket about 26%.
 
@@ -434,10 +448,10 @@ A stage can set: which event, standing order, customers and lorry come on which 
 | 2. Pasar Malam | 6 | Saleh (Normal) | A Pasar Malam on days 2, 4 and 6: the night hawker pays $3 for 1 of each fruit left in your crate. No other event. |
 | 3. The Resort Order | 6 | Uncle Benny (Easy), Ah Chen (Normal) | Market Days are on: on day 3 the Beach Resort's standing order for watermelons is turned over, due on day 5. No event cards. |
 | 4. Heatwave | 6 | Raj (Normal), Kiki (Easy) | A Heatwave on days 3 and 5. No other event. |
-| 5. Glut | 6 | Pak Din (Normal), Farah (Normal) | A Blueberry Glut on days 2 and 4. No other event. |
+| 5. Glut | 6 | Pak Din (Normal), Farah (Normal) | A Grape Glut on days 2 and 4. No other event. |
 | 6. Premium Buyers | 6 | Uncle Benny (Normal), Ah Chen (Normal) | On day 5 Ravi Rocket, Miss Cha-Cha and Anna the Artist come for Fresh mangoes, and only on day 5. No event cards. |
 | 7. Read the Rival | 1 | Rosa (Normal), Pak Din (Easy) | Opens at buying, with Rosa's purchases made: she always buys 3 watermelons first, and Firefighter Osman wants 2. |
-| 8. Sell Before It Spoils | 2 | Saleh (Normal) | You start with $6, 2 Soft blueberries and an Okay watermelon. Bargain buyers take Soft fruit. |
+| 8. Sell Before It Spoils | 2 | Saleh (Normal) | You start with $6, 2 Soft grapes and an Okay watermelon. Bargain buyers take Soft fruit. |
 | 9. Time the Mangoes | 3 | Uncle Benny (Normal), Kiki (Normal) | You buy first, with $12. Premium mango buyers come on day 3; a green mango bought on day 1 is Fresh then. |
 | 10. The Right Contract | 3 | Uncle Benny (Normal), Pak Din (Normal) | Opens on day 3 at the bid for the Pie Factory's apples, every stall with $16 and an empty shelf. |
 | 11. Rescue the Stall | 4 | Raj (Normal), Farah (Normal) | You start with $5, a Soft apple, 2 Okay apples and an Okay watermelon; your rivals with $16. A Pasar Malam on day 2. |
@@ -475,8 +489,8 @@ evenings of Day 3 and 6), and Market Days with standing orders (PLAN-155: the se
 **Buying order.** From Day 2 the stall with the least cash in hand buys first (a stake on an order is not in hand) and
 the others follow round the table. Nest Egg buys first on Day 3; a Priority card goes ahead of both.
 
-**Fruit is dice.** A piece is a gemstone die on your rack; its number is the days it has left. A blueberry arrives
-showing 3, a watermelon 4, an apple 6, a mango 5 (5 and 4 are Green and cannot be sold yet). 3 or more is Fresh, 2 is
+**Fruit is dice.** A piece is a gemstone die on your rack; its number is the days it has left. A watermelon arrives
+showing 3, a grape 4, an apple 6, a mango 5 (5 and 4 are Green and cannot be sold yet). 3 or more is Fresh, 2 is
 Okay, 1 is Soft. Every night each die drops by one; a die at 1 is gone the next morning. A rack holds 8 dice (10 with
 a Handcart).
 
@@ -494,8 +508,8 @@ What a die costs depends on its freshness:
 
 | | Fresh | Okay | Soft |
 |---|---|---|---|
-| Blueberry | $2 | $1 | $1 |
-| Watermelon | $3 | $2 | $1 |
+| Grape | $2 | $1 | $1 |
+| Watermelon | $2 | $1 | $1 |
 | Apple | $3 | $2 | $1 |
 | Mango (Green: $4) | $4 | $3 | $2 |
 
@@ -509,10 +523,10 @@ guest joins the end. Today's walk-ins lie face down while the stalls buy: a back
 not how many, how fresh or the price. They turn face up when buying ends (PLAN-147). A walk-in you were
 shown (Sharp Ears, Gossip, Scout) stays face up for you. Days 1 and 2 have no customer who wants a mango.
 Premium customers take Fresh dice only, Everyday take Fresh or Okay, Bargain take any die. The deck has 48 cards:
-the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a blueberry pays $5 or
-$6, a watermelon or an apple $6 or $7, a mango $8 to $10 (standard price to Dice Market price: blueberry 4, 5, 6 to
+the 36 people of the standard game and 12 of the mode's own, each with the mode's own prices: a grape pays $5 or
+$6, a watermelon or an apple $6 or $7, a mango $8 to $10 (standard price to Dice Market price: grape 4, 5, 6 to
 5, 5, 6; watermelon and apple 5, 6, 7, 8 to 6, 6, 7, 7; mango 10, 11, 12, 13 to 8, 9, 9, 10; PLAN-151 added $2 to
-each). A guest pays a fixed $7 a blueberry, $8 a watermelon or an apple and $12 a mango. A card a stall has won never comes back; the others are
+each). A guest pays a fixed $7 a grape, $8 a watermelon or an apple and $12 a mango. A card a stall has won never comes back; the others are
 shuffled again when the deck runs out. If no card is left, the day has fewer customers.
 
 **A day:** morning, bid (Market Days only), buy, offer, price, rush, evening, night. In the morning, in this order:
@@ -527,7 +541,7 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    public: a die shows its fruit and number to all from the moment it is placed, so a later stall sees what the
    stalls before it offered. A placed die is still its stall's own until sold.
 2. **Price.** Every stall with at least one offer to a customer sets, in secret, ONE whole-dollar price for each fruit
-   kind it placed on customers today (blueberry, watermelon, apple, mango), and for no other. The same price holds for
+   kind it placed on customers today (grape, watermelon, apple, mango), and for no other. The same price holds for
    every customer it offered that fruit to. A price is at least $1 and at most the highest price, among the customers
    it placed that fruit on, that a card pays today for one die of it (the event's change included; a guest's price is
    fixed). When every price is in, all are turned over together. No changes after that.
@@ -545,9 +559,9 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    of the numbers on the dice it sold; then the lower total it was paid; then the LATER place in today's buying order.
    A card not filled in full pays cash for each die sold and nothing more. A standing order due today is settled after the
    last customer.
-   *Example.* Aisyah wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4 and a 3 and priced
-   watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. Aisyah takes Kiki's two 2s (the cheapest), then
-   Raj's 4. Kiki is paid $8 for two dice, Raj $5 for one; Rosa's dice go back. Kiki sold the most, so she keeps the
+   *Example.* Aisyah wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed two 3s and priced
+   watermelons $6; Raj placed a 3 at $5; Kiki placed two 2s at $4. Aisyah takes Kiki's two 2s (the cheapest), then
+   Raj's 3. Kiki is paid $8 for two dice, Raj $5 for one; Rosa's dice go back. Kiki sold the most, so she keeps the
    card and draws a favour card.
 
 **Market Days and standing orders (PLAN-149).** Day 3 and Day 6 are Market Days; the lorry still comes. In the morning
@@ -558,7 +572,7 @@ brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
 
 | Order | Highest bid a die | Stake |
 |---|---|---|
-| Blueberry | $9 | $2 |
+| Grape | $9 | $2 |
 | Watermelon | $10 | $3 |
 | Apple | $10 | $3 |
 | Mango | $13 | $4 |
@@ -590,7 +604,7 @@ every die drops by one and Green mangoes ripen (two nights from the lorry; the R
 game).
 
 **Events (all 20, from Day 2).** Festival, Superfood Trend, Mango Craze, Hotel Order, Heatwave, Apple Blight,
-Blueberry Glut, Good Harvest, Bad Harvest, Price Hike, Price Controls, Health Inspector, Lorry Breakdown, Tourist
+Grape Glut, Good Harvest, Bad Harvest, Price Hike, Price Controls, Health Inspector, Lorry Breakdown, Tourist
 Bus, Monsoon Downpour, Durian Season, Kenduri, Mango Windfall, Pasar Malam, Bake-Off. Each plays as printed, for dice,
 except (PLAN-149):
 - Lorry Breakdown: no lorry. The dice nobody bought yesterday are still at the market, one step older (one step

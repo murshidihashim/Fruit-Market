@@ -25,7 +25,7 @@
 :is(.pref-premium, .pref-everyday, .pref-bargain) { --bar-rule: color-mix(in srgb, var(--bar-ink) 30%, var(--bar)); }
 
 /* a fruit's lane: its colour, and the ink that reads on it */
-.ln-blueberry { --lane: var(--c-3558a2); --lane-ink: var(--x-paper); }
+.ln-grape { --lane: var(--c-763b96); --lane-ink: var(--x-paper); }
 .ln-watermelon { --lane: var(--c-0e9a58); --lane-ink: var(--x-paper); }
 .ln-mango { --lane: var(--c-fec400); --lane-ink: var(--x-ink); }
 .ln-apple { --lane: var(--c-e73c35); --lane-ink: var(--x-paper); }
@@ -89,6 +89,7 @@
 }
 .cd-leg span { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); padding: calc(var(--u) * 8) 0; }
 .cd-leg span + span { box-shadow: inset calc(var(--u) * 2) 0 0 var(--bar-rule, var(--x-slate)); }
+.cd-leg.dice-leg { grid-template-columns: 1fr; } /* one cell across the strip: "3+ dice" */
 .cd-leg .no { color: var(--bar-dim, var(--x-lamp-off)); }
 .cd-leg .cd-lamp.off { color: var(--bar-dim, var(--x-lamp-off)); box-shadow: inset 0 0 0 calc(var(--u) * 1.5) var(--bar-dim, var(--x-lamp-off)); }
 

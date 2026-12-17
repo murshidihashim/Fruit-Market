@@ -5,7 +5,7 @@ import type { Action, GameState } from '../engine/game';
 export { CHARACTER_AVATARS };
 
 /** Bump whenever the game rules change, so phones on an older build can't join a room that plays by newer rules. */
-export const RULES_VERSION = 20;
+export const RULES_VERSION = 21;
 /**
  * Bump whenever the computer players change (src/engine/ai.ts), even when the rules don't. Daily scores are verified by
  * replaying the game with the server's computer players (server/meta.ts verifyDaily), so a daily must be submitted and
@@ -15,8 +15,10 @@ export const RULES_VERSION = 20;
  * Daily market's and the Sprint's three rivals all play at Normal (Uncle Benny was Hard). The computer players
  * themselves did not change, but the games the server replays did: a version bump gives the new set-up its own Daily
  * and Sprint boards (their keys carry this number), and a phone still on 7 is sent UPDATE_MSG when it sends a score.
+ * 9 = rules 21 (PLAN-171): Grape replaces Blueberry; grape and watermelon lives and lorry numbers swapped, so the
+ * replayed games change.
  */
-export const AI_VERSION = 8;
+export const AI_VERSION = 9;
 /** Bump whenever the messages between phones and the room server change, so old and new builds never share a room
  *  (3, PLAN-023: undo and rename; 4, PLAN-102: shopkeepers are chosen after the host starts a private room; 5, PLAN-112:
  *  public rooms, starting with computers after a wait, and preset reactions; 6, PLAN-167: Dice Market rooms; 7, PLAN-169:

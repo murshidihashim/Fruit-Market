@@ -10,11 +10,11 @@
    ===================================================================== */
 .tkt {
   --tk-ink: var(--x-ink); --tk-paper: var(--x-paper); --tk-yel: var(--x-mustard); --tk-kraft: var(--x-wood); --tk-tint: var(--c-efe9df);
-  --tk-berry: var(--c-3558a2); --tk-melon: var(--c-0e9a58); --tk-mango: var(--c-fec400); --tk-apple: var(--c-e73c35);
+  --tk-berry: var(--c-3558a2); --tk-grape: var(--c-763b96); --tk-melon: var(--c-0e9a58); --tk-mango: var(--c-fec400); --tk-apple: var(--c-e73c35);
   --tk-red-d: var(--x-red-d); --tk-slate: var(--x-slate);
   --tk-disp: var(--f-display); --tk-txt: var(--f-label);
 }
-.tkt .blueberry { --lane: var(--tk-berry); --lane-ink: var(--tk-paper); }
+.tkt .grape { --lane: var(--tk-grape); --lane-ink: var(--tk-paper); }
 .tkt .watermelon { --lane: var(--tk-melon); --lane-ink: var(--tk-paper); }
 .tkt .mango { --lane: var(--tk-mango); --lane-ink: var(--tk-ink); }
 .tkt .apple { --lane: var(--tk-apple); --lane-ink: var(--tk-paper); }

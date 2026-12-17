@@ -35,7 +35,7 @@ function play(n: number, seed: number, stop: (s: GameState) => boolean): GameSta
   }
   throw new Error('the game never got there');
 }
-const outOf = (s: GameState, p: number) => (['blueberry', 'watermelon', 'mango', 'apple'] as const).reduce((a, f) => a + forSale(s, p, f), 0);
+const outOf = (s: GameState, p: number) => (['grape', 'watermelon', 'mango', 'apple'] as const).reduce((a, f) => a + forSale(s, p, f), 0);
 /** Stocking on day 3: stall 0 and the next stall have opened, the others are still filling their crates. */
 const stocking = play(4, 7, (s) => s.day === 3 && s.phase === 'stall' && s.stalls[0] !== null && s.stalls[1] !== null && s.stalls[2] === null);
 /** Pricing on day 3: stall 0 has rung the bell, the next stall has sealed too, the others are still pricing. */
@@ -252,7 +252,7 @@ describe('the pricing sheet leaves every seat in view', () => {
   it('a crate is drawn closer when its pieces and tags would not fit its seat', () => {
     const seat = (pieces: number, tags: number[]): Pick<TableSeat, 'look' | 'squares' | 'pieces' | 'tags'> => ({
       look: 'open', squares: 0, pieces: Array.from({ length: pieces }, () => ({ fruit: 'apple' as const, pos: 0 })),
-      tags: tags.map((price, i) => ({ f: (['blueberry', 'watermelon', 'mango', 'apple'] as const)[i], price, up: true, tied: false, stamped: false })),
+      tags: tags.map((price, i) => ({ f: (['grape', 'watermelon', 'mango', 'apple'] as const)[i], price, up: true, tied: false, stamped: false })),
     });
     // a round crate, 98 by 96: five pieces and two tags as drawn; ten pieces and four tags closer
     expect(crateFit(98, 96, seat(5, [6, 5]), false, false)).toBe(0);

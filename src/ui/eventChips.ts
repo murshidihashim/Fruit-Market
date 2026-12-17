@@ -10,7 +10,7 @@ export type Pay = 'market' | 'customer';
  *  hawker, the crowd, the lorry, the night) have none. */
 export interface NewsChip { fruit?: FruitId; big: string; small: string; pay?: Pay }
 const signed = (n: number, money = false) => `${n > 0 ? '+' : '−'}${money ? '$' : ''}${Math.abs(n)}`;
-/** One piece of a fruit, in words: "a blueberry", "an apple" (C-05). */
+/** One piece of a fruit, in words: "a grape", "an apple" (C-05). */
 const onePiece = (f: FruitId) => {
   const word = FRUIT[f].name.toLowerCase();
   return `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
@@ -23,7 +23,7 @@ export function newsChips(e: EventCard | null | undefined): NewsChip[] {
   if (e.priceAll) out.push({ big: signed(e.priceAll, true), small: 'From every customer', pay: 'customer' });
   for (const f of LANES) if (e.price?.[f]) out.push({ fruit: f, big: signed(e.price[f]!, true), small: onePiece(f), pay: 'customer' });
   if (e.cost) out.push({ big: signed(e.cost, true), small: 'At the Wholesale Market', pay: 'market' });
-  // One fruit's price at the Wholesale Market (Blueberry Glut since rules 18; REP-122 C-06).
+  // One fruit's price at the Wholesale Market (Grape Glut since rules 18; REP-122 C-06).
   for (const f of LANES) if (e.costFruit?.[f]) out.push({ fruit: f, big: signed(e.costFruit[f]!, true), small: `To buy ${onePiece(f)}`, pay: 'market' });
   if (e.maxPrice) out.push({ big: 'Limit', small: 'On every price', pay: 'customer' });
   if (e.inspector) out.push({ big: `−$${e.inspector}`, small: diceMode() ? 'Per Soft die' : 'Per Soft piece' });
@@ -45,8 +45,8 @@ export const CARD_BOXES = 2;
 /**
  * The number blocks on an event's printed card. The same figures as the morning's chips, except Price Controls: its
  * card prints the limit for each fruit (the morning shows them in a row under the text). The figures come prices
- * first, so an event with three of them (Blueberry Glut: what customers pay, what a blueberry costs to buy, then the
- * extra blueberries) prints its two prices; its text says the rest.
+ * first, so an event with three of them (Grape Glut: what customers pay, what a grape costs to buy, then the
+ * extra grapes) prints its two prices; its text says the rest.
  */
 export function cardChips(e: EventCard): NewsChip[] {
   if (e.maxPrice) return LANES.map((f) => ({ fruit: f, big: `$${e.maxPrice![f]}`, small: 'Limit', pay: 'customer' }));
@@ -54,7 +54,7 @@ export function cardChips(e: EventCard): NewsChip[] {
 }
 
 /** A price change at the Wholesale Market as the chip beside its name says it: "+$1 each today", or for one fruit the
- *  figure and that fruit's picture, whose words are "blueberries today" (the market's heading line has little room).
+ *  figure and that fruit's picture, whose words are "grapes today" (the market's heading line has little room).
  *  `up`: dearer (shown as a warning) or cheaper. */
 export interface MarketChip { text: string; up: boolean; fruit?: FruitId }
 
@@ -70,5 +70,5 @@ export function marketChips(e: EventCard | null | undefined): MarketChip[] {
   return out;
 }
 
-/** The words of a chip about one fruit's price: "blueberries today". */
+/** The words of a chip about one fruit's price: "grapes today". */
 export const marketChipFruit = (f: FruitId) => `${FRUIT[f].plural.toLowerCase()} today`;

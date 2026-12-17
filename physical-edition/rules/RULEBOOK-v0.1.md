@@ -56,8 +56,8 @@ Your fruit is dice. **The number on top is the days of freshness it has left.** 
 
 | Fruit | Die | Arrives showing | Costs at the lorry |
 |---|---|---|---|
-| Blueberry | Small blue cube, numbered 1 to 3 twice | 3 | $2 |
-| Watermelon | Green eight-sided die, numbered 1 to 4 twice | 4 | $3 |
+| Watermelon | Small green cube, numbered 1 to 3 twice | 3 | $2 |
+| Grape | Purple eight-sided die, numbered 1 to 4 twice | 4 | $2 |
 | Apple | Red six-sided die | 6 | $3 |
 | Mango | Yellow ten-sided die, numbered 1 to 5 twice | 5 | $4 |
 
@@ -92,7 +92,7 @@ Setup takes about 3 minutes.
     stall          | Mon Tue Wed Thu Fri Sat Sun    |     stall
     board ]        | [Event] [Lorry] [Next lorry]   |     board ]
                    | Crates:                        |
-                   | Blueberry Watermelon Apple Mango|
+                   | Grape Watermelon Apple Mango|
                    |   $2        $3       $3    $4  |
                    +--------------------------------+
    Decks: [Customers] [Events] [Lorries]      Dice supply (o o o o)
@@ -136,14 +136,14 @@ Every day has the same six steps. The four in the middle are the heart of the ga
 ### Morning, step by step
 
 1. **Event.** From Tuesday, turn over the top event card and read it out. It lasts for today only. (Monday is always Calm Day.)
-2. **Lorry.** Look at today's lorry card. Find the row for your number of players. Take that many dice of each fruit from the supply and put them in the crates, each on its **arriving number** (blueberry 3, watermelon 4, apple 6, mango 5).
+2. **Lorry.** Look at today's lorry card. Find the row for your number of players. Take that many dice of each fruit from the supply and put them in the crates, each on its **arriving number** (watermelon 3, grape 4, apple 6, mango 5).
 3. **Tomorrow.** Deal TOMORROW's customers **face down**: one per player, never more than five. The backs show only which fruit they want. Turn up tomorrow's lorry card too. On Monday, skip any customer whose back shows a mango (bottom of the deck, deal another). On the last day, skip this step.
 4. **Out of cash?** A player with **no dice at all and less than $5** is topped up to $5.
 5. **First Buyer.** The **poorest** player takes the First Buyer token. If players are tied for poorest, start with the player on the token holder's left and go clockwise: the first tied player you reach takes it. (On Monday everyone has $10, so the token stays where set-up put it.)
 
 > FIGURE: `artwork/mockups/03-lorry-wholesale.png` (the lorry mat with a lorry card and dice in the crates)
 
-**Mini example.** Four players. The lorry card "Even Load" shows 5 / 4 / 3 / 4 in the 4-player row. Put 5 blueberries (showing 3), 4 watermelons (showing 4), 3 apples (showing 6) and 4 mangoes (showing 5) in the crates.
+**Mini example.** Four players. The lorry card "Even Load" shows 5 / 4 / 3 / 4 in the 4-player row. Put 5 grapes (showing 4), 4 watermelons (showing 3), 3 apples (showing 6) and 4 mangoes (showing 5) in the crates.
 
 ### The 12 Classic events
 
@@ -151,9 +151,9 @@ Every day has the same six steps. The four in the middle are the heart of the ga
 |---|---|
 | Calm Day | Nothing happens. (Always Monday.) |
 | Festival | Every customer pays $1 more for each fruit. Add 1 customer to TODAY (never more than five). |
-| Superfood Trend | Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries at $8 each [2+]. |
+| Superfood Trend | Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes at $8 each [2+]. |
 | Mango Craze | Customers pay $2 more for each mango. Guest: the Influencer wants 1 mango at $15 [3+]. |
-| Hotel Order | Guest: the Hotel Chef wants 1 apple at $8, 1 watermelon at $8 and 1 blueberry at $7 [2+]. |
+| Hotel Order | Guest: the Hotel Chef wants 1 apple at $8, 1 watermelon at $8 and 1 grape at $7 [2+]. |
 | Heatwave | Customers pay $2 more for each watermelon. Tonight turn every die down 2. |
 | Price Hike | Every die at the lorry costs $1 more today. |
 | Lorry Breakdown | No lorry today. Nobody can buy. |
@@ -182,7 +182,7 @@ On your turn:
 | You may | Limit |
 |---|---|
 | Take dice from the lorry crates | Up to **4 dice** a day |
-| Pay the crate price for each | Blueberry $2, watermelon $3, apple $3, mango $4 |
+| Pay the crate price for each | Grape $2, watermelon $2, apple $3, mango $4 |
 | Put them in your store room | Your stall holds **8 dice** in all |
 
 - Move your cash marker down as you pay.
@@ -191,7 +191,7 @@ On your turn:
 - You cannot spend more than you have. There are no loans.
 - When a crate is empty, that fruit is sold out for today.
 
-**Mini example.** You have $10. You take 2 blueberries ($2 + $2) and 1 mango ($4). You pay $8 and have $2 left. The blueberries show 3. The mango shows 5.
+**Mini example.** You have $10. You take 2 grapes ($2 + $2) and 1 mango ($4). You pay $8 and have $2 left. The grapes show 4. The mango shows 5.
 
 **Tip: look before you buy.** TODAY's customers are face up, so you can see what will sell today. TOMORROW's are face down, but the backs tell you which fruit they will want.
 
@@ -211,7 +211,7 @@ Everyone does this at the same time, in the open.
 | **Green mangoes cannot go on the counter** | A mango showing 5 or 4 is Green |
 | Stalls are open | Everyone can see every die on every stall |
 
-**Mini example.** You hold a mango showing 5, an apple showing 4 and two blueberries showing 2. The mango is Green, so it stays in the store room. You put the apple and both blueberries on the counter.
+**Mini example.** You hold a mango showing 5, an apple showing 4 and two grapes showing 2. The mango is Green, so it stays in the store room. You put the apple and both grapes on the counter.
 
 **Tip.** Every die turns down tonight whether it is on the counter or not. Holding fruit back only makes sense if you expect a better price tomorrow.
 
@@ -235,7 +235,7 @@ Everyone does this at the same time, **in secret**.
 
 **How to choose a price.** Look at TODAY's customers. Each card shows the most that customer will pay for each fruit. Charge more than that and they walk past. Charge less than your neighbour and they come to you first.
 
-**Mini example.** A customer pays up to $5 for a blueberry. Your neighbour also has blueberries. You write $4, hoping to be cheaper. If your neighbour wrote $3, the customer goes there first.
+**Mini example.** A customer pays up to $5 for a grape. Your neighbour also has grapes. You write $4, hoping to be cheaper. If your neighbour wrote $3, the customer goes there first.
 
 ---
 
@@ -286,7 +286,7 @@ A customer who cannot get everything keeps what they got and leaves. Then return
 
 The winner sells all it can. Then the other tied stall sells.
 
-**Mini example.** Hadi Hammer wants 3 blueberries at $5 each [2+]. You charge $4 and have two blueberries. Your neighbour charges $5 and has three. You sell both of yours (+$8). Hadi still wants one, so your neighbour sells one (+$5).
+**Mini example.** Hadi Hammer wants 3 grapes at $5 each [2+]. You charge $4 and have two grapes. Your neighbour charges $5 and has three. You sell both of yours (+$8). Hadi still wants one, so your neighbour sells one (+$5).
 
 ### Things a customer will not do
 
@@ -303,7 +303,7 @@ The winner sells all it can. Then the other tied stall sells.
 
 | Fruit | Arrives | Reading the die |
 |---|---|---|
-| Blueberry | 3 | 3 Fresh, 2 Okay, 1 Soft |
+| Grape | 3 | 3 Fresh, 2 Okay, 1 Soft |
 | Watermelon | 4 | 4 and 3 Fresh, 2 Okay, 1 Soft |
 | Apple | 6 | 6, 5, 4 and 3 Fresh, 2 Okay, 1 Soft |
 | Mango | 5 | 5 and 4 **Green (cannot be sold)**, 3 Fresh, 2 Okay, 1 Soft |
@@ -320,7 +320,7 @@ Everyone does this together after the rush.
 4. **Tomorrow becomes today.** Turn TOMORROW's customers face up. They are now TODAY's customers. Discard today's event.
 5. Move the day marker one day on.
 
-**Mini example.** After the rush you hold an apple showing 4, a mango showing 5 and a blueberry showing 1. Tonight the apple turns to 3, the mango turns to 4 (still Green) and the blueberry is spoiled.
+**Mini example.** After the rush you hold an apple showing 4, a mango showing 5 and a grape showing 1. Tonight the apple turns to 3, the mango turns to 4 (still Green) and the grape is spoiled.
 
 **Check each other.** Do the night together and out loud: "everything down one". It is the easiest step to forget.
 
@@ -465,10 +465,10 @@ Shuffle all 20 event cards (Calm Day is still Monday's event). The 8 extra event
 | Event | What it does today |
 |---|---|
 | Apple Blight | The lorry brings no apples. Customers pay $2 more for each apple. |
-| Blueberry Glut | The lorry brings 1 extra blueberry for every 2 players (round up). Blueberries cost $1 at the lorry. Customers pay $1 less for each blueberry. |
+| Grape Glut | The lorry brings 1 extra grape for every 2 players (round up). Grapes cost $1 at the lorry. Customers pay $1 less for each grape. |
 | Good Harvest | The lorry brings 1 extra of each fruit for every 4 players (round up). Every customer pays $1 less for each fruit. |
 | Bad Harvest | The lorry brings half of each fruit (round up). Every customer pays $1 more for each fruit. |
-| Price Controls | Today no price may be above: blueberry $5, watermelon $7, apple $6, mango $10. |
+| Price Controls | Today no price may be above: grape $5, watermelon $7, apple $6, mango $10. |
 | Health Inspector | Before buying, pay $2 for each die showing 1 on your stall (never more than your cash). Not on the last day. |
 | Durian Season | Every die at the lorry costs $1 less. Every customer pays $1 less for each fruit. |
 | Mango Windfall | The lorry brings 1 extra mango for every 2 players (round up). Put these extra mangoes in the crate showing 3. Customers pay $2 less for each mango. |

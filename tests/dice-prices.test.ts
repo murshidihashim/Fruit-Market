@@ -145,7 +145,7 @@ describe('PLAN-145, one price per fruit: the Price step', () => {
     expect(s.players[0].stats.bestSale).toBe(7);
   });
   it('a stall prices every fruit kind it placed, and only those; a stall with no offer is not asked', () => {
-    let s = table(['Daniel', 'Aiman'], [{ apple: [6, 6], mango: [3] }, { apple: [5] }, { watermelon: [4] }]);
+    let s = table(['Daniel', 'Aiman'], [{ apple: [6, 6], mango: [3] }, { apple: [5] }, { watermelon: [3] }]);
     s = offer(s, { 0: [[101, 'apple', 6], [101, 'mango', 3]], 1: [[102, 'apple', 5]] });
     expect(s.phase).toBe('bid');
     expect(s.asks).toEqual([null, null, []]);
@@ -317,16 +317,16 @@ describe('PLAN-145, one price per fruit: who a customer buys from, and what a sa
     return card(price(s, { 0: { watermelon: prices[0] }, 1: { watermelon: prices[1] } }));
   };
   it('1: the most dice wins, whatever the prices', () => {
-    const r = duel([[4, 4], [4]], [5, 1]);
+    const r = duel([[3, 3], [3]], [5, 1]);
     expect(r).toMatchObject({ winner: 0, reason: 'quantity', paid: 10 });
     expect(r.offers.map((o) => [o.player, o.count, o.ask, o.won, o.why])).toEqual([[0, 2, 10, true, 'quantity'], [1, 1, 1, false, 'quantity']]);
   });
   it('2: equal dice, the lowest total wins, whatever the freshness or the order', () => {
-    expect(duel([[4, 4], [2, 2]], [5, 4])).toMatchObject({ winner: 1, reason: 'price', paid: 8 });
+    expect(duel([[3, 3], [2, 2]], [5, 4])).toMatchObject({ winner: 1, reason: 'price', paid: 8 });
   });
   it('3: equal dice and total, the highest combined freshness wins, ahead of the Haggler and the order', () => {
-    const r = duel([[3, 3], [4, 3]], [4, 4], [0, 1], (x) => { x.players[0].trait = 'haggler'; });
-    expect(r.offers.map((o) => o.total)).toEqual([7, 6]);
+    const r = duel([[2, 2], [3, 2]], [4, 4], [0, 1], (x) => { x.players[0].trait = 'haggler'; });
+    expect(r.offers.map((o) => o.total)).toEqual([5, 4]);
     expect(r).toMatchObject({ winner: 1, reason: 'freshness' });
   });
   it('4: all equal, the Haggler wins, ahead of the buying order', () => {
@@ -348,11 +348,11 @@ describe('PLAN-145, one price per fruit: who a customer buys from, and what a sa
     expect(rackOf(s, 1)).toEqual({});
   });
   it('Premium Display paid for every Fresh die (the rule before PLAN-149, `premiumFirst` off): $1 on top for each Fresh die sold, never from a guest, and not counted in the comparison', () => {
-    // watermelon dice 4 and 3 are Fresh, 2 is Okay
+    // watermelon dice 3 is Fresh, 2 is Okay (PLAN-171: a watermelon die shows 1 to 3)
     const make = (premium: boolean) => {
-      const s = table(['Aisyah'], [{ watermelon: [4, 3, 2, 4] }, { watermelon: [4, 4, 4] }], { diceRules: { premiumFirst: false } }, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
+      const s = table(['Aisyah'], [{ watermelon: [3, 3, 2, 3] }, { watermelon: [3, 3, 3] }], { diceRules: { premiumFirst: false } }, (x) => { x.event = event('kenduri'); if (premium) x.players[0].upgrades = ['premium']; });
       const guest = servingCustomers(s).find((c) => c.guest)!;
-      return { s: offer(s, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 3], [101, 'watermelon', 2], [guest.id, 'watermelon', 4]], 1: [[101, 'watermelon', 4], [101, 'watermelon', 4], [101, 'watermelon', 4]] }), guest };
+      return { s: offer(s, { 0: [[101, 'watermelon', 3], [101, 'watermelon', 3], [101, 'watermelon', 2], [guest.id, 'watermelon', 3]], 1: [[101, 'watermelon', 3], [101, 'watermelon', 3], [101, 'watermelon', 3]] }), guest };
     };
     const shown = make(true);
     // it raises no ceiling: the range is the cards' own prices
@@ -454,7 +454,7 @@ describe('PLAN-145: what a stall may see', () => {
       const free = count(pl.stock) - count(placed);
       pl.stock = placed;
       pl.stock.mango[pl.stock.mango.length - 1] += free;
-      if (s.phase !== 'buy') pl.boughtFruit = { blueberry: pl.stock.blueberry.map(() => 1) };
+      if (s.phase !== 'buy') pl.boughtFruit = { grape: pl.stock.grape.map(() => 1) };
       if (pl.shade !== undefined) pl.shade = pl.shade === 'apple' ? 'mango' : 'apple';
     });
     return t;
@@ -523,29 +523,29 @@ describe('PLAN-145: what a stall may see', () => {
     });
   }
   it('a die becomes public when it is placed; after the rush the dice that did not sell are hidden again', () => {
-    let s = table(['Aisyah'], [{ watermelon: [4, 4], mango: [5] }, { watermelon: [3, 3, 2], apple: [6] }, {}]);
+    let s = table(['Aisyah'], [{ watermelon: [3, 3], mango: [5] }, { watermelon: [3, 3, 2], apple: [6] }, {}]);
     const blank = emptyStock(true);
     expect(publicView(s, 2).players.slice(0, 2).map((pl) => pl.stock)).toEqual([blank, blank]);
     expect(publicView(s, 2).rackCount).toEqual([3, 4, 0]);
-    s = placeDie(s, 0, 101, 'watermelon', 3);
+    s = placeDie(s, 0, 101, 'watermelon', 2);
     const one = publicView(s, 2);
-    expect(one.players[0].stock.watermelon).toEqual([0, 0, 0, 1]);
+    expect(one.players[0].stock.watermelon).toEqual([0, 0, 1]);
     expect(count(one.players[0].stock)).toBe(1);
     expect(count(one.players[1].stock)).toBe(0);
     expect(one.rackCount).toEqual([3, 4, 0]);
     expect(one.placements).toEqual(s.placements);
     // a stall always sees its own rack whole
     expect(publicView(s, 0).players[0].stock).toEqual(s.players[0].stock);
-    s = offer(s, { 0: [[101, 'watermelon', 4]], 1: [[101, 'watermelon', 3], [101, 'watermelon', 3], [101, 'watermelon', 2]] });
+    s = offer(s, { 0: [[101, 'watermelon', 3]], 1: [[101, 'watermelon', 3], [101, 'watermelon', 3], [101, 'watermelon', 2]] });
     expect(s.phase).toBe('bid');
     const priced = publicView(s, 2);
-    expect(priced.players[0].stock.watermelon).toEqual([0, 0, 0, 2]);
-    expect(priced.players[1].stock.watermelon).toEqual([0, 1, 2, 0]);
+    expect(priced.players[0].stock.watermelon).toEqual([0, 0, 2]);
+    expect(priced.players[1].stock.watermelon).toEqual([0, 1, 2]);
     expect(count(priced.players[0].stock) + count(priced.players[1].stock)).toBe(5);
     // stall 1 wins with three dice; stall 0's two watermelons go back to its rack, hidden
     s = price(s, { 0: { watermelon: 1 }, 1: { watermelon: 5 } });
     expect(card(s)).toMatchObject({ winner: 1, complete: true });
-    expect(rackOf(s, 0)).toEqual({ watermelon: [4, 4], mango: [5] });
+    expect(rackOf(s, 0)).toEqual({ watermelon: [3, 3], mango: [5] });
     const after = publicView(s, 2);
     expect(after.players.slice(0, 2).map((pl) => pl.stock)).toEqual([blank, blank]);
     expect(after.rackCount).toEqual([3, 1, 0]);
@@ -563,7 +563,7 @@ describe('PLAN-145: what a stall may see', () => {
     expect(publicView(open, 1).players[0].shade).toBe('mango');
   });
   it('with open racks (the switch off) every rack is in every view and no count is added', () => {
-    const s = table(['Aisyah'], [{ watermelon: [4, 4], mango: [5] }, { apple: [6] }], { diceRules: SETUPS.C });
+    const s = table(['Aisyah'], [{ watermelon: [3, 3], mango: [5] }, { apple: [6] }], { diceRules: SETUPS.C });
     const v = publicView(s, 1);
     expect(v.players[0].stock).toEqual(s.players[0].stock);
     expect(v.rackCount).toBeUndefined();
@@ -648,12 +648,14 @@ describe('PLAN-145, set-up A (both switches off): the mode plays exactly as it d
   // The values were taken from the code before PLAN-145 (commit d29a287), with the same seeds and seats: each stall's
   // cash and stars at the end, and a fingerprint of the whole final state (every field but the set-up and the mode's
   // version number), history and results included.
+  // rules 21 (PLAN-171): re-recorded. The grape replaced the blueberry and the grape and watermelon lives and lorries
+  // swapped, so the games of commit d29a287 can no longer be replayed; these are the same set-ups under the new fruit.
   const BEFORE: [number, number, boolean, number[], number[], string][] = [
-    [4, 99, true, [36, 42, 9, 23], [12, 11, 9, 13], '8737809b25c5e9b2'],
-    [3, 7, false, [19, 1, 36], [8, 8, 10], '7bf9f3bf46df9f9f'],
-    [2, 5, true, [64, 68], [10, 10], '5c5835e058ef12da'],
-    [6, 31, true, [21, 1, 25, 2, 36, 17], [9, 13, 5, 10, 11, 5], '3491c7df85ffe82d'],
-    [5, 12, false, [27, 39, 30, 37, 38], [10, 7, 11, 13, 12], '7b4fd887506dc063'],
+    [4, 99, true, [19, 49, 11, 58], [12, 11, 8, 13], '884d5e04fb94d38d'],
+    [3, 7, false, [30, 15, 18], [12, 14, 5], '56d9e692eefa6f02'],
+    [2, 5, true, [56, 76], [14, 7], '41390690590bfb4e'],
+    [6, 31, true, [14, 23, 7, 16, 36, 26], [9, 14, 3, 18, 11, 6], 'bd8e44eaed4bb044'],
+    [5, 12, false, [25, 13, 26, 56, 62], [10, 12, 9, 12, 15], 'cf79c0e981a4fc2d'],
   ];
   for (const [n, seed, full, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}: the same game to the last field`, () => {
@@ -680,11 +682,13 @@ describe('PLAN-145: a Dice Market game saved in progress under the rules before 
   const person = (c: GameConfig): GameConfig => ({ ...c, players: c.players.map((p, i) => (i === 0 ? { ...p, kind: 'human' as const } : p)) });
   // PLAN-154: a Dice Market game has its own slot.
   const save = (g: GameState) => mem.set(slotKey(g.config.dice ? 'dice' : 'play'), JSON.stringify({ v: SAVE_VERSION, rules: RULES_VERSION, ai: AI_VERSION, game: g }));
-  it('the mode\'s version is 10 (PLAN-169), and a version-9, 8, 7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
-    expect(DICE_VERSION).toBe(10);
+  it('the mode\'s version is 11 (PLAN-171), and a version-10, 9, 8, 7, 6, 5, 4, 3 or 2 game in progress is stale', () => {
+    expect(DICE_VERSION).toBe(11);
     const now = beginBuying(newGame(person(config(3, 7))));
-    expect(now.diceVersion).toBe(10);
+    expect(now.diceVersion).toBe(11);
     expect(staleDiceGame(now)).toBe(false);
+    expect(staleDiceGame({ ...now, diceVersion: 10 })).toBe(true);
+    expect(staleDiceGame({ ...now, diceVersion: 10, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 9 })).toBe(true);
     expect(staleDiceGame({ ...now, diceVersion: 9, phase: 'over' })).toBe(false);
     expect(staleDiceGame({ ...now, diceVersion: 8 })).toBe(true);

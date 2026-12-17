@@ -1,5 +1,5 @@
 // PLAN-153, Dice Market only. (1) A standing order's highest bid is $3 above the dearest customer card for its fruit
-// ($9 blueberry, $10 watermelon or apple, $13 mango), so winning an order can pay more than selling to a customer.
+// ($9 grape, $10 watermelon or apple, $13 mango), so winning an order can pay more than selling to a customer.
 // (2) The levels fit their names: Normal buys only for the cards it can see, Hard also buys spare dice for later
 // days, reads a card back by the deck's average order and bids for orders as Normal does.
 // With DICE_BEFORE_153 and the computer of DICE_AI_BEFORE_153 the mode plays release 1.43.0 to the last field: the
@@ -35,7 +35,7 @@ function play(c: GameConfig): GameState {
 
 describe('PLAN-153: standing orders pay more than a customer can', () => {
   it('the highest bid is $3 above the dearest customer card of the fruit, and above every guest', () => {
-    expect(DICE_RULES.orderCeiling).toEqual({ blueberry: 9, watermelon: 10, apple: 10, mango: 13 });
+    expect(DICE_RULES.orderCeiling).toEqual({ grape: 9, watermelon: 10, apple: 10, mango: 13 });
     const cards = customerCards(config(4, 1));
     for (const f of FRUITS) {
       const dearest = Math.max(...cards.flatMap((c) => c.wants.filter((w) => w.fruit === f).map((w) => w.max)));
@@ -43,13 +43,13 @@ describe('PLAN-153: standing orders pay more than a customer can', () => {
       expect(DICE_RULES.orderCeiling[f]).toBeGreaterThan(DICE_RULES.guestPay[f]);
     }
     // stakes and stars unchanged
-    expect(DICE_RULES.orderStake).toEqual({ blueberry: 2, watermelon: 3, apple: 3, mango: 4 });
-    expect(DICE_RULES.orderVp).toEqual({ blueberry: 2, watermelon: 2, apple: 2, mango: 3 });
+    expect(DICE_RULES.orderStake).toEqual({ grape: 2, watermelon: 3, apple: 3, mango: 4 });
+    expect(DICE_RULES.orderVp).toEqual({ grape: 2, watermelon: 2, apple: 2, mango: 3 });
   });
-  it('DICE_BEFORE_153 turns the old highest bids back; a version-8 game in progress is stale (the rules version stays 20)', () => {
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 } });
-    expect(DICE_VERSION).toBe(10); // PLAN-169 raised it from 9
-    expect(RULES_VERSION).toBe(20);
+  it('DICE_BEFORE_153 turns the old highest bids back; a version-8 game in progress is stale (the rules version stays 21, raised by PLAN-171 only)', () => {
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
+    expect(DICE_VERSION).toBe(11); // PLAN-169 and PLAN-171 raised it from 9
+    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
   });
 });
 
@@ -69,12 +69,13 @@ describe('PLAN-153: the levels', () => {
 describe('PLAN-153: with the switch and the old computer the mode plays release 1.43.0 to the last field', () => {
   useDiceAiBefore153();
   // [stalls, seed, perks and upgrades on, Market Days on, cash, stars, fingerprint] from the 1.43.0 code.
+  // rules 21 (PLAN-171): re-recorded with the grape and watermelon of rules 21 (the old fruit cannot be replayed).
   const BEFORE: [number, number, boolean, boolean, number[], number[], string][] = [
-    [4, 99, true, true, [52, 40, 37, 46], [11, 6, 9, 15], '3bbb9e4b955e42ec'],
-    [3, 7, false, false, [37, 29, 23], [9, 6, 6], '58934f4d1d47901f'],
-    [2, 5, true, true, [62, 69], [5, 9], '4a2e33cf4b5cbbd0'],
-    [6, 31, true, true, [55, 95, 30, 43, 43, 50], [15, 12, 8, 6, 7, 13], '3c61aabaa3bc0e97'],
-    [5, 12, false, true, [17, 32, 43, 65, 35], [7, 7, 12, 8, 11], '614c554aa2d9a39e'],
+    [4, 99, true, true, [26,  38,  45,  51], [6,  13,  7,  13], '0ee7c5329799b3cb'],
+    [3, 7, false, false, [33,  32,  12], [6,  13,  3], '5829909c653d07a9'],
+    [2, 5, true, true, [77,  80], [8,  7], 'e7f4d7fc990776a7'],
+    [6, 31, true, true, [49,  46,  25,  39,  61,  35], [11,  9,  6,  11,  12,  6], '07002933705e76ba'],
+    [5, 12, false, true, [45,  47,  40,  56,  30], [7,  8,  8,  15,  7], 'bb5ebed76b263de7'],
   ];
   for (const [n, seed, full, md, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}: the same game`, () => {

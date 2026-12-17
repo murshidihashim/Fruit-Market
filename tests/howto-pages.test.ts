@@ -59,7 +59,7 @@ describe('How to play pages', () => {
 
   it('the market board is filled from a real lorry card at three stalls, and every fruit has a card to open', () => {
     const html = toStaticHtml(h(Freshness, {}));
-    expect(html).toContain('There are 4 fruits in the game: blueberry, watermelon, mango and apple.');
+    expect(html).toContain('There are 4 fruits in the game: grape, watermelon, mango and apple.');
     const card = FARMER_CARDS.find((c) => c.name === 'Mixed Basket')!;
     expect(html).toContain(`${card.name} · 3 stalls`);
     const lanes = html.split('class="ht-lane-v ln-').slice(1);
@@ -81,14 +81,14 @@ describe('How to play pages', () => {
 
 describe('Try a sale', () => {
   // REP-140 C-06: the example customer's own card wants exactly what the example says, and RULES.md tells the same one.
-  it('the example is true to the card: Hadi Hammer, an Everyday customer, wants 3 blueberries at up to $5 and nothing else', () => {
+  it('the example is true to the card: Hadi Hammer, an Everyday customer, wants 3 grapes at up to $5 and nothing else', () => {
     const card = CUSTOMER_CARDS.find((c) => c.name === SALE_BUYER.who)!;
     expect(card.wants).toEqual([{ fruit: SALE_BUYER.fruit, qty: SALE_BUYER.qty, max: SALE_BUYER.max }]);
     expect(prefOf(card.name)).toBe('everyday');
     expect(SALE_BUYER.name).toBe(lookOf(card.name).title);
     const rules = readFileSync('RULES.md', 'utf8');
     const example = rules.slice(rules.indexOf('### One customer, start to finish'), rules.indexOf('## Goal'));
-    expect(example).toContain(`${SALE_BUYER.name} wants **3 blueberries** and pays up to **$5** for a Fresh one`);
+    expect(example).toContain(`${SALE_BUYER.name} wants **3 grapes** and pays up to **$5** for a Fresh one`);
     expect(example).toContain(`${SALE_BUYER.name} buys from the **cheapest stall** first.`);
     expect(example).toContain('he is an Everyday customer');
     expect(example).not.toContain('Bobby Books');

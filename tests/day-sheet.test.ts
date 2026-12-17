@@ -116,7 +116,7 @@ describe('one element stays on the table (Game.tsx, DaySheet.tsx, RushTable.tsx)
   });
 });
 
-/** Three stalls after the flip: P0 and P1 both charge $6 for apples; P2 charges $4 for blueberries. */
+/** Three stalls after the flip: P0 and P1 both charge $6 for apples; P2 charges $4 for grapes. */
 function rung(): GameState {
   const g = newGame({ players: [0, 1, 2].map((i) => ({ name: `P${i}`, kind: i === 0 ? 'human' as const : 'ai' as const, level: 'normal' as const, avatar: RIVALS[i].avatar })), days: 8, unripe: true, upgrades: true, events: false, seed: 5 });
   const s: GameState = structuredClone(g);
@@ -126,10 +126,10 @@ function rung(): GameState {
   s.players[0].stock.apple[FRESH('apple')] = 2;
   s.players[1].stock.apple[FRESH('apple')] = 1;
   s.players[1].stock.mango[FRESH('mango')] = 1;
-  s.players[2].stock.blueberry[FRESH('blueberry')] = 1;
-  s.stalls = [{ apple: 2 }, { apple: 1, mango: 1 }, { blueberry: 1 }];
+  s.players[2].stock.grape[FRESH('grape')] = 1;
+  s.stalls = [{ apple: 2 }, { apple: 1, mango: 1 }, { grape: 1 }];
   delete s.crates;
-  s.bids = [[{ fruit: 'apple', price: 6 }], [{ fruit: 'apple', price: 6 }, { fruit: 'mango', price: 10 }], [{ fruit: 'blueberry', price: 4 }]];
+  s.bids = [[{ fruit: 'apple', price: 6 }], [{ fruit: 'apple', price: 6 }, { fruit: 'mango', price: 10 }], [{ fruit: 'grape', price: 4 }]];
   return s;
 }
 

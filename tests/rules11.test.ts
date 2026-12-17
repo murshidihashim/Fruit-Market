@@ -17,7 +17,7 @@ import {
 import { RULES_VERSION } from '../src/net/protocol';
 import { endBuying, passEvening } from './stall-step';
 
-const F: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+const F: FruitId[] = ['grape', 'watermelon', 'apple', 'mango'];
 const humans = (n: number, extra: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'human' as const, avatar: '' })),
   days: 10, unripe: true, upgrades: true, events: true, seed: 5, ...extra,
@@ -37,7 +37,7 @@ describe('rules 11: core numbers (spec section 1)', () => {
 });
 
 describe('rules 11: customer deck (spec section 2)', () => {
-  // [title, freshness type, blueberry, watermelon, apple, mango] as "qty at $price", in card order.
+  // [title, freshness type, grape, watermelon, apple, mango] as "qty at $price", in card order.
   const SPEC: [string, string, string, string, string, string][] = [
     ['Cowboy Jack', 'everyday', '', '2@6', '2@5', ''],
     ['Bobby Books', 'everyday', '3@5', '', '', '1@11'],
@@ -113,27 +113,28 @@ describe('rules 11: customers per day (spec section 3)', () => {
 });
 
 describe('rules 11: lorry deck (spec section 4)', () => {
+  // rules 21 (PLAN-171): every card's grape and watermelon amounts swapped, the cards named by what they now bring
   const SPEC: [string, string[]][] = [
-    ["Blueberry Lorry", ['4/1/1/1', '6/2/1/1', '8/3/2/1', '10/3/3/2', '13/4/3/2']],
-    ["Watermelon Lorry", ['1/4/1/1', '2/6/2/1', '3/8/2/2', '3/10/3/2', '4/13/3/3']],
-    ["Apple Lorry", ['2/1/4/1', '2/2/5/1', '3/3/7/1', '4/3/9/2', '5/4/12/2']],
+    ["Watermelon Lorry", ['1/4/1/1', '2/6/1/1', '3/8/2/1', '3/10/3/2', '4/13/3/2']],
+    ["Grape Lorry", ['4/1/1/1', '6/2/2/1', '8/3/2/2', '10/3/3/2', '13/4/3/3']],
+    ["Apple Lorry", ['1/2/4/1', '2/2/5/1', '3/3/7/1', '3/4/9/2', '4/5/12/2']],
     ["Highland Apples", ['1/1/5/0', '1/1/6/0', '1/1/9/0', '2/2/11/0', '2/2/14/0']],
-    ["Mango Lorry", ['2/2/1/5', '2/2/1/6', '3/3/1/9', '4/3/2/11', '5/5/2/14']],
-    ["Mango Growers", ['2/2/2/4', '3/3/2/5', '4/3/3/6', '4/4/4/8', '6/5/5/11']],
-    ["Mango Season", ['2/1/1/4', '2/2/2/6', '4/3/2/8', '5/3/3/10', '7/4/3/13']],
-    ["Berries and Melons", ['3/4/1/1', '4/5/1/1', '7/6/1/1', '8/8/2/2', '10/11/2/2']], // rules 18: its apple grows at 5 and 6 stalls
-    ["Melons and Mangoes", ['1/3/1/4', '1/4/1/5', '2/7/1/6', '2/7/2/8', '3/10/2/11']],
-    ["Berries and Apples", ['3/1/3/1', '4/2/4/1', '6/2/6/1', '8/3/7/2', '10/3/9/2']],
-    ["Apples and Mangoes", ['1/1/3/4', '1/2/3/5', '2/2/6/6', '2/3/6/8', '3/3/8/11']],
+    ["Mango Lorry", ['2/2/1/5', '2/2/1/6', '3/3/1/9', '3/4/2/11', '5/5/2/14']],
+    ["Mango Growers", ['2/2/2/4', '3/3/2/5', '3/4/3/6', '4/4/4/8', '5/6/5/11']],
+    ["Mango Season", ['1/2/1/4', '2/2/2/6', '3/4/2/8', '3/5/3/10', '4/7/3/13']],
+    ["Grapes and Melons", ['4/3/1/1', '5/4/1/1', '6/7/1/1', '8/8/2/2', '11/10/2/2']], // rules 18: its apple grows at 5 and 6 stalls (Berries and Melons then)
+    ["Grapes and Mangoes", ['3/1/1/4', '4/1/1/5', '7/2/1/6', '7/2/2/8', '10/3/2/11']],
+    ["Melons and Apples", ['1/3/3/1', '2/4/4/1', '2/6/6/1', '3/8/7/2', '3/10/9/2']],
+    ["Apples and Mangoes", ['1/1/3/4', '2/1/3/5', '2/2/6/6', '3/2/6/8', '3/3/8/11']],
     ["Mixed Basket", ['2/2/2/2', '3/3/2/2', '4/4/4/3', '5/5/4/5', '6/6/6/7']],
-    ["Even Load", ['3/2/2/2', '3/3/3/3', '5/4/3/4', '5/5/4/5', '8/7/5/6']],
-    ["Farmer's Choice", ['2/2/2/3', '3/3/3/3', '4/5/3/4', '5/5/4/5', '6/7/5/8']],
-    ["Kampung Lorry", ['3/3/0/3', '4/3/0/3', '5/5/0/5', '6/6/0/6', '9/8/0/8']],
-    ["Small Load", ['1/1/1/1', '2/2/2/1', '3/2/2/2', '3/3/3/2', '4/4/3/3']],
-    ["Short Load", ['2/1/1/1', '2/2/1/1', '3/2/1/1', '3/3/2/2', '5/3/2/2']], // rules 18: one more watermelon at 3 stalls
-    ["Convoy", ['3/3/3/2', '5/4/4/4', '6/6/5/6', '8/7/7/7', '9/9/8/9']],
-    ["Overstock", ['3/3/3/1', '4/4/4/2', '5/6/6/3', '6/7/8/4', '8/10/10/4']],
-    ["Seconds Lorry", ['3/3/2/1', '3/3/3/2', '5/4/4/3', '5/6/5/4', '8/8/6/4']],
+    ["Even Load", ['2/3/2/2', '3/3/3/3', '4/5/3/4', '5/5/4/5', '7/8/5/6']],
+    ["Farmer's Choice", ['2/2/2/3', '3/3/3/3', '5/4/3/4', '5/5/4/5', '7/6/5/8']],
+    ["Kampung Lorry", ['3/3/0/3', '3/4/0/3', '5/5/0/5', '6/6/0/6', '8/9/0/8']],
+    ["Small Load", ['1/1/1/1', '2/2/2/1', '2/3/2/2', '3/3/3/2', '4/4/3/3']],
+    ["Short Load", ['1/2/1/1', '2/2/1/1', '2/3/1/1', '3/3/2/2', '3/5/2/2']], // rules 18: one more watermelon at 3 stalls (now the grape: PLAN-171 swapped the two)
+    ["Convoy", ['3/3/3/2', '4/5/4/4', '6/6/5/6', '7/8/7/7', '9/9/8/9']],
+    ["Overstock", ['3/3/3/1', '4/4/4/2', '6/5/6/3', '7/6/8/4', '10/8/10/4']],
+    ["Seconds Lorry", ['3/3/2/1', '3/3/3/2', '4/5/4/3', '6/5/5/4', '8/8/6/4']],
   ];
 
   it('has the 20 unique cards with the printed yields for 2 to 6 stalls', () => {
@@ -175,7 +176,7 @@ describe('rules 11: events (spec section 5)', () => {
 
   it('has the 20 cards with the spec\'s engine fields', () => {
     expect(EVENT_CARDS.map((e) => e.title)).toEqual([
-      'Festival', 'Superfood Trend', 'Mango Craze', 'Hotel Order', 'Heatwave', 'Apple Blight', 'Blueberry Glut', 'Good Harvest', 'Bad Harvest',
+      'Festival', 'Superfood Trend', 'Mango Craze', 'Hotel Order', 'Heatwave', 'Apple Blight', 'Grape Glut', 'Good Harvest', 'Bad Harvest',
       'Price Hike', 'Price Controls', 'Health Inspector', 'Lorry Breakdown', 'Tourist Bus', 'Monsoon Downpour', 'Durian Season', 'Kenduri',
       'Mango Windfall', 'Pasar Malam', 'Bake-Off',
     ]);
@@ -187,7 +188,7 @@ describe('rules 11: events (spec section 5)', () => {
     expect(ev('pasarMalam')).toMatchObject({ hawker: 3 });
     expect(ev('bakeOff')).toMatchObject({ price: { apple: 1 } });
     expect(ev('bakeOff').extra!.wants).toEqual([{ fruit: 'apple', qty: 2, max: 7, fixed: true }]);
-    expect(ev('glut')).toMatchObject({ supplyEach: { blueberry: 1 } });
+    expect(ev('glut')).toMatchObject({ supplyEach: { grape: 1 } });
     expect(ev('goodHarvest')).toMatchObject({ supplyAll: 1, priceAll: -1 });
   });
 
@@ -203,8 +204,8 @@ describe('rules 11: events (spec section 5)', () => {
     return Object.fromEntries(F.map((f) => [f, s.delivery[f] ?? 0])) as Record<FruitId, number>;
   }
 
-  it('Blueberry Glut adds 1 per 2 stalls, Good Harvest 1 of each per 4 stalls, Mango Windfall 1 ripe mango per 2 stalls', () => {
-    expect([2, 3, 4, 5, 6].map((n) => delivered(n, 'Mixed Basket', 'glut').blueberry - printedSupply(FARMER_CARDS[11], 'blueberry', n))).toEqual([1, 2, 2, 3, 3]);
+  it('Grape Glut adds 1 per 2 stalls, Good Harvest 1 of each per 4 stalls, Mango Windfall 1 ripe mango per 2 stalls', () => {
+    expect([2, 3, 4, 5, 6].map((n) => delivered(n, 'Mixed Basket', 'glut').grape - printedSupply(FARMER_CARDS[11], 'grape', n))).toEqual([1, 2, 2, 3, 3]);
     expect([2, 3, 4, 5, 6].map((n) => delivered(n, 'Mixed Basket', 'goodHarvest').apple - printedSupply(FARMER_CARDS[11], 'apple', n))).toEqual([1, 1, 1, 2, 2]);
     expect([2, 3, 4, 5, 6].map((n) => delivered(n, 'Mixed Basket', 'mangoWindfall').mango - printedSupply(FARMER_CARDS[11], 'mango', n))).toEqual([1, 2, 2, 3, 3]);
   });
@@ -214,13 +215,13 @@ describe('rules 11: events (spec section 5)', () => {
     s = structuredClone(s);
     s.event = ev('monsoon');
     s.day = 4;
-    s.market = emptyStock(true); s.market.blueberry[0] = 2;
-    s.players[0].stock.blueberry = [1, 1, 1];
+    s.market = emptyStock(true); s.market.grape[0] = 2;
+    s.players[0].stock.grape = [1, 1, 1];
     s.players[1].stock.apple[0] = 1;
     s.phase = 'evening'; s.turn = 0; s.order = [0, 1];
     s = passEvening(s);
     expect(s.day).toBe(5);
-    expect(s.players[0].stock.blueberry).toEqual([1, 1, 1]);
+    expect(s.players[0].stock.grape).toEqual([1, 1, 1]);
     expect(s.players[1].stock.apple[0]).toBe(1);
     expect(s.players.every((p) => p.stats.spoiled === 0)).toBe(true);
   });
@@ -319,16 +320,16 @@ describe('rules 11: shopkeepers (spec section 6)', () => {
     expect(s.players[0].trait).toBe('keeper');
     s = structuredClone(s);
     s.day = 4; s.event = null; s.nextEvent = null;
-    s.players[0].stock.blueberry = [2, 0, 1];
+    s.players[0].stock.grape = [2, 0, 1];
     s.players[0].stock.apple[5] = 1;
-    expect(shadePick(s, 0)).toBe('blueberry');
+    expect(shadePick(s, 0)).toBe('grape');
     s.phase = 'evening'; s.turn = 0; s.order = [0, 1];
     s = applyAction(s, 0, { kind: 'shade', fruit: 'apple' });
     // Rules 18: the other stall has nothing to decide this evening, so night falls when Pak Din closes.
     s = applyAction(s, 0, { kind: 'endEvening' });
     expect(s.day).toBe(5);
     expect(s.players[0].stock.apple[5]).toBe(1); // shaded: still at its place
-    expect(s.players[0].stock.blueberry).toEqual([0, 1, 0]); // aged
+    expect(s.players[0].stock.grape).toEqual([0, 1, 0]); // aged
     expect(s.players[0].stats.spoiled).toBe(2);
     expect(() => applyAction(s, 1, { kind: 'shade', fruit: 'apple' })).toThrow();
   });

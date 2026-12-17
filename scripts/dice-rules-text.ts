@@ -18,7 +18,7 @@ const cfg = (n: number): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed: 1, dice: true,
 });
-const NAME: Record<FruitId, string> = { blueberry: 'Blueberry', watermelon: 'Watermelon', apple: 'Apple', mango: 'Mango' };
+const NAME: Record<FruitId, string> = { grape: 'Grape', watermelon: 'Watermelon', apple: 'Apple', mango: 'Mango' };
 const lower = (f: FruitId) => NAME[f].toLowerCase();
 const byFruit = (rec: Record<FruitId, number>, money = true): string => FRUITS.map((f) => `${lower(f)} ${money ? '$' : ''}${rec[f]}`).join(', ');
 const WIDTH = 100;
@@ -136,7 +136,7 @@ li('Every die not bought goes back to its stall\'s rack (and still ages tonight)
 li('The card: if the dice bought fill every piece on the card, the stall that sold the MOST dice to that customer keeps the card and draws 1 favour card (and the Tip Jar tip). Level on dice sold: the higher total of the numbers on the dice it sold; then the lower total it was paid; then the LATER place in today\'s buying order.');
 li('A card not filled in full pays cash for each die sold and nothing more; it is discarded.');
 end();
-p('Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed a 4 and a 3 and priced watermelons $6; Raj placed a 4 at $5; Kiki placed two 2s at $4. The customer takes Kiki\'s two 2s (the cheapest), then Raj\'s 4. Kiki is paid $8, Raj $5; Rosa\'s dice go back. Kiki sold the most, so she keeps the card and draws a favour card.');
+p('Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed two 3s and priced watermelons $6; Raj placed a 3 at $5; Kiki placed two 2s at $4. The customer takes Kiki\'s two 2s (the cheapest), then Raj\'s 3. Kiki is paid $8, Raj $5; Rosa\'s dice go back. Kiki sold the most, so she keeps the card and draws a favour card.');
 h2('5.6 Evening and night');
 li('Evening: play evening favour cards (Gossip, Priority). On the evenings of Day 3 and Day 6 each stall may build one upgrade (section 11). Shade Cloth names tonight\'s fruit. Sharp Ears looks at tomorrow\'s walk-ins.');
 li('Night: every die drops by one (Heatwave: two; Monsoon: none). Green mangoes ripen after two nights (one with a Ripening Room). Dice at the market are taken away.');
@@ -147,7 +147,7 @@ h1('6. The Wholesale Market and the lorries');
 p(`Each day's lorry brings the load printed on its card for the number of stalls, as the day's event changes it, ${R.supplyMult === 1 ? '' : `times ${R.supplyMult}, `}and ${byFruit(R.supplyShift, false).replace(/(\w+) (\d+)/g, '$2 more $1')} (a fruit the lorry does not carry stays away). Dice arrive at the freshest number; the Seconds Lorry brings Okay dice; a mango is bought Green. Exceptions: on a Lorry Breakdown yesterday's unsold dice are still there, one step older; a Mango Windfall's extra mangoes arrive ripe.`);
 p('What a die costs (an event may add or take off $1; a Bargain Hunter\'s first die of the day costs $1 less; never below $' + R.minCost + '):');
 out.push(table(['Fruit', 'Fresh', 'Okay', 'Soft', 'Green'], FRUITS.map((f) => [NAME[f], `$${R.cost[f].fresh}`, `$${R.cost[f].okay}`, `$${R.cost[f].notso}`, f === 'mango' ? `$${R.cost[f].unripe}` : '-'])), '');
-p('The lorry cards, as a Dice Market unloads them with no event (blueberry/watermelon/apple/mango, by number of stalls):');
+p('The lorry cards, as a Dice Market unloads them with no event (grape/watermelon/apple/mango, by number of stalls):');
 const load = (f: FruitId, printed: number) => (printed > 0 ? Math.ceil(printed * R.supplyMult) + R.supplyShift[f] : 0);
 out.push(table(['Lorry', '2 stalls', '3 stalls', '4 stalls', '5 stalls', '6 stalls'], FARMER_CARDS.map((c) => [
   c.name + (c.okay ? ' (Okay dice)' : ''),
@@ -160,7 +160,7 @@ li(`Customers a day, before events: ${[2, 3, 4, 5, 6].map((n) => `${n - (n >= R.
 li(`Events add or remove walk-ins scaled per 3 stalls (round up). The row never holds more than the number of stalls plus ${R.rowExtra}; a guest joins the end even then.`);
 li(`The first ${NO_MANGO_DAYS} days have no customer who wants a mango (every mango arrives Green).`);
 li('Freshness: Premium customers take Fresh dice only; Everyday take Fresh or Okay; Bargain take any die.');
-li(`Prices: every card pays the mode's own price for each die (blueberry $${cheapest('blueberry')} to $${dearest('blueberry')}, watermelon $${cheapest('watermelon')} to $${dearest('watermelon')}, apple $${cheapest('apple')} to $${dearest('apple')}, mango $${cheapest('mango')} to $${dearest('mango')}). A guest pays a fixed ${byFruit(R.guestPay)} for each die.`);
+li(`Prices: every card pays the mode's own price for each die (grape $${cheapest('grape')} to $${dearest('grape')}, watermelon $${cheapest('watermelon')} to $${dearest('watermelon')}, apple $${cheapest('apple')} to $${dearest('apple')}, mango $${cheapest('mango')} to $${dearest('mango')}). A guest pays a fixed ${byFruit(R.guestPay)} for each die.`);
 li('A card a stall has won never comes back; the others are shuffled again when the deck runs out. If no card is left, the day has fewer customers.');
 end();
 p(`The ${cards.length} customer cards (card name as the player sees it, then the code name; price per die in this mode):`);
@@ -217,7 +217,7 @@ for (const e of EVENT_CARDS) {
     const fresh = prefOf(g.name) === 'premium' ? 'Fresh only' : 'Fresh or Okay';
     text = text.replace(/Guest:.*$/, `Guest: the ${g.name} wants ${g.wants.map((w) => `${w.qty} ${lower(w.fruit)}${w.qty > 1 ? (w.fruit === 'mango' ? 'es' : 's') : ''}`).join(', ')}, ${fresh}, and pays ${g.wants.map((w) => `$${R.guestPay[w.fruit]} ${w.fruit === 'apple' ? 'an' : 'a'} ${lower(w.fruit)}`).join(', ')}.`);
   }
-  text = text.replace(/The row still holds 5 customers at most\./, `The row still holds at most the number of stalls plus ${R.rowExtra}.`).replace(/pieces?/g, (m) => (m === 'piece' ? 'die' : 'dice')).replace(/blueberrys/g, 'blueberries');
+  text = text.replace(/The row still holds 5 customers at most\./, `The row still holds at most the number of stalls plus ${R.rowExtra}.`).replace(/pieces?/g, (m) => (m === 'piece' ? 'die' : 'dice')).replace(/grapes/g, 'grapes');
   out.push(wrap(text, `  ${e.icon} ${e.title}: `, '      '));
 }
 end();

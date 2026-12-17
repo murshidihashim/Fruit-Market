@@ -14,15 +14,16 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
 
 describe('Dice Market: gemstone pieces on racks, open to the table (PLAN-138)', () => {
   it('a piece has one side for each day of its fruit', () => {
-    expect((['blueberry', 'watermelon', 'mango', 'apple'] as const).map(gemSides)).toEqual([3, 4, 5, 6]);
+    // rules 21 (PLAN-171): the watermelon lasts 3 days and the grape 4
+    expect((['watermelon', 'grape', 'mango', 'apple'] as const).map(gemSides)).toEqual([3, 4, 5, 6]);
   });
   it('a rack holds every piece of a shelf, by fruit, the freshest first', () => {
     const s = newGame(config(2, 3));
     const stock = structuredClone(s.players[0].stock);
     for (const f of Object.keys(stock) as (keyof typeof stock)[]) stock[f] = stock[f].map(() => 0);
-    stock.apple[5] = 1; stock.apple[1] = 2; stock.blueberry[2] = 1;
-    expect(rackPieces(stock)).toEqual([{ f: 'blueberry', pos: 2 }, { f: 'apple', pos: 5 }, { f: 'apple', pos: 1 }, { f: 'apple', pos: 1 }]);
-    expect(rackWords(stock)).toBe('1 blueberry showing 3, 1 apple showing 6, 2 apples showing 2');
+    stock.apple[5] = 1; stock.apple[1] = 2; stock.grape[2] = 1;
+    expect(rackPieces(stock)).toEqual([{ f: 'grape', pos: 2 }, { f: 'apple', pos: 5 }, { f: 'apple', pos: 1 }, { f: 'apple', pos: 1 }]);
+    expect(rackWords(stock)).toBe('1 grape showing 3, 1 apple showing 6, 2 apples showing 2');
   });
   it('with open racks (PLAN-145 set-up A) every shelf is public in a Dice Market; hidden racks, the rule now, blank a rival\'s; the standard game still hides shelves', () => {
     const owns = (s: GameState, p: number) => Object.values(s.players[p].stock).some((t) => t.some((n) => n > 0));

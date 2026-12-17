@@ -87,16 +87,16 @@ const softCap = (s: GameState, f: FruitId) => Math.max(1, ...rowCustomers(s).fil
 export const SCRIPTS: Record<number, { naive: [string, Script]; lesson: [string, Script] }> = {
   6: {
     naive: ['buys the watermelon Rosa left first, then what the row wants, at the top price', { buy: (s) => freshest(s, 'watermelon') ?? buyWanted()(s), price: (s, f) => topPrice(s, f) }],
-    lesson: ['leaves Rosa the watermelons: buys apples, prices them at the top', { buy: buyWanted(['apple', 'blueberry']), price: (s, f) => topPrice(s, f) }],
+    lesson: ['leaves Rosa the watermelons: buys apples, prices them at the top', { buy: buyWanted(['apple', 'grape']), price: (s, f) => topPrice(s, f) }],
   },
   7: {
     naive: ['asks the top price for everything', { buy: buyWanted(), price: (s, f) => topPrice(s, f) }],
-    lesson: ['prices the Soft blueberries for the bargain buyer and buys no blueberries on day 1', { buy: (s) => buyWanted(s.day === 1 ? ['watermelon', 'apple'] : undefined)(s), price: (s, f, ai) => (s.day === 1 && f === 'blueberry' ? softCap(s, f) : ai) }],
+    lesson: ['prices the Soft grapes for the bargain buyer and buys no grapes on day 1', { buy: (s) => buyWanted(s.day === 1 ? ['watermelon', 'apple'] : undefined)(s), price: (s, f, ai) => (s.day === 1 && f === 'grape' ? softCap(s, f) : ai) }],
   },
   8: {
-    naive: ['buys for today\'s row on day 1, and the green mangoes on day 2', { buy: (s) => (s.day === 2 ? greenest(s, 'mango') ?? null : buyWanted(['blueberry', 'watermelon', 'apple'])(s)) }],
+    naive: ['buys for today\'s row on day 1, and the green mangoes on day 2', { buy: (s) => (s.day === 2 ? greenest(s, 'mango') ?? null : buyWanted(['grape', 'watermelon', 'apple'])(s)) }],
     lesson: ['buys 2 watermelons for day 1 and 2 green mangoes for day 3; fruit for the row on day 2', { buy: (s) => {
-      if (s.day !== 1) return buyWanted(['blueberry', 'watermelon', 'apple'])(s);
+      if (s.day !== 1) return buyWanted(['grape', 'watermelon', 'apple'])(s);
       const got = (f: FruitId) => (s.players[0].boughtFruit?.[f] ?? []).reduce((a, x) => a + x, 0);
       return got('watermelon') < 2 ? freshest(s, 'watermelon') ?? greenest(s, 'mango') : got('mango') < 2 ? greenest(s, 'mango') : null;
     } }],
@@ -114,8 +114,8 @@ export const SCRIPTS: Record<number, { naive: [string, Script]; lesson: [string,
     lesson: ['plays the whole market as a careful computer would', {}],
   },
   12: {
-    naive: ['buys apples, as in Read the Rival', { buy: buyWanted(['apple', 'blueberry']), price: (s, f) => topPrice(s, f) }],
-    lesson: ['takes the watermelons Rosa left', { buy: buyWanted(['watermelon', 'blueberry']) }],
+    naive: ['buys apples, as in Read the Rival', { buy: buyWanted(['apple', 'grape']), price: (s, f) => topPrice(s, f) }],
+    lesson: ['takes the watermelons Rosa left', { buy: buyWanted(['watermelon', 'grape']) }],
   },
   13: {
     naive: ['bids $4 to beat Pak Din', { bid: () => 4 }],

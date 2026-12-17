@@ -49,7 +49,7 @@ describe('rules 14: fruit lives', () => {
       expect(FRUIT[f].ripe.slice(2).every((x) => x === 'fresh'), f).toBe(true);
       expect(FRUIT[f].drop.slice(0, 2), f).toEqual([2, 1]);
     }
-    expect([FRUIT.blueberry.ripe.length, FRUIT.watermelon.ripe.length, FRUIT.mango.ripe.length + FRUIT.mango.unripeSlots, FRUIT.apple.ripe.length]).toEqual([3, 4, 5, 6]);
+    expect([FRUIT.watermelon.ripe.length, FRUIT.grape.ripe.length, FRUIT.mango.ripe.length + FRUIT.mango.unripeSlots, FRUIT.apple.ripe.length]).toEqual([3, 4, 5, 6]);
     expect(FRUITS.filter((f) => FRUIT[f].unripeSlots > 0)).toEqual(['mango']);
     expect(FRUIT.mango.cost).toMatchObject({ unripe: 4, fresh: 6, okay: 3, notso: 1 }); // rules 18: a green mango costs $4 (was $3)
   });

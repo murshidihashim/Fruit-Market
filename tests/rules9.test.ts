@@ -31,7 +31,7 @@ describe('rules 9: cash, buying and shelf', () => {
 
 describe('rules 9: customer deck', () => {
   it('has the rules 14 quantities and prices (one or two fruits a card, priced by type)', () => {
-    expect(want('Robert', 'blueberry')).toMatchObject({ qty: 3, max: 5 });
+    expect(want('Robert', 'grape')).toMatchObject({ qty: 3, max: 5 });
     expect(want('Robert', 'mango')).toMatchObject({ qty: 1, max: 11 });
     expect(want('Hui Min', 'mango')).toBeUndefined();
     expect(want('Hock Seng', 'mango')).toBeUndefined();
@@ -39,7 +39,7 @@ describe('rules 9: customer deck', () => {
     expect(want('Yuki', 'mango')!.qty).toBe(2);
     expect(want('Ravi', 'apple')).toMatchObject({ qty: 1, max: 8 }); // Premium: $2 over the usual $6
     expect(want('Siti', 'watermelon')!.qty).toBe(2);
-    expect(want('Hafiz', 'blueberry')).toMatchObject({ qty: 3, max: 4 }); // Bargain: $2 under the usual $5
+    expect(want('Hafiz', 'grape')).toMatchObject({ qty: 3, max: 4 }); // Bargain: $2 under the usual $5
     expect(want('Daniel', 'apple')!.max).toBe(7);
     expect(want('Daniel', 'mango')!.max).toBe(12);
   });
@@ -79,12 +79,12 @@ describe('rules 9: events', () => {
     expect(ev('blight')).toMatchObject({ noFruit: 'apple', price: { apple: 2 } });
     expect(ev('mangoCraze').price).toEqual({ mango: 2 });
     expect(ev('mangoCraze').extra!.wants).toEqual([{ fruit: 'mango', qty: 1, max: 15, fixed: true }]);
-    expect(ev('superfood').extra!.wants).toEqual([{ fruit: 'blueberry', qty: 2, max: 8, fixed: true }]);
+    expect(ev('superfood').extra!.wants).toEqual([{ fruit: 'grape', qty: 2, max: 8, fixed: true }]);
     expect(ev('goodHarvest')).toMatchObject({ supplyAll: 1, priceAll: -1 });
     expect(ev('badHarvest')).toMatchObject({ supplyMult: 0.5, priceAll: 1 });
-    expect(ev('priceControls').maxPrice).toEqual({ blueberry: 5, watermelon: 7, apple: 6, mango: 10 });
+    expect(ev('priceControls').maxPrice).toEqual({ grape: 5, watermelon: 7, apple: 6, mango: 10 });
     expect(ev('inspector').inspector).toBe(2);
-    expect(ev('hotel').extra!.wants.map((w) => [w.fruit, w.qty, w.max])).toEqual([['apple', 1, 8], ['watermelon', 1, 8], ['blueberry', 1, 7]]);
+    expect(ev('hotel').extra!.wants.map((w) => [w.fruit, w.qty, w.max])).toEqual([['apple', 1, 8], ['watermelon', 1, 8], ['grape', 1, 7]]);
     expect(prefOf('Influencer')).toBe('premium');
     expect(prefOf('Gym Club')).toBe('everyday');
     expect(prefOf('Hotel Chef')).toBe('everyday');

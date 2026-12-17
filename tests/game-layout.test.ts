@@ -36,12 +36,12 @@ describe('your shelf dock (table.tsx MyStall)', () => {
   it('a chip for each group of pieces says what tonight does to it, and the first chip of a fruit is its place', () => {
     const s = game();
     s.players[0].stock.apple[FRUIT.apple.ripe.length - 1] = 2; // fresh, in the lorry's box
-    s.players[0].stock.blueberry[0] = 1; // soft: its last day
+    s.players[0].stock.grape[0] = 1; // soft: its last day
     const html = toStaticHtml(h(MyStall, { s, p: 0 }));
     expect(html).toContain('>Fresh tomorrow<');
     expect(html).toContain('>spoils tonight<');
     expect(html).toMatch(/class="tb-chip stk-f[^"]*"[^>]*data-a="p0-apple"/);
-    expect(html).toMatch(/class="tb-chip stk-f[^"]*warn[^"]*"[^>]*data-a="p0-blueberry"/);
+    expect(html).toMatch(/class="tb-chip stk-f[^"]*warn[^"]*"[^>]*data-a="p0-grape"/);
     expect(html.split('data-a="p0-apple"')).toHaveLength(2);
     // a fruit you hold none of keeps an empty place for a bought piece to land on
     expect(html).toMatch(/class="tb-place stk-f"[^>]*data-a="p0-mango"/);

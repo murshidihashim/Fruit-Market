@@ -98,30 +98,32 @@ describe('PLAN-149 Market Days: the switches, and the game as it was with either
   // Taken from the commit before this step (818cb80) with the same seeds and seats, under the game's own rules of
   // then: each stall's cash and customers' stars at the end, and a fingerprint of the whole final state (every field
   // but the set-up and the version number). `full`: perks, favour cards and upgrades on.
+  // rules 21 (PLAN-171): re-recorded. The grape replaced the blueberry and the grape and watermelon lives and lorry
+  // numbers swapped, so the games from before cannot be replayed; these are the same switches on the new fruit.
   const BEFORE: [number, number, boolean, number[], number[], string][] = [
-    [4, 99, true, [11, 21, 32, 61], [6, 12, 6, 12], 'dd3b5ef6286ee406'],
-    [3, 7, false, [9, 18, 14], [5, 10, 4], '77c834f8e4be8d98'],
-    [2, 5, true, [36, 42], [8, 7], '311d4165a744c3c9'],
-    [6, 31, true, [17, 27, 4, 35, 37, 18], [11, 4, 0, 10, 10, 4], '4c2f6ddf82bd1b9b'],
-    [5, 12, false, [19, 24, 7, 6, 16], [7, 5, 2, 13, 10], '9eca77480b8644a1'],
-    [4, 3, true, [19, 23, 21, 39], [7, 9, 4, 6], 'a6d5068a5a7319b0'],
-    [6, 8, true, [40, 20, 27, 21, 25, 28], [13, 5, 4, 5, 9, 4], '3b04dad09c401535'],
-    [2, 44, true, [23, 24], [2, 10], '2f2d87523bb03883'],
+    [4, 99, true, [18, 24, 38, 25], [8, 9, 6, 6], '75192aa363b451b1'],
+    [3, 7, false, [28, 4, 20], [8, 11, 2], '0beb17b17fa51861'],
+    [2, 5, true, [57, 21], [9, 7], 'd811abc682ff53b9'],
+    [6, 31, true, [19, 36, 15, 22, 26, 43], [14, 10, 3, 9, 4, 4], 'a8ec2f944b10aa5f'],
+    [5, 12, false, [29, 28, 12, 12, 3], [8, 10, 3, 7, 7], '91b4e255d2dfcb2e'],
+    [4, 3, true, [46, 48, 39, 31], [11, 9, 4, 6], 'd4e12d627223b119'],
+    [6, 8, true, [28, 23, 25, 54, 37, 27], [13, 8, 0, 11, 13, 3], 'd5c4438aef224694'],
+    [2, 44, true, [54, 24], [11, 7], '6744f11c37ac9ad9'],
   ];
   const print = (end: GameState): string => { const { config: _config, diceVersion: _version, ...rest } = end; return createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0, 16); };
 
   it('the numbers the brief names, each one a setting a game can replace', () => {
     expect(DICE_RULES).toMatchObject({
       marketDays: true,
-      orderCeiling: { blueberry: 9, watermelon: 10, apple: 10, mango: 13 }, // PLAN-153 (the brief's: DICE_BEFORE_153)
-      orderStake: { blueberry: 2, watermelon: 3, apple: 3, mango: 4 },
-      orderVp: { blueberry: 2, watermelon: 2, apple: 2, mango: 3 },
+      orderCeiling: { grape: 9, watermelon: 10, apple: 10, mango: 13 }, // PLAN-153 (the brief's: DICE_BEFORE_153)
+      orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
+      orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
     });
     expect(diceRules({ ...config(3, 1), diceRules: DICE_BEFORE_149C })).toEqual({ ...DICE_RULES, marketDays: false });
-    const r = diceRules(config(3, 1, { diceRules: { orderStake: { apple: 1 }, orderVp: { mango: 4 }, orderCeiling: { blueberry: 4 } } }));
+    const r = diceRules(config(3, 1, { diceRules: { orderStake: { apple: 1 }, orderVp: { mango: 4 }, orderCeiling: { grape: 4 } } }));
     expect(r.orderStake).toEqual({ ...DICE_RULES.orderStake, apple: 1 });
     expect(r.orderVp).toEqual({ ...DICE_RULES.orderVp, mango: 4 });
-    expect(r.orderCeiling).toEqual({ ...DICE_RULES.orderCeiling, blueberry: 4 });
+    expect(r.orderCeiling).toEqual({ ...DICE_RULES.orderCeiling, grape: 4 });
     // nothing the brief does not name was touched
     expect(DICE_RULES).toMatchObject({ buy: 4, rack: 8, topUp: 4, supplyMult: 1, marketCarry: false });
     expect(DICE_RULES.cost.mango).toEqual({ fresh: 4, okay: 3, notso: 2, unripe: 4 });
@@ -180,7 +182,7 @@ describe('PLAN-149 Market Days: Days 3 and 6, whatever the other switches say', 
 describe('PLAN-149 standing orders: the morning of a Market Day', () => {
   it('the order carries the mode\'s numbers for its fruit, the standard number of dice, and its due day', () => {
     for (const n of [2, 4, 5]) {
-      for (const f of ['blueberry', 'watermelon', 'apple'] as FruitId[]) {
+      for (const f of ['grape', 'watermelon', 'apple'] as FruitId[]) {
         for (const day of [3, 6]) {
           const s = marketMorning(config(n, 11), day, [orderIdx(f, 1)]);
           expect(s.standing).toMatchObject({
@@ -204,8 +206,8 @@ describe('PLAN-149 standing orders: the morning of a Market Day', () => {
 
   it('a mango order is passed over when the lorry is short of mangoes: the next card is turned, the mango card goes under', () => {
     for (const n of [2, 4, 6]) {
-      // Highland Apples brings no mango at all; the Blueberry Lorry one or two.
-      for (const name of ['Highland Apples', 'Blueberry Lorry']) {
+      // Highland Apples brings no mango at all; the Grape Lorry one or two.
+      for (const name of ['Highland Apples', 'Grape Lorry']) {
         const s = marketMorning(config(n, 4), 3, [orderIdx('mango'), orderIdx('mango', 1), orderIdx('apple')], { event: QUIET, lorry: name });
         expect(s.delivery.mango ?? 0).toBeLessThan(orderQty(n));
         expect(s.standing?.fruit).toBe('apple');
@@ -230,9 +232,9 @@ describe('PLAN-149 standing orders: the morning of a Market Day', () => {
 
   it('never a mango order on Day 6 (one day\'s wait), however many mangoes the lorry brings', () => {
     for (const n of [2, 4, 6]) {
-      const s = marketMorning(config(n, 4), 6, [orderIdx('mango'), orderIdx('mango', 1), orderIdx('blueberry')], { event: QUIET, lorry: 'Mango Lorry' });
+      const s = marketMorning(config(n, 4), 6, [orderIdx('mango'), orderIdx('mango', 1), orderIdx('grape')], { event: QUIET, lorry: 'Mango Lorry' });
       expect(s.delivery.mango ?? 0).toBeGreaterThanOrEqual(orderQty(n));
-      expect(s.standing).toMatchObject({ fruit: 'blueberry', due: 7 });
+      expect(s.standing).toMatchObject({ fruit: 'grape', due: 7 });
     }
     // and over whole games: every order announced obeys both rules
     let orders = 0, mango = 0;
@@ -269,7 +271,7 @@ describe('PLAN-149 standing orders: the secret bid', () => {
     expect(canBidOrder(s, p, 11)).toBe('The highest bid for this order is $10 a die'); // PLAN-153: $6 before it
     for (let b = 1; b <= 10; b++) expect(canBidOrder(s, p, b)).toBeNull();
     expect(canBidOrder(s, p, null)).toBeNull();
-    for (const [f, top] of [['blueberry', 9], ['watermelon', 10], ['mango', 13]] as [FruitId, number][]) {
+    for (const [f, top] of [['grape', 9], ['watermelon', 10], ['mango', 13]] as [FruitId, number][]) {
       const t = beginBuying(withCash(marketMorning(config(4, 6), 3, [orderIdx(f)], { event: QUIET, lorry: 'Mango Lorry' }), [15, 15, 15, 15]));
       expect(canBidOrder(t, activePlayer(t), top)).toBeNull();
       expect(canBidOrder(t, activePlayer(t), top + 1)).toMatch(/highest bid/);
@@ -285,7 +287,7 @@ describe('PLAN-149 standing orders: the secret bid', () => {
     expect(none.standing ?? null).toBeNull();
     expect(none.players.map((p) => p.cash)).toEqual([2, 2, 1, 0]);
     // the stake is by the order's fruit
-    for (const [f, stake] of [['blueberry', 2], ['watermelon', 3], ['apple', 3], ['mango', 4]] as [FruitId, number][]) {
+    for (const [f, stake] of [['grape', 2], ['watermelon', 3], ['apple', 3], ['mango', 4]] as [FruitId, number][]) {
       const t = beginBuying(withCash(marketMorning(config(4, 6), 3, [orderIdx(f)], { event: QUIET, lorry: 'Mango Lorry' }), [stake - 1, stake, 15, 15]));
       expect(orderStake(t, 1)).toBe(stake);
       expect(t.standing!.bids.slice(0, 2)).toEqual(['pass', null]);
@@ -442,13 +444,13 @@ describe('PLAN-149 standing orders: delivery on the due day', () => {
 
   it('only the holder may place on it: ripe dice of its fruit, Fresh or Okay, one a turn, never more than it wants', () => {
     // apple track: 0 Soft, 1 Okay, 2 to 5 Fresh. (One die a turn: the Offer step as it was before PLAN-150.)
-    const { s, holder } = dueDay(4, 8, 'apple', 3, 2, { apple: [1, 2, 0, 0, 0, 3], watermelon: [0, 0, 0, 2], mango: [0, 0, 1, 0, 1] }, { rules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
+    const { s, holder } = dueDay(4, 8, 'apple', 3, 2, { apple: [1, 2, 0, 0, 0, 3], watermelon: [0, 0, 2], mango: [0, 0, 1, 0, 1] }, { rules: { ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
     const card = diceOrderCard(s)!;
     expect(activePlayer(s)).toBe(holder);
     expect(canPlaceDie(s, holder, card.id, 'apple', 5)).toBeNull();
     expect(canPlaceDie(s, holder, card.id, 'apple', 1)).toBeNull();
     expect(canPlaceDie(s, holder, card.id, 'apple', 0)).toMatch(/takes .* only/);
-    expect(canPlaceDie(s, holder, card.id, 'watermelon', 3)).toMatch(/does not want watermelons/);
+    expect(canPlaceDie(s, holder, card.id, 'watermelon', 2)).toMatch(/does not want watermelons/);
     expect(canPlaceDie(s, holder, card.id, 'mango', 4)).toMatch(/green die/);
     expect(legalCustomers(s, holder, 'apple', 5)).toContain(card.id);
     expect(legalCustomers(s, holder, 'apple', 0)).not.toContain(card.id);
@@ -486,10 +488,10 @@ describe('PLAN-149 standing orders: delivery on the due day', () => {
     expect(t.results!.rush!.every((r) => r.customerId !== card.id)).toBe(true);
     expect(t.results!.lines.every((l) => l.customerId !== card.id)).toBe(true);
     // with a customer's die placed as well, only that die's fruit is priced
-    const two = dueDay(4, 8, 'apple', 3, 2, { apple: [0, 0, 0, 0, 0, 4], blueberry: [0, 0, 3], watermelon: [0, 0, 0, 3] });
+    const two = dueDay(4, 8, 'apple', 3, 2, { apple: [0, 0, 0, 0, 0, 4], grape: [0, 0, 0, 3], watermelon: [0, 0, 3] });
     let v = two.s;
-    const target = rowCustomers(v).map((c) => ({ c, f: (['blueberry', 'watermelon'] as FruitId[]).find((f) => legalCustomers(v, two.holder, f, FRUIT[f].ripe.length - 1).includes(c.id)) })).find((x) => x.f);
-    expect(target, 'a customer for a blueberry or a watermelon').toBeTruthy();
+    const target = rowCustomers(v).map((c) => ({ c, f: (['grape', 'watermelon'] as FruitId[]).find((f) => legalCustomers(v, two.holder, f, FRUIT[f].ripe.length - 1).includes(c.id)) })).find((x) => x.f);
+    expect(target, 'a customer for a grape or a watermelon').toBeTruthy();
     v = placeDie(v, two.holder, diceOrderCard(v)!.id, 'apple', 5);
     v = placeDie(v, two.holder, target!.c.id, target!.f!, FRUIT[target!.f!].ripe.length - 1);
     while (v.phase === 'stall') v = passOffer(v, activePlayer(v));
@@ -500,7 +502,7 @@ describe('PLAN-149 standing orders: delivery on the due day', () => {
     expect(() => submitPrices(v, two.holder, { [target!.f!]: 1, apple: 1 })).toThrow(/offered no apples/);
   });
 
-  for (const [fruit, announced, price, stars, stake] of [['apple', 3, 2, 2, 3], ['blueberry', 6, 5, 2, 2], ['watermelon', 6, 1, 2, 3], ['mango', 3, 7, 3, 4]] as [FruitId, 3 | 6, number, number, number][]) {
+  for (const [fruit, announced, price, stars, stake] of [['apple', 3, 2, 2, 3], ['grape', 6, 5, 2, 2], ['watermelon', 6, 1, 2, 3], ['mango', 3, 7, 3, 4]] as [FruitId, 3 | 6, number, number, number][]) {
     it(`a full ${fruit} delivery pays the bid for each die, returns the stake and gives ${stars} stars`, () => {
       const top = FRUIT[fruit].ripe.length - 1;
       const dice = new Array<number>(FRUIT[fruit].ripe.length + FRUIT[fruit].unripeSlots).fill(0);
@@ -701,17 +703,19 @@ describe('PLAN-149 standing orders: the computers', () => {
     expect(passes).toBeGreaterThan(5);
   });
 
-  it('it plans the delivery by the mode\'s facts: blueberries bought two days early are Soft, mangoes must be bought today', () => {
-    // Day 3, due Day 5. A blueberry at the market today is Soft on Day 5: none of today's count.
-    const b = morning(4, 'blueberry', 3);
+  it('it plans the delivery by the mode\'s facts: watermelons bought two days early are Soft, mangoes must be bought today', () => {
+    // Day 3, due Day 5. A watermelon at the market today is Soft on Day 5: none of today's count. (Rules 21, PLAN-171:
+    // the watermelon is the 3-day fruit now; it was the blueberry.)
+    const b = morning(4, 'watermelon', 3);
     const pb = diceOrderPlan(publicView(b, 0, true), 0, b.standing!);
     expect(pb.today).toBe(0);
     expect(pb.later).toBeGreaterThan(0);
-    // An apple or a watermelon bought today is still Fresh or Okay: today's market counts.
-    for (const f of ['apple', 'watermelon'] as FruitId[]) {
+    // An apple or a grape bought today is still Fresh or Okay: today's market counts.
+    for (const f of ['apple', 'grape'] as FruitId[]) {
       const a = structuredClone(morning(4, f, 3));
       a.market[f][FRUIT[f].ripe.length - 1] = 9;
       const first = a.order[0];
+      a.players[first].stock[f].fill(0); // (rules 21: on this seed the first buyer already holds 2 grapes)
       expect(diceOrderPlan(publicView(a, first, true), first, a.standing!)).toMatchObject({ today: 4, conf: DICE_AI.orderSure });
     }
     // A mango: only today's green mangoes ripen in time; later lorries count for nothing.
@@ -728,8 +732,9 @@ describe('PLAN-149 standing orders: the computers', () => {
     const poor = withCash(m, m.players.map(() => 12));
     expect(diceOrderBid(publicView(poor, first, true), first)).toBeNull();
     // Day 6, due Day 7: today's dice of any other fruit do
-    const late = structuredClone(morning(4, 'blueberry', 3, 6));
-    late.market.blueberry[2] = 9;
+    const late = structuredClone(morning(4, 'watermelon', 3, 6));
+    late.market.watermelon[2] = 9;
+    for (const f of FRUITS) late.players[late.order[0]].stock[f].fill(0); // (rules 21: on this seed its rack had room for 3 only)
     expect(diceOrderPlan(publicView(late, late.order[0], true), late.order[0], late.standing!).today).toBe(4);
   });
 
@@ -749,7 +754,7 @@ describe('PLAN-149 standing orders: the computers', () => {
   it('it bids from its own view only: hidden racks, hands, decks and rivals\' prices change nothing', () => {
     let checked = 0;
     for (const n of [2, 4, 6]) {
-      for (const f of ['apple', 'watermelon', 'blueberry'] as FruitId[]) {
+      for (const f of ['apple', 'watermelon', 'grape'] as FruitId[]) {
         let s = morning(n, f, 7);
         while (s.phase === 'order') {
           const p = activePlayer(s);
@@ -810,6 +815,7 @@ describe('PLAN-149 standing orders: the computers', () => {
     let s = structuredClone(morning(4, 'apple', 3));
     s.market.apple[5] = 12;
     const p = s.order[0];
+    s.players[p].stock.apple.fill(0); // (rules 21: on this seed it held 2 apples, so it needed only 2 more)
     s = bidAll(s, { [p]: 3 });
     expect(s.standing!.holder).toBe(p);
     expect(activePlayer(s)).toBe(p);

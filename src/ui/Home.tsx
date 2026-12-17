@@ -76,7 +76,7 @@ export interface ShopProps {
 }
 
 /** The four fruit lanes, in the game's order and colours. The opening draws the same band (Opening.tsx). */
-export const LANES: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+export const LANES: FruitId[] = ['grape', 'watermelon', 'mango', 'apple'];
 export function LaneBand({ class: cls, style }: { class?: string; style?: string }) {
   return (
     <div class={`hm-lanes${cls ? ` ${cls}` : ''}`} style={style} aria-hidden="true">

@@ -110,12 +110,12 @@ describe('How to play, the fruit cards and Who buys what (HowTo.tsx)', () => {
 });
 
 describe('How to play, Try a sale (HowTo.tsx)', () => {
-  // Hadi Hammer is the rules' example (REP-140 C-06): card 'Hadi', 3 blueberries up to $5 for a Fresh one.
-  const hadi = CUSTOMER_CARDS.find((c) => c.name === 'Hadi')!.wants.find((w) => w.fruit === 'blueberry')!;
+  // Hadi Hammer is the rules' example (REP-140 C-06): card 'Hadi', 3 grapes up to $5 for a Fresh one.
+  const hadi = CUSTOMER_CARDS.find((c) => c.name === 'Hadi')!.wants.find((w) => w.fruit === 'grape')!;
 
   it('says what Hadi pays for each freshness by the engine\'s numbers (the words on screen are unchanged)', () => {
     const html = toStaticHtml(h(TrySale, {}));
-    const okay = engineCap('blueberry', 'okay', hadi.max);
+    const okay = engineCap('grape', 'okay', hadi.max);
     expect(acceptsStage('everyday', 'notso')).toBe(false);
     expect(html).toContain(`Up to $${hadi.max} for a Fresh one, $${okay} for Okay. He won't take Soft.`);
     expect(html).toContain('Up to $5 for a Fresh one, $4 for Okay. He won\'t take Soft.');
@@ -134,8 +134,8 @@ describe('How to play, Try a sale (HowTo.tsx)', () => {
         else order.push([p.stall, 1, p.price]);
       }
       expect(runs, pref).toEqual(order);
-      // "B's Okay blueberry is not taken": that stall sells nothing, and the customer does not take that freshness
-      for (const m of said.matchAll(/([A-C])'s (Fresh|Okay|Soft) blueberry is not taken/g)) {
+      // "B's Okay grape is not taken": that stall sells nothing, and the customer does not take that freshness
+      for (const m of said.matchAll(/([A-C])'s (Fresh|Okay|Soft) grape is not taken/g)) {
         const stage = (Object.keys(STAGE_WORD) as (keyof typeof STAGE_WORD)[]).find((k) => STAGE_WORD[k] === m[2])!;
         expect(steps.some((p) => p.stall === m[1]), pref).toBe(false);
         expect(acceptsStage(pref, stage), pref).toBe(false);

@@ -8,7 +8,7 @@ import { SHARED_TOKENS, STALLS, STALL_TOKENS, boardHtml, counterHtml, shutterHtm
 // The table set (PLAN-111) is drawn from the game data. These tests fail when the printed board, sheets or tokens and the
 // data disagree, or when a part goes missing.
 
-const FRUITS: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+const FRUITS: FruitId[] = ['grape', 'watermelon', 'mango', 'apple'];
 const pages = (html: string) => html.split('<section class="page">').length - 1;
 const count = (html: string, s: string) => html.split(s).length - 1;
 

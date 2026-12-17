@@ -49,7 +49,7 @@ describe('PLAN-169: the rules', () => {
     expect(DICE_RULES.stars).toBe(false);
     expect(DICE_RULES.favourLimits).toBe(false);
     expect(DICE_RULES.orderFavours).toBe(1);
-    expect(DICE_VERSION).toBe(10);
+    expect(DICE_VERSION).toBe(11); // PLAN-171 raised it from 10
     const c = config(4, 1);
     expect(starsOn(c)).toBe(false);
     expect(diceFavourGain(c)).toBe(1);

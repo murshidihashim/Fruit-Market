@@ -47,11 +47,11 @@ afterEach(async () => {
 });
 
 describe('the lanes (table.tsx Market)', () => {
-  it('four lanes of 3, 4, 5 and 6 boxes in the board\'s order, each with how many are wanted', () => {
+  it('four lanes of 3, 4, 5 and 6 boxes in the board\'s order (rules 21: watermelon, grape, mango, apple), each with how many are wanted', () => {
     const s = playTo(game(), (x) => x.phase === 'buy');
     const html = toStaticHtml(h(Market, { s, p: 0 }));
     const lanes = html.split('class="tk-lane tb-lane ').slice(1);
-    expect(lanes.map((l) => l.split('"')[0])).toEqual(['blueberry', 'watermelon', 'mango', 'apple']);
+    expect(lanes.map((l) => l.split('"')[0])).toEqual(['watermelon', 'grape', 'mango', 'apple']);
     expect(lanes.map((l) => (l.match(/class="mk-cell /g) ?? []).length)).toEqual([3, 4, 5, 6]);
     // S12 (PLAN-110): the word "wanted" has its own span, left out on a narrow phone so the number is never cut
     for (const l of lanes) expect(l).toMatch(/>[0-9?]+\+?<span class="tb-lh-w"> wanted<\/span></);
@@ -177,7 +177,7 @@ describe('the customer row keeps its height, and the walk-ins turn face up one b
     expect(lines(prev)).toBeGreaterThanOrEqual(2);
     expect(lines(next)).toBe(lines(prev));
     expect(ticketLines([{ wants: [] }, null])).toBe(2);
-    expect(ticketLines([{ wants: [{ fruit: 'apple', qty: 1, max: 1 }, { fruit: 'mango', qty: 1, max: 1 }, { fruit: 'blueberry', qty: 1, max: 1 }] }])).toBe(3);
+    expect(ticketLines([{ wants: [{ fruit: 'apple', qty: 1, max: 1 }, { fruit: 'mango', qty: 1, max: 1 }, { fruit: 'grape', qty: 1, max: 1 }] }])).toBe(3);
   });
 
   it('an arriving walk-in stays face down until its card is turned; a card this player has seen is not turned', () => {
@@ -230,9 +230,9 @@ describe('the night on the lanes (NightShift.tsx)', () => {
 describe('the night: a box whose piece has slid away reads as empty (PLAN-090)', () => {
   it('the box a piece leaves is drawn empty once the slide starts; the box it reaches is drawn filled once it has arrived', () => {
     const dusk = playTo(game(), (x) => x.phase === 'reveal' && x.day >= 2);
-    const top = FRUIT.blueberry.ripe.length - 1;
-    const s: GameState = { ...dusk, event: null, market: { ...dusk.market, blueberry: dusk.market.blueberry.map((_, pos) => (pos === top ? 2 : 0)) } };
-    const box = (slide: number | 'done' | null, pos: number) => toStaticHtml(h(NightShift, { s, viewer: 0, slide })).split(`data-a="m-blueberry-${pos}"`)[0].split('<button').pop()!;
+    const top = FRUIT.grape.ripe.length - 1;
+    const s: GameState = { ...dusk, event: null, market: { ...dusk.market, grape: dusk.market.grape.map((_, pos) => (pos === top ? 2 : 0)) } };
+    const box = (slide: number | 'done' | null, pos: number) => toStaticHtml(h(NightShift, { s, viewer: 0, slide })).split(`data-a="m-grape-${pos}"`)[0].split('<button').pop()!;
     // dusk: as by day
     expect(box(null, top)).toMatch(/\bhas\b/);
     expect(box(null, top - 1)).not.toMatch(/\bhas\b/);
@@ -243,21 +243,21 @@ describe('the night: a box whose piece has slid away reads as empty (PLAN-090)',
     expect(box('done', top)).not.toMatch(/\bhas\b/);
     expect(box('done', top - 1)).toMatch(/\bhas\b/);
     // a lane where the next box up also held a piece stays filled all through
-    const two: GameState = { ...s, market: { ...s.market, blueberry: s.market.blueberry.map((_, pos) => (pos === top || pos === top - 1 ? 1 : 0)) } };
-    const box2 = (slide: number | 'done' | null, pos: number) => toStaticHtml(h(NightShift, { s: two, viewer: 0, slide })).split(`data-a="m-blueberry-${pos}"`)[0].split('<button').pop()!;
+    const two: GameState = { ...s, market: { ...s.market, grape: s.market.grape.map((_, pos) => (pos === top || pos === top - 1 ? 1 : 0)) } };
+    const box2 = (slide: number | 'done' | null, pos: number) => toStaticHtml(h(NightShift, { s: two, viewer: 0, slide })).split(`data-a="m-grape-${pos}"`)[0].split('<button').pop()!;
     expect(box2(500, top - 1)).toMatch(/\bhas\b/);
     expect(box2('done', top - 1)).toMatch(/\bhas\b/);
     expect(box2('done', top)).not.toMatch(/\bhas\b/);
     // a Monsoon: nothing slides, nothing changes
     const rain = { ...s, event: { id: 'monsoon', title: 'Monsoon', text: '', ageExtra: -1 } } as GameState;
-    expect(toStaticHtml(h(NightShift, { s: rain, viewer: 0, slide: 'done' })).split(`data-a="m-blueberry-${top}"`)[0].split('<button').pop()).toMatch(/\bhas\b/);
+    expect(toStaticHtml(h(NightShift, { s: rain, viewer: 0, slide: 'done' })).split(`data-a="m-grape-${top}"`)[0].split('<button').pop()).toMatch(/\bhas\b/);
   });
 });
 
 describe('the night on your shelf: it follows the night as the lanes do (PLAN-090)', () => {
   it('a chip whose pieces leave tips off during the slide; at rest the others carry tomorrow\'s letter and the count has dropped', () => {
     const s = game();
-    s.players[0].stock.blueberry[0] = 1; // soft: spoils tonight
+    s.players[0].stock.grape[0] = 1; // soft: spoils tonight
     s.players[0].stock.apple[FRUIT.apple.ripe.indexOf('fresh')] = 2; // the oldest fresh box: okay tomorrow
     const shelf = (night: number | 'done' | null | undefined) => toStaticHtml(h(MyStall, { s, p: 0, night }));
     const chip = (html: string, f: string) => html.split(`data-a="p0-${f}"`)[1].split('</span></span>')[0];
@@ -267,7 +267,7 @@ describe('the night on your shelf: it follows the night as the lanes do (PLAN-09
       expect(chip(shelf(night), 'apple')).toContain('>F</i>');
     }
     expect(shelf(undefined)).not.toMatch(/class="tb-chip[^"]*\bgone\b/);
-    expect(shelf(500)).toMatch(/class="tb-chip[^"]*\bwarn\b[^"]*\bgone\b[^"]*"[^>]*data-a="p0-blueberry"/);
+    expect(shelf(500)).toMatch(/class="tb-chip[^"]*\bwarn\b[^"]*\bgone\b[^"]*"[^>]*data-a="p0-grape"/);
     // at rest: the spoiled piece is no longer counted, and the apples carry tomorrow's letter
     expect(shelf('done')).toMatch(/Shelf space: 2 of \d+ used/);
     expect(chip(shelf('done'), 'apple')).toContain('>O</i>');

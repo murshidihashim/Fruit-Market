@@ -215,6 +215,8 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  11: PLAN-171 (Grape replaces Blueberry and lasts 4 days; Watermelon lasts 3 days and costs $2 Fresh, $1 Okay; the
+ *  lorries' grape and watermelon numbers swapped).
  *  10: PLAN-169 (no stars: the most cash wins; a filled card or a delivered standing order gives a favour card, with no
  *  daily or hand limit).
  *  9: PLAN-153 (a standing order's highest bid is $3 above the dearest customer card for its fruit).
@@ -225,7 +227,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 10;
+export const DICE_VERSION = 11;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -402,25 +404,26 @@ export const DICE_RULES: DiceSettings = {
   premiumFirst: true,
   premiumCost: 5,
   marketDays: true,
-  orderCeiling: { blueberry: 9, watermelon: 10, apple: 10, mango: 13 },
-  orderStake: { blueberry: 2, watermelon: 3, apple: 3, mango: 4 },
-  orderVp: { blueberry: 2, watermelon: 2, apple: 2, mango: 3 },
+  orderCeiling: { grape: 9, watermelon: 10, apple: 10, mango: 13 },
+  orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
+  orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
   nestEgg: 3,
   charmerStart: 2,
   topUp: 4,
   supplyMult: 1,
-  supplyShift: { blueberry: 1, watermelon: 1, apple: 1, mango: 0 },
-  priceShift: { blueberry: 2, watermelon: 2, apple: 2, mango: 2 },
+  supplyShift: { grape: 1, watermelon: 1, apple: 1, mango: 0 },
+  priceShift: { grape: 2, watermelon: 2, apple: 2, mango: 2 },
   priceTable: {
-    blueberry: { 4: 3, 5: 3, 6: 4 },
+    grape: { 4: 3, 5: 3, 6: 4 },
     watermelon: { 5: 4, 6: 4, 7: 5, 8: 5 },
     apple: { 5: 4, 6: 4, 7: 5, 8: 5 },
     mango: { 10: 6, 11: 7, 12: 7, 13: 8 },
   },
-  guestPay: { blueberry: 7, watermelon: 8, apple: 8, mango: 12 },
+  guestPay: { grape: 7, watermelon: 8, apple: 8, mango: 12 },
   cost: {
-    blueberry: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
-    watermelon: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
+    grape: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
+    // PLAN-171: the watermelon is fragile (3 days), so it is cheap to buy. A milder setting to try: fresh 3, okay 1.
+    watermelon: { fresh: 2, okay: 1, notso: 1, unripe: 2 },
     apple: { fresh: 3, okay: 2, notso: 1, unripe: 3 },
     mango: { fresh: 4, okay: 3, notso: 2, unripe: 4 },
   },
@@ -480,14 +483,14 @@ export const DICE_BEFORE_152 = { pooledOrder: 'fresh' } as const;
 
 /** PLAN-153: what a game sets in `GameConfig.diceRules` to play with the standing orders' highest bids before it
  *  ($5, $6, $6 and $10 a die: at or below what a customer card pays since PLAN-151). For tests and simulations. */
-export const DICE_BEFORE_153 = { orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 } } as const;
+export const DICE_BEFORE_153 = { orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } } as const;
 
 /** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
  *  guests $2 cheaper a die; one customer per stall at every table). For tests and simulations. */
 export const DICE_BEFORE_151 = {
   fewerCustomers: 0,
-  priceShift: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 },
-  guestPay: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 },
+  priceShift: { grape: 0, watermelon: 0, apple: 0, mango: 0 },
+  guestPay: { grape: 5, watermelon: 6, apple: 6, mango: 10 },
 } as const;
 
 /** PLAN-149: what a game sets in `GameConfig.diceRules` to play by the rules before that package's first step (cash
@@ -966,7 +969,7 @@ export function buyCost(s: GameState, p: number, f: FruitId, pos: number): numbe
 }
 
 /** The market's price for a piece today: the printed cost, plus the event's change for every fruit or (rules 18) for
- *  this fruit alone (Blueberry Glut). Never below $1. */
+ *  this fruit alone (Grape Glut). Never below $1. */
 export function marketCost(s: GameState, f: FruitId, pos: number): number {
   const stage = stageAt(f, pos);
   // Dice Market 2.0: the mode's own cost table (a die that has aged at the market costs its freshness's price; the

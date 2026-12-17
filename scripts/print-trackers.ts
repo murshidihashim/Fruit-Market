@@ -20,8 +20,8 @@ const OUT = resolve(process.argv[2] ?? join(ROOT, 'print', 'tracker-test'));
 const FONT = (pkg: string, file: string) => pathToFileURL(join(ROOT, 'node_modules', '@fontsource', pkg, 'files', file)).href;
 
 const INK = '#1f272a', PAPER = '#fffcf5', KRAFT = '#ddd4c6', YEL = '#fec400', SLATE = '#5a6266';
-const LANE: Record<FruitId, string> = { blueberry: '#3558a2', watermelon: '#0e9a58', mango: '#fec400', apple: '#e73c35' };
-const LANES: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+const LANE: Record<FruitId, string> = { grape: '#3558a2', watermelon: '#0e9a58', mango: '#fec400', apple: '#e73c35' };
+const LANES: FruitId[] = ['grape', 'watermelon', 'mango', 'apple'];
 const LETTER: Record<Stage, string> = { unripe: 'G', fresh: 'F', okay: 'O', notso: 'S' };
 const WORD: Record<Stage, string> = { unripe: 'Green', fresh: 'Fresh', okay: 'Okay', notso: 'Soft' };
 const TINT: Record<Stage, string> = { unripe: '#a9dcbd', fresh: '#ffffff', okay: '#fec400', notso: '#f2a7a2' };

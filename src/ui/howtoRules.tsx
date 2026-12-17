@@ -25,7 +25,7 @@ const DAY_TURNS: { verb: string; line: string; pic: () => ComponentChildren; bad
   {
     verb: 'Buy', line: `In turn, poorest stall first: up to ${BASE_BUY} pieces from the Wholesale Market.`,
     pic: () => <KeeperPic avatar={RIVALS[1].avatar} />,
-    badge: () => <span class="ht-turn-b"><Fruit id="apple" size={16} /><Fruit id="watermelon" size={16} /><Fruit id="blueberry" size={16} /></span>,
+    badge: () => <span class="ht-turn-b"><Fruit id="apple" size={16} /><Fruit id="watermelon" size={16} /><Fruit id="grape" size={16} /></span>,
   },
   {
     verb: 'Stock', line: 'Everyone at once, in secret: put the pieces you want to sell in your crate.',
@@ -89,12 +89,12 @@ export function HowToPlay() {
 /** What each fruit is like, for its pop-up (data.ts's notes on the fruit), and what customers usually pay for a Fresh
  *  one (the customer cards are spread round these prices: data.ts, the 36 customers). */
 const FRUIT_NOTE: Record<FruitId, string> = {
-  blueberry: 'Cheap to buy, but it goes off fast: sell it quickly.',
-  watermelon: 'The steady middle, with a spare Fresh day.',
+  grape: 'Cheap and forgiving, with a spare Fresh day.',
+  watermelon: 'Fragile: it goes off fast, so sell it quickly.',
   apple: 'The keeper: four Fresh days. Rarely the best price, rarely a loss.',
   mango: 'Arrives Green and ripens on your shelf, then sells at a premium for one Fresh day.',
 };
-const USUAL_PRICE: Record<FruitId, number> = { blueberry: 5, watermelon: 7, apple: 6, mango: 11 };
+const USUAL_PRICE: Record<FruitId, number> = { grape: 5, watermelon: 7, apple: 6, mango: 11 };
 
 /** A fruit's card in a pop-up: what it is like, what it costs at the Wholesale Market at each freshness, how long it
  *  keeps, and what customers usually pay. */
@@ -161,7 +161,7 @@ export function Freshness() {
   const longest = Math.max(...LANES.map(firstBox));
   return (
     <>
-      <p>There are 4 fruits in the game: blueberry, watermelon, mango and apple.</p>
+      <p>There are 4 fruits in the game: grape, watermelon, mango and apple.</p>
       <p>Every night all fruit ages one step: <b>Fresh</b>, then <b>Okay</b>, then <b>Soft</b>, then it spoils.</p>
       <div class="ht-mkt-v">
         <div class="ht-mkt-v-h">

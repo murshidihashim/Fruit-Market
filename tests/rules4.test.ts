@@ -27,7 +27,7 @@ function duel(extra: Partial<GameConfig> = {}): GameState {
   s = structuredClone(s);
   s.firstMarket = [{ id: 900, name: 'Tester', wants: [{ fruit: 'apple', qty: 3, max: 8 }], original: [{ fruit: 'apple', qty: 3, max: 8 }] }];
   s.secondMarket = [];
-  for (const pl of s.players) { pl.trait = null; pl.stock = { blueberry: [0, 0, 0], watermelon: [0, 0, 0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0, 0] }; }
+  for (const pl of s.players) { pl.trait = null; pl.stock = { grape: [0, 0, 0], watermelon: [0, 0, 0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0, 0] }; }
   return s;
 }
 const fresh = (f: FruitId) => FRUIT[f].ripe.length - 1;
@@ -36,13 +36,14 @@ describe('printed supply and demand', () => {
   it('lorry cards print what they deliver for 2 to 6 stalls (rules 11: 20 unique cards)', () => {
     expect(FARMER_CARDS).toHaveLength(20);
     expect(new Set(FARMER_CARDS.map((c) => c.name)).size).toBe(20);
-    const bonanza = FARMER_CARDS.find((c) => c.name === 'Blueberry Lorry')!;
-    const row = (shops: number) => (['blueberry', 'watermelon', 'apple', 'mango'] as FruitId[]).map((f) => printedSupply(bonanza, f, shops));
+    const bonanza = FARMER_CARDS.find((c) => c.name === 'Grape Lorry')!;
+    const row = (shops: number) => (['grape', 'watermelon', 'apple', 'mango'] as FruitId[]).map((f) => printedSupply(bonanza, f, shops));
+    // rules 21 (PLAN-171): the Grape Lorry is the old Watermelon Lorry with its grape and watermelon amounts swapped
     expect(row(2)).toEqual([4, 1, 1, 1]);
-    expect(row(3)).toEqual([6, 2, 1, 1]);
-    expect(row(4)).toEqual([8, 3, 2, 1]);
+    expect(row(3)).toEqual([6, 2, 2, 1]);
+    expect(row(4)).toEqual([8, 3, 2, 2]);
     expect(row(5)).toEqual([10, 3, 3, 2]);
-    expect(row(6)).toEqual([13, 4, 3, 2]);
+    expect(row(6)).toEqual([13, 4, 3, 3]);
     const rush = FARMER_CARDS.find((c) => c.name === 'Mango Lorry')!;
     expect(printedSupply(rush, 'mango', 4)).toBe(9);
   });
@@ -68,7 +69,7 @@ describe('printed supply and demand', () => {
   });
 
   it('every fruit loses $1 when okay and $2 when not so', () => {
-    for (const f of ['blueberry', 'watermelon', 'apple', 'mango'] as FruitId[]) {
+    for (const f of ['grape', 'watermelon', 'apple', 'mango'] as FruitId[]) {
       FRUIT[f].ripe.forEach((st, i) => expect(FRUIT[f].drop[i]).toBe(st === 'fresh' ? 0 : st === 'okay' ? 1 : 2));
     }
   });
@@ -248,8 +249,8 @@ describe('options', () => {
 describe('rules version 9', () => {
   it('keeps daily boards for each rules and computer-player version apart', () => {
     // Rules 20 (PLAN-108): rules 19 to 20 and computer players 6 to 7 (no jam value), so a new Daily board.
-    expect(RULES_VERSION).toBe(20);
-    // PLAN-117: computer players 7 to 8 (the Daily's rivals all at Normal), so a new Daily board again.
-    expect(dailyBoardKey('2026-11-01')).toBe('daily:2026-11-01:r20:a8');
+    expect(RULES_VERSION).toBe(21); // rules 21 (PLAN-171): grape for blueberry, the two lives swapped; computer players 9 (new Daily boards)
+    // PLAN-117: computer players 7 to 8 (the Daily's rivals all at Normal), so a new Daily board again; PLAN-171: 9.
+    expect(dailyBoardKey('2026-11-01')).toBe('daily:2026-11-01:r21:a9');
   });
 });

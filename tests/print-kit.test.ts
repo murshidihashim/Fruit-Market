@@ -255,16 +255,16 @@ describe('print kit: for someone who holds the earlier printing (the update pack
     expect(fixes.map((f) => f.deck)).toEqual(['Customers', 'Customers', 'Customers', 'Lorries', 'Lorries', 'Events']);
     (['Mei Ling', 'Kumar', 'Hafiz'] as const).forEach((key, i) => {
       const n = CUSTOMER_CARDS.findIndex((c) => c.name === key);
-      const max = CUSTOMER_CARDS[n].wants.find((w) => w.fruit === 'blueberry')!.max;
+      const max = CUSTOMER_CARDS[n].wants.find((w) => w.fruit === 'grape')!.max;
       expect(fixes[i].card).toBe(`No ${String(n + 1).padStart(2, '0')} · ${lookOf(key).title}`);
       expect(fixes[i].fix).toContain(`$${max} `);
     });
     const table = (name: string) => FARMER_CARDS.find((c) => c.name === name)!.table;
     expect(fixes[3].card).toContain('Summer Run');
-    expect(fixes[3].fix).toContain(`5 stalls: ${table('Berries and Melons')[5].apple}. At 6 stalls: ${table('Berries and Melons')[6].apple} `);
+    expect(fixes[3].fix).toContain(`5 stalls: ${table('Grapes and Melons')[5].apple}. At 6 stalls: ${table('Grapes and Melons')[6].apple} `);
     expect(fixes[4].fix).toContain(`3 stalls: ${table('Short Load')[3].watermelon} `);
     const glut = EVENT_CARDS.find((e) => e.id === 'glut')!;
     expect(fixes[5].card).toBe(glut.title);
-    expect(fixes[5].fix).toContain(`$${-glut.costFruit!.blueberry!} less`);
+    expect(fixes[5].fix).toContain(`$${-glut.costFruit!.grape!} less`);
   });
 });

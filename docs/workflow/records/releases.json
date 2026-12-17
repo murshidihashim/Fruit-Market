@@ -1177,7 +1177,7 @@
     },
     {
       "version": "1.53.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-169",
         "PLAN-170"
@@ -1185,6 +1185,21 @@
       "notes": [
         "No more stars in the Dice Market: the richest stall wins, and every order you fill gives you a favour card",
         "Clearer rush: every stall that sells shows SOLD, and each customer ends with +1 Favour Card or No Favour Card"
+      ],
+      "date": "2026-12-17",
+      "commit": "9f410f6",
+      "tagged": true
+    },
+    {
+      "version": "1.54.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-171"
+      ],
+      "notes": [
+        "Grapes replace blueberries: cheap and forgiving, they last 4 days",
+        "Watermelons now last 3 days, and in the Dice Market they cost less to buy",
+        "An opened customer card now simply says how many dice it wants"
       ]
     }
   ]

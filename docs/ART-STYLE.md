@@ -18,7 +18,7 @@ One palette, named by role. Nothing outside it (a check will fail on a stray col
 | Ink | `#2b2438` | Every outline, text on light, the pixel outline |
 | Mat | `#fbf3e1` | Play surfaces and cards (the board mat) |
 | Paper | `#fffdf7` | Slots, inner cards, input fields |
-| Lane: blueberry | `#dfe3fa` | Blueberry track and token tile |
+| Lane: grape | `#f0e2f9` | Grape track and token tile |
 | Lane: watermelon | `#fbdcdd` | Watermelon track and token tile |
 | Lane: apple | `#f9e0d6` | Apple track and token tile |
 | Lane: mango | `#fbecc4` | Mango track and token tile |

@@ -24,8 +24,8 @@ const OUT = resolve(process.argv[2] ?? join(ROOT, 'print', 'table'));
 const FONT = (pkg: string, file: string) => pathToFileURL(join(ROOT, 'node_modules', '@fontsource', pkg, 'files', file)).href;
 
 const INK = '#1f272a', PAPER = '#fffcf5', KRAFT = '#ddd4c6', YEL = '#fec400', SLATE = '#5a6266';
-const LANE: Record<FruitId, string> = { blueberry: '#3558a2', watermelon: '#0e9a58', mango: '#fec400', apple: '#e73c35' };
-const LANES: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+const LANE: Record<FruitId, string> = { grape: '#3558a2', watermelon: '#0e9a58', mango: '#fec400', apple: '#e73c35' };
+const LANES: FruitId[] = ['grape', 'watermelon', 'mango', 'apple'];
 const LETTER: Record<Stage, string> = { unripe: 'G', fresh: 'F', okay: 'O', notso: 'S' };
 /** Green boxes at the fresh end of a lane: a fruit a lorry brings green has as many as it needs nights to ripen (only the mango). */
 const GREEN = Object.fromEntries(LANES.map((f) => [f, deliveredGreen(f) ? FRUIT[f].unripeSlots : 0])) as Record<FruitId, number>;
@@ -43,9 +43,9 @@ const ORDER_SIZES = (() => {
 /** The customers who pay more under Fixed prices: any fruit on the card pays at least the bonus over its fixed price. */
 const GENEROUS = CUSTOMER_CARDS.flatMap((c, i) => (c.wants.some((w) => w.max >= STREET_PRICE[w.fruit] + GENEROUS_BONUS) ? [i + 1] : []));
 const HAWKER = EVENT_CARDS.find((e) => e.hawker)?.hawker;
-const BLUEBERRY_BARGAIN = CUSTOMER_CARDS.find((c) => c.name === 'Hafiz')?.wants[0].max;
+const GRAPE_BARGAIN = CUSTOMER_CARDS.find((c) => c.name === 'Hafiz')?.wants[0].max;
 const FAVOUR_COPIES = FAVOUR_DECK.length / new Set(FAVOUR_DECK).size;
-if (HAWKER === undefined || BLUEBERRY_BARGAIN === undefined) throw new Error('The guidebook needs the night hawker\'s price and the Bargain blueberry price from the game data');
+if (HAWKER === undefined || GRAPE_BARGAIN === undefined) throw new Error('The guidebook needs the night hawker\'s price and the Bargain grape price from the game data');
 /** The fonts of the boards (BASE_CSS). */
 const BOARD_FONTS = ['500 10px Archivo', '600 10px Archivo', '800 10px Archivo', '400 10px "Archivo Black"'];
 /** A lane's boxes, oldest on the left: the ripe stages, then any green boxes. */
@@ -102,7 +102,7 @@ td { padding: 1.3mm 2mm; border-bottom: 0.25mm solid ${INK}; vertical-align: top
 
 function guideHtml(): string {
   const money = (n: number) => `$${n}`;
-  const evRows = EVENT_CARDS.map((e) => `<tr><td><b>${esc(e.title)}</b></td><td>${esc(e.text)}${e.maxPrice ? ` Blueberry ${money(e.maxPrice.blueberry)}, watermelon ${money(e.maxPrice.watermelon)}, apple ${money(e.maxPrice.apple)}, mango ${money(e.maxPrice.mango)}.` : ''}</td></tr>`).join('');
+  const evRows = EVENT_CARDS.map((e) => `<tr><td><b>${esc(e.title)}</b></td><td>${esc(e.text)}${e.maxPrice ? ` Grape ${money(e.maxPrice.grape)}, watermelon ${money(e.maxPrice.watermelon)}, apple ${money(e.maxPrice.apple)}, mango ${money(e.maxPrice.mango)}.` : ''}</td></tr>`).join('');
   const guests = EVENT_CARDS.filter((e) => e.extra).map((e) => `<tr><td><b>The ${esc(e.extra!.name)}</b></td><td>${esc(e.title)}</td><td>${e.extra!.wants.map((w) => `${w.qty} ${(w.qty === 1 ? FRUIT[w.fruit].name : FRUIT[w.fruit].plural).toLowerCase()} at ${money(w.max)}`).join(', ')}</td></tr>`).join('');
   const WHEN: Record<string, string> = { evening: 'Evening', buy: 'Your buying turn', tie: 'After prices flip' };
   const favRows = Object.values(FAVOURS).map((f) => `<tr><td><b>${esc(f.title)}</b></td><td>${WHEN[f.when] ?? f.when}</td><td>${esc(f.text.replace(/^Play (in the evening|on your buying turn|while pricing): /, '').replace(/^./, (c) => c.toUpperCase()))}</td></tr>`).join('');
@@ -140,7 +140,7 @@ function guideHtml(): string {
   <p><b>What a stall buys is seen while it buys.</b> After buying it goes behind the shutter with the rest of the shelf: you need not say what you bought, and nobody may ask.</p>
   <p><b>Favoured Trade is played after prices flip</b>, by a stall with a tied price, in the open.</p>
   <p><b>Days 1 and 2 have no mango customers</b>, and Mango Craze is never Day 2's event.</p>
-  <p><b>Numbers.</b> A green mango costs $${FRUIT.mango.cost.unripe}. Upgrades cost ${Object.values(UPGRADES).map((u) => `${u.title} $${u.cost}`).join(', ')}. Nest Egg starts with $${START_CASH + NEST_EGG_BONUS}. One favour deck of ${FAVOUR_DECK.length} at every table size. The three Bargain blueberry customers pay $${BLUEBERRY_BARGAIN}.</p>
+  <p><b>Numbers.</b> A green mango costs $${FRUIT.mango.cost.unripe}. Upgrades cost ${Object.values(UPGRADES).map((u) => `${u.title} $${u.cost}`).join(', ')}. Nest Egg starts with $${START_CASH + NEST_EGG_BONUS}. One favour deck of ${FAVOUR_DECK.length} at every table size. The three Bargain grape customers pay $${GRAPE_BARGAIN}.</p>
   <p><b>Rulings.</b> A guest joins a full row. The final tie after cash and fruit sold is a shared win. On Day 3 Priority goes ahead of Nest Egg. A Juice Bar's $${JUICE_TIP} is for customers and guests only. A Premium Display never raises a guest's price.</p>
 </div>
 
@@ -241,7 +241,7 @@ function guideHtml(): string {
 
 <h2>Event cards (${EVENT_CARDS.length})</h2>
 <table><tr><th>Event</th><th>What it does today</th></tr>${evRows}</table>
-<p class="tiny">On the card, a price has a small badge beside it: a crate of fruit for a price at the Wholesale Market, a customer's face for what customers pay. A card has room for two boxes, so Blueberry Glut shows its two prices and leaves its extra blueberries to its words. A card that brings a guest only names it; the guest's own card says what it wants. "Customers pay $1 more" raises every customer's top price. A Heatwave night slides every piece two boxes. After a Monsoon Downpour nothing slides at all. The Health Inspector charges for the Soft pieces on your sheet before anyone buys: count them yourself, behind your shutter, and pay.</p>
+<p class="tiny">On the card, a price has a small badge beside it: a crate of fruit for a price at the Wholesale Market, a customer's face for what customers pay. A card has room for two boxes, so Grape Glut shows its two prices and leaves its extra grapes to its words. A card that brings a guest only names it; the guest's own card says what it wants. "Customers pay $1 more" raises every customer's top price. A Heatwave night slides every piece two boxes. After a Monsoon Downpour nothing slides at all. The Health Inspector charges for the Soft pieces on your sheet before anyone buys: count them yourself, behind your shutter, and pay.</p>
 
 <h2>Favour cards</h2>
 <p>You earn a favour card by serving a customer's whole remaining order by yourself. Keep favour cards face down in front of you, so everyone can count them. Hold up to ${FAVOUR_HAND_LIMIT} (the Charmer ${FAVOUR_HAND_LIMIT + 1}). A played card goes to a discard pile; shuffle the pile into a new deck when the deck runs out.</p>
@@ -274,7 +274,7 @@ function guideHtml(): string {
 <h3>Other ways to play</h3>
 <table><tr><th>Option</th><th>What changes</th></tr>
 <tr><td><b>Basic game</b></td><td>No shopkeepers, favour cards, upgrades or standing orders: just buying, stocking and the bell. Good for a first game.</td></tr>
-<tr><td><b>Fixed prices (beginner)</b></td><td>Ignore the prices on the cards. Every customer pays the same top price for a Fresh piece: blueberry $${STREET_PRICE.blueberry}, watermelon $${STREET_PRICE.watermelon}, apple $${STREET_PRICE.apple}, mango $${STREET_PRICE.mango}. Generous customers pay $${GENEROUS_BONUS} more: numbers ${list(GENEROUS)}.</td></tr>
+<tr><td><b>Fixed prices (beginner)</b></td><td>Ignore the prices on the cards. Every customer pays the same top price for a Fresh piece: grape $${STREET_PRICE.grape}, watermelon $${STREET_PRICE.watermelon}, apple $${STREET_PRICE.apple}, mango $${STREET_PRICE.mango}. Generous customers pay $${GENEROUS_BONUS} more: numbers ${list(GENEROUS)}.</td></tr>
 <tr><td><b>No Market Days</b></td><td>No standing orders. Upgrades are still built on the evenings after days ${MARKET_DAYS}.</td></tr></table>
 <p class="oneline"><b>The day on one line.</b> Morning: event, top-up for a stall out of cash, lorry, tomorrow's lorry and tomorrow's customers, standing-order bids on a Market Day · Buying: poorest first, up to 4 · Stocking: fill the crate behind the shutter, set the crate count · The bell: write one price per fruit, step the shutters back together, Favoured Trade for a tied price · The rush: cheapest stall first, oldest fresh-enough piece, served-alone chips · Evening: everyone at once, favour cards, upgrades, lights out · Night: everything moves one box toward Soft.</p>
 <p class="tiny">These tabletop rules are rules version ${RULES_VERSION}, the same rules the Fruit Market app plays by. The table pieces (the two-panel board, the crate band in front of the shelf, the price boxes, the crate count and cash track on the counter, the shutter's two lines and the bid card) are how those rules are run by hand.</p>

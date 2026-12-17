@@ -92,7 +92,7 @@ describe('Dice Market 2.0: what the table lays out from the Offer step to the en
 
   it('the market keeps a row of cells for every two numbers its fullest tray holds', () => {
     const s = structuredClone(offer);
-    s.market = { blueberry: [0, 0, 0], watermelon: [0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0] };
+    s.market = { grape: [0, 0, 0], watermelon: [0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0] };
     expect(diceMarketRows(s)).toBe(1);
     s.market.apple = [1, 0, 2, 0, 4, 3];
     expect(diceMarketRows(s)).toBe(2);
@@ -303,7 +303,7 @@ describe('Dice Market 2.0: the end of the game', () => {
 
 // ---------- PLAN-145: hidden racks, and one price for each fruit ----------
 
-/** The same game with every rival's dice that stand on no customer swapped for as many Soft blueberries: what `keep`
+/** The same game with every rival's dice that stand on no customer swapped for as many Soft grapes: what `keep`
  *  may see of the table must not change. */
 function scrambled(s: GameState, keep: number): { s: GameState; moved: number } {
   const x = structuredClone(s);
@@ -313,7 +313,7 @@ function scrambled(s: GameState, keep: number): { s: GameState; moved: number } 
     const free = freeDice(x, i);
     let n = 0;
     for (const f of FRUITS) free[f].forEach((k, pos) => { n += k; pl.stock[f][pos] -= k; });
-    pl.stock.blueberry[0] += n;
+    pl.stock.grape[0] += n;
     moved += n;
   });
   return { s: x, moved };
@@ -325,7 +325,7 @@ const stallsHtml = (view: GameState, viewer: number) => {
   setDiceMode(false);
   return html;
 };
-const FACE = /data-a="rack-(blueberry|watermelon|apple|mango)-/;
+const FACE = /data-a="rack-(grape|watermelon|apple|mango)-/;
 
 describe('PLAN-145: a rival\'s rack is hidden', () => {
   it('a hidden rack says how many dice it holds, and nothing else', () => {
@@ -393,7 +393,7 @@ describe('PLAN-145: a rival\'s rack is hidden', () => {
 describe('PLAN-145: one price for each fruit', () => {
   it('the words: dice by kind and prices by fruit, in the fruits\' order', () => {
     expect(diceByFruit([{ fruit: 'mango', pos: 2 }, { fruit: 'apple', pos: 3 }, { fruit: 'apple', pos: 1 }])).toBe('2 apples + 1 mango');
-    expect(diceByFruit([{ fruit: 'blueberry', pos: 0 }])).toBe('1 blueberry');
+    expect(diceByFruit([{ fruit: 'grape', pos: 0 }])).toBe('1 grape');
     expect(unitWords({ mango: 7, apple: 4 })).toBe('apple $4, mango $7');
   });
 
