@@ -4413,7 +4413,7 @@
         "evidence": "Owner, 2026-12-16 (quoted in PLAN-169). Publishing not yet asked.",
         "date": "2026-12-16"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-169",
       "reviewTrigger": "The owner plays a game; publishing; real players' match records.",
       "reports": [
@@ -4438,7 +4438,7 @@
         "evidence": "Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes). Publishing approved with PLAN-169: Owner, 2026-12-17: \"approve both, thanks\" (after \"Both can go out together in one release\": the no-stars rule, PLAN-169, and PLAN-170).",
         "date": "2026-12-17"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-170",
       "reviewTrigger": "The owner's answer to the plan; the owner's play.",
       "reports": [
@@ -6456,6 +6456,10 @@
     {
       "at": "2026-12-17 15:00",
       "text": "Publishing approved for PLAN-169 and PLAN-170 together. Owner, 2026-12-17: \"approve both, thanks\" (after \"Both can go out together in one release\": the no-stars rule, PLAN-169, and PLAN-170). Release 1.53.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-17 15:39",
+      "text": "Release 1.53.0 published (PLAN-169, PLAN-170; DEC-177, DEC-178): PR #65 merged as 9f410f6 after CI passed (checks incl. browser suite and speed budget; Android build), Deploy LIVE game run 78 success (verify, deploy, smoke test), tagged v1.53.0. Live checked: serves 1.53.0, 'No Favour Card' and 'Too pricey' in the game, the Dice home says 'Most cash wins', no page errors. Owner's phone NOT RUN."
     }
   ]
 }

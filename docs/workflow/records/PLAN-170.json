@@ -51,7 +51,7 @@
     "evidence": "Owner, 2026-12-17: \"yes, approve plan 170\" (after the full list of what it includes and excludes).",
     "date": "2026-12-17"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/sleepy-johnson-0cqncf (on release 1.52.1 with PLAN-169)",
   "reports": [
     "REP-199",
