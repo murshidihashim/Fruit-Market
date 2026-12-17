@@ -59,7 +59,7 @@
     "evidence": "Owner, 2026-12-17, the build spec \"Fruit Market – Dice Market rule change: Grape replaces Blueberry, Watermelon gets shorter life\" (rename Blueberry to Grape everywhere; grape 4 days, watermelon 3 days; Dice Market watermelon cost fresh 2 / okay 1; swap the grape and watermelon numbers on every lorry; events, guests and standing orders name grape; dice faces; computers read the data; bump DICE_VERSION and RULES_VERSION; then AI-only simulations at 2 to 6 stalls). Answers the same day: \"Both games (Recommended)\" (Classic and Dice Market), \"By what they bring (Recommended)\" (lorry names), \"Wait for grape\" (the card-strip fix ships with this).",
     "date": "2026-12-17"
   },
-  "delivery": "implemented",
+  "delivery": "released",
   "build": "branch claude/release-153-published-179749325314807 (on release 1.53.0)",
   "reports": [
     "REP-202"
@@ -83,5 +83,5 @@
     "Grapes replace blueberries: cheap and forgiving, they last 4 days",
     "Watermelons now last 3 days, and in the Dice Market they cost less to buy"
   ],
-  "release": "unreleased"
+  "release": "1.54.0"
 }

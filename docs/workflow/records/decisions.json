@@ -4465,7 +4465,7 @@
         "evidence": "Owner, 2026-12-17, the build spec \"Fruit Market – Dice Market rule change: Grape replaces Blueberry, Watermelon gets shorter life\" (rename Blueberry to Grape everywhere; grape 4 days, watermelon 3 days; Dice Market watermelon cost fresh 2 / okay 1; swap the grape and watermelon numbers on every lorry; events, guests and standing orders name grape; dice faces; computers read the data; bump DICE_VERSION and RULES_VERSION; then AI-only simulations at 2 to 6 stalls). Answers the same day: \"Both games (Recommended)\" (Classic and Dice Market), \"By what they bring (Recommended)\" (lorry names), \"Wait for grape\" (the card-strip fix ships with this).",
         "date": "2026-12-17"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-171",
       "reviewTrigger": "Real match records after release (npm run matches): watermelon spoilage and profit against the apple; the owner's play.",
       "reports": [
@@ -6493,6 +6493,10 @@
     {
       "at": "2026-12-17 18:45",
       "text": "Publishing approved for PLAN-171 (DEC-179) with the customer-card strip fix. Owner, 2026-12-17: \"push it live, just push the dice version first if it will be faster that way\" (both games share the fruit, so they go out together). Release 1.54.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-17 19:24",
+      "text": "Release 1.54.0 published (PLAN-171; DEC-179): PR #66 merged as c9cb975 after CI passed (checks incl. browser suite and speed budget; Android build), Deploy LIVE game run 79 success (verify, deploy, smoke test), tagged v1.54.0. Live checked: serves 1.54.0, the game code names Grape and no Blueberry, no page errors. Owner's phone NOT RUN."
     }
   ]
 }
