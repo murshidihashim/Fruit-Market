@@ -7,7 +7,7 @@
 // sale went), and how the game ended. A game played on one phone also carries its trail: each person's moves with the
 // time each took. Part 2 (PLAN-134), only for a player who said yes: a random player number, the session and progress.
 import {
-  CHARACTER_TRAIT, CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUITS, ORDER_CARDS, TRAITS, UPGRADES, FAVOURS,
+  ALL_EVENT_CARDS, CHARACTER_TRAIT, CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, FARMER_CARDS, FRUITS, ORDER_CARDS, TRAITS, UPGRADES, FAVOURS,
   type FruitId,
 } from '../engine/data';
 import { diceOn, fruitAskOf, ranking, starsOf, starsOn, type Action, type GameConfig, type GameState } from '../engine/game';
@@ -61,9 +61,9 @@ export interface MatchRecord {
 // ---------- the game's own words: the only strings a record may hold ----------
 
 const FRUIT = new Set<string>(FRUITS);
-const EVENTS = new Set<string>(EVENT_CARDS.map((e) => e.id));
+const EVENTS = new Set<string>(ALL_EVENT_CARDS.map((e) => e.id));
 const LORRIES = new Set<string>(FARMER_CARDS.map((c) => c.name));
-const CUSTOMERS = new Set<string>([...CUSTOMER_CARDS.map((c) => c.name), ...DICE_CUSTOMER_CARDS.map((c) => c.name), ...EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra.name] : [])), ...ORDER_CARDS.map((c) => c.name)]);
+const CUSTOMERS = new Set<string>([...CUSTOMER_CARDS.map((c) => c.name), ...DICE_CUSTOMER_CARDS.map((c) => c.name), ...ALL_EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra.name] : [])), ...ORDER_CARDS.map((c) => c.name)]);
 const PERKS = new Set<string>(Object.keys(TRAITS));
 const UPS = new Set<string>(Object.keys(UPGRADES));
 const FAVS = new Set<string>(Object.keys(FAVOURS));

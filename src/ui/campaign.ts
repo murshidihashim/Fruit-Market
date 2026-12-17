@@ -4,7 +4,8 @@
 // rivals' habits); the rules do not change. Each stage has three stars: one for its clear goal and two optional goals,
 // all read from the finished game's own record (history, log, offers). A stage has a short moment before and after
 // with the real character, customer, order and event art. No screen code here.
-import { EVENT_CARDS, ORDER_CARDS, RIVALS, lookOf, prefOf, type FruitId } from '../engine/data';
+import { shownEvent } from './diceWords';
+import { ORDER_CARDS, RIVALS, lookOf, prefOf, type FruitId } from '../engine/data';
 import { count, winners, type GameState, type Level, type LineResult, type StageSetup } from '../engine/game';
 
 /** A picture from the game's own art: an event card, a customer card, a standing order's client or a shopkeeper. */
@@ -496,7 +497,7 @@ export const masteryStars = (k: keyof typeof MASTERY_STAGES): string[] => MASTER
 
 /** The words that name a stage's picture (for screen readers). */
 export function picName(p: StagePic): string {
-  if (p.kind === 'event') return EVENT_CARDS.find((e) => e.id === p.id)?.title ?? p.id;
+  if (p.kind === 'event') return shownEvent(p.id)?.title ?? p.id;
   if (p.kind === 'order') return ORDER_CARDS.find((o) => o.name === p.id)?.title ?? p.id;
   if (p.kind === 'keeper') return RIVALS.find((r) => r.avatar === p.id)?.name ?? p.id;
   return lookOf(p.id).title;

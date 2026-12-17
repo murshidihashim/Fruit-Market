@@ -271,7 +271,13 @@ export const PREF_INFO: Record<Pref, { title: string; short: string; text: strin
 export type EventId =
   | 'festival' | 'glut' | 'heatwave' | 'blight' | 'mangoCraze' | 'superfood' | 'goodHarvest'
   | 'badHarvest' | 'priceHike' | 'priceControls' | 'inspector' | 'strike' | 'hotel'
-  | 'touristBus' | 'monsoon' | 'durian' | 'kenduri' | 'mangoWindfall' | 'pasarMalam' | 'bakeOff';
+  | 'touristBus' | 'monsoon' | 'durian' | 'kenduri' | 'mangoWindfall' | 'pasarMalam' | 'bakeOff'
+  // PLAN-173: the Dice Market's 20 further cards (DICE_EVENT_CARDS).
+  | 'juiceStall' | 'grapeSale' | 'grapeShortage' | 'grapeSupermarket'
+  | 'melonClearance' | 'picnicCancelled' | 'poorMelonHarvest' | 'melonFreight'
+  | 'pieStall' | 'appleSale' | 'appleImports' | 'appleFreight'
+  | 'hotelDessert' | 'mangoSale' | 'mangoSlump' | 'mangoExport'
+  | 'quietMarket' | 'wholesaleSale' | 'resortPlatter' | 'restaurantOrder';
 
 export interface EventCard {
   id: EventId;
@@ -311,6 +317,17 @@ export interface EventCard {
   flavour?: string;
   /** Pasar Malam: after the rush a hawker buys 1 of each fruit left in each stall's crate at this price, any freshness. */
   hawker?: number;
+  // PLAN-173 (Dice Market deck of 40): the existing lorry, crowd and draw effects, applied to one fruit or one table size.
+  /** The printed load of these fruits is halved today (round up), as Bad Harvest does for every fruit. */
+  halveFruit?: FruitId[];
+  /** Fewer of one fruit in today's delivery, per 3 stalls (round up); a fruit the lorry carries still brings at least 1. */
+  supplyLess?: Partial<Record<FruitId, number>>;
+  /** Extra of one fruit in today's delivery, per 4 stalls (round up), as Good Harvest does for every fruit. */
+  supplyFour?: Partial<Record<FruitId, number>>;
+  /** The walk-in change at each table size (stalls -> change), in place of `walkIns`' scaling per 3 stalls. */
+  walkInTable?: Partial<Record<number, number>>;
+  /** The days this card may be the event (first, last); drawn on another day, it goes under the deck and another is drawn. */
+  days?: [number, number];
 }
 
 export const EVENT_CARDS: EventCard[] = [
@@ -347,6 +364,67 @@ export const EVENT_CARDS: EventCard[] = [
     extra: { name: 'Bakery', wants: [{ fruit: 'apple', qty: 2, max: 7, fixed: true }] },
     text: 'Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or Okay, top price $7.' },
 ];
+
+/**
+ * PLAN-173: the Dice Market's 20 further event cards. With the 20 above (some revised for the mode: engine
+ * `DICE_EVENT_REVISIONS`) they make its deck of 40, six for each fruit and sixteen for the whole market. They use only
+ * the effects the first 20 use. A deck holds indexes into ALL_EVENT_CARDS, whose first 20 are EVENT_CARDS.
+ */
+export const DICE_EVENT_CARDS: EventCard[] = [
+  // Grape
+  { id: 'juiceStall', title: 'Juice Stall Order', icon: '🧃',
+    extra: { name: 'Juice Stall', pref: 'bargain', wants: [{ fruit: 'grape', qty: 3, max: 7, fixed: true }] },
+    text: 'Guest: the Juice Stall wants 3 grapes, any ripe die (Fresh, Okay or Soft), and pays up to $7 for each.' },
+  { id: 'grapeSale', title: 'Grape Wholesaler Sale', icon: '🏷️', costFruit: { grape: -1 },
+    text: 'A grape costs $1 less to buy at the Wholesale Market (never below $1).' },
+  { id: 'grapeShortage', title: 'Grape Shortage', icon: '🥀', supplyLess: { grape: 1 }, price: { grape: 1 },
+    text: 'The lorry brings 1 grape fewer for every 3 stalls (round up), but at least 1 if its card carries grapes. Customers pay $1 more for each grape.' },
+  { id: 'grapeSupermarket', title: 'Supermarket Grape Sale', icon: '🛒', price: { grape: -1 },
+    text: 'Customers pay $1 less for each grape (never below $1).' },
+  // Watermelon
+  { id: 'melonClearance', title: 'Melon Clearance', icon: '🍉', supplyFour: { watermelon: 1 }, costFruit: { watermelon: -1 },
+    text: 'The lorry brings 1 extra watermelon for every 4 stalls (round up). A watermelon costs $1 less to buy (never below $1).' },
+  { id: 'picnicCancelled', title: 'Picnic Cancelled', icon: '⛱️', price: { watermelon: -1 },
+    text: 'Customers pay $1 less for each watermelon (never below $1).' },
+  { id: 'poorMelonHarvest', title: 'Poor Melon Harvest', icon: '🥵', halveFruit: ['watermelon'], price: { watermelon: 1 },
+    text: 'The lorry brings half the watermelons on its card (round up). Customers pay $1 more for each watermelon.' },
+  { id: 'melonFreight', title: 'Melon Freight Costs', icon: '⛽', costFruit: { watermelon: 1 },
+    text: 'A watermelon costs $1 more to buy at the Wholesale Market.' },
+  // Apple
+  { id: 'pieStall', title: 'Pie Stall Order', icon: '🥧',
+    extra: { name: 'Pie Stall', pref: 'bargain', wants: [{ fruit: 'apple', qty: 2, max: 8, fixed: true }] },
+    text: 'Guest: the Pie Stall wants 2 apples, any ripe die (Fresh, Okay or Soft), and pays up to $8 for each.' },
+  { id: 'appleSale', title: 'Apple Wholesaler Sale', icon: '🏷️', costFruit: { apple: -1 },
+    text: 'An apple costs $1 less to buy at the Wholesale Market (never below $1).' },
+  { id: 'appleImports', title: 'Apple Imports', icon: '🚢', supplyEach: { apple: 1 }, price: { apple: -1 },
+    text: 'The lorry brings 1 extra apple for every 2 stalls (round up). Customers pay $1 less for each apple (never below $1).' },
+  { id: 'appleFreight', title: 'Apple Freight Costs', icon: '⛽', costFruit: { apple: 1 },
+    text: 'An apple costs $1 more to buy at the Wholesale Market.' },
+  // Mango
+  { id: 'hotelDessert', title: 'Hotel Dessert Order', icon: '🍨', days: [3, 99],
+    extra: { name: 'Pastry Chef', wants: [{ fruit: 'mango', qty: 2, max: 12, fixed: true }] },
+    text: 'Guest: the hotel\'s Pastry Chef wants 2 mangoes, Fresh or Okay, and pays up to $12 for each. Only from Day 3.' },
+  { id: 'mangoSale', title: 'Mango Grower Sale', icon: '🏷️', costFruit: { mango: -1 }, days: [2, 5],
+    text: 'A mango costs $1 less to buy at the Wholesale Market (never below $1). Only on Days 2 to 5.' },
+  { id: 'mangoSlump', title: 'Mango Demand Slump', icon: '📉', price: { mango: -2 }, days: [3, 99],
+    text: 'Customers pay $2 less for each mango (never below $1). Only from Day 3.' },
+  { id: 'mangoExport', title: 'Mango Export Rush', icon: '✈️', halveFruit: ['mango'], days: [2, 5],
+    text: 'The lorry brings half the mangoes on its card (round up). Only on Days 2 to 5.' },
+  // The whole market
+  { id: 'quietMarket', title: 'Quiet Market', icon: '🍃', walkInTable: { 2: -1, 3: -1, 4: -1, 5: -1, 6: -1 },
+    text: 'Remove 1 walk-in.' },
+  { id: 'wholesaleSale', title: 'Wholesale Market Sale', icon: '🏪', cost: -1,
+    text: 'Every die at the Wholesale Market costs $1 less (never below $1).' },
+  { id: 'resortPlatter', title: 'Resort Fruit Platter', icon: '🏝️', days: [3, 99],
+    extra: { name: 'Resort Chef', wants: [{ fruit: 'grape', qty: 1, max: 7, fixed: true }, { fruit: 'watermelon', qty: 1, max: 8, fixed: true }, { fruit: 'mango', qty: 1, max: 12, fixed: true }] },
+    text: 'Guest: the Resort Chef wants 1 grape ($7), 1 watermelon ($8) and 1 mango ($12), Fresh or Okay. Only from Day 3.' },
+  { id: 'restaurantOrder', title: 'Restaurant Fruit Order', icon: '🍽️', days: [3, 99],
+    extra: { name: 'Restaurant', wants: [{ fruit: 'apple', qty: 1, max: 8, fixed: true }, { fruit: 'mango', qty: 1, max: 12, fixed: true }] },
+    text: 'Guest: the Restaurant wants 1 apple ($8) and 1 mango ($12), Fresh or Okay. Only from Day 3.' },
+];
+
+/** Every event card of every deck: the 20 of EVENT_CARDS (indexes 0 to 19, as saved games hold them), then the Dice Market's 20. */
+export const ALL_EVENT_CARDS: EventCard[] = [...EVENT_CARDS, ...DICE_EVENT_CARDS];
 
 export type FavourId = 'gossip' | 'freeFruit' | 'priority' | 'scout' | 'favouredTrade' | 'fridge';
 

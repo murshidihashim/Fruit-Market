@@ -1,8 +1,9 @@
 // How to play (HowTo.tsx), pages 3 to 6: lorry and event, customer, favour and Market Day. Moved out of HowTo.tsx
 // unchanged (REP-140 A-02, A-08).
+import { shownEvents } from './diceWords';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { CHARMER_DAILY_FAVOURS, EVENT_CARDS, FARMER_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, UPGRADES, lookOf, orderQty, type FavourId, type FruitId, type UpgradeId } from '../engine/data';
+import { CHARMER_DAILY_FAVOURS, FARMER_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, UPGRADES, lookOf, orderQty, type FavourId, type FruitId, type UpgradeId } from '../engine/data';
 import { Face, Fruit } from './art';
 import { ART_SIZE, CardArt, DeckBack, FavourCard, Gazette, LorryCard, OrderCard, TradingCard, TradingCardBack, UpgradeCard } from './cards';
 import { CardZoom } from './cardZoom';
@@ -175,8 +176,8 @@ export function LorryEvent() {
       </CardSwipe>
       <h3 class="ht-h3">Event</h3>
       <p class="ht-small">From Day 2, an event card is turned over every morning. It changes that day: what customers pay, what the lorry brings, or who comes to the market.</p>
-      <CardSwipe label={`The ${EVENT_CARDS.length} event cards`}>
-        {EVENT_CARDS.map((e) => <CardZoom title={e.title}><Gazette event={e} /></CardZoom>)}
+      <CardSwipe label={`The ${shownEvents().length} event cards`}>
+        {shownEvents().map((e) => <CardZoom title={e.title}><Gazette event={e} /></CardZoom>)}
       </CardSwipe>
     </>
   );

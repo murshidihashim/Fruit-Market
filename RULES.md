@@ -473,7 +473,8 @@ and brought one customer fewer a day from 3 stalls, so that more stalls meet on 
 PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. PLAN-153 raised every standing
 order's highest bid to $3 above the dearest customer card of its fruit, and set the computers' levels apart. PLAN-169
 removed the stars from this mode: the most cash wins, and a favour card is drawn for each whole customer card and each
-standing order delivered in full, with no daily or hand limit. A Dice Market game left unfinished under older rules
+standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards.
+A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
 **Goal.** The most cash at the end of Day 7. Level on cash: the win is shared. There are no stars in this mode:
@@ -608,19 +609,36 @@ ask. Measured at 3 stalls, one of each level, 300 games: Hard won 54.5%, Normal 
 every die drops by one and Green mangoes ripen (two nights from the lorry; the Ripening Room is as in the standard
 game).
 
-**Events (all 20, from Day 2).** Festival, Superfood Trend, Mango Craze, Hotel Order, Heatwave, Apple Blight,
-Grape Glut, Good Harvest, Bad Harvest, Price Hike, Price Controls, Health Inspector, Lorry Breakdown, Tourist
-Bus, Monsoon Downpour, Durian Season, Kenduri, Mango Windfall, Pasar Malam, Bake-Off. Each plays as printed, for dice,
-except (PLAN-149):
+**Events (a deck of 40, from Day 2; PLAN-173).** One of each card, six for each fruit and sixteen for the whole market.
+- Grape: Grape Health Trend (was Superfood Trend), Grape Glut, Juice Stall Order, Grape Wholesaler Sale, Grape Shortage,
+  Supermarket Grape Sale.
+- Watermelon: Heatwave, Kenduri, Melon Clearance, Picnic Cancelled, Poor Melon Harvest, Melon Freight Costs.
+- Apple: Bakery Rush (was Bake-Off), Pie Stall Order, Apple Wholesaler Sale, Apple Blight, Apple Imports, Apple Freight
+  Costs.
+- Mango: Mango Craze, Hotel Dessert Order, Mango Grower Sale, Ripe Mango Glut (was Mango Windfall), Mango Demand Slump,
+  Mango Export Rush.
+- The whole market: Festival, Tourist Bus, Quiet Market, Monsoon Downpour, Good Harvest, Bad Harvest, Price Hike, Price
+  Controls, Durian Season, Lorry Breakdown, Wholesale Market Sale, Hotel Order, Resort Fruit Platter, Restaurant Fruit
+  Order, Health Inspector, Pasar Malam.
+
+Each plays as its card says (docs/DICE-MARKET-RULES.txt has every card's words), with these rules:
 - Lorry Breakdown: no lorry. The dice nobody bought yesterday are still at the market, one step older (one step
   whatever last night's event was), at that freshness's price.
 - Price Controls: every customer card pays $1 less for each die today (never below $1; not a guest, not an order).
 - Health Inspector: before buying, $1 for each Soft die on the rack, never more than the stall's cash. Never on the
   last day.
-- The five guests (Gym Club, Influencer, Hotel Chef, Wedding Caterer, Bakery) pay the guest prices above; the cards'
-  words say so. No price a customer pays for a die falls below $1.
-- Pasar Malam: after the rush the night hawker pays $3 for ONE die of each fruit a stall offered today and did not
+- Guests pay the guest prices above ($7 a grape, $8 a watermelon or apple, $12 a mango). The Juice Stall and the Pie
+  Stall take any ripe die; the Influencer Fresh only; the others Fresh or Okay. No price falls below $1.
+- Pasar Malam: after the rush the night hawker pays $2 for ONE die of each fruit a stall offered today and did not
   sell (its oldest).
+- Revised for the deck of 40: Mango Craze is +$1 a mango (was +$2); Apple Blight halves the apples (was none) and is +$1
+  an apple (was +$2); Festival adds 1 walk-in at every table; Tourist Bus adds 1 at 2 stalls and 2 at 3 to 6; Monsoon
+  Downpour removes 1 walk-in at 2 to 4 stalls and 2 at 5 or 6, and no longer stops the night's ageing.
+- Days: Mango Craze, Ripe Mango Glut, Mango Demand Slump and the three mango guests (Hotel Dessert, Resort, Restaurant)
+  come only from Day 3; Mango Grower Sale and Mango Export Rush only on Days 2 to 5. A card drawn on another day, or the
+  Inspector on the last day, goes under the deck and the next is turned over.
+- Lorry changes count the dice the lorry brings: half is rounded up, and Grape Shortage never leaves fewer than 1 grape
+  when the lorry brings any.
 
 **Perks, upgrades and favour cards in this mode.**
 - Haggler: the fourth tie-break above. Nest Egg: $3 more to start, and first to buy on Day 3. Charmer: starts with 2

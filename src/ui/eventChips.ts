@@ -27,13 +27,17 @@ export function newsChips(e: EventCard | null | undefined): NewsChip[] {
   for (const f of LANES) if (e.costFruit?.[f]) out.push({ fruit: f, big: signed(e.costFruit[f]!, true), small: `To buy ${onePiece(f)}`, pay: 'market' });
   if (e.maxPrice) out.push({ big: 'Limit', small: 'On every price', pay: 'customer' });
   if (e.inspector) out.push({ big: `−$${e.inspector}`, small: diceMode() ? 'Per Soft die' : 'Per Soft piece' });
-  if (e.walkIns) out.push({ big: e.walkIns > 0 ? 'More' : 'Fewer', small: 'Walk-ins today' });
+  // PLAN-173: a card with its own walk-in numbers for each table size says more or fewer by its sign.
+  const crowd = e.walkIns ?? Object.values(e.walkInTable ?? {}).find((n) => n) ?? 0;
+  if (crowd) out.push({ big: crowd > 0 ? 'More' : 'Fewer', small: 'Walk-ins today' });
   if (e.extra) out.push({ big: 'Guest', small: 'Joins the row' });
   if (e.noDelivery) out.push({ big: 'No', small: 'Lorry today' });
   if (e.noFruit) out.push({ fruit: e.noFruit, big: 'No', small: `${FRUIT[e.noFruit].plural.toLowerCase()} today` });
   if (e.supplyMult && e.supplyMult < 1) out.push({ big: 'Half', small: 'A lorry today' });
   if (e.supplyAll) out.push({ big: 'Extra', small: 'Of every fruit' });
-  for (const f of LANES) if (e.supplyEach?.[f]) out.push({ fruit: f, big: 'Extra', small: `${FRUIT[f].plural.toLowerCase()} today` });
+  for (const f of LANES) if (e.supplyEach?.[f] || e.supplyFour?.[f]) out.push({ fruit: f, big: 'Extra', small: `${FRUIT[f].plural.toLowerCase()} today` });
+  for (const f of LANES) if (e.halveFruit?.includes(f)) out.push({ fruit: f, big: 'Half', small: `${FRUIT[f].plural.toLowerCase()} today` });
+  for (const f of LANES) if (e.supplyLess?.[f]) out.push({ fruit: f, big: 'Fewer', small: `${FRUIT[f].plural.toLowerCase()} today` });
   if (e.hawker) out.push({ big: `$${e.hawker}`, small: 'From the night hawker' });
   if (e.ageExtra) out.push({ big: e.ageExtra > 0 ? `+${e.ageExtra}` : 'No', small: e.ageExtra > 0 ? 'Extra ageing tonight' : 'Ageing tonight' });
   return out.slice(0, 3);

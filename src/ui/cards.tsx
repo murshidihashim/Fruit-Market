@@ -18,7 +18,7 @@ import { eventText, upgradeFigure, upgradePrice, upgradeText } from './diceWords
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { isValidElement } from 'preact';
 import {
-  BARROW_BUY, CHARACTER_TRAIT, DICE_CUSTOMER_CARDS, EVENT_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, JUICE_TIP,
+  BARROW_BUY, CHARACTER_TRAIT, DICE_CUSTOMER_CARDS, ALL_EVENT_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, JUICE_TIP,
   MAX_STALLS, MAX_UPGRADES, MIN_STALLS, ORDER_BOOK_BONUS, ORDER_LEAD, PREF_INFO, RIVALS, TRAITS, UPGRADES, acceptsStage, lookOf, orderQty,
   prefOf,
   type EventCard, type FarmerCard, type FavourDef, type FavourId, type FruitId, type OrderCard as OrderDef, type Pref, type Stalls,
@@ -291,7 +291,7 @@ function Pic({ src, alt, size, focus, eager, tall }: { src: string | null; alt: 
 /** An event card. `n` is its number (default: its place in the event deck, 1 to 20). The title is on one line and the
  *  picture is one size on every event card (PLAN-106). The text is the event text from data.ts (eventCardText). */
 export function Gazette({ event, n, eager, class: cls }: { event: EventCard; n?: number; eager?: boolean; class?: string }) {
-  const num = n ?? EVENT_CARDS.findIndex((e) => e.id === event.id) + 1;
+  const num = n ?? ALL_EVENT_CARDS.findIndex((e) => e.id === event.id) + 1;
   return (
     <article class={cx('cd', 'cd-a', 'cd-event', cls)}>
       <Head label="Event" right={num > 0 && <b>{`No ${two(num)}`}</b>} title={event.title} oneLine />
