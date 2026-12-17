@@ -4521,6 +4521,31 @@
       "reports": [
         "REP-204"
       ]
+    },
+    {
+      "id": "DEC-182",
+      "title": "Dice Market upgrades every evening (PLAN-174)",
+      "question": "When may a Dice Market stall build an upgrade?",
+      "choice": "Every evening from Day 1 to Day 6, one an evening, two a stall. Dice Market only. DICE_VERSION 14, PROTOCOL_VERSION 10.",
+      "rationale": "Owner, 2026-12-18 06:46: \"update so that upgrade is available from day 1 onwards, available daily\". Read as: every evening from Day 1 to Day 6 (the last evening ends the game); one build an evening and two a stall unchanged. Simulation (REP-205): the economy barely moves; computers build early.",
+      "impact": {
+        "player": "Upgrades can be built from the first evening. Dice games in progress are set aside; older phones cannot join a Dice room.",
+        "technical": "src/engine/game.ts (dailyUpgrades, isDraftNight, canUpgrade, DICE_BEFORE_174, DICE_VERSION), src/net/protocol.ts, src/ui/howtoDice.tsx, scripts/dice-rules-text.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 06:46: \"update so that upgrade is available from day 1 onwards, available daily\". Read as: every evening from Day 1 to Day 6 (the last evening ends the game); one build an evening and two a stall unchanged.",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-174",
+      "reviewTrigger": "Owner's play; whether early upgrades make the first days too strong (Day 3 leader at 3 stalls).",
+      "reports": [
+        "REP-205"
+      ]
     }
   ],
   "history": [
@@ -6571,6 +6596,10 @@
     {
       "at": "2026-12-18 00:11",
       "text": "Release 1.56.0 published (PLAN-173; DEC-181): PR #68 merged as 69f9396, Deploy LIVE game run success (verify, deploy, smoke test), tagged v1.56.0."
+    },
+    {
+      "at": "2026-12-18 07:00",
+      "text": "PLAN-174 (DEC-182) implemented on branch claude/dice-daily-upgrades: Dice Market upgrades every evening from Day 1. Not published. REP-205."
     }
   ]
 }

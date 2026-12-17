@@ -75,7 +75,7 @@ end();
 
 h1('3. Set-up');
 li('Players: 2 to 6 stalls, people and computers in any mix (games against the computers and Pass & Play; the mode is not played online).');
-li(`Every game has perks with favour cards, upgrades (sold on the evenings of Day 3 and Day 6), and Market Days with standing orders; the set-up page has no switches for them.`);
+li(`Every game has perks with favour cards, upgrades (${R.dailyUpgrades ? 'sold every evening from Day 1 to Day 6' : 'sold on the evenings of Day 3 and Day 6'}), and Market Days with standing orders; the set-up page has no switches for them.`);
 li('Shopkeepers: each stall picks one of eight shopkeepers; each brings one perk for the whole game (section 12). No two stalls hold the same perk.');
 li(`Starting cash goes by place in Day 1's buying order: ${R.seatCash.map((c, i) => `${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i]} $${c}`).join(', ')} (Nest Egg: $${R.nestEgg} more).`);
 li('Day 1\'s buying order is drawn at random.');
@@ -138,7 +138,7 @@ li('A card not filled in full pays cash for each die sold and nothing more; it i
 end();
 p('Example. A customer wants 3 watermelons and pays up to $7 for each. Rosa (first buyer) placed two 3s and priced watermelons $6; Raj placed a 3 at $5; Kiki placed two 2s at $4. The customer takes Kiki\'s two 2s (the cheapest), then Raj\'s 3. Kiki is paid $8, Raj $5; Rosa\'s dice go back. Kiki sold the most, so she keeps the card and draws a favour card.');
 h2('5.6 Evening and night');
-li('Evening: play evening favour cards (Gossip, Priority). On the evenings of Day 3 and Day 6 each stall may build one upgrade (section 11). Shade Cloth names tonight\'s fruit. Sharp Ears looks at tomorrow\'s walk-ins.');
+li(`Evening: play evening favour cards (Gossip, Priority). ${R.dailyUpgrades ? 'Every evening from Day 1 to Day 6' : 'On the evenings of Day 3 and Day 6'} each stall may build one upgrade (section 11). Shade Cloth names tonight's fruit. Sharp Ears looks at tomorrow's walk-ins.`);
 li('Night: every die drops by one (Heatwave: two; Monsoon: none). Green mangoes ripen after two nights (one with a Ripening Room). Dice at the market are taken away.');
 li('Pasar Malam nights: after the rush the night hawker pays $' + R.hawker + ' for ONE die of each fruit a stall offered today and did not sell (its oldest).');
 end();

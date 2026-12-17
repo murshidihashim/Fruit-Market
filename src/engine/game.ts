@@ -215,6 +215,8 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  14: PLAN-174 (upgrades on sale every evening from Day 1 to the day before the last, still one an evening and two
+ *  a stall).
  *  13: PLAN-173 (a deck of 40 event cards, six for each fruit and sixteen for the whole market; eleven of the first
  *  20 revised; the night hawker pays $2).
  *  12: PLAN-172 (the owner's economic rebalance: the mode's own lorry loads, eleven customer orders, Bargain and
@@ -231,7 +233,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 13;
+export const DICE_VERSION = 14;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -262,6 +264,9 @@ export interface DiceSettings {
   /** PLAN-173: does the mode draw from its deck of 40 event cards (the 20 of EVENT_CARDS as `DICE_EVENT_REVISIONS`
    *  makes them, and DICE_EVENT_CARDS), each with its own days (`EventCard.days`)? Off: the 20 as before. */
   events40: boolean;
+  /** PLAN-174: are upgrades on sale every evening (Day 1 to the day before the last), not only after Market Days? Still
+   *  one an evening and MAX_UPGRADES a stall. */
+  dailyUpgrades: boolean;
   /** PLAN-149, Health Inspector in this mode: the fine for each Soft die on a rack at dawn. */
   inspectorFine: number;
   /** PLAN-149, Price Controls in this mode: every customer card pays this much less for each die that day (never
@@ -422,6 +427,7 @@ export const DICE_RULES: DiceSettings = {
   cashPerStar: 10,
   fullEvents: true,
   events40: true,
+  dailyUpgrades: true,
   inspectorFine: 1,
   priceControls: 1,
   breakdownKeeps: true,
@@ -559,6 +565,10 @@ export const DICE_BEFORE_172 = {
 
 /** PLAN-173: what a game sets in `GameConfig.diceRules` to play with the 20 event cards of release 1.55.0 (and the night
  *  hawker's $3). For tests and simulations. */
+/** PLAN-174: upgrades only on the evenings after Market Days (Day 3 and Day 6), as in release 1.56.0. For tests and
+ *  simulations. */
+export const DICE_BEFORE_174 = { dailyUpgrades: false } as const;
+
 export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
 
 /**
@@ -1101,9 +1111,11 @@ export function isMarketDay(s: GameState, day = s.day): boolean {
   return marketDaysOn(s) && day % MARKET_DAY_EVERY === 0 && day < s.config.days;
 }
 
-/** Specialities are offered on the evening after each Market Day day (3, 6, 9, 12), whether or not Market Days are on. */
+/** Specialities are offered on the evening after each Market Day day (3, 6, 9, 12), whether or not Market Days are on.
+ *  PLAN-174: in a Dice Market, every evening but the last. */
 export function isDraftNight(s: GameState, day = s.day): boolean {
-  return s.config.upgrades && partOn(s.config, 'upgrades') && day % MARKET_DAY_EVERY === 0 && day < s.config.days;
+  const every = diceOn(s.config) && diceRules(s.config).dailyUpgrades;
+  return s.config.upgrades && partOn(s.config, 'upgrades') && (every || day % MARKET_DAY_EVERY === 0) && day < s.config.days;
 }
 
 /** Everything added to a customer's price for this fruit today: the event and (option) the market pulse. Rules 20: the
@@ -3632,7 +3644,7 @@ export function canUpgrade(s: GameState, p: number, u: UpgradeId): string | null
   if (!s.config.upgrades) return 'Upgrades are off';
   const turn = eveningBlock(s, p);
   if (turn) return turn;
-  if (!isDraftNight(s)) return 'Upgrades are offered after Market Days';
+  if (!isDraftNight(s)) return diceOn(s.config) && diceRules(s.config).dailyUpgrades ? 'No upgrades on the last evening' : 'Upgrades are offered after Market Days';
   if (pl.upgrades.includes(u)) return 'Already built';
   if (pl.upgrades.length >= MAX_UPGRADES) return `Your stall has room for ${MAX_UPGRADES} upgrades`;
   if (pl.upgradeOffer && !pl.upgradeOffer.includes(u)) return 'Not on offer tonight';

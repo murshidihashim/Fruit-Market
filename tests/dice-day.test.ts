@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
 import { DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FRUIT, FRUITS, TRAITS, UPGRADES } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174,
   DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, applyAction, beginBuying, cardPrice, count, finishReveal, freeDice, fruitPriceMax, newGame, offerAt, offerCustomers, placedBy, priceFruits,
   publicView, ranking, rowCustomers, validateFruitPrices, vpOf,
   type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -45,7 +45,7 @@ const config = (n: number, seed: number, people = 1, over: Partial<GameConfig> =
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: i < people ? 'human' as const : 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 
 /** Plays every stall by the computer's own choices (a person's seat too) until `stop`. */

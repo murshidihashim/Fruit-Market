@@ -473,7 +473,7 @@ and brought one customer fewer a day from 3 stalls, so that more stalls meet on 
 PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. PLAN-153 raised every standing
 order's highest bid to $3 above the dearest customer card of its fruit, and set the computers' levels apart. PLAN-169
 removed the stars from this mode: the most cash wins, and a favour card is drawn for each whole customer card and each
-standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards.
+standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening.
 A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
@@ -484,8 +484,8 @@ nothing.
 
 **Set-up.** 2 to 6 stalls, 7 days. Starting cash goes by place in Day 1's buying order: first $10, second $11, third
 and fourth $12, fifth and sixth $13 (Nest Egg: $3 more). At dawn from Day 2 a stall with less than $4 is topped up to
-$4; a stake standing on an order counts as cash it has. Every game has perks with favour cards, upgrades (sold on the
-evenings of Day 3 and 6), and Market Days with standing orders (PLAN-155: the set-up page no longer has switches for them).
+$4; a stake standing on an order counts as cash it has. Every game has perks with favour cards, upgrades (PLAN-174: sold
+every evening from Day 1 to Day 6, one an evening, two a stall), and Market Days with standing orders (PLAN-155: the set-up page no longer has switches for them).
 
 **Buying order.** From Day 2 the stall with the least cash in hand buys first (a stake on an order is not in hand) and
 the others follow round the table. Nest Egg buys first on Day 3; a Priority card goes ahead of both.
@@ -605,7 +605,7 @@ dice and knows the most dice wins a card. Hard also buys spare dice for later da
 days out, a die likely to be wanted tomorrow), reads tomorrow's backs and weighs each price against what rivals may
 ask. Measured at 3 stalls, one of each level, 300 games: Hard won 54.5%, Normal 33.2%, Easy 12.3%.
 
-**Evening and night** are as in the standard game: favour cards, upgrades on Day 3 and Day 6, Shade Cloth; then
+**Evening and night** are as in the standard game: favour cards, upgrades every evening but the last (PLAN-174; one an evening, two a stall), Shade Cloth; then
 every die drops by one and Green mangoes ripen (two nights from the lorry; the Ripening Room is as in the standard
 game).
 
