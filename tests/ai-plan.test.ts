@@ -29,7 +29,7 @@ function market(crowd: Customer[], opts: { day?: number; days?: 8 | 10 | 14; ext
   for (const pl of s.players) {
     pl.trait = null;
     pl.favours = [];
-    pl.stock = { blueberry: [0, 0, 0], watermelon: [0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0] };
+    pl.stock = { grape: [0, 0, 0], watermelon: [0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0] };
   }
   return s;
 }

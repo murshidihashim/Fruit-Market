@@ -137,7 +137,7 @@ export function StallPreview({ look, avatar, name, sample = true, children }: { 
       <div class="jp-who"><FramedFace who={avatar} size={40} look={look} /><b>{name}</b></div>
       {sample && (
         <div class="jp-crate" style={{ width: `${w}px` }}>
-          <div class="jp-crate-fruit">{(['blueberry', 'blueberry', 'watermelon', 'watermelon'] as FruitId[]).map((f) => <FruitSvg id={f} size={22} alt="" />)}</div>
+          <div class="jp-crate-fruit">{(['grape', 'grape', 'watermelon', 'watermelon'] as FruitId[]).map((f) => <FruitSvg id={f} size={22} alt="" />)}</div>
           <span class="jp-crate-box" style={{ height: `${Math.round((bh + 2) * scale)}px` }}>
             <img src={crate.url} width={w} alt="" draggable={false} style={{ marginTop: `${-Math.round(crate.top * scale)}px` }} />
           </span>

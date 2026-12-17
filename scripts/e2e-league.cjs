@@ -4,7 +4,7 @@
 // wanted; puts out every piece; keeps a Favoured Trade card; and asks $1 under Rosa: $2 under each fruit's best price. It must win, see "Village Square cleared" and the stage's
 // stars on the results, and find stage 2 open on the League screen. Exits with a failure otherwise.
 // PLAN-118: then a short stage, Read the Rival (stage 7, one day), on a phone whose saved stage is 7: it must open at
-// buying with Rosa's three watermelons already bought and on show; the player buys apples and blueberries (not the
+// buying with Rosa's three watermelons already bought and on show; the player buys apples and grapes (not the
 // watermelons), puts every piece out, asks the best price the sheet shows, and must reach the results with the stage
 // cleared, its goals listed, and Retry offered beside Next stage. The League road must then show stage 8 next.
 // Usage: node scripts/e2e-league.cjs <dist-single/index.html> <outdir>
@@ -145,7 +145,7 @@ const path = require('path');
         const pick = await short.evaluate(() => {
           for (const lane of document.querySelectorAll('.tb-lane')) {
             const f = [...lane.classList].find((c) => !c.startsWith('t'));
-            if (f !== 'apple' && f !== 'blueberry') continue;
+            if (f !== 'apple' && f !== 'grape') continue;
             const cell = [...lane.querySelectorAll('.mk-cell.pick')].find((c) => c.classList.contains('st-fresh'));
             if (cell) return cell.getAttribute('data-a');
           }

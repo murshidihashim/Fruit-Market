@@ -148,7 +148,9 @@ describe('one card for each customer', () => {
         // the stall that won it served the customer alone
         expect(new Set(c.blocks.flatMap((b) => b.rows.filter((r) => r.sold > 0).map((r) => r.player)))).toEqual(new Set([f.player]));
         if (f.player === viewer) expect(c.text).toContain(`Favour card: ${FAVOURS[f.favour].title}.`);
-        else for (const id of Object.keys(FAVOURS) as FavourId[]) expect(c.text).not.toContain(FAVOURS[id].title);
+        // (a tie won with Favoured Trade names that card: it was played in the open, not won; rules 21 (PLAN-171): the
+        // re-dealt games now show one)
+        else for (const id of Object.keys(FAVOURS) as FavourId[]) expect(c.text.replace(/ tie \(Favoured Trade\)/g, ' tie')).not.toContain(FAVOURS[id].title);
         seen++;
       }
     }
@@ -583,9 +585,18 @@ describe('the rush as it plays (animator.tsx reveal)', () => {
       // this customer's own sale is not shown while they come in, and a fruit's not before its tags are up
       if (a.stage === 'in' || a.stage === 'rows') {
         expect(shownOf(a.card)).toEqual(a.card.blocks.map((_b, i) => a.stage === 'rows' && i < a.at));
-        // every stall's cash is what it was before the rush, plus the customers already served and the fruit before this one
-        s.players.forEach((pl, p) => expect(shownCash(p, pl.cash)).toBe(before(s)[p] + sum(cards.slice(0, k).map((c) => paidTo(c, p)))
-          + sum(a.card.blocks.slice(0, a.stage === 'rows' ? a.at : 0).flatMap((b) => b.rows.filter((r) => r.player === p).map((r) => r.paid)))));
+        // every stall's cash is what it was before the rush, plus the customers already served and the fruit before this one;
+        // that fruit's own money may still be counting up as the next fruit's tags turn (it is paid as they turn), but
+        // never more. (Rules 21, PLAN-171: the lanes put the watermelon before the grape, so this day now has a customer
+        // whose first fruit sold.)
+        s.players.forEach((pl, p) => {
+          const paidFor = (b: RushCard['blocks'][number]) => sum(b.rows.filter((r) => r.player === p).map((r) => r.paid));
+          const upTo = a.stage === 'rows' ? a.at : 0;
+          const want = before(s)[p] + sum(cards.slice(0, k).map((c) => paidTo(c, p))) + sum(a.card.blocks.slice(0, upTo).map(paidFor));
+          const counting = upTo > 0 ? paidFor(a.card.blocks[upTo - 1]) : 0;
+          expect(shownCash(p, pl.cash)).toBeLessThanOrEqual(want);
+          expect(shownCash(p, pl.cash)).toBeGreaterThanOrEqual(want - counting);
+        });
       }
       if (a.stage === 'result' || a.stage === 'out') expect(shownOf(a.card)).toEqual(a.card.blocks.map(() => true));
       checked++;

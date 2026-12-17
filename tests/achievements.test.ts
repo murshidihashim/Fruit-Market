@@ -95,12 +95,12 @@ describe('the catalogue', () => {
 describe('the trophies DEC-086 said to change (C6)', () => {
   it('Worth the Wait: a standing order delivered in full, and only in full', () => {
     const g = game();
-    g.history = [day(3, [line(1, 'School Canteen', 4, [{ player: 0, price: 7, sold: 4 }], 7, 'blueberry')])];
+    g.history = [day(3, [line(1, 'School Canteen', 4, [{ player: 0, price: 7, sold: 4 }], 7, 'grape')])];
     const r = evaluate(g, 0, ctx());
     expect(r.got).toContain('worth_wait');
     expect(r.counts.orders).toBe(1);
     expect(r.sets.clients).toEqual(['School Canteen']);
-    g.history = [day(3, [line(1, 'School Canteen', 4, [{ player: 0, price: 7, sold: 3 }], 7, 'blueberry')])];
+    g.history = [day(3, [line(1, 'School Canteen', 4, [{ player: 0, price: 7, sold: 3 }], 7, 'grape')])];
     expect(evaluate(g, 0, ctx()).got).not.toContain('worth_wait');
     // a customer who was in the row the day before earns nothing any more (nobody waits overnight since rules 14)
     g.history = [day(1, [line(1, 'John', 3, [{ player: 1, price: 5, sold: 1 }])]), day(2, [line(1, 'John', 2, [{ player: 0, price: 5, sold: 2 }])])];
@@ -286,7 +286,7 @@ describe('sets and counts that build up', () => {
     expect(r.got).toEqual(expect.arrayContaining(['win_keeper_1', 'first_win']));
     expect(r.sets.wonWith).toEqual(['keeper']);
     const f = gameFacts(won!, 0);
-    expect(r.counts.fruit_blueberry ?? 0).toBe(f.fruit.blueberry);
+    expect(r.counts.fruit_grape ?? 0).toBe(f.fruit.grape);
     // sold to customers, guests and order clients: never more than the stall's whole count (the night hawker buys too)
     expect(Object.values(f.fruit).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(won!.players[0].stats.sold);
     // an online win is counted as one
@@ -333,14 +333,14 @@ describe('a skill title needs a fair game (H5)', () => {
 // computers through the real engine, counted as the app counts them, earn the tiers below; the rest are listed with
 // the reason a computer run of this size cannot show them, and each of those is checked from stored numbers.
 describe('earnable under rules 18', () => {
-  /** Tiers a run of 30 whole computer games earns (seeds 1001 to 1030; the same run of 150 games earns 90 of 109 under
-   *  rules 20, 92 under rules 19). */
+  /** Tiers a run of 30 whole computer games earns (seeds 1001 to 1030; the same run of 150 games earns 92 of 109 under
+   *  rules 21, 90 under rules 20, 92 under rules 19). */
   const IN_30_GAMES = ['first_sale', 'first_win', 'rivals_3', 'worth_wait', 'jam_session', 'no_waste', 'full_price', 'tie_breaker', 'big_day', 'day_55',
     'win_charmer_1', 'favours_3', 'fully_fitted', 'town_12', 'events_10', 'full_price_10', 'full_price_15', 'penny_under', 'sole_1', 'day_70', 'beat_hard', 'sky_high', 'sole_2',
-    'festival_rush', 'fruit_watermelon_30', 'fruit_apple_30', 'red_carpet', 'event_all', 'penny_5', 'sold_100', 'fruit_blueberry_30', 'online_1', 'win_earful_1', 'shop_3',
+    'festival_rush', 'fruit_watermelon_30', 'fruit_apple_30', 'red_carpet', 'event_all', 'penny_5', 'sold_100', 'fruit_grape_30', 'online_1', 'win_earful_1', 'shop_3',
     'fruit_mango_30', 'mango_mogul', 'full_house', 'cash_100', 'cash_130', 'rich', 'orders_5', 'town_36', 'guests_5', 'rivals_all', 'sole_five', 'online_win',
-    'played_10', 'win_nestegg_1', 'hard_sweep', 'win_favourite_1', 'win_keeper_1', 'shop_6', 'comeback', 'win_haggler_1', 'win_charmer_3', 'penny_8', 'sold_500', 'win_bargain_1',
-    'fruit_watermelon_200', 'fruit_blueberry_200', 'fruit_apple_200', 'orders_8', 'win_keeper_3'];
+    'played_10', 'win_nestegg_1', 'hard_sweep', 'win_favourite_1', 'win_keeper_1', 'shop_6', 'comeback', 'win_haggler_1', 'win_charmer_3', 'sold_500', 'win_bargain_1',
+    'fruit_watermelon_200', 'fruit_grape_200', 'fruit_apple_200', 'orders_8'];
   /** The rest: why 30 computer games do not show them. None is out of reach under rules 20. */
   const LATER: Record<string, string> = {
     // PLAN-115: stars come only from the Market League campaign's mastery goals, never from a game of this sample.
@@ -352,6 +352,9 @@ describe('earnable under rules 18', () => {
     // Rules 20 (PLAN-108): without Closing Day's $1 these games end differently; the long run still earns all three.
     win_basket_1: 'reached in game 41 of the long run (rules 20)', shop_8: 'reached in game 41 of the long run (rules 20)',
     sale_15: 'reached in game 62 of the long run (rules 20): a $15 sale no longer gets Closing Day\'s $1',
+    // Rules 21 (PLAN-171): with the grape and watermelon lives swapped these games end differently; the long run (seeds
+    // 1001 to 1150) still earns both: penny_8 in game 58, win_keeper_3 (a long count, listed below) in game 46.
+    penny_8: 'reached in game 58 of the long run (rules 21)',
     explorer: 'needs a Daily market and a Market League game as well', card_sharp: 'computers do not play every kind of favour card; all six kinds are in the deck',
     bare_stall: 'a choice the computers rarely make (first seen in game 64 of the long run)',
     upgrades_5: 'a long count (game 94 of the long run)', upgrades_won: 'a long count (game 94 of the long run)',
@@ -360,7 +363,7 @@ describe('earnable under rules 18', () => {
     daily_top10: 'given by the Daily market leaderboard', league_2: 'Market League', league_4: 'Market League', league: 'Market League',
     online_10: 'a long count', online_50: 'a long count', online_wins_5: 'a long count', online_wins_25: 'a long count',
     played_50: 'a long count', played_200: 'a long count', sold_2000: 'a long count',
-    fruit_blueberry_1000: 'a long count', fruit_watermelon_1000: 'a long count', fruit_apple_1000: 'a long count', fruit_mango_200: 'a long count', fruit_mango_1000: 'a long count',
+    fruit_grape_1000: 'a long count', fruit_watermelon_1000: 'a long count', fruit_apple_1000: 'a long count', fruit_mango_200: 'a long count', fruit_mango_1000: 'a long count',
     ...Object.fromEntries(['basket', 'charmer', 'earful', 'nestegg', 'favourite', 'keeper', 'haggler', 'bargain'].flatMap((t) => [3, 6].map((n) => [`win_${t}_${n}`, 'a long count: wins with one shopkeeper'])).filter(([id]) => !IN_30_GAMES.includes(id))),
   };
 
@@ -370,7 +373,7 @@ describe('earnable under rules 18', () => {
     expect(new Set([...IN_30_GAMES, ...Object.keys(LATER)]).size).toBe(all.length);
   });
 
-  it('thirty whole computer games earn 63 of the tiers, the seven changed trophies among them', () => {
+  it('thirty whole computer games earn 61 of the tiers (63 before rules 21), the seven changed trophies among them', () => {
     let sets: Sets = {}, counts: Counts = {};
     const have = new Set<string>();
     const stats = { played: 0, totalSold: 0, wins: 0 };
@@ -401,7 +404,7 @@ describe('earnable under rules 18', () => {
       stats: { played: 200 - k, totalSold: 2000 - k, wins: 0 },
       league: 12 - k,
       daily: Object.fromEntries(Array.from({ length: 30 - k }, (_, i) => [`2026-09-${String(i + 1).padStart(2, '0')}`, 50])),
-      counts: { ...Object.fromEntries(traits.map((t) => [`win_${t}`, 6 - k])), fruit_blueberry: 1000 - k, fruit_watermelon: 1000 - k, fruit_apple: 1000 - k, fruit_mango: 1000 - k, onlineWins: 25 - k },
+      counts: { ...Object.fromEntries(traits.map((t) => [`win_${t}`, 6 - k])), fruit_grape: 1000 - k, fruit_watermelon: 1000 - k, fruit_apple: 1000 - k, fruit_mango: 1000 - k, onlineWins: 25 - k },
       sets: {
         modes: ['new', 'daily', 'league', 'online'].slice(k), favours: FAVOUR_DECK.filter((f, i) => FAVOUR_DECK.indexOf(f) === i).slice(k),
         built: Object.keys(UPGRADES).slice(k), wonBuilt: Object.keys(UPGRADES).slice(k), beatenHard: RIVALS.map((r) => r.name).slice(k),
@@ -411,7 +414,7 @@ describe('earnable under rules 18', () => {
     const full = standing(at(0));
     const short = standing(at(1));
     for (const id of ['explorer', 'card_sharp', 'upgrades_5', 'upgrades_won', 'rivals_hard', 'daily_30', 'streak30', 'league', 'online_50', 'online_wins_25', 'played_200', 'sold_2000',
-      'fruit_mango_1000', 'fruit_blueberry_1000', 'win_basket_6', 'win_earful_6']) {
+      'fruit_mango_1000', 'fruit_grape_1000', 'win_basket_6', 'win_earful_6']) {
       expect(full, id).toContain(id);
       expect(short, id).not.toContain(id);
     }

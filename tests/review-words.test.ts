@@ -62,12 +62,12 @@ describe('C-05, C-06, S20: event figures', () => {
     expect(newsChips(ev('heatwave'))[0].small).toBe('a watermelon');
   });
 
-  it('Blueberry Glut shows its price at the Wholesale Market on the card and the morning chips', () => {
+  it('Grape Glut shows its price at the Wholesale Market on the card and the morning chips', () => {
     const glut = ev('glut');
     expect(newsChips(glut)).toEqual([
-      { fruit: 'blueberry', big: '−$1', small: 'a blueberry', pay: 'customer' },
-      { fruit: 'blueberry', big: '−$1', small: 'To buy a blueberry', pay: 'market' },
-      { fruit: 'blueberry', big: 'Extra', small: 'blueberries today' },
+      { fruit: 'grape', big: '−$1', small: 'a grape', pay: 'customer' },
+      { fruit: 'grape', big: '−$1', small: 'To buy a grape', pay: 'market' },
+      { fruit: 'grape', big: 'Extra', small: 'grapes today' },
     ]);
     // The card has room for one row of two boxes: its two prices (its text says the rest).
     expect(cardChips(glut)).toEqual(newsChips(glut).slice(0, 2));
@@ -78,20 +78,20 @@ describe('C-05, C-06, S20: event figures', () => {
   it('the Wholesale Market\'s own chip names every price change there, with the card\'s badge, and agrees with the box prices', () => {
     const chips = Object.fromEntries(EVENT_CARDS.map((e) => [e.id, marketChips(e)]).filter(([, c]) => c.length));
     expect(chips).toEqual({
-      glut: [{ text: '−$1', up: false, fruit: 'blueberry' }],
+      glut: [{ text: '−$1', up: false, fruit: 'grape' }],
       priceHike: [{ text: '+$1 each today', up: true }],
       durian: [{ text: '−$1 each today', up: false }],
     });
-    expect(marketChipFruit('blueberry')).toBe('blueberries today');
+    expect(marketChipFruit('grape')).toBe('grapes today');
     const s = structuredClone(beginBuying(newGame(humans(2))));
     const plain = (f: FruitId, pos: number) => Math.max(1, FRUIT[f].cost[stageAt(f, pos)]);
     s.event = ev('glut');
-    expect(marketCost(s, 'blueberry', 2)).toBe(plain('blueberry', 2) - 1);
+    expect(marketCost(s, 'grape', 2)).toBe(plain('grape', 2) - 1);
     expect(marketCost(s, 'apple', 5)).toBe(plain('apple', 5));
     const html = toStaticHtml(h(Market, { s, p: 0 }));
-    // A figure for one fruit carries that fruit's picture, whose words finish the sentence: "−$1 blueberries today".
+    // A figure for one fruit carries that fruit's picture, whose words finish the sentence: "−$1 grapes today".
     expect(html).toContain(`<span class="tk-chip good">${toStaticHtml(h(PayBadge, { pay: 'market' }))}−$1<img class="x-fruit tk-chip-f"`);
-    expect(html).toContain('alt="blueberries today"');
+    expect(html).toContain('alt="grapes today"');
     s.event = ev('heatwave');
     expect(toStaticHtml(h(Market, { s, p: 0 }))).not.toContain('tk-chip');
   });
@@ -146,7 +146,7 @@ describe('C-10: Free Fruit is not one of the day\'s pieces', () => {
     pl.stock = emptyStock(true);
     pl.favours = ['freeFruit'];
     pl.boughtToday = buyLimit(pl);
-    const f = (['blueberry', 'watermelon', 'apple', 'mango'] as FruitId[]).find((x) => s.market[x].some((n, i) => n > 0 && stageAt(x, i) !== 'unripe'))!;
+    const f = (['grape', 'watermelon', 'apple', 'mango'] as FruitId[]).find((x) => s.market[x].some((n, i) => n > 0 && stageAt(x, i) !== 'unripe'))!;
     const pos = s.market[f].findIndex((n, i) => n > 0 && stageAt(f, i) !== 'unripe');
     const after = playFavour(s, p, 0, { fruit: f, pos });
     expect(count(after.players[p].stock)).toBe(1);

@@ -29,9 +29,9 @@ const FONT = (pkg: string, file: string) => pathToFileURL(join(ROOT, 'node_modul
 const FONTS = ['500 10px Archivo', '600 10px Archivo', '800 10px Archivo', '400 10px Disp'];
 
 const INK = '#1f272a', PAPER = '#fffcf5', KRAFT = '#ddd4c6', YEL = '#fec400', SLATE = '#5a6266', RED = '#c8322c';
-const LANE: Record<FruitId, string> = { blueberry: '#3558a2', watermelon: '#0e9a58', mango: '#fec400', apple: '#e73c35' };
-const TINT: Record<FruitId, string> = { blueberry: '#dfe3fa', watermelon: '#d6efe1', mango: '#fbecc4', apple: '#fbdcdd' };
-const LANES: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+const LANE: Record<FruitId, string> = { grape: '#3558a2', watermelon: '#0e9a58', mango: '#fec400', apple: '#e73c35' };
+const TINT: Record<FruitId, string> = { grape: '#dfe3fa', watermelon: '#d6efe1', mango: '#fbecc4', apple: '#fbdcdd' };
+const LANES: FruitId[] = ['grape', 'watermelon', 'mango', 'apple'];
 const LETTER: Record<Stage, string> = { unripe: 'G', fresh: 'F', okay: 'O', notso: 'S' };
 /** The six stalls, by their pattern (the same patterns as the earlier counters). */
 export const STALLS = ['Stripes', 'Dots', 'Checks', 'Zigzag', 'Bars', 'Diamonds'] as const;

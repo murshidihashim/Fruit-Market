@@ -22,7 +22,7 @@ Target: **110 cards** (two 55-card print sheets), down from 139.
 |---|---|
 | Calm Day (Monday only) | Nothing unusual today. |
 | Festival | Every customer pays $1 more for each piece. One more customer today (two at 4 to 6 players), five at most. |
-| Superfood Trend | Customers pay $1 more for each blueberry. Guest: the Gym Club. |
+| Superfood Trend | Customers pay $1 more for each grape. Guest: the Gym Club. |
 | Mango Craze | Customers pay $2 more for each mango. Guest: the Influencer. Never on Tuesday. |
 | Hotel Order | Guest: the Hotel Chef. |
 | Heatwave | Customers pay $2 more for each watermelon. Tonight turn every die down 2. |
@@ -35,7 +35,7 @@ Target: **110 cards** (two 55-card print sheets), down from 139.
 | Bake-Off | Customers pay $1 more for each apple. Guest: the Bakery. |
 
 ## Advanced-only events (8)
-Apple Blight, Blueberry Glut, Good Harvest, Bad Harvest, Price Controls, Health Inspector, Durian Season, Mango
+Apple Blight, Grape Glut, Good Harvest, Bad Harvest, Price Controls, Health Inspector, Durian Season, Mango
 Windfall. Each needs per-player arithmetic, a fine or a price limit. Their wording for dice is a backlog item.
 
 ## Rules text that changes on Advanced cards

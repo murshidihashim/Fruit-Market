@@ -195,6 +195,7 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | DEC-176 | The Dice Market's screens follow the owner's UI craft rules | Approved (owner, 2026-12-16) | Released | REP-197 |
 | DEC-177 | The Dice Market has no stars: the most cash wins, and filled orders give favour cards | Approved (owner, 2026-12-16) | Released | REP-198 |
 | DEC-178 | Clearer rush trays in the Dice Market: SOLD for every seller, the favour card at the foot, plainer tags | Approved (owner, 2026-12-17) | Released | REP-199, REP-200, REP-201 |
+| DEC-179 | Grape replaces Blueberry; the watermelon lasts 3 days and costs less in the Dice Market (rules 21) | Approved (owner, 2026-12-17) | Implemented | REP-202 |
 
 ## Work packages
 
@@ -370,6 +371,7 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-168 | Dice Market: the owner's UI craft rules on every Dice screen | Approved (owner, 2026-12-16) | Released | 1.52.1 |
 | PLAN-169 | Dice Market without stars: most cash wins, filled orders give favour cards | Approved (owner, 2026-12-16) | Released | 1.53.0 |
 | PLAN-170 | Clearer rush trays in the Dice Market: SOLD for every seller, the favour card at the foot, plainer tags | Approved (owner, 2026-12-17) | Released | 1.53.0 |
+| PLAN-171 | Grape replaces Blueberry; the watermelon lasts 3 days and costs less in the Dice Market (rules 21) | Approved (owner, 2026-12-17) | Implemented | Unreleased |
 
 ## Decision details
 
@@ -3051,6 +3053,21 @@ Approval status and delivery status are separate. Only the owner's explicit word
 - **Delivery:** Released (PLAN-170)
 - **Review trigger:** The owner's answer to the plan; the owner's play.
 - **Reports:** REP-199, REP-200, REP-201
+
+### DEC-179 · Grape replaces Blueberry; the watermelon lasts 3 days and costs less in the Dice Market (rules 21)
+
+- **Question:** How to give the two short-lived fruits different roles
+- **Choice:** The grape takes the blueberry's place (customers, prices, orders, costs) and lasts 4 days; the watermelon lasts 3 days and, in the Dice Market, costs $2 Fresh / $1 Okay. Both games. Lorry amounts of the two fruits swapped, cards named by what they bring. RULES_VERSION 21, DICE_VERSION 11, AI_VERSION 9.
+- **Rationale:** Owner, 2026-12-17, the build spec "Fruit Market – Dice Market rule change: Grape replaces Blueberry, Watermelon gets shorter life" (rename Blueberry to Grape everywhere; grape 4 days, watermelon 3 days; Dice Market watermelon cost fresh 2 / okay 1; swap the grape and watermelon numbers on every lorry; events, guests and standing orders name grape; dice faces; computers read the data; bump DICE_VERSION and RULES_VERSION; then AI-only simulations at 2 to 6 stalls). Answers the same day: "Both games (Recommended)" (Classic and Dice Market), "By what they bring (Recommended)" (lorry names), "Wait for grape" (the card-strip fix ships with this). Simulations (REP-202) land in the owner's expected bands for spoilage and keep the watermelon's profit per die just above the apple's; the milder Fresh $3 / Okay $1 makes it clearly weaker than the apple.
+- **Player impact:** A new fruit name and picture; grapes keep a day longer, watermelons go off a day sooner and are cheaper in the Dice Market. Games in progress from the old rules cannot be continued; new Daily and Sprint boards.
+- **Technical impact:** src/engine/data.ts (FruitId, FRUIT, RAW_LORRIES, events), src/engine/game.ts (DICE_RULES.cost, DICE_VERSION), src/net/protocol.ts (RULES_VERSION, AI_VERSION), src/ui (fruit picture, gem, palette, lanes, how-to text, campaign seeds and shelves), RULES.md, docs/DICE-MARKET-RULES.txt, physical-edition, tests.
+- **Data and security:** Match records and counters carry 'grape' from now on; older records say 'blueberry'. Nothing new is collected.
+- **Cost:** RM0.
+- **Owner:** Murshidi
+- **Approval:** Approved: “Owner, 2026-12-17, the build spec "Fruit Market – Dice Market rule change: Grape replaces Blueberry, Watermelon gets shorter life" (rename Blueberry to Grape everywhere; grape 4 days, watermelon 3 days; Dice Market watermelon cost fresh 2 / okay 1; swap the grape and watermelon numbers on every lorry; events, guests and standing orders name grape; dice faces; computers read the data; bump DICE_VERSION and RULES_VERSION; then AI-only simulations at 2 to 6 stalls). Answers the same day: "Both games (Recommended)" (Classic and Dice Market), "By what they bring (Recommended)" (lorry names), "Wait for grape" (the card-strip fix ships with this).” (2026-12-17)
+- **Delivery:** Implemented (PLAN-171)
+- **Review trigger:** Real match records after release (npm run matches): watermelon spoilage and profit against the apple; the owner's play.
+- **Reports:** REP-202
 
 ## History (oldest first)
 

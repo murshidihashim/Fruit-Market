@@ -7,8 +7,8 @@ Every cost here is an **estimate** built from public list prices and rules of th
 
 | # | Part | What it is for | Qty | Size | Material | How it is made | Est. cost per box (RM) | Needed? |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Blueberry dice | One piece of fruit each; top number is days left | 18 | 12 mm cube, numbered 1 to 3 twice | Blue acrylic or resin | Custom-numbered die, or stock D6 for option B | 3 to 6 | Essential |
-| 2 | Watermelon dice | Same | 18 | 16 mm eight-sided, numbered 1 to 4 twice | Green | Custom-numbered | 5 to 9 | Essential |
+| 1 | Watermelon dice | One piece of fruit each; top number is days left | 18 | 12 mm cube, numbered 1 to 3 twice | Green acrylic or resin | Custom-numbered die, or stock D6 for option B | 3 to 6 | Essential |
+| 2 | Grape dice | Same | 18 | 16 mm eight-sided, numbered 1 to 4 twice | Purple | Custom-numbered | 5 to 9 | Essential |
 | 3 | Apple dice | Same | 20 | 16 mm cube, 1 to 6 | Red | Stock D6 (cheapest part) | 3 to 8 | Essential |
 | 4 | Mango dice | Same | 40 | 16 mm ten-sided, numbered 1 to 5 twice | Yellow | Custom-numbered | 12 to 24 | Essential |
 | 5 | Stall boards | Store room and counter (8 dice), cash track, key, upgrades | 6 | About B5 (176 x 250 mm) | 1.5 to 2 mm greyboard, printed wrap | Offset or digital print, die cut | 5 to 8 | Essential |
@@ -36,7 +36,10 @@ quotation for 96 dice is the single most important unknown.**
 From 1,500 simulated games per table size (`simulations/RESULTS.md` section 7). "Most seen" is the largest number
 of that fruit on the lorry and all stalls together at any moment.
 
-| Players | Blueberry | Watermelon | Apple | Mango | Total if bought for that size only |
+PLAN-171 (rules 21): the grape replaced the blueberry and the lorries' grape and watermelon amounts were swapped, so
+the two columns below were swapped with them. They were not simulated again.
+
+| Players | Watermelon | Grape | Apple | Mango | Total if bought for that size only |
 |---|---|---|---|---|---|
 | 2 | 6 | 8 | 8 | 16 | 38 |
 | 3 | 9 | 10 | 10 | 20 | 49 |
@@ -53,11 +56,11 @@ of that fruit on the lorry and all stalls together at any moment.
 
 | | A+: shaped dice (proposed) | B: stock six-sided dice, four colours | C: custom fruit dice (one cube shape, fruit engraved) |
 |---|---|---|---|
-| What they are | Cube 1 to 3 twice; eight-sided 1 to 4 twice; ten-sided 1 to 5 twice; ordinary D6 | Ordinary D6. Blueberry starts on 3, watermelon 4, mango 5, apple 6 | Cubes with a fruit picture and custom numbers |
+| What they are | Cube 1 to 3 twice; eight-sided 1 to 4 twice; ten-sided 1 to 5 twice; ordinary D6 | Ordinary D6. Watermelon starts on 3, grape 4, mango 5, apple 6 | Cubes with a fruit picture and custom numbers |
 | Tell the fruit apart by | **Shape, colour and size** | Colour only | Picture and colour |
 | Colour-blind players | Good: shape alone is enough | Poor unless pips differ; red and green are the classic clash | Good if the picture is clear |
-| Wrong-face mistakes | Cannot turn a blueberry to 5: the face does not exist | A blueberry can be turned to 4, 5 or 6 by mistake | Depends on the numbering |
-| Turning down one | Easy on cubes and ten-sided. True pyramid D4 has no top face, so the watermelon uses an eight-sided body | Easiest | Easy |
+| Wrong-face mistakes | Cannot turn a watermelon to 5: the face does not exist | A watermelon can be turned to 4, 5 or 6 by mistake | Depends on the numbering |
+| Turning down one | Easy on cubes and ten-sided. True pyramid D4 has no top face, so the grape uses an eight-sided body | Easiest | Easy |
 | Rolls off the table | Ten-sided and eight-sided sit flat; fine | Fine | Fine |
 | Sourcing | Stock D6 everywhere. The other three are niche: retail finds only (RM1.20 to RM6 each); **no bulk price found** | Everywhere, from about RM0.16 to RM0.63 each in bulk (listing prices) | Custom mould or engraving; listing prices RM0.20 to RM0.81 each at 500 to 10,000, unverified |
 | Est. dice cost per box, 1,000 run | RM23 to RM47 | RM15 to RM25 | RM20 to RM40 plus tooling |

@@ -26,10 +26,10 @@ import { DiceGuide } from './DiceGuide';
 
 interface SaleStall { id: string; stages: Stage[]; price: number }
 /**
- * The example from the rules: Hadi Hammer wants 3 blueberries and pays up to $5 for a Fresh one. REP-140 C-06: his own
+ * The example from the rules: Hadi Hammer wants 3 grapes and pays up to $5 for a Fresh one. REP-140 C-06: his own
  * card wants exactly that (the example used to be Bobby Books, whose card also wants a mango).
  */
-export const SALE_BUYER = { who: 'Hadi', name: lookOf('Hadi').title, fruit: 'blueberry' as FruitId, qty: 3, max: 5 };
+export const SALE_BUYER = { who: 'Hadi', name: lookOf('Hadi').title, fruit: 'grape' as FruitId, qty: 3, max: 5 };
 const SALE: SaleStall[] = [
   { id: 'A', stages: ['fresh', 'fresh'], price: 4 },
   { id: 'B', stages: ['okay'], price: 3 },
@@ -51,7 +51,7 @@ export function saleOrder(pref: Pref, stalls = SALE): { stall: string; k: number
  *  (tests/stage-words.test.ts) check every stall, number and "not taken" in them against saleOrder, so a rule change
  *  cannot leave them behind. */
 export const SALE_SAYS: Record<'everyday' | 'premium', string> = {
-  premium: 'B\'s Okay blueberry is not taken. A sells 2 at $4, then C sells 1 at $5.',
+  premium: 'B\'s Okay grape is not taken. A sells 2 at $4, then C sells 1 at $5.',
   everyday: 'B is cheapest: it sells 1 at $3, then A sells 2 at $4. The order is full, so C sells nothing.',
 };
 
@@ -87,7 +87,7 @@ export function TrySale() {
       <div class="ht-sale-top">
         <CardZoom class="ht-cust" title={SALE_BUYER.name}><TradingCard who={SALE_BUYER.who} wants={[{ fruit: SALE_BUYER.fruit, qty: SALE_BUYER.qty, max: SALE_BUYER.max }]} eager /></CardZoom>
         <div class="ht-sale-want">
-          <b>{SALE_BUYER.name} wants {SALE_BUYER.qty} blueberries</b>
+          <b>{SALE_BUYER.name} wants {SALE_BUYER.qty} grapes</b>
           <small>{freshOnly ? `Today: Fresh only, up to $${SALE_BUYER.max} each.` : `Up to $${SALE_BUYER.max} for a Fresh one, $${SALE_BUYER.max - stageLess('okay', SALE_BUYER.fruit)} for Okay. He won't take Soft.`}</small>
           <div class="ht-seg" role="group" aria-label={`What ${SALE_BUYER.name} takes`}>
             <button type="button" class={freshOnly ? '' : 'on'} aria-pressed={!freshOnly} onClick={() => reset(false)}>Fresh or Okay</button>

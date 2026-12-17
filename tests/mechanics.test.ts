@@ -94,8 +94,8 @@ describe('specialities draft', () => {
     const p = s.order[s.turn];
     s = structuredClone(s);
     s.players[p].upgrades = ['juicebar'];
-    s.players[p].trait = null; // no Shade Cloth keeping the blueberries back
-    s.players[p].stock.blueberry[0] = 5; // all of these spoil tonight
+    s.players[p].trait = null; // no Shade Cloth keeping the grapes back
+    s.players[p].stock.grape[0] = 5; // all of these spoil tonight
     const cash = s.players[p].cash;
     const spoiled = s.players[p].stats.spoiled;
     // Everyone closes up without building anything (rules 19: each stall that is still deciding says Lights out).
@@ -108,7 +108,7 @@ describe('specialities draft', () => {
 
   // REP-089 option C (DEC-067): the owner kept this as a skill trick and the card explains it. If the rule changes
   // (juice pays $1, or only fruit you had before today), this test and the card's tip must change with it.
-  it('Juice Bar salvage: 2 tired blueberries bought for $1 and never put out make +$2 overnight, as the card says', () => {
+  it('Juice Bar salvage: 2 tired grapes bought for $1 and never put out make +$2 overnight, as the card says', () => {
     let s = beginBuying(newGame(humans(2)));
     s = structuredClone(s);
     s.day = 4; // an ordinary night follows
@@ -117,10 +117,10 @@ describe('specialities draft', () => {
     pl.upgrades = ['juicebar'];
     for (const f of Object.keys(pl.stock) as (keyof typeof pl.stock)[]) pl.stock[f] = pl.stock[f].map(() => 0);
     pl.cash = 20;
-    s.market.blueberry[0] = 2; // tired: their last day
-    expect(buyCost(s, p, 'blueberry', 0)).toBe(1);
+    s.market.grape[0] = 2; // tired: their last day
+    expect(buyCost(s, p, 'grape', 0)).toBe(1);
     expect(UPGRADES.juicebar.text).toContain(`pieces that would spoil become juice: $${JUICE_VALUE} each.`);
-    for (let k = 0; k < 2; k++) s = applyAction(s, p, { kind: 'buy', fruit: 'blueberry', pos: 0 });
+    for (let k = 0; k < 2; k++) s = applyAction(s, p, { kind: 'buy', fruit: 'grape', pos: 0 });
     while (s.phase === 'buy') s = applyAction(s, s.order[s.turn], { kind: 'endBuy' });
     while (s.phase === 'stall') s = applyAction(s, s.stalls.findIndex((x) => x === null), { kind: 'stall', stall: {} });
     while (s.phase === 'bid') s = applyAction(s, s.bids.findIndex((x) => x === null), { kind: 'prices', posts: [] });
@@ -142,8 +142,8 @@ describe('specialities draft', () => {
     pl.upgrades = ['juicebar'];
     for (const f of Object.keys(pl.stock) as (keyof typeof pl.stock)[]) pl.stock[f] = pl.stock[f].map(() => 0);
     pl.cash = 20;
-    s.market.blueberry[0] = 3;
-    for (let k = 0; k < 3; k++) s = applyAction(s, p, { kind: 'buy', fruit: 'blueberry', pos: 0 });
+    s.market.grape[0] = 3;
+    for (let k = 0; k < 3; k++) s = applyAction(s, p, { kind: 'buy', fruit: 'grape', pos: 0 });
     while (s.phase === 'buy') s = applyAction(s, s.order[s.turn], { kind: 'endBuy' });
     while (s.phase === 'stall') s = applyAction(s, s.stalls.findIndex((x) => x === null), { kind: 'stall', stall: {} });
     while (s.phase === 'bid') s = applyAction(s, s.bids.findIndex((x) => x === null), { kind: 'prices', posts: [] });

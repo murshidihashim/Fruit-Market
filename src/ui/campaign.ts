@@ -23,7 +23,9 @@ export interface Stage {
   rivals: { idx: number; level: Level }[];
   /** The days the stage is played. A stage that opens later (setup.open.day) ends that many days after it opens. */
   days: number;
-  /** The stage's fixed seed: the same lorries and customers every time it is played. */
+  /** The stage's fixed seed: the same lorries and customers every time it is played. PLAN-171 (rules 21) moved seven
+   *  stages to a new seed (Pasar Malam 27 to 25, The Resort Order 1 to 17, Heatwave 37 to 38, Read the Rival and Rosa
+   *  Reads Back 11 to 12, Sell Before It Spoils 4 to 10, Village Finale 25 to 10) so each still teaches its lesson. */
   seed: number;
   /** Market Days (a standing order on day 3). Off unless the stage is about an order. */
   marketDays: boolean;
@@ -144,7 +146,7 @@ const FIRST_SIX: Stage[] = [
     retired: ['vs_top'],
   },
   {
-    title: 'Pasar Malam', rivals: [{ idx: 3, level: 'normal' }], days: 6, seed: 27, marketDays: false,
+    title: 'Pasar Malam', rivals: [{ idx: 3, level: 'normal' }], days: 6, seed: 25, marketDays: false,
     setup: { events: { 2: 'pasarMalam', 4: 'pasarMalam', 6: 'pasarMalam' } },
     lesson: 'On a Pasar Malam night the hawker pays $3 for 1 of each fruit left in your crate. Never sell for less.',
     pic: { kind: 'event', id: 'pasarMalam' },
@@ -169,7 +171,7 @@ const FIRST_SIX: Stage[] = [
   },
   {
     // REP-133 A-12: named after its order, the Beach Resort's (it was "The Hotel Order"). Progress is kept by number.
-    title: 'The Resort Order', rivals: [{ idx: 1, level: 'easy' }, { idx: 2, level: 'normal' }], days: 6, seed: 1, marketDays: true,
+    title: 'The Resort Order', rivals: [{ idx: 1, level: 'easy' }, { idx: 2, level: 'normal' }], days: 6, seed: 17, marketDays: true,
     setup: { events: {}, orders: { 3: RESORT } },
     lesson: 'On day 3 the Beach Resort orders watermelons for day 5. Bid low enough to win it, high enough to profit.',
     pic: { kind: 'order', id: RESORT },
@@ -188,7 +190,7 @@ const FIRST_SIX: Stage[] = [
     retired: ['ho_win'],
   },
   {
-    title: 'Heatwave', rivals: [{ idx: 4, level: 'normal' }, { idx: 5, level: 'easy' }], days: 6, seed: 37, marketDays: false,
+    title: 'Heatwave', rivals: [{ idx: 4, level: 'normal' }, { idx: 5, level: 'easy' }], days: 6, seed: 38, marketDays: false,
     setup: { events: { 3: 'heatwave', 5: 'heatwave' } },
     lesson: 'A Heatwave pays $2 more for watermelons, and that night every fruit ages two steps. Sell, do not store.',
     pic: { kind: 'event', id: 'heatwave' },
@@ -208,18 +210,18 @@ const FIRST_SIX: Stage[] = [
   {
     title: 'Glut', rivals: [{ idx: 6, level: 'normal' }, { idx: 7, level: 'normal' }], days: 6, seed: 5, marketDays: false,
     setup: { events: { 2: 'glut', 4: 'glut' } },
-    lesson: 'A Blueberry Glut brings more blueberries and lower prices. Buy them cheap, but sell them before they soften.',
+    lesson: 'A Grape Glut brings more grapes and lower prices. Buy them cheap, but sell them before they soften.',
     pic: { kind: 'event', id: 'glut' },
-    before: 'Blueberry Gluts on days 2 and 4. Everyone will have blueberries.',
+    before: 'Grape Gluts on days 2 and 4. Everyone will have grapes.',
     after: [
-      { stars: ['gl_other'], text: 'When everyone has blueberries, the other fruit is where the money is.' },
+      { stars: ['gl_other'], text: 'When everyone has grapes, the other fruit is where the money is.' },
       { text: 'You beat us both this time. Well played.' },
     ],
     clear: winClear('gl_clear'),
     mastery: [
-      { id: 'gl_other', text: 'On Glut days, sell more of other fruit than blueberries', met: (g, me) => {
+      { id: 'gl_other', text: 'On Glut days, sell more of other fruit than grapes', met: (g, me) => {
         const glut = onEvent('glut');
-        const berries = soldFruit(g, me, 'blueberry', glut);
+        const berries = soldFruit(g, me, 'grape', glut);
         const others = (['watermelon', 'apple', 'mango'] as FruitId[]).reduce((a, f) => a + soldFruit(g, me, f, glut), 0);
         return others > berries;
       } },
@@ -261,7 +263,7 @@ const CONTRACT_SETUP: StageSetup = {
 
 const NEXT_SIX: Stage[] = [
   {
-    title: 'Read the Rival', rivals: [{ idx: 0, level: 'normal' }, { idx: 6, level: 'easy' }], days: 1, seed: 11, marketDays: false,
+    title: 'Read the Rival', rivals: [{ idx: 0, level: 'normal' }, { idx: 6, level: 'easy' }], days: 1, seed: 12, marketDays: false,
     setup: READ_SETUP,
     lesson: 'Rosa buys first. Look at what she took before you buy: what she has too much of, she must sell cheap.',
     pic: { kind: 'customer', id: 'Osman' },
@@ -277,21 +279,21 @@ const NEXT_SIX: Stage[] = [
     ],
   },
   {
-    title: 'Sell Before It Spoils', rivals: [{ idx: 3, level: 'normal' }], days: 2, seed: 4, marketDays: false,
+    title: 'Sell Before It Spoils', rivals: [{ idx: 3, level: 'normal' }], days: 2, seed: 10, marketDays: false,
     setup: {
       events: {}, crowd: { 1: ['Hafiz', 'Rizal'], 2: ['Kumar', 'Tan'] }, off: SHORT,
-      cash: [6], shelf: [{ blueberry: [2, 0, 0], watermelon: [0, 1, 0, 0] }],
+      cash: [6], shelf: [{ grape: [2, 0, 0, 0], watermelon: [0, 1, 0] }],
     },
     lesson: 'Soft fruit sells only to bargain customers, and for $2 under their price. Sell it today, or it spoils tonight.',
     pic: { kind: 'customer', id: 'Hafiz' },
-    before: `You start with 2 Soft blueberries and an Okay watermelon. ${name('Hafiz')} takes Soft fruit. Fresh buyers will not.`,
+    before: `You start with 2 Soft grapes and an Okay watermelon. ${name('Hafiz')} takes Soft fruit. Fresh buyers will not.`,
     after: [
       { stars: ['sp_cash'], text: 'Not a piece wasted, and a good day\'s takings too.' },
       { text: 'Every piece sold before it spoiled. Well done.' },
     ],
     clear: { id: 'sp_clear', text: 'Let nothing spoil, and end with an empty shelf', met: (g, me) => noWaste(g, me) && count(g.players[me].stock) === 0 },
     mastery: [
-      { id: 'sp_soft', text: 'Sell both Soft blueberries on day 1', met: (g, me) => lines(g, onDay(1)).filter((l) => l.fruit === 'blueberry' && prefOf(l.name) === 'bargain').reduce((a, l) => a + soldOn(l, me), 0) >= 2 },
+      { id: 'sp_soft', text: 'Sell both Soft grapes on day 1', met: (g, me) => lines(g, onDay(1)).filter((l) => l.fruit === 'grape' && prefOf(l.name) === 'bargain').reduce((a, l) => a + soldOn(l, me), 0) >= 2 },
       { id: 'sp_cash', text: 'End with $16 or more', met: (g, me) => (g.players[me]?.cash ?? 0) >= 16 },
     ],
   },
@@ -334,7 +336,7 @@ const NEXT_SIX: Stage[] = [
     // apple on day 1. Still four pieces: a Soft apple, two Okay apples and an Okay watermelon.
     setup: {
       events: { 2: 'pasarMalam' }, off: SHORT, cash: [5, 16, 16],
-      shelf: [{ apple: [1, 2, 0, 0, 0, 0], watermelon: [0, 1, 0, 0] }],
+      shelf: [{ apple: [1, 2, 0, 0, 0, 0], watermelon: [0, 1, 0] }],
     },
     lesson: 'Old stock first: sell what is about to spoil, and let the hawker take what nobody buys. Then rebuild.',
     pic: { kind: 'event', id: 'pasarMalam' },
@@ -350,7 +352,7 @@ const NEXT_SIX: Stage[] = [
     ],
   },
   {
-    title: 'Village Finale', rivals: [{ idx: 0, level: 'normal' }, { idx: 3, level: 'normal' }, { idx: 2, level: 'easy' }], days: 6, seed: 25, marketDays: true,
+    title: 'Village Finale', rivals: [{ idx: 0, level: 'normal' }, { idx: 3, level: 'normal' }, { idx: 2, level: 'easy' }], days: 6, seed: 10, marketDays: true,
     setup: { events: { 2: 'pasarMalam', 5: 'heatwave' }, orders: { 3: PICNIC }, crowd: { 5: ['Aisyah', 'Nurul'] }, undercut: [1], off: ['upgrades'] },
     lesson: 'Everything at once: Rosa undercuts, the hawker comes on day 2, and the picnic order wants watermelons on a hot day.',
     pic: { kind: 'order', id: PICNIC },
@@ -374,7 +376,7 @@ export const LEAGUE: Stage[] = [...FIRST_SIX, ...NEXT_SIX];
 
 export const EXPERTS: Stage[] = [
   {
-    title: 'Rosa Reads Back', rivals: [{ idx: 0, level: 'hard' }, { idx: 6, level: 'easy' }], days: 1, seed: 11, marketDays: false,
+    title: 'Rosa Reads Back', rivals: [{ idx: 0, level: 'hard' }, { idx: 6, level: 'easy' }], days: 1, seed: 12, marketDays: false,
     setup: { ...READ_SETUP, overbuy: [{ seat: 1, fruit: 'apple', n: 3 }], undercut: [1] },
     lesson: 'This time Rosa takes the apples and asks $1 under the most any customer pays. Read her crates again.',
     pic: { kind: 'keeper', id: RIVALS[0].avatar },

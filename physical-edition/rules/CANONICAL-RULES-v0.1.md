@@ -16,8 +16,8 @@ Each die is one piece of fruit. **The number on top is the days it has left.** D
 
 | Fruit | Die | Arrives showing | Costs at the lorry | Reading |
 |---|---|---|---|---|
-| Blueberry | D3 (small blue cube numbered 1 to 3 twice) | 3 | $2 | 3 Fresh, 2 Okay, 1 Soft |
-| Watermelon | D4 (green eight-sided body numbered 1 to 4 twice) | 4 | $3 | 4 and 3 Fresh, 2 Okay, 1 Soft |
+| Watermelon | D3 (small green cube numbered 1 to 3 twice) | 3 | $2 | 3 Fresh, 2 Okay, 1 Soft |
+| Grape | D4 (purple eight-sided body numbered 1 to 4 twice) | 4 | $2 | 4 and 3 Fresh, 2 Okay, 1 Soft |
 | Mango | D5 (yellow ten-sided body numbered 1 to 5 twice) | 5 | $4 | 5 and 4 **Green** (cannot be sold), 3 Fresh, 2 Okay, 1 Soft |
 | Apple | D6 (red cube) | 6 | $3 | 6 to 3 Fresh, 2 Okay, 1 Soft |
 
@@ -157,7 +157,7 @@ Writing the full rulebook exposed gaps. These rulings are part of v0.1 (the rule
 |---|---|---|---|
 | Q1 | Open stalls may make secret prices too easy to work out | Biggest untested change; simulation cannot test it | Table test T1: open stalls against Shutters |
 | Q2 | Lorry Breakdown is harsher now (no leftover market fruit, so nobody buys at all) | A dead day in a 7-day game; brutal on Tuesday | Test "half lorry" (halve each number, round up) against the current card; never on Tuesday |
-| Q3 | Heatwave: a Green mango on 4 drops to 2 and skips Fresh | Surprising; may feel unfair | Keep and explain on the card, or change to "watermelon +$2; blueberries turn down 2" |
+| Q3 | Heatwave: a Green mango on 4 drops to 2 and skips Fresh | Surprising; may feel unfair | Keep and explain on the card, or change to "watermelon +$2; grapes turn down 2" |
 | Q4 | Festival, Tourist Bus and Monsoon carry table-size clauses and a cap; Tourist Bus does nothing at 5 or 6 | "One sentence, no arithmetic" is not yet true for these three | Reword or swap them out of Classic |
 | Q5 | Monsoon removes customers players already saw and bought for | Feels like bad luck, not a decision | Monsoon removes from TOMORROW's row instead, or leaves Classic |
 | Q6 | Seconds Lorry and Mango Windfall deliver fruit that is not at its highest number | Breaks "a new die arrives on its highest number" | Print the arriving number on those two cards as stated exceptions |

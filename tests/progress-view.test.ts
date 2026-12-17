@@ -61,7 +61,7 @@ describe('the best sale (from the game history)', () => {
     expect(bestSaleWords(b)).toBe('Miss Cha-Cha bought 2 mangoes from you at $9: +$18, your biggest sale.');
     expect(bestSaleDay(b)).toBe('Day 6 · Mango Windfall');
     expect(bestSaleDay({ ...b, event: undefined })).toBe('Day 6');
-    expect(pieces(1, 'blueberry')).toBe('1 blueberry');
+    expect(pieces(1, 'grape')).toBe('1 grape');
   });
 
   it('is nothing for a player who sold nothing', () => {

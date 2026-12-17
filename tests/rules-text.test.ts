@@ -67,7 +67,7 @@ describe('green fruit', () => {
   });
 
   it('RULES.md gives an Unripe price only for fruit a lorry delivers green, and the right one', () => {
-    const rows = readFileSync('RULES.md', 'utf8').split(/\r?\n/).filter((l) => /^\| \S+ (Blueberry|Watermelon|Apple|Mango) \|/.test(l));
+    const rows = readFileSync('RULES.md', 'utf8').split(/\r?\n/).filter((l) => /^\| \S+ (Grape|Watermelon|Apple|Mango) \|/.test(l));
     expect(rows.length).toBe(FRUITS.length);
     for (const f of FRUITS) {
       const row = rows.find((l) => l.includes(` ${FRUIT[f].name} |`))!;

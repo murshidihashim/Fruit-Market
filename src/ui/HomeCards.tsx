@@ -42,7 +42,7 @@ import { currentStreak } from './streak';
 import { firstCustomer, shortDate } from './dailyCard';
 import './home-cards.css';
 
-const LORRY: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+const LORRY: FruitId[] = ['grape', 'watermelon', 'mango', 'apple'];
 
 /** "Day 4 of 10 · $23": where a waiting game stands (your cash when one person plays). */
 export const waitWords = (w: WaitingGame): string => `Day ${w.day} of ${w.days}${w.cash !== null ? ` · $${w.cash}` : ''}`;
@@ -88,7 +88,7 @@ export function YourStall({ next, buttons }: { next: string | null; buttons: Sta
           <span class="jh-sign"><b>{stallName()}</b>{title ? <small>{title}</small> : keeper ? <small>{keeper}</small> : null}</span>
           <div class="jh-counter">
             <div class="jh-crate" style={{ width: `${w}px` }}>
-              <div class="jh-crate-fruit" aria-hidden="true">{(['blueberry', 'watermelon', 'watermelon', 'mango', 'apple'] as FruitId[]).map((f) => <FruitSvg id={f} size={16} alt="" />)}</div>
+              <div class="jh-crate-fruit" aria-hidden="true">{(['grape', 'watermelon', 'watermelon', 'mango', 'apple'] as FruitId[]).map((f) => <FruitSvg id={f} size={16} alt="" />)}</div>
               <span class="jh-crate-box" style={{ height: `${Math.round((bh + 2) * scale)}px` }}>
                 <img src={crate.url} width={w} alt="" draggable={false} style={{ marginTop: `${-Math.round(crate.top * scale)}px` }} />
               </span>

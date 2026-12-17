@@ -113,10 +113,10 @@ function dueDay(g: GameState, stock: Record<number, number[]>): GameState {
 // ---------------------------------------------------------------------------------------------------------------------
 
 describe('J. versions', () => {
-  it('rules version 20 (rules 18, the standing-order numbers of PLAN-095 and no Closing Day), computer players version 8', () => {
-    expect(RULES_VERSION).toBe(20);
-    // 8 since PLAN-117: the same computer players, the Daily's rivals all at Normal.
-    expect(AI_VERSION).toBe(8);
+  it('rules version 21 (rules 18, the standing-order numbers of PLAN-095, no Closing Day, and PLAN-171\'s grape), computer players version 9', () => {
+    expect(RULES_VERSION).toBe(21); // rules 21 (PLAN-171): grape for blueberry, the two lives swapped; computer players 9 (new Daily boards)
+    // 8 since PLAN-117: the same computer players, the Daily's rivals all at Normal; 9 since PLAN-171.
+    expect(AI_VERSION).toBe(9);
   });
 });
 
@@ -125,7 +125,7 @@ describe('A. out of cash: the top-up', () => {
     const s = bare(4);
     [0, 2, 5, 0].forEach((c, i) => { s.players[i].cash = c; });
     s.players[1].stock.mango[GREEN_TOP] = 1; // a green piece is still a piece: no top-up
-    s.players[3].stock.blueberry[SOFT] = 1; // spoils tonight, so the shelf is empty at dawn
+    s.players[3].stock.grape[SOFT] = 1; // spoils tonight, so the shelf is empty at dawn
     const g = passEvening(evening(s, 1));
     expect(g.day).toBe(2);
     expect(TOP_UP).toBe(5);
@@ -517,7 +517,7 @@ describe('D. upgrades', () => {
       expect(upgradeWorth(s, 0, pick!)).toBeGreaterThan(-1.5); // never one that loses it money (the lean is at most $1)
       // An order it holds and has yet to deliver makes the Order Book worth more: $2 a piece.
       const holder = structuredClone(s);
-      holder.standing = { card: 0, fruit: 'blueberry', qty: 3, ceiling: 9, stake: 6, due: 5, bids: [6, 'pass', 'pass'], holder: 0, price: 6, staked: 6 };
+      holder.standing = { card: 0, fruit: 'grape', qty: 3, ceiling: 9, stake: 6, due: 5, bids: [6, 'pass', 'pass'], holder: 0, price: 6, staked: 6 };
       expect(upgradeWorth(holder, 0, 'orderbook')).toBeGreaterThan(upgradeWorth(s, 0, 'orderbook') + 4);
       expect(upgradeWorth(holder, 1, 'orderbook')).toBe(upgradeWorth(s, 1, 'orderbook'));
       // The last upgrade evening of a 10-day game (day 9): one day is left, nothing pays back.
@@ -540,18 +540,18 @@ describe('E. fruit and decks', () => {
     expect(marketCost(s, 'mango', GREEN_TOP)).toBe(4);
   });
 
-  it('the three Bargain blueberry customers pay $4', () => {
+  it('the three Bargain grape customers pay $4', () => {
     for (const name of ['Mei Ling', 'Kumar', 'Hafiz']) {
-      expect(CUSTOMER_CARDS.find((c) => c.name === name)!.wants.find((w) => w.fruit === 'blueberry')!.max, name).toBe(4);
+      expect(CUSTOMER_CARDS.find((c) => c.name === name)!.wants.find((w) => w.fruit === 'grape')!.max, name).toBe(4);
     }
-    expect(CUSTOMER_CARDS.flatMap((c) => c.wants).filter((w) => w.fruit === 'blueberry' && w.max < 4)).toEqual([]);
+    expect(CUSTOMER_CARDS.flatMap((c) => c.wants).filter((w) => w.fruit === 'grape' && w.max < 4)).toEqual([]);
   });
 
-  it('Short Load carries 2/2/1/1 at 3 stalls and the apple on Berries and Melons (once Summer Run) is 1/1/1/2/2', () => {
+  it('Short Load carries 2/2/1/1 at 3 stalls and the apple on Grapes and Melons (once Berries and Melons, before that Summer Run) is 1/1/1/2/2', () => {
     const row = (name: string, n: number) => FRUITS.map((f) => printedSupply(FARMER_CARDS.find((c) => c.name === name)!, f, n)).join('/');
     expect(row('Short Load', 3)).toBe('2/2/1/1');
-    expect(row('Short Load', 2)).toBe('2/1/1/1');
-    expect([2, 3, 4, 5, 6].map((n) => printedSupply(FARMER_CARDS.find((c) => c.name === 'Berries and Melons')!, 'apple', n))).toEqual([1, 1, 1, 2, 2]);
+    expect(row('Short Load', 2)).toBe('1/2/1/1'); // rules 21 (PLAN-171): grape and watermelon swapped
+    expect([2, 3, 4, 5, 6].map((n) => printedSupply(FARMER_CARDS.find((c) => c.name === 'Grapes and Melons')!, 'apple', n))).toEqual([1, 1, 1, 2, 2]);
   });
 
   it('Mango Windfall: the extra mangoes arrive Fresh, as the card says; the lorry\'s own mangoes stay green', () => {
@@ -645,14 +645,14 @@ describe('F. days 1 and 2: no mango customers', () => {
 });
 
 describe('G. today\'s purchases are public until the bell', () => {
-  /** Day 2, buying: stall 0 has bought a Fresh apple and a green mango today and holds an older Okay blueberry. */
+  /** Day 2, buying: stall 0 has bought a Fresh apple and a green mango today and holds an older Okay grape. */
   function bought(): GameState {
     let s = beginBuying(bare(3));
     s = structuredClone(s);
     s.order = [0, 1, 2]; s.turn = 0; s.day = 2;
     s.market = emptyStock(true);
-    s.market.apple[FRESH('apple')] = 3; s.market.mango[GREEN_TOP] = 3; s.market.blueberry[FRESH('blueberry')] = 3;
-    s.players[0].stock.blueberry[OKAY('blueberry')] = 1; // bought on an earlier day
+    s.market.apple[FRESH('apple')] = 3; s.market.mango[GREEN_TOP] = 3; s.market.grape[FRESH('grape')] = 3;
+    s.players[0].stock.grape[OKAY('grape')] = 1; // bought on an earlier day
     s = buy(s, 0, 'apple', FRESH('apple'));
     s = buy(s, 0, 'mango', GREEN_TOP);
     return s;
@@ -661,13 +661,13 @@ describe('G. today\'s purchases are public until the bell', () => {
   it('what a stall takes from the market is recorded, by fruit and box, and cleared each morning', () => {
     const s = bought();
     expect(s.players[0].boughtFruit).toEqual({ apple: shelf('apple', { [FRESH('apple')]: 1 }), mango: shelf('mango', { [GREEN_TOP]: 1 }) });
-    expect(boughtStock(s.players[0]).blueberry).toEqual([0, 0, 0]); // older stock is not among today's purchases
+    expect(boughtStock(s.players[0]).grape).toEqual([0, 0, 0, 0]); // older stock is not among today's purchases
     expect(s.players[1].boughtFruit).toBeUndefined();
     // A Free Fruit card's piece is taken from the market in the open too.
     const t = structuredClone(s);
     t.players[0].favours = ['freeFruit'];
-    const free = playFavour(t, 0, 0, { fruit: 'blueberry', pos: FRESH('blueberry') });
-    expect(free.players[0].boughtFruit!.blueberry).toEqual(shelf('blueberry', { [FRESH('blueberry')]: 1 }));
+    const free = playFavour(t, 0, 0, { fruit: 'grape', pos: FRESH('grape') });
+    expect(free.players[0].boughtFruit!.grape).toEqual(shelf('grape', { [FRESH('grape')]: 1 }));
     // A Ripening Room's green mango is noted where it sits on the shelf: one night from ripe.
     const r = structuredClone(s);
     r.players[1].upgrades = ['ripening']; r.turn = 1;
@@ -683,13 +683,13 @@ describe('G. today\'s purchases are public until the bell', () => {
     const blank = (g: GameState, p: number) => FRUITS.every((f) => g.players[p].stock[f].every((c) => c === 0));
     for (const seat of [1, 2]) for (const view of [publicView(s, seat), redact(s, seat)]) {
       expect(view.players[0].boughtFruit).toEqual(s.players[0].boughtFruit);
-      expect(blank(view, 0)).toBe(true); // the shelf itself (with the older blueberry) is never sent
-      expect(JSON.stringify(view.players[0])).not.toContain('"blueberry":[0,1,0]');
+      expect(blank(view, 0)).toBe(true); // the shelf itself (with the older grape) is never sent
+      expect(JSON.stringify(view.players[0])).not.toContain('"grape":[0,1,0]');
     }
     // Through stocking and pricing it is still there; the crate stays shut.
     while (s.phase === 'buy') s = engine.endBuyTurn(s, activePlayer(s));
     expect(s.phase).toBe('stall');
-    s = openStall(s, 0, { apple: 1, blueberry: 1 });
+    s = openStall(s, 0, { apple: 1, grape: 1 });
     expect(s.phase).toBe('bid'); // stalls 1 and 2 have no ripe fruit: they were never asked
     const v = redact(s, 1);
     expect(v.players[0].boughtFruit).toEqual(s.players[0].boughtFruit);
@@ -703,30 +703,30 @@ describe('G. today\'s purchases are public until the bell', () => {
     const s = bought();
     const as = (level: 'easy' | 'normal' | 'hard') => { const g = structuredClone(s); g.players[1].kind = 'ai'; g.players[1].level = level; return g; };
     expect([recall(as('easy'), 1), recall(as('normal'), 1), recall(as('hard'), 1)]).toEqual([false, 'today', true]);
-    // At the bell stall 0 has put out 2 pieces (its apple and its older blueberry); stall 1 guesses what they are.
+    // At the bell stall 0 has put out 2 pieces (its apple and its older grape); stall 1 guesses what they are.
     const atBell = (level: 'easy' | 'normal' | 'hard', crowd: Customer[]) => {
       let g = as(level);
       g.players[1].stock.watermelon[FRESH('watermelon')] = 1;
       while (g.phase === 'buy') g = engine.endBuyTurn(g, activePlayer(g));
       g = structuredClone(g);
       g.firstMarket = crowd; g.secondMarket = [];
-      g = openStall(g, 0, { apple: 1, blueberry: 1 });
+      g = openStall(g, 0, { apple: 1, grape: 1 });
       g = openStall(g, 1, { watermelon: 1 });
       expect(g.phase).toBe('bid');
       return believe(g, 1).stalls[0];
     };
-    // Customers want blueberries most, then apples.
-    const berries = [buyer(1, 'blueberry', 3, 5), buyer(2, 'apple', 1, 6)];
-    // Hard recalls the whole shelf: an apple and the older blueberry.
-    expect(atBell('hard', berries)).toEqual({ apple: 1, blueberry: 1 });
+    // Customers want grapes most, then apples.
+    const berries = [buyer(1, 'grape', 3, 5), buyer(2, 'apple', 1, 6)];
+    // Hard recalls the whole shelf: an apple and the older grape.
+    expect(atBell('hard', berries)).toEqual({ apple: 1, grape: 1 });
     // Normal knows of the apple bought today; the other piece is older stock it can only guess (the most wanted fruit).
-    expect(atBell('normal', berries)).toEqual({ apple: 1, blueberry: 1 });
+    expect(atBell('normal', berries)).toEqual({ apple: 1, grape: 1 });
     // Easy knows nothing: both pieces are guessed as the most wanted fruit.
-    expect(atBell('easy', berries)).toEqual({ blueberry: 2 });
+    expect(atBell('easy', berries)).toEqual({ grape: 2 });
     // With only watermelons wanted the difference shows: Hard still knows the shelf, Normal knows the apple and guesses
     // a watermelon for the older piece, and Easy guesses two watermelons.
     const melons = [buyer(1, 'watermelon', 4, 7)];
-    expect(atBell('hard', melons)).toEqual({ apple: 1, blueberry: 1 });
+    expect(atBell('hard', melons)).toEqual({ apple: 1, grape: 1 });
     expect(atBell('normal', melons)).toEqual({ apple: 1, watermelon: 1 });
     expect(atBell('easy', melons)).toEqual({ watermelon: 2 });
   });
@@ -797,7 +797,7 @@ describe('H. rulings', () => {
     // A guest counts as a customer.
     const guest = stocking(2, [{ ...ev('superfood').extra!, id: 9, original: ev('superfood').extra!.wants.map((w) => ({ ...w })), pref: 'everyday' }]);
     guest.players[0].upgrades = ['juicebar'];
-    guest.players[0].stock.blueberry[OKAY('blueberry')] = 2;
+    guest.players[0].stock.grape[OKAY('grape')] = 2;
     expect(bell(guest, [7]).results!.income[0]).toBe(2 * 7 + 2);
   });
 
@@ -806,14 +806,14 @@ describe('H. rulings', () => {
     const run = (price: number, crowd: Customer[]) => {
       const s = stocking(2, crowd);
       s.players[0].upgrades = ['premium'];
-      s.players[0].stock.blueberry[FRESH('blueberry')] = 2;
+      s.players[0].stock.grape[FRESH('grape')] = 2;
       return bell(s, [price]).results!.lines[0].offers[0];
     };
     expect(run(9, [gym()])).toMatchObject({ sold: 0, tooOld: true }); // $9 is over the Gym Club's fixed $8
     expect(run(8, [gym()])).toMatchObject({ sold: 2 });
     // An ordinary customer still pays the display's extra dollar.
-    expect(run(9, [buyer(1, 'blueberry', 2, 8)])).toMatchObject({ sold: 2 });
-    expect(run(10, [buyer(1, 'blueberry', 2, 8)])).toMatchObject({ sold: 0 });
+    expect(run(9, [buyer(1, 'grape', 2, 8)])).toMatchObject({ sold: 2 });
+    expect(run(10, [buyer(1, 'grape', 2, 8)])).toMatchObject({ sold: 0 });
   });
 
   it('on day 3 a played Priority card buys first and Nest Egg second', () => {
@@ -940,14 +940,14 @@ describe('H. rulings', () => {
     expect(row).toHaveLength(ROW_CAP + 1);
   });
 
-  it('Blueberry Glut also makes blueberries cost $1 less at the market that day, never below $1', () => {
+  it('Grape Glut also makes grapes cost $1 less at the market that day, never below $1', () => {
     const s = beginBuying(bare(2));
-    const cost = () => [FRESH('blueberry'), OKAY('blueberry'), SOFT].map((pos) => marketCost(s, 'blueberry', pos));
+    const cost = () => [FRESH('grape'), OKAY('grape'), SOFT].map((pos) => marketCost(s, 'grape', pos));
     expect(cost()).toEqual([2, 1, 1]);
     s.event = ev('glut');
     expect(cost()).toEqual([1, 1, 1]);
-    expect(marketCost(s, 'apple', FRESH('apple'))).toBe(3); // only blueberries
-    expect(ev('glut').text).toContain('Blueberries cost $1 less to buy (never below $1).');
+    expect(marketCost(s, 'apple', FRESH('apple'))).toBe(3); // only grapes
+    expect(ev('glut').text).toContain('Grapes cost $1 less to buy (never below $1).');
     // A Price Hike day is unaffected by the new field.
     s.event = ev('priceHike');
     expect(cost()).toEqual([3, 2, 2]);
@@ -1082,7 +1082,7 @@ describe('K. Favoured Trade after prices flip', () => {
     // The same price for different fruits is not a tie.
     const s = stocking(2, [buyer(1, 'apple', 2, 8)]);
     s.players[0].stock.apple[FRESH('apple')] = 1;
-    s.players[1].stock.blueberry[FRESH('blueberry')] = 1;
+    s.players[1].stock.grape[FRESH('grape')] = 1;
     s.players[0].favours = ['favouredTrade'];
     expect(bell(s, [4, 4]).phase).toBe('reveal');
     // A stall that put nothing out has no price to tie.
@@ -1187,7 +1187,7 @@ describe('K. Favoured Trade after prices flip', () => {
 
   it('online redaction during the step: who is being asked, never who is next or what anyone holds', () => {
     const s = tied(3, [0, 2], [6, 6, 6], (x) => { x.players[1].favours = ['gossip', 'priority']; });
-    s.players[1].stock.blueberry[OKAY('blueberry')] = 1; // a piece stall 1 kept back on its shelf
+    s.players[1].stock.grape[OKAY('grape')] = 1; // a piece stall 1 kept back on its shelf
     expect(s.tieAsk).toEqual([0, 2]);
     for (const seat of [0, 1, 2]) {
       const v = redact(s, seat);
@@ -1199,7 +1199,7 @@ describe('K. Favoured Trade after prices flip', () => {
       expect(v.out).toBeUndefined();
       for (let r = 0; r < 3; r++) {
         if (r === seat) continue;
-        // A rival's cards are only counted, and its shelf (the blueberry it kept back) is still secret.
+        // A rival's cards are only counted, and its shelf (the grape it kept back) is still secret.
         expect(new Set(v.players[r].favours)).toEqual(new Set(['priority']));
         expect(v.players[r].favours).toHaveLength(s.players[r].favours.length);
         expect(FRUITS.every((f) => v.players[r].stock[f].every((c) => c === 0))).toBe(true);

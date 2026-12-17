@@ -18,10 +18,10 @@ import { Piece, Tile } from './howtoParts';
 const TODAY_REG = { who: 'Aisyah', wants: [{ fruit: 'watermelon' as FruitId, qty: 3, max: 7 }] };
 const TODAY_WALK: { who: string; wants: { fruit: FruitId; qty: number; max: number }[] }[] = [
   { who: 'Farid', wants: [{ fruit: 'apple', qty: 3, max: 5 }] },
-  { who: 'Mei Ling', wants: [{ fruit: 'blueberry', qty: 2, max: 4 }, { fruit: 'watermelon', qty: 2, max: 5 }] },
+  { who: 'Mei Ling', wants: [{ fruit: 'grape', qty: 2, max: 4 }, { fruit: 'watermelon', qty: 2, max: 5 }] },
 ];
 const TOMORROW_REG = { who: 'John', wants: [{ fruit: 'apple' as FruitId, qty: 2, max: 5 }, { fruit: 'watermelon' as FruitId, qty: 2, max: 6 }] };
-const TOMORROW_WALK: FruitId[][] = [['blueberry'], ['apple', 'watermelon']];
+const TOMORROW_WALK: FruitId[][] = [['grape'], ['apple', 'watermelon']];
 const fruitsOf = (c: { wants: { fruit: FruitId }[] }) => [...new Set(c.wants.map((w) => w.fruit))];
 
 /** The four things a customer card tells you, and where each is on the card face up and face down. */

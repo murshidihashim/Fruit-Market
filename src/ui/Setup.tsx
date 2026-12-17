@@ -34,7 +34,7 @@ const cx = (...parts: (string | false | undefined | null)[]) => parts.filter(Boo
 
 /** The four fruit lanes across the top of the page, in the game's order and colours. */
 function Lanes() {
-  return <div class="sb-lanes" aria-hidden="true"><i class="ln-blueberry" /><i class="ln-watermelon" /><i class="ln-mango" /><i class="ln-apple" /></div>;
+  return <div class="sb-lanes" aria-hidden="true"><i class="ln-grape" /><i class="ln-watermelon" /><i class="ln-mango" /><i class="ln-apple" /></div>;
 }
 
 /** A design B page: the lanes, the header and the body. `foot` stays at the foot of the page (the big button); `after`

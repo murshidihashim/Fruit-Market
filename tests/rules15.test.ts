@@ -18,7 +18,7 @@ const buyer = (id: number, f: FruitId, qty: number, max: number, pref: Customer[
   ({ id, name: `C${id}`, pref, wants: [{ fruit: f, qty, max }], original: [{ fruit: f, qty, max }] });
 
 /** Three stalls at the bell. You: 2 fresh apples out. Saleh holds 2 apples and 2 mangoes and puts out 2 pieces
- *  (`salehOut` says which). Kiki: 1 blueberry out, prices sealed. Customers want apples and mangoes. */
+ *  (`salehOut` says which). Kiki: 1 grape out, prices sealed. Customers want apples and mangoes. */
 function bell(salehOut: Partial<Record<FruitId, number>>, kind: 'human' | 'ai' = 'human'): GameState {
   const g = newGame({ players: [
     { name: 'You', kind, level: 'normal', avatar: '🦊' }, { name: 'Saleh', kind: 'ai', level: 'normal', avatar: '🐸' }, { name: 'Kiki', kind: 'ai', level: 'normal', avatar: '🐷' },
@@ -29,10 +29,10 @@ function bell(salehOut: Partial<Record<FruitId, number>>, kind: 'human' | 'ai' =
   s.players[0].stock.apple[FRESH('apple')] = 2;
   s.players[1].stock.apple[FRESH('apple')] = 2;
   s.players[1].stock.mango[FRESH('mango')] = 2;
-  s.players[2].stock.blueberry[FRESH('blueberry')] = 1;
-  s.stalls = [{ apple: 2 }, salehOut, { blueberry: 1 }];
+  s.players[2].stock.grape[FRESH('grape')] = 1;
+  s.stalls = [{ apple: 2 }, salehOut, { grape: 1 }];
   s.crates = s.stalls.map((st, i) => oldestCrate(s.players[i], st!));
-  s.bids = [null, null, [{ fruit: 'blueberry', price: 97 }]];
+  s.bids = [null, null, [{ fruit: 'grape', price: 97 }]];
   s.firstMarket = [buyer(1, 'apple', 2, 7), buyer(2, 'apple', 1, 6), buyer(3, 'mango', 2, 11)];
   s.secondMarket = [];
   return s;
@@ -127,9 +127,9 @@ describe('pricing without peeking (believe)', () => {
     for (const t of [a, m]) t.players[0].level = 'hard';
     expect(planPrices(a, 0)).toEqual(planPrices(m, 0));
     const b = believe(a, 0);
-    // Saleh holds apples and mangoes only; Kiki only a blueberry.
-    expect(forSale(b, 1, 'blueberry') + forSale(b, 1, 'watermelon')).toBe(0);
-    expect(b.stalls[2]).toEqual({ blueberry: 1 });
+    // Saleh holds apples and mangoes only; Kiki only a grape.
+    expect(forSale(b, 1, 'grape') + forSale(b, 1, 'watermelon')).toBe(0);
+    expect(b.stalls[2]).toEqual({ grape: 1 });
   });
 
   it('does nothing outside pricing', () => {
@@ -163,7 +163,7 @@ describe('on screen', () => {
     expect(rivalNote(view(s), 1, false)).toBe('2 out');
     expect(rivalNote(view({ ...s, phase: 'buy' }), 1, false)).toBe('');
     expect(rivalNote(view({ ...s, phase: 'morning' }), 1, false)).toBe('');
-    const rung = { ...s, phase: 'reveal' as const, bids: [[{ fruit: 'apple' as const, price: 6 }], [{ fruit: 'apple' as const, price: 5 }, { fruit: 'mango' as const, price: 10 }], [{ fruit: 'blueberry' as const, price: 4 }]] };
+    const rung = { ...s, phase: 'reveal' as const, bids: [[{ fruit: 'apple' as const, price: 6 }], [{ fruit: 'apple' as const, price: 5 }, { fruit: 'mango' as const, price: 10 }], [{ fruit: 'grape' as const, price: 4 }]] };
     const table = round(view(rung), 'bell');
     expect(table).toContain('Every crate and every price is open');
     // before the flip the rivals' crates hold nothing of theirs but a number, whatever the state carries (PLAN-099:

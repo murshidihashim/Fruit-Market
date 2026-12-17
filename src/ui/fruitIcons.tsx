@@ -21,7 +21,7 @@ function mix(a: string, b: string, t: number): string {
 const BASE: Record<FruitId, { body: string; shade: string }> = {
   apple: { body: C.xApple, shade: C.xAppleDark },
   mango: { body: C.xMango, shade: C.xMangoDark },
-  blueberry: { body: C.xBerry, shade: C.xBerryDark },
+  grape: { body: C.xGrape, shade: C.xGrapeDark },
   watermelon: { body: C.xMelon, shade: C.xMelonDark },
 };
 
@@ -37,17 +37,6 @@ function colours(id: FruitId, stage: Stage) {
 const K = 0.32;
 const p = (d: string, fill: string): Shape => ['path', { d, fill, transform: `scale(${K})` }];
 const el = (cx: number, cy: number, rx: number, ry: number, fill: string): Shape => ['ellipse', { cx, cy, rx, ry, fill, transform: `scale(${K})` }];
-/** A five-point star (the blueberry's crown). */
-function star(cx: number, cy: number, r1: number, r2: number): string {
-  let d = '';
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? r2 : r1;
-    const a = (Math.PI * i) / 5 - Math.PI / 2;
-    d += `${i ? 'L' : 'M'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-  }
-  return `${d}Z`;
-}
-
 /** Market Ticket fruit (PLAN-070): flat shapes, two tones, no outline. */
 function shapes(id: FruitId, stage: Stage): Shape[] {
   const k = colours(id, stage);
@@ -66,11 +55,15 @@ function shapes(id: FruitId, stage: Stage): Shape[] {
       el(33, 50, 6, 13, C.xPaper),
       p('M42 15C50 0 72 0 78 9C68 21 50 22 42 15Z', INK),
     );
-  } else if (id === 'blueberry') {
+  } else if (id === 'grape') {
+    // PLAN-171: a bunch of six grapes, the lower ones in shade, under a stem and leaf
+    const g = (cx: number, cy: number, fill: string): Shape => ['circle', { cx, cy, r: 15, fill, transform: `scale(${K})` }];
     out.push(
-      ['circle', { cx: 50, cy: 54, r: 40, fill: k.body, transform: `scale(${K})` }],
-      el(34, 40, 9, 6.5, C.xPaper),
-      p(star(53, 34, 14, 6.5), INK),
+      g(31, 40, k.body), g(69, 40, k.body), g(50, 40, k.body),
+      g(40, 63, k.shade), g(60, 63, k.shade), g(50, 84, k.shade),
+      el(26, 35, 5, 4, C.xPaper),
+      p('M47 26C46 18 48 11 53 5L57 7C52 12 51 18 52 26Z', INK),
+      p('M53 15C62 3 82 4 88 12C78 23 62 23 53 15Z', INK),
     );
   } else {
     out.push(

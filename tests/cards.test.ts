@@ -319,7 +319,7 @@ describe('design A cards: shopkeeper, event, lorry, favour, upgrade, standing or
   it('an event that brings a guest only names it; the guest\'s own card says what it wants (PLAN-106)', () => {
     const said = Object.fromEntries(EVENT_CARDS.filter((e) => e.extra).map((e) => [e.id, eventCardText(e)]));
     expect(said).toEqual({
-      superfood: 'Customers pay $1 more for each blueberry. The Gym Club joins the row.',
+      superfood: 'Customers pay $1 more for each grape. The Gym Club joins the row.',
       mangoCraze: 'Customers pay $2 more for each mango. The Influencer joins the row.',
       hotel: 'The Hotel Chef joins the row.',
       kenduri: 'The Wedding Caterer joins the row.',
@@ -352,7 +352,7 @@ describe('design A cards: shopkeeper, event, lorry, favour, upgrade, standing or
       if (e.maxPrice) for (const f of LANES) if (e.maxPrice[f]) want.push('customer');
       const chips = cardChips(e);
       expect(chips.flatMap((c) => (c.pay ? [c.pay] : [])), e.id).toEqual(want);
-      // Every price the event changes is on its card (REP-122 C-06: Blueberry Glut's price at the Wholesale Market).
+      // Every price the event changes is on its card (REP-122 C-06: Grape Glut's price at the Wholesale Market).
       expect(newsChips(e).filter((c) => c.pay).length, e.id).toBe(e.maxPrice ? 1 : want.length);
       // On the card: a box with a price has its badge right before its figure; a box without one has none.
       const s = html(Gazette, { event: e });
@@ -372,7 +372,7 @@ describe('design A cards: shopkeeper, event, lorry, favour, upgrade, standing or
     expect(badges).toEqual({
       festival: ['customer +$1'], superfood: ['customer +$1'], mangoCraze: ['customer +$2'], hotel: [], heatwave: ['customer +$2'],
       blight: ['customer +$2'], glut: ['customer −$1', 'market −$1'], goodHarvest: ['customer −$1'], badHarvest: ['customer +$1'], priceHike: ['market +$1'],
-      priceControls: ['customer $5', 'customer $7', 'customer $10', 'customer $6'], inspector: [], strike: [], touristBus: [], monsoon: [],
+      priceControls: ['customer $7', 'customer $5', 'customer $10', 'customer $6'], inspector: [], strike: [], touristBus: [], monsoon: [],
       durian: ['customer −$1', 'market −$1'], kenduri: [], mangoWindfall: ['customer −$2'], pasarMalam: [], bakeOff: ['customer +$1'],
     });
   });
@@ -632,7 +632,7 @@ describe('the cards at phone size (phoneCards.tsx, ticket.tsx)', () => {
     expect([...plain.matchAll(/wc-lt-n ln-([a-z]+) on[^"]*">(\d+)</g)].map((m) => [m[1], Number(m[2])])).toEqual(LANES.map((f) => [f, card.table[4][f]]));
     expect(plain).not.toContain('>Today</span>');
     expect(plain).toContain('Mangoes arrive green · Ripe in 2 nights');
-    const today = { blueberry: 9, watermelon: 4, mango: 2, apple: 0 };
+    const today = { grape: 9, watermelon: 4, mango: 2, apple: 0 };
     const changed = html(LorryTicket, { card, stalls: 4, today, green: 'mango', ripeIn: 2 });
     expect(changed).not.toContain('stalls</span>');
     expect(changed).toContain('<span class="wc-lt-l on">Today</span>');

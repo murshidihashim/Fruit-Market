@@ -73,7 +73,8 @@ describe('daily leaderboard', () => {
 
   it('rejects games played against older computer players (the replay would differ)', () => {
     // PLAN-117: version 8 is the Daily with every rival at Normal; a phone still on 7 played against Hard Uncle Benny.
-    expect(AI_VERSION).toBe(8);
+    // PLAN-171: version 9 is rules 21 (grape for blueberry); a phone still on 8 replays the old fruit.
+    expect(AI_VERSION).toBe(9);
     const { s, moves } = playDaily();
     expect(() => verifyDaily(sub(moves, { av: 7 }), NOW, OWNER)).toThrow(UPDATE_MSG);
     expect(() => verifyDaily(sub(moves, { av: 7 }), NOW, OWNER, true)).toThrow(UPDATE_MSG);
@@ -87,15 +88,18 @@ describe('daily leaderboard', () => {
     // 1.24.0 (rules 19, computer players 6, the jam value): asked to update.
     expect(() => verifyDaily(sub(moves, { av: 6 }), NOW, OWNER)).toThrow(UPDATE_MSG);
     expect(() => verifyDaily(sub(moves, { rv: 19, av: 6 }), NOW, OWNER)).toThrow(UPDATE_MSG);
-    expect(verifyDaily(sub(moves, { av: 8 }), NOW, OWNER).entry.cash).toBe(s.players[0].cash);
+    expect(() => verifyDaily(sub(moves, { rv: 20, av: 8 }), NOW, OWNER)).toThrow(UPDATE_MSG);
+    expect(() => verifyDaily(sub(moves, { av: 8 }), NOW, OWNER)).toThrow(UPDATE_MSG);
+    expect(verifyDaily(sub(moves, { av: 9 }), NOW, OWNER).entry.cash).toBe(s.players[0].cash);
   });
 
   it('keeps a daily board for each rules and computer-player version', () => {
     expect(dailyBoardKey('2026-11-01')).toBe(`daily:2026-11-01:r${RULES_VERSION}:a${AI_VERSION}`);
     // PLAN-117: the Normal-only set-up has boards of its own, apart from 1.27.0's (Uncle Benny at Hard, version 7).
-    expect(dailyBoardKey('2026-11-01')).toBe('daily:2026-11-01:r20:a8');
-    expect(sprintBoardKey('2026-11-01')).toBe('sprint:2026-11-01:r20:a8');
-    expect(sprintWeekKey('2026-11-01')).toBe('sprintweek:2026-W44:r20:a8');
+    // PLAN-171: rules 21 and computer players 9 have boards of their own again.
+    expect(dailyBoardKey('2026-11-01')).toBe('daily:2026-11-01:r21:a9');
+    expect(sprintBoardKey('2026-11-01')).toBe('sprint:2026-11-01:r21:a9');
+    expect(sprintWeekKey('2026-11-01')).toBe('sprintweek:2026-W44:r21:a9');
   });
 
   it('PLAN-117: replays the Daily and the Sprint with every rival at Normal', () => {

@@ -15,7 +15,7 @@ One page. 2 to 6 players. First game: Classic rules, 7 days, Monday to Sunday.
 ## The day in 6 lines
 
 1. **Morning.** Read the event (from Tuesday). Load the lorry from its card. Deal TOMORROW's customers face down. The poorest player takes the First Buyer token.
-2. **BUY.** In turn, take up to **4 dice** from the lorry and pay: blueberry $2, watermelon $3, apple $3, mango $4. Your stall holds **8 dice**. Do not change their numbers.
+2. **BUY.** In turn, take up to **4 dice** from the lorry and pay: grape $2, watermelon $2, apple $3, mango $4. Your stall holds **8 dice**. Do not change their numbers.
 3. **STOCK.** Move the dice you want to sell today onto your counter. Green mangoes (5 or 4) cannot go there. Say "Open".
 4. **PRICE.** In secret, write one price for each kind of fruit on your counter. Card face down.
 5. **RUSH.** Turn prices over together. Serve customers left to right. The **cheapest** stall sells first and hands over its lowest-numbered die the customer accepts. You earn your own price. Same price? The higher die sells first, then the earlier buyer.

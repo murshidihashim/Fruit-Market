@@ -62,9 +62,9 @@ describe('How to play: the owner\'s sheet', () => {
     expect(DICE_RULES.rack).toBe(8);
     expect(html).toContain('Charge at least $1.');
     expect(html).not.toMatch(/remaining = 1|\bstars?\b/); // PLAN-169: no stars
-    // the owner's sheet: Blueberry $2 starts at 3, Watermelon $3 at 4, Apple $3 at 6, Mango $4 at 5
-    expect([buysAt('blueberry'), buysAt('watermelon'), buysAt('apple'), buysAt('mango')]).toEqual([2, 3, 3, 4]);
-    expect([startsAt('blueberry'), startsAt('watermelon'), startsAt('apple'), startsAt('mango')]).toEqual([3, 4, 6, 5]);
+    // the owner's sheet: Grape $2 starts at 4, Watermelon $2 at 3, Apple $3 at 6, Mango $4 at 5 (rules 21, PLAN-171)
+    expect([buysAt('grape'), buysAt('watermelon'), buysAt('apple'), buysAt('mango')]).toEqual([2, 2, 3, 4]);
+    expect([startsAt('grape'), startsAt('watermelon'), startsAt('apple'), startsAt('mango')]).toEqual([4, 3, 6, 5]);
     expect(html).toContain('Mangoes showing 5 or 4 are green. They become sellable at 3.');
     expect(DICE_RULES.offerOrder).toBe('reverse');
     expect(DICE_RULES.pooledOrder).toBe('price');

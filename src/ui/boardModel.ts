@@ -25,9 +25,9 @@ export function shownColumn(s: GameState, f: FruitId): Slot[] {
   return marketColumn(s, f).filter((c) => c.stage !== 'unripe' || deliveredGreen(f) || c.n > 0);
 }
 
-/** Fruit in the order of the table board's lanes: shortest life first (blueberry 3 days ... apple 6). Drawing order
- *  only: the engine's own order (FRUITS) is untouched. */
-export const LANES: FruitId[] = ['blueberry', 'watermelon', 'mango', 'apple'];
+/** Fruit in the order of the table board's lanes: shortest life first (watermelon 3 days, grape 4 ... apple 6; PLAN-171
+ *  swapped the first two). Drawing order only: the engine's own order (FRUITS) is untouched. */
+export const LANES: FruitId[] = ['watermelon', 'grape', 'mango', 'apple'];
 
 // ---------- demand vs supply ----------
 

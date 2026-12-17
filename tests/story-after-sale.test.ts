@@ -360,7 +360,8 @@ describe('what-if advice follows the tie order and your crate', () => {
     const seen: Record<string, number> = Object.fromEntries(Object.keys(need).map((k) => [k, 0]));
     const wrong: string[] = [];
     const WHY = "(?: is the Haggler| has Favoured Trade|'s fruit was fresher| bought earlier today)";
-    for (let seed = 1; seed <= 90; seed++) {
+    // rules 21 (PLAN-171): 120 seeded games (was 90), so the rarer claims are still made often enough to check
+    for (let seed = 1; seed <= 120; seed++) {
       const n = 2 + (seed % 3);
       let s = newGame({
         players: RIVALS.slice(0, n).map((x, i) => ({ name: x.name, kind: 'ai' as const, level: (['easy', 'normal', 'hard'] as const)[(seed + i) % 3], avatar: x.avatar })),

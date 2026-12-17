@@ -121,7 +121,7 @@ function readyCount(s: GameState, p: number, f: FruitId, track: number[], from: 
 
 /**
  * What a stall can get of the order's fruit by the due day, from what is in view: its shelf, the market, tomorrow's
- * lorry. Only pieces that can still be Fresh or Okay that day count (S4): a blueberry bought today is Soft by then, and a
+ * lorry. Only pieces that can still be Fresh or Okay that day count (S4): a grape bought today is Soft by then, and a
  * green mango from tomorrow's lorry is not ripe yet without a Ripening Room.
  */
 export function canGetLine(s: GameState, p: number, o: Standing): string {

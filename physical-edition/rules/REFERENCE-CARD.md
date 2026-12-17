@@ -38,8 +38,8 @@ Mango 5 and 4: **Green, cannot be sold.**
 
 | Fruit | Die | Arrives | Price |
 |---|---|---|---|
-| Blueberry | Blue | 3 | $2 |
-| Watermelon | Green | 4 | $3 |
+| Watermelon | Green | 3 | $2 |
+| Grape | Purple | 4 | $2 |
 | Apple | Red | 6 | $3 |
 | Mango | Yellow | 5 | $4 |
 

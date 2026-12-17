@@ -1,6 +1,6 @@
 // The Dice Market's price flipbook for the physical game: one per player. In the Price step each player sets, in
 // secret, one price for each fruit they offered (DiceGuide.tsx, "3. Price"); the flipbook is how they do it at a
-// table. It is a split flipbook: four stacks of cards (blueberry, watermelon, apple, mango) hung side by side on a
+// table. It is a split flipbook: four stacks of cards (grape, watermelon, apple, mango) hung side by side on a
 // standing board that faces its owner. Flip each fruit you offered to its price, leave the others on their cover;
 // when everyone is ready, all turn their flipbooks round together.
 // Every range is the game's own: from $1 up to the dearest price any customer can pay for a die of that fruit (the
@@ -15,7 +15,7 @@ import { fruitSvgString } from '../src/ui/fruitIcons';
 import pkg from '../package.json';
 
 const OUT = 'docs/print';
-const FRUITS: FruitId[] = ['blueberry', 'watermelon', 'apple', 'mango'];
+const FRUITS: FruitId[] = ['grape', 'watermelon', 'apple', 'mango'];
 
 // ---------- the numbers, from the game ----------
 const cfg: GameConfig = {
@@ -45,8 +45,8 @@ const font = (file: string) => `data:font/woff2;base64,${readFileSync(`node_modu
 const fruitImg = (f: FruitId, size: number) => `<img src="data:image/svg+xml,${encodeURIComponent(fruitSvgString(f, 'fresh', size))}" width="${size}" height="${size}" alt="">`;
 // print colours (this sheet is not part of the app, whose colours come from src/ui/palette.ts)
 const INK = '#1f272a', PAPER = '#fffcf5', CREAM = '#f1ece2', MUSTARD = '#fec400', SLATE = '#5a6266';
-const TINT: Record<FruitId, string> = { blueberry: '#3558a2', watermelon: '#0e9a58', apple: '#e73c35', mango: '#f2b705' };
-const ON_TINT: Record<FruitId, string> = { blueberry: PAPER, watermelon: PAPER, apple: PAPER, mango: INK };
+const TINT: Record<FruitId, string> = { grape: '#3558a2', watermelon: '#0e9a58', apple: '#e73c35', mango: '#f2b705' };
+const ON_TINT: Record<FruitId, string> = { grape: PAPER, watermelon: PAPER, apple: PAPER, mango: INK };
 
 const CSS = `
 @font-face { font-family: 'Archivo'; font-weight: 400; src: url(${font('archivo/files/archivo-latin-400-normal.woff2')}); }
@@ -176,7 +176,7 @@ ${howPage(pages)}${boardPage(pages)}${cardPages(3, pages).join('')}</body></html
 
 /** The assembled flipbook mid-game, as a picture: the board standing, each stack flipped to a price. */
 function previewHtml(): string {
-  const show: Record<FruitId, number | null> = { blueberry: 5, watermelon: 6, apple: null, mango: 11 };
+  const show: Record<FruitId, number | null> = { grape: 5, watermelon: 6, apple: null, mango: 11 };
   const stack = (f: FruitId) => {
     const p = show[f];
     const under = Array.from({ length: 3 }, (_, i) => `<div class="pv-under" style="bottom:${-(i + 1) * 1.4}mm;left:${(i + 1) * 0.5}mm"></div>`).join('');
@@ -197,7 +197,7 @@ body { background: #e8e2d6; }
 .pv-legend { margin-top: 8mm; display: flex; gap: 6mm; font: 600 9pt/1.3 'Archivo'; }
 .pv-legend b { font-weight: 800; }
 </style></head><body><div class="pv">
-<h2>Price flipbook</h2><p>Mid-game, seen by its owner: blueberries at $5, watermelons at $6, no apples offered, mangoes at $11.</p>
+<h2>Price flipbook</h2><p>Mid-game, seen by its owner: grapes at $5, watermelons at $6, no apples offered, mangoes at $11.</p>
 <div class="pv-board">${FRUITS.map(stack).join('')}</div>
 <div class="pv-legend"><span><b>Stand it facing you.</b> Flip each fruit you offered to its price.</span><span><b>Reveal together:</b> everyone turns theirs round at once.</span></div>
 </div></body></html>`;

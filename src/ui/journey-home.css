@@ -6,10 +6,10 @@
 .jh, .jp, .jo {
   --j-ink: var(--x-ink); --j-paper: var(--x-paper); --j-yel: var(--x-mustard); --j-kraft: var(--x-wood); --j-tint: var(--c-efe9df);
   --j-slate: var(--x-slate); --j-red: var(--x-red-d); --j-melon: var(--c-0e9a58);
-  --j-berry: var(--c-3558a2); --j-mango: var(--c-fec400); --j-apple: var(--c-e73c35);
+  --j-berry: var(--c-3558a2); --j-grape: var(--c-763b96); --j-mango: var(--c-fec400); --j-apple: var(--c-e73c35);
 }
-.tkt .f-blueberry { --lane: var(--tk-berry); --lane-ink: var(--tk-paper); }
-.jh .f-blueberry, .jp .f-blueberry { --lane: var(--j-berry); }
+.tkt .f-grape { --lane: var(--tk-grape); --lane-ink: var(--tk-paper); }
+.jh .f-grape, .jp .f-grape { --lane: var(--j-grape); }
 .tkt .f-watermelon { --lane: var(--tk-melon); --lane-ink: var(--tk-paper); }
 .jh .f-watermelon, .jp .f-watermelon { --lane: var(--j-melon); }
 .tkt .f-mango { --lane: var(--tk-mango); --lane-ink: var(--tk-ink); }

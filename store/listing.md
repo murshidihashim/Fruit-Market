@@ -9,7 +9,7 @@ Buy fresh, sell fast, undercut your rivals before your fruit goes bad!
 
 Run the best fruit stall in town!
 
-Every morning the farmers deliver blueberries, watermelons, apples and mangoes. Buy the fruit you think customers want, then set your secret prices. The cheapest shop makes the sale, but go too low and you'll lose money.
+Every morning the farmers deliver grapes, watermelons, apples and mangoes. Buy the fruit you think customers want, then set your secret prices. The cheapest shop makes the sale, but go too low and you'll lose money.
 
 And hurry: fruit goes bad every night. Fresh becomes okay, okay becomes "not so", and then it's in the bin.
 

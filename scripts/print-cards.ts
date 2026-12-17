@@ -232,9 +232,9 @@ export interface HandFix { deck: string; card: string; fix: string }
 export function handFixes(): HandFix[] {
   const customer = (key: string): HandFix => {
     const n = CUSTOMER_CARDS.findIndex((c) => c.name === key);
-    const want = CUSTOMER_CARDS[n]?.wants.find((w) => w.fruit === 'blueberry');
-    if (!want) throw new Error(`earlier printing: no blueberry customer ${key}`);
-    return { deck: 'Customers', card: `No ${two(n + 1)} · ${lookOf(key).title}`, fix: `Blueberry price: $${want.max} (the card says $3).` };
+    const want = CUSTOMER_CARDS[n]?.wants.find((w) => w.fruit === 'grape');
+    if (!want) throw new Error(`earlier printing: no grape customer ${key}`);
+    return { deck: 'Customers', card: `No ${two(n + 1)} · ${lookOf(key).title}`, fix: `Grape price: $${want.max} (the card says $3).` };
   };
   const lorry = (name: string, printedAs: string, fix: (t: (typeof FARMER_CARDS)[number]['table']) => string): HandFix => {
     const card = FARMER_CARDS.find((c) => c.name === name);
@@ -242,13 +242,13 @@ export function handFixes(): HandFix[] {
     return { deck: 'Lorries', card: printedAs === name ? name : `${printedAs} (now called ${name})`, fix: fix(card.table) };
   };
   const glut = EVENT_CARDS.find((e) => e.id === 'glut');
-  const off = glut?.costFruit?.blueberry;
-  if (!glut || !off) throw new Error('earlier printing: Blueberry Glut no longer changes the market price');
+  const off = glut?.costFruit?.grape;
+  if (!glut || !off) throw new Error('earlier printing: Grape Glut no longer changes the market price');
   return [
     customer('Mei Ling'), customer('Kumar'), customer('Hafiz'),
-    lorry('Berries and Melons', 'Summer Run', (t) => `Apples at 5 stalls: ${t[5].apple}. At 6 stalls: ${t[6].apple} (the card says 1 and 1).`),
+    lorry('Grapes and Melons', 'Summer Run', (t) => `Apples at 5 stalls: ${t[5].apple}. At 6 stalls: ${t[6].apple} (the card says 1 and 1).`),
     lorry('Short Load', 'Short Load', (t) => `Watermelons at 3 stalls: ${t[3].watermelon} (the card says 1).`),
-    { deck: 'Events', card: glut.title, fix: `Add: blueberries cost $${-off} less at the Wholesale Market that day (never below $1).` },
+    { deck: 'Events', card: glut.title, fix: `Add: grapes cost $${-off} less at the Wholesale Market that day (never below $1).` },
   ];
 }
 

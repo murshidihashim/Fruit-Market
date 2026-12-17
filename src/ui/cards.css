@@ -25,7 +25,7 @@
 :is(.pref-premium, .pref-everyday, .pref-bargain) { --bar-rule: color-mix(in srgb, var(--bar-ink) 30%, var(--bar)); }
 
 /* a fruit's lane: its colour, and the ink that reads on it */
-.ln-blueberry { --lane: var(--c-3558a2); --lane-ink: var(--x-paper); }
+.ln-grape { --lane: var(--c-763b96); --lane-ink: var(--x-paper); }
 .ln-watermelon { --lane: var(--c-0e9a58); --lane-ink: var(--x-paper); }
 .ln-mango { --lane: var(--c-fec400); --lane-ink: var(--x-ink); }
 .ln-apple { --lane: var(--c-e73c35); --lane-ink: var(--x-paper); }

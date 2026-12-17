@@ -22,16 +22,16 @@ const TEAL = '#3e8f8c';
 const WOOD = '#c9a779';
 const WOOD_DARK = '#a8865c';
 
-type Fruit = 'blueberry' | 'watermelon' | 'apple' | 'mango';
-const FRUITS: Fruit[] = ['blueberry', 'watermelon', 'apple', 'mango'];
-const FRUIT_NAME: Record<Fruit, string> = { blueberry: 'Blueberry', watermelon: 'Watermelon', apple: 'Apple', mango: 'Mango' };
-const FRUIT_COL: Record<Fruit, string> = { blueberry: '#4f5bd5', watermelon: '#2e9e4f', apple: '#e0393e', mango: '#f2b705' };
-const FRUIT_DARK: Record<Fruit, string> = { blueberry: '#333c9e', watermelon: '#1d6f36', apple: '#a8242a', mango: '#b98a00' };
-const FRUIT_LIGHT: Record<Fruit, string> = { blueberry: '#6f7ae6', watermelon: '#47b868', apple: '#ee5f63', mango: '#f8cc3d' };
-const LANE: Record<Fruit, string> = { blueberry: '#dfe3fa', watermelon: '#d9efd9', apple: '#f9e0d6', mango: '#fbecc4' };
-const PRICE: Record<Fruit, number> = { blueberry: 2, watermelon: 3, apple: 3, mango: 4 };
-const TOP: Record<Fruit, number> = { blueberry: 3, watermelon: 4, apple: 6, mango: 5 };
-const DIE_NAME: Record<Fruit, string> = { blueberry: 'small cube, 1 to 3', watermelon: 'eight-sided, 1 to 4', apple: 'cube, 1 to 6', mango: 'ten-sided, 1 to 5' };
+type Fruit = 'grape' | 'watermelon' | 'apple' | 'mango';
+const FRUITS: Fruit[] = ['grape', 'watermelon', 'apple', 'mango'];
+const FRUIT_NAME: Record<Fruit, string> = { grape: 'Grape', watermelon: 'Watermelon', apple: 'Apple', mango: 'Mango' };
+const FRUIT_COL: Record<Fruit, string> = { grape: '#4f5bd5', watermelon: '#2e9e4f', apple: '#e0393e', mango: '#f2b705' };
+const FRUIT_DARK: Record<Fruit, string> = { grape: '#333c9e', watermelon: '#1d6f36', apple: '#a8242a', mango: '#b98a00' };
+const FRUIT_LIGHT: Record<Fruit, string> = { grape: '#6f7ae6', watermelon: '#47b868', apple: '#ee5f63', mango: '#f8cc3d' };
+const LANE: Record<Fruit, string> = { grape: '#dfe3fa', watermelon: '#d9efd9', apple: '#f9e0d6', mango: '#fbecc4' };
+const PRICE: Record<Fruit, number> = { grape: 2, watermelon: 3, apple: 3, mango: 4 };
+const TOP: Record<Fruit, number> = { grape: 3, watermelon: 4, apple: 6, mango: 5 };
+const DIE_NAME: Record<Fruit, string> = { grape: 'small cube, 1 to 3', watermelon: 'eight-sided, 1 to 4', apple: 'cube, 1 to 6', mango: 'ten-sided, 1 to 5' };
 
 type State = 'Fresh' | 'Okay' | 'Soft' | 'Green';
 const STATE_COL: Record<State, string> = { Fresh: '#9cca86', Okay: '#e6c86f', Soft: '#db8a6c', Green: '#b8cf9a' };
@@ -71,7 +71,7 @@ const FONT_CSS = [
 
 // ---------- dice ----------
 // Shape, size and numeral style all differ, so the fruit never depends on colour alone:
-// blueberry = small cube, round numeral · watermelon = pointed diamond (D8), slanted numeral ·
+// grape = small cube, round numeral · watermelon = pointed diamond (D8), slanted numeral ·
 // mango = ten-sided round body (D10), underlined numeral · apple = big cube, slab numeral.
 function die(f: Fruit, n: number, size: number, opts: { glyph?: boolean; ghost?: boolean } = {}): string {
   const c = FRUIT_COL[f];
@@ -83,7 +83,7 @@ function die(f: Fruit, n: number, size: number, opts: { glyph?: boolean; ghost?:
   let body = '';
   let gx = 82;
   let gy = 82;
-  if (f === 'blueberry') {
+  if (f === 'grape') {
     body = `<rect x="21" y="25" width="60" height="60" rx="12" fill="${d}" stroke="${INK}" stroke-width="4"/>
       <rect x="19" y="17" width="60" height="60" rx="12" fill="${c}" stroke="${INK}" stroke-width="4"/>
       ${num('Body', 44, 63, 'font-weight="700"')}`;
@@ -117,7 +117,7 @@ function die(f: Fruit, n: number, size: number, opts: { glyph?: boolean; ghost?:
   const g = glyph
     ? `<circle cx="${gx}" cy="${gy}" r="15" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><g transform="translate(${gx - 10} ${gy - 10}) scale(0.625)">${SHAPES[`${f}:${f === 'mango' && n >= 4 ? 'unripe' : 'fresh'}`]}</g>`
     : '';
-  const s = f === 'blueberry' ? size * 0.86 : size;
+  const s = f === 'grape' ? size * 0.86 : size;
   return `<svg class="die" viewBox="0 0 104 104" width="${s}" height="${s}" style="${opts.ghost ? 'opacity:.35;' : ''}">${body}${g}</svg>`;
 }
 type D = [Fruit, number];
@@ -257,7 +257,7 @@ function eventCard(): string {
 function lorryCard(seed: number, hi?: number): string {
   const head = `<tr><th style="text-align:left;padding-left:10px;font-size:15px">players</th>${FRUITS.map((f) => `<th>${fruit(f, 26)}</th>`).join('')}</tr>`;
   const rows = [2, 3, 4, 5, 6].map((p) => {
-    const n: Record<Fruit, number> = { blueberry: p + (seed % 2), watermelon: p - 1 + ((seed + 1) % 2), apple: p, mango: Math.max(1, p - 2 + (seed % 2)) };
+    const n: Record<Fruit, number> = { grape: p + (seed % 2), watermelon: p - 1 + ((seed + 1) % 2), apple: p, mango: Math.max(1, p - 2 + (seed % 2)) };
     return `<tr style="${p === hi ? `background:${GOLD};` : ''}"><td class="lab" style="text-align:left;padding-left:16px">${p}</td>${FRUITS.map((f) => `<td>${n[f]}</td>`).join('')}</tr>`;
   }).join('');
   return `<div class="card land"><div style="background:#0e9a58;color:${PAPER};height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:4px solid ${INK}">
@@ -327,10 +327,10 @@ function stallBoard(o: StallOpts): string {
 // ---------- 01 setup ----------
 function setup(): string {
   const stalls: StallOpts[] = [
-    { name: 'Rosa', colour: TERRA, store: [['mango', 5], ['apple', 6]], counter: [['blueberry', 3], ['blueberry', 3]], cash: 10 },
+    { name: 'Rosa', colour: TERRA, store: [['mango', 5], ['apple', 6]], counter: [['grape', 3], ['grape', 3]], cash: 10 },
     { name: 'Benny', colour: '#2e9e4f', store: [['mango', 5]], counter: [['watermelon', 4], ['apple', 6], ['apple', 6]], cash: 10 },
-    { name: 'Chen', colour: '#4f5bd5', store: [['apple', 6]], counter: [['blueberry', 3], ['watermelon', 4]], cash: 10 },
-    { name: 'Saleh', colour: GOLD, store: [['mango', 5], ['mango', 5]], counter: [['apple', 6], ['blueberry', 3]], cash: 10 },
+    { name: 'Chen', colour: '#4f5bd5', store: [['apple', 6]], counter: [['grape', 3], ['watermelon', 4]], cash: 10 },
+    { name: 'Saleh', colour: GOLD, store: [['mango', 5], ['mango', 5]], counter: [['apple', 6], ['grape', 3]], cash: 10 },
   ];
   const k = 0.4;
   const group = (i: number, x: number, y: number, cardsLeft: boolean): string => {
@@ -340,19 +340,19 @@ function setup(): string {
     return `<div style="position:absolute;left:${x}px;top:${y}px;display:flex;gap:10px">${cardsLeft ? cards + board : board + cards}</div>`;
   };
   const today: Customer[] = [
-    { name: 'Siti', pic: 'customer-siti.svg', wants: 'blueberry', count: 3, max: 5, accept: 2 },
+    { name: 'Siti', pic: 'customer-siti.svg', wants: 'grape', count: 3, max: 5, accept: 2 },
     { name: 'Farid', pic: 'customer-farid.svg', wants: 'apple', count: 2, max: 6, accept: 3 },
     { name: 'Aisyah', pic: 'customer-aisyah.svg', wants: 'watermelon', count: 2, max: 6, accept: 2 },
     { name: 'Kumar', pic: 'customer-kumar.svg', wants: 'apple', count: 1, max: 5, accept: 1 },
   ];
-  const tomorrow: Fruit[] = ['watermelon', 'blueberry', 'apple', 'blueberry'];
-  const heap: D[] = [['apple', 6], ['blueberry', 3], ['mango', 5], ['watermelon', 4], ['blueberry', 3], ['apple', 6], ['mango', 5], ['watermelon', 4], ['apple', 6]];
+  const tomorrow: Fruit[] = ['watermelon', 'grape', 'apple', 'grape'];
+  const heap: D[] = [['apple', 6], ['grape', 3], ['mango', 5], ['watermelon', 4], ['grape', 3], ['apple', 6], ['mango', 5], ['watermelon', 4], ['apple', 6]];
   const table = `<div style="position:relative;margin:0 20px;width:1160px;height:1130px;background:${WOOD};border:10px solid ${WOOD_DARK};border-radius:40px;background-image:repeating-linear-gradient(90deg,transparent 0 140px,${WOOD_DARK}33 140px 143px)">
     <div style="position:absolute;inset:0;margin:-10px">
     ${group(0, 30, 50, true)}${group(1, 619, 50, false)}${group(2, 30, 818, true)}${group(3, 619, 818, false)}
     <div style="position:absolute;left:26px;top:420px;width:128px;height:128px;border-radius:50%;background:${PAPER};border:5px solid ${INK};box-shadow:inset 0 0 0 10px ${MAT}"></div>
     <div style="position:absolute;left:32px;top:432px;width:116px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center">${dice(heap, 34)}</div>
-    <div style="position:absolute;left:165px;top:384px">${zoom(0.476, lorryMat({ crates: { blueberry: 5, watermelon: 3, apple: 4, mango: 3 }, day: 0, players: 4 }))}</div>
+    <div style="position:absolute;left:165px;top:384px">${zoom(0.476, lorryMat({ crates: { grape: 5, watermelon: 3, apple: 4, mango: 3 }, day: 0, players: 4 }))}</div>
     <div style="position:absolute;left:672px;top:384px;display:flex;gap:8px">${today.map((c) => zoom(k, customerCard(c))).join('')}</div>
     <div style="position:absolute;left:672px;top:604px;display:flex;gap:8px">${tomorrow.map((f) => zoom(k, customerBack(f))).join('')}</div>
     <div style="position:absolute;left:566px;top:768px">${firstBuyer(54)}</div>
@@ -375,14 +375,14 @@ function setup(): string {
 
 // ---------- 02 player stall ----------
 function playerStall(): string {
-  const board = stallBoard({ name: 'Rosa', colour: TERRA, store: [['mango', 5], ['mango', 4], ['apple', 5]], counter: [['blueberry', 3], ['blueberry', 2], ['watermelon', 3], ['apple', 2], ['mango', 3]], cash: 17 });
+  const board = stallBoard({ name: 'Rosa', colour: TERRA, store: [['mango', 5], ['mango', 4], ['apple', 5]], counter: [['grape', 3], ['grape', 2], ['watermelon', 3], ['apple', 2], ['mango', 3]], cash: 17 });
   const body = `<div style="position:relative;display:flex;gap:26px;padding:10px 26px 0;align-items:flex-start">
     <div style="position:relative">${zoom(0.86, board)}
       <div class="co" style="left:170px;top:232px">8 dice in all, store room + counter</div>
       <div class="co" style="left:560px;top:275px;background:${TERRA}">Cash now: $10 + $7 = $17</div></div>
     <div style="display:flex;flex-direction:column;gap:16px;align-items:center">
       ${zoom(0.82, shopCard('Rosa', 'shop-rosa.svg'))}
-      ${zoom(0.82, priceTag({ blueberry: 4, watermelon: 6, apple: 4, mango: 9 }, "Rosa's prices"))}
+      ${zoom(0.82, priceTag({ grape: 4, watermelon: 6, apple: 4, mango: 9 }, "Rosa's prices"))}
       ${pen(-6, 220)}
     </div></div>
     <div style="display:flex;gap:14px;padding:22px 26px 0">
@@ -392,7 +392,7 @@ function playerStall(): string {
 
 // ---------- 03 lorry ----------
 function lorry(): string {
-  const body = `<div style="position:relative;width:1000px;margin:4px auto 0">${lorryMat({ crates: { blueberry: 5, watermelon: 3, apple: 4, mango: 3 }, day: 2, players: 4 })}</div>
+  const body = `<div style="position:relative;width:1000px;margin:4px auto 0">${lorryMat({ crates: { grape: 5, watermelon: 3, apple: 4, mango: 3 }, day: 2, players: 4 })}</div>
     <div style="display:flex;gap:18px;padding:30px 30px 0;align-items:stretch">
       <div class="panel" style="display:flex;gap:18px;align-items:center;flex:1.5">
         ${zoom(1.12, lorryCard(1, 4))}
@@ -408,34 +408,34 @@ function lorry(): string {
 
 // ---------- 04 rush ----------
 function rush(): string {
-  const siti: Customer = { name: 'Siti', pic: 'customer-siti.svg', wants: 'blueberry', count: 3, max: 5, accept: 2 };
-  const tag = (p: number, col = TERRA): string => `<div style="background:${PAPER};border:4px solid ${INK};border-radius:12px;padding:2px 12px 2px 8px;display:flex;align-items:center;gap:6px;box-shadow:4px 4px 0 ${col}">${fruit('blueberry', 34)}<span class="hand" style="font-size:50px;line-height:1;color:#1d3f9e">$${p}</span></div>`;
+  const siti: Customer = { name: 'Siti', pic: 'customer-siti.svg', wants: 'grape', count: 3, max: 5, accept: 2 };
+  const tag = (p: number, col = TERRA): string => `<div style="background:${PAPER};border:4px solid ${INK};border-radius:12px;padding:2px 12px 2px 8px;display:flex;align-items:center;gap:6px;box-shadow:4px 4px 0 ${col}">${fruit('grape', 34)}<span class="hand" style="font-size:50px;line-height:1;color:#1d3f9e">$${p}</span></div>`;
   const stall = (name: string, p: number, ds: number[], note: string, noteCol: string): string => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
       <img src="${art(`shop-${name.toLowerCase()}.svg`)}" style="width:150px;height:100px;object-fit:cover;border:4px solid ${INK};border-radius:12px">
       <div class="lab" style="font-size:24px;line-height:1">${name}</div>${tag(p)}
-      <div style="display:flex;gap:4px;height:64px;align-items:center">${ds.map((n) => die('blueberry', n, 62)).join('')}</div>
+      <div style="display:flex;gap:4px;height:64px;align-items:center">${ds.map((n) => die('grape', n, 62)).join('')}</div>
       <div style="background:${noteCol};border:3px solid ${INK};border-radius:999px;font-weight:700;font-size:21px;padding:2px 12px;white-space:nowrap">${note}</div></div>`;
   const cashRow = (name: string, from: number, to: number): string => `<div style="display:flex;align-items:center;gap:8px;font-size:25px;font-weight:700"><span style="width:84px">${name}</span><span class="coin" style="padding:2px 12px;font-size:23px">$${from}</span><span style="font-size:30px">&rarr;</span><span class="coin" style="padding:2px 12px;font-size:23px;background:${to > from ? '#9cca86' : PAPER}">$${to}</span><span style="font-size:21px">${to > from ? `+$${to - from}` : 'no sale'}</span></div>`;
   const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:4px 26px 0">
     <div class="panel"><h2><span style="color:${TERRA}">1.</span> The customer</h2>
       <div style="display:flex;gap:18px;align-items:center">${zoom(1.05, customerCard(siti))}
-        <div class="big" style="display:flex;flex-direction:column;gap:14px"><div><b>Siti wants 3 blueberries.</b></div><div>She pays up to <b>$5</b> each.</div><div>She accepts <b>2+</b>: Fresh or Okay, not Soft.</div></div></div></div>
+        <div class="big" style="display:flex;flex-direction:column;gap:14px"><div><b>Siti wants 3 grapes.</b></div><div>She pays up to <b>$5</b> each.</div><div>She accepts <b>2+</b>: Fresh or Okay, not Soft.</div></div></div></div>
     <div class="panel"><h2><span style="color:${TERRA}">2.</span> Everyone flips their price tag</h2>
       <div style="display:flex;gap:8px;margin-top:14px">${stall('Rosa', 3, [3], 'cheapest', '#9cca86')}${stall('Benny', 4, [2, 3], 'next', '#e6c86f')}${stall('Chen', 5, [3, 1], 'dearest', '#db8a6c')}</div>
       <div style="font-size:21px;background:${MAT};border-radius:10px;padding:6px 10px;margin-top:16px;text-align:center">Stalls are open: everyone sees the dice. Only prices are secret.</div></div>
     <div class="panel"><h2><span style="color:${TERRA}">3.</span> Cheapest sells first, then the next</h2>
       <div style="display:flex;gap:16px;align-items:center">${zoom(1.05, customerCard({ ...siti, placed: [3, 2, 3] }))}
         <div style="display:flex;flex-direction:column;gap:9px;font-size:23px;line-height:1.15">
-          <div class="row" style="gap:8px">${die('blueberry', 3, 44)}<span>&larr; <b>1st:</b> Rosa, $3</span></div><div class="row" style="gap:8px">${die('blueberry', 2, 44)}<span>&larr; <b>2nd:</b> Benny, $4</span></div><div class="row" style="gap:8px">${die('blueberry', 3, 44)}<span>&larr; <b>3rd:</b> Benny, $4</span></div><div style="font-size:20px">Benny's lowest die goes first.</div>
+          <div class="row" style="gap:8px">${die('grape', 3, 44)}<span>&larr; <b>1st:</b> Rosa, $3</span></div><div class="row" style="gap:8px">${die('grape', 2, 44)}<span>&larr; <b>2nd:</b> Benny, $4</span></div><div class="row" style="gap:8px">${die('grape', 3, 44)}<span>&larr; <b>3rd:</b> Benny, $4</span></div><div style="font-size:20px">Benny's lowest die goes first.</div>
           <div style="font-size:20px;background:${MAT};border-radius:10px;padding:6px 8px">The dice go on the card. Chen sells nothing.</div></div></div></div>
     <div class="panel"><h2><span style="color:${TERRA}">4.</span> Move the cash markers</h2>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">${cashRow('Rosa', 12, 15)}${cashRow('Benny', 11, 19)}${cashRow('Chen', 14, 14)}</div>
       <div style="margin-top:18px;border-top:4px dashed ${INK}55;padding-top:14px">
         <div class="lab" style="font-size:24px;margin-bottom:8px">TIE? SAME PRICE: HIGHER DIE WINS</div>
         <div style="display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700">
-          ${tag(4)}${die('blueberry', 3, 62)}<span style="background:#9cca86;border:3px solid ${INK};border-radius:999px;padding:2px 12px">sells first</span></div>
+          ${tag(4)}${die('grape', 3, 62)}<span style="background:#9cca86;border:3px solid ${INK};border-radius:999px;padding:2px 12px">sells first</span></div>
         <div style="display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;margin-top:8px">
-          ${tag(4)}${die('blueberry', 2, 62)}<span style="opacity:.8">waits</span></div>
+          ${tag(4)}${die('grape', 2, 62)}<span style="opacity:.8">waits</span></div>
         <div style="font-size:20px;margin-top:8px">Still tied: whoever bought earlier today.</div></div></div>
     </div>`;
   return page('THE RUSH: ONE SALE, STEP BY STEP', 'Customers always buy from the cheapest stall that has what they accept.', body);
@@ -444,7 +444,7 @@ function rush(): string {
 // ---------- 05 dice and freshness ----------
 function freshness(): string {
   const cols = [6, 5, 4, 3, 2, 1];
-  const order: Fruit[] = ['apple', 'mango', 'watermelon', 'blueberry'];
+  const order: Fruit[] = ['apple', 'mango', 'watermelon', 'grape'];
   const bin = `<svg viewBox="0 0 60 60" width="62" height="62"><rect x="14" y="20" width="32" height="34" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="4"/><rect x="8" y="12" width="44" height="9" rx="4" fill="${INK}"/><rect x="24" y="5" width="12" height="8" rx="3" fill="${INK}"/><path d="M24 28v18M36 28v18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>`;
   const row = (f: Fruit): string => `<div style="display:flex;align-items:center;background:${LANE[f]};border:4px solid ${INK};border-radius:16px;padding:8px 6px 8px 12px">
       <div style="width:206px;display:flex;align-items:center;gap:8px">${fruit(f, 54)}<div style="line-height:1.05"><div class="lab" style="font-size:22px">${FRUIT_NAME[f]}</div><div style="font-size:17px;font-weight:600">${DIE_NAME[f]}</div></div></div>
@@ -453,7 +453,7 @@ function freshness(): string {
       <div style="width:100px;display:flex;flex-direction:column;align-items:center">${bin}<div style="font-size:18px;font-weight:700">spoiled</div></div></div>`;
   const optBox = (letter: string, title: string, pics: string, text: string): string => `<div class="panel" style="flex:1"><h2 style="font-size:26px"><span style="color:${TERRA}">Option ${letter}:</span> ${title}</h2>
       <div style="display:flex;gap:12px;align-items:flex-end;margin:10px 0">${pics}</div><div style="font-size:22px;line-height:1.2">${text}</div></div>`;
-  const starts: D[] = [['blueberry', 3], ['watermelon', 4], ['mango', 5], ['apple', 6]];
+  const starts: D[] = [['grape', 3], ['watermelon', 4], ['mango', 5], ['apple', 6]];
   const body = `<div style="padding:0 26px">
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="lab" style="font-size:28px;background:${GOLD};border:4px solid ${INK};border-radius:999px;padding:4px 20px">OPTION A (PROPOSED): A DIFFERENT SHAPE FOR EACH FRUIT</span></div>
     <div style="display:flex;flex-direction:column;gap:10px">${order.map(row).join('')}</div>
@@ -470,7 +470,7 @@ function freshness(): string {
 // ---------- 06 secret pricing ----------
 function pricing(): string {
   const reveal: [string, Partial<Record<Fruit, number>>][] = [
-    ['Rosa', { blueberry: 3, apple: 5 }], ['Benny', { blueberry: 4, watermelon: 6 }], ['Chen', { blueberry: 5, apple: 4, mango: 9 }], ['Saleh', { watermelon: 5, apple: 5 }]];
+    ['Rosa', { grape: 3, apple: 5 }], ['Benny', { grape: 4, watermelon: 6 }], ['Chen', { grape: 5, apple: 4, mango: 9 }], ['Saleh', { watermelon: 5, apple: 5 }]];
   const dial = `<svg viewBox="0 0 120 120" width="130" height="130"><circle cx="60" cy="60" r="54" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>${[1, 2, 3, 4, 5, 6, 7, 8].map((n, i) => { const a = (i / 8) * Math.PI * 2 - Math.PI / 2; return `<text x="${(60 + 40 * Math.cos(a)).toFixed(1)}" y="${(67 + 40 * Math.sin(a)).toFixed(1)}" text-anchor="middle" font-family="Display" font-size="17" fill="${INK}">${n}</text>`; }).join('')}<path d="M60 60L84 36" stroke="${TERRA}" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="60" r="9" fill="${INK}"/></svg>`;
   const tokens = `<div style="display:flex;flex-wrap:wrap;width:150px;gap:5px;justify-content:center">${[1, 2, 3, 4, 5, 6].map((n) => `<span class="coin" style="width:44px;height:44px;font-size:20px">$${n}</span>`).join('')}</div>`;
   const screen = `<svg viewBox="0 0 160 110" width="170" height="117"><polygon points="6,96 40,84 40,14 6,26" fill="#b54a34" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="40" y="14" width="80" height="70" fill="${TERRA}" stroke="${INK}" stroke-width="5"/><polygon points="154,96 120,84 120,14 154,26" fill="#b54a34" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M52 32h56M52 48h56M52 64h56" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -479,7 +479,7 @@ function pricing(): string {
     <div style="display:flex;gap:18px">
       <div class="panel" style="flex:1.15"><h2>The price tag card</h2>
         <div style="display:flex;gap:20px;align-items:flex-start;margin-top:6px">
-          <div style="text-align:center">${zoom(1.08, priceTag({ blueberry: 4, watermelon: 6, apple: 4 }, "Rosa's prices"))}<div class="pill" style="font-size:21px;margin-top:10px">face up: filled in</div></div>
+          <div style="text-align:center">${zoom(1.08, priceTag({ grape: 4, watermelon: 6, apple: 4 }, "Rosa's prices"))}<div class="pill" style="font-size:21px;margin-top:10px">face up: filled in</div></div>
           <div style="text-align:center">${zoom(1.08, priceTagBack('ROSA'))}<div class="pill" style="font-size:21px;margin-top:10px">face down: secret</div></div></div>
         <div style="display:flex;align-items:center;gap:16px;margin-top:16px">${pen(-4, 200)}<span style="font-size:22px;line-height:1.15">Poker-card size, dry-wipe. One price for each fruit on your counter.</span></div>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;border-top:4px dashed ${INK}55;padding-top:16px">${[['1', 'Write your prices behind your hand.'], ['2', 'Put the card face down.'], ['3', 'Everyone flips at the same time.']].map(([n, t]) => `<div class="row" style="gap:12px;font-size:24px"><span class="coin" style="width:44px;height:44px;font-size:22px;flex:none">${n}</span>${t}</div>`).join('')}</div></div>
@@ -525,7 +525,7 @@ function contents(): string {
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap"><span class="coin" style="font-size:30px;padding:2px 18px">about 100</span><span class="lab" style="font-size:30px">FRUIT DICE</span><span style="font-size:22px;font-weight:600">(final count from testing)</span></div>
       <div style="display:flex;gap:12px">${FRUITS.map(pile).join('')}</div></div>`;
   const miniBoard = stack(stallBoard({ name: 'Rosa', colour: TERRA, store: [], counter: [], cash: 10 }), 0.24);
-  const miniMat = zoom(0.24, lorryMat({ crates: { blueberry: 0, watermelon: 0, apple: 0, mango: 0 }, day: 0 }));
+  const miniMat = zoom(0.24, lorryMat({ crates: { grape: 0, watermelon: 0, apple: 0, mango: 0 }, day: 0 }));
   const cubes = (col: string, n: number): string => `<div style="display:flex;flex-wrap:wrap;width:108px;gap:2px;justify-content:center">${Array.from({ length: n }, () => cube(col, 24)).join('')}</div>`;
   const book = (t: string, w: number, h: number, col: string): string => `<div style="width:${w}px;height:${h}px;background:${col};border:4px solid ${INK};border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:5px 5px 0 ${INK}55"><div class="lab" style="font-size:17px;text-align:center;line-height:1.05;color:${PAPER}">FRUIT<br>MARKET</div><div style="font-size:15px;font-weight:700;color:${PAPER};margin-top:6px">${t}</div></div>`;
   const body = `<div style="padding:0 26px;display:flex;flex-direction:column;gap:14px">
@@ -533,7 +533,7 @@ function contents(): string {
     <div style="display:flex;gap:14px;justify-content:space-between">
       ${tile('6', 'stall boards', miniBoard, 276)}
       ${tile('1', 'lorry mat', miniMat, 276)}
-      ${tile('6 + 6', 'price tags, pens', `${stack(priceTag({ blueberry: 4 }), 0.4)}<div style="width:30px;height:120px;position:relative"><div style="position:absolute;left:-46px;top:50px">${pen(-70, 124)}</div></div>`, 276)}
+      ${tile('6 + 6', 'price tags, pens', `${stack(priceTag({ grape: 4 }), 0.4)}<div style="width:30px;height:120px;position:relative"><div style="position:absolute;left:-46px;top:50px">${pen(-70, 124)}</div></div>`, 276)}
       ${tile('12 + 12', 'cubes', `${cubes(GOLD, 12)}${cubes(TEAL, 12)}`, 276, 'cash markers, upgrade markers')}</div>
     <div style="display:flex;gap:14px;justify-content:space-between">
       ${tile('1', 'First Buyer token', firstBuyer(110), 276)}
@@ -553,7 +553,7 @@ function packaging(): string {
   const badge = `<div style="width:124px;height:124px;border-radius:50%;background:${PAPER};border:4px solid ${INK};display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(10deg);box-shadow:0 0 0 5px ${GOLD},0 0 0 9px ${INK}">
       <div style="font-size:15px;font-weight:700;line-height:1">DESIGNED IN</div><div class="lab" style="font-size:17px;line-height:1.3;letter-spacing:0;color:${TERRA}">MALAYSIA</div><div style="display:flex;gap:2px;margin-top:2px">${fruit('mango', 22)}${fruit('watermelon', 22)}</div></div>`;
   const win = (file: string, rot: number): string => `<div style="width:226px;height:156px;border:5px solid ${INK};border-radius:14px;overflow:hidden;transform:rotate(${rot}deg);box-shadow:0 6px 0 ${INK}66;background:${PAPER}"><img src="${art(file)}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
-  const frontDice: D[] = [['apple', 6], ['blueberry', 3], ['mango', 5], ['watermelon', 4], ['apple', 4], ['blueberry', 2], ['mango', 3]];
+  const frontDice: D[] = [['apple', 6], ['grape', 3], ['mango', 5], ['watermelon', 4], ['apple', 4], ['grape', 2], ['mango', 3]];
   const front = `<div style="width:740px;height:521px;background:${GOLD};border:5px solid ${INK};border-radius:14px;overflow:hidden;position:relative;box-shadow:10px 10px 0 ${INK}55;flex:none">
       <div class="awnbar" style="height:12px"></div><div class="awn"></div>
       <div style="position:absolute;inset:0;background-image:radial-gradient(${PAPER}55 3px,transparent 3.5px);background-size:30px 30px;pointer-events:none"></div>
@@ -574,7 +574,7 @@ function packaging(): string {
   const back = `<div style="width:560px;height:394px;background:${MAT};border:5px solid ${INK};border-radius:14px;overflow:hidden;box-shadow:8px 8px 0 ${INK}55;display:flex;flex-direction:column;flex:none">
       <div style="height:150px;border-bottom:5px solid ${INK};position:relative">${backPhoto}<div class="lab" style="position:absolute;left:10px;top:10px;background:${GOLD};border:3px solid ${INK};border-radius:999px;padding:2px 14px;font-size:18px">Run a stall for one market week</div></div>
       <div style="flex:1;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:23px;font-weight:600;line-height:1.1">
-        ${[['apple', 'Fruit is dice. The number is the days it has left.'], ['blueberry', 'Price in secret, then everyone reveals together.'], ['mango', 'The cheapest stall sells first. Most cash wins.']].map(([f, t]) => `<div style="display:flex;align-items:center;gap:10px"><span style="width:48px;display:flex;justify-content:center;flex:none">${die(f as Fruit, TOP[f as Fruit], 46)}</span><span>${t}</span></div>`).join('')}</div>
+        ${[['apple', 'Fruit is dice. The number is the days it has left.'], ['grape', 'Price in secret, then everyone reveals together.'], ['mango', 'The cheapest stall sells first. Most cash wins.']].map(([f, t]) => `<div style="display:flex;align-items:center;gap:10px"><span style="width:48px;display:flex;justify-content:center;flex:none">${die(f as Fruit, TOP[f as Fruit], 46)}</span><span>${t}</span></div>`).join('')}</div>
       <div style="height:50px;background:${INK};color:${PAPER};display:flex;align-items:center;gap:18px;padding:0 14px;zoom:.8">${icons(PAPER, INK)}</div></div>`;
   const body = `<div style="padding:4px 26px 0;display:flex;flex-direction:column;gap:26px">
     <div style="display:flex;gap:30px;align-items:flex-start">
@@ -582,7 +582,7 @@ function packaging(): string {
       <div style="flex:1;display:flex;flex-direction:column;gap:16px;padding-top:44px">
         <div class="panel"><h2 style="font-size:26px">The box</h2><div style="font-size:23px;line-height:1.2">About 27 x 19 x 5 cm.<br>Fits the six stall boards flat.</div></div>
         <div class="pill" style="font-size:21px;align-self:flex-start">Short side, 19 x 5 cm</div>${side(370, false)}
-        <div class="panel" style="display:flex;gap:10px;align-items:center;justify-content:center">${fruit('apple', 56)}${fruit('blueberry', 56)}${fruit('watermelon', 56)}${fruit('mango', 56)}</div></div></div>
+        <div class="panel" style="display:flex;gap:10px;align-items:center;justify-content:center">${fruit('apple', 56)}${fruit('grape', 56)}${fruit('watermelon', 56)}${fruit('mango', 56)}</div></div></div>
     <div style="display:flex;gap:30px;align-items:flex-start">
       <div><div class="pill" style="font-size:21px;margin-bottom:12px">Back (sketch)</div>${back}</div>
       <div style="display:flex;flex-direction:column;gap:12px">

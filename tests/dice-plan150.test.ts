@@ -68,59 +68,61 @@ const priceAll = (s: GameState, prices: Record<number, Partial<Record<FruitId, n
 const cardOf = (s: GameState, id: number): RushCard => s.results!.rush!.find((c) => c.customerId === id)!;
 
 describe('PLAN-150: the switches', () => {
-  it('are on by default, and DICE_BEFORE_150 turns all three back (the rules version stays 20: the mode is not online)', () => {
+  it('are on by default, and DICE_BEFORE_150 turns all three back (the rules version stays 21, raised by PLAN-171 only: the mode is not online)', () => {
     expect([DICE_RULES.offerTurns, DICE_RULES.offerOrder, DICE_RULES.selling, DICE_RULES.pooledFresh]).toEqual(['once', 'reverse', 'pooled', 'number']);
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_150 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, offerTurns: 'rounds', offerOrder: 'buying', selling: 'one', pooledOrder: 'fresh', orderCeiling: { blueberry: 5, watermelon: 6, apple: 6, mango: 10 } });
-    expect(DICE_VERSION).toBe(10); // PLAN-151, PLAN-152, PLAN-153 and PLAN-169 raised it from 6
-    expect(RULES_VERSION).toBe(20);
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_150 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, offerTurns: 'rounds', offerOrder: 'buying', selling: 'one', pooledOrder: 'fresh', orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
+    expect(DICE_VERSION).toBe(11); // PLAN-151, PLAN-152, PLAN-153, PLAN-169 and PLAN-171 raised it from 6
+    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
   });
 });
+// rules 21 (PLAN-171): these tables used watermelons showing 4 to 2; the grape now lives 4 days (1 to 4, 4 and 3
+// Fresh), as the watermelon did, so they use grapes and Hadi (3 grapes, Everyday) in place of Aisyah and Ben.
 
 describe('PLAN-150: one Offer turn each, the last buyer first', () => {
   it('goes from the last stall in the buying order to the first, each placing all its dice in one turn', () => {
-    const s0 = table(['Aisyah'], [{ watermelon: [4, 3] }, { watermelon: [4] }, { watermelon: [2, 2, 2] }]);
+    const s0 = table(['Hadi'], [{ grape: [4, 3] }, { grape: [4] }, { grape: [2, 2, 2] }]);
     expect(activePlayer(s0)).toBe(2);
-    const { s, turns } = offer(s0, { 0: [[101, 'watermelon', 4], [101, 'watermelon', 3]], 1: [[101, 'watermelon', 4]], 2: [[101, 'watermelon', 2], [101, 'watermelon', 2], [101, 'watermelon', 2]] });
+    const { s, turns } = offer(s0, { 0: [[101, 'grape', 4], [101, 'grape', 3]], 1: [[101, 'grape', 4]], 2: [[101, 'grape', 2], [101, 'grape', 2], [101, 'grape', 2]] });
     expect(turns).toEqual([2, 1, 0]);
     expect(s.phase).toBe('bid');
     expect(placedBy(s, 2)).toHaveLength(3);
   });
 
   it('keeps the turn after each die, even with nothing left to place; "Done" ends it', () => {
-    let s = table(['Aisyah'], [{ watermelon: [4] }, { watermelon: [3] }]);
+    let s = table(['Hadi'], [{ grape: [4] }, { grape: [3] }]);
     expect(activePlayer(s)).toBe(1);
-    s = placeDie(s, 1, 101, 'watermelon', 2);
+    s = placeDie(s, 1, 101, 'grape', 2);
     expect(activePlayer(s)).toBe(1);
     s = passOffer(s, 1);
     expect(activePlayer(s)).toBe(0);
-    expect(() => placeDie(s, 1, 101, 'watermelon', 2)).toThrow();
+    expect(() => placeDie(s, 1, 101, 'grape', 2)).toThrow();
   });
 
   it('lets the stall take back the die it placed last, in its own turn only', () => {
-    let s = table(['Aisyah', 'Ben'], [{ watermelon: [4] }, { watermelon: [3, 4] }]);
+    let s = table(['Hadi', 'Robert'], [{ grape: [4] }, { grape: [3, 4] }]);
     expect(canTakeBackDie(s, 1)).toBe('No die placed yet');
-    s = placeDie(s, 1, 101, 'watermelon', 3);
-    s = placeDie(s, 1, 102, 'watermelon', 2);
+    s = placeDie(s, 1, 101, 'grape', 3);
+    s = placeDie(s, 1, 102, 'grape', 2);
     s = takeBackDie(s, 1);
-    expect(placedBy(s, 1)).toEqual([{ player: 1, customer: 101, fruit: 'watermelon', pos: 3 }]);
+    expect(placedBy(s, 1)).toEqual([{ player: 1, customer: 101, fruit: 'grape', pos: 3 }]);
     s = applyAction(s, 1, { kind: 'takeBack' });
     expect(placedBy(s, 1)).toHaveLength(0);
-    s = placeDie(s, 1, 102, 'watermelon', 3);
+    s = placeDie(s, 1, 102, 'grape', 3);
     s = passOffer(s, 1);
     expect(canTakeBackDie(s, 1)).toBe('Not your turn');
     expect(canTakeBackDie(s, 0)).toBe('No die placed yet');
-    const old = table(['Aisyah'], [{ watermelon: [4] }, { watermelon: [3] }], { diceRules: DICE_BEFORE_150 });
-    const t = placeDie(old, 0, 101, 'watermelon', 3);
+    const old = table(['Hadi'], [{ grape: [4] }, { grape: [3] }], { diceRules: DICE_BEFORE_150 });
+    const t = placeDie(old, 0, 101, 'grape', 3);
     expect(canTakeBackDie(t, 1)).toBe('A placed die stays where it is');
   });
 });
 
 describe('PLAN-150: a customer buys from every stall, freshest first, then cheapest', () => {
   it('splits a card between stalls; each die pays its stall; the stall that sold the most keeps the card', () => {
-    const { s } = offer(table(['Aisyah'], [{ watermelon: [4, 3] }, { watermelon: [4] }, { watermelon: [2, 2, 2] }]),
-      { 0: [[101, 'watermelon', 4], [101, 'watermelon', 3]], 1: [[101, 'watermelon', 4]], 2: [[101, 'watermelon', 2], [101, 'watermelon', 2], [101, 'watermelon', 2]] });
+    const { s } = offer(table(['Hadi'], [{ grape: [4, 3] }, { grape: [4] }, { grape: [2, 2, 2] }]),
+      { 0: [[101, 'grape', 4], [101, 'grape', 3]], 1: [[101, 'grape', 4]], 2: [[101, 'grape', 2], [101, 'grape', 2], [101, 'grape', 2]] });
     const cash = s.players.map((p) => p.cash);
-    const r = priceAll(s, { 0: { watermelon: 4 }, 1: { watermelon: 5 }, 2: { watermelon: 3 } });
+    const r = priceAll(s, { 0: { grape: 4 }, 1: { grape: 5 }, 2: { grape: 3 } });
     expect(r.phase).toBe('reveal');
     const card = cardOf(r, 101);
     // the two 4s first (the cheaper of them first), then the 3; the three 2s are older and stay unsold
@@ -129,11 +131,11 @@ describe('PLAN-150: a customer buys from every stall, freshest first, then cheap
     expect(card.reason).toBe('quantity');
     expect(card.complete).toBe(true);
     expect(card.vpAwarded).toBe(card.vp);
-    expect(r.players[0].cards?.map((c) => c.name)).toEqual(['Aisyah']);
+    expect(r.players[0].cards?.map((c) => c.name)).toEqual(['Hadi']);
     expect(r.players[1].cards ?? []).toEqual([]);
     expect(r.players.map((p, i) => p.cash - cash[i])).toEqual([8, 5, 0]);
     expect(card.offers.find((o) => o.player === 2)).toMatchObject({ won: false, why: 'freshness', sold: [] });
-    expect(r.players[2].stock.watermelon[1]).toBe(3);
+    expect(r.players[2].stock.grape[1]).toBe(3);
     expect(rushSaleOf(card, 2)).toBeNull();
     expect(rushSales(card).map((x) => x.player)).toEqual([0, 1]);
     // the day's lines show each stall's dice sold
@@ -141,39 +143,39 @@ describe('PLAN-150: a customer buys from every stall, freshest first, then cheap
   });
 
   it('on level freshness the cheaper die goes first, then the Haggler, then the earlier buyer', () => {
-    const { s } = offer(table(['Aisyah'], [{ watermelon: [4, 4] }, { watermelon: [4, 4] }]),
-      { 0: [[101, 'watermelon', 4], [101, 'watermelon', 4]], 1: [[101, 'watermelon', 4], [101, 'watermelon', 4]] });
-    const cheap = cardOf(priceAll(s, { 0: { watermelon: 5 }, 1: { watermelon: 4 } }), 101);
+    const { s } = offer(table(['Hadi'], [{ grape: [4, 4] }, { grape: [4, 4] }]),
+      { 0: [[101, 'grape', 4], [101, 'grape', 4]], 1: [[101, 'grape', 4], [101, 'grape', 4]] });
+    const cheap = cardOf(priceAll(s, { 0: { grape: 5 }, 1: { grape: 4 } }), 101);
     expect(cheap.sales!.map((x) => [x.player, x.dice.length])).toEqual([[1, 2], [0, 1]]);
     expect(cheap.offers.find((o) => o.player === 0)!.why).toBe('price');
-    const level = cardOf(priceAll(s, { 0: { watermelon: 4 }, 1: { watermelon: 4 } }), 101);
+    const level = cardOf(priceAll(s, { 0: { grape: 4 }, 1: { grape: 4 } }), 101);
     expect(level.sales!.map((x) => [x.player, x.dice.length])).toEqual([[0, 2], [1, 1]]);
     const t = structuredClone(s);
     t.players[1].trait = 'haggler';
-    const haggled = cardOf(priceAll(t, { 0: { watermelon: 4 }, 1: { watermelon: 4 } }), 101);
+    const haggled = cardOf(priceAll(t, { 0: { grape: 4 }, 1: { grape: 4 } }), 101);
     expect(haggled.sales!.map((x) => [x.player, x.dice.length])).toEqual([[1, 2], [0, 1]]);
   });
 
   it('a tie on dice sold goes to the higher numbers sold, then the lower total, then the later buyer', () => {
-    // Hadi wants 3 blueberries: stall 0 a 3 and a 2, stall 1 a 3 (at $2): the card takes 3, 3, 2 → 0 sells two
-    const two = offer(table(['Hadi'], [{ blueberry: [3, 2] }, { blueberry: [3] }]), { 0: [[101, 'blueberry', 3], [101, 'blueberry', 2]], 1: [[101, 'blueberry', 3]] }).s;
-    expect(cardOf(priceAll(two, { 0: { blueberry: 3 }, 1: { blueberry: 2 } }), 101).winner).toBe(0);
-    // Ben wants 3 watermelons: 0 sells a 4, 1 sells a 4, 2 sells a 3: one each; the two 4s are level on numbers and
+    // Hadi wants 3 grapes: stall 0 a 3 and a 2, stall 1 a 3 (at $2): the card takes 3, 3, 2 → 0 sells two
+    const two = offer(table(['Hadi'], [{ grape: [3, 2] }, { grape: [3] }]), { 0: [[101, 'grape', 3], [101, 'grape', 2]], 1: [[101, 'grape', 3]] }).s;
+    expect(cardOf(priceAll(two, { 0: { grape: 3 }, 1: { grape: 2 } }), 101).winner).toBe(0);
+    // Hadi wants 3 grapes: 0 sells a 4, 1 sells a 4, 2 sells a 3: one each; the two 4s are level on numbers and
     // on what was paid, so the later buyer (1) keeps the card
-    const three = offer(table(['Ben'], [{ watermelon: [4] }, { watermelon: [4] }, { watermelon: [3] }]),
-      { 0: [[101, 'watermelon', 4]], 1: [[101, 'watermelon', 4]], 2: [[101, 'watermelon', 3]] }).s;
-    const r = cardOf(priceAll(three, { 0: { watermelon: 4 }, 1: { watermelon: 4 }, 2: { watermelon: 4 } }), 101);
+    const three = offer(table(['Hadi'], [{ grape: [4] }, { grape: [4] }, { grape: [3] }]),
+      { 0: [[101, 'grape', 4]], 1: [[101, 'grape', 4]], 2: [[101, 'grape', 3]] }).s;
+    const r = cardOf(priceAll(three, { 0: { grape: 4 }, 1: { grape: 4 }, 2: { grape: 4 } }), 101);
     expect(r.sales!.map((x) => x.dice.length)).toEqual([1, 1, 1]);
     expect(r.winner).toBe(1);
     expect(r.reason).toBe('order');
     // ... and with stall 1 dearer, stall 0 (paid less for the same numbers) keeps it
-    const dear = cardOf(priceAll(three, { 0: { watermelon: 3 }, 1: { watermelon: 4 }, 2: { watermelon: 4 } }), 101);
+    const dear = cardOf(priceAll(three, { 0: { grape: 3 }, 1: { grape: 4 }, 2: { grape: 4 } }), 101);
     expect([dear.winner, dear.reason]).toEqual([0, 'price']);
   });
 
   it('a card not filled in full pays for each die sold and gives no stars', () => {
-    const { s } = offer(table(['Aisyah'], [{ watermelon: [4] }, { watermelon: [3] }]), { 0: [[101, 'watermelon', 4]], 1: [[101, 'watermelon', 3]] });
-    const r = priceAll(s, { 0: { watermelon: 4 }, 1: { watermelon: 4 } });
+    const { s } = offer(table(['Hadi'], [{ grape: [4] }, { grape: [3] }]), { 0: [[101, 'grape', 4]], 1: [[101, 'grape', 3]] });
+    const r = priceAll(s, { 0: { grape: 4 }, 1: { grape: 4 } });
     const card = cardOf(r, 101);
     expect(card.complete).toBe(false);
     expect(card.vpAwarded).toBe(0);

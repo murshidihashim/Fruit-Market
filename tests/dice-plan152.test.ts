@@ -72,34 +72,35 @@ function play(c: GameConfig): GameState {
 const sales = (card: RushCard) => card.sales!.map((x) => [x.player, x.dice.map((d) => d.pos + 1), x.paid]);
 
 describe('PLAN-152: the setting', () => {
-  it('is on by default, and DICE_BEFORE_152 turns it back (the rules version stays 20: the mode is not online)', () => {
+  it('is on by default, and DICE_BEFORE_152 turns it back (the rules version stays 21, raised by PLAN-171 only: the mode is not online)', () => {
     expect(DICE_RULES.pooledOrder).toBe('price');
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_152 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, pooledOrder: 'fresh' });
-    expect(DICE_VERSION).toBe(10); // PLAN-153 and PLAN-169 raised it from 8
-    expect(RULES_VERSION).toBe(20);
+    expect(DICE_VERSION).toBe(11); // PLAN-153, PLAN-169 and PLAN-171 raised it from 8
+    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
   });
 });
 
 describe('PLAN-152: a customer takes the lowest price first', () => {
   // Aisyah wants 3 watermelons and pays up to $7 for each (RULES.md's example).
-  const racks: Dice[] = [{ watermelon: [4, 3] }, { watermelon: [4] }, { watermelon: [2, 2] }];
-  const plan = (): Record<number, Put[]> => ({ 0: [['watermelon', 4], ['watermelon', 3]], 1: [['watermelon', 4]], 2: [['watermelon', 2], ['watermelon', 2]] });
+  // rules 21 (PLAN-171): the watermelon shows 3 to 1 now (3 Fresh, 2 Okay), so the Fresh 4s and 3 of the example are 3s.
+  const racks: Dice[] = [{ watermelon: [3, 3] }, { watermelon: [3] }, { watermelon: [2, 2] }];
+  const plan = (): Record<number, Put[]> => ({ 0: [['watermelon', 3], ['watermelon', 3]], 1: [['watermelon', 3]], 2: [['watermelon', 2], ['watermelon', 2]] });
   const prices = { 0: { watermelon: 6 }, 1: { watermelon: 5 }, 2: { watermelon: 4 } };
-  it('the rule book\'s example: the two 2s at $4, then the 4 at $5; the dearest stall sells nothing', () => {
+  it('the rule book\'s example: the two 2s at $4, then the 3 at $5; the dearest stall sells nothing', () => {
     const card = rush(table('Aisyah', racks), plan(), prices);
-    expect(sales(card)).toEqual([[2, [2, 2], 8], [1, [4], 5]]);
+    expect(sales(card)).toEqual([[2, [2, 2], 8], [1, [3], 5]]);
     expect(card.winner).toBe(2);
     expect(card.complete).toBe(true);
     expect(card.offers.find((o) => o.player === 0)!.why).toBe('price');
   });
   it('the same table with the switch back: the freshest first, as before', () => {
     const card = rush(table('Aisyah', racks, { diceRules: DICE_BEFORE_152 }), plan(), prices);
-    expect(sales(card)).toEqual([[0, [4, 3], 12], [1, [4], 5]]);
+    expect(sales(card)).toEqual([[0, [3, 3], 12], [1, [3], 5]]);
     expect(card.winner).toBe(0);
   });
   it('a level price goes to the fresher die', () => {
-    const card = rush(table('Aisyah', [{ watermelon: [2, 2, 2] }, { watermelon: [4] }]), { 0: [['watermelon', 2], ['watermelon', 2], ['watermelon', 2]], 1: [['watermelon', 4]] }, { 0: { watermelon: 5 }, 1: { watermelon: 5 } });
-    expect(sales(card)).toEqual([[0, [2, 2], 10], [1, [4], 5]]);
+    const card = rush(table('Aisyah', [{ watermelon: [2, 2, 2] }, { watermelon: [3] }]), { 0: [['watermelon', 2], ['watermelon', 2], ['watermelon', 2]], 1: [['watermelon', 3]] }, { 0: { watermelon: 5 }, 1: { watermelon: 5 } });
+    expect(sales(card)).toEqual([[0, [2, 2], 10], [1, [3], 5]]);
     expect(card.offers.find((o) => o.player === 0)!.dice.length).toBe(3);
   });
 });
@@ -107,12 +108,13 @@ describe('PLAN-152: a customer takes the lowest price first', () => {
 describe('PLAN-152: with the switch turned back the mode plays PLAN-151 to the last field', () => {
   useDiceAiBefore153(); // PLAN-153: the fingerprints were made by the computer before it
   // [stalls, seed, perks and upgrades on, Market Days on, cash, stars, fingerprint] from the PLAN-151 code.
+  // rules 21 (PLAN-171): re-recorded with the grape and watermelon of rules 21 (the old fruit cannot be replayed).
   const BEFORE: [number, number, boolean, boolean, number[], number[], string][] = [
-    [4, 99, true, true, [56, 39, 41, 50], [8, 2, 14, 15], 'a8f5545ee3622c46'],
-    [3, 7, false, false, [11, 29, 15], [6, 9, 4], 'e9f938f40a9811a8'],
-    [2, 5, true, true, [61, 60], [7, 7], 'd9ded38d8a60f2e5'],
-    [6, 31, true, true, [70, 94, 38, 58, 50, 57], [9, 13, 8, 5, 9, 13], '439593db5bf750f4'],
-    [5, 12, false, true, [27, 35, 38, 53, 35], [9, 4, 8, 8, 12], '09878cf7f9ce31c4'],
+    [4, 99, true, true, [22,  65,  43,  66], [9,  10,  9,  14], 'aa09600bfd312497'],
+    [3, 7, false, false, [41,  28,  27], [11,  9,  2], '8e5d8c529bc9a7a6'],
+    [2, 5, true, true, [77,  81], [8,  7], '38499f5951941424'],
+    [6, 31, true, true, [50,  43,  42,  69,  55,  29], [9,  9,  5,  12,  17,  3], '5d6a7e99da0273aa'],
+    [5, 12, false, true, [28,  46,  47,  97,  44], [7,  6,  10,  13,  6], '498a3c8923f71452'],
   ];
   for (const [n, seed, full, md, cash, vp, hash] of BEFORE) {
     it(`${n} stalls, seed ${seed}: the same game`, () => {

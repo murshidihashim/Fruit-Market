@@ -12,7 +12,7 @@ import './dice.css';
 
 /** The crystal's colour and the darker tone of its edge. */
 const GEM: Record<FruitId, [string, string]> = {
-  blueberry: [C.gemBlueberry, C.gemBlueberryEdge], watermelon: [C.gemWatermelon, C.gemWatermelonEdge], mango: [C.gemMango, C.gemMangoEdge], apple: [C.gemApple, C.gemAppleEdge],
+  grape: [C.gemGrape, C.gemGrapeEdge], watermelon: [C.gemWatermelon, C.gemWatermelonEdge], mango: [C.gemMango, C.gemMangoEdge], apple: [C.gemApple, C.gemAppleEdge],
 };
 /** The distance from the middle to a corner, in mm, for each number of sides: every face is 314 mm². */
 const CORNER: Record<number, number> = { 3: 15.56, 4: 12.54, 5: 11.5, 6: 11.0 };
@@ -22,7 +22,7 @@ const PAINT: Record<Stage, [string, string]> = {
 };
 const PALE = C.gemFrost;
 
-/** How many sides a fruit's piece has: one for each day of its life (blueberry 3, watermelon 4, mango 5, apple 6). */
+/** How many sides a fruit's piece has: one for each day of its life (watermelon 3, grape 4, mango 5, apple 6). */
 export const gemSides = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
 
 const pt = (r: number, deg: number): [number, number] => [r * Math.cos(deg * Math.PI / 180), -r * Math.sin(deg * Math.PI / 180)];
@@ -43,9 +43,9 @@ function Etch({ f, c }: { f: FruitId; c: string }) {
       </g>
     );
   }
-  if (f === 'blueberry') {
-    const star = Array.from({ length: 10 }, (_, k) => pt(k % 2 ? 0.6 : 1.35, 90 + k * 36)).map(([x, y]) => `${x.toFixed(2)},${(y - 0.2).toFixed(2)}`).join(' ');
-    return <g>{leaf(1.6, -2.5, -29, 2.4)}<circle cx="0" cy="0.3" r="3" fill={PALE} /><polygon points={star} fill={c} /></g>;
+  if (f === 'grape') {
+    // PLAN-171: a small bunch of grapes
+    return <g>{leaf(0.6, -2.9, -29, 2.4)}{[[-1.35, -0.9], [1.35, -0.9], [0, 1.4]].map(([x, y]) => <circle cx={x} cy={y} r="1.45" fill={PALE} />)}</g>;
   }
   if (f === 'mango') return <g>{leaf(1.6, -2, -40, 2.6)}<ellipse cx="0" cy="0.3" rx="3.4" ry="2.5" transform="rotate(-25 0 0.3)" fill={PALE} /></g>;
   return (
@@ -118,7 +118,7 @@ export function rackPieces(stock: Stock): { f: FruitId; pos: number }[] {
 }
 
 const fruitWords = (f: FruitId, n: number) => (n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase();
-/** A shelf in words, for a screen reader: "2 blueberries showing 3, 1 apple showing 5". */
+/** A shelf in words, for a screen reader: "2 grapes showing 3, 1 apple showing 5". */
 export function rackWords(stock: Stock): string {
   const out: string[] = [];
   for (const f of LANES) for (let pos = (stock[f] ?? []).length - 1; pos >= 0; pos--) if (stock[f][pos] > 0) out.push(`${stock[f][pos]} ${fruitWords(f, stock[f][pos])} showing ${pos + 1}`);

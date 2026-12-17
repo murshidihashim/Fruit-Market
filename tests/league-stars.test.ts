@@ -38,7 +38,7 @@ describe('C-01: a starting Soft piece can be sold before it spoils', () => {
     const s = start(RESCUE);
     expect(s.players[0].cash).toBe(5);
     expect(s.players[0].stock.apple).toEqual([1, 2, 0, 0, 0, 0]);
-    expect(s.players[0].stock.watermelon).toEqual([0, 1, 0, 0]);
+    expect(s.players[0].stock.watermelon).toEqual([0, 1, 0]);
     expect(s.players.slice(1).map((p) => p.cash)).toEqual([16, 16]);
   });
   it('Rescue the Stall: the player who sells the old stock first lets nothing spoil and earns all three stars', () => {

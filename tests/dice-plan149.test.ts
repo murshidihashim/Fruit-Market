@@ -60,17 +60,19 @@ describe('PLAN-149: every new switch turned back, the mode plays the game it pla
   // Taken from the code before this package (commit 73f653a) with the same seeds and seats: each stall's cash and
   // customers' stars at the end, and a fingerprint of the whole final state (every field but the set-up and the
   // mode's version number). `full`: perks, favour cards and upgrades on.
+  // rules 21 (PLAN-171): re-recorded. The grape replaced the blueberry and the grape and watermelon lives and lorry
+  // numbers swapped, so the games from before cannot be replayed; these are the same switches on the new fruit.
   const BEFORE: [number, number, boolean, number[], number[], string][] = [
-    [4, 99, true, [30, 14, 42, 11], [6, 4, 8, 3], '0f701e98619eaffc'],
-    [3, 7, false, [24, 19, 14], [4, 11, 6], '26dd974ed151314a'],
-    [2, 5, true, [31, 35], [8, 10], 'f02ead38175b7c72'],
-    [6, 31, true, [17, 37, 10, 11, 25, 7], [3, 13, 0, 5, 9, 0], '9b60d3ef5ad89505'],
-    [5, 12, false, [17, 22, 1, 23, 20], [7, 4, 2, 13, 10], 'e726e21cc4da14d3'],
-    [4, 3, false, [46, 15, 15, 19], [9, 6, 2, 5], '6d647b877387a48d'],
-    [6, 8, false, [14, 7, 25, 8, 17, 2], [7, 3, 6, 8, 4, 0], '259d57cc5b5ef250'],
-    [2, 44, false, [16, 24], [4, 7], '10d809cbd7f5bdfb'],
-    [3, 21, true, [24, 18, 1], [10, 14, 0], '51c983fcd727ee36'],
-    [5, 77, true, [27, 28, 10, 39, 24], [7, 10, 2, 13, 4], '00171d573e03f361'],
+    [4, 99, true, [36, 33, 41, 11], [6, 9, 4, 5], 'd484882f1d714c85'],
+    [3, 7, false, [17, 34, 37], [8, 6, 6], '4382d83cf1a12859'],
+    [2, 5, true, [56, 37], [9, 9], '9442e065975cf49c'],
+    [6, 31, true, [32, 27, 33, 24, 33, 20], [10, 10, 8, 6, 9, 1], '675a1bb17afe0a2b'],
+    [5, 12, false, [37, 58, 26, 12, 15], [8, 9, 6, 7, 8], '2b994f0ef5860395'],
+    [4, 3, false, [53, 50, 8, 4], [5, 9, 0, 10], '6e82325251d6227e'],
+    [6, 8, false, [0, 20, 13, 27, 32, 19], [8, 9, 0, 6, 11, 0], '37e8d5245785ef04'],
+    [2, 44, false, [21, 32], [6, 9], '0cd21db26c4bb8d5'],
+    [3, 21, true, [19, 9, 0], [11, 10, 0], 'ca5762bbc3f4cff7'],
+    [5, 77, true, [32, 36, 25, 7, 43], [9, 9, 0, 8, 13], '9dcab663f476759b'],
   ];
   it('the switches: on in the game, and one set of replacements turns them all back', () => {
     expect(DICE_RULES).toMatchObject({ seatCash: [10, 11, 12, 12, 13, 13], cashPerStar: 10, fullEvents: true, inspectorFine: 1, priceControls: 1, breakdownKeeps: true });
@@ -334,7 +336,7 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
     for (const e of EVENT_CARDS) if (e.id !== 'inspector' && e.id !== 'priceControls') expect(diceEvent(DICE_RULES, e)).toBe(e);
     // the standard card itself is untouched
     expect(card('inspector').inspector).toBe(2);
-    expect(card('priceControls').maxPrice).toEqual({ blueberry: 5, watermelon: 7, apple: 6, mango: 10 });
+    expect(card('priceControls').maxPrice).toEqual({ grape: 5, watermelon: 7, apple: 6, mango: 10 });
   });
 
   describe('Health Inspector', () => {
@@ -454,7 +456,7 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
       s.market = emptyStock(true);
       s.market.apple[5] = 2;      // showing 6
       s.market.watermelon[1] = 1; // showing 2
-      s.market.blueberry[0] = 2;  // showing 1: gone by morning
+      s.market.grape[0] = 2;  // showing 1: gone by morning
       s.market.mango[4] = 3;      // Green, showing 5
       return s;
     };
@@ -547,7 +549,7 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
     /** The mode's load of a fruit from the card's printed number and the event's extra: one more die when any came. */
     const load = (f: FruitId, printed: number) => (printed > 0 ? printed + DICE_RULES.supplyShift[f] : 0);
     for (const n of [2, 4, 5]) {
-      it(`${n} stalls: Durian Season, Blueberry Glut, Apple Blight, Good Harvest, Bad Harvest, Mango Windfall`, () => {
+      it(`${n} stalls: Durian Season, Grape Glut, Apple Blight, Good Harvest, Bad Harvest, Mango Windfall`, () => {
         const durian = day2(n, 'durian');
         expect(durian.e.event?.id).toBe('durian');
         expect(durian.e.delivery).toEqual(durian.plain.delivery);
@@ -555,11 +557,11 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
         priced(durian.e, durian.plain, () => -1);
 
         const glut = day2(n, 'glut');
-        for (const f of FRUITS) expect(glut.e.delivery[f] ?? 0).toBe(load(f, printedSupply(glut.card, f, n) + (f === 'blueberry' ? Math.ceil(n / 2) : 0)));
-        expect(glut.e.delivery.blueberry).toBeGreaterThan(glut.plain.delivery.blueberry ?? 0);
-        glut.e.market.blueberry.forEach((_, pos) => expect(marketCost(glut.e, 'blueberry', pos)).toBe(Math.max(DICE_RULES.minCost, marketCost(glut.plain, 'blueberry', pos) - 1)));
+        for (const f of FRUITS) expect(glut.e.delivery[f] ?? 0).toBe(load(f, printedSupply(glut.card, f, n) + (f === 'grape' ? Math.ceil(n / 2) : 0)));
+        expect(glut.e.delivery.grape).toBeGreaterThan(glut.plain.delivery.grape ?? 0);
+        glut.e.market.grape.forEach((_, pos) => expect(marketCost(glut.e, 'grape', pos)).toBe(Math.max(DICE_RULES.minCost, marketCost(glut.plain, 'grape', pos) - 1)));
         expect(marketCost(glut.e, 'apple', 5)).toBe(marketCost(glut.plain, 'apple', 5));
-        priced(glut.e, glut.plain, (f) => (f === 'blueberry' ? -1 : 0));
+        priced(glut.e, glut.plain, (f) => (f === 'grape' ? -1 : 0));
 
         const blight = day2(n, 'blight');
         expect(blight.e.delivery.apple).toBeUndefined();
@@ -605,7 +607,7 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
     it('the five guest events state what the guest pays in the mode, as the guest\'s card does', () => {
       setDiceMode(true);
       const pay = DICE_RULES.guestPay;
-      expect(pay).toEqual({ blueberry: 7, watermelon: 8, apple: 8, mango: 12 }); // PLAN-151: $2 more than PLAN-149's
+      expect(pay).toEqual({ grape: 7, watermelon: 8, apple: 8, mango: 12 }); // PLAN-151: $2 more than PLAN-149's
       const guests = EVENT_CARDS.filter((e) => e.extra);
       expect(guests.map((e) => e.id).sort()).toEqual(['bakeOff', 'hotel', 'kenduri', 'mangoCraze', 'superfood']);
       for (const card of guests) {
@@ -620,9 +622,9 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
         // none of the standard card's prices is left in the words
         for (const w of card.extra!.wants) if (!guest.wants.some((x) => x.max === w.max)) expect(text, card.id).not.toContain(`$${w.max}`);
       }
-      expect(eventText(EVENT_CARDS[idx('superfood')])).toBe('Customers pay $1 more for each blueberry. Guest: the Gym Club wants 2 blueberries, Fresh or Okay, and pays up to $7 for each.');
+      expect(eventText(EVENT_CARDS[idx('superfood')])).toBe('Customers pay $1 more for each grape. Guest: the Gym Club wants 2 grapes, Fresh or Okay, and pays up to $7 for each.');
       expect(eventText(EVENT_CARDS[idx('mangoCraze')])).toBe('Customers pay $2 more for each mango. Guest: the Influencer wants 1 Fresh mango and pays up to $12.');
-      expect(eventText(EVENT_CARDS[idx('hotel')])).toBe('Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 blueberry ($7), Fresh or Okay.');
+      expect(eventText(EVENT_CARDS[idx('hotel')])).toBe('Guest: the Hotel Chef wants 1 apple ($8), 1 watermelon ($8) and 1 grape ($7), Fresh or Okay.');
       expect(eventText(EVENT_CARDS[idx('kenduri')])).toBe('Guest: the Wedding Caterer wants 3 watermelons, Fresh or Okay, and pays up to $8 for each.');
       expect(eventText(EVENT_CARDS[idx('bakeOff')])).toBe('Customers pay $1 more for each apple. Guest: the Bakery wants 2 apples, Fresh or Okay, and pays up to $8 for each.');
     });

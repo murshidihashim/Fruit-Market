@@ -21,7 +21,7 @@ function bidding(n = 4, humans = n): GameState {
   const s: GameState = structuredClone(g);
   s.day = 3;
   s.phase = 'order';
-  s.standing = { card: 0, fruit: 'blueberry', qty: 4, ceiling: 9, stake: 6, due: 5, bids: s.players.map(() => null), holder: null, price: null };
+  s.standing = { card: 0, fruit: 'grape', qty: 4, ceiling: 9, stake: 6, due: 5, bids: s.players.map(() => null), holder: null, price: null };
   return s;
 }
 

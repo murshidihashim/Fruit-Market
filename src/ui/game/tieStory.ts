@@ -11,7 +11,7 @@ export const listOf = (xs: string[]): string => (xs.length <= 1 ? xs.join('') : 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export interface TieStory {
-  /** "You and Farah both charge $5 for blueberries". */
+  /** "You and Farah both charge $5 for grapes". */
   title: string;
   /** Who sells first as things stand and why, and what the card does. */
   why: string;

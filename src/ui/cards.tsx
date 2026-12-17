@@ -47,7 +47,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
 /** A fruit's lane class: it sets the lane's colour and the colour of ink that reads on it (cards.css). */
 export const laneClass = (f: FruitId) => `ln-${f}`;
-/** Things with a fruit, in the order of the board's lanes: blueberry, watermelon, mango, apple. */
+/** Things with a fruit, in the order of the board's lanes: grape, watermelon, mango, apple. */
 export const byLane = <T extends { fruit: FruitId }>(xs: T[]): T[] => [...xs].sort((a, b) => LANES.indexOf(a.fruit) - LANES.indexOf(b.fruit));
 
 /** A card picture, cropped round its focus point. Missing art shows a plain "Art coming" panel, never another character's picture. */
@@ -457,7 +457,7 @@ export function OrderCard({ card, qty, due, bid, stake, class: cls }: {
     <article class={cx('cd', 'cd-a', 'cd-order', cls)}>
       <Head label="Standing order" right={<span>{due ?? `Due in ${ORDER_LEAD} days`}</span>} title={card.title} small={25} />
       <div class={`cd-want ${laneClass(card.fruit)}`}>
-        {/* PLAN-135: in a game, a picture of the fruit for each piece (each on its paper disc, so a blueberry shows on the
+        {/* PLAN-135: in a game, a picture of the fruit for each piece (each on its paper disc, so a grape shows on the
             blue band); the card as a definition keeps one picture and the sizes in words */}
         {qty !== undefined
           ? <span class="cd-dots cd-pcs" role="img" aria-label={piecesOf(qty, card.fruit)}>{Array.from({ length: qty }, () => <span class="cd-ic"><FruitSvg id={card.fruit} size={17} alt="" /></span>)}</span>

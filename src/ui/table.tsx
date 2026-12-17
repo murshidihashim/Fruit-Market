@@ -61,7 +61,7 @@ export { LANES, STAGE_LETTER };
 export interface NightLanes { steps: number; go: boolean; rest: boolean }
 
 /**
- * The board's lanes (DEC-094): one lane for each fruit in the board's order (blueberry 3 boxes, watermelon 4, mango 5,
+ * The board's lanes (DEC-094): one lane for each fruit in the board's order (watermelon 3 boxes, grape 4, mango 5,
  * apple 6), one box for each day of a fruit's life, the freshest at the top. On top of a lane: how many pieces are
  * wanted today. In a box: its letter (G, F, O, S), the piece with how many there are, and what one costs. An empty box
  * is drawn as an empty box. `market`: the pieces to draw (held back while a piece is on its way). `night`: every piece

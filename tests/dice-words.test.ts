@@ -101,11 +101,11 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain('The most cash at the end of Day 7 wins. Level cash: the win is shared.');
     expect(html).not.toContain('Level on stars: the most cash.');
     // PLAN-148: nothing stays at the market overnight, so the page lists what a die costs on the day it arrives
-    expect(html).toContain('Blueberry $2 (Okay $1)');
+    expect(html).toContain('Grape $2 (Okay $1)');
     expect(html).toContain('Mango $4 (arrives Green)');
     expect(html).toContain('Fruit nobody buys is taken away at night');
     expect(html).not.toMatch(/stays at the market|older and cheaper|\$\d \/ \$\d \/ \$\d/);
-    expect(html).toContain('Blueberry arrives showing 3, Watermelon arrives showing 4, Mango arrives showing 5, Apple arrives showing 6');
+    expect(html).toContain('Watermelon arrives showing 3, Grape arrives showing 4, Mango arrives showing 5, Apple arrives showing 6'); // rules 21 (PLAN-171)
     for (const step of ['Offer', 'Price', 'Rush']) expect(html).toContain(`<h3 class="ht-h3">${step}</h3>`);
     // PLAN-169: no stars, so the guests' stars are no longer listed
     expect(html).not.toContain('Gym Club 1, Wedding Caterer 1');
@@ -116,7 +116,7 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain('<b>one price for each fruit</b>');
     // PLAN-150: the worked example is the pooled rush's
     // PLAN-152: the lowest price first
-    expect(html).toContain('The customer takes Kiki\'s two 2s (the lowest price), then Raj\'s 4. Kiki gets $8 and the card; Raj gets $5; Rosa\'s dice go back.');
+    expect(html).toContain('The customer takes Kiki\'s two 2s (the lowest price), then Raj\'s 3. Kiki gets $8 and the card; Raj gets $5; Rosa\'s dice go back.');
     expect(html).toContain('Each stall takes <b>one turn</b>');
     expect(html).toMatch(/they do not count, are not sold, and come back to your rack/);
     expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);
