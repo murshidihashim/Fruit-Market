@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.55.0 with the rules of PLAN-169 (Dice Market version 13; the standard game's rules
+Game version 1.56.0 with the rules of PLAN-169 (Dice Market version 14; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -35,7 +35,7 @@ at the end wins.
 
   - Players: 2 to 6 stalls, people and computers in any mix (games against the computers and Pass &
     Play; the mode is not played online).
-  - Every game has perks with favour cards, upgrades (sold on the evenings of Day 3 and Day 6), and
+  - Every game has perks with favour cards, upgrades (sold every evening from Day 1 to Day 6), and
     Market Days with standing orders; the set-up page has no switches for them.
   - Shopkeepers: each stall picks one of eight shopkeepers; each brings one perk for the whole game
     (section 12). No two stalls hold the same perk.
@@ -158,7 +158,7 @@ most, so she keeps the card and draws a favour card.
 5.6 Evening and night
 ---------------------
 
-  - Evening: play evening favour cards (Gossip, Priority). On the evenings of Day 3 and Day 6 each
+  - Evening: play evening favour cards (Gossip, Priority). Every evening from Day 1 to Day 6 each
     stall may build one upgrade (section 11). Shade Cloth names tonight's fruit. Sharp Ears looks at
     tomorrow's walk-ins.
   - Night: every die drops by one (Heatwave: two; Monsoon: none). Green mangoes ripen after two

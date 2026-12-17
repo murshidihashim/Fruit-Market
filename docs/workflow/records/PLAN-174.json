@@ -1,0 +1,73 @@
+{
+  "id": "PLAN-174",
+  "title": "Dice Market upgrades on sale every evening from Day 1",
+  "problem": "In the Dice Market upgrades were sold only on the evenings of Day 3 and Day 6. The owner wants them available from Day 1, every evening.",
+  "scope": [
+    "DICE_RULES.dailyUpgrades: isDraftNight is every evening but the last in a Dice Market; DICE_BEFORE_174 turns it back",
+    "DICE_VERSION 14, PROTOCOL_VERSION 10",
+    "Dice how-to, RULES.md, docs/DICE-MARKET-RULES.txt, tests, the owner's tracker"
+  ],
+  "exclusions": [
+    "One build an evening and two a stall (unchanged)",
+    "Upgrade costs and effects",
+    "The standard game (Day 3 and Day 6 as before)",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Upgrades on sale every evening Day 1 to Day 6 in a Dice Market; Day 3 and 6 turned back or in the standard game",
+      "result": "PASS",
+      "evidence": "tests/dice-plan174.test.ts"
+    },
+    {
+      "id": "T2",
+      "text": "Still one an evening, two a stall, none on the last evening",
+      "result": "PASS",
+      "evidence": "tests/dice-plan174.test.ts: 40 whole computer games, 2-6 stalls"
+    },
+    {
+      "id": "T3",
+      "text": "Earlier rules replay unchanged with DICE_BEFORE_174",
+      "result": "PASS",
+      "evidence": "every pinned old-rules Dice game replays to the last field (520 Dice tests); full verify in REP-205; npm run verify PASS 2026-12-18 07:10: records, palette, lint, typecheck, 176 files / 2,042 tests, build"
+    },
+    {
+      "id": "T4",
+      "text": "Simulation, Day 3/6 against every evening, 200 games a table size",
+      "result": "PASS",
+      "evidence": "REP-205: computers now build mostly on the Day 1 evening; builds a stall 0.5-0.7 → 0.5-0.8; final cash within $1.2; Day 3 leader at 3 stalls 27 → 39% (fair 33)"
+    },
+    {
+      "id": "T5",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 06:46: \"update so that upgrade is available from day 1 onwards, available daily\". Read as: every evening from Day 1 to Day 6 (the last evening ends the game); one build an evening and two a stall unchanged.",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-daily-upgrades (on release 1.56.0)",
+  "reports": [
+    "REP-205"
+  ],
+  "decisions": [
+    "DEC-182"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market upgrades on sale every evening from Day 1"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: build an upgrade any evening from Day 1 (one an evening, two in all)"
+  ],
+  "release": "unreleased"
+}

@@ -84,7 +84,7 @@ export function DiceHowTo() {
       <p><b>The delivery.</b> {diceOrderDeliverWords()}</p>
       <p>{diceOrderMangoWords()}</p>
       <h3 class="ht-h3">Evening and night</h3>
-      <p>Play a favour card or build an upgrade if you can (upgrades are sold on the evenings of {dayList(md.map((m) => m.day))}). Then every die drops by one and Green mangoes ripen.</p>
+      <p>Play a favour card or build an upgrade if you can ({R.dailyUpgrades ? 'upgrades are sold every evening except the last, one an evening' : <>upgrades are sold on the evenings of {dayList(md.map((m) => m.day))}</>}). Then every die drops by one and Green mangoes ripen.</p>
       <h3 class="ht-h3">Favour cards</h3>
       <p>{diceFavourWords()}</p>
     </>

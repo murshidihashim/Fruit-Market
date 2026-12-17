@@ -1222,7 +1222,7 @@
     },
     {
       "version": "1.56.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-173"
       ],
@@ -1230,6 +1230,19 @@
         "Dice Market: 40 event cards, six for each fruit and sixteen for the whole market",
         "20 new events, including new guests: the Juice Stall, Pie Stall, Pastry Chef, Resort Chef and Restaurant",
         "Mango events now wait until mangoes are on sale; the night hawker pays $2"
+      ],
+      "date": "2026-12-18",
+      "commit": "69f9396",
+      "tagged": true
+    },
+    {
+      "version": "1.57.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-174"
+      ],
+      "notes": [
+        "Dice Market: build an upgrade any evening from Day 1 (one an evening, two in all)"
       ]
     }
   ]
