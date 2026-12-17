@@ -6567,6 +6567,10 @@
     {
       "at": "2026-12-17 23:38",
       "text": "Publishing approved for PLAN-173 (DEC-181). Owner, 2026-12-17: \"push it live then update the tracker\". Release 1.56.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-18 00:11",
+      "text": "Release 1.56.0 published (PLAN-173; DEC-181): PR #68 merged as 69f9396, Deploy LIVE game run success (verify, deploy, smoke test), tagged v1.56.0."
     }
   ]
 }
