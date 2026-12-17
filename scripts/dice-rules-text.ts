@@ -7,7 +7,7 @@ import {
   NO_MANGO_DAYS, ORDER_CARDS, ORDER_LEAD, STAGE_WORD, TRAITS, UPGRADES, orderQty, prefOf, stageAt, type FruitId,
 } from '../src/engine/data';
 import { CUSTOMER_LOOKS } from '../src/engine/data';
-import { DICE_RULES, DICE_VERSION, customerCards, diceFavourOut, upgradeCost, type GameConfig } from '../src/engine/game';
+import { DICE_RULES, DICE_VERSION, customerCards, diceFavourOut, farmerCards, upgradeCost, type GameConfig } from '../src/engine/game';
 import { DICE_AI } from '../src/engine/ai';
 import { RULES_VERSION } from '../src/net/protocol';
 import pkg from '../package.json';
@@ -149,7 +149,7 @@ p('What a die costs (an event may add or take off $1; a Bargain Hunter\'s first 
 out.push(table(['Fruit', 'Fresh', 'Okay', 'Soft', 'Green'], FRUITS.map((f) => [NAME[f], `$${R.cost[f].fresh}`, `$${R.cost[f].okay}`, `$${R.cost[f].notso}`, f === 'mango' ? `$${R.cost[f].unripe}` : '-'])), '');
 p('The lorry cards, as a Dice Market unloads them with no event (grape/watermelon/apple/mango, by number of stalls):');
 const load = (f: FruitId, printed: number) => (printed > 0 ? Math.ceil(printed * R.supplyMult) + R.supplyShift[f] : 0);
-out.push(table(['Lorry', '2 stalls', '3 stalls', '4 stalls', '5 stalls', '6 stalls'], FARMER_CARDS.map((c) => [
+out.push(table(['Lorry', '2 stalls', '3 stalls', '4 stalls', '5 stalls', '6 stalls'], farmerCards(cfg(4)).map((c) => [
   c.name + (c.okay ? ' (Okay dice)' : ''),
   ...[2, 3, 4, 5, 6].map((n) => FRUITS.map((f) => load(f, c.table[n as 2][f])).join('/')),
 ])), '');
@@ -168,7 +168,7 @@ const tiers = { premium: 'Premium (Fresh only)', everyday: 'Everyday (Fresh/Okay
 out.push(table(['Customer', 'Code', 'Wants', 'Freshness'], DICE_CUSTOMER_CARDS.map((c, i) => [
   CUSTOMER_LOOKS[c.name]?.title ?? c.name, c.name,
   cards[i].wants.map((w) => `${w.qty} ${lower(w.fruit)} at $${w.max}`).join(' + '),
-  tiers[prefOf(c.name)],
+  tiers[cards[i].pref ?? prefOf(c.name)],
 ])), '');
 
 h1('8. Who buys first, and other ties');

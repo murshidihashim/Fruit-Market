@@ -5,9 +5,9 @@
 // trading styles (DICE_PROFILES) are for balance simulations: a seat without one plays as the app's seats do.
 import { describe, expect, it } from 'vitest';
 import { DICE_LEVEL, DICE_PROFILES, DICE_PROFILE_IDS, aiStep, autoplay, diceAction, dicePool, dicePurchase, diceWish, pickUpgrade } from '../src/engine/ai';
-import { DICE_CUSTOMER_CARDS, FARMER_CARDS, FRUITS, prefOf, type CustomerCard, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169,
-  DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, beginBuying, boughtStock, buy, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, diceRules, emptyStock,
+import { DICE_CUSTOMER_CARDS, FRUITS, prefOf, type CustomerCard, type FruitId } from '../src/engine/data';
+import { DICE_BEFORE_169, DICE_BEFORE_172,
+  DICE_BEFORE_149A, farmerCards, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, beginBuying, boughtStock, buy, buyCost, buyLimit, canBuy, canPassOffer, canPlaceDie, canSubmitAsks, canSubmitPrices, cardPrice, cardVp, count, diceRules, emptyStock,
   finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, minAsk, newGame, offerAt, offerCustomers, placeDie, passOffer, placedBy, priceFruits, publicView, rackHidden, rowCustomer, customerCards, shelfSize, vpOf,
   type Customer, type DiceOverrides, type DiceProfile, type FruitPrices, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
@@ -28,7 +28,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}, profile
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: levels[i % levels.length], avatar: 'a', ...(profiles[i] ? { diceProfile: profiles[i] } : {}) })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 
 type Dice = Partial<Record<FruitId, number[]>>;
@@ -811,7 +811,7 @@ describe('Dice Market: a simulation\'s levers on prices and lorry loads', () => 
     expect(DICE_RULES.priceShift).toEqual({ grape: 2, watermelon: 2, apple: 2, mango: 2 });
     expect(DICE_RULES.supplyShift).toEqual({ grape: 1, watermelon: 1, apple: 1, mango: 0 });
     expect(DICE_RULES.priceTable).toEqual({ grape: { 4: 3, 5: 3, 6: 4 }, watermelon: { 5: 4, 6: 4, 7: 5, 8: 5 }, apple: { 5: 4, 6: 4, 7: 5, 8: 5 }, mango: { 10: 6, 11: 7, 12: 7, 13: 8 } });
-    const card = FARMER_CARDS.find((c) => FRUITS.every((f) => (s.delivery[f] ?? 0) === (c.table[4][f] > 0 ? c.table[4][f] + DICE_RULES.supplyShift[f] : 0)));
+    const card = farmerCards(s.config).find((c) => FRUITS.every((f) => (s.delivery[f] ?? 0) === (c.table[4][f] > 0 ? c.table[4][f] + DICE_RULES.supplyShift[f] : 0)));
     expect(card).toBeDefined();
   });
   it('priceShift and priceTable change what a card pays; supplyShift and supplyMult what the lorry brings', () => {

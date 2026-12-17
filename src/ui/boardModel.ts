@@ -1,11 +1,11 @@
 // Pure helpers for the table: how the market board and the stall chips are laid out.
 // Kept free of Preact so they can be unit-tested against the engine's rules.
 import {
-  FARMER_CARDS, FRUIT, FRUITS, ORDER_BOOK_BONUS, ORDER_CARDS, PREF_INFO, acceptsStage, deliveredGreen, lookOf, stageAt,
+  FRUIT, FRUITS, ORDER_BOOK_BONUS, ORDER_CARDS, PREF_INFO, acceptsStage, deliveredGreen, lookOf, stageAt,
   type EventCard, type FarmerCard, type FruitId, type Stage, type Want,
 } from '../engine/data';
 import {
-  bestCap, count, effectiveMax, eventGuest, isMarketDay, lorryLoadOf, nightOutlook, orderDueToday, rowCustomers, rowStock, walkInsToday,
+  bestCap, count, effectiveMax, eventGuest, farmerCards, isMarketDay, lorryLoadOf, nightOutlook, orderDueToday, rowCustomers, rowStock, walkInsToday,
   type Customer, type GameConfig, type GameState, type Standing, type Stock,
 } from '../engine/game';
 
@@ -104,12 +104,13 @@ export function todaysLorry(s: GameState): FarmerCard | null {
     const x = lorryLoad(card, s.event, stalls, s.config);
     return FRUITS.every((f) => x[f] === load[f]) && (!s.config.unripe || !s.deliveryUnripe || card.unripe === s.deliveryUnripe);
   };
-  let found = FARMER_CARDS.filter(same);
+  const deck = farmerCards(s.config);
+  let found = deck.filter(same);
   if (found.length > 1) {
     // Cards drawn so far: one for each day up to today, and tomorrow's (none on the last day).
     const drawn = s.day + (s.nextFarmer ? 1 : 0);
-    if (s.farmerDeck.length === FARMER_CARDS.length - drawn) {
-      const left = new Set(s.farmerDeck.map((i) => FARMER_CARDS[i]?.name));
+    if (s.farmerDeck.length === deck.length - drawn) {
+      const left = new Set(s.farmerDeck.map((i) => deck[i]?.name));
       found = found.filter((c) => !left.has(c.name) && c.name !== s.nextFarmer?.name);
     }
   }

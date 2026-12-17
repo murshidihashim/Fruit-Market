@@ -956,7 +956,7 @@ export function CustomerChar({ s, c, kind, onTip, later, heard, onPick, rush, tu
   const title = `${c.pref ? `${PREF_INFO[c.pref].title}: ${PREF_INFO[c.pref].text}\n` : ''}${wants.map((w, i) => `${FRUIT[w.fruit].name}: ${w.qty <= 0 ? 'done' : `wants ${w.qty}, pays up to $${lines[i].max} each when Fresh`}`).join('\n')}`;
   const inner = (
     <>
-      <Ticket who={c.name} lines={lines} order={!!c.order} vp={diceOn(s.config) && !c.order ? c.vp ?? cardVp(diceRules(s.config), c) : undefined} />
+      <Ticket who={c.name} lines={lines} order={!!c.order} pref={c.pref} vp={diceOn(s.config) && !c.order ? c.vp ?? cardVp(diceRules(s.config), c) : undefined} />
       {(done || special || heard) && (
         <span class="cust-marks">
           {done && <i class="happy-mark"><Icon name="heart" size={13} /></i>}
@@ -1000,7 +1000,7 @@ export function custLabel(c: Customer, lines: TicketLine[], marks: { special?: b
     if (l.done) return `${what}: done`;
     return c.order ? `${l.qty} ${what} at $${l.max} each` : `${l.qty} ${what} at up to $${l.max} each`;
   };
-  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[prefOf(c.name)]} Buys from one stall only: the one their card pays the most.` : prefWords(prefOf(c.name));
+  const takes = c.order ? 'Takes Fresh or Okay fruit at its price.' : diceMode() ? `${PREF_DIE_WORDS[c.pref ?? prefOf(c.name)]} Buys from one stall only: the one their card pays the most.` : prefWords(prefOf(c.name));
   const said = [
     `${lookOf(c.name).title}, wants ${lines.map(want).join(' and ')}.`,
     takes,

@@ -215,6 +215,8 @@ export const DICE_NO_FAVOURS: FavourId[] = ['favouredTrade'];
 export const FAVOUR_BACK: FavourId = 'priority';
 /** A Dice Market state made by these rules carries this number (`GameState.diceVersion`). A Dice Market game saved in
  *  progress with another number (or none) was played under older rules and cannot be continued: see `staleDiceGame`.
+ *  12: PLAN-172 (the owner's economic rebalance: the mode's own lorry loads, eleven customer orders, Bargain and
+ *  Premium prices apart, standing orders' highest bids $9, $11, $11 and $14).
  *  11: PLAN-171 (Grape replaces Blueberry and lasts 4 days; Watermelon lasts 3 days and costs $2 Fresh, $1 Okay; the
  *  lorries' grape and watermelon numbers swapped).
  *  10: PLAN-169 (no stars: the most cash wins; a filled card or a delivered standing order gives a favour card, with no
@@ -227,7 +229,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 11;
+export const DICE_VERSION = 12;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -385,6 +387,25 @@ export interface DiceSettings {
   /** PLAN-152, with 'pooled': what a customer compares first between dice of a fruit. 'price' (the rule): the cheapest
    *  first, then the freshest. 'fresh': the freshest first, then the cheapest (PLAN-150 and PLAN-151). */
   pooledOrder: 'price' | 'fresh';
+  /** PLAN-172: the mode's own lorry loads, by lorry card name: what the card prints for 2 to 6 stalls (before
+   *  `supplyShift`), in place of the standard game's numbers. A card not named keeps the standard numbers. */
+  lorries: Record<string, FarmerCard['table']>;
+  /** PLAN-172: the mode's own orders, by customer card name: what the card wants at Dice Market prices (before
+   *  `typeShift`), and the customer's type where it differs from the standard game's. A card not named keeps the
+   *  standard order, priced by `priceTable` and `priceShift`. */
+  cards: Record<string, { wants: Want[]; pref?: Pref }>;
+  /** PLAN-172: added to what a card pays for a die, by the customer's type and the fruit (never a guest's fixed price;
+   *  never below $1). The rule: Bargain $1 less for every fruit; Premium $1 more for watermelon, apple and mango. */
+  typeShift: Partial<Record<Pref, Partial<Record<FruitId, number>>>>;
+}
+
+/** PLAN-172: a lorry card's printed loads for 2 to 6 stalls, each written grape/watermelon/apple/mango. */
+function diceLorry(...rows: [string, string, string, string, string]): FarmerCard['table'] {
+  const row = (t: string): Record<FruitId, number> => {
+    const [grape, watermelon, apple, mango] = t.split('/').map(Number);
+    return { grape, watermelon, apple, mango };
+  };
+  return { 2: row(rows[0]), 3: row(rows[1]), 4: row(rows[2]), 5: row(rows[3]), 6: row(rows[4]) };
 }
 
 export const DICE_RULES: DiceSettings = {
@@ -404,7 +425,7 @@ export const DICE_RULES: DiceSettings = {
   premiumFirst: true,
   premiumCost: 5,
   marketDays: true,
-  orderCeiling: { grape: 9, watermelon: 10, apple: 10, mango: 13 },
+  orderCeiling: { grape: 9, watermelon: 11, apple: 11, mango: 14 },
   orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
   orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
   nestEgg: 3,
@@ -454,6 +475,46 @@ export const DICE_RULES: DiceSettings = {
   selling: 'pooled',
   pooledFresh: 'number',
   pooledOrder: 'price',
+  // PLAN-172 (the owner's rebalance): the loads that arrive at 4 stalls are the owner's table; other tables take off the
+  // same cut (a quarter of it at 2 stalls, three quarters at 3; halves rounded up), never below 1 printed die of a fruit
+  // the card brings, nor a mango load below a standing order's size where it was not.
+  lorries: {
+    'Watermelon Lorry': diceLorry('1/4/1/1', '2/6/1/1', '3/8/2/1', '3/10/3/2', '4/13/3/2'),
+    'Grape Lorry': diceLorry('3/1/1/1', '4/1/2/1', '6/2/2/2', '8/2/3/2', '11/3/3/3'),
+    'Apple Lorry': diceLorry('1/2/3/1', '2/1/3/1', '3/2/5/1', '3/3/7/2', '4/4/10/2'),
+    'Highland Apples': diceLorry('1/1/4/0', '1/1/4/0', '1/1/7/0', '2/2/9/0', '2/2/12/0'),
+    'Mango Lorry': diceLorry('2/2/1/4', '2/1/1/4', '3/2/1/7', '3/3/2/9', '5/4/2/12'),
+    'Mango Growers': diceLorry('2/2/2/3', '3/2/1/3', '3/3/2/4', '4/3/3/6', '5/5/4/9'),
+    'Mango Season': diceLorry('1/2/1/3', '2/1/2/4', '3/3/2/6', '3/4/3/8', '4/6/3/11'),
+    'Grapes and Melons': diceLorry('4/3/1/1', '4/4/1/1', '5/7/1/1', '7/8/2/2', '10/10/2/2'),
+    'Grapes and Mangoes': diceLorry('2/1/1/3', '2/1/1/3', '5/1/1/4', '5/1/2/6', '8/2/2/9'),
+    'Melons and Apples': diceLorry('1/3/3/1', '2/4/3/1', '2/6/5/1', '3/8/6/2', '3/10/8/2'),
+    'Apples and Mangoes': diceLorry('1/1/3/3', '2/1/2/3', '2/1/5/4', '3/1/5/6', '3/2/7/9'),
+    'Mixed Basket': diceLorry('2/2/2/2', '2/2/1/1', '3/3/3/2', '4/4/3/5', '5/5/5/6'),
+    'Even Load': diceLorry('2/3/2/2', '2/2/2/3', '3/4/2/4', '4/4/3/5', '6/7/4/6'),
+    'Farmer\'s Choice': diceLorry('2/2/2/3', '2/2/2/3', '4/3/2/4', '4/4/3/5', '6/5/4/8'),
+    'Kampung Lorry': diceLorry('3/3/0/3', '2/3/0/3', '4/4/0/4', '5/5/0/5', '7/8/0/7'),
+    'Small Load': diceLorry('1/1/1/1', '2/1/2/1', '2/2/2/2', '3/2/3/2', '4/3/3/3'),
+    'Short Load': diceLorry('1/2/1/1', '2/1/1/1', '2/2/1/1', '3/2/2/2', '3/4/2/2'),
+    'Convoy': diceLorry('3/3/3/1', '3/4/3/3', '5/5/4/4', '6/7/6/5', '8/8/7/7'),
+    'Overstock': diceLorry('3/3/3/1', '3/3/3/1', '5/4/5/2', '6/5/7/3', '9/7/9/3'),
+    'Seconds Lorry': diceLorry('3/3/2/1', '2/2/2/1', '3/4/3/2', '5/4/4/3', '7/7/5/3'),
+  },
+  // PLAN-172: eleven customers order differently in the Dice Market (Dice Market prices, before typeShift).
+  cards: {
+    'Robert': { wants: [{ fruit: 'grape', qty: 2, max: 5 }, { fruit: 'mango', qty: 2, max: 9 }] }, // Bobby Books
+    'Daniel': { wants: [{ fruit: 'mango', qty: 1, max: 9 }, { fruit: 'apple', qty: 2, max: 6 }] }, // Dr Bubbles
+    'Nurul': { wants: [{ fruit: 'watermelon', qty: 2, max: 7 }, { fruit: 'grape', qty: 1, max: 5 }] }, // Miss Marigold
+    'Ahmad': { wants: [{ fruit: 'mango', qty: 3, max: 9 }], pref: 'everyday' }, // Captain Ahmad
+    'Sarah': { wants: [{ fruit: 'grape', qty: 1, max: 5 }, { fruit: 'mango', qty: 2, max: 8 }], pref: 'bargain' }, // Lola Lens
+    'Anna': { wants: [{ fruit: 'mango', qty: 2, max: 9 }, { fruit: 'grape', qty: 1, max: 6 }] }, // Anna the Artist
+    'Vijay': { wants: [{ fruit: 'grape', qty: 2, max: 5 }, { fruit: 'apple', qty: 2, max: 7 }] }, // Otto Oddjob
+    'Hui Min': { wants: [{ fruit: 'watermelon', qty: 3, max: 6 }] }, // Mina Moss
+    'Rizal': { wants: [{ fruit: 'watermelon', qty: 1, max: 7 }, { fruit: 'grape', qty: 3, max: 5 }] }, // DJ Rizal
+    'Ben': { wants: [{ fruit: 'watermelon', qty: 2, max: 7 }, { fruit: 'apple', qty: 1, max: 6 }] }, // Benny Bell
+    'Aiman': { wants: [{ fruit: 'apple', qty: 2, max: 6 }, { fruit: 'grape', qty: 1, max: 5 }] }, // Coach Aiman
+  },
+  typeShift: { bargain: { grape: -1, watermelon: -1, apple: -1, mango: -1 }, premium: { watermelon: 1, apple: 1, mango: 1 } },
 };
 
 /** PLAN-169: what a game sets in `GameConfig.diceRules` to play with stars and limited favour cards, as release 1.52.1
@@ -483,6 +544,13 @@ export const DICE_BEFORE_152 = { pooledOrder: 'fresh' } as const;
 
 /** PLAN-153: what a game sets in `GameConfig.diceRules` to play with the standing orders' highest bids before it
  *  ($5, $6, $6 and $10 a die: at or below what a customer card pays since PLAN-151). For tests and simulations. */
+/** PLAN-172: what a game sets in `GameConfig.diceRules` to play with the lorries, customer orders, prices and standing
+ *  order bids of release 1.54.0 (the standard game's lorry numbers; every card as the standard game orders it, at the
+ *  table's prices; the highest bids $9, $10, $10 and $13). For tests and simulations. */
+export const DICE_BEFORE_172 = {
+  lorries: {}, cards: {}, typeShift: {}, orderCeiling: { grape: 9, watermelon: 10, apple: 10, mango: 13 },
+} as const;
+
 export const DICE_BEFORE_153 = { orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } } as const;
 
 /** PLAN-151: what a game sets in `GameConfig.diceRules` to play with the customers and prices of PLAN-150 (cards and
@@ -605,7 +673,7 @@ export function cardVp(rules: DiceSettings, card: CustomerCard): number {
   const pieces = card.wants.reduce((a, w) => a + w.qty, 0);
   const kinds = new Set(card.wants.map((w) => w.fruit)).size;
   const v = rules.vp;
-  return Math.min(v.max, v.base + (pieces >= 4 || (kinds === 1 && pieces >= 3) ? v.big : 0) + (mangoes >= 2 ? v.mangoes : 0) + (prefOf(card.name) === 'premium' ? v.fresh : 0));
+  return Math.min(v.max, v.base + (pieces >= 4 || (kinds === 1 && pieces >= 3) ? v.big : 0) + (mangoes >= 2 ? v.mangoes : 0) + ((card.pref ?? prefOf(card.name)) === 'premium' ? v.fresh : 0));
 }
 
 /** The customer deck of a game: the 36 cards; in a Dice Market its own 48 (unless the set-up leaves the extra 12 out).
@@ -616,9 +684,15 @@ export function customerCards(c: GameConfig): CustomerCard[] {
   let cards = DICE_PRICED.get(r);
   if (!cards) {
     // The mode's own prices: the same people and orders, each fruit paid by `priceTable` (and a simulation's `priceShift`).
-    cards = (r.extraCards ? DICE_CUSTOMER_CARDS : CUSTOMER_CARDS).map((card) => ({
-      ...card, wants: card.wants.map((w) => ({ ...w, max: Math.max(1, (r.priceTable[w.fruit]?.[w.max] ?? w.max) + r.priceShift[w.fruit]) })),
-    }));
+    // PLAN-172: a card the mode orders differently (`cards`) carries its own order at Dice Market prices; then every
+    // card's prices move by its customer's type (`typeShift`), never below $1.
+    cards = (r.extraCards ? DICE_CUSTOMER_CARDS : CUSTOMER_CARDS).map((card) => {
+      const own = r.cards[card.name];
+      const pref = own?.pref ?? prefOf(card.name);
+      const shift = r.typeShift[pref] ?? {};
+      const wants = own ? own.wants : card.wants.map((w) => ({ ...w, max: (r.priceTable[w.fruit]?.[w.max] ?? w.max) + r.priceShift[w.fruit] }));
+      return { ...card, pref, wants: wants.map((w) => ({ ...w, max: Math.max(1, w.max + (shift[w.fruit] ?? 0)) })) };
+    });
     DICE_PRICED.set(r, cards);
   }
   return cards;
@@ -1201,7 +1275,7 @@ function makeCustomer(s: GameState, card: CustomerCard, walkIn = false): Custome
   // Rules 14: at a full table every customer wants one more of the first fruit on their card (never a guest).
   // Not in a Dice Market, where a card is filled by one stall alone and must stay within a day's buying.
   const wants = card.wants.map((w, i) => ({ ...w, qty: w.qty + (s.players.length >= BIG_TABLE && i === 0 && !w.fixed && !diceOn(s.config) ? 1 : 0) }));
-  const c: Customer = { id: s.nextId++, name: card.name, wants, original: clone(wants), pref: prefOf(card.name) };
+  const c: Customer = { id: s.nextId++, name: card.name, wants, original: clone(wants), pref: card.pref ?? prefOf(card.name) };
   if (walkIn) { c.walkIn = true; c.seenBy = []; }
   if (diceOn(s.config)) c.vp = cardVp(diceRules(s.config), card);
   // Street prices: customers whose card pays well are "generous".
@@ -1278,13 +1352,28 @@ function keptBack(s: GameState, name: string, day: number): boolean {
 /** PLAN-118: the lorry a League stage names for a day, or null. */
 function scriptedFarmer(s: GameState, day: number): FarmerCard | null {
   const n = stageSetup(s.config)?.lorry?.[day];
-  return n === undefined ? null : FARMER_CARDS.find((c) => c.name === n) ?? null;
+  return n === undefined ? null : farmerCards(s.config).find((c) => c.name === n) ?? null;
 }
 
 function drawFarmer(s: GameState): FarmerCard {
-  if (s.farmerDeck.length === 0) s.farmerDeck = withRng(s, (r) => r.shuffle(FARMER_CARDS.map((_, i) => i)));
-  return FARMER_CARDS[s.farmerDeck.shift()!];
+  const cards = farmerCards(s.config);
+  if (s.farmerDeck.length === 0) s.farmerDeck = withRng(s, (r) => r.shuffle(cards.map((_, i) => i)));
+  return cards[s.farmerDeck.shift()!];
 }
+
+/** The lorry deck of a game: the 20 cards; in a Dice Market each with the mode's own loads where it has them
+ *  (PLAN-172, `DiceSettings.lorries`). The same names, in the same order, so a deck of indexes reads either list. */
+export function farmerCards(c: GameConfig): FarmerCard[] {
+  if (!diceOn(c)) return FARMER_CARDS;
+  const r = diceRules(c);
+  let cards = DICE_LORRIES.get(r);
+  if (!cards) {
+    cards = FARMER_CARDS.map((card) => (r.lorries[card.name] ? { ...card, table: r.lorries[card.name] } : card));
+    DICE_LORRIES.set(r, cards);
+  }
+  return cards;
+}
+const DICE_LORRIES = new WeakMap<DiceSettings, FarmerCard[]>();
 
 /**
  * Rules 13: a walk-in event (Festival, Tourist Bus, Monsoon) changes the walk-ins already waiting face down on the

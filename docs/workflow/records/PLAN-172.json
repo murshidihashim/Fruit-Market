@@ -1,0 +1,93 @@
+{
+  "id": "PLAN-172",
+  "title": "Dice Market economic rebalance: the mode's own lorries, eleven customer orders, prices by customer type, standing-order bids",
+  "problem": "Watermelon outpaced the other fruits, customer prices were squeezed into $1 bands, and the lorries brought about twice the dice customers wanted, so buying had little tension. The owner wants each fruit to be the best buy under different conditions.",
+  "scope": [
+    "Dice Market lorry loads: the owner's table of dice that arrive at 4 stalls; at 2 and 3 stalls the same cut times 25% and 75%, at 5 and 6 stalls in full (halves rounded up). A fruit a card never brought stays away; a carried grape, watermelon or apple never falls below 2 arriving dice; a mango load that met a standing order's size keeps that size. DiceSettings.lorries, farmerCards()",
+    "Eleven customer orders in the Dice Market (Miss Marigold, Mina Moss, Benny Bell, Coach Aiman, DJ Rizal, Otto Oddjob, Dr Bubbles, Captain Ahmad now Everyday, Anna the Artist, Bobby Books, Lola Lens now Bargain). DiceSettings.cards",
+    "Prices by customer type: Bargain $1 less for every fruit; Premium $1 more for watermelon, apple and mango. DiceSettings.typeShift",
+    "Standing orders' highest bids $9, $11, $11, $14 ($3 above the dearest card)",
+    "DICE_VERSION 12, PROTOCOL_VERSION 8 (Dice rooms read the rules on each phone); DICE_BEFORE_172 turns the package back for tests and simulations",
+    "RULES.md, docs/DICE-MARKET-RULES.txt, tests, the owner's Google Sheets tracker"
+  ],
+  "exclusions": [
+    "Freshness, ripening and spoilage; wholesale prices; turn order and interaction; secret pricing and the rush; starting cash, buy limits and racks; cash-only win; events, favours, perks, upgrades; standing orders other than the highest bid",
+    "The Classic game (its lorry cards, customers and prices are unchanged)",
+    "Card art and layouts (the cards draw the new numbers with the same components); the printed price flipbook was not reprinted",
+    "Any further tuning from the simulation results (the owner's instruction)",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Lorry loads and scaling at 2 to 6 stalls",
+      "result": "PASS",
+      "evidence": "tests/dice-plan172.test.ts: the 4-stall loads equal the owner's table card by card; the cut at 2, 3, 5, 6 stalls follows the rule with its floors; average dice a day 10.75 / 11.20 / 15.20 / 19.05 / 24.45. The owner's 6-stall target 24.35 does not follow from the stated method (no floor applies at 6 stalls; 27.30 minus the 4-stall cut of 2.85 is 24.45); REP-203"
+    },
+    {
+      "id": "T2",
+      "text": "Customer deck: 48 cards, 29 of three dice, 19 of four, 163 dice, 29 with no mango, the owner's demand by fruit and type",
+      "result": "PASS",
+      "evidence": "tests/dice-plan172.test.ts: grape 32/5/8 (45), watermelon 29/2/10 (41), apple 31/4/8 (43), mango 20/11/3 (34)"
+    },
+    {
+      "id": "T3",
+      "text": "Price bands, gross profit a Fresh die, whole-deck payout",
+      "result": "PASS",
+      "evidence": "tests/dice-plan172.test.ts: bands grape $4 | $5-6 | $6, watermelon and apple $5 | $6-7 | $8, mango $7 | $8-9 | $10-11; gross $2.98 / $4.20 / $3.14 / $5.32; deck $1,059 (was $1,086)"
+    },
+    {
+      "id": "T4",
+      "text": "Standing-order bids",
+      "result": "PASS",
+      "evidence": "DICE_RULES.orderCeiling $9 / $11 / $11 / $14 = dearest card + $3; stakes and stars unchanged (tests/dice-plan172.test.ts, dice-plan153.test.ts)"
+    },
+    {
+      "id": "T5",
+      "text": "Other modes and earlier rules unaffected",
+      "result": "PASS",
+      "evidence": "Classic decks are the same objects (farmerCards, customerCards); every pinned old-rules game replays to the last field with DICE_BEFORE_172 added; full unit suite run under npm run verify (REP-203)"
+    },
+    {
+      "id": "T6",
+      "text": "Before-and-after AI simulations, 2 to 6 stalls, 200 games each",
+      "result": "PASS",
+      "evidence": "REP-203 tables: watermelon no longer ahead of apple on profit a die at 4-6 stalls; spoilage down; the Day 3 cash leader wins 19-21% at 4-6 stalls (was 28-33%); final cash unchanged within $1.6; mango still barely bought by the computers"
+    },
+    {
+      "id": "T7",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-17, the build spec \"Fruit Market — Dice Market Economic Rebalance\" (sections 1-9: lorry table and scaling, eleven customer changes, price compression by type, target profits, standing-order bids $9/$11/$11/$14, implementation and focused validation; \"Proceed directly with implementation\").",
+    "date": "2026-12-17"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-economic-rebalance (on release 1.54.0, main c9cb9755)",
+  "reports": [
+    "REP-203"
+  ],
+  "decisions": [
+    "DEC-180"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market lorries bring fewer dice",
+      "Eleven Dice Market customers order differently",
+      "Bargain customers pay $1 less, Premium customers $1 more for watermelon, apple and mango",
+      "Standing orders may bid up to $9, $11, $11 and $14"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: the lorries bring fewer dice, so the market is tighter",
+    "Bargain customers pay less and Premium customers pay more; eleven customers want different fruit"
+  ],
+  "release": "unreleased"
+}

@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.53.0 with the rules of PLAN-169 (Dice Market version 11; the standard game's rules
+Game version 1.55.0 with the rules of PLAN-169 (Dice Market version 12; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -192,25 +192,25 @@ number of stalls):
 Lorry                      2 stalls  3 stalls  4 stalls  5 stalls  6 stalls
 -------------------------  --------  --------  --------  --------  ---------
 Watermelon Lorry           2/5/2/1   3/7/2/1   4/9/3/1   4/11/4/2  5/14/4/2
-Grape Lorry                5/2/2/1   7/3/3/1   9/4/3/2   11/4/4/2  14/5/4/3
-Apple Lorry                2/3/5/1   3/3/6/1   4/4/8/1   4/5/10/2  5/6/13/2
-Highland Apples            2/2/6/0   2/2/7/0   2/2/10/0  3/3/12/0  3/3/15/0
-Mango Lorry                3/3/2/5   3/3/2/6   4/4/2/9   4/5/3/11  6/6/3/14
-Mango Growers              3/3/3/4   4/4/3/5   4/5/4/6   5/5/5/8   6/7/6/11
-Mango Season               2/3/2/4   3/3/3/6   4/5/3/8   4/6/4/10  5/8/4/13
-Grapes and Melons          5/4/2/1   6/5/2/1   7/8/2/1   9/9/3/2   12/11/3/2
-Grapes and Mangoes         4/2/2/4   5/2/2/5   8/3/2/6   8/3/3/8   11/4/3/11
-Melons and Apples          2/4/4/1   3/5/5/1   3/7/7/1   4/9/8/2   4/11/10/2
-Apples and Mangoes         2/2/4/4   3/2/4/5   3/3/7/6   4/3/7/8   4/4/9/11
-Mixed Basket               3/3/3/2   4/4/3/2   5/5/5/3   6/6/5/5   7/7/7/7
-Even Load                  3/4/3/2   4/4/4/3   5/6/4/4   6/6/5/5   8/9/6/6
-Farmer's Choice            3/3/3/3   4/4/4/3   6/5/4/4   6/6/5/5   8/7/6/8
-Kampung Lorry              4/4/0/3   4/5/0/3   6/6/0/5   7/7/0/6   9/10/0/8
-Small Load                 2/2/2/1   3/3/3/1   3/4/3/2   4/4/4/2   5/5/4/3
-Short Load                 2/3/2/1   3/3/2/1   3/4/2/1   4/4/3/2   4/6/3/2
-Convoy                     4/4/4/2   5/6/5/4   7/7/6/6   8/9/8/7   10/10/9/9
-Overstock                  4/4/4/1   5/5/5/2   7/6/7/3   8/7/9/4   11/9/11/4
-Seconds Lorry (Okay dice)  4/4/3/1   4/4/4/2   5/6/5/3   7/6/6/4   9/9/7/4
+Grape Lorry                4/2/2/1   5/2/3/1   7/3/3/2   9/3/4/2   12/4/4/3
+Apple Lorry                2/3/4/1   3/2/4/1   4/3/6/1   4/4/8/2   5/5/11/2
+Highland Apples            2/2/5/0   2/2/5/0   2/2/8/0   3/3/10/0  3/3/13/0
+Mango Lorry                3/3/2/4   3/2/2/4   4/3/2/7   4/4/3/9   6/5/3/12
+Mango Growers              3/3/3/3   4/3/2/3   4/4/3/4   5/4/4/6   6/6/5/9
+Mango Season               2/3/2/3   3/2/3/4   4/4/3/6   4/5/4/8   5/7/4/11
+Grapes and Melons          5/4/2/1   5/5/2/1   6/8/2/1   8/9/3/2   11/11/3/2
+Grapes and Mangoes         3/2/2/3   3/2/2/3   6/2/2/4   6/2/3/6   9/3/3/9
+Melons and Apples          2/4/4/1   3/5/4/1   3/7/6/1   4/9/7/2   4/11/9/2
+Apples and Mangoes         2/2/4/3   3/2/3/3   3/2/6/4   4/2/6/6   4/3/8/9
+Mixed Basket               3/3/3/2   3/3/2/1   4/4/4/2   5/5/4/5   6/6/6/6
+Even Load                  3/4/3/2   3/3/3/3   4/5/3/4   5/5/4/5   7/8/5/6
+Farmer's Choice            3/3/3/3   3/3/3/3   5/4/3/4   5/5/4/5   7/6/5/8
+Kampung Lorry              4/4/0/3   3/4/0/3   5/5/0/4   6/6/0/5   8/9/0/7
+Small Load                 2/2/2/1   3/2/3/1   3/3/3/2   4/3/4/2   5/4/4/3
+Short Load                 2/3/2/1   3/2/2/1   3/3/2/1   4/3/3/2   4/5/3/2
+Convoy                     4/4/4/1   4/5/4/3   6/6/5/4   7/8/7/5   9/9/8/7
+Overstock                  4/4/4/1   4/4/4/1   6/5/6/2   7/6/8/3   10/8/10/3
+Seconds Lorry (Okay dice)  4/4/3/1   3/3/3/1   4/5/4/2   6/5/5/3   8/8/6/3
 
 Tomorrow's lorry is shown the evening before.
 
@@ -226,8 +226,8 @@ Tomorrow's lorry is shown the evening before.
   - The first 2 days have no customer who wants a mango (every mango arrives Green).
   - Freshness: Premium customers take Fresh dice only; Everyday take Fresh or Okay; Bargain take any
     die.
-  - Prices: every card pays the mode's own price for each die (grape $5 to $6, watermelon $6 to $7,
-    apple $6 to $7, mango $8 to $10). A guest pays a fixed grape $7, watermelon $8, apple $8, mango
+  - Prices: every card pays the mode's own price for each die (grape $4 to $6, watermelon $5 to $8,
+    apple $5 to $8, mango $7 to $11). A guest pays a fixed grape $7, watermelon $8, apple $8, mango
     $12 for each die.
   - A card a stall has won never comes back; the others are shuffled again when the deck runs out.
     If no card is left, the day has fewer customers.
@@ -238,51 +238,51 @@ mode):
 Customer           Code        Wants                               Freshness
 -----------------  ----------  ----------------------------------  ---------------------
 Cowboy Jack        John        2 apple at $6 + 2 watermelon at $6  Everyday (Fresh/Okay)
-Bobby Books        Robert      3 grape at $5 + 1 mango at $9       Everyday (Fresh/Okay)
-Dr Bubbles         Daniel      2 apple at $7 + 1 mango at $9       Everyday (Fresh/Okay)
-Rara Jenab         Rara Jenab  2 mango at $9 + 1 grape at $6       Premium (Fresh only)
+Bobby Books        Robert      2 grape at $5 + 2 mango at $9       Everyday (Fresh/Okay)
+Dr Bubbles         Daniel      1 mango at $9 + 2 apple at $6       Everyday (Fresh/Okay)
+Rara Jenab         Rara Jenab  2 mango at $10 + 1 grape at $6      Premium (Fresh only)
 Zara Zapp          Aisyah      3 watermelon at $7                  Everyday (Fresh/Okay)
-Ravi Rocket        Ravi        2 mango at $10 + 1 apple at $7      Premium (Fresh only)
-Coral Mei          Mei Ling    2 grape at $5 + 2 watermelon at $6  Bargain (any)
-Postman Pip        Farid       3 apple at $6                       Bargain (any)
+Ravi Rocket        Ravi        2 mango at $11 + 1 apple at $8      Premium (Fresh only)
+Coral Mei          Mei Ling    2 grape at $4 + 2 watermelon at $5  Bargain (any)
+Postman Pip        Farid       3 apple at $5                       Bargain (any)
 Madam Siti         Siti        2 watermelon at $6 + 1 mango at $8  Everyday (Fresh/Okay)
-Magic Kumar        Kumar       2 watermelon at $6 + 2 grape at $5  Bargain (any)
-Rockstar Grace     Grace       2 apple at $6 + 1 mango at $8       Bargain (any)
-Professor Pebble   Hafiz       3 grape at $5                       Bargain (any)
-Inspector Wei      Wei Jie     2 apple at $6 + 1 watermelon at $6  Bargain (any)
-Miss Marigold      Nurul       3 watermelon at $7                  Everyday (Fresh/Okay)
+Magic Kumar        Kumar       2 watermelon at $5 + 2 grape at $4  Bargain (any)
+Rockstar Grace     Grace       2 apple at $5 + 1 mango at $7       Bargain (any)
+Professor Pebble   Hafiz       3 grape at $4                       Bargain (any)
+Inspector Wei      Wei Jie     2 apple at $5 + 1 watermelon at $5  Bargain (any)
+Miss Marigold      Nurul       2 watermelon at $7 + 1 grape at $5  Everyday (Fresh/Okay)
 Dr Priya           Priya       2 apple at $7 + 2 grape at $6       Everyday (Fresh/Okay)
-Captain Ahmad      Ahmad       3 mango at $9                       Premium (Fresh only)
-Lola Lens          Sarah       2 mango at $9 + 1 grape at $5       Everyday (Fresh/Okay)
+Captain Ahmad      Ahmad       3 mango at $9                       Everyday (Fresh/Okay)
+Lola Lens          Sarah       1 grape at $4 + 2 mango at $7       Bargain (any)
 Grandpa Tan        Tan         2 apple at $6 + 1 watermelon at $6  Everyday (Fresh/Okay)
-Miss Cha-Cha       Lina        2 mango at $10 + 1 apple at $7      Premium (Fresh only)
+Miss Cha-Cha       Lina        2 mango at $11 + 1 apple at $8      Premium (Fresh only)
 Sleepy Zul         Zul         2 grape at $5 + 2 watermelon at $7  Everyday (Fresh/Okay)
-Anna the Artist    Anna        3 mango at $9                       Premium (Fresh only)
-Otto Oddjob        Vijay       2 grape at $6 + 2 apple at $7       Everyday (Fresh/Okay)
-Mina Moss          Hui Min     3 watermelon at $7                  Everyday (Fresh/Okay)
+Anna the Artist    Anna        2 mango at $10 + 1 grape at $6      Premium (Fresh only)
+Otto Oddjob        Vijay       2 grape at $5 + 2 apple at $7       Everyday (Fresh/Okay)
+Mina Moss          Hui Min     3 watermelon at $6                  Everyday (Fresh/Okay)
 Firefighter Osman  Osman       2 watermelon at $6 + 2 apple at $6  Everyday (Fresh/Okay)
 Marina Wen         Jia Wen     2 mango at $9 + 1 apple at $6       Everyday (Fresh/Okay)
-DJ Rizal           Rizal       3 grape at $6 + 1 watermelon at $7  Everyday (Fresh/Okay)
-Devi Bloom         Devi        3 mango at $10                      Premium (Fresh only)
+DJ Rizal           Rizal       1 watermelon at $7 + 3 grape at $5  Everyday (Fresh/Okay)
+Devi Bloom         Devi        3 mango at $11                      Premium (Fresh only)
 Marcus Hook        Marcus      3 apple at $6 + 1 grape at $5       Everyday (Fresh/Okay)
 Professor Fatimah  Fatimah     2 watermelon at $6 + 2 grape at $5  Everyday (Fresh/Okay)
-Benny Bell         Ben         3 watermelon at $7                  Everyday (Fresh/Okay)
+Benny Bell         Ben         2 watermelon at $7 + 1 apple at $6  Everyday (Fresh/Okay)
 Akira Swift        Yuki        2 mango at $9 + 1 apple at $7       Everyday (Fresh/Okay)
 Hadi Hammer        Hadi        3 grape at $5                       Everyday (Fresh/Okay)
 Baker Lakshmi      Lakshmi     3 apple at $6 + 1 watermelon at $6  Everyday (Fresh/Okay)
 Kenji Kaze         Kenji       2 mango at $9 + 2 grape at $5       Everyday (Fresh/Okay)
 Herbalist Mira     Mira        2 mango at $9 + 1 apple at $7       Everyday (Fresh/Okay)
 Uncle Hock Seng    Hock Seng   3 apple at $6 + 1 watermelon at $7  Everyday (Fresh/Okay)
-Coach Aiman        Aiman       3 apple at $6                       Everyday (Fresh/Okay)
+Coach Aiman        Aiman       2 apple at $6 + 1 grape at $5       Everyday (Fresh/Okay)
 Busker Bala        Bala        2 grape at $5 + 1 watermelon at $7  Everyday (Fresh/Okay)
-Trader Chong       Chong       2 watermelon at $6 + 1 apple at $6  Bargain (any)
-Chef Dayang        Dayang      2 watermelon at $7 + 1 grape at $6  Premium (Fresh only)
+Trader Chong       Chong       2 watermelon at $5 + 1 apple at $5  Bargain (any)
+Chef Dayang        Dayang      2 watermelon at $8 + 1 grape at $6  Premium (Fresh only)
 Nurse Esther       Esther      2 apple at $6 + 1 mango at $9       Everyday (Fresh/Okay)
 Farmer Faizal      Faizal      4 grape at $5                       Everyday (Fresh/Okay)
-Driver Gopal       Gopal       3 watermelon at $6                  Bargain (any)
+Driver Gopal       Gopal       3 watermelon at $5                  Bargain (any)
 Teacher Hana       Hana        2 watermelon at $7 + 1 mango at $9  Everyday (Fresh/Okay)
 Captain Ismail     Ismail      2 mango at $9 + 2 watermelon at $6  Everyday (Fresh/Okay)
-Pastry Joyce       Joyce       2 apple at $7 + 2 grape at $6       Premium (Fresh only)
+Pastry Joyce       Joyce       2 apple at $8 + 2 grape at $6       Premium (Fresh only)
 Kamal the Tailor   Kamal       2 grape at $5 + 2 apple at $6       Everyday (Fresh/Okay)
 Auntie Leela       Leela       3 grape at $5 + 1 mango at $9       Everyday (Fresh/Okay)
 
@@ -315,9 +315,9 @@ Auntie Leela       Leela       3 grape at $5 + 1 mango at $9       Everyday (Fre
 Order       Cards                           Highest bid a die  Dearest customer card  Stake
 ----------  ------------------------------  -----------------  ---------------------  -----
 Grape       School Canteen, Smoothie Stand  $9                 $6                     $2
-Watermelon  Beach Resort, Company Picnic    $10                $7                     $3
-Apple       Pie Factory, Cider Press        $10                $7                     $3
-Mango       Airline Caterer, Royal Banquet  $13                $10                    $4
+Watermelon  Beach Resort, Company Picnic    $11                $8                     $3
+Apple       Pie Factory, Cider Press        $11                $8                     $3
+Mango       Airline Caterer, Royal Banquet  $14                $11                    $4
 
 The highest bid is $3 above the dearest customer card for the fruit (and above a guest), so winning
 an order can pay more for a die than any customer (PLAN-153).
@@ -478,7 +478,7 @@ Rack                                          8 (Handcart 10)
 Customers a day                               one a stall, 1 fewer from 3 stalls; row at most stalls + 2
 Lowest price                                  $1
 Guest prices                                  grape $7, watermelon $8, apple $8, mango $12
-Standing order highest bid                    grape $9, watermelon $10, apple $10, mango $13
+Standing order highest bid                    grape $9, watermelon $11, apple $11, mango $14
 Standing order stake                          grape $2, watermelon $3, apple $3, mango $4
 Lorry extra dice                              grape 1, watermelon 1, apple 1, mango 0
 Juice Bar tip / Tip Jar / Pasar Malam hawker  $1 / $2 / $3

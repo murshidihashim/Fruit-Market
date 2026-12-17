@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aiActFor } from '../src/engine/ai';
 import { EVENT_CARDS, FARMER_CARDS, FRUITS, type FarmerCard } from '../src/engine/data';
-import { activePlayer, applyAction, newGame, type GameConfig, type GameState } from '../src/engine/game';
+import { activePlayer, applyAction, farmerCards, newGame, type GameConfig, type GameState } from '../src/engine/game';
 import { redact } from '../server/room';
 import { lorryLoad, nextLorry, todaysLoad, todaysLorry } from '../src/ui/boardModel';
 
@@ -19,7 +19,7 @@ function mornings(n: number, seed: number, dice = false): { s: GameState; card: 
   const out: { s: GameState; card: FarmerCard }[] = [];
   let s = newGame(cfg(n, seed, dice));
   // Day 1's card is the one card missing from the deck that is not tomorrow's.
-  const first = FARMER_CARDS.find((c, i) => !s.farmerDeck.includes(i) && c.name !== s.nextFarmer?.name)!;
+  const first = farmerCards(s.config).find((c, i) => !s.farmerDeck.includes(i) && c.name !== s.nextFarmer?.name)!;
   let announced: FarmerCard = first;
   for (let i = 0; i < 20000 && s.phase !== 'over'; i++) {
     if (s.phase === 'morning') {

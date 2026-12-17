@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { DICE_AI, aiActFor, aiStep, diceAction, diceOrderBid, diceOrderPlan, dicePurchase } from '../src/engine/ai';
 import { EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, ORDER_CARDS, orderQty, type EventId, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169,
+import { DICE_BEFORE_169, DICE_BEFORE_172,
   DICE_BEFORE_149C, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, beginBuying, bidOrder, buy, canBidOrder, canPlaceDie, count, diceOrderCard, diceRules, emptyStock, endBuyTurn,
   finishReveal, heldStake, isDraftNight, isMarketDay, legalCustomers, lorryLoadOf, newGame, offerCustomers, orderDueDay, orderDueToday, orderPlaced, orderStake,
   passOffer, placeCards, placeDie, priceFruits, publicView, rowCustomers, staleDiceGame, starsOf, submitPrices, vpOf, winners,
@@ -18,7 +18,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
@@ -115,7 +115,7 @@ describe('PLAN-149 Market Days: the switches, and the game as it was with either
   it('the numbers the brief names, each one a setting a game can replace', () => {
     expect(DICE_RULES).toMatchObject({
       marketDays: true,
-      orderCeiling: { grape: 9, watermelon: 10, apple: 10, mango: 13 }, // PLAN-153 (the brief's: DICE_BEFORE_153)
+      orderCeiling: { grape: 9, watermelon: 11, apple: 11, mango: 14 }, // PLAN-153, PLAN-172 (the brief's: DICE_BEFORE_153)
       orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
       orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
     });
@@ -186,7 +186,7 @@ describe('PLAN-149 standing orders: the morning of a Market Day', () => {
         for (const day of [3, 6]) {
           const s = marketMorning(config(n, 11), day, [orderIdx(f, 1)]);
           expect(s.standing).toMatchObject({
-            card: orderIdx(f, 1), fruit: f, qty: orderQty(n), ceiling: DICE_RULES.orderCeiling[f], stake: DICE_RULES.orderStake[f], vp: DICE_RULES.orderVp[f],
+            card: orderIdx(f, 1), fruit: f, qty: orderQty(n), ceiling: diceRules(s.config).orderCeiling[f], stake: DICE_RULES.orderStake[f], vp: DICE_RULES.orderVp[f],
             due: day === 3 ? 5 : 7, holder: null, price: null,
           });
           expect(s.standing!.bids).toEqual(s.players.map(() => null));
@@ -521,7 +521,7 @@ describe('PLAN-149 standing orders: delivery on the due day', () => {
       expect(pl.stock[fruit][top]).toBe(1);
       expect(pl.stats.sold).toBe(before.sold + 4);
       expect(end.results!.order).toEqual({
-        name: ORDER_CARDS[orderIdx(fruit)].name, fruit, qty: 4, holder, price, ceiling: DICE_RULES.orderCeiling[fruit],
+        name: ORDER_CARDS[orderIdx(fruit)].name, fruit, qty: 4, holder, price, ceiling: diceRules(end.config).orderCeiling[fruit],
         sales: [{ player: holder, n: 4, price }], short: 0, stake, back: stake, vp: stars, vpAwarded: stars,
         dice: [{ fruit, pos: 1 }, { fruit, pos: 1 }, { fruit, pos: top }, { fruit, pos: top }],
       });

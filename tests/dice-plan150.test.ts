@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import { aiStep, diceAction } from '../src/engine/ai';
 import { FRUITS, prefOf, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169,
+import { DICE_BEFORE_169, DICE_BEFORE_172,
   DICE_BEFORE_150, DICE_BEFORE_152, DICE_BEFORE_153, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, canTakeBackDie, cardVp, customerCards, diceRules,
   emptyStock, endBuyTurn, finishReveal, newGame, passOffer, placeDie, placedBy, rushSaleOf, rushSales, submitPrices, takeBackDie, vpOf,
   type Customer, type GameConfig, type GameState, type RushCard,
@@ -22,7 +22,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-152: this file tests the freshest-first rush (tests/dice-plan152.test.ts has the cheapest first)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_152, ...DICE_BEFORE_153, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_152, ...DICE_BEFORE_153, ...over.diceRules },
 });
 type Dice = Partial<Record<FruitId, number[]>>;
 function setRack(s: GameState, p: number, dice: Dice) {
@@ -70,8 +70,8 @@ const cardOf = (s: GameState, id: number): RushCard => s.results!.rush!.find((c)
 describe('PLAN-150: the switches', () => {
   it('are on by default, and DICE_BEFORE_150 turns all three back (the rules version stays 21, raised by PLAN-171 only: the mode is not online)', () => {
     expect([DICE_RULES.offerTurns, DICE_RULES.offerOrder, DICE_RULES.selling, DICE_RULES.pooledFresh]).toEqual(['once', 'reverse', 'pooled', 'number']);
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_150 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, offerTurns: 'rounds', offerOrder: 'buying', selling: 'one', pooledOrder: 'fresh', orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
-    expect(DICE_VERSION).toBe(11); // PLAN-151, PLAN-152, PLAN-153, PLAN-169 and PLAN-171 raised it from 6
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_150 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, offerTurns: 'rounds', offerOrder: 'buying', selling: 'one', pooledOrder: 'fresh', orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
+    expect(DICE_VERSION).toBe(12); // PLAN-151, PLAN-152, PLAN-153, PLAN-169, PLAN-171 and PLAN-172 raised it from 6
     expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
   });
 });
