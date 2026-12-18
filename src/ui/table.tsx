@@ -19,6 +19,7 @@ import { FavourChip } from './phoneCards';
 import { PayBadge, prefWords } from './cards';
 import { marketChipFruit, marketChips } from './eventChips';
 import { FruitSvg } from './fruitIcons';
+import { boughtNote, tonightNote } from './rackWords';
 import { Lamp, STAGE_LETTER, STAGE_WORD, Swatch, Ticket, TicketBack, type TicketLine } from './ticket';
 import { shownCash, useCashShown } from './cashShown';
 import { shownRackCount, shownSold, shownStock, useStockShown } from './stockShown';
@@ -829,6 +830,8 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
       </div>
       {/* PLAN-142: the rack takes the stall's whole width (dice.css sizes its dice to fit), and an empty place shows */}
       {diceMode() && <div class="dice-shelf"><Rack cls="mine" size={38} slots={cap} label="Your rack" stock={rackStock(groups, rest)} /></div>}
+      {diceMode() && s.phase === 'buy' && active && boughtNote(s, p) && <p class="tb-bought" role="status" data-a="buy-note">{boughtNote(s, p)}</p>}
+      {diceMode() && s.phase === 'evening' && active && tonightNote(s, p) && <p class="tb-bought" data-a="night-note">{tonightNote(s, p)}</p>}
       <div class={`stk tb-chips ${flashCards ? 'glow' : ''} ${diceMode() ? 'dice-chips' : ''}`}>
         {groups.map(({ f, chips }) => (chips.length && !diceMode()
           ? chips.map((c, i) => (

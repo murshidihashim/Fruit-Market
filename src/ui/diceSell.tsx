@@ -354,17 +354,21 @@ export function PriceZone({ s, viewer, shared = false, c, title, of, placed, off
  * flat, "not offered"), and under each what every customer it was offered to pays for it and the most it may ask.
  * `onSet` absent: the prices are locked (no buttons).
  */
-export function FlipStrip({ s, viewer, shared, mine, prices, low, onSet }: {
+export function FlipStrip({ s, viewer, shared, mine, prices, low, onSet, facts = true }: {
   s: GameState; viewer: number; shared: boolean; mine: FruitId[]; prices: FruitPrices;
+  /** PLAN-185: the small print under each price (off where the contest under the book says it per customer). */
+  facts?: boolean;
   /** For each fruit, the highest price every customer it stands on still pays. */
   low: FruitPrices; onSet?: (f: FruitId, v: number) => void;
 }) {
   const min = minAsk(s);
+  const shown = mine.length ? FRUITS.filter((f) => mine.includes(f)) : FRUITS;
   return (
     <div class="sl-book" role="group" aria-label={`${shared ? `${s.players[viewer]?.name}: your` : 'Your'} prices, secret until every stall has set theirs`}>
       <div class="sl-book-hd"><b class="tk-label">{shared ? `${s.players[viewer]?.name}: your price book` : 'Your price book'}</b><small>one price per fruit · {onSet ? 'secret until all are in' : 'locked'}</small></div>
-      <div class="sl-flip" role="group" aria-label="A price for each fruit">
-        {FRUITS.map((f) => {
+      {/* PLAN-185 (UX review 10): only the fruits offered today take the room; one fruit gets the whole width */}
+      <div class="sl-flip" role="group" aria-label="A price for each fruit" style={`--n:${Math.max(1, Math.min(4, shown.length))}`}>
+        {shown.map((f) => {
           if (!mine.includes(f)) {
             return (
               <div class={`sl-fc flat ${f}`} data-a={`dd-dial-${f}`} aria-label={`${FRUIT[f].plural}: not offered today`}>
@@ -395,11 +399,11 @@ export function FlipStrip({ s, viewer, shared, mine, prices, low, onSet }: {
           );
         })}
       </div>
-      <div class="sl-facts" aria-hidden="true">
-        {FRUITS.map((f) => (mine.includes(f)
+      {facts && <div class="sl-facts" aria-hidden="true" style={`--n:${Math.max(1, Math.min(4, shown.length))}`}>
+        {shown.map((f) => (mine.includes(f)
           ? <span>{priceFacts(low[f] ?? min, fruitPriceMax(s, viewer, f)).map((l, i) => <>{i > 0 && <br />}{l.k} <b>${l.v}</b></>)}</span>
           : <span>&nbsp;</span>))}
-      </div>
+      </div>}
     </div>
   );
 }

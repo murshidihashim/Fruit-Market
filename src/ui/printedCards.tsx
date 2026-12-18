@@ -98,7 +98,8 @@ export function showPrinted(v: PrintedOpen | null): void {
  *  differ: an event changes what customers pay). */
 export function todayWords(lines: TodayLine[], guest: boolean): string {
   const parts = lines.filter((l) => l.qty > 0).map((l) => `${l.qty} ${(l.qty === 1 ? FRUIT[l.fruit].name : FRUIT[l.fruit].plural).toLowerCase()} at $${l.price}${l.qty > 1 ? ' each' : ''}`);
-  return parts.length ? `${guest ? 'Fixed price today' : 'Today'}: ${parts.join(' · ')}` : '';
+  // PLAN-185 (UX review P0, the Hotel Chef): a guest pays your own price up to its set maximum, like any customer
+  return parts.length ? `${guest ? 'Pays up to (no event changes it)' : 'Today, up to'}: ${parts.join(' · ')}` : '';
 }
 
 /** The printed card and today's order under it. */

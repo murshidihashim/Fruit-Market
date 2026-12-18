@@ -87,8 +87,8 @@ describe('PLAN-181: cards in a Dice Market', () => {
     const name = DICE_CUSTOMER_CARDS[4].name;
     const out = toStaticHtml(h(PrintedCustomer, { name, guest: false, lines: [{ fruit: 'watermelon', qty: 3, price: 9 }] }));
     expect(srcs(out)).toEqual([printedCustomerArt(name)]);
-    expect(out).toContain('Today: 3 watermelons at $9 each');
-    expect(todayWords([{ fruit: 'grape', qty: 2, price: 7 }], true)).toBe('Fixed price today: 2 grapes at $7 each');
-    expect(todayWords([{ fruit: 'apple', qty: 1, price: 8 }, { fruit: 'grape', qty: 0, price: 5 }], false)).toBe('Today: 1 apple at $8');
+    expect(out).toContain('Today, up to: 3 watermelons at $9 each'); // PLAN-185
+    expect(todayWords([{ fruit: 'grape', qty: 2, price: 7 }], true)).toBe('Pays up to (no event changes it): 2 grapes at $7 each'); // PLAN-185
+    expect(todayWords([{ fruit: 'apple', qty: 1, price: 8 }, { fruit: 'grape', qty: 0, price: 5 }], false)).toBe('Today, up to: 1 apple at $8') // PLAN-185;
   });
 });

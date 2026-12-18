@@ -13,7 +13,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engine/data';
 import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
-import { LANES, pulse, shownColumn, wantText } from './boardModel';
+import { LANES, pulse, shownColumn } from './boardModel';
 import { shownCash, useCashShown } from './cashShown';
 import { CardRow, PickIcon, PosterBack, PosterCard, cardHold, posterLabel, rowLines, type RowItem } from './dicePoster';
 import { marketChipFruit, marketChips } from './eventChips';
@@ -214,6 +214,12 @@ export function useClearing(root: { current: HTMLElement | null }, night: CrateN
   return cleared;
 }
 
+/** PLAN-185 (UX review 02, 03): today's demand for a fruit in the words of the market: the number the face-up cards
+ *  want, and "walk-in" for a face-down card that wants it (its number is hidden): "3 + walk-in", "walk-in", "none today". */
+export function wantWords({ demand, more }: { demand: number; more: boolean }): string {
+  return demand ? `${demand}${more ? ' + walk-in' : ' wanted'}` : more ? 'walk-in' : 'none today';
+}
+
 /**
  * The Wholesale Market in a Dice Market. `shut`: the lorry is still unloading (nothing can be bought, the tags are
  * blank grey). `lit`: the fruit a picked customer still needs. `lorry`: drawn on the awning. The names other parts of
@@ -239,8 +245,8 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
           const want = pz[FRUITS.indexOf(f)];
           return (
             <button type="button" class={`dk-pill ${f} ${want.demand === 0 && !want.more ? 'zero' : ''}`} data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
-              aria-label={`${FRUIT[f].plural}: ${wantText(want)} wanted today`}>
-              <i><FruitSvg id={f} size={13} alt="" /></i><span>{wantText(want)} wanted</span>
+              aria-label={`${FRUIT[f].plural}: ${wantWords(want)} wanted today${want.more ? ' (a walk-in\'s number is hidden until buying ends)' : ''}`}>
+              <i><FruitSvg id={f} size={13} alt="" /></i><span>{wantWords(want)}</span>
             </button>
           );
         })}

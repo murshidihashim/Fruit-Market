@@ -136,6 +136,21 @@ export function DiceGuide() {
         </section>
       )}
 
+      {/* PLAN-185 (UX review 23): who gets a sale and who keeps the card, kept apart, with one worked example */}
+      <section class="dg-step dg-info dg-ref" data-a="guide-ref">
+        <h3 class="dg-h">Who gets the sale?</h3>
+        <ul>
+          <li>For each fruit, the customer takes the cheapest dice first, never above the price on its card.</li>
+          <li>Level on price: Rosa's dice first (Haggler), then the higher number, then the earlier buyer.</li>
+        </ul>
+        <p class="dg-note">Pastry Joyce wants 2 grapes at up to $6. You offer one grape at $5, Kiki one at $6: both sell, yours first. With only one place, yours sells for $5.</p>
+        <h3 class="dg-h">Who keeps the card?</h3>
+        <ul>
+          <li>When the dice sold fill the whole card, the stall that sold it the most dice keeps it and draws a favour card.</li>
+          <li>Level on dice: the higher total of numbers sold, then the lower total paid, then the later buyer.</li>
+        </ul>
+        <p class="dg-note">Every stall is paid its own price for each die it sold, whoever keeps the card.</p>
+      </section>
       <section class="dg-step dg-info dg-win">
         <h3 class="dg-h">How to win</h3>
         <ul class="dg-points">

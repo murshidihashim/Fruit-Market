@@ -88,7 +88,10 @@ export function FavourPopView({ s, actor, idx, onPlay, onClose }: { s: GameState
       {/* S3 (DEC-120): Undo takes back purchases only, so a card played on a buying turn is said to stay played. */}
       {!why && s.phase === 'buy' && <p class="cd-pop-why">{UNDO_AFTER_CARD}</p>}
       <div class="cd-pop-btns">
-        {!why && <button type="button" class="btn primary" onClick={onPlay}>Play</button>}
+        {/* PLAN-185 (UX review 17): the button says the card and when it acts; playing uses the card at once */}
+        {!why && (diceMode()
+          ? <button type="button" class="btn primary" onClick={onPlay}>{`Play ${FAVOURS[id].title}`}<small class="btn-sub">{FAVOURS[id].when === 'evening' ? 'tonight · used at once' : 'now · used at once'}</small></button>
+          : <button type="button" class="btn primary" onClick={onPlay}>Play</button>)}
         <button type="button" class="btn ghost" onClick={onClose}>Close</button>
       </div>
     </div>

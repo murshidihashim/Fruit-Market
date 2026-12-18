@@ -372,7 +372,7 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
   return (
     // PLAN-161 (owner): no "On this phone" under Computer; no table label; your stall leads the table row
     <SbPage title={wayName(mode)} sub={phone ? wayLine(mode) : undefined} onBack={onBack} class={`sb-local sb-${mode}`}
-      foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game</SbGo>}>
+      foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game{rules === 'dice' && <small class="sb-go-sub">{`${seats.length} stalls · ${days} days · most cash wins`}</small>}</SbGo>}>
       <Deck value={deckValue} taken={taken} who={editing === null ? 'your' : `${seatName(editing)}'s`}
         onPick={(a) => (editing === null ? setMyChar(a) : setSeat(editing, { avatar: a }))}
         name={editing === null ? name : seats[editing].name} nameLabel={editing === null ? 'Your name' : `Name for stall ${editing + 2}`}
