@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiStep, autoplay, diceAction } from '../src/engine/ai';
 import { CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, JUICE_VALUE, prefOf, type EventId, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_EVENTS, DICE_NO_FAVOURS, DICE_RULES, DICE_VERSION, activePlayer, applyAction, askOf, beginBuying, buy, buyCost, canPassOffer, canPlaceAny, canPlaceDie,
   canSubmitAsks, cardVp, count, customerCards, dieAt, diceOn, diceRules, emptyStock, endBuyTurn, finishReveal, freeDice, legalCustomers, marketCost, maxAsk,
   minAsk, newGame, offerCustomers, openStall, passOffer, placeDie, placedBy, places, publicView, ranking, rowCustomers, servingCustomers, shelfSize,
@@ -30,7 +30,7 @@ const SETUP_A = { hiddenRacks: false, fruitPricing: false, walkInsDown: false, m
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...SETUP_A, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...SETUP_A, ...over.diceRules },
 });
 
 type Dice = Partial<Record<FruitId, number[]>>;
@@ -178,7 +178,7 @@ describe('Dice Market 2.0: the mode is a switch, and every other game is unchang
 
 describe('Dice Market 2.0: the settings object', () => {
   it('holds the approved numbers', () => {
-    expect(DICE_RULES).toMatchObject({ startCash: 10, nestEgg: 3, charmerStart: 2, topUp: 4, supplyMult: 1, minCost: 1, buy: 4, handcartBuy: 5, rack: 8, handcartRack: 10, rowExtra: 2, minAsk: 1, premiumAsk: 1, juiceTip: 1, tipJar: 2, hawker: 2, extraCards: true });
+    expect(DICE_RULES).toMatchObject({ startCash: 10, nestEgg: 3, charmerStart: 1, charmerPick: 2, hagglerFirst: true, shadeCap: 2, topUp: 4, supplyMult: 1, minCost: 1, buy: 4, handcartBuy: 5, rack: 8, handcartRack: 10, rowExtra: 2, minAsk: 1, premiumAsk: 1, juiceTip: 1, tipJar: 2, hawker: 2, extraCards: true });
     expect(DICE_RULES.vp).toEqual({ base: 1, big: 1, mangoes: 1, fresh: 1, max: 3 });
     expect(DICE_RULES.cardVp).toEqual({ 'Gym Club': 1, 'Wedding Caterer': 1, Bakery: 1, 'Hotel Chef': 2, Influencer: 2 });
   });
@@ -1171,7 +1171,7 @@ describe('PLAN-148: nothing stays at the Wholesale Market overnight', () => {
   // (Until the computers learned to read card backs these five games were pinned with `marketCarry` alone, against
   // commit 6fad655. With walk-ins face down the computers now buy from the backs, so those games are no longer the
   // same; the comparison that holds, and the stronger one, is with the live game on its own two switches.)
-  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
+  const live = (n: number, seed: number, over: Partial<GameConfig> = {}) => ({ ...shipped(n, seed, over), diceRules: { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, walkInsDown: false, marketCarry: true, ...DICE_BEFORE_149A, ...DICE_BEFORE_149B, ...DICE_BEFORE_150, ...DICE_BEFORE_151 } });
   // rules 21 (PLAN-171): re-recorded. The grape replaced the blueberry and the grape and watermelon lives and lorries
   // swapped, so the 1.41.0 games themselves can no longer be replayed; these are the same set-ups (both switches back)
   // under the new fruit.

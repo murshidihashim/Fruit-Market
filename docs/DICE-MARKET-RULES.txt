@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.58.0 with the rules of PLAN-169 (Dice Market version 15; the standard game's rules
+Game version 1.59.0 with the rules of PLAN-169 (Dice Market version 16; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -136,8 +136,8 @@ Morning, standing-order bid (Market Days only), buying, offer, price, rush, even
   - For each fruit on the card the customer takes as many dice as it wants from ALL eligible dice
     placed on it, whichever stall placed them, in this order:
      1. the lowest price (the cheapest);
-     2. the highest number (the freshest);
-     3. the Haggler perk;
+     2. the Haggler perk;
+     3. the highest number (the freshest);
      4. the earlier place in today's buying order.
   - Each die bought leaves its stall's rack and pays that stall its own price. Juice Bar: +$1 for
     each Okay or Soft die sold. Premium Display: +$1 for the first Fresh die each customer buys from
@@ -293,7 +293,7 @@ Auntie Leela       Leela       3 grape at $5 + 1 mango at $9       Everyday (Fre
 ====================================================================================================
 
   - Buying order: section 5.1, step 6.
-  - A die in the rush: lowest price, then highest number, then Haggler, then earlier buyer (section
+  - A die in the rush: lowest price, then Haggler, then highest number, then earlier buyer (section
     5.5).
   - A customer card: most dice sold, then higher total of numbers sold, then lower total paid, then
     the LATER buyer.
@@ -448,13 +448,20 @@ the whole market. Each plays as printed, for dice, with these Dice Market rules:
 12. SHOPKEEPERS AND PERKS
 ====================================================================================================
 
-  - Rosa, Haggler: Wins the third tie-break in the rush: a level price and a level number.
+  - Rosa, Haggler: At a level price the customer buys your dice first, before freshness is compared
+    (the second step of the rush order).
   - Uncle Benny, Big Basket: Buy 1 extra die each day.
   - Raj, Bargain Hunter: Your first die each day costs $1 less (never below $1).
-  - Ah Chen, Charmer: Start with 2 favour cards.
+  - Ah Chen, Charmer: Start with 1 favour card. Whenever you earn a favour card (a customer card
+    kept, a standing order delivered in full), draw 2 and keep one; the other goes under the deck. A
+    person chooses in the evening (Lights out without choosing keeps the first of Free Fruit,
+    Fridge, Priority, Gossip, Scout that was drawn); a computer keeps by that order at once, and so
+    does everyone on the last day.
   - Kiki, Tip Jar: $2 for each whole customer card you fill (keep).
   - Saleh, Nest Egg: Start with $3 more. Buy first on Day 3 (a Priority card goes ahead).
-  - Pak Din, Shade Cloth: Each night, name 1 fruit. Your dice of it don't age that night.
+  - Pak Din, Shade Cloth: Each night, name 1 fruit. Up to 2 of your ripe dice of it, the oldest
+    first, don't drop that night (a Heatwave included). Your other dice of it drop and your green
+    mangoes ripen as usual.
   - Farah, Sharp Ears: Each evening, look at TWO of tomorrow's walk-ins (the first two not yet
     seen). Once a day, a walk-in you have seen tips you $2 when you sell to them ($1 at 2 stalls).
 

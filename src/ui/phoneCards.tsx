@@ -178,7 +178,7 @@ export const FAVOUR_BAND: Record<FavourDef['when'], string> = { ...FAVOUR_WHEN, 
  * A favour card you hold, as the evening shows it. The whole card is one button: it opens the card, where it can be
  * played. `ready`: it can be played at this step, so the card says "Play" at its foot.
  */
-export function FavourMini({ id, ready, onOpen }: { id: FavourId; ready?: boolean; onOpen: () => void }) {
+export function FavourMini({ id, ready, onOpen, act = 'Play' }: { id: FavourId; ready?: boolean; onOpen: () => void; act?: string }) {
   const d = FAVOURS[id];
   return (
     <button type="button" class={cx('fav', ready && 'ready')} onClick={onOpen} aria-label={`Favour card: ${d.title}. ${FAVOUR_BAND[d.when]}. ${d.text}`}>
@@ -187,7 +187,7 @@ export function FavourMini({ id, ready, onOpen }: { id: FavourId; ready?: boolea
       <span class="fav-nm">{d.title}</span>
       <span class="fav-when">{FAVOUR_BAND[d.when]}</span>
       <span class="fav-tx">{d.text}</span>
-      {ready && <span class="fav-play">{`Play ${d.title}`}</span>}
+      {ready && <span class="fav-play">{`${act} ${d.title}`}</span>}
     </button>
   );
 }

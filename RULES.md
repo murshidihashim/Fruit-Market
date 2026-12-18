@@ -473,7 +473,7 @@ and brought one customer fewer a day from 3 stalls, so that more stalls meet on 
 PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. PLAN-153 raised every standing
 order's highest bid to $3 above the dearest customer card of its fruit, and set the computers' levels apart. PLAN-169
 removed the stars from this mode: the most cash wins, and a favour card is drawn for each whole customer card and each
-standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening.
+standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening. PLAN-179 changed three perks in this mode: the Haggler, the Charmer and Shade Cloth (see the perks below).
 A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
@@ -557,8 +557,9 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    bought and go back to the rack.
 3. **Rush.** The customers are settled one at a time in row order. For each fruit on the card the customer takes as
    many dice as it wants from ALL the eligible dice placed on it, whichever stall placed them, in this order:
-   (1) the lowest price (the cheapest); (2) the highest number (the freshest); (3) the Haggler perk; (4) the earlier
-   place in today's buying order (PLAN-152; before it, freshness came first and price second). Each die bought leaves its stall's rack and pays that stall its own price for it (a Juice Bar
+   (1) the lowest price (the cheapest); (2) the Haggler perk; (3) the highest number (the freshest); (4) the earlier
+   place in today's buying order (PLAN-152; before it, freshness came first and price second. PLAN-179: the Haggler
+   now comes before the number; before it, after). Each die bought leaves its stall's rack and pays that stall its own price for it (a Juice Bar
    adds $1 for each Okay or Soft die it sold, a Premium Display $1 for its first Fresh die sold to that customer,
    never from a guest). Every die not bought goes back to its stall's rack (and still ages tonight).
    **The card.** If the dice bought fill every piece on the card, the stall that sold the MOST dice to that customer
@@ -606,7 +607,7 @@ dice and knows the most dice wins a card. Hard also buys spare dice for later da
 days out, a die likely to be wanted tomorrow), reads tomorrow's backs and weighs each price against what rivals may
 ask. Measured at 3 stalls, one of each level, 300 games: Hard won 54.5%, Normal 33.2%, Easy 12.3%.
 
-**Evening and night** are as in the standard game: favour cards, upgrades every evening but the last (PLAN-174; one an evening, two a stall), Shade Cloth; then
+**Evening and night** are as in the standard game: favour cards, upgrades every evening but the last (PLAN-174; one an evening, two a stall), Shade Cloth (two dice here), a Charmer's choice between the favour cards it drew (PLAN-179); then
 every die drops by one and Green mangoes ripen (two nights from the lorry; the Ripening Room is as in the standard
 game).
 
@@ -642,8 +643,13 @@ Each plays as its card says (docs/DICE-MARKET-RULES.txt has every card's words),
   when the lorry brings any.
 
 **Perks, upgrades and favour cards in this mode.**
-- Haggler: the fourth tie-break above. Nest Egg: $3 more to start, and first to buy on Day 3. Charmer: starts with 2
-  favour cards (no other Charmer rule applies here). Tip Jar: $2 for each whole customer card you fill. Sharp Ears: each evening it looks at TWO of
+- Haggler: the second step of the rush order above: at a level price its dice sell first, before freshness is
+  compared (PLAN-179). Nest Egg: $3 more to start, and first to buy on Day 3. Charmer: starts with 1 favour card, and
+  whenever it earns one it draws two and keeps one; the other goes under the deck (PLAN-179; a person chooses in the
+  evening, and Lights out without choosing keeps the first of Free Fruit, Fridge, Priority, Gossip, Scout that was
+  drawn; a computer keeps by that order at once, and so does everyone on the last day; no other Charmer rule applies
+  here). Shade Cloth: up to 2 ripe dice of the named fruit, the oldest first, do not drop that night; its other dice
+  drop and its green mangoes ripen as usual (PLAN-179). Tip Jar: $2 for each whole customer card you fill. Sharp Ears: each evening it looks at TWO of
   tomorrow's walk-ins (the first two it has not seen); its tip as in the standard game.
 - Favour cards: a deck of 10, 2 each of Gossip, Free Fruit, Priority, Scout and Fridge. One is drawn for each whole
   customer card kept and each standing order delivered in full. There is no daily limit and no hand limit; when the

@@ -7,16 +7,23 @@ import { DICE_RULES as R, diceEvent } from '../engine/game';
 import { diceMode } from './diceMode';
 
 export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
-  haggler: 'When two offers to a customer are level on dice, price and freshness, the customer buys from you.',
+  // PLAN-179 (`hagglerFirst`): at a level price the Haggler's dice sell first, before freshness is compared.
+  haggler: R.hagglerFirst
+    ? 'When your price is level with a rival\'s, the customer buys your dice first, before freshness is compared.'
+    : 'When two offers to a customer are level on dice, price and freshness, the customer buys from you.',
   basket: 'Buy 1 extra die each day.',
   bargain: `Your first die each day costs $1 less (never below $${R.minCost}).`,
   favourite: `A customer whose whole card you fill tips you $${R.tipJar}.`,
   charmer: R.favourLimits
     ? `Start with ${R.charmerStart} favour cards. Hold up to ${FAVOUR_HAND_LIMIT + 1}. Earn up to ${CHARMER_DAILY_FAVOURS} a day.`
-    : `Start with ${R.charmerStart} favour cards.`,
+    // PLAN-179 (`charmerPick`): one card to start, and a choice of two for every card earned.
+    : `Start with ${R.charmerStart} favour card${R.charmerStart === 1 ? '' : 's'}.${R.charmerPick > 1 ? ` Whenever you earn a favour card, draw ${R.charmerPick === 2 ? 'two' : R.charmerPick} and keep one.` : ''}`,
   // PLAN-149: starting cash goes by Day 1's buying order, so the Nest Egg is said as what it adds.
   nestegg: R.seatCash.length ? `Start with $${R.nestEgg} more. Buy first on Day 3.` : `Start with $${R.startCash + R.nestEgg} instead of $${R.startCash}. Buy first on Day 3.`,
-  keeper: 'Each night, name 1 fruit. Your dice of it don\'t drop that night.',
+  // PLAN-179 (`shadeCap`): the cloth covers two ripe dice, not every die of the fruit.
+  keeper: R.shadeCap > 0
+    ? `Each night, name 1 fruit. Up to ${R.shadeCap} of your ripe dice of it, the oldest first, don't drop that night.`
+    : 'Each night, name 1 fruit. Your dice of it don\'t drop that night.',
   // PLAN-149: Sharp Ears looks at `earPeeks` walk-ins an evening in the mode.
   earful: `Each evening, look at ${R.earPeeks === 1 ? 'one' : R.earPeeks} of tomorrow's walk-ins. Once a day, a walk-in you have seen tips you $${R.sharpEars.more} when you sell to them ($${R.sharpEars.two} at 2 stalls).`,
 };

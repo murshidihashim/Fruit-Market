@@ -7,7 +7,7 @@
 
 import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, acceptsStage, freshPos, orderQty, prefOf, stageAt, type CustomerCard, type FarmerCard, type FruitId, type Pref, type UpgradeId, type Want } from './data';
 import {
-  activePlayer, beginBuying, bestCap, buy, maxPrice, printedSupply, farmerCards, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
+  activePlayer, beginBuying, charmerKeep, keepFavour, bestCap, buy, maxPrice, printedSupply, farmerCards, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
@@ -1701,9 +1701,11 @@ function diceAsks(v: GameState, p: number): Ask[] {
     const total = (who: number) => placedBy(v, who, id).reduce((a, x) => a + dieAt(x.pos), 0);
     const ahead = (r: number): boolean => {
       // A tied price: the higher total on the dice, then the Haggler, then the earlier stall in today's order.
+      // PLAN-179 (`hagglerFirst`): the Haggler before the dice.
+      const h = Number(v.players[p].trait === 'haggler') - Number(v.players[r].trait === 'haggler');
+      if (h && rules.hagglerFirst) return h > 0;
       const t = total(p) - total(r);
       if (t) return t > 0;
-      const h = Number(v.players[p].trait === 'haggler') - Number(v.players[r].trait === 'haggler');
       return h ? h > 0 : v.order.indexOf(p) < v.order.indexOf(r);
     };
     const dollar = diceCashWorth(v, p, st);
@@ -2206,6 +2208,8 @@ export function aiActFor(s: GameState, p: number): GameState | null {
   if (s.phase === 'evening') {
     // Rules 19: a Priority card played after one from a stall earlier in today's line-up would only come back, so a
     // computer keeps it then. (Computers decide first, in line-up order, so this is the rules 18 choice.)
+    // PLAN-179: a seat a computer is minding for a Charmer keeps the suggested card of the cards it drew.
+    if (pl.favourOffer?.length) return keepFavour(s, p, charmerKeep(pl.favourOffer[0]));
     const pi = pl.favours.indexOf('priority');
     const ahead = s.priorityNext !== null && s.order.indexOf(s.priorityNext) < s.order.indexOf(p);
     if (pi >= 0 && !canPlayFavour(s, p, pi) && !ahead) return playFavour(s, p, pi);

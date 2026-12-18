@@ -5,7 +5,7 @@ import { boxOf } from './anim';
 import { believe, planPrices } from '../engine/ai';
 import { FAVOURS, FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, acceptsStage, lookOf, stageAt, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import {
-  canPlayFavour, canUpgrade, count, crateCounts, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadePick, shelfSize,
+  canPlayFavour, canUpgrade, charmerKeep, count, crateCounts, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadeCap, shadePick, shelfSize,
   validatePrices, type Crate, type Customer, type GameState, type Post,
 } from '../engine/game';
 import { closingNote, heatwaveLine, tonightText } from '../engine/story';
@@ -105,7 +105,7 @@ export function shelfRowText(s: GameState, p: number, f: FruitId, pos: number): 
   if (stage === 'unripe') {
     const nights = pos - FRUIT[f].ripe.length + 1;
     const g = `Still ${STAGE_WORD.unripe}`;
-    return night.text === 'ripe tomorrow' ? `${g} · ripe tomorrow` : nightSteps(s, p, f) === 1 ? `${g} · ripe in ${nights} nights` : g;
+    return night.text === 'ripe tomorrow' ? `${g} · ripe tomorrow` : nightSteps(s, p, f, pos) === 1 ? `${g} · ripe in ${nights} nights` : g;
   }
   const drop = FRUIT[f].drop[pos] ?? 0;
   const best = Math.max(0, ...buyersFor(s, f).map((x) => x.max));
@@ -456,12 +456,14 @@ export function EveningTomorrow({ s, p }: { s: GameState; p: number }) {
  * in one line. Drawn from its state alone (no hooks, so tests can draw it). `pick`: the offer chosen to build; the
  * button that builds it is the evening's main button (EveningSheet), not a button on every card.
  */
-export function EveningPanel({ s, p, onCard, onShade, pick = null, onPick, onOpen }: {
+export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPick, onOpen }: {
   s: GameState; p: number; onUpgrade?: (u: UpgradeId) => void; onCard: (i: number) => void;
   /** Opens an offer's whole card (one that cannot be built now). */
   onOpen?: (u: UpgradeId) => void;
   /** Shade Cloth (rules 11): name the fruit that does not age tonight (null: none). */
   onShade?: (f: FruitId | null) => void;
+  /** PLAN-179, a Dice Market Charmer: keep this one of the favour cards drawn; the others go under the deck. */
+  onKeep?: (pick: number) => void;
   pick?: UpgradeId | null; onPick?: (u: UpgradeId | null) => void;
 }) {
   const pl = s.players[p];
@@ -497,6 +499,7 @@ export function EveningPanel({ s, p, onCard, onShade, pick = null, onPick, onOpe
         </section>
       )}
       {pl.trait === 'keeper' && onShade && <ShadePick s={s} p={p} onShade={onShade} />}
+      {pl.favourOffer?.length && onKeep ? <KeepPick offers={pl.favourOffer} onKeep={onKeep} /> : null}
       {(pl.favours.length > 0 || first) && (
         <section class="ev-sec">
           <div class="ev-lab"><b class="tk-label">Your favours</b><span>{Number.isFinite(handLimit(pl, s.config)) ? `${pl.favours.length} of ${handLimit(pl, s.config)} held` : `${pl.favours.length} held`}</span></div>
@@ -509,6 +512,22 @@ export function EveningPanel({ s, p, onCard, onShade, pick = null, onPick, onOpe
   );
 }
 
+/** PLAN-179, a Dice Market Charmer: the favour cards drawn for one card earned; tap the one to keep. The card kept
+ *  at Lights out, if none is chosen, is the game's suggestion and is named. */
+function KeepPick({ offers, onKeep }: { offers: FavourId[][]; onKeep: (pick: number) => void }) {
+  const offer = offers[0];
+  const rest = offers.length - 1;
+  return (
+    <section class="ev-sec ev-keep">
+      <div class="ev-lab"><b class="tk-label">Keep one favour card</b><span>{rest > 0 ? `${rest} more to choose after this` : `Drawn ${offer.length}`}</span></div>
+      <div class="fav-row" role="group" aria-label="Favour cards you drew: keep one">
+        {offer.map((id, i) => <FavourMini id={id} ready act="Keep" onOpen={() => onKeep(i)} />)}
+      </div>
+      <p class="ev-hint" role="status">Tap the card you keep; the other goes under the deck. Lights out without choosing keeps {FAVOURS[offer[charmerKeep(offer)]].title}.</p>
+    </section>
+  );
+}
+
 /** Shade Cloth: pick tonight's fruit. Until you choose, the suggested fruit (the one with most to lose) is used. */
 function ShadePick({ s, p, onShade }: { s: GameState; p: number; onShade: (f: FruitId | null) => void }) {
   const pl = s.players[p];
@@ -518,7 +537,7 @@ function ShadePick({ s, p, onShade }: { s: GameState; p: number; onShade: (f: Fr
   return (
     <section class="ev-sec ev-shade">
       <div class="ev-lab"><b class="tk-label">Shade Cloth</b></div>
-      <p class="ev-hint">Pick a fruit: your pieces of it don't age tonight.{pl.shade === undefined && chosen ? ` Suggested: ${FRUIT[chosen].plural.toLowerCase()}.` : ''}</p>
+      <p class="ev-hint">{shadeCap(s.config) > 0 ? `Pick a fruit: up to ${shadeCap(s.config)} of your ripe dice of it, the oldest first, don't drop tonight.` : 'Pick a fruit: your pieces of it don\'t age tonight.'}{pl.shade === undefined && chosen ? ` Suggested: ${FRUIT[chosen].plural.toLowerCase()}.` : ''}</p>
       <div class="seg small shade-pick" role="radiogroup" aria-label="Fruit to keep from ageing tonight">
         {LANES.map((f) => (
           <button type="button" role="radio" aria-checked={chosen === f} class={chosen === f ? 'on' : ''} aria-label={`${FRUIT[f].plural}: ${hold(f).said}`} onClick={() => onShade(f)}>
@@ -588,9 +607,10 @@ function eveningHolds(el: HTMLElement): Holding {
  * buttons in the action bar's place. One main button: it builds the chosen upgrade ("Build Order Book · $3", beside
  * "Lights out without building"), or, with nothing chosen, it is "Lights out". The evening never ends by itself.
  */
-export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onDone }: {
+export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone }: {
   s: GameState; p: number; onUpgrade: (u: UpgradeId) => void; onCard: (i: number) => void;
   onShade?: (f: FruitId | null) => void;
+  onKeep?: (pick: number) => void;
   /** Lights out: this stall's evening is over. */
   onDone: () => void;
 }) {
@@ -633,7 +653,7 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onDone }: {
       {/* With an upgrade chosen the bar holds two buttons. It grows upward over the sheet's foot, never downward:
           the table's rows under the sheet keep their places (sheets.css, data-two). */}
       <div class="mid-panel mid-evening fm-sheet sh-evening" data-two={chosen ? '' : undefined} ref={root} onScroll={() => { keep(chosen); more(); }}>
-        <EveningPanel s={s} p={p} onCard={(i) => { keep(chosen); onCard(i); }} onShade={onShade ? (f) => { keep(chosen); onShade(f); } : undefined} pick={chosen} onPick={choose} onOpen={setOpen} />
+        <EveningPanel s={s} p={p} onCard={(i) => { keep(chosen); onCard(i); }} onShade={onShade ? (f) => { keep(chosen); onShade(f); } : undefined} onKeep={onKeep ? (i) => { keep(chosen); onKeep(i); } : undefined} pick={chosen} onPick={choose} onOpen={setOpen} />
         <i class="ev-more" aria-hidden="true" />
       </div>
       <EveningBar chosen={chosen} onBuild={build} onDone={onDone} />

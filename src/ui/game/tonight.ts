@@ -2,20 +2,27 @@
 // tonight" and "ripe tomorrow"). Read from the night's own steps, as the night panel draws them. Pure.
 import { stageAt, type FruitId } from '../../engine/data';
 import { STAGE_WORD } from '../stageWords';
-import { diceOn, nightOutlook, shadePick, type GameState } from '../../engine/game';
+import { diceOn, nightOutlook, shadeCap, shadePick, shaded, type GameState } from '../../engine/game';
 
 /** Boxes a piece of this fruit slides down on this stall's shelf tonight: none after the last day, and none for the
- *  Shade Cloth fruit; one more in a Heatwave, none in a Monsoon (the night's own rule, as the night panel draws it). */
-export function nightSteps(s: GameState, p: number, f: FruitId): number {
+ *  Shade Cloth fruit; one more in a Heatwave, none in a Monsoon (the night's own rule, as the night panel draws it).
+ *  PLAN-179: a Dice Market's Shade Cloth keeps `shadeCap` ripe dice of the fruit, the oldest first: only a box (`pos`)
+ *  whose dice it keeps every one of stays put. */
+export function nightSteps(s: GameState, p: number, f: FruitId, pos?: number): number {
   if (s.phase === 'over' || s.day >= s.config.days) return 0;
   const pl = s.players[p];
   const shade = pl.trait === 'keeper' ? (pl.shade === undefined ? shadePick(s, p) : pl.shade) : null;
-  return shade === f ? 0 : Math.max(0, 1 + (s.event?.ageExtra ?? 0));
+  const steps = Math.max(0, 1 + (s.event?.ageExtra ?? 0));
+  if (shade !== f) return steps;
+  const cap = shadeCap(s.config);
+  if (cap <= 0) return 0;
+  const here = pos === undefined ? 0 : pl.stock[f][pos] ?? 0;
+  return here > 0 && shaded(pl.stock[f], f, cap)[pos!] >= here ? 0 : steps;
 }
 
 /** What tonight does to the pieces in one box of the shelf, in a few words. `bad`: they are lost. */
 export function tonightWord(s: GameState, p: number, f: FruitId, pos: number): { text: string; bad: boolean } {
-  const steps = nightSteps(s, p, f);
+  const steps = nightSteps(s, p, f, pos);
   const now = stageAt(f, pos);
   if (steps === 0) return { text: now === 'unripe' ? `still ${STAGE_WORD.unripe}` : 'won\'t age tonight', bad: false };
   const to = pos - steps;
@@ -35,7 +42,7 @@ export function tonightWord(s: GameState, p: number, f: FruitId, pos: number): {
  * Fresh only). Null when tonight costs the box nothing a customer would notice.
  */
 export function freshWarn(s: GameState, p: number, f: FruitId, pos: number): { text: string; bad: boolean } | null {
-  const steps = nightSteps(s, p, f);
+  const steps = nightSteps(s, p, f, pos);
   if (steps === 0) return null;
   const night = tonightWord(s, p, f, pos);
   if (night.text === 'spoils tonight') return { text: 'Spoils tonight', bad: true };

@@ -235,7 +235,7 @@ const clean = safeName;
 const QUICK_STARTS = 'A quick match starts by itself.';
 
 /** Rules 19: the actions a stall takes in the evening, at the same time as the others. */
-const EVENING_ACTIONS = new Set<Action['kind']>(['upgrade', 'favour', 'shade', 'endEvening']);
+const EVENING_ACTIONS = new Set<Action['kind']>(['upgrade', 'favour', 'shade', 'keep', 'endEvening']);
 
 export class Room {
   constructor(public d: RoomData, private io: RoomIO) {}

@@ -29,6 +29,7 @@ export function HandOver({ s, p, mine, onTap }: { s: GameState; p: number; mine:
             <b class="ho-lab">Your Day {mine.day}</b>
             <span>{mine.line}</span>
             {mine.won.map((f: FavourId) => <span>Favour won: {FAVOURS[f].title}</span>)}
+            {mine.choose ? <span>{mine.choose === 1 ? 'Favour won: keep one of the two you drew, this evening' : `Favours won: ${mine.choose}. Keep one of each two you drew, this evening`}</span> : null}
             {mine.order && <span>{mine.order}</span>}
             {mine.night.map((t) => <span>{t}</span>)}
           </div>

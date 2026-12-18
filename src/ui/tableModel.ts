@@ -1,7 +1,7 @@
 // Pure helpers for the table (PLAN-085): where the lorry puts its crates, what tonight does to each piece on a shelf,
 // who is buying and who is waiting. Kept free of Preact so they can be unit-tested against the engine's rules.
 import { FRUIT, JUICE_CAP, TRAITS, deliveryPos, freshPos, stageAt, type FruitId, type Stage } from '../engine/data';
-import { diceOn, shadePick, type Customer, type GameState, type Stock } from '../engine/game';
+import { diceOn, shadeCap, shadePick, shaded, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, todaysLorry } from './boardModel';
 import { STAGE_WORD } from './stageWords';
 
@@ -89,8 +89,13 @@ export function shelfChips(s: GameState, p: number, stock: Stock = s.players[p].
   const steps = nightSteps(s);
   const shade = shadeOf(s, p);
   const dice = diceOn(s.config);
-  const stepsOf = (f: FruitId) => (shade === f ? 0 : steps);
-  const leaving = (f: FruitId) => stock[f].reduce((a, n, pos) => a + (pos < stepsOf(f) ? n : 0), 0);
+  // PLAN-179: a Dice Market's Shade Cloth keeps `shadeCap` ripe dice of its fruit, the oldest first (`keptOf`, by
+  // position); its other dice move as any night. Without a cap the cloth keeps every piece of the fruit.
+  const cap = shadeCap(s.config);
+  const keptOf = (f: FruitId): number[] | null => (shade === f && cap > 0 ? shaded(stock[f], f, cap) : null);
+  const stepsOf = (f: FruitId) => (shade === f && cap <= 0 ? 0 : steps);
+  const moving = (f: FruitId, pos: number) => stock[f][pos] - (keptOf(f)?.[pos] ?? 0);
+  const leaving = (f: FruitId) => stock[f].reduce((a, _n, pos) => a + (pos < stepsOf(f) ? moving(f, pos) : 0), 0);
   // The juice comes from the first pieces leaving, fruit by fruit in the game's own order (the night counts how many).
   let juice = night && pl.upgrades.includes('juicebar') ? Math.min(JUICE_CAP, (Object.keys(stock) as FruitId[]).reduce((a, f) => a + leaving(f), 0)) : 0;
   const juiced = {} as Record<FruitId, number>;
@@ -105,32 +110,36 @@ export function shelfChips(s: GameState, p: number, stock: Stock = s.players[p].
       else if (c.n > 0) chips.push(c);
     };
     let toJuice = juiced[f];
+    const kept = keptOf(f);
     for (let pos = stock[f].length - 1; pos >= 0; pos--) {
-      const n = stock[f][pos];
-      if (n <= 0) continue;
+      const all = stock[f][pos];
+      if (all <= 0) continue;
       const stage = stageAt(f, pos);
-      const st = stepsOf(f);
-      const to = pos - st;
-      if (dice && (!night || to >= 0)) {
-        const green = stage === 'unripe';
-        const ripens = night && green && stageAt(f, to) !== 'unripe';
-        const words = !night ? (green ? WORD.unripe : `shows ${pos + 1}`) : ripens ? 'ripe tomorrow' : green ? `still ${WORD.unripe}` : st === 0 ? `stays ${pos + 1}` : `${to + 1} tomorrow`;
-        add({ f, stage, n, pos, nextPos: night ? to : undefined, words, next: night ? stageAt(f, to) : null, gone: false, tone: ripens ? 'good' : 'plain' });
-        continue;
-      }
-      if (!night) { add({ f, stage, n, words: WORD[stage], next: null, gone: false, tone: 'plain' }); continue; }
-      if (st === 0) add({ f, stage, n, words: `stays ${WORD[stage]}`, next: stage, gone: false, tone: 'plain' });
-      else if (to < 0) {
-        // the oldest pieces are juiced first; the list runs freshest first, so the juice is kept for the last boxes
-        const below = stock[f].slice(0, pos).reduce((a, x) => a + x, 0);
-        const j = Math.max(0, Math.min(n, toJuice - below));
-        toJuice -= j;
-        add({ f, stage, n: n - j, words: 'spoils tonight', next: null, gone: true, tone: 'warn', ...(dice ? { pos } : {}) });
-        add({ f, stage, n: j, words: 'juice tonight', next: null, gone: true, tone: 'good', ...(dice ? { pos } : {}) });
-      } else {
-        const next = stageAt(f, to);
-        const ripens = stage === 'unripe' && next !== 'unripe';
-        add({ f, stage, n, words: ripens ? 'ripe tomorrow' : `${WORD[next]} tomorrow`, next, gone: false, tone: ripens ? 'good' : 'plain' });
+      // the dice under the cloth first (they stay), then the others of the same box
+      for (const [n, st] of (kept ? [[kept[pos], 0], [all - kept[pos], steps]] : [[all, stepsOf(f)]]) as [number, number][]) {
+        if (n <= 0) continue;
+        const to = pos - st;
+        if (dice && (!night || to >= 0)) {
+          const green = stage === 'unripe';
+          const ripens = night && green && stageAt(f, to) !== 'unripe';
+          const words = !night ? (green ? WORD.unripe : `shows ${pos + 1}`) : ripens ? 'ripe tomorrow' : green ? `still ${WORD.unripe}` : st === 0 ? `stays ${pos + 1}` : `${to + 1} tomorrow`;
+          add({ f, stage, n, pos, nextPos: night ? to : undefined, words, next: night ? stageAt(f, to) : null, gone: false, tone: ripens ? 'good' : 'plain' });
+          continue;
+        }
+        if (!night) { add({ f, stage, n, words: WORD[stage], next: null, gone: false, tone: 'plain' }); continue; }
+        if (st === 0) add({ f, stage, n, words: `stays ${WORD[stage]}`, next: stage, gone: false, tone: 'plain' });
+        else if (to < 0) {
+          // the oldest pieces are juiced first; the list runs freshest first, so the juice is kept for the last boxes
+          const below = stock[f].slice(0, pos).reduce((a, _x, i) => a + moving(f, i), 0);
+          const j = Math.max(0, Math.min(n, toJuice - below));
+          toJuice -= j;
+          add({ f, stage, n: n - j, words: 'spoils tonight', next: null, gone: true, tone: 'warn', ...(dice ? { pos } : {}) });
+          add({ f, stage, n: j, words: 'juice tonight', next: null, gone: true, tone: 'good', ...(dice ? { pos } : {}) });
+        } else {
+          const next = stageAt(f, to);
+          const ripens = stage === 'unripe' && next !== 'unripe';
+          add({ f, stage, n, words: ripens ? 'ripe tomorrow' : `${WORD[next]} tomorrow`, next, gone: false, tone: ripens ? 'good' : 'plain' });
+        }
       }
     }
     return { f, chips };

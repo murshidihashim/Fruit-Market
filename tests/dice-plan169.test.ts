@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
 import {
-  DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, bidOrder, cardVp, cashPerStar, customerCards,
+  DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, bidOrder, cardVp, cashPerStar, customerCards,
   diceFavourGain, diceRules, finishReveal, handLimit, newGame, ranking, starsOn, winners,
   type DayResult, type GameConfig, type GameState,
 } from '../src/engine/game';
@@ -49,7 +49,7 @@ describe('PLAN-169: the rules', () => {
     expect(DICE_RULES.stars).toBe(false);
     expect(DICE_RULES.favourLimits).toBe(false);
     expect(DICE_RULES.orderFavours).toBe(1);
-    expect(DICE_VERSION).toBe(15); // PLAN-171 PLAN-172, PLAN-173 and PLAN-174 raised it from 10
+    expect(DICE_VERSION).toBe(16); // PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175 and PLAN-179 raised it from 10
     const c = config(4, 1);
     expect(starsOn(c)).toBe(false);
     expect(diceFavourGain(c)).toBe(1);
@@ -60,7 +60,7 @@ describe('PLAN-169: the rules', () => {
   });
 
   it('DICE_BEFORE_169 brings the stars and the limits back', () => {
-    const c = config(4, 1, { diceRules: { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175 } });
+    const c = config(4, 1, { diceRules: { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179 } });
     expect(starsOn(c)).toBe(true);
     expect(diceFavourGain(c)).toBe(0);
     expect(customerCards(c).some((card) => cardVp(diceRules(c), card) > 0)).toBe(true);

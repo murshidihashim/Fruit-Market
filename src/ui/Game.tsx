@@ -267,7 +267,7 @@ function middle(t: Layout, s: GameState, c: GameController, online: boolean) {
     // Stocking and the takings: one element, kept while its contents change, so the lanes never show between them
     // (sheet.ts slides a panel only when it is replaced).
     case 'day': return <DaySheet key={`day-${s.day}-${viewer}`} s={s} viewer={viewer} c={c} online={online} tip={!!t.coach} />;
-    case 'evening': return <EveningSheet key={`ev-${s.day}-${t.evP}`} s={s} p={t.evP} onUpgrade={(u) => act({ kind: 'upgrade', upgrade: u })} onCard={c.playCard} onShade={(f) => act({ kind: 'shade', fruit: f })}
+    case 'evening': return <EveningSheet key={`ev-${s.day}-${t.evP}`} s={s} p={t.evP} onUpgrade={(u) => act({ kind: 'upgrade', upgrade: u })} onCard={c.playCard} onShade={(f) => act({ kind: 'shade', fruit: f })} onKeep={(pick) => { fx.card(); act({ kind: 'keep', pick }); }}
       onDone={() => { fx.tap(); act({ kind: 'endEvening' }); }} />;
     default: return null;
   }
