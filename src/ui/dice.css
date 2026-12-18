@@ -291,6 +291,13 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table.dz-buy > .actionbar { position: sticky !important; bottom: 0 !important; z-index: 7 !important; box-sizing: border-box !important; height: var(--dz-act) !important; padding: 4px 12px max(8px, env(safe-area-inset-bottom)) !important; }
 .dice-table.dz-buy > .actionbar .btn, .dice-table.dz-buy > .actionbar .hint-bar { min-height: 44px !important; }
 .dice-table.dz-buy > .my-stall { position: sticky !important; bottom: var(--dz-act) !important; z-index: 7 !important; }
+/* PLAN-178: the evening lies on this screen too (PLAN-166), with your rack between its sheet and its bar. With an
+   upgrade chosen, the bar's second button is not pulled up over the foot of the sheet (here that is your rack, which is
+   drawn above the bar, so "Build" lay hidden under it and could not be pressed): the bar grows by that button, and the
+   rack, kept above the bar, moves up with it (the page scrolls by that much more). Only direct children in the :has(). */
+.dice-table.dz-buy:has(> .centre > .ev-lock[data-two]) { --dz-act: calc(110px + max(8px, env(safe-area-inset-bottom))); }
+/* (!important: the bar is pulled up by an #app rule of sheets.css, which only !important outranks here) */
+.dice-table.dz-buy > .centre > .ev-lock[data-two] { margin-top: 0 !important; }
 /* (the market's box is a size container on the standard table, which has no height of its own: not here) */
 .dice-table.dz-buy > .centre > .market-stall { overflow: visible !important; container-type: normal !important; }
 /* a first-game tip while the stalls buy lies over the customers' cards (the foot of their zone), never over the

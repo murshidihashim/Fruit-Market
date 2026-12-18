@@ -1,0 +1,73 @@
+{
+  "id": "PLAN-178",
+  "title": "Dice Market evening: the Build button lay under your rack, so no upgrade could be built",
+  "problem": "Live 1.58.0: in a Dice Market evening, choosing an upgrade brings up \"Build <upgrade>\" above \"Lights out without building\". The bar grows upward by that button (sheets.css), but since PLAN-166 the evening lies on the buying screen, where your rack is drawn between the sheet and the bar and above the bar (dice.css). The Build button lay under the rack: a tap reached the rack, so players could only end the evening without building. Since 1.57.0 every evening offers upgrades, so every evening was affected.",
+  "scope": [
+    "dice.css: on the Dice Market's buying screen, with an upgrade chosen, the bar is not pulled up over the rack; the bar's height (--dz-act) grows by the second button and the rack moves up with it",
+    "scripts/e2e-dice-evening.cjs: a game against the computers to the first evening with an affordable offer, at 390x844 and 375x667; the offer is chosen, nothing lies over Build, Build builds it; added to the browser tests (scripts/e2e.mjs)"
+  ],
+  "exclusions": [
+    "Rules, prices and the upgrades themselves",
+    "The standard game's evening (unchanged; its sheet lies over your shelf)",
+    "The sheet's foot (the Tomorrow line) under the rack on a tall evening: as before, the page scrolls to it"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Live 1.58.0 code: the browser test fails (Build under the rack)",
+      "result": "PASS",
+      "evidence": "scripts/e2e-dice-evening.cjs on e36f603: \"the Build button lies under something else and cannot be pressed\" (390x844)"
+    },
+    {
+      "id": "T2",
+      "text": "With the fix: an upgrade chosen and built at 390x844 and 375x667; also checked at 360x780 and 1280x800",
+      "result": "PASS",
+      "evidence": "scripts/e2e-dice-evening.cjs PASS; a saved Day 1 and Day 3 evening at 4 sizes: the topmost element at Build's centre is the button, the upgrade is built"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-18 14:00 (release 1.58.1 candidate): records, palette, lint, typecheck, 179 files / 2,056 tests, build; performance budget run alone: BUDGET OK"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (verify:full) in CI",
+      "result": "NOT RUN",
+      "evidence": "pull request CI"
+    },
+    {
+      "id": "T5",
+      "text": "Owner builds an upgrade on a phone",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 13:28: \"theres a bug in current live game where players cant click to build upgrades, fix that\". Publishing the fix: not yet approved.",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/fix-evening-upgrades (on release 1.58.0 and its published record)",
+  "reports": [
+    "REP-209"
+  ],
+  "decisions": [
+    "DEC-186"
+  ],
+  "changes": {
+    "added": [
+      "Browser test: an upgrade built in a Dice Market evening"
+    ],
+    "changed": [],
+    "fixed": [
+      "Dice Market: the Build button of a chosen upgrade lay under your rack and could not be pressed"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: fixed the evening's Build button, which lay hidden under your rack so upgrades could not be built"
+  ],
+  "release": "unreleased"
+}

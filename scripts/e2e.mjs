@@ -18,6 +18,8 @@ const step = (name, cmd, env) => { try { run(cmd, env); } catch { failures.push(
 run('npx vite build --mode single');
 // PLAN-154: the app opens on the Dice Market's home; its How to play, a game kept in its own slot, and Classic apart.
 step('dice market home', `node scripts/e2e-dice.cjs dist-single/index.html ${out}`);
+// PLAN-178: an upgrade chosen and built in a Dice Market evening, with nothing over its Build button.
+step('dice evening build', `node scripts/e2e-dice-evening.cjs dist-single/index.html ${out}`);
 step('solo playthrough', `node scripts/smoke.cjs dist-single/index.html ${out} 3`);
 // PLAN-115: the Market League's first stage played to its goal, from the League screen to stage 2. PLAN-118: then a
 // one-day stage played from the step it opens at to its result, and the League road after it.
