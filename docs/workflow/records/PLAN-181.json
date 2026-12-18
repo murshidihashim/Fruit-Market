@@ -39,7 +39,7 @@
       "id": "T4",
       "text": "Browser tests (verify:full)",
       "result": "PASS",
-      "evidence": "npm run test:e2e locally 2026-12-18: E2E OK (solo, dice, online with a leaver, quick match, reconnect), performance budget OK (longest task 166 ms); CI on the pull request to follow"
+      "evidence": "npm run test:e2e locally 2026-12-18: E2E OK (solo, dice, online with a leaver, quick match, reconnect), performance budget OK (longest task 166 ms); CI on the pull request to follow; PR #78 CI checks (verify:full) success; Deploy LIVE game run 50313439461 success incl. smoke test"
     }
   ],
   "approval": {
@@ -69,5 +69,5 @@
     "Dice Market: event, favour and shopkeeper cards now look like the new printed cards",
     "Dice Market: tap any customer or guest to see its printed card (a small Card button on the picture while buying or placing dice)"
   ],
-  "release": "unreleased"
+  "release": "1.61.0"
 }
