@@ -3,7 +3,7 @@
 import { shownEvents } from './diceWords';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { CHARMER_DAILY_FAVOURS, FARMER_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, UPGRADES, lookOf, orderQty, type FavourId, type FruitId, type UpgradeId } from '../engine/data';
+import { CHARMER_DAILY_FAVOURS, FARMER_CARDS, FAVOUR_DECK, FAVOUR_HAND_LIMIT, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, STANDARD_UPGRADES, UPGRADES, lookOf, orderQty, type FavourId, type FruitId, type UpgradeId } from '../engine/data';
 import { Face, Fruit } from './art';
 import { ART_SIZE, CardArt, DeckBack, FavourCard, Gazette, LorryCard, OrderCard, TradingCard, TradingCardBack, UpgradeCard } from './cards';
 import { CardZoom } from './cardZoom';
@@ -139,7 +139,8 @@ export function Customers() {
 
 // ---------- 5 favour ----------
 
-const FAVOUR_IDS = Object.keys(FAVOURS) as FavourId[];
+// The standard game's six kinds (PLAN-181: Taste Test and Ripe and Ready are the Dice Market's only).
+const FAVOUR_IDS = [...new Set(FAVOUR_DECK)] as FavourId[];
 
 export function Favours() {
   return (
@@ -188,7 +189,8 @@ export function LorryEvent() {
 const ORDER = ORDER_CARDS[0];
 const ORDER_N = orderQty(3);
 const BID = 7;
-const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
+// The standard game's five (PLAN-181: the Cold Room and the Specialty Stand are the Dice Market's only).
+const UPGRADE_IDS = STANDARD_UPGRADES;
 
 function UpgradeTile({ id }: { id: UpgradeId }) {
   const d = UPGRADES[id];

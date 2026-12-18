@@ -1,7 +1,7 @@
 // The replayability update: poorest-first order, merchant traits, the evening upgrade draft.
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
-import { FRUIT, JUICE_VALUE, TRAITS, UPGRADES, freshPos, type TraitId, type UpgradeId } from '../src/engine/data';
+import { FRUIT, JUICE_VALUE, STANDARD_UPGRADES, TRAITS, UPGRADES, freshPos, type TraitId } from '../src/engine/data';
 import {
   activePlayer, applyAction, beginBuying, buyCost, canUpgrade, finishReveal, newGame, pickTrait,
   type GameConfig, type GameState,
@@ -78,7 +78,8 @@ describe('specialities draft', () => {
   it('offers every unbuilt upgrade on the evening after a Market Day, and only then (rules 17: all five on offer)', () => {
     const s = runTo(newGame(ais(2, 7)), 3, 'evening');
     for (const pl of s.players) {
-      expect(pl.upgradeOffer).toEqual((Object.keys(UPGRADES) as UpgradeId[]).filter((u) => !pl.upgrades.includes(u)));
+      // the standard game's five (PLAN-181: the Cold Room and the Specialty Stand are the Dice Market's only)
+      expect(pl.upgradeOffer).toEqual(STANDARD_UPGRADES.filter((u) => !pl.upgrades.includes(u)));
     }
     const p = s.order[s.turn];
     const rich = structuredClone(s);

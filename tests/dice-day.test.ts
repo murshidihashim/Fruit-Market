@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
 import { DICE_EXTRA_CUSTOMERS, EVENT_CARDS, FRUIT, FRUITS, TRAITS, UPGRADES } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_181,
   DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, applyAction, beginBuying, cardPrice, count, finishReveal, freeDice, fruitPriceMax, newGame, offerAt, offerCustomers, placedBy, priceFruits,
   publicView, ranking, rowCustomers, validateFruitPrices, vpOf,
   type FruitPrices, type GameConfig, type GameState, type RushCard,
@@ -45,7 +45,7 @@ const config = (n: number, seed: number, people = 1, over: Partial<GameConfig> =
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: i < people ? 'human' as const : 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_181, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 
 /** Plays every stall by the computer's own choices (a person's seat too) until `stop`. */
@@ -267,7 +267,8 @@ describe('Dice Market 2.0: the words of the mode', () => {
     expect(traitText('favourite')).toContain(`whole card you fill tips you $${DICE_RULES.tipJar}`);
     // PLAN-145: the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip
     expect(upgradeText('premium')).toBe(`+$${DICE_RULES.premiumAsk} on top of your price for the first Fresh die each customer buys from you. Never from a guest.`);
-    expect(upgradeText('juicebar')).toMatch(/on top of your price for each Okay or Soft die/);
+    // PLAN-181 (colours): the Juice Bar also tips on every die a Bargain customer buys
+    expect(upgradeText('juicebar')).toMatch(/on top of your price for each die a Bargain customer \(1\+\) buys from you, and for each Okay or Soft die anyone else buys/);
     expect(upgradeText('ripening')).toBe(UPGRADES.ripening.text);
     const festival = EVENT_CARDS.find((e) => e.id === 'festival')!;
     expect(eventCardText(festival)).not.toMatch(/5 customers/);

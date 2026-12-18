@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 import {
   BASE_BUY, BASE_SHELF, BIG_TABLE, CHARACTER_TRAIT, CHARMER_DAILY_FAVOURS, CHARMER_START_FAVOURS, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_DECK,
   FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, GENEROUS_BONUS, JUICE_TIP, MARKET_DAY_EVERY, MAX_STALLS, MAX_UPGRADES, MIN_STALLS,
-  NEST_EGG_BONUS, ORDER_BOOK_BONUS, ORDER_CARDS, ORDER_LEAD, RIVALS, ROW_CAP, START_CASH, STREET_PRICE, TOP_UP, TRAITS, UPGRADES, deliveredGreen,
+  NEST_EGG_BONUS, ORDER_BOOK_BONUS, ORDER_CARDS, ORDER_LEAD, RIVALS, ROW_CAP, START_CASH, STREET_PRICE, TOP_UP, TRAITS, UPGRADES, STANDARD_UPGRADES, deliveredGreen,
   orderQty, stageAt, stakeFor,
   type FruitId, type Stage,
 } from '../src/engine/data';
@@ -106,7 +106,7 @@ function guideHtml(): string {
   const guests = EVENT_CARDS.filter((e) => e.extra).map((e) => `<tr><td><b>The ${esc(e.extra!.name)}</b></td><td>${esc(e.title)}</td><td>${e.extra!.wants.map((w) => `${w.qty} ${(w.qty === 1 ? FRUIT[w.fruit].name : FRUIT[w.fruit].plural).toLowerCase()} at ${money(w.max)}`).join(', ')}</td></tr>`).join('');
   const WHEN: Record<string, string> = { evening: 'Evening', buy: 'Your buying turn', tie: 'After prices flip' };
   const favRows = Object.values(FAVOURS).map((f) => `<tr><td><b>${esc(f.title)}</b></td><td>${WHEN[f.when] ?? f.when}</td><td>${esc(f.text.replace(/^Play (in the evening|on your buying turn|while pricing): /, '').replace(/^./, (c) => c.toUpperCase()))}</td></tr>`).join('');
-  const upRows = Object.values(UPGRADES).map((u) => `<tr><td><b>${esc(u.title)}</b></td><td>${money(u.cost)}</td><td>${esc(u.text)}</td></tr>`).join('');
+  const upRows = STANDARD_UPGRADES.map((id) => UPGRADES[id]).map((u) => `<tr><td><b>${esc(u.title)}</b></td><td>${money(u.cost)}</td><td>${esc(u.text)}</td></tr>`).join('');
   const shopRows = RIVALS.map((r) => { const t = TRAITS[CHARACTER_TRAIT[r.avatar]]; return `<tr><td><b>${esc(r.name)}</b></td><td>${esc(t.title)}</td><td>${esc(t.text)}</td></tr>`; }).join('');
   const orderRows = [...new Map(ORDER_CARDS.map((o) => [o.fruit, o])).values()].map((o) => `<tr><td>${ORDER_CARDS.filter((x) => x.fruit === o.fruit).map((x) => esc(x.title)).join(', ')}</td><td>${fruit(o.fruit, 5)} ${esc(FRUIT[o.fruit].name)}</td><td>${money(o.ceiling)}</td><td>${money(o.stake)}</td><td>${money(stakeFor(o.stake, true))}</td></tr>`).join('');
   const laneRows = LANES.map((f) => `<tr><td>${fruit(f, 6)} <b>${esc(FRUIT[f].name)}</b></td><td>${FRUIT[f].ripe.length + GREEN[f]} days</td><td class="bx bxs">${boxes(f).map((st) => `<span>${LETTER[st]} ${money(FRUIT[f].cost[st])}</span>`).join('')}</td></tr>`).join('');
@@ -140,12 +140,12 @@ function guideHtml(): string {
   <p><b>What a stall buys is seen while it buys.</b> After buying it goes behind the shutter with the rest of the shelf: you need not say what you bought, and nobody may ask.</p>
   <p><b>Favoured Trade is played after prices flip</b>, by a stall with a tied price, in the open.</p>
   <p><b>Days 1 and 2 have no mango customers</b>, and Mango Craze is never Day 2's event.</p>
-  <p><b>Numbers.</b> A green mango costs $${FRUIT.mango.cost.unripe}. Upgrades cost ${Object.values(UPGRADES).map((u) => `${u.title} $${u.cost}`).join(', ')}. Nest Egg starts with $${START_CASH + NEST_EGG_BONUS}. One favour deck of ${FAVOUR_DECK.length} at every table size. The three Bargain grape customers pay $${GRAPE_BARGAIN}.</p>
+  <p><b>Numbers.</b> A green mango costs $${FRUIT.mango.cost.unripe}. Upgrades cost ${STANDARD_UPGRADES.map((id) => `${UPGRADES[id].title} $${UPGRADES[id].cost}`).join(', ')}. Nest Egg starts with $${START_CASH + NEST_EGG_BONUS}. One favour deck of ${FAVOUR_DECK.length} at every table size. The three Bargain grape customers pay $${GRAPE_BARGAIN}.</p>
   <p><b>Rulings.</b> A guest joins a full row. The final tie after cash and fruit sold is a shared win. On Day 3 Priority goes ahead of Nest Egg. A Juice Bar's $${JUICE_TIP} is for customers and guests only. A Premium Display never raises a guest's price.</p>
 </div>
 
 <h2>What is in the box</h2>
-<p>The board (two panels: the Wholesale Market and the customers) · 6 stall sheets (crate, shelf, a price box on each crate lane and a Fruit sold row), 6 shutters and 6 counters (crate count and cash track) · 6 bid cards · 200 fruit pieces, 50 of each fruit · 12 cash markers, two per stall · 6 crate-count markers · 36 served-alone chips, six per stall · ${CUSTOMER_CARDS.length} customer cards and ${GUESTS.length} guest cards · ${EVENT_CARDS.length} event cards and ${FARMER_CARDS.length} lorry cards · ${FAVOUR_DECK.length} favour cards · ${Object.keys(UPGRADES).length * UPGRADE_COPIES} upgrade cards, ${UPGRADE_COPIES} of each · ${ORDER_CARDS.length} standing-order cards · ${RIVALS.length} shopkeeper cards · day marker, first-player token, Shade Cloth marker, six +$200 chips. You also need a dry-wipe pen or pencil for each stall.</p>
+<p>The board (two panels: the Wholesale Market and the customers) · 6 stall sheets (crate, shelf, a price box on each crate lane and a Fruit sold row), 6 shutters and 6 counters (crate count and cash track) · 6 bid cards · 200 fruit pieces, 50 of each fruit · 12 cash markers, two per stall · 6 crate-count markers · 36 served-alone chips, six per stall · ${CUSTOMER_CARDS.length} customer cards and ${GUESTS.length} guest cards · ${EVENT_CARDS.length} event cards and ${FARMER_CARDS.length} lorry cards · ${FAVOUR_DECK.length} favour cards · ${STANDARD_UPGRADES.length * UPGRADE_COPIES} upgrade cards, ${UPGRADE_COPIES} of each · ${ORDER_CARDS.length} standing-order cards · ${RIVALS.length} shopkeeper cards · day marker, first-player token, Shade Cloth marker, six +$200 chips. You also need a dry-wipe pen or pencil for each stall.</p>
 <p class="tiny">Where each part comes from: the cards and the player aid are in the print kit (print/kit); the board, stall sheets, counters, shutters, bid cards, tokens and this guidebook in the table set (print/table). The fruit pieces are bought (wooden cubes) or 3D printed (print/fruit-3d), and the pens are bought.</p>
 
 <h2>The fruit</h2>
@@ -166,7 +166,7 @@ function guideHtml(): string {
   <li><b>Each stall</b> takes a stall sheet, the shutter, the counter, cash markers, a crate-count marker and chips in the same pattern, a bid card and a pen. Lay the sheet with its crate band toward the middle of the table, stand the shutter on line 1 and lay the counter beside the sheet. Put the crate-count marker on 0. On your counter's cash track, put your Tens marker on ${START_CASH - (START_CASH % 10)} and your Ones marker on ${START_CASH % 10}: you start with $${START_CASH}.</li>
   <li><b>First player.</b> Give the first-player token to a stall at random.</li>
   <li><b>Shopkeepers.</b> Lay the ${RIVALS.length} shopkeeper cards face up. Starting with the player to the left of the token, each stall picks one. It gives you one perk for the whole game. Saleh moves his cash to $${START_CASH + NEST_EGG_BONUS}. Ah Chen draws ${CHARMER_START_FAVOURS} favour cards once the deck is ready.</li>
-  <li><b>Favour cards and upgrades.</b> Use ${FAVOUR_COPIES} of each favour card (${FAVOUR_DECK.length} cards) at every table size. Shuffle them face down beside the board. Lay the upgrade cards face up in ${Object.keys(UPGRADES).length} piles. Shuffle the ${ORDER_CARDS.length} standing-order cards face down beside them.</li>
+  <li><b>Favour cards and upgrades.</b> Use ${FAVOUR_COPIES} of each favour card (${FAVOUR_DECK.length} cards) at every table size. Shuffle them face down beside the board. Lay the upgrade cards face up in ${STANDARD_UPGRADES.length} piles. Shuffle the ${ORDER_CARDS.length} standing-order cards face down beside them.</li>
   <li><b>Customers.</b> Shuffle the ${CUSTOMER_CARDS.length} customer cards. Keep the ${GUESTS.length} guest cards to one side. Deal today's crowd in a row on the table: one regular face up, then one walk-in face down for every stall after the first, up to four. No mango customers on Day 1 or Day 2 (see Customers).</li>
 </ol>
 

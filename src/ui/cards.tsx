@@ -14,7 +14,7 @@
 // every length in cards.css is a number of those units. Names, numbers and text come from the game data (data.ts),
 // never from the art. The smaller versions the phone shows are in phoneCards.tsx and ticket.tsx. Styles: cards.css.
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
-import { eventText, upgradeFigure, upgradePrice, upgradeText } from './diceWords';
+import { colourName, eventText, favourBonusLine, favourColour, favourText, upgradeColour, upgradeFigure, upgradePrice, upgradeText } from './diceWords';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { isValidElement } from 'preact';
 import {
@@ -525,12 +525,16 @@ export const HOLD_NOTE = `Hold ${FAVOUR_HAND_LIMIT} (Charmer ${FAVOUR_HAND_LIMIT
  *  hand; without it the footer gives both limits, as on the printed card (S15). */
 export function FavourCard({ id, hold, eager, class: cls }: { id: FavourId; hold?: number; eager?: boolean; class?: string }) {
   const d = FAVOURS[id];
+  // PLAN-181: in a Dice Market with colours the card has a colour, and a bonus line for a stall with an upgrade of it.
+  const colour = favourColour(id);
+  const bonus = favourBonusLine(id);
   return (
-    <article class={cx('cd', 'cd-a', 'cd-favour', cls)}>
-      <Head label="Favour" right={<span>Keep secret</span>} title={d.title} />
+    <article class={cx('cd', 'cd-a', 'cd-favour', colour && `col-${colour}`, cls)}>
+      <Head label={colour ? `Favour · ${colourName(colour)}` : 'Favour'} right={<span>Keep secret</span>} title={d.title} />
       <Pic src={favourArt(id)} alt="" size={ART_SIZE.small} focus={favourFocus(id)} eager={eager} />
       <div class="cd-two"><div class="cd-blk cd-blk-b"><small>When to play</small><b>{FAVOUR_WHEN[d.when]}</b></div></div>
-      <p class="cd-txt">{d.text}</p>
+      <p class="cd-txt">{favourText(id)}</p>
+      {bonus && <p class="cd-bonus"><b>{bonus.needs}:</b> {bonus.text}</p>}
       <footer class="cd-ft"><span>Discard after use</span><span>{hold === undefined ? HOLD_NOTE : Number.isFinite(hold) ? `Hold up to ${hold}` : 'No hand limit'}</span></footer>
     </article>
   );
@@ -546,6 +550,9 @@ export const UPGRADE_FIGURE: Record<UpgradeId, { big: string; small: string }> =
   premium: { big: '+$1', small: 'On a Fresh piece' },
   ripening: { big: '1 night', small: 'Green mangoes ripen' },
   orderbook: { big: `+$${ORDER_BOOK_BONUS}`, small: 'Each piece you deliver' },
+  // PLAN-181: Dice Market only (diceWords upgradeFigure gives their words there).
+  coldroom: { big: '2', small: 'Dice showing 3 kept a night' },
+  specialty: { big: '+$1', small: 'Each die of your fruit' },
 };
 const WORDS = ['none', 'one', 'two', 'three', 'four'];
 
@@ -553,16 +560,18 @@ const WORDS = ['none', 'one', 'two', 'three', 'four'];
 export function UpgradeCard({ id, eager, class: cls }: { id: UpgradeId; eager?: boolean; class?: string }) {
   const d = UPGRADES[id];
   const fig = upgradeFigure(id) ?? UPGRADE_FIGURE[id];
+  // PLAN-181: in a Dice Market with colours the card says its colour.
+  const colour = upgradeColour(id);
   return (
-    <article class={cx('cd', 'cd-a', 'cd-upgrade', cls)}>
-      <Head label="Upgrade" right={<span>Build once</span>} title={d.title} />
+    <article class={cx('cd', 'cd-a', 'cd-upgrade', colour && `col-${colour}`, cls)}>
+      <Head label={colour ? `Upgrade · ${colourName(colour)}` : 'Upgrade'} right={<span>Build once</span>} title={d.title} />
       <Pic src={upgradeArt(id)} alt="" size={ART_SIZE.small} focus={upgradeFocus(id)} eager={eager} />
       <div class="cd-two">
         <div class="cd-blk cd-blk-y cd-blk-cost"><b>{`$${upgradePrice(id)}`}</b><small>To build</small></div>
         <div class="cd-blk cd-blk-k"><b>{fig.big}</b><small>{fig.small}</small></div>
       </div>
       <p class="cd-txt">{upgradeText(id)}</p>
-      <footer class="cd-ft"><span>After a Market Day</span><span>{`Room for ${WORDS[MAX_UPGRADES] ?? MAX_UPGRADES}`}</span></footer>
+      <footer class="cd-ft"><span>{colour ? 'Build in the evening' : 'After a Market Day'}</span><span>{`Room for ${WORDS[MAX_UPGRADES] ?? MAX_UPGRADES}`}</span></footer>
     </article>
   );
 }

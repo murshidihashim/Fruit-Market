@@ -18,7 +18,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, PREF_INFO, lookOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
 import {
-  askOf, canTakeBackDie, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
+  askOf, canTakeBackDie, saleExtras, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
   validateAsks, validateFruitPrices,
   type Ask, type Customer, type FruitPrices, type GameState, type Placement, type PricedOffer, type RushCard, type RushReason,
 } from '../../../engine/game';
@@ -111,7 +111,7 @@ function CustFace({ name, guest, size }: { name: string; guest?: boolean; size: 
 export function rushLineOf(s: GameState, r: RushCard, viewer: number, shared = sharedPhone(s)): string {
   if (r.winner === null) return 'No offer. The customer left.';
   const name = who(s, r.winner, viewer, shared);
-  const paid = `$${r.paid}${r.juice ? ` + $${r.juice} juice` : ''}${r.premium ? ` + $${r.premium} Premium Display` : ''}`;
+  const paid = `$${r.paid}${r.juice ? ` + $${r.juice} juice` : ''}${r.premium ? ` + $${r.premium} Premium Display` : ''}${r.stand ? ` + $${r.stand} Specialty Stand` : ''}${r.taste ? ` + $${r.taste} Taste Test` : ''}`;
   const reason = r.reason && r.reason !== 'alone' ? ` (${REASON_WORD[r.reason]})` : '';
   const gain = hasStars(s) ? plural(r.vpAwarded, 'star') : rewardWords(s, 0);
   const got = r.complete ? `whole card: ${gain}` : `part order: ${noRewardWords(s)}`;
@@ -119,7 +119,7 @@ export function rushLineOf(s: GameState, r: RushCard, viewer: number, shared = s
   // PLAN-150 (the pooled rule): the customer bought from several stalls; the one that sold the most keeps the card.
   const also = (r.sales ?? []).filter((x) => x.player !== r.winner);
   if (r.sales) {
-    const rest = also.map((x) => `${who(s, x.player, viewer, shared)} $${x.paid + x.juice + x.premium}`).join(', ');
+    const rest = also.map((x) => `${who(s, x.player, viewer, shared)} $${x.paid + saleExtras(x)}`).join(', ');
     const keeps = r.complete ? `keeps the card: ${gain}` : `part order: ${noRewardWords(s)}`;
     return `${name} sold ${plural(r.offers.find((o) => o.player === r.winner)?.sold?.length ?? 0, 'die', 'dice')} for ${paid}${reason}${rest ? ` · also sold: ${rest}` : ''} · ${keeps}`;
   }
@@ -612,7 +612,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       const said = l
         ? [l.text, ...l.dear, l.fell ? (l.state === 'none' ? `No offer to ${l.name} at these prices` : `Now a part order for ${l.name}: cash only, ${noRewardWords(s)}`) : '',
           l.state === 'whole' ? `whole card, ${rewardWords(s, cu.vp ?? 0)}` : l.state === 'part' ? 'part order' : TOO_DEAR,
-          l.offer.premium > 0 ? `Premium Display: +$${l.offer.premium} if you win` : '', rivalsLine(s, viewer, cu.id, l.offer.dice.length)].filter(Boolean).join('. ')
+          l.offer.premium > 0 ? `Premium Display: +$${l.offer.premium} if you win` : '', l.offer.bonus ? `Specialty Stand and Taste Test: up to +$${l.offer.bonus}` : '', rivalsLine(s, viewer, cu.id, l.offer.dice.length)].filter(Boolean).join('. ')
         : `${title}: ${placed.length ? `${diceByFruit(placed)}, ${askOf(s, viewer, cu.id) !== null || s.asks?.[viewer] ? 'price set' : 'no price yet'}` : 'no offer from you'}. ${rivalsLine(s, viewer, cu.id, placed.length)}`;
       return {
         key: cu.id, cls: placed.length ? 'own' : '',

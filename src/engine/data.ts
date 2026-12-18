@@ -426,7 +426,7 @@ export const DICE_EVENT_CARDS: EventCard[] = [
 /** Every event card of every deck: the 20 of EVENT_CARDS (indexes 0 to 19, as saved games hold them), then the Dice Market's 20. */
 export const ALL_EVENT_CARDS: EventCard[] = [...EVENT_CARDS, ...DICE_EVENT_CARDS];
 
-export type FavourId = 'gossip' | 'freeFruit' | 'priority' | 'scout' | 'favouredTrade' | 'fridge';
+export type FavourId = 'gossip' | 'freeFruit' | 'priority' | 'scout' | 'favouredTrade' | 'fridge' | 'taste' | 'ripe';
 
 /** `when`: the step a card is played in. 'tie' (rules 18) is Favoured Trade's own step, after prices flip. Every place
  *  that shows a card names that step beside `text`, so `text` says only what the card does. */
@@ -442,7 +442,16 @@ export const FAVOURS: Record<FavourId, FavourDef> = {
   // Rules 18: played after the flip, in the open, and only by a stall with a tied price (before, in secret with the prices).
   favouredTrade: { id: 'favouredTrade', title: 'Favoured Trade', icon: '🤝', when: 'tie', text: 'If one of your prices is tied, play this to win every tied price today.' },
   fridge: { id: 'fridge', title: 'Fridge', icon: '🧊', when: 'buy', text: 'Every ripe piece on your shelf becomes one step fresher. Green pieces do not change.' },
+  // PLAN-181: Dice Market only (its deck adds two of each when `DiceSettings.colours` is on; never in FAVOUR_DECK).
+  taste: { id: 'taste', title: 'Taste Test', icon: '🥄', when: 'buy', text: 'Today the first Fresh die each customer buys from you pays $1 more. Never a guest.' },
+  ripe: { id: 'ripe', title: 'Ripe and Ready', icon: '🥭', when: 'buy', text: 'Every Green mango on your rack ripens now: it shows 3.' },
 };
+
+/** PLAN-181: the three colours of the Dice Market's upgrades and favour cards. A favour card's bonus line counts for a
+ *  stall that owns an upgrade of the card's colour; an upgrade's payoff line for a stall that owns both of a colour. */
+export type Colour = 'fresh' | 'bulk' | 'special';
+export const COLOURS: Colour[] = ['fresh', 'bulk', 'special'];
+export const COLOUR_NAME: Record<Colour, string> = { fresh: 'Fresh', bulk: 'Bulk', special: 'Specialist' };
 
 export const FAVOUR_DECK: FavourId[] = [
   'gossip', 'gossip', 'freeFruit', 'freeFruit', 'priority', 'priority',
@@ -455,7 +464,7 @@ export function favourDeckFor(_stalls: number): FavourId[] {
   return [...FAVOUR_DECK];
 }
 
-export type UpgradeId = 'juicebar' | 'barrow' | 'premium' | 'ripening' | 'orderbook';
+export type UpgradeId = 'juicebar' | 'barrow' | 'premium' | 'ripening' | 'orderbook' | 'coldroom' | 'specialty';
 
 export interface UpgradeDef { id: UpgradeId; title: string; icon: string; cost: number; text: string }
 
@@ -492,7 +501,23 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
   premium: { id: 'premium', title: 'Premium Display', icon: '🪧', cost: 5, text: 'You may price a Fresh piece $1 above a customer\'s top price. A guest never pays more than its fixed price.' },
   ripening: { id: 'ripening', title: 'Ripening Room', icon: '🌡️', cost: 4, text: 'Your Green mangoes ripen in 1 night instead of 2.' },
   orderbook: { id: 'orderbook', title: 'Order Book', icon: '📒', cost: 3, text: `You win tied bids for standing orders. Your stake is halved. A standing order pays you $${ORDER_BOOK_BONUS} more for each piece you deliver.` },
+  // PLAN-181: Dice Market only (`DiceSettings.colours`); never on offer in the standard game (STANDARD_UPGRADES).
+  coldroom: { id: 'coldroom', title: 'Cold Room', icon: '❄️', cost: 4, text: 'Each night up to 2 of your dice showing 3 do not drop: mango first, then watermelon, apple, grape.' },
+  specialty: { id: 'specialty', title: 'Specialty Stand', icon: '⭐', cost: 5, text: 'When you build it, name a fruit. +$1 for each die of that fruit a customer or guest buys from you.' },
 };
+/** The standard game's five upgrades (rules 18), in their order: the cards, prints and screens of that game list
+ *  these and no others. */
+export const STANDARD_UPGRADES: UpgradeId[] = ['juicebar', 'barrow', 'premium', 'ripening', 'orderbook'];
+/** PLAN-181: each Dice Market upgrade's colour (the Order Book has none: it is not in the mode). */
+export const UPGRADE_COLOUR: Partial<Record<UpgradeId, Colour>> = {
+  coldroom: 'fresh', premium: 'fresh', barrow: 'bulk', juicebar: 'bulk', ripening: 'special', specialty: 'special',
+};
+/** PLAN-181: each Dice Market favour card's colour (Scout and Favoured Trade are not in the mode's deck). */
+export const FAVOUR_COLOUR: Partial<Record<FavourId, Colour>> = {
+  fridge: 'fresh', taste: 'fresh', freeFruit: 'bulk', priority: 'bulk', gossip: 'special', ripe: 'special',
+};
+/** PLAN-181: the Cold Room keeps dice of these fruits first, in this order. */
+export const COLD_ORDER: FruitId[] = ['mango', 'watermelon', 'apple', 'grape'];
 /** A stall has room for this many upgrades (rules 14). */
 export const MAX_UPGRADES = 2;
 

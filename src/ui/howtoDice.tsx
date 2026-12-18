@@ -4,7 +4,7 @@
 import { FRUIT, type FruitId } from '../engine/data';
 import { DICE_RULES as R } from '../engine/game';
 import { LANES } from './boardModel';
-import { diceCrowdWords, diceExtrasWords, diceFavourWords, diceMarketDays, diceOrderBidWords, diceOrderDeliverWords, diceOrderMangoWords, diceOrderStarWords, diceStartWords, diceWinWords } from './diceWords';
+import { diceColourWords, diceCrowdWords, diceExtrasWords, diceFavourWords, diceMarketDays, diceOrderBidWords, diceOrderDeliverWords, diceOrderMangoWords, diceOrderStarWords, diceStartWords, diceWinWords } from './diceWords';
 
 /** The number a fruit's die shows when the lorry brings it (its ripe days, and for a fruit that comes Green its green days). */
 const arrives = (f: FruitId): number => FRUIT[f].ripe.length + FRUIT[f].unripeSlots;
@@ -88,6 +88,12 @@ export function DiceHowTo() {
       <p>Play a favour card or build an upgrade if you can ({R.dailyUpgrades ? 'upgrades are sold every evening except the last, one an evening' : <>upgrades are sold on the evenings of {dayList(md.map((m) => m.day))}</>}). Then every die drops by one and Green mangoes ripen.</p>
       <h3 class="ht-h3">Favour cards</h3>
       <p>{diceFavourWords()}</p>
+      {R.colours && (
+        <>
+          <h3 class="ht-h3">Colours</h3>
+          {diceColourWords().map((t) => <p>{t}</p>)}
+        </>
+      )}
     </>
   );
 }

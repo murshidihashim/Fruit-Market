@@ -83,8 +83,8 @@ describe('PLAN-179: the settings', () => {
   it('are on, and DICE_BEFORE_179 turns them back; Dice version 16, protocol 12', () => {
     expect(DICE_RULES).toMatchObject({ hagglerFirst: true, charmerStart: 1, charmerPick: 2, shadeCap: 2, nestEgg: 3, tipJar: 2, earPeeks: 2, sharpEars: { two: 1, more: 2 } });
     expect(diceRules(config(3, 1, BEFORE))).toEqual({ ...DICE_RULES, hagglerFirst: false, charmerStart: 2, charmerPick: 1, shadeCap: 0 });
-    expect(DICE_VERSION).toBe(16);
-    expect(PROTOCOL_VERSION).toBe(12);
+    expect(DICE_VERSION).toBe(17); // 17 since PLAN-181 (colours)
+    expect(PROTOCOL_VERSION).toBe(13);
   });
 });
 
@@ -199,8 +199,11 @@ describe('PLAN-179: the Charmer draws two and keeps one', () => {
     expect(minded.phase).toBe('evening');
   });
 
-  it('the suggestion follows CHARMER_KEEPS: Free Fruit, Fridge, Priority, Gossip, Scout', () => {
-    expect(CHARMER_KEEPS.slice(0, 5)).toEqual(['freeFruit', 'fridge', 'priority', 'gossip', 'scout']);
+  it('the suggestion follows CHARMER_KEEPS: Free Fruit, Fridge, Priority, Taste Test, Ripe and Ready, Gossip, Scout', () => {
+    // PLAN-181: Taste Test and Ripe and Ready go in before Gossip
+    expect(CHARMER_KEEPS.slice(0, 7)).toEqual(['freeFruit', 'fridge', 'priority', 'taste', 'ripe', 'gossip', 'scout']);
+    expect(charmerKeep(['ripe', 'taste'])).toBe(1);
+    expect(charmerKeep(['gossip', 'ripe'])).toBe(1);
     expect(charmerKeep(['scout', 'gossip'])).toBe(1);
     expect(charmerKeep(['freeFruit', 'fridge'])).toBe(0);
     expect(charmerKeep(['gossip', 'gossip'])).toBe(0);
@@ -249,7 +252,7 @@ describe('PLAN-179: the Charmer draws two and keeps one', () => {
     for (const seed of [1, 2, 3, 4]) {
       let s = newGame(config(6, seed, { upgrades: true, marketDays: true }));
       const kinds = (x: GameState) => allCards(x).length;
-      expect(kinds(s)).toBeLessThanOrEqual(10);
+      expect(kinds(s)).toBeLessThanOrEqual(12); // PLAN-181: 12 cards, two of each of six kinds
       for (let i = 0; i < 40000 && s.phase !== 'over'; i++) {
         if (s.phase === 'morning') { s = beginBuying(s); continue; }
         if (s.phase === 'reveal') { s = finishReveal(s); continue; }
@@ -257,7 +260,7 @@ describe('PLAN-179: the Charmer draws two and keeps one', () => {
         if (!next) throw new Error(`stuck in ${s.phase}`);
         s = next;
         const held = allCards(s);
-        expect(held.length).toBeLessThanOrEqual(10);
+        expect(held.length).toBeLessThanOrEqual(12);
         for (const id of Object.keys(FAVOURS) as FavourId[]) expect(held.filter((x) => x === id).length).toBeLessThanOrEqual(2);
         expect(s.players.every((p) => !p.favourOffer)).toBe(true);
       }

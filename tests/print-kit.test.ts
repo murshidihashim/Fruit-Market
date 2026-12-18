@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { h } from 'preact';
 import {
-  BIG_TABLE, CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_DECK, FAVOURS, MAX_STALLS, MIN_STALLS, ORDER_CARDS, RIVALS, TRAITS, UPGRADES,
+  BIG_TABLE, CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_DECK, FAVOURS, MAX_STALLS, MIN_STALLS, ORDER_CARDS, RIVALS, STANDARD_UPGRADES, TRAITS, UPGRADES,
   lookOf,
   type FavourId, type Stalls, type UpgradeId,
 } from '../src/engine/data';
@@ -27,7 +27,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const shows = (html: string, text: string) => html.includes(esc(text));
 const count = <T>(xs: T[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>());
 const FAV = [...new Set(FAVOUR_DECK)];
-const UPS = Object.keys(UPGRADES) as UpgradeId[];
+const UPS: UpgradeId[] = STANDARD_UPGRADES; // the tabletop kit is the standard game's (PLAN-181)
 const SIZES = Array.from({ length: MAX_STALLS - MIN_STALLS + 1 }, (_, i) => (MIN_STALLS + i) as Stalls);
 /** The slots of a sheet page in reading order: the card in each, or null for an empty slot. */
 const slots = (page: string) => [...page.matchAll(/<div class="pk-slot(?: is-empty)?"(?: data-card="([^"]*)" data-side="(front|back)")?>/g)].map((m) => (m[1] ? { card: m[1], side: m[2] } : null));
@@ -245,7 +245,7 @@ describe('print kit: for someone who holds the earlier printing (the update pack
     const replaced = replacedDecks();
     expect(replaced.map((r) => r.deck.key)).toEqual(['orders', 'upgrades', 'shopkeepers', 'favours']);
     for (const r of replaced) expect(r.deck.cards, r.deck.key).toEqual(deck(r.deck.key).cards);
-    for (const u of Object.values(UPGRADES)) expect(replaced[1].why).toContain(`${u.title} $${u.cost}`);
+    for (const u of UPS.map((id) => UPGRADES[id])) expect(replaced[1].why).toContain(`${u.title} $${u.cost}`);
     for (const t of ['charmer', 'favourite', 'nestegg', 'earful'] as const) expect(replaced[2].why).toContain(TRAITS[t].title);
     expect(replaced[3].why).toContain(`${FAVOUR_DECK.length} cards`);
   });

@@ -1,7 +1,7 @@
 // Rules 13 (PLAN-061): events are never forecast, and the Cold Room upgrade is gone.
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
-import { EVENT_CARDS, UPGRADES } from '../src/engine/data';
+import { EVENT_CARDS, STANDARD_UPGRADES } from '../src/engine/data';
 import { beginBuying, finishReveal, newGame, walkInsOn, type GameState } from '../src/engine/game';
 import { RULES_VERSION } from '../src/net/protocol';
 import { passEvening } from './stall-step';
@@ -60,7 +60,8 @@ describe('rules 13', () => {
   });
 
   it('no Cold Room (rules 14 has five upgrades: see rules14.test.ts)', () => {
-    expect(Object.keys(UPGRADES)).not.toContain('coldroom');
+    // PLAN-181: the Dice Market has a Cold Room of its own (a different card); the standard game still has none
+    expect(STANDARD_UPGRADES).not.toContain('coldroom');
     expect(EVENT_CARDS.some((e) => /Cold Room/.test(e.text))).toBe(false);
   });
 });

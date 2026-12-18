@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  BIG_TABLE, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_DECK, FAVOURS, FRUIT, MAX_STALLS, MIN_STALLS, ORDER_CARDS, RIVALS, TRAITS, UPGRADES, lookOf,
+  BIG_TABLE, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_DECK, FAVOURS, FRUIT, MAX_STALLS, MIN_STALLS, ORDER_CARDS, RIVALS, STANDARD_UPGRADES, TRAITS, UPGRADES, lookOf,
   type CustomerCard, type EventCard, type FavourId, type UpgradeId,
 } from '../src/engine/data';
 import { RULES_VERSION } from '../src/net/protocol';
@@ -177,7 +177,7 @@ function favourDeck(): PrintDeck {
 export const UPGRADE_COPIES = MAX_STALLS;
 
 function upgradeDeck(): PrintDeck {
-  const kinds = Object.keys(UPGRADES) as UpgradeId[];
+  const kinds: UpgradeId[] = STANDARD_UPGRADES;
   return {
     key: 'upgrades', title: 'Upgrades', file: 'Upgrades', copies: UPGRADE_COPIES,
     what: `${kinds.length * UPGRADE_COPIES} upgrade cards (${kinds.length} kinds, ${UPGRADE_COPIES} of each: one for every stall) and their backs`,
@@ -216,7 +216,7 @@ export function printDeck(key: DeckKey): PrintDeck {
 
 /** Decks the update pack replaces whole: every card changed, or the cards are held in secret and must share one back. */
 export function replacedDecks(): { deck: PrintDeck; why: string }[] {
-  const costs = Object.values(UPGRADES).map((u) => `${u.title} $${u.cost}`).join(', ');
+  const costs = STANDARD_UPGRADES.map((u) => `${UPGRADES[u].title} $${UPGRADES[u].cost}`).join(', ');
   const perks = (['charmer', 'favourite', 'nestegg', 'earful'] as const).map((t) => TRAITS[t].title).join(', ');
   return [
     { deck: orderDeck(), why: 'Every card changed: the fine is now a stake.' },

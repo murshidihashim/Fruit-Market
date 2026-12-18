@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import {
   BARROW_BUY, BARROW_SHELF, BASE_BUY, BASE_SHELF, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_DECK,
-  MARKET_DAY_EVERY, MAX_STALLS, ORDER_CARDS, PREF_INFO, RIVALS, TOP_UP, UPGRADES,
+  MARKET_DAY_EVERY, MAX_STALLS, ORDER_CARDS, PREF_INFO, RIVALS, STANDARD_UPGRADES, TOP_UP,
   type Stage,
 } from '../src/engine/data';
 import { RULES_VERSION } from '../src/net/protocol';
@@ -34,7 +34,7 @@ const deck = (key: PrintDeck['key']): PrintDeck => DECKS.find((d) => d.key === k
 /** Each deck holds exactly what the game's data holds: no number is typed here. */
 const SIZES: [PrintDeck['key'], number][] = [
   ['customers', CUSTOMER_CARDS.length], ['guests', GUESTS.length], ['events', EVENT_CARDS.length], ['lorries', FARMER_CARDS.length],
-  ['shopkeepers', RIVALS.length], ['favours', FAVOUR_DECK.length], ['upgrades', Object.keys(UPGRADES).length * UPGRADE_COPIES], ['orders', ORDER_CARDS.length],
+  ['shopkeepers', RIVALS.length], ['favours', FAVOUR_DECK.length], ['upgrades', STANDARD_UPGRADES.length * UPGRADE_COPIES], ['orders', ORDER_CARDS.length],
 ];
 for (const [key, want] of SIZES) {
   const got = deck(key).cards.length;

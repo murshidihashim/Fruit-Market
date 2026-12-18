@@ -1,7 +1,7 @@
 // Rules 14 (PLAN-069): fruit lives of 3, 4, 5 and 6, green mangoes on every lorry, a row of at most five customers
 // with nobody waiting overnight, standing orders won by the lowest secret bid, and five upgrades (two to a stall).
 import { describe, expect, it } from 'vitest';
-import { BIG_TABLE, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, ROW_CAP, UPGRADES, orderQty, stageAt } from '../src/engine/data';
+import { BIG_TABLE, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, MAX_UPGRADES, ORDER_CARDS, ORDER_LEAD, ROW_CAP, STANDARD_UPGRADES, orderQty, stageAt } from '../src/engine/data';
 import { autoplay, planOrderBid } from '../src/engine/ai';
 import {
   applyAction, beginBuying, bidOrder, canBidOrder, canUpgrade, emptyStock, newGame, openStall, rowCount, rowCustomers, servingCustomers,
@@ -237,7 +237,8 @@ describe('rules 14: standing orders', () => {
 
 describe('rules 14: upgrades', () => {
   it('five upgrades, and a stall has room for two', () => {
-    expect(Object.keys(UPGRADES).sort()).toEqual(['barrow', 'juicebar', 'orderbook', 'premium', 'ripening']);
+    // the standard game's five (PLAN-181 adds the Dice Market's Cold Room and Specialty Stand to the card list)
+    expect([...STANDARD_UPGRADES].sort()).toEqual(['barrow', 'juicebar', 'orderbook', 'premium', 'ripening']);
     expect(MAX_UPGRADES).toBe(2);
     const s = structuredClone(newGame(humans(2)));
     s.day = 3; s.phase = 'evening'; s.turn = 0; s.order = [0, 1];

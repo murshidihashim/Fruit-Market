@@ -20,6 +20,7 @@ import type { NewsChip } from './eventChips';
 import { FruitSvg } from './fruitIcons';
 import { OKAY_LESS, SOFT_LESS } from './stageWords';
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
+import { favourBonusLine, favourColour, favourText } from './diceWords';
 
 const two = (n: number) => String(n).padStart(2, '0');
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -178,15 +179,19 @@ export const FAVOUR_BAND: Record<FavourDef['when'], string> = { ...FAVOUR_WHEN, 
  * A favour card you hold, as the evening shows it. The whole card is one button: it opens the card, where it can be
  * played. `ready`: it can be played at this step, so the card says "Play" at its foot.
  */
-export function FavourMini({ id, ready, onOpen, act = 'Play' }: { id: FavourId; ready?: boolean; onOpen: () => void; act?: string }) {
+export function FavourMini({ id, ready, bonus: on, onOpen, act = 'Play' }: { id: FavourId; ready?: boolean; onOpen: () => void; act?: string;
+  /** PLAN-181: the holder owns an upgrade of the card's colour, so its bonus line counts. */
+  bonus?: boolean }) {
   const d = FAVOURS[id];
+  const bonus = favourBonusLine(id);
   return (
-    <button type="button" class={cx('fav', ready && 'ready')} onClick={onOpen} aria-label={`Favour card: ${d.title}. ${FAVOUR_BAND[d.when]}. ${d.text}`}>
+    <button type="button" class={cx('fav', ready && 'ready', favourColour(id) && `col-${favourColour(id)}`)} onClick={onOpen} aria-label={`Favour card: ${d.title}. ${FAVOUR_BAND[d.when]}. ${favourText(id)}${bonus ? ` ${bonus.needs}: ${bonus.text}` : ''}`}>
       <span class="fav-kind"><span>Favour</span><b>Secret</b></span>
       <CardArt class="fav-pic" src={favourArt(id)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={favourFocus(id)} />
       <span class="fav-nm">{d.title}</span>
       <span class="fav-when">{FAVOUR_BAND[d.when]}</span>
-      <span class="fav-tx">{d.text}</span>
+      <span class="fav-tx">{favourText(id)}</span>
+      {bonus && on && <span class="fav-bonus">{`Bonus: ${bonus.text}`}</span>}
       {ready && <span class="fav-play">{`${act} ${d.title}`}</span>}
     </button>
   );
@@ -196,7 +201,7 @@ export function FavourMini({ id, ready, onOpen, act = 'Play' }: { id: FavourId; 
 export function FavourChip({ id, usable, onOpen }: { id: FavourId; usable?: boolean; onOpen: () => void }) {
   const d = FAVOURS[id];
   return (
-    <button type="button" class={cx('favchip', usable && 'usable')} onClick={onOpen} title={d.text} aria-label={`Favour card: ${d.title}`}>
+    <button type="button" class={cx('favchip', usable && 'usable')} onClick={onOpen} title={favourText(id)} aria-label={`Favour card: ${d.title}`}>
       <CardArt class="favchip-pic" src={favourArt(id)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} eager focus={favourFocus(id)} />
       <span>{d.title}</span>
     </button>

@@ -4,7 +4,7 @@
 // may play it, the one earliest in today's line-up goes first tomorrow and the others' cards go back to their hands.
 import { describe, expect, it } from 'vitest';
 import { aiActFor, aiStep, autoplay, computersEvening } from '../src/engine/ai';
-import { FAVOURS, FRUIT, UPGRADES } from '../src/engine/data';
+import { FAVOURS, FRUIT, STANDARD_UPGRADES } from '../src/engine/data';
 import {
   activePlayer, applyAction, beginBuying, buyUpgrade, canPlayFavour, canShade, canUpgrade, emptyStock, endEvening, eveningChoice, eveningOpen,
   finishReveal, isDraftNight, newGame, playFavour, publicView, setShade,
@@ -294,7 +294,7 @@ describe('rules 19: a state saved before the change', () => {
   });
 
   it('every upgrade can still be built by a stall that has cash and room', () => {
-    for (const u of Object.keys(UPGRADES) as (keyof typeof UPGRADES)[]) {
+    for (const u of STANDARD_UPGRADES) {
       const g = opening([person(0), person(1)], 6, [1, 0]);
       expect(canUpgrade(g, 0, u)).toBeNull();
     }

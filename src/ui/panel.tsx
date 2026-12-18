@@ -3,10 +3,10 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { boxOf } from './anim';
 import { believe, planPrices } from '../engine/ai';
-import { FAVOURS, FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, acceptsStage, lookOf, stageAt, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
+import { FAVOURS, FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, UPGRADE_COLOUR, acceptsStage, lookOf, stageAt, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import {
-  canPlayFavour, canUpgrade, charmerKeep, count, crateCounts, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadeCap, shadePick, shelfSize,
-  validatePrices, type Crate, type Customer, type GameState, type Post,
+  canPlayFavour, canUpgrade, charmerKeep, count, crateCounts, favourBonus, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadeCap, shadePick, shelfSize,
+  specialtyPick, upgradesInGame, validatePrices, type Crate, type Customer, type GameState, type Post,
 } from '../engine/game';
 import { closingNote, heatwaveLine, tonightText } from '../engine/story';
 import { tagOf } from '../net/looks';
@@ -18,7 +18,7 @@ import { ART_SIZE, CardArt, UpgradeCard } from './cards';
 import { upgradeArt, upgradeFocus } from './deckArt';
 import { STAGE_LETTER, STAGE_WORD } from './ticket';
 import { diceMode, pieceMark } from './diceMode';
-import { upgradePrice, upgradeText } from './diceWords';
+import { colourName, upgradeColour, upgradePrice, upgradeText } from './diceWords';
 import { Gem } from './gem';
 import { Icon, type IconName } from './icons';
 import { FavourMini } from './phoneCards';
@@ -39,7 +39,7 @@ export function FavourRow({ s, p, phase, onCard }: { s: GameState; p: number; ph
   if (!pl.favours.length) return null;
   return (
     <div class="fav-row">
-      {pl.favours.map((id: FavourId, i) => <FavourMini id={id} ready={FAVOURS[id].when === phase && !canPlayFavour(s, p, i)} onOpen={() => onCard(i)} />)}
+      {pl.favours.map((id: FavourId, i) => <FavourMini id={id} ready={FAVOURS[id].when === phase && !canPlayFavour(s, p, i)} bonus={favourBonus(s.config, pl, id)} onOpen={() => onCard(i)} />)}
     </div>
   );
 }
@@ -376,7 +376,7 @@ export function BellNotice({ onClose }: { onClose: () => void }) {
 
 // ---------- evening ----------
 
-export const UP_ICON: Record<UpgradeId, IconName> = { barrow: 'handcart', premium: 'signboard', juicebar: 'juicer', ripening: 'sun', orderbook: 'fv_favouredTrade' };
+export const UP_ICON: Record<UpgradeId, IconName> = { barrow: 'handcart', premium: 'signboard', juicebar: 'juicer', ripening: 'sun', orderbook: 'fv_favouredTrade', coldroom: 'coolroom', specialty: 'stand' };
 export const TRAIT_ICON: Record<TraitId, IconName> = { haggler: 'scales', basket: 'crate', bargain: 'tag', charmer: 'heart', favourite: 'star', nestegg: 'egg', keeper: 'moon', earful: 'ear' };
 
 /** A small number in words, as the evening says it ("room for two"). */
@@ -384,11 +384,23 @@ const WORDS = ['none', 'one', 'two', 'three', 'four', 'five'];
 const inWords = (n: number) => WORDS[n] ?? String(n);
 
 /** The offers tonight, in the order they are laid out, the cheapest first: every upgrade the stall has not built
- *  (none when it is full). */
+ *  (none when it is full). PLAN-181: with colours, by colour (Fresh, Bulk, Specialist; the two of a colour side by
+ *  side, as the game lists them). */
 export function offersTonight(s: GameState, p: number): UpgradeId[] {
   const pl = s.players[p];
-  const offers = pl.upgradeOffer ?? (Object.keys(UPGRADES) as UpgradeId[]).filter((u) => !pl.upgrades.includes(u));
+  const all = upgradesInGame(s.config);
+  const offers = pl.upgradeOffer ?? all.filter((u) => !pl.upgrades.includes(u));
+  if (upgradeColour(all[0])) return all.filter((u) => offers.includes(u));
   return [...offers].sort((a, b) => upgradePrice(a) - upgradePrice(b));
+}
+
+/** PLAN-181: what an offer's foot says of its colour: "Fresh", or "Fresh · pairs with yours" when the stall owns the
+ *  other upgrade of that colour (its payoff line, and the favour cards' bonus lines it already has). */
+export function colourFoot(s: GameState, p: number, u: UpgradeId): string | null {
+  const c = upgradeColour(u);
+  if (!c) return null;
+  const pair = s.players[p].upgrades.some((x) => x !== u && UPGRADE_COLOUR[x] === c);
+  return pair ? `${colourName(c)} · pairs with yours` : colourName(c);
 }
 
 /** PLAN-155: under the Dice Market's grid of offers (all in sight): only the room a stall has. */
@@ -405,20 +417,23 @@ export function swipeHint(offers: UpgradeId[]): string {
  * An upgrade on offer, as a card you choose: label, picture, name, cost and the card's text. Tap it to choose it;
  * the evening's main button then builds it. `why`: the reason it cannot be built now (it is then greyed and says so).
  */
-function UpgradePick({ id, chosen, why, onPick, onOpen }: { id: UpgradeId; chosen: boolean; why: string | null; onPick?: () => void;
+function UpgradePick({ id, chosen, why, foot, onPick, onOpen }: { id: UpgradeId; chosen: boolean; why: string | null; onPick?: () => void;
+  /** PLAN-181: the offer's colour, said at its foot when it can be built (colourFoot). */
+  foot?: string | null;
   /** Opens the whole card. An offer that cannot be built is never chosen, but a tap still opens it to be read (PLAN-090). */
   onOpen?: () => void }) {
   const d = UPGRADES[id];
+  const colour = upgradeColour(id);
   return (
-    <button type="button" class={`uo uo-pick ${chosen ? 'sel' : ''}`} data-up={id} aria-pressed={chosen} disabled={why ? !onOpen : !onPick}
+    <button type="button" class={['uo uo-pick', chosen ? 'sel' : '', colour ? `col-${colour}` : ''].filter(Boolean).join(' ')} data-up={id} aria-pressed={chosen} disabled={why ? !onOpen : !onPick}
       aria-disabled={why ? 'true' : undefined} onClick={why ? onOpen : onPick}
-      aria-label={`Upgrade: ${d.title}, $${upgradePrice(d.id)}. ${upgradeText(d.id)}${why ? ` ${why}.` : ''}`}>
+      aria-label={`Upgrade: ${d.title}, $${upgradePrice(d.id)}${foot ? `, ${foot}` : ''}. ${upgradeText(d.id)}${why ? ` ${why}.` : ''}`}>
       <span class="uo-kind">Upgrade</span>
       <CardArt class="uo-pic" src={upgradeArt(id)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(id)} />
       <b class="uo-nm">{d.title}</b>
       <span class="uo-cost">{`$${upgradePrice(d.id)}`}</span>
       <span class="uo-tx">{upgradeText(d.id)}</span>
-      <span class="uo-ft">{why ?? 'Build once'}</span>
+      <span class="uo-ft">{why ?? foot ?? 'Build once'}</span>
     </button>
   );
 }
@@ -456,8 +471,10 @@ export function EveningTomorrow({ s, p }: { s: GameState; p: number }) {
  * in one line. Drawn from its state alone (no hooks, so tests can draw it). `pick`: the offer chosen to build; the
  * button that builds it is the evening's main button (EveningSheet), not a button on every card.
  */
-export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPick, onOpen }: {
-  s: GameState; p: number; onUpgrade?: (u: UpgradeId) => void; onCard: (i: number) => void;
+export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPick, onOpen, fruit = null, onFruit }: {
+  s: GameState; p: number; onUpgrade?: (u: UpgradeId, fruit?: FruitId) => void; onCard: (i: number) => void;
+  /** PLAN-181: the fruit named for a chosen Specialty Stand (null: the suggested one, `specialtyPick`). */
+  fruit?: FruitId | null; onFruit?: (f: FruitId) => void;
   /** Opens an offer's whole card (one that cannot be built now). */
   onOpen?: (u: UpgradeId) => void;
   /** Shade Cloth (rules 11): name the fruit that does not age tonight (null: none). */
@@ -491,11 +508,12 @@ export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPic
           {/* The offers as cards in a row that swipes sideways: tap one to choose it, then build it with the main button. */}
           {offers.length > 0 && (
             <div class={`uo-row ${s.config.dice ? 'uo-grid' : ''}`} role="group" aria-label="Upgrades on offer">
-              {offers.map((u) => <UpgradePick id={u} chosen={pick === u} why={canUpgrade(s, p, u)} onPick={onPick ? () => onPick(pick === u ? null : u) : undefined} onOpen={onOpen ? () => onOpen(u) : undefined} />)}
+              {offers.map((u) => <UpgradePick id={u} chosen={pick === u} why={canUpgrade(s, p, u)} foot={colourFoot(s, p, u)} onPick={onPick ? () => onPick(pick === u ? null : u) : undefined} onOpen={onOpen ? () => onOpen(u) : undefined} />)}
             </div>
           )}
+          {pick === 'specialty' && onFruit && <SpecialtyPick s={s} p={p} fruit={fruit} onFruit={onFruit} />}
           {offers.length > 0 && <p class="ev-hint">{s.config.dice ? roomHint() : swipeHint(offers)}</p>}
-          {pl.upgrades.length > 0 && <div class="owned-row">Built: {pl.upgrades.map((u) => <span class="chip"><Icon name={UP_ICON[u]} size={16} /> {UPGRADES[u].title}</span>)}</div>}
+          {pl.upgrades.length > 0 && <div class="owned-row">Built: {pl.upgrades.map((u) => <span class="chip"><Icon name={UP_ICON[u]} size={16} /> {UPGRADES[u].title}{u === 'specialty' && pl.specialty ? ` (${FRUIT[pl.specialty].plural})` : ''}</span>)}</div>}
         </section>
       )}
       {pl.trait === 'keeper' && onShade && <ShadePick s={s} p={p} onShade={onShade} />}
@@ -509,6 +527,24 @@ export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPic
       )}
       <EveningTomorrow s={s} p={p} />
     </div>
+  );
+}
+
+/** PLAN-181, the Specialty Stand: name its fruit before building it. Until you choose, the suggested fruit (the one
+ *  you hold most ripe dice of; engine specialtyPick) is named. */
+function SpecialtyPick({ s, p, fruit, onFruit }: { s: GameState; p: number; fruit: FruitId | null; onFruit: (f: FruitId) => void }) {
+  const chosen = fruit ?? specialtyPick(s, p);
+  return (
+    <section class="ev-sec ev-shade ev-specialty">
+      <p class="ev-hint">{`Name your Specialty Stand's fruit: +$1 for each die of it you sell.${fruit === null ? ` Suggested: ${FRUIT[chosen].plural.toLowerCase()}.` : ''}`}</p>
+      <div class="seg small shade-pick" role="radiogroup" aria-label="The Specialty Stand's fruit">
+        {LANES.map((f) => (
+          <button type="button" role="radio" aria-checked={chosen === f} class={chosen === f ? 'on' : ''} aria-label={FRUIT[f].plural} onClick={() => onFruit(f)}>
+            <Fruit id={f} size={20} /><small>{FRUIT[f].plural}</small>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -608,7 +644,7 @@ function eveningHolds(el: HTMLElement): Holding {
  * "Lights out without building"), or, with nothing chosen, it is "Lights out". The evening never ends by itself.
  */
 export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone }: {
-  s: GameState; p: number; onUpgrade: (u: UpgradeId) => void; onCard: (i: number) => void;
+  s: GameState; p: number; onUpgrade: (u: UpgradeId, fruit?: FruitId) => void; onCard: (i: number) => void;
   onShade?: (f: FruitId | null) => void;
   onKeep?: (pick: number) => void;
   /** Lights out: this stall's evening is over. */
@@ -616,6 +652,8 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone 
 }) {
   const key = `${s.config.seed}:${s.day}:${p}`;
   const [pick, setPick] = useState<UpgradeId | null>(() => (kept?.key === key ? kept.pick : null));
+  // PLAN-181: the Specialty Stand's fruit, once named (null: the suggested one).
+  const [fruit, setFruit] = useState<FruitId | null>(null);
   const root = useRef<HTMLDivElement>(null);
   // Only an offer that can be built now stays chosen (the cash or the offers may have changed).
   const chosen = pick && isDraftNight(s) && offersTonight(s, p).includes(pick) && canUpgrade(s, p, pick) === null ? pick : null;
@@ -646,17 +684,17 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone 
     // Where the card lies now: it travels from there to the stall once it is built (dayBeats.tsx).
     noteOffer(p, chosen, boxOf(root.current?.querySelector(`[data-up="${chosen}"]`)));
     keep(null);
-    onUpgrade(chosen);
+    onUpgrade(chosen, chosen === 'specialty' ? fruit ?? specialtyPick(s, p) : undefined);
   };
   return (
     <>
       {/* With an upgrade chosen the bar holds two buttons. It grows upward over the sheet's foot, never downward:
           the table's rows under the sheet keep their places (sheets.css, data-two). */}
       <div class="mid-panel mid-evening fm-sheet sh-evening" data-two={chosen ? '' : undefined} ref={root} onScroll={() => { keep(chosen); more(); }}>
-        <EveningPanel s={s} p={p} onCard={(i) => { keep(chosen); onCard(i); }} onShade={onShade ? (f) => { keep(chosen); onShade(f); } : undefined} onKeep={onKeep ? (i) => { keep(chosen); onKeep(i); } : undefined} pick={chosen} onPick={choose} onOpen={setOpen} />
+        <EveningPanel s={s} p={p} onCard={(i) => { keep(chosen); onCard(i); }} onShade={onShade ? (f) => { keep(chosen); onShade(f); } : undefined} onKeep={onKeep ? (i) => { keep(chosen); onKeep(i); } : undefined} pick={chosen} onPick={choose} onOpen={setOpen} fruit={fruit} onFruit={setFruit} />
         <i class="ev-more" aria-hidden="true" />
       </div>
-      <EveningBar chosen={chosen} onBuild={build} onDone={onDone} />
+      <EveningBar chosen={chosen} fruit={chosen === 'specialty' ? fruit ?? specialtyPick(s, p) : undefined} onBuild={build} onDone={onDone} />
       {intro && <MarketDayPopup s={s} p={p} offers={isDraftNight(s) ? offersTonight(s, p) : []} onDone={() => { marketDayRead(); setIntro(false); }} />}
       {open && <UpgradeOpen s={s} p={p} open={open} onClose={() => setOpen(null)} />}
     </>
@@ -666,12 +704,12 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone 
 /** The evening's one main button, in the action bar's place: "Build Order Book · $3" beside "Lights out without
  *  building" once an upgrade is chosen, otherwise "Lights out". Only the main button is a `.btn` (the browser tests
  *  press that one). The evening never ends by itself. */
-export function EveningBar({ chosen, onBuild, onDone }: { chosen: UpgradeId | null; onBuild: () => void; onDone: () => void }) {
+export function EveningBar({ chosen, fruit, onBuild, onDone }: { chosen: UpgradeId | null; fruit?: FruitId; onBuild: () => void; onDone: () => void }) {
   return (
     <div class="pp-lock ev-lock" data-two={chosen ? '' : undefined}>
       {chosen ? (
         <>
-          <button type="button" class="btn primary wide big" onClick={onBuild}>Build {UPGRADES[chosen].title} · ${upgradePrice(chosen)}</button>
+          <button type="button" class="btn primary wide big" onClick={onBuild}>Build {UPGRADES[chosen].title}{fruit ? ` (${FRUIT[fruit].plural})` : ''} · ${upgradePrice(chosen)}</button>
           <button type="button" class="ev-out" onClick={onDone}>Lights out without building</button>
         </>
       ) : <button type="button" class="btn primary wide big" onClick={onDone}>Lights out <small class="btn-sub">next day</small></button>}

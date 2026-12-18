@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { h } from 'preact';
 import { aiActFor } from '../src/engine/ai';
-import { EVENT_CARDS, MAX_UPGRADES, ORDER_CARDS, RIVALS, TOP_UP, UPGRADES, type UpgradeId } from '../src/engine/data';
+import { EVENT_CARDS, MAX_UPGRADES, ORDER_CARDS, RIVALS, STANDARD_UPGRADES, TOP_UP, UPGRADES, type UpgradeId } from '../src/engine/data';
 import { activePlayer, applyAction, beginBuying, bidOrder, buyUpgrade, emptyStock, finishReveal, newGame, publicView, type GameState } from '../src/engine/game';
 import * as A from '../src/ui/anim';
 import { toStaticHtml } from '../src/ui/cards';
@@ -346,7 +346,7 @@ describe('the evening: one main button, and what is built travels (PLAN-084)', (
     // S5 (PLAN-110): a stake put down today (and any other money of the day) is named, so the numbers add up
     expect(daySoldLine(draft, 0)).toMatch(/^Sold \$\d+ · bought \$\d+( · stake \$\d+)? · (up|down) \$\d+ today$/);
     expect(view(draft)).toContain(`<header class="ev-head"><b>Evening</b><span>${daySoldLine(draft, 0)}</span></header>`);
-    const all = Object.keys(UPGRADES) as UpgradeId[];
+    const all: UpgradeId[] = STANDARD_UPGRADES;
     expect(swipeHint(all)).toBe(`Swipe for ${UPGRADES[all[2]].title} $${UPGRADES[all[2]].cost}, ${UPGRADES[all[3]].title} $${UPGRADES[all[3]].cost} and ${UPGRADES[all[4]].title} $${UPGRADES[all[4]].cost}. A stall has room for two.`);
     expect(swipeHint(all.slice(0, 2))).toBe('A stall has room for two.');
   });

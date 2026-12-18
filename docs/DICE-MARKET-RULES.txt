@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.59.0 with the rules of PLAN-169 (Dice Market version 16; the standard game's rules
+Game version 1.60.0 with the rules of PLAN-169 (Dice Market version 17; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -43,7 +43,7 @@ at the end wins.
     $12, fifth $13, sixth $13 (Nest Egg: $3 more).
   - Day 1's buying order is drawn at random.
   - Decks: 48 customer cards, 20 lorry cards, 20 event cards, 8 standing-order cards, and a favour
-    deck of 10 (section 13). Each is shuffled.
+    deck of 12 (section 13). Each is shuffled.
   - A Dice Market game sends no match record, is not counted in the stall's records and earns no
     stamps. A game left unfinished under older rules of the mode starts again.
 
@@ -433,16 +433,29 @@ the whole market. Each plays as printed, for dice, with these Dice Market rules:
 11. UPGRADES
 ====================================================================================================
 
-  - Built on the evening of Day 3 and of Day 6 (one an evening), paid from cash. Each can be built
-    once; a stall has room for 2.
-  - In this mode: Juice Bar, Handcart, Premium Display, Ripening Room. The Order Book is out.
+  - Built in the evening, one an evening, on every evening but the last, paid from cash. Each can be
+    built once; a stall has room for 2.
+  - In this mode: Cold Room, Premium Display, Handcart, Juice Bar, Ripening Room, Specialty Stand.
+    The Order Book is out.
+  - Each upgrade has a colour: Fresh (Cold Room, Premium Display); Bulk (Handcart, Juice Bar);
+    Specialist (Ripening Room, Specialty Stand). A stall that owns both of a colour gets the payoff
+    line printed on the second (Fresh and Bulk have one).
 
-  - Juice Bar ($6): +$1 on top of your price for each Okay or Soft die a customer or guest buys from
-    you. Each night up to 2 of your dice that would spoil become juice: $2 each.
-  - Handcart ($6): Buy up to 5 dice a day. Your rack holds 10.
-  - Premium Display ($5): When you win a customer, $1 extra for the FIRST Fresh die they buy from
-    you (never from a guest). Paid on top, not part of the price compared.
-  - Ripening Room ($4): Your Green mangoes ripen in 1 night instead of 2.
+  - Cold Room ($4), Fresh: Each night up to 2 of your dice showing 3 don't drop (they stay Fresh):
+    mango first, then watermelon, apple, grape. A die the Shade Cloth already keeps is not counted
+    again.
+  - Premium Display ($5), Fresh: When you win a customer, $1 extra for the FIRST Fresh die they buy
+    from you (never from a guest). Paid on top, not part of the price compared. Payoff line, with a
+    Cold Room: for every Fresh die.
+  - Handcart ($6), Bulk: Buy up to 5 dice a day. Your rack holds 10.
+  - Juice Bar ($5), Bulk: +$1 on top of your price for each die a Bargain customer buys from you,
+    and for each Okay or Soft die anyone else (a guest included) buys. Each night up to 2 of your
+    dice that would spoil become juice: $2 each. Payoff line, with a Handcart: up to 4.
+  - Ripening Room ($4), Specialist: Your Green mangoes ripen in 1 night instead of 2.
+  - Specialty Stand ($5), Specialist: When you build it, name a fruit (a computer names the fruit it
+    holds most ripe dice of). +$1 on top of your price for each die of that fruit a customer or
+    guest buys from you.
+  - No upgrade and no favour card pays on a standing order.
 
 ====================================================================================================
 12. SHOPKEEPERS AND PERKS
@@ -455,8 +468,8 @@ the whole market. Each plays as printed, for dice, with these Dice Market rules:
   - Ah Chen, Charmer: Start with 1 favour card. Whenever you earn a favour card (a customer card
     kept, a standing order delivered in full), draw 2 and keep one; the other goes under the deck. A
     person chooses in the evening (Lights out without choosing keeps the first of Free Fruit,
-    Fridge, Priority, Gossip, Scout that was drawn); a computer keeps by that order at once, and so
-    does everyone on the last day.
+    Fridge, Priority, Taste Test, Ripe and Ready, Gossip that was drawn); a computer keeps by that
+    order at once, and so does everyone on the last day.
   - Kiki, Tip Jar: $2 for each whole customer card you fill (keep).
   - Saleh, Nest Egg: Start with $3 more. Buy first on Day 3 (a Priority card goes ahead).
   - Pak Din, Shade Cloth: Each night, name 1 fruit. Up to 2 of your ripe dice of it, the oldest
@@ -469,23 +482,32 @@ the whole market. Each plays as printed, for dice, with these Dice Market rules:
 13. FAVOUR CARDS
 ====================================================================================================
 
-  - A deck of 10: 2 each of Gossip, Free Fruit, Priority, Scout, Fridge. Favoured Trade is out of
-    this mode.
+  - A deck of 12: 2 each of Gossip, Free Fruit, Priority, Fridge, Taste Test, Ripe and Ready.
+    Favoured Trade, Scout are out of this mode.
   - Draw 1 when you keep a whole customer card, and 1 when you deliver a standing order in full.
     There is no daily limit and no hand limit.
   - When the favour deck runs out, the played cards (those not in any hand) are shuffled back in.
   - A hand is secret: the other stalls see how many cards a stall holds and that it drew one, never
     which, until a card is played.
 
-  - Gossip (evening): Look at all of tomorrow's walk-ins. Only you see them.
-  - Free Fruit (your buying turn): Take 1 die from the Wholesale Market for free. It does not count
-    toward the dice you may buy today.
-  - Priority (evening): You buy first tomorrow. If several are played, the stall earliest in today's
-    line-up goes first; the others go back.
-  - Scout (your buying turn): Look at one of today's walk-ins. Everyone sees that you played it, not
-    what you saw.
-  - Fridge (your buying turn): Every ripe die on your rack becomes one step fresher. Green dice do
-    not change.
+  - Gossip (evening, Specialist): Look at all of tomorrow's walk-ins. Only you see them. Bonus line,
+    with a Specialist upgrade: tomorrow morning you also see the walk-ins drawn for the day after
+    (the next face-up customer is drawn first and everyone sees it).
+  - Free Fruit (your buying turn, Bulk): Take 1 die from the Wholesale Market for free. It does not
+    count toward the dice you may buy today. Bonus line, with a Bulk upgrade: take 2 dice of the
+    same fruit (the second from the same place, else the freshest there is).
+  - Priority (evening, Bulk): You buy first tomorrow. If several are played, the stall earliest in
+    today's line-up goes first; the others go back. Bonus line, with a Bulk upgrade: you may also
+    buy 1 more die tomorrow.
+  - Fridge (your buying turn, Fresh): Every ripe die on your rack becomes one step fresher. Green
+    dice do not change. Bonus line, with a Fresh upgrade: tonight none of your ripe dice drop
+    either.
+  - Taste Test (your buying turn, Fresh): Today the first Fresh die each customer buys from you pays
+    $1 more. Never a guest. Bonus line, with a Fresh upgrade: every Fresh die pays the $1, not only
+    the first.
+  - Ripe and Ready (your buying turn, Specialist): Every Green mango on your rack ripens now: it
+    shows 3. Bonus line, with a Specialist upgrade: first take 1 Green mango from the market, free
+    (not one of your buys); it ripens with the rest.
 
 ====================================================================================================
 14. THE COMPUTER PLAYERS

@@ -52,7 +52,7 @@
 import { DICE_AI, DICE_LEVEL, DICE_PROFILE_IDS, aiStep, diceWish } from '../src/engine/ai';
 import { FAVOURS, FRUITS, ORDER_LEAD, type FavourId, type FruitId } from '../src/engine/data';
 import {
-  activePlayer, beginBuying, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, cashStars, starsOf, vpOf, winners,
+  activePlayer, beginBuying, saleExtras, buyCost, buyLimit, cardPrice, count, diceRules, finishReveal, fruitPriceMax, fruitPricingOn, maxAsk, newGame, placedBy, ranking, rowCustomer, shelfSize, cashStars, starsOf, vpOf, winners,
   type DiceOverrides, type DiceProfile, type GameConfig, type GameState, type Level,
 } from '../src/engine/game';
 
@@ -313,9 +313,9 @@ function play(o: Options, g: number, t: Tally) {
         t.premium += card.premium ?? 0;
         t.sales++;
         t.diceSold += win.count;
-        t.paid += card.paid + card.juice + (card.premium ?? 0);
+        t.paid += card.paid + saleExtras(card);
         t.costSold += cost;
-        if (card.paid + card.juice + (card.premium ?? 0) < cost - 1e-9) t.lossSales++;
+        if (card.paid + saleExtras(card) < cost - 1e-9) t.lossSales++;
         if (card.paid <= diceRules(cfg).minAsk) t.dollarSales++;
       }
       const keys = dayKeys(s);
