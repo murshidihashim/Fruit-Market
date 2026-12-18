@@ -1,6 +1,6 @@
 {
   "id": "PLAN-183",
-  "title": "Dice Market How to play: bring the Learn pages (built 15-16 December, never merged) up to date with release 1.62 and into the game (proposal)",
+  "title": "Dice Market How to play: bring the Learn pages (built 15-16 December, never merged) up to date with release 1.62 and into the game",
   "problem": "Owner, 2026-12-18: \"no, theres a more updated one, which refers to how cards shows up in game as well\", then \"Plan the update\". The seven Learn pages that show the game being played with its real cards (REP-193 on branch claude/dice-how-to-play-redesign, built on release 1.48.0) were never merged. The game still opens the owner's one-page sheet (PLAN-154). Since 1.48.0 fourteen releases changed the Dice Market: no stars (1.53), grape and the 3-day watermelon (1.54), the mode's own lorry loads and customer prices (1.55), an event deck of 40 (1.56), upgrades every evening (1.57), new customer and lorry cards (1.58), perks (1.59), illustrated pictures (1.60), printed cards a tap away (1.61) and upgrades and favour cards in three colours (1.62). The branch's pages still teach stars, blueberries, upgrades only after a Market Day and the old prices. Its records also use numbers that main has since given to other work (PLAN-161, DEC-169, REP-188 to REP-193). Separately, the first-game tips on main still say \"fill a whole card and you win its stars\", and the \"Offer your dice\" tip never shows in a Dice game (the coach only shows on secret steps, and the Dice Offer step is open).",
   "scope": [
     "Port the Learn code only (DiceLearn.tsx, diceLearn.ts, diceLearn.css, tests/dice-learn.test.ts, scripts/learn-shots.cjs, the How to play tabs) onto main 1.62.0; leave the branch's records behind and record this work as PLAN-183",
@@ -24,59 +24,70 @@
     {
       "id": "T1",
       "text": "The Learn pages, Quick ref, Full rules and Practice ported onto main; npm run verify",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "Code ported onto main 1.62.0 (commit 0e9902c8 on branch claude/learn-pages-update-1797612105); lint, typecheck, palette check and 2,137 unit tests pass; build passes (also inside verify:full, T5)."
     },
     {
       "id": "T2",
       "text": "tests/dice-learn.test.ts rewritten for today's engine: the example's lorry, buys, offers, the rush at every price the page allows, the standing order and the evening match what the engine does",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "tests/dice-learn.test.ts, 17 tests: seed 4 gives a Watermelon Lorry (7 at 3 stalls), three watermelons bought at $2 leave $4, the offers and the rush match the engine at every price the page allows, the Day 3 standing order (3 apples, ceiling $11, stake $3, due Day 5) and its pay, the night."
     },
     {
       "id": "T3",
       "text": "No page, tab or tip mentions stars or blueberries; every number on the pages is read from the game's settings (test)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "tests/dice-learn.test.ts \"no stars, no blueberries\": DiceLearn.tsx, diceLearn.ts, the Quick ref and every first-game tip have neither word; the buying tip says \"fill a whole card and you get a favour card\". tests/dice-day.test.ts: the \"Offer your dice\" tip shows on the person's Offer turn, not for a computer, never online."
     },
     {
       "id": "T4",
       "text": "Phone pictures at 390 x 844 and 360 x 640: page 1 fits one screen, nothing is wider than the screen, no page errors (scripts/learn-shots.cjs)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "node scripts/learn-shots.cjs (8 pages): page 1 0px down at 390 x 844; 0px across on every page at 390 x 844 and 360 x 640; no page errors. Pictures in REP-216."
     },
     {
       "id": "T5",
       "text": "Browser suite npm run verify:full, with Home to Learn to the tabs and back in scripts/e2e-dice.cjs",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "npm run verify:full on commit 0e9902c8: records, palette, lint, types, 2,137 unit tests, build, then the browser suite (E2E OK): dice home PASS (Home, How to play through Learn to the tabs and back, set-up, Continue, Classic), dice evening PASS, solo game, performance budget, online matches with price leaks 0, quick match of 4 OK."
     },
     {
       "id": "T6",
       "text": "The owner reads the pages on a phone",
       "result": "NOT RUN",
-      "evidence": ""
+      "evidence": "Waiting for the owner to read the pages (artifact \"PLAN-183 built: Learn pages\", or the preview after merging)."
     }
   ],
   "approval": {
-    "status": "proposed",
-    "evidence": "",
-    "date": ""
+    "status": "approved",
+    "evidence": "Owner, 2026-12-19: \"Approve as recommended\" (after REP-215 and its artifact: 1 Learn first, the owner's sheet's words as the Quick ref; 2 a page 8 for evenings; 3 the two first-game tip faults fixed in the same work). Building approved; publishing not yet asked.",
+    "date": "2026-12-19"
   },
-  "delivery": "not started",
-  "build": "Plan only, on branch claude/learn-pages-update-1797612105 (on main 1.62.0)",
+  "delivery": "implemented",
+  "build": "Branch claude/learn-pages-update-1797612105 (on main 1.62.0), commit 0e9902c8; not merged, not released",
   "reports": [
-    "REP-215"
+    "REP-215",
+    "REP-216"
   ],
   "decisions": [
     "DEC-191"
   ],
   "changes": {
-    "added": [],
-    "changed": [],
-    "fixed": [],
+    "added": [
+      "Dice Market How to play: eight Learn pages that show a real Day 1 with the game's own cards, dice and trays, then tabs Quick ref, Full rules and Practice; page 8 Evenings shows the upgrades in their colours and the favour cards"
+    ],
+    "changed": [
+      "Dice Market How to play opens on the Learn pages; the owner's one-page sheet is the Quick ref tab, which a game's menu opens"
+    ],
+    "fixed": [
+      "Dice Market first-game tips: the buying tip promised stars; it now says a whole card gives a favour card",
+      "Dice Market first-game tips: the \"Offer your dice\" tip never showed; it now shows on your Offer turn"
+    ],
     "removed": []
   },
-  "playerNotes": [],
+  "playerNotes": [
+    "New How to play for the Dice Market: eight short pages that walk through a real first day with the real cards, then a Quick ref you can open from any game's menu",
+    "First-game tips fixed: the buying tip no longer mentions stars, and the Offer tip now appears"
+  ],
   "release": "unreleased"
 }
