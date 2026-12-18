@@ -33,8 +33,8 @@
     {
       "id": "T4",
       "text": "Browser tests (verify:full) in CI",
-      "result": "NOT RUN",
-      "evidence": "pull request CI"
+      "result": "PASS",
+      "evidence": "PR #73 CI checks (verify:full, with scripts/e2e-dice-evening.cjs) success; Deploy LIVE game run 50240281722 success incl. smoke test"
     },
     {
       "id": "T5",

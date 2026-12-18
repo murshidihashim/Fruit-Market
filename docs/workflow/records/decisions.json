@@ -6732,6 +6732,10 @@
     {
       "at": "2026-12-18 13:45",
       "text": "PLAN-178 (DEC-186) implemented on branch claude/fix-evening-upgrades: in a Dice Market evening the chosen upgrade's Build button lay under your rack (live since 1.57.0 every evening); the bar now grows below the rack. New browser test scripts/e2e-dice-evening.cjs. REP-209."
+    },
+    {
+      "at": "2026-12-18 14:37",
+      "text": "Publishing approved for PLAN-178 (DEC-186). Owner, 2026-12-18 14:28: \"push live\". Release 1.58.1 published: PR #73 merged as 8e0c2af after CI (verify:full, with the new Dice evening test) passed, Deploy LIVE game run 50240281722 success (verify, deploy, smoke test), tagged v1.58.1."
     }
   ]
 }
