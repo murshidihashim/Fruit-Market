@@ -54,7 +54,7 @@
   },
   "delivery": "implemented",
   "release": "1.63.0",
-  "build": "branch claude/dice-orders-day3-day5",
+  "build": "main a259653 (PR #83), release 1.63.0, tag v1.63.0",
   "reports": [
     "REP-215",
     "REP-216"

@@ -1,0 +1,80 @@
+{
+  "id": "PLAN-185",
+  "title": "The owner's UX review in the Dice Market (Fruit_Market_UX.pdf): offer, price, rush, buying, evening, bid, delivery and results screens",
+  "problem": "The owner's mobile design review of 1.62.0 (30 frames, P0 to P3): a picked die sat beside an active Done button; one price across several customers read as income; the rack was not told apart from an order's tray; a lost sale named only the perk; demand, stock and ageing had to be pieced together; the results miscounted the dice sold.",
+  "scope": [
+    "Offer step: Cancel and Place with <customer> for a picked die; Offer nothing asked once with Back to my rack; Done offering · N; who places now and who follows",
+    "Price step: only offered fruits on the price book; the contest under it per fruit (limits, eligible dice, possible receipts, rival dice, places, refusals); Lock prices says up to $X if sold",
+    "Rush: your sales and why each die came back, naming the stall and the reason",
+    "Buying, evening, morning: demand words at the market, what purchases and tonight do to the rack",
+    "Bid and delivery words; Build and favour Play buttons; guest price wording; results finish line; dice-sold count fixed",
+    "Set-up line under Start game; the guide's Who gets the sale? and Who keeps the card?",
+    "tests/dice-plan185.test.ts; scripts/ux-shots.ts (phone pictures)"
+  ],
+  "exclusions": [
+    "Any rule, balance or legal-move change",
+    "Frame 29 (a practice placement) and the P3 motion retiming",
+    "Publishing the live game"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "New tests for the contest, order words, rush reasons, demand words, rack words, dice sold and finish",
+      "result": "PASS",
+      "evidence": "tests/dice-plan185.test.ts, 7 tests, 2026-12-19 03:24"
+    },
+    {
+      "id": "T2",
+      "text": "npm run verify",
+      "result": "NOT RUN",
+      "evidence": "Before the merge"
+    },
+    {
+      "id": "T3",
+      "text": "Phone pictures of the changed screens at 390 x 844, no page errors",
+      "result": "PASS",
+      "evidence": "scripts/ux-shots.ts and a set-up picture, 2026-12-19 03:00 to 03:15"
+    },
+    {
+      "id": "T4",
+      "text": "CI verify:full on main and the preview copy updated",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T5",
+      "text": "The owner plays on the preview copy",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-19 02:29, with Fruit_Market_UX.pdf: \"incorporate ux feedback this version with the ux change to staging\"; scope answer \"Everything\". For the preview copy (staging) only; publishing to the live game not approved.",
+    "date": "2026-12-19"
+  },
+  "delivery": "implemented",
+  "release": "unreleased",
+  "build": "branch claude/dice-ux-review",
+  "reports": [
+    "REP-217"
+  ],
+  "decisions": [
+    "DEC-193"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: the price contest under the price book; your sales and why dice came back after the rush; purchase and tonight notes on the rack; the finish line on the results; the guide's quick reference"
+    ],
+    "changed": [
+      "Dice Market: the Offer step's buttons (Cancel, Place with, Offer nothing, Done offering · N); bid, delivery, Build and Play words; demand words at the market; guest price wording"
+    ],
+    "fixed": [
+      "Dice Market results: dice sold counted from the dice really sold"
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market screens say more: what you picked and where it can go, what each price could earn and who won't buy, why a die came back from the rush, and what tonight does to your rack"
+  ]
+}
