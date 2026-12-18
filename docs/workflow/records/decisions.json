@@ -4696,6 +4696,31 @@
       "reports": [
         "REP-211"
       ]
+    },
+    {
+      "id": "DEC-189",
+      "title": "Printed cards in the Dice Market (PLAN-181)",
+      "question": "How do the redesigned printed cards and the customers' printed cards come into the live game?",
+      "choice": "In a Dice Market the event, favour and shopkeeper cards are drawn as pictures of the redesigned printed cards, with their words kept for a screen reader. A customer's or guest's poster card opens a picture of its printed card over the table, with today's order under it (an event can change what it pays). Where the card's tap already does something, a small Card button on its picture opens it.",
+      "rationale": "Owner, 20:56: \"push the new events, favour and shopkeeper on the live game, make every customer cards clickable so players can click and view the actual physical card\". Pictures of the print show exactly the physical card; the game's own words stay for a screen reader.",
+      "impact": {
+        "player": "The Dice Market's events, favours and shopkeepers look as printed; every face-up customer card can be opened as its printed card.",
+        "technical": "public/art-ticket/print (112 webp, 5.3 MB, loaded only when shown), src/ui/printedCards.tsx, cards.tsx, dicePoster.tsx, Popovers.tsx, Setup.tsx, tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 20:56: \"push the new events, favour and shopkeeper on the live game, make every customer cards clickable so players can click and view the actual physical card\". Taken as approval to build and publish.",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-181",
+      "reviewTrigger": "Owner finds a printed card hard to read on a phone, or the Card button in the way.",
+      "reports": [
+        "REP-212"
+      ]
     }
   ],
   "history": [
@@ -6786,6 +6811,14 @@
     {
       "at": "2026-12-18 20:05",
       "text": "PLAN-180 (DEC-188) implemented on branch claude/illustrated-art: 112 Illustrated Edition paintings from Fruit_Market_A4.pdf replace the flat drawings of customers, guests (now their own), events, shopkeepers (and their faces) and five favours. REP-211."
+    },
+    {
+      "at": "2026-12-18 20:50",
+      "text": "Release 1.60.0 published (PLAN-180, DEC-188), on the owner's request of 19:51 (\"incorporate the new designs into the live version\"): PR #76 merged as 08f18d4 after CI (verify:full) passed; Deploy LIVE game run 50298164987 success (verify, deploy, smoke test), tagged v1.60.0."
+    },
+    {
+      "at": "2026-12-18 21:23",
+      "text": "PLAN-181 (DEC-189) implemented on branch claude/printed-cards-dice: in a Dice Market the event, favour and shopkeeper cards are the redesigned printed cards, and every face-up customer or guest card opens its printed card (Card button where the tap does something else). REP-212."
     }
   ]
 }

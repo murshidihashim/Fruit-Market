@@ -152,7 +152,7 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
           return (
             <div class={cx('sb-dcard', o === 0 && 'on', !near && 'far')} aria-hidden={o !== 0}
               style={{ transform: `translateX(calc(${o * 100}% + ${o * 10}px + ${dx}px)) scale(${o === 0 ? 1 : 0.86})`, zIndex: 10 - Math.abs(o), transition: drag ? 'none' : undefined }}>
-              <StallSign avatar={r.avatar} selected={chosen === undefined ? o === 0 && !taken[r.avatar] : r.avatar === chosen} takenBy={taken[r.avatar]} eager={near} perkText={perkText} />
+              <StallSign avatar={r.avatar} selected={chosen === undefined ? o === 0 && !taken[r.avatar] : r.avatar === chosen} takenBy={taken[r.avatar]} eager={near} perkText={perkText} printed={dice} />
             </div>
           );
         })}
@@ -182,7 +182,7 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
       )}
       {zoom && (
         <CardPop title={shown.name} wide onClose={() => setZoom(false)}>
-          <StallSign avatar={shown.avatar} takenBy={taken[shown.avatar]} eager perkText={perkText} />
+          <StallSign avatar={shown.avatar} takenBy={taken[shown.avatar]} eager perkText={perkText} printed={dice} />
         </CardPop>
       )}
     </section>

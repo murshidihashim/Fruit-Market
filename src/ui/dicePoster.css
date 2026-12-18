@@ -99,3 +99,14 @@ button.dp-card:focus-visible { outline: 3px solid var(--x-mustard); outline-offs
 
 /* a die as a small flat shape (what a rival bought) */
 .dp-pick { flex: none; display: block; overflow: visible; }
+
+/* PLAN-181: a poster card opens its printed card (printedCards.tsx). A card whose own tap does something else carries a
+   small Card button at the top right of its picture (a 40 px target round a 26 px mark). */
+.dp-col { position: relative; }
+.dp-see {
+  all: unset; position: absolute; z-index: 2; top: 37px; right: 6px; box-sizing: border-box; width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--x-ink); color: var(--x-paper); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.dp-see::before { content: ''; position: absolute; inset: -7px; }
+.dp-see:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: 2px; }
+@container dpcol (max-width: 84px) { .dp-see { top: 35px; right: 4px; width: 22px; height: 22px; } .dp-see svg { width: 12px; height: 12px; } }
