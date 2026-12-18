@@ -37,8 +37,8 @@
     {
       "id": "T4",
       "text": "Browser tests (verify:full) in CI",
-      "result": "NOT RUN",
-      "evidence": "pull request CI"
+      "result": "PASS",
+      "evidence": "PR #76 CI checks (verify:full) success; Deploy LIVE game run 50298164987 success incl. smoke test"
     }
   ],
   "approval": {

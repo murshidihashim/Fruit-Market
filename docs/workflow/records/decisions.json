@@ -6786,6 +6786,10 @@
     {
       "at": "2026-12-18 20:05",
       "text": "PLAN-180 (DEC-188) implemented on branch claude/illustrated-art: 112 Illustrated Edition paintings from Fruit_Market_A4.pdf replace the flat drawings of customers, guests (now their own), events, shopkeepers (and their faces) and five favours. REP-211."
+    },
+    {
+      "at": "2026-12-18 20:50",
+      "text": "Release 1.60.0 published (PLAN-180, DEC-188), on the owner's request of 19:51 (\"incorporate the new designs into the live version\"): PR #76 merged as 08f18d4 after CI (verify:full) passed; Deploy LIVE game run 50298164987 success (verify, deploy, smoke test), tagged v1.60.0."
     }
   ]
 }
