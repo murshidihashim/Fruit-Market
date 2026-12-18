@@ -205,6 +205,58 @@
 .cd-ly-n.on { background: var(--x-paper); color: var(--x-ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--x-ink); }
 .cd-ly .cd-ly-e { height: calc(var(--u) * 7); }
 .cd-ly-e[class*='ln-'] { background: var(--lane); }
+/* ---------- PLAN-176: the Dice Market lorry card (a delivery manifest): a quiet green label and number, the name on
+   one line in a box of one height, a framed table of the dice that arrive, the die each fruit arrives at, and the Seconds
+   Lorry's band. The same card in the app (this table's row boxed, the others dimmed) and in the printed deck. ---------- */
+.cd-dl { --dl-green: color-mix(in oklab, var(--x-green) 78%, var(--x-ink)); --dl-line: color-mix(in srgb, var(--x-ink) 22%, transparent);
+  padding: calc(var(--u) * 12) calc(var(--u) * 13) 0; }
+.cd-dl-top { flex: none; display: flex; justify-content: space-between; align-items: center; font: 800 calc(var(--u) * 8.5) / 1 var(--f-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--dl-green); }
+.cd-dl-top > span { display: flex; align-items: center; gap: calc(var(--u) * 5); }
+.cd-dl-top b { font-weight: 800; font-size: calc(var(--u) * 8); letter-spacing: 0.08em; color: var(--x-slate); }
+.cd-dl-mark { display: block; width: calc(var(--u) * 17); height: calc(var(--u) * 13); fill: currentColor; }
+.cd-dl-rule { flex: none; display: block; height: calc(var(--u) * 3.5); margin: calc(var(--u) * 5) 0 calc(var(--u) * 7); background: var(--x-green); }
+.cd-dl-name { flex: none; height: calc(var(--u) * 29); display: flex; align-items: center; white-space: nowrap; font: 400 calc(var(--u) * var(--ts, 25)) / 1 var(--f-display); }
+.cd-dl-t { flex: none; display: grid; grid-template-columns: calc(var(--u) * 36) repeat(4, minmax(0, 1fr)); margin-top: calc(var(--u) * 8); box-shadow: 0 0 0 calc(var(--u) * 2) var(--x-ink); text-align: center; }
+.cd-dl-t > span { display: grid; place-items: center; }
+.cd-dl-sh { height: calc(var(--u) * 37); align-content: end; padding-bottom: calc(var(--u) * 5); background: var(--x-ink); color: var(--x-paper); border-bottom: calc(var(--u) * 2.5) solid var(--x-ink); font: 800 calc(var(--u) * 6.5) / 1.05 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; }
+.cd-dl-sh b { display: block; margin-bottom: calc(var(--u) * 2); font: 400 calc(var(--u) * 9) / 1 var(--f-display); letter-spacing: 0; }
+.cd-dl-fh { height: calc(var(--u) * 37); background: var(--lane); border-bottom: calc(var(--u) * 2.5) solid var(--x-ink); border-left: calc(var(--u) * 1.5) solid var(--x-paper); }
+.cd-dl-fh b { width: calc(var(--u) * 28); height: calc(var(--u) * 28); border-radius: 50%; display: grid; place-items: center; background: var(--x-paper); }
+.cd-dl-fh .x-fruit { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+.cd-dl-s, .cd-dl-n { height: calc(var(--u) * 29); border-top: calc(var(--u) * 1) solid var(--dl-line); }
+.cd-dl-t > .cd-dl-s:nth-child(6), .cd-dl-t > .cd-dl-s:nth-child(6) ~ :nth-child(-n + 10) { border-top: 0; }
+.cd-dl-s { background: var(--x-kraft); border-right: calc(var(--u) * 2) solid var(--x-ink); font: 400 calc(var(--u) * 15) / 1 var(--f-display); }
+.cd-dl-s.alt { background: color-mix(in oklab, var(--x-ink) 12%, var(--x-kraft)); }
+.cd-dl-n { background: color-mix(in oklab, var(--lane) 13%, var(--x-paper)); border-left: calc(var(--u) * 1.5) solid var(--x-paper); font: 400 calc(var(--u) * 21) / 1 var(--f-display); }
+.cd-dl-n.alt { background: color-mix(in oklab, var(--lane) 24%, var(--x-paper)); }
+.cd-dl-s + .cd-dl-n { border-left: 0; }
+/* a fruit the lorry does not bring: the 0 stays, at half strength */
+.cd-dl-n.nil { color: color-mix(in srgb, var(--x-ink) 50%, transparent); font-size: calc(var(--u) * 14); }
+/* the app: this table's row boxed in ink, the others dimmed but readable */
+.cd-dl-hl .cd-dl-s:not(.on), .cd-dl-hl .cd-dl-n:not(.on) { opacity: 0.4; }
+.cd-dl-s.on, .cd-dl-n.on { box-shadow: inset 0 calc(var(--u) * 2.5) 0 var(--x-ink), inset 0 calc(var(--u) * -2.5) 0 var(--x-ink); }
+.cd-dl-n.on.end { box-shadow: inset 0 calc(var(--u) * 2.5) 0 var(--x-ink), inset 0 calc(var(--u) * -2.5) 0 var(--x-ink), inset calc(var(--u) * -2.5) 0 0 var(--x-ink); }
+.cd-dl-s.on { background: var(--x-ink); color: var(--x-mustard); }
+.cd-dl-n.on { background: color-mix(in oklab, var(--lane) 30%, var(--x-paper)); border-left-color: color-mix(in srgb, var(--x-ink) 35%, var(--x-paper)); font-size: calc(var(--u) * 24); }
+.cd-dl-n.on.nil { font-size: calc(var(--u) * 16); }
+.cd-dl-s.on + .cd-dl-n { border-left: 0; }
+/* where each fruit's die starts, under its column */
+.cd-dl-arr { flex: none; display: grid; grid-template-columns: calc(var(--u) * 36) repeat(4, minmax(0, 1fr)); align-items: center; margin-top: calc(var(--u) * 7); }
+.cd-dl-k { color: var(--x-slate); font: 800 calc(var(--u) * 6.5) / 1.15 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase; }
+.cd-dl-a { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2.5); font: 800 calc(var(--u) * 8) / 1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+.cd-dl-a i, .cd-dl-alert i { display: grid; place-items: center; width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: calc(var(--u) * 3.5); border: calc(var(--u) * 1.5) solid var(--x-ink); background: var(--x-paper); font: 400 calc(var(--u) * 9.5) / 1 var(--f-display); letter-spacing: 0; }
+.cd-dl-a.st-unripe i { background: var(--x-green); border-color: var(--dl-green); color: var(--x-paper); }
+.cd-dl-a.st-okay i { background: var(--x-mustard); }
+/* the Seconds Lorry's exception, where the eye lands after the table */
+.cd-dl-alert { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 6); padding: calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * 4) calc(var(--u) * 11); background: var(--x-mustard); box-shadow: inset calc(var(--u) * 4) 0 0 var(--x-ink); font: 800 calc(var(--u) * 9) / 1.15 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+.cd-dl-alert i { flex: none; width: calc(var(--u) * 18); height: calc(var(--u) * 18); font-size: calc(var(--u) * 11); }
+.cd-dl-alert small { display: block; margin-top: calc(var(--u) * 2); font: 600 calc(var(--u) * 7.5) / 1.2 var(--f-label); letter-spacing: 0.01em; text-transform: none; }
+/* its back: the deck's pattern, a paper band with the mark */
+.cd-dlb .cd-band { gap: calc(var(--u) * 7); padding: calc(var(--u) * 18) calc(var(--u) * 18) calc(var(--u) * 15); }
+.cd-dlb .cd-dl-rule { align-self: stretch; margin: 0; }
+.cd-dlb-mark { display: block; width: calc(var(--u) * 46); height: calc(var(--u) * 34); margin-top: calc(var(--u) * 2); fill: var(--x-green); }
+.cd-dlb-wd { font: 400 calc(var(--u) * 34) / 0.95 var(--f-display); }
+.cd-dlb-sub { font: 800 calc(var(--u) * 7.5) / 1 var(--f-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--x-slate); }
 /* a shopkeeper's stall sheet: its name and a swatch of its pattern */
 .cd-pat { display: flex; align-items: center; gap: calc(var(--u) * 5); }
 .cd-sw { flex: none; display: block; width: calc(var(--u) * 16); height: calc(var(--u) * 10); background-color: var(--x-paper); box-shadow: 0 0 0 calc(var(--u) * 1.5) var(--x-ink); }

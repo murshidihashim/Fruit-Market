@@ -3,6 +3,7 @@
 Updated 2026-12-17 23:30 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE: PLAN-176 (DEC-184; REP-207), implemented, not released, 2026-12-18 12:12.** Owner's brief: Dice Market lorry cards as delivery manifests; "push this live with the new customer and lorry card design". `DiceLorryCard`, `DiceLorryBack`, the print script and `print/dice`. Same branch as PLAN-175.
 - **ACTIVE: PLAN-175 (DEC-183; REP-206), implemented, not released, 2026-12-18 11:55.** Owner: "okay" to Bad Harvest halving the number printed on the lorry card (lorry card redesign review). `DICE_RULES.harvestOnCard`, `DICE_BEFORE_175`, Dice version 15, protocol 11. Branch `claude/dice-bad-harvest-printed` (on 1.57.0). **Next:** owner plays; publishing on the owner's word (would be 1.58.0).
 - **LIVE: release 1.57.0 (PLAN-174; DEC-182; REP-205), published 2026-12-18 07:52** (main 33d2c07, PR #70, Deploy LIVE game success, tag v1.57.0). Owner: "push this live and update the tracker". Smoke test PASS. **Next:** owner plays (NOT RUN).
 - **Released in 1.57.0: PLAN-174, implemented 2026-12-18 07:00.** Owner: upgrades from Day 1, every evening (Dice Market; one an evening, two a stall). `DICE_RULES.dailyUpgrades`, `DICE_BEFORE_174`, Dice version 14, protocol 10. Branch `claude/dice-daily-upgrades`. **Next:** owner plays; publishing on the owner's word (would be 1.57.0).

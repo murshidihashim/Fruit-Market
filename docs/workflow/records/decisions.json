@@ -4571,6 +4571,31 @@
       "reports": [
         "REP-206"
       ]
+    },
+    {
+      "id": "DEC-184",
+      "title": "Dice Market lorry cards as delivery manifests (PLAN-176)",
+      "question": "How should the Dice Market's lorry cards look, in the app and in print?",
+      "choice": "The canvas design: a quiet green label and number, the name on one line, a framed table of the dice that arrive under the fruit icons, a 'Delivers at' row, the Seconds Lorry's Okay band; one template (DiceLorryCard) for the morning table and the printed deck; the green pattern back with a paper band.",
+      "rationale": "Owner's brief (18 Dec 2026): players find their row, read four numbers and unload in seconds. The owner set the numbers to the lorry supply tweak (the dice that arrive) and the strip to the tracker's 'Delivers at'.",
+      "impact": {
+        "player": "Lorry cards are easier to read; the printed deck and the app show the same numbers.",
+        "technical": "src/ui/cards.tsx (DiceLorryCard, DiceLorryBack, lorryArrival, lorryNo), src/ui/cards.css, src/ui/game/panels/DiceMorning.tsx, src/ui/diceMorning.css, scripts/print-dice-lorries.ts, print/dice, tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner's brief, 2026-12-18 11:02 (\"Redesign the existing 20 Lorry cards ... as wholesale delivery manifests\"), mockups on the canvas \"Fruit Market · Lorry card redesign\"; owner 11:25: \"numbers need to follow the latest tweak for the lorry supply\"; 11:34: \"update so that it matches the latest tweak for the 2 open stuffs\"; 12:05: \"push this live with the new customer and lorry card design\".",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-176",
+      "reviewTrigger": "Owner's play; a printed test sheet.",
+      "reports": [
+        "REP-207"
+      ]
     }
   ],
   "history": [
@@ -6637,6 +6662,10 @@
     {
       "at": "2026-12-18 11:55",
       "text": "PLAN-175 (DEC-183) implemented on branch claude/dice-bad-harvest-printed: Dice Market Bad Harvest halves the dice the lorry card shows. Not published. REP-206."
+    },
+    {
+      "at": "2026-12-18 12:12",
+      "text": "PLAN-176 (DEC-184) implemented on branch claude/dice-bad-harvest-printed: Dice Market lorry cards as delivery manifests, in the app and the printed deck. Not published. REP-207."
     }
   ]
 }

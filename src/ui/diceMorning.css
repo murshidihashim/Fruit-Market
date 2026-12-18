@@ -35,9 +35,8 @@
 .dm-none b { font: 400 1.05rem/1.1 var(--f-display); text-transform: uppercase; }
 .dm-none span { font: 600 0.75rem/1.3 var(--tk-txt); }
 
-/* this table's row on the lorry card: boxed (cards.css .on), the other rows dimmed */
-.dm .cd-ly-l, .dm .cd-ly-n { transition: opacity 400ms ease, background-color 400ms ease, color 400ms ease, box-shadow 400ms ease; }
-.dm.dm-hl .cd-ly-l:not(.on), .dm.dm-hl .cd-ly-n:not(.on) { opacity: 0.3; }
+/* this table's row on the lorry card: boxed, the other rows dimmed (cards.css .cd-dl-hl, PLAN-176) */
+.dm .cd-dl-s, .dm .cd-dl-n { transition: opacity 400ms ease, background-color 400ms ease, color 400ms ease, box-shadow 400ms ease; }
 
 /* the morning's lines under the cards */
 .dm-notes-at { width: min(100% - 24px, 380px); }
@@ -54,6 +53,6 @@
   .dm-piles { margin-bottom: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dm .cd-ly-l, .dm .cd-ly-n { transition: none; }
+  .dm .cd-dl-s, .dm .cd-dl-n { transition: none; }
   .dm:not(.dm-dealing) .dm-notes-at { animation: none; }
 }

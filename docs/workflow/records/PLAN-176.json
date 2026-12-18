@@ -1,0 +1,80 @@
+{
+  "id": "PLAN-176",
+  "title": "Dice Market lorry cards as delivery manifests: one template for the app and the printed deck",
+  "problem": "The Dice Market's lorry cards put the table lower when a name ran to two lines, the solid colour columns competed with the numbers, the printed card showed the card's own load while the app showed the dice that arrive, and nothing said at what die and freshness each fruit arrives.",
+  "scope": [
+    "cards.tsx DiceLorryCard and DiceLorryBack (cards.css .cd-dl, .cd-dlb): a green label and the card's number, the name on one line in a box of one height, a framed table of the dice that arrive at 2 to 6 stalls (tinted fruit columns, alternate rows, a kraft stall column, zeros at half strength), a 'Delivers at' row (each fruit's starting die and freshness word from the engine), the Seconds Lorry's Okay band; this table's row boxed and the others dimmed in a game",
+    "The Dice Market morning table draws DiceLorryCard (DiceMorning.tsx, diceMorning.css)",
+    "scripts/print-dice-lorries.ts and print/dice/Dice_Market_Lorry_Cards_A4.pdf: the 20 cards and the back, nine to an A4 sheet, backs mirrored",
+    "tests/dice-plan176.test.ts; tests/plan158.test.ts reads the new component"
+  ],
+  "exclusions": [
+    "The standard game's lorry card (LorryCard) and its print kit",
+    "Lorry loads and every rule (the numbers come from lorryLoadOf)",
+    "The deck back of the other decks",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Every card: the dice that arrive at 2 to 6 stalls, the lanes' order, numbered 1 to 20, no 'by stalls' heading",
+      "result": "PASS",
+      "evidence": "tests/dice-plan176.test.ts"
+    },
+    {
+      "id": "T2",
+      "text": "Arrival die and freshness from the engine (3/4/6 Fresh, mango 5 Green; Seconds Lorry 2 Okay and its band)",
+      "result": "PASS",
+      "evidence": "tests/dice-plan176.test.ts"
+    },
+    {
+      "id": "T3",
+      "text": "In a game only this table's row is boxed; none on the printed card; the back shows no number",
+      "result": "PASS",
+      "evidence": "tests/dice-plan176.test.ts; scripts/dm-shots.ts on the Day 2 morning (Seconds Lorry, 3 stalls): 5 boxed cells, 0 errors"
+    },
+    {
+      "id": "T4",
+      "text": "Printed deck: 6 A4 pages, fonts and pictures loaded, nothing past its box",
+      "result": "PASS",
+      "evidence": "scripts/print-dice-lorries.ts through print-render.ts checks"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify",
+      "result": "NOT RUN",
+      "evidence": "see REP-207"
+    },
+    {
+      "id": "T6",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner's brief, 2026-12-18 11:02 (\"Redesign the existing 20 Lorry cards ... as wholesale delivery manifests\"), mockups on the canvas \"Fruit Market · Lorry card redesign\"; owner 11:25: \"numbers need to follow the latest tweak for the lorry supply\"; 11:34: \"update so that it matches the latest tweak for the 2 open stuffs\"; 12:05: \"push this live with the new customer and lorry card design\".",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-bad-harvest-printed (on release 1.57.0, after PLAN-175)",
+  "reports": [
+    "REP-207"
+  ],
+  "decisions": [
+    "DEC-184"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market lorry card design (delivery manifest) and its printed deck"
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: new lorry cards, easier to read: your table size's row is boxed, and each fruit shows the die it arrives on"
+  ],
+  "release": "unreleased"
+}

@@ -22,7 +22,7 @@ import {
   MAX_STALLS, MAX_UPGRADES, MIN_STALLS, ORDER_BOOK_BONUS, ORDER_LEAD, PREF_INFO, RIVALS, TRAITS, UPGRADES, acceptsStage, lookOf, orderQty,
   prefOf,
   type EventCard, type FarmerCard, type FavourDef, type FavourId, type FruitId, type OrderCard as OrderDef, type Pref, type Stalls,
-  type TraitId, type UpgradeId,
+  type TraitId, type UpgradeId, type Stage, FARMER_CARDS, STAGE_WORD, deliveryPos, trackLength,
 } from '../engine/data';
 import { LANES } from './boardModel';
 import { fitTitle } from './cardType';
@@ -352,6 +352,82 @@ export function LorryCard({ card, stalls, count, class: cls }: { card: FarmerCar
         {LANES.map((f) => <span class={`cd-ly-e ${laneClass(f)}`} />)}
       </div>
       {notes.length > 0 && <footer class="cd-ft">{notes.map((t) => <span>{t}</span>)}</footer>}
+    </article>
+  );
+}
+
+/** PLAN-176: the die a lorry's fruit arrives on and its freshness word: a Green mango on its far Green space, the Seconds
+ *  Lorry's ripe fruit on its freshest Okay space, every other fruit on its first Fresh space (the engine's deliveryPos). */
+export function lorryArrival(card: Pick<FarmerCard, 'unripe' | 'okay'>, f: FruitId): { die: number; stage: Stage } {
+  if (card.unripe === f) return { die: trackLength(f, true), stage: 'unripe' };
+  return { die: deliveryPos(card, f) + 1, stage: card.okay ? 'okay' : 'fresh' };
+}
+
+/** PLAN-176: a lorry card's number in the deck, 1 to 20, in the order of FARMER_CARDS (the same names in every mode). */
+export const lorryNo = (card: Pick<FarmerCard, 'name'>): number | undefined => {
+  const i = FARMER_CARDS.findIndex((c) => c.name === card.name);
+  return i < 0 ? undefined : i + 1;
+};
+
+/**
+ * PLAN-176: the Dice Market's lorry card, one template for the app and the printed deck (owner's brief, 18 Dec 2026: a
+ * delivery manifest). A quiet green label and the card's number, the name on one line in a box of one height (so the
+ * table is in the same place on every card), the table of dice that arrive at 2 to 6 stalls under the fruit icons, the
+ * die and freshness each fruit arrives at, and the Seconds Lorry's Okay band. `count`: the dice that arrive (the
+ * engine's lorryLoadOf; the card's own load when left out). `stalls`: this table's size, whose row is boxed and the
+ * others dimmed (leave it out for the printed card). `no`: the card's number in the deck.
+ */
+export function DiceLorryCard({ card, count, stalls, no, class: cls }: {
+  card: FarmerCard; count?: (n: Stalls, f: FruitId) => number; stalls?: number; no?: number; class?: string;
+}) {
+  const on = stalls === undefined ? undefined : lorryRow(stalls);
+  const at = (n: Stalls, f: FruitId) => (count ? count(n, f) : card.table[n][f]);
+  const row = (n: Stalls) => LANES.map((f) => piecesOf(at(n, f), f).toLowerCase()).join(', ');
+  const said = on ? `With ${on} stalls: ${row(on)}` : SIZES.map((n) => `${n} stalls: ${row(n)}`).join('. ');
+  const arrive = LANES.map((f) => ({ f, ...lorryArrival(card, f) }));
+  const note = arrive.map((a) => `${FRUIT[a.f].plural} arrive ${STAGE_WORD[a.stage]}, showing ${a.die}`).join('. ');
+  const ripe = arrive.find((a) => a.stage !== 'unripe');
+  return (
+    <article class={cx('cd', 'cd-dl', on !== undefined && 'cd-dl-hl', cls)} role="img" aria-label={`Lorry card ${card.name}. ${said}. ${note}.`}>
+      <div class="cd-dl-top" aria-hidden="true">
+        <span><svg class="cd-dl-mark" viewBox="0 0 48 42"><path d="M2 11h27v22H2zM31 17h9l6 8v8H31z" /><circle cx="11" cy="35" r="6" /><circle cx="37" cy="35" r="6" /></svg>Lorry</span>
+        {no !== undefined && <b>{`No ${two(no)}`}</b>}
+      </div>
+      <i class="cd-dl-rule" aria-hidden="true" />
+      <strong class="cd-dl-name" style={titleSize(card.name, TITLE_BOX, 25, ONE_LINE_MIN)} aria-hidden="true">{card.name}</strong>
+      <div class="cd-dl-t" aria-hidden="true">
+        <span class="cd-dl-sh"><b>{`${MIN_STALLS}–${MAX_STALLS}`}</b>Stalls</span>
+        {LANES.map((f) => <span class={`cd-dl-fh ${laneClass(f)}`}><b><FruitSvg id={f} size={20} alt="" /></b></span>)}
+        {SIZES.map((n, i) => [
+          <span class={cx('cd-dl-s', i % 2 === 1 && 'alt', n === on && 'on')}>{n}</span>,
+          ...LANES.map((f, j) => <span class={cx('cd-dl-n', laneClass(f), i % 2 === 1 && 'alt', n === on && 'on', j === LANES.length - 1 && 'end', !at(n, f) && 'nil')}>{at(n, f)}</span>),
+        ])}
+      </div>
+      <div class="cd-dl-arr" aria-hidden="true">
+        <span class="cd-dl-k">Delivers<br />at</span>
+        {arrive.map((a) => <span class={`cd-dl-a st-${a.stage}`}><i>{a.die}</i>{STAGE_WORD[a.stage]}</span>)}
+      </div>
+      {card.okay && ripe && (
+        <div class="cd-dl-alert" aria-hidden="true">
+          <i>{ripe.die}</i>
+          <span>{`Other fruit arrives ${STAGE_WORD.okay}`}<small>{`Set them to ${ripe.die}. ${card.unripe ? `${FRUIT[card.unripe].plural} still arrive ${STAGE_WORD.unripe}.` : ''}`}</small></span>
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** PLAN-176: the back of every Dice Market lorry card: the deck's green lorry pattern and a paper band. Shows no load. */
+export function DiceLorryBack({ class: cls }: { class?: string }) {
+  return (
+    <article class={cx('cd-bk', 'cd-bk-lorry', 'cd-dlb', cls)} role="img" aria-label="Lorry card, face down" style={{ backgroundImage: `url(${tileArt('lorry')})` }}>
+      <div class="cd-band">
+        <span class="cd-sm">Fruit Market</span>
+        <i class="cd-dl-rule" />
+        <svg class="cd-dlb-mark" viewBox="0 0 48 42" aria-hidden="true"><path d="M2 11h27v22H2zM31 17h9l6 8v8H31z" /><circle cx="11" cy="35" r="6" /><circle cx="37" cy="35" r="6" /></svg>
+        <span class="cd-dlb-wd">Lorry</span>
+        <span class="cd-dlb-sub">Wholesale delivery</span>
+      </div>
     </article>
   );
 }

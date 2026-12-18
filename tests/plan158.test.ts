@@ -36,7 +36,7 @@ describe('PLAN-158: a Dice Market lorry card shows what really arrives', () => {
   });
   it('the morning table passes the count to every lorry card it draws', () => {
     const src = readFileSync('src/ui/game/panels/DiceMorning.tsx', 'utf8');
-    expect((src.match(/<LorryCard /g) ?? []).length).toBe((src.match(/count=\{lorryCount\(s, /g) ?? []).length);
+    expect((src.match(/<DiceLorryCard /g) ?? []).length).toBe((src.match(/count=\{lorryCount\(s, /g) ?? []).length);
   });
   it('the morning note says "1 mango", not "1 mangoes"', () => {
     expect(readFileSync('src/ui/game/panels/MorningCard.tsx', 'utf8')).toContain("load[f] === 1 ? FRUIT[f].name : FRUIT[f].plural");

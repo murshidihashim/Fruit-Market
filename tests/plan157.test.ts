@@ -85,7 +85,7 @@ describe('PLAN-157: on the game screen', () => {
   });
   it('the cards are the print kit\'s own, at their real shape', () => {
     const src = readFileSync('src/ui/game/panels/DiceMorning.tsx', 'utf8');
-    for (const x of ['<Gazette', '<LorryCard', '<DeckBack deck="event"']) expect(src).toContain(x);
+    for (const x of ['<Gazette', '<DiceLorryCard', '<DeckBack deck="event"']) expect(src).toContain(x);
     expect(readFileSync('src/ui/diceMorning.css', 'utf8')).toContain('aspect-ratio: 252 / 352');
   });
 });
