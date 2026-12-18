@@ -4671,6 +4671,31 @@
       "reports": [
         "REP-210"
       ]
+    },
+    {
+      "id": "DEC-188",
+      "title": "Illustrated Edition pictures in the game (PLAN-180)",
+      "question": "How do the print's new paintings come into the live game?",
+      "choice": "Each painting is taken from the print as it lies on its card and saved as a webp file in public/art-ticket, replacing the flat drawing of that card in both editions. Guests get their own painting. Cards without a painting keep their drawings.",
+      "rationale": "Owner, 19:51: \"incorporate the new designs into the live version\". The print's card layouts are the app's own, so only the pictures change.",
+      "impact": {
+        "player": "Every customer, guest, event, shopkeeper and favour card is painted.",
+        "technical": "public/art-ticket (112 webp in, 102 SVG out, 4.8 MB folder), src/ui/deckArt.ts, src/ui/cards.tsx (ART_SIZE), tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 19:51: \"incorporate the new designs into the live version\", with the print Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.59.0, 42 pages). Taken as approval to build and publish.",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-180",
+      "reviewTrigger": "Owner sees a card whose picture is cut badly in a small frame.",
+      "reports": [
+        "REP-211"
+      ]
     }
   ],
   "history": [
@@ -6757,6 +6782,10 @@
     {
       "at": "2026-12-18 13:45",
       "text": "PLAN-178 (DEC-186) implemented on branch claude/fix-evening-upgrades: in a Dice Market evening the chosen upgrade's Build button lay under your rack (live since 1.57.0 every evening); the bar now grows below the rack. New browser test scripts/e2e-dice-evening.cjs. REP-209."
+    },
+    {
+      "at": "2026-12-18 20:05",
+      "text": "PLAN-180 (DEC-188) implemented on branch claude/illustrated-art: 112 Illustrated Edition paintings from Fruit_Market_A4.pdf replace the flat drawings of customers, guests (now their own), events, shopkeepers (and their faces) and five favours. REP-211."
     }
   ]
 }

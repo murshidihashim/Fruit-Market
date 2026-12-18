@@ -24,8 +24,8 @@ import { CustomerWide, EventTicket, FavourChip, FavourMini, LorryTicket, OrderTi
 import { Ticket, TicketBack, dotsNeed } from '../src/ui/ticket';
 
 // The card system (PLAN-083, the rules 18 card set): the cards are drawn to the approved designs
-// (docs/studio/review-18/mockups) from the game's data. The pictures are SVG files in public/art-ticket; the owner's
-// earlier illustrations stay in public/art.
+// (docs/studio/review-18/mockups) from the game's data. The pictures are files in public/art-ticket (PLAN-180: the
+// Illustrated Edition paintings as webp, the rest SVG drawings); the owner's earlier illustrations stay in public/art.
 const file = (url: string | null) => (url ? `public/${url.slice(url.search(/art(-ticket)?\//))}` : '');
 // The props are checked against the component's own (NoInfer), so a literal such as 'stripes' keeps its type.
 const html = <P extends object>(c: FunctionComponent<P>, props: NoInfer<P>) => toStaticHtml(h(c, props));
@@ -60,15 +60,16 @@ describe('card picture files (PLAN-083)', () => {
     // 48 customers (36 + the Dice Market's 12), 10 guests, 40 events and Calm Day, 8 scenes and 8 faces, 8 clients, 6 favours,
     // 5 upgrades, 6 tiles
     expect(used).toHaveLength(48 + 10 + 40 + 1 + 16 + 8 + 6 + 5 + 6);
-    expect(file(customerArt('John'))).toBe('public/art-ticket/customers/john.svg');
+    expect(file(customerArt('John'))).toBe('public/art-ticket/customers/john.webp');
     expect(file(customerArt('Pie Factory'))).toBe('public/art-ticket/orders/pie-factory.svg');
     expect([...ART_COMING]).toEqual([]); // every card of the set is drawn
   });
 
-  it('each character and card has its own picture; a guest borrows its event\'s', () => {
-    const own = used.filter(([what]) => !what.startsWith('guest ')).map(([, url]) => url);
+  it('each character and card has its own picture, guests too (PLAN-180)', () => {
+    const own = used.map(([, url]) => url);
     expect(new Set(own).size).toBe(own.length);
-    for (const g of GUESTS) expect(guestArt(g.name), g.name).toBe(eventArt(GUEST_EVENT[g.name]));
+    for (const g of GUESTS) expect(guestArt(g.name), g.name).toMatch(/\/guests\/[a-z-]+\.webp$/);
+    for (const g of GUESTS) expect(GUEST_EVENT[g.name], g.name).toBeTruthy();
   });
 
   it('the art folder holds no picture that nothing uses', () => {
@@ -77,8 +78,9 @@ describe('card picture files (PLAN-083)', () => {
     expect(onDisk).toEqual([...new Set(used.map(([, url]) => file(url)))].sort());
   });
 
-  it('the pictures are SVG files loaded as images; only the small shopkeeper faces are webp', () => {
-    for (const [what, url] of used) expect(url, what).toMatch(what.startsWith('shopkeeper face') ? /avatars\/[a-z]+\.webp$/ : /\.svg$/);
+  it('the Illustrated Edition paintings are webp; standing orders, upgrades, Favoured Trade and deck backs stay SVG (PLAN-180)', () => {
+    const drawn = (what: string) => /^(standing-order client|upgrade|back tile) /.test(what) || what === 'favour favouredTrade';
+    for (const [what, url] of used) expect(url, what).toMatch(drawn(what) ? /\.svg$/ : /\.webp$/);
   });
 
   it('the owner\'s earlier illustrations are kept in public/art', () => {
@@ -102,8 +104,13 @@ describe('card picture files (PLAN-083)', () => {
       expect(y, what).toBeGreaterThanOrEqual(0);
       expect(y, what).toBeLessThanOrEqual(100);
     }
-    // A customer's head is drawn in the middle of the picture.
-    for (const c of DICE_CUSTOMER_CARDS) expect(customerFocus(c.name)[0], c.name).toBe(50);
+    // PLAN-180: every painted customer has its own point, on the face (in the middle third across, the upper half down).
+    for (const c of DICE_CUSTOMER_CARDS) {
+      const [x, y] = customerFocus(c.name);
+      expect(x, c.name).toBeGreaterThanOrEqual(30);
+      expect(x, c.name).toBeLessThanOrEqual(60);
+      expect(y, c.name).toBeLessThanOrEqual(50);
+    }
   });
 
   it('missing art says so and never borrows a picture', () => {

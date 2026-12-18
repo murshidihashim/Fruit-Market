@@ -280,7 +280,7 @@ describe('Dice Market 2.0: the words of the mode', () => {
 
   it('each of the mode\'s own 12 customers has a face, a title and a number', () => {
     for (const c of DICE_EXTRA_CUSTOMERS) {
-      expect(customerArt(c.name)).toMatch(new RegExp(`art-ticket/customers/${c.name.toLowerCase()}\\.svg$`));
+      expect(customerArt(c.name)).toMatch(new RegExp(`art-ticket/customers/${c.name.toLowerCase()}\\.webp$`));
       expect(customerNumber(c.name)).toBeGreaterThan(36);
     }
     expect(customerNumber('John')).toBe(1);

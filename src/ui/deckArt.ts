@@ -1,7 +1,9 @@
-// The card pictures (PLAN-083, rules 18 card set): flat drawings in public/art-ticket, one SVG file each, which the
-// browser loads as an image when a picture is first shown (nothing is bundled into the code or put into the page).
-// Sources and their generators are in docs/studio/art-drafts/cards-18. The small square shopkeeper faces (avatars/)
-// are the earlier webp files. Keys are the hidden code keys (data.ts); the names players see come from the game data,
+// The card pictures, one file each in public/art-ticket, which the browser loads as an image when a picture is first
+// shown (nothing is bundled into the code or put into the page). PLAN-180: the customers, guests, events, shopkeepers
+// and the Dice Market's five favours are the owner's Illustrated Edition paintings (webp, taken from the print
+// Fruit_Market_A4.pdf, Dice Market 1.59.0); the small square shopkeeper faces (avatars/) are cut from those
+// shopkeeper paintings. Standing-order clients, upgrades, Favoured Trade and the deck backs keep the flat SVG drawings
+// of PLAN-083 (sources in docs/studio/art-drafts/cards-18). Keys are the hidden code keys (data.ts); the names players see come from the game data,
 // never from the art.
 import { ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, ORDER_CARDS, RIVALS, type FavourId, type UpgradeId } from '../engine/data';
 
@@ -10,7 +12,7 @@ const BASE = `${import.meta.env.BASE_URL ?? './'}art-ticket/`;
 /** Shopkeeper art files, in RIVALS order (Rosa, Uncle Benny, Ah Chen, Saleh, Raj, Kiki, Pak Din, Farah). */
 const SHOP_FILES = ['rosa', 'benny', 'chen', 'saleh', 'raj', 'kiran', 'pakdin', 'farah'] as const;
 
-/** Guests have no portrait of their own: they borrow their event's scene, which shows them. */
+/** The event each guest comes with (PLAN-180: a guest now has its own painting; this says which event brings it). */
 export const GUEST_EVENT: Record<string, string> = {
   Influencer: 'mangoCraze', 'Gym Club': 'superfood', 'Hotel Chef': 'hotel', 'Wedding Caterer': 'kenduri', Bakery: 'bakeOff',
   // PLAN-173: the Dice Market's five further guests, each in its own event's picture.
@@ -33,7 +35,7 @@ const EVENT_IDS = new Set<string>(ALL_EVENT_CARDS.map((e) => e.id).filter((id) =
 
 /** A customer's card picture, or a standing-order client's; null for anyone without one (guests, the walk-in). */
 export function customerArt(key: string): string | null {
-  return CUSTOMER_KEYS.has(key) ? `${BASE}customers/${slug(key)}.svg` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
+  return CUSTOMER_KEYS.has(key) ? `${BASE}customers/${slug(key)}.webp` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
 }
 
 /** A shopkeeper's art file key ('rosa', 'benny', ...) by avatar, or null for anyone else. */
@@ -45,7 +47,7 @@ export function shopFile(avatar: string): string | null {
 /** A shopkeeper at their stall (the shopkeeper card's picture). */
 export function shopScene(avatar: string): string | null {
   const f = shopFile(avatar);
-  return f ? `${BASE}scenes/${f}.svg` : null;
+  return f ? `${BASE}scenes/${f}.webp` : null;
 }
 
 /** A shopkeeper's small square face (best for small sizes). */
@@ -55,25 +57,24 @@ export function shopBadge(avatar: string): string | null {
 }
 
 /** The picture on the morning's "Calm Day" card (a day with no event; not a card in the deck). */
-export const CALM_ART = `${BASE}events/calm.svg`;
+export const CALM_ART = `${BASE}events/calm.webp`;
 
 /** An event card's picture. */
 export function eventArt(id: string): string | null {
-  return EVENT_IDS.has(id) ? `${BASE}events/${id}.svg` : null;
+  return EVENT_IDS.has(id) ? `${BASE}events/${id}.webp` : null;
 }
 
-/** A guest's picture: its event's scene (see GUEST_EVENT). */
+/** A guest's own picture (PLAN-180; it used to borrow its event's scene). */
 export function guestArt(name: string): string | null {
-  const ev = GUEST_EVENT[name];
-  return ev ? eventArt(ev) : null;
+  return name in GUEST_EVENT ? `${BASE}guests/${slug(name)}.webp` : null;
 }
 
 const FAVOUR_FILES: Record<FavourId, string> = {
   gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', favouredTrade: 'favoured-trade', fridge: 'fridge',
 };
-/** A favour card's picture. */
+/** A favour card's picture: a painting for the Dice Market's five (PLAN-180); Favoured Trade keeps its drawing. */
 export function favourArt(id: FavourId): string {
-  return `${BASE}favours/${FAVOUR_FILES[id]}.svg`;
+  return `${BASE}favours/${FAVOUR_FILES[id]}.${id === 'favouredTrade' ? 'svg' : 'webp'}`;
 }
 
 const UPGRADE_FILES: Record<UpgradeId, string> = {
@@ -101,35 +102,44 @@ export function tileArt(deck: DeckId): string {
 // rush card and the small portraits.
 
 export type Focus = readonly [x: number, y: number];
-/** All 36 customers are drawn to one pattern: the head is a circle centred half way across and 49% to 51% of the way
- *  down (measured in the files). The point is set a little above the eyes, so a flat frame keeps the hat or the hair. */
-const CUSTOMER_FOCUS: Focus = [50, 40];
-/** The eight shopkeepers are drawn to the same pattern under their awning. A shopkeeper card keeps the awning and the
- *  face (as on the approved card), so its frame is cut from the top. */
-const SHOP_FOCUS: Focus = [50, 12];
+/** PLAN-180: where each painting's subject is (the face, a little above the eyes), read off a 10% grid. The paintings
+ *  are about twice as wide as tall; a narrower frame is cut round this point. */
+const CUSTOMER_FOCUS: Record<string, Focus> = {
+  ahmad: [40, 32], aiman: [42, 30], aisyah: [45, 30], anna: [52, 30], bala: [42, 35], ben: [50, 45], chong: [33, 28],
+  daniel: [47, 35], dayang: [43, 40], devi: [52, 40], esther: [42, 30], faizal: [55, 35], farid: [43, 35],
+  fatimah: [47, 35], gopal: [53, 32], grace: [50, 35], hadi: [42, 35], hafiz: [52, 35], hana: [55, 35],
+  'hock-seng': [48, 28], 'hui-min': [43, 30], ismail: [42, 30], 'jia-wen': [48, 35], john: [42, 40], joyce: [48, 30],
+  kamal: [48, 30], kenji: [45, 28], kumar: [43, 35], lakshmi: [43, 32], leela: [43, 32], lina: [48, 35],
+  marcus: [55, 35], 'mei-ling': [45, 35], mira: [47, 32], nurul: [47, 32], osman: [44, 32], priya: [37, 38],
+  'rara-jenab': [40, 30], ravi: [53, 35], rizal: [55, 35], robert: [50, 35], sarah: [33, 38], siti: [53, 32],
+  tan: [52, 35], vijay: [48, 40], 'wei-jie': [48, 38], yuki: [37, 35], zul: [48, 45],
+};
+/** Each shopkeeper's face in their painting (by art file; some paintings show a second person). */
+const SHOP_FOCUS: Record<string, Focus> = {
+  rosa: [42, 38], benny: [47, 35], chen: [33, 35], saleh: [50, 32], raj: [30, 38], kiran: [29, 40], pakdin: [35, 40], farah: [27, 40],
+};
 const ORDER_FOCUS: Record<string, Focus> = {
   'airline-caterer': [44, 60], 'beach-resort': [50, 62], 'cider-press': [52, 52], 'company-picnic': [58, 52],
   'pie-factory': [46, 58], 'royal-banquet': [50, 60], 'school-canteen': [50, 52], 'smoothie-stand': [58, 55],
 };
 const EVENT_FOCUS: Record<string, Focus> = {
-  calm: [56, 42], festival: [50, 62], superfood: [38, 42], mangoCraze: [50, 42], hotel: [48, 55], heatwave: [50, 30],
-  blight: [50, 46], glut: [50, 40], goodHarvest: [46, 48], badHarvest: [52, 48], priceHike: [52, 45], priceControls: [50, 38],
-  inspector: [48, 40], strike: [50, 55], touristBus: [50, 52], monsoon: [50, 42], durian: [42, 45], kenduri: [50, 48],
-  mangoWindfall: [48, 48], pasarMalam: [55, 50], bakeOff: [55, 55],
-  // PLAN-173
-  juiceStall: [50, 45], grapeSale: [60, 45], grapeShortage: [50, 50], grapeSupermarket: [50, 45],
-  melonClearance: [50, 50], picnicCancelled: [48, 58], poorMelonHarvest: [52, 55], melonFreight: [38, 50],
-  pieStall: [50, 50], appleSale: [58, 48], appleImports: [50, 50], appleFreight: [50, 48],
-  hotelDessert: [50, 50], mangoSale: [60, 42], mangoSlump: [42, 48], mangoExport: [50, 50],
-  quietMarket: [45, 55], wholesaleSale: [50, 55], resortPlatter: [52, 50], restaurantOrder: [55, 50],
+  calm: [55, 45], festival: [55, 40], superfood: [50, 40], mangoCraze: [35, 40], hotel: [50, 45], heatwave: [50, 45],
+  blight: [40, 45], glut: [55, 40], goodHarvest: [35, 45], badHarvest: [55, 40], priceHike: [25, 45], priceControls: [40, 40],
+  inspector: [50, 40], strike: [50, 45], touristBus: [65, 45], monsoon: [30, 45], durian: [50, 40], kenduri: [45, 40],
+  mangoWindfall: [80, 35], pasarMalam: [45, 40], bakeOff: [35, 40],
+  juiceStall: [45, 40], grapeSale: [55, 45], grapeShortage: [50, 50], grapeSupermarket: [30, 45],
+  melonClearance: [40, 45], picnicCancelled: [30, 45], poorMelonHarvest: [20, 40], melonFreight: [45, 45],
+  pieStall: [35, 40], appleSale: [50, 45], appleImports: [45, 40], appleFreight: [50, 40],
+  hotelDessert: [45, 45], mangoSale: [30, 40], mangoSlump: [25, 40], mangoExport: [65, 40],
+  quietMarket: [30, 40], wholesaleSale: [50, 45], resortPlatter: [35, 40], restaurantOrder: [40, 35],
 };
-/** Where each guest stands in the event picture it borrows. */
+/** Each guest's face in its own painting. */
 const GUEST_FOCUS: Record<string, Focus> = {
-  Influencer: [74, 45], 'Gym Club': [36, 42], 'Hotel Chef': [30, 52], 'Wedding Caterer': [50, 50], Bakery: [68, 52],
-  'Juice Stall': [72, 42], 'Pie Stall': [27, 42], 'Pastry Chef': [73, 42], 'Resort Chef': [32, 42], Restaurant: [75, 44],
+  Influencer: [35, 35], 'Gym Club': [55, 35], 'Hotel Chef': [55, 35], 'Wedding Caterer': [50, 40], Bakery: [35, 35],
+  'Juice Stall': [40, 35], 'Pie Stall': [45, 35], 'Pastry Chef': [45, 35], 'Resort Chef': [45, 35], Restaurant: [50, 35],
 };
 const FAVOUR_FOCUS: Record<FavourId, Focus> = {
-  gossip: [22, 50], freeFruit: [55, 48], priority: [15, 50], scout: [14, 48], favouredTrade: [26, 50], fridge: [50, 58],
+  gossip: [45, 40], freeFruit: [50, 45], priority: [35, 45], scout: [30, 40], favouredTrade: [26, 50], fridge: [30, 40],
 };
 const UPGRADE_FOCUS: Record<UpgradeId, Focus> = {
   juicebar: [50, 72], barrow: [48, 45], premium: [50, 42], ripening: [50, 55], orderbook: [55, 50],
@@ -137,9 +147,9 @@ const UPGRADE_FOCUS: Record<UpgradeId, Focus> = {
 
 /** A customer's or standing-order client's focus point. */
 export function customerFocus(key: string): Focus {
-  return ORDER_KEYS.has(key) ? ORDER_FOCUS[slug(key)] ?? [50, 50] : CUSTOMER_FOCUS;
+  return ORDER_KEYS.has(key) ? ORDER_FOCUS[slug(key)] ?? [50, 50] : CUSTOMER_FOCUS[slug(key)] ?? [50, 40];
 }
-export const shopFocus = (_avatar: string): Focus => SHOP_FOCUS;
+export const shopFocus = (avatar: string): Focus => SHOP_FOCUS[shopFile(avatar) ?? ''] ?? [50, 40];
 export const eventFocus = (id: string): Focus => EVENT_FOCUS[id] ?? [50, 50];
 export const guestFocus = (name: string): Focus => GUEST_FOCUS[name] ?? [50, 50];
 export const favourFocus = (id: FavourId): Focus => FAVOUR_FOCUS[id];
