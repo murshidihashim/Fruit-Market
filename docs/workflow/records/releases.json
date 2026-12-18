@@ -1309,14 +1309,17 @@
     },
     {
       "version": "1.61.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-181"
       ],
       "notes": [
         "Dice Market: event, favour and shopkeeper cards now look like the new printed cards",
         "Dice Market: tap any customer or guest to see its printed card (a small Card button on the picture while buying or placing dice)"
-      ]
+      ],
+      "date": "2026-12-18",
+      "commit": "8fcba9e",
+      "tagged": true
     }
   ]
 }

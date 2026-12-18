@@ -6819,6 +6819,10 @@
     {
       "at": "2026-12-18 21:23",
       "text": "PLAN-181 (DEC-189) implemented on branch claude/printed-cards-dice: in a Dice Market the event, favour and shopkeeper cards are the redesigned printed cards, and every face-up customer or guest card opens its printed card (Card button where the tap does something else). REP-212."
+    },
+    {
+      "at": "2026-12-18 22:22",
+      "text": "Release 1.61.0 published (PLAN-181, DEC-189), on the owner's request of 20:56 (\"push the new events, favour and shopkeeper on the live game ...\"): PR #78 merged as 8fcba9e after CI (verify:full) passed; Deploy LIVE game run 50313439461 success (verify, deploy, smoke test), tagged v1.61.0. Live site serves the printed cards (art-ticket/print checked in a browser)."
     }
   ]
 }
