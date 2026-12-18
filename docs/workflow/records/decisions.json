@@ -4546,6 +4546,31 @@
       "reports": [
         "REP-205"
       ]
+    },
+    {
+      "id": "DEC-183",
+      "title": "Dice Market Bad Harvest halves the dice the lorry card shows (PLAN-175)",
+      "question": "Should Bad Harvest halve the number printed on the lorry card, or the card's own load before the extra die?",
+      "choice": "Half the dice the card shows, round up, after the extra grape, watermelon and apple, as the events that halve one fruit do. Dice Market only. DICE_VERSION 15, PROTOCOL_VERSION 11.",
+      "rationale": "The lorry cards show the dice that arrive, and Bad Harvest's card says \"half the load on its card\". Players halve the number they can see; the game now does the same. Simulation (REP-206): the economy does not move.",
+      "impact": {
+        "player": "On a Bad Harvest day the lorry brings 1 fewer grape, watermelon or apple on about 4 in 10 counts; mangoes unchanged. Dice games in progress are set aside; older phones cannot join a Dice room.",
+        "technical": "src/engine/game.ts (harvestOnCard, lorryLoadOf, DICE_BEFORE_175, DICE_VERSION), src/net/protocol.ts, scripts/dice-rules-text.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 11:43: \"okay\", in answer to \"Want me to make Bad Harvest halve the printed number?\" (lorry card redesign review, after \"numbers need to follow the latest tweak for the lorry supply\").",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-175",
+      "reviewTrigger": "Owner's play; the lorry card redesign, which prints the same numbers.",
+      "reports": [
+        "REP-206"
+      ]
     }
   ],
   "history": [
@@ -6608,6 +6633,10 @@
     {
       "at": "2026-12-18 07:52",
       "text": "Release 1.57.0 published (PLAN-174; DEC-182): PR #70 merged as 33d2c07, Deploy LIVE game run success (verify, deploy, smoke test), tagged v1.57.0."
+    },
+    {
+      "at": "2026-12-18 11:55",
+      "text": "PLAN-175 (DEC-183) implemented on branch claude/dice-bad-harvest-printed: Dice Market Bad Harvest halves the dice the lorry card shows. Not published. REP-206."
     }
   ]
 }

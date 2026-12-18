@@ -32,7 +32,7 @@ export function DiceHowTo() {
       <h3 class="ht-h3">Buy</h3>
       <p>In buying order, each stall buys up to {R.buy} dice. {R.marketCarry ? 'What a die costs, Fresh / Okay / Soft:' : 'What a die costs (only the Seconds Lorry brings Okay dice):'}</p>
       <ul>{LANES.map((f) => <li>{R.marketCarry ? cost(f) : costToday(f)}</li>)}</ul>
-      <p>Each lorry brings the load on its card, and one more die of each fruit it carries except mango. {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} {diceStartWords()} From Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
+      <p>Each lorry brings the dice shown on its card for your table size (on a Bad Harvest, half that number, round up). {R.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} {diceStartWords()} From Day 2 a stall with less than ${R.topUp} is topped up to ${R.topUp}.</p>
       <h3 class="ht-h3">Customers</h3>
       <p>{diceCrowdWords()} A card marked 3+ takes Fresh dice only, 2+ takes Fresh or Okay, 1+ takes any die. The price on a card is for <b>each</b> die. No customer wants a mango on Day 1 or 2.</p>
       {R.walkInsDown && <p>Walk-ins are <b>face down</b> while the stalls buy: a card's back shows only which fruits it wants, not how many or the price. They are turned face up when buying ends.</p>}
