@@ -123,16 +123,46 @@ export function diceCount(s: GameState, p: number): string {
   return `${word(all)}: ${vpOf(s, p) - orders} from customers, ${ordersCounted(s) ? `${orders} from orders, ` : ''}${cashStars(s, p)} from $${cash} ($${cashLeft(s, p)} left over)`;
 }
 
-/** Dice Market 2.0: a stall's game in a few numbers, from the days' rush results. */
+/** Dice Market 2.0: a stall's game in a few numbers, from the days' rush results. PLAN-185 (the audit's 25 against 24):
+ *  under the pooled rule several stalls sell to one customer, so a stall's dice sold are the dice it really sold there
+ *  (`sales`), whoever keeps the card; an offer it sold nothing from is lost; a card it sold to but did not keep whole
+ *  is a part order. (Before PLAN-150 one stall sold to each customer, the one `winner`.) */
 export function diceGameNumbers(s: GameState, p: number): { cards: number; part: number; dice: number; lost: number } {
   const days = (s.history ?? []).map((d) => d.rush ?? []);
   let cards = 0, part = 0, dice = 0, lost = 0;
   for (const day of days) for (const c of day) {
     const mine = c.offers.find((o) => o.player === p);
     if (!mine) continue;
-    if (c.winner === p) { dice += mine.count; if (c.complete) cards++; else part++; } else lost++;
+    const sold = c.sales ? c.sales.find((x) => x.player === p)?.dice.length ?? 0 : c.winner === p ? mine.count : 0;
+    if (!sold) { lost++; continue; }
+    dice += sold;
+    if (c.winner === p && c.complete) cards++; else part++;
   }
   return { cards, part, dice, lost };
+}
+
+/** PLAN-185 (UX review 24): the end of a Dice game for the stall on this phone: the winner and the margin, and the day
+ *  the lead last changed hands with that day's best sales. Null for a shared phone or a game without days. */
+export function diceFinish(s: GameState, me: number): { head: string; turn: string; best: string[] } | null {
+  const hist = s.history ?? [];
+  if (!hist.length) return null;
+  const order = ranking(s);
+  const top = order[0];
+  const second = order[1];
+  const margin = second === undefined ? 0 : s.players[top].cash - s.players[second].cash;
+  const name = (p: number) => (p === me ? 'You' : s.players[p]?.name ?? 'A stall');
+  const head = margin === 0 ? 'A shared win on cash' : `${name(top)} ${top === me ? 'win' : 'wins'} by $${margin}`;
+  // the last day the leader at the close of the day changed
+  let lead = -1, day = 0;
+  for (const h of hist) {
+    const best = h.cash.indexOf(Math.max(...h.cash));
+    if (best !== lead) { lead = best; day = h.day; }
+  }
+  const h = hist.find((x) => x.day === day);
+  const sales = (h?.rush ?? []).flatMap((r) => (r.sales ?? []).filter((x) => x.player === top).map((x) => ({ name: lookOf(r.name).title, cash: x.paid + x.juice + x.premium + (x.stand ?? 0) + (x.taste ?? 0) })));
+  const total = sales.reduce((a, x) => a + x.cash, 0);
+  const turn = day <= 1 ? `${name(top)} led from Day 1.` : `${name(top)} took the lead for good on Day ${day}${total ? ` with $${total} in sales` : ''}.`;
+  return { head, turn, best: sales.sort((a, b) => b.cash - a.cash).slice(0, 3).map((x) => `${x.name} · $${x.cash}`) };
 }
 
 /** Dice Market 2.0: every stall's customer cards (its score), its cash and a few numbers, in finishing order. */
@@ -144,6 +174,13 @@ function DiceScores({ s, owner, named }: { s: GameState; owner: number; named: b
   const stars = starsOn(s.config);
   return (
     <div class="sbk-sec dice-scores" data-a="dice-scores">
+      {!named && (() => { const f = diceFinish(s, owner); return f && (
+        <div class="dice-fin" data-a="dice-finish" role="note">
+          <b class="dice-fin-hd">{f.head}</b>
+          <span>{f.turn}</span>
+          {f.best.length > 0 && <span class="sbk-sub">{f.best.join(' · ')}</span>}
+        </div>
+      ); })()}
       <span class="sbk-lab">{!stars ? 'Most cash wins · the customer cards each stall filled' : counted ? `Most stars wins · customer cards, ${ordersCounted(s) ? 'orders delivered, ' : ''}and 1 star for every $${rate} left · then the cash left over` : 'Customer cards won · most stars wins, then cash'}</span>
       {ranking(s).map((i) => {
         const pl = s.players[i];

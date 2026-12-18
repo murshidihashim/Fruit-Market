@@ -203,7 +203,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl-book { flex: none; min-width: 0; display: flex; flex-direction: column; }
 .sl-book-hd { height: 18px; display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
 .sl-book-hd > small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); }
-.sl-flip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.sl-flip { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 4px; }
 .sl-fc { --lane: var(--tk-berry); position: relative; min-width: 0; height: 113px; display: flex; flex-direction: column; background: var(--x-paper); box-shadow: inset 0 0 0 2px var(--x-line), 0 3px 0 var(--x-ink); }
 .sl-fc.watermelon { --lane: var(--c-0a7443); } .sl-fc.mango { --lane: var(--c-b98a00); } .sl-fc.apple { --lane: var(--tk-apple); }
 .sl-hinge { flex: none; height: 13px; background: radial-gradient(circle at 50% 50% in oklch, var(--c-d7d0c2) 0 2.6px, transparent 3.1px) 50% 0 / 12px 13px repeat-x, var(--x-ink); }
@@ -229,7 +229,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl-fc.flat .sl-hinge { opacity: 0.35; } .sl-fc.flat .sl-fc-name { color: var(--x-slate); } .sl-fc.flat .x-fruit, .sl-fc.flat svg, .sl-fc.flat img { opacity: 0.45; }
 .sl-fc.flat .sl-fc-num { border: 0; background: none; color: var(--c-8d8676); } .sl-fc.flat .sl-fc-num::after { display: none; }
 .sl-fc.locked .sl-fc-flat { place-items: center; text-transform: uppercase; font-weight: 800; }
-.sl-facts { flex: none; height: 34px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.sl-facts { flex: none; height: 34px; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 4px; }
 .sl-facts > span { padding: 5px 0 0; text-align: center; font: 600 0.6875rem/1.2 var(--f-label); letter-spacing: -0.03em; color: var(--x-slate); white-space: nowrap; }
 .sl-facts b { font-weight: 800; color: var(--x-ink); }
 
@@ -343,3 +343,28 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 @media (prefers-reduced-motion: reduce) { .sl-zs { animation: none; } }
 
 .sl-btn.sl-back { margin-left: auto; margin-right: 6px; }
+
+/* PLAN-185 (UX review 06 to 09): the rack's count of picked or placed dice, and the "offer nothing?" question */
+.sl-rk-st { margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: var(--x-mustard); color: var(--x-ink); font: 800 0.6875rem/1.2 var(--f-label); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; }
+.sl-rk-ask { display: grid; gap: 6px; padding: 10px 12px 0; border-top: 2px solid var(--x-line); }
+.sl-rk-ask > b { font: 400 1.125rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; }
+.sl-rk-ask > p { margin: 0; font: 600 0.875rem/1.3 var(--f-body, var(--f-label)); }
+.sl-rk-ask > .sl-rk-btns { padding: 4px 0 0; border-top: 0; }
+.sl-btn.sl-ask-keep { min-height: 48px; padding: 0 14px; background: var(--x-paper); color: var(--x-ink); box-shadow: 0 2px 0 var(--x-ink); font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* PLAN-185 (UX review 10 to 12, 25, 26): each offered fruit's contest under the price book */
+.sl-contest { display: grid; gap: 6px; margin-top: 6px; }
+.sl-ct { display: grid; gap: 2px; padding: 6px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.04); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.sl-ct-hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 800 0.75rem/1.2 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+.sl-ct-r { display: flex; justify-content: space-between; gap: 8px; font: 600 0.8125rem/1.3 var(--f-label); }
+.sl-ct-r > b { font-weight: 800; white-space: nowrap; }
+.sl-ct-r.dear > b { color: var(--x-red); }
+.sl-ct-r.riv { color: var(--x-slate); }
+.sl-ct > small { font: 600 0.75rem/1.3 var(--f-label); color: var(--x-slate); }
+.sl-ct > small.sl-ct-over { color: var(--x-red); font-weight: 800; }
+.sl-ct-hd > em { margin-left: auto; font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--x-slate); }
+
+/* PLAN-185 (UX review 13, 14): your day in one line after the rush, and why any of your dice came back */
+.sl-mine { display: grid; gap: 3px; margin: 6px 0; padding: 8px 10px; border-radius: 6px; background: var(--x-paper); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.8); }
+.sl-mine-hd { font: 800 0.8125rem/1.2 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+.sl-mine > small { font: 600 0.8125rem/1.3 var(--f-label); }

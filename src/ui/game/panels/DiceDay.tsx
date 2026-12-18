@@ -33,6 +33,7 @@ import {
 } from '../../diceSell';
 import { fx } from '../../fx';
 import { Gem, rackPieces } from '../../gem';
+import { FruitSvg } from '../../fruitIcons';
 import { Awning } from '../../table';
 import { TurnBar } from '../../diceTurns';
 import { useMoreBelow } from '../moreBelow';
@@ -73,6 +74,21 @@ export const sharedPhone = (s: GameState): boolean => s.players.filter((p) => p.
 /** `shared` (PLAN-167): a phone that more than one person plays on; online each phone is one person's. */
 const who = (s: GameState, p: number, viewer: number, shared = sharedPhone(s)) => (p === viewer && !shared ? 'You' : s.players[p]?.name ?? 'A stall');
 const titleOf = (c: { name: string }) => lookOf(c.name).title;
+/** PLAN-185: the short name a button can carry for a customer (or the order due today). */
+function onlyName(s: GameState, id: number, order: Customer | null): string {
+  const c = rowCustomers(s).find((x) => x.id === id) ?? (order && order.id === id ? order : null);
+  return c ? (c.order ? 'your order' : titleOf(c)) : 'the lit tray';
+}
+/** PLAN-185 (UX review 21, 22): an order due today, as its holder places dice on it. */
+export function orderDueWords(card: Customer, placed: number, qty: number): string {
+  const f = card.original[0]?.fruit ?? card.wants[0]?.fruit;
+  const stake = card.order?.stake ?? 0;
+  const name = f ? FRUIT[f].name.toLowerCase() : 'die';
+  const left = Math.max(0, qty - placed);
+  if (!left) return `All ${qty} placed on your order. At the rush: $${qty * (card.order?.price ?? 0)}, your $${stake} stake back and a favour card.`;
+  if (left === 1) return `${placed} of ${qty} on your order. One more ${name} returns your $${stake} stake and earns a favour card. You can still deliver short.`;
+  return `Your order is the last card: ${placed} of ${qty} placed, ${left} to go. Short, and the $${stake} stake is lost.`;
+}
 /** How many pieces a card wants in all. */
 export const cardPieces = (c: Customer): number => (c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0);
 
@@ -250,6 +266,117 @@ export function priceLines(s: GameState, p: number, prices: FruitPrices): PriceL
   });
 }
 
+/** PLAN-185 (UX review 10, 11, 25, 26): one fruit in the Price step, as the contest stands: what each customer this
+ *  stall placed it on pays at most and how many of its dice they would take at `price`, the rivals' dice of that
+ *  fruit on those cards (never a price), and the places they fight for. */
+export interface PriceContest {
+  fruit: FruitId; price: number;
+  rows: { name: string; max: number; mine: number; ok: number; pay: number }[];
+  rivals: { name: string; n: number }[];
+  /** Dice of this fruit offered by every stall on those cards, and the places those cards want. */
+  offered: number; places: number;
+  /** "Coach Aiman won't buy at $8: 1 apple returns to your rack." */
+  dear: string[];
+}
+export function priceContest(s: GameState, p: number, f: FruitId, price: number): PriceContest {
+  const row = rowCustomers(s);
+  const rows: PriceContest['rows'] = [];
+  const rivals = new Map<number, number>();
+  let offered = 0, places = 0;
+  const dear: string[] = [];
+  for (const c of row) {
+    const mine = placedBy(s, p, c.id).filter((x) => x.fruit === f).length;
+    if (!mine) continue;
+    const max = cardPrice(s, c, f);
+    const ok = price <= max ? mine : 0;
+    rows.push({ name: titleOf(c), max, mine, ok, pay: ok * price });
+    if (!ok) dear.push(`${titleOf(c)} won't buy at $${price}: ${mine === 1 ? `1 ${FRUIT[f].name.toLowerCase()} returns` : `${mine} ${FRUIT[f].plural.toLowerCase()} return`} to your rack.`);
+    places += (c.original?.length ? c.original : c.wants).filter((w) => w.fruit === f).reduce((a, w) => a + w.qty, 0);
+    for (const o of offersOn(s, c.id)) {
+      const n = o.dice.filter((d) => d.fruit === f).length;
+      offered += n;
+      if (o.player !== p && n) rivals.set(o.player, (rivals.get(o.player) ?? 0) + n);
+    }
+  }
+  return {
+    fruit: f, price, rows, offered, places, dear,
+    rivals: [...rivals].map(([q, n]) => ({ name: s.players[q]?.name ?? 'A stall', n })),
+  };
+}
+
+/** PLAN-185 (UX review 10 to 12, 25, 26): under the price book, each fruit's contest at the price on its dial. A
+ *  possible receipt, never a sale: other stalls may still sell lower. */
+export function PriceContests({ s, viewer, prices, locked }: { s: GameState; viewer: number; prices: FruitPrices; locked: boolean }) {
+  const list = priceFruits(s, viewer).map((f) => priceContest(s, viewer, f, prices[f] ?? minAsk(s)));
+  if (!list.length) return null;
+  return (
+    <div class="sl-contest" data-a="dd-contest" role="group" aria-label="How each of your prices stands">
+      {list.map((k) => {
+        const word = k.offered === 1 ? FRUIT[k.fruit].name.toLowerCase() : FRUIT[k.fruit].plural.toLowerCase();
+        return (
+          <section class={`sl-ct ${k.fruit}`} data-a={`dd-ct-${k.fruit}`}>
+            <b class="sl-ct-hd"><FruitSvg id={k.fruit} size={14} alt="" /><span>{FRUIT[k.fruit].name} at ${k.price}{locked ? ' · locked' : ''}</span>
+              <em>{`${k.offered} ${word} for ${plural(k.places, 'place')}`}</em></b>
+            {k.rows.map((r) => (
+              <span class={`sl-ct-r ${r.ok ? '' : 'dear'}`}>
+                <span>{r.name} · up to ${r.max}</span>
+                <b>{r.ok ? `${r.ok} eligible · $${r.pay}` : 'over limit · $0'}</b>
+              </span>
+            ))}
+            <small>{k.rivals.length ? `${k.rivals.map((r) => `${r.name} ${r.n}`).join(' · ')} offered. Their prices are secret.` : 'No rival offers this fruit.'}</small>
+            {k.dear.map((d) => <small class="sl-ct-over" role="note">{d}</small>)}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** PLAN-185 (UX review 13, 14): why this stall's dice came back from each customer of the rush, in words that name the
+ *  stall that sold instead and the reason ("Rosa matched your $5. Haggler wins the tie."), and the card's keeper. */
+export function rushNotes(s: GameState, viewer: number): string[] {
+  const out: string[] = [];
+  for (const r of s.results?.rush ?? []) {
+    const mine = r.offers.find((o) => o.player === viewer);
+    if (!mine) continue;
+    const name = lookOf(r.name).title;
+    const back = mine.dice.length - (mine.sold?.length ?? (mine.won ? mine.dice.length : 0));
+    for (const d of mine.out ?? []) {
+      const card = s.results?.lines.find((l) => l.customerId === r.customerId && l.fruit === d.fruit)?.max;
+      out.push(`Your ${FRUIT[d.fruit].name.toLowerCase()} was above ${name}'s ${card ? `$${card}` : 'price'}: it came back.`);
+    }
+    if (back > 0) {
+      const f = mine.dice.find((d) => !mine.sold?.some((x) => x.fruit === d.fruit && x.pos === d.pos))?.fruit ?? mine.dice[0]?.fruit;
+      const what = f ? (back === 1 ? `Your ${FRUIT[f].name.toLowerCase()}` : `${back} of your ${FRUIT[f].plural.toLowerCase()}`) : `${back} dice`;
+      const sellers = (r.sales ?? []).filter((x) => x.player !== viewer).map((x) => s.players[x.player]?.name ?? 'A stall');
+      const by = sellers.length ? sellers.join(' and ') : 'another stall';
+      const ask = f ? mine.unit?.[f] : undefined;
+      const why = mine.why === 'price' ? `${by} sold cheaper${ask ? ` than your $${ask}` : ''}.`
+        : mine.why === 'haggler' ? `${by} matched your ${ask ? `$${ask}` : 'price'}. Haggler wins the tie.`
+          : mine.why === 'freshness' ? `${by} matched your ${ask ? `$${ask}` : 'price'} with fresher dice.`
+            : mine.why === 'order' ? `Level on price and freshness: ${by}, earlier in the buying order, sold first.`
+              : `${by} filled the card first.`;
+      out.push(`${what} came back from ${name}. ${why}`);
+    }
+    if (r.complete && r.winner !== null && r.winner !== viewer && (mine.sold?.length ?? 0) > 0) {
+      out.push(`${s.players[r.winner]?.name ?? 'A stall'} sold ${name} the most dice and keeps the card.`);
+    }
+  }
+  return out;
+}
+/** PLAN-185 (UX review 14): this stall's day in one line, then why any of its dice came back. */
+export function MyRush({ s, viewer, shared }: { s: GameState; viewer: number; shared: boolean }) {
+  if (shared && s.players.filter((p) => p.kind === 'human').length > 1) return null;
+  const notes = rushNotes(s, viewer);
+  const income = s.results?.income[viewer] ?? 0;
+  return (
+    <div class="sl-mine" data-a="dd-mine" role="note">
+      <b class="sl-mine-hd">{`Your sales $${income} · cash $${s.players[viewer]?.cash ?? 0}`}</b>
+      {notes.map((n) => <small>{n}</small>)}
+    </div>
+  );
+}
+
 /** What a customer's line says of the rivals there: how many dice each has placed (never a price), and how this
  *  stall's offer stands against them. `mine`: the dice this stall's offer counts. */
 export function rivalsLine(s: GameState, viewer: number, customerId: number, mine: number): string {
@@ -297,16 +424,43 @@ export function rackTwoRails(roomy: boolean, slots: number, wide: number): numbe
   return roomy && slots > 4 && per * 58 <= wide - 12 ? per : 0;
 }
 
+/** PLAN-185 (UX review 08): what happens after this stall's Done (the next stall offers, or prices come). */
+function doneNext(s: GameState, viewer: number): string {
+  const turn = s.offerTurn ?? -1;
+  return s.order.slice(turn + 1).some((p) => p !== viewer && !s.offerPassed?.[p]) ? 'other stalls offer next' : 'prices come next';
+}
+
+/** PLAN-185 (UX review 09): why offering nothing costs something: the first die a customer would take, and what it
+ *  shows tomorrow if it stays on the rack. */
+function emptyWords(s: GameState, viewer: number): string {
+  for (const d of rackPieces(freeDice(s, viewer))) {
+    if (stageAt(d.f, d.pos) === 'unripe') continue;
+    const takers = legalCustomers(s, viewer, d.f, d.pos);
+    if (!takers.length) continue;
+    const who = rowCustomers(s).find((c) => c.id === takers[0]);
+    const name = who ? titleOf(who) : 'A customer';
+    const others = takers.length > 1 ? ` (and ${plural(takers.length - 1, 'other')})` : '';
+    const tonight = d.pos === 0 ? 'it spoils tonight' : `it drops to ${d.pos} tonight`;
+    return `${name}${others} would take your ${FRUIT[d.f].name.toLowerCase()} showing ${d.pos + 1}. Keeping it means ${tonight}.`;
+  }
+  return 'No customer takes your dice today. They stay on your rack.';
+}
+
 /**
  * The dock of the Offer step: your rack and Pass. Every free die is a button on your turn (a picked die stands on
  * mustard); the places still empty show as far as the first row has room. `cover` (PLAN-145, hidden racks on a shared
  * phone): the rack lies covered until the person whose rack it is taps it.
  */
-function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, note, head, wide, cover, onShow, bar }: {
+function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, note, head, wide, cover, onShow, bar, only, onPlaceOnly, lit, onDisarm }: {
   s: GameState; viewer: number; myTurn: boolean; sel: { f: FruitId; pos: number } | null; onSel: (d: { f: FruitId; pos: number } | null) => void;
   onPass: () => void; onTakeBack?: () => void; armed: boolean; note: string; head: string; wide: number; cover?: boolean; onShow?: () => void;
   /** PLAN-159: the turn bar, directly above the rack. */
   bar?: ComponentChildren;
+  /** PLAN-185 (UX review 07): the one customer the picked die can go to (its name), and placing it there; `lit`: how
+   *  many trays the picked die may go to. */
+  only?: string | null; onPlaceOnly?: () => void; lit?: number;
+  /** PLAN-185 (UX review 09): leaves the "offer nothing?" question without ending the turn. */
+  onDisarm?: () => void;
 }) {
   if (cover) {
     const name = s.players[viewer]?.name ?? 'Next stall';
@@ -335,7 +489,11 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
   const room = Math.max(slots - placed, dice.length);
   // PLAN-162: who the rack waits for while it is not your turn (the room of the buttons holds it)
   const active = s.order[s.offerTurn ?? -1] ?? -1;
-  const waitingFor = myTurn ? '' : active === viewer ? 'Your turn next…' : active >= 0 ? `Waiting for ${s.players[active]?.name ?? 'a stall'}…` : 'Waiting…';
+  // PLAN-185 (UX review 30): who is placing now and who follows (the stalls still to offer, in the Offer order)
+  const turn = s.offerTurn ?? -1;
+  const after = turn >= 0 ? s.order.slice(turn + 1).filter((p) => !s.offerPassed?.[p]).map((p) => (p === viewer ? 'you' : s.players[p]?.name ?? 'a stall')) : [];
+  const nextWords = after.length ? ` · next ${after.slice(0, 2).join(', then ')}${after.length > 2 ? '…' : ''}` : ' · prices come next';
+  const waitingFor = myTurn ? '' : active === viewer ? 'Your turn next…' : active >= 0 ? `${s.players[active]?.name ?? 'A stall'} is placing${nextWords}` : 'Waiting…';
   void wide;
   return (
     <Dock cls={`rack shelfy ${myTurn ? 'turn' : ''}`}>
@@ -343,7 +501,7 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
       <section class="sl-shelf" aria-label={head}>
         <Awning p={viewer} look={pl?.look} />
         <div class="sl-shelf-hd">
-          <b class="tk-label">{head} · {dice.length} of {slots}</b>
+          <b class="tk-label">{head} · {dice.length} of {slots}{sel && myTurn ? <em class="sl-rk-st">1 selected</em> : placed ? <em class="sl-rk-st">{placed} placed</em> : null}</b>
           <small role="status">{note}</small>
         </div>
         <div class="dice-shelf">
@@ -374,7 +532,35 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
       {/* PLAN-162 (the owner): while another stall places its dice, the buttons' room holds who is placing, so the rack
           stays where it will be on your turn */}
       {!myTurn && waitingFor && <div class="sl-rk-btns sl-rk-wait"><div class="sl-wait" role="status">{waitingFor}</div></div>}
-      {myTurn && (
+      {/* PLAN-185 (UX review 09): offering nothing while a die could go somewhere is asked once, with a clear way back */}
+      {myTurn && once && armed && !sel && (
+        <div class="sl-rk-ask" role="alertdialog" aria-label="Offer nothing?" data-a="dd-ask">
+          <b>Offer nothing?</b>
+          <p>{emptyWords(s, viewer)}</p>
+          <div class="sl-rk-btns">
+            <button type="button" class="sl-btn primary" data-a="dd-ask-back" onClick={(e) => { e.stopPropagation(); fx.tap(); onDisarm?.(); }}>Back to my rack</button>
+            <button type="button" class="sl-btn sl-ask-keep" data-a="dd-ask-keep" onClick={(e) => { e.stopPropagation(); onPass(); }}>Keep my dice</button>
+          </div>
+        </div>
+      )}
+      {/* PLAN-185 (UX review 07): with a die picked, the next move is to place it or to put it back */}
+      {myTurn && once && sel && (
+        <div class="sl-rk-btns">
+          <button type="button" class="sl-btn sl-back" data-a="dd-cancel" aria-label="Put the picked die back" onClick={(e) => { e.stopPropagation(); fx.tap(); onSel(null); }}>Cancel</button>
+          {only
+            ? (
+              <button type="button" class="sl-btn primary" data-a="dd-place-only" aria-label={`Place the picked die with ${only}`} onClick={(e) => { e.stopPropagation(); onPlaceOnly?.(); }}>
+                {`Place with ${only}`}<small>the only customer who takes it</small>
+              </button>
+            )
+            : (
+              <button type="button" class="sl-btn primary" data-a="dd-place-pick" disabled aria-label={`Tap one of the ${lit ?? 0} lit trays to place the die`}>
+                Tap a lit tray<small>{`${plural(lit ?? 0, 'customer')} take${(lit ?? 0) === 1 ? 's' : ''} it`}</small>
+              </button>
+            )}
+        </div>
+      )}
+      {myTurn && !(once && sel) && !(once && armed && !sel) && (
         <div class="sl-rk-btns">
           {once && (
             <button type="button" class="sl-btn sl-back" data-a="dd-back" aria-label="Take back the die you placed last" disabled={!!canTakeBackDie(s, viewer)}
@@ -385,9 +571,9 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
           {once
             // PLAN-150: one turn each: the stall places every die it wants, then says it is done
             ? (
-              <button type="button" class={`sl-btn primary sl-pass ${armed ? 'armed' : ''}`} data-a="dd-pass" aria-label={armed ? `Confirm: done, with ${plural(placed, 'die', 'dice')} offered` : 'Done: end your turn and offer these dice'}
+              <button type="button" class="sl-btn primary sl-pass" data-a="dd-pass" aria-label={placed ? `Done: offer these ${plural(placed, 'die', 'dice')} and end your turn` : 'Offer nothing today and end your turn'}
                 onClick={(e) => { e.stopPropagation(); onPass(); }}>
-                {armed ? 'Sure? Done' : 'Done offering'}<small>{plural(placed, 'die', 'dice')} offered</small>
+                {placed ? `Done offering · ${placed}` : 'Offer nothing'}<small>{placed ? doneNext(s, viewer) : dice.length ? 'keep your dice on the rack' : 'nothing to offer today'}</small>
               </button>
             )
             : (
@@ -547,8 +733,11 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     c.act({ kind: 'place', customer: id, fruit: sel.f, pos: sel.pos });
     setSel(null);
   };
+  // PLAN-185 (UX review 08, 09): Done with dice placed ends the turn at once; offering nothing while a die could go to a
+  // customer asks once (Back to my rack / Keep my dice)
+  const couldOffer = myTurn && rackPieces(freeDice(s, viewer)).some((d) => stageAt(d.f, d.pos) !== 'unripe' && legalCustomers(s, viewer, d.f, d.pos).length > 0);
   const pass = () => {
-    if (!armed) { fx.tap(); setArmed(true); return; }
+    if (!armed && placedBy(s, viewer).length === 0 && couldOffer) { fx.tap(); setArmed(true); return; }
     fx.card();
     setArmed(false);
     c.act({ kind: 'passOffer' });
@@ -566,7 +755,12 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const offered = placedN ? ` · ${plural(placedN, 'die', 'dice')} already offered` : '';
   const myOrder = !!orderCard?.order && orderCard.order.holder === viewer && human;
   const orderLeft = myOrder ? Math.max(0, orderQty - orderPlaced(s, viewer).length) : 0;
-  const note = myTurn ? (sel ? `${dieWords(sel.f, sel.pos)}: tap a lit tray` : orderLeft ? `Your order is the last card: ${orderLeft} to deliver` : `Tap a die to pick it${offered}`)
+  // PLAN-185 (UX review 06, 07, 21): say what the picked die can do, why a die cannot be placed, and what an order due
+  // today still needs
+  const greenNote = rackPieces(freeDice(s, viewer)).some((d) => stageAt(d.f, d.pos) === 'unripe') ? ' Green mangoes can\'t be sold yet.' : '';
+  const orderNote = myOrder && orderCard ? orderDueWords(orderCard, orderPlaced(s, viewer).length, orderQty) : '';
+  const note = myTurn ? (sel ? (legal.length === 1 ? `${dieWords(sel.f, sel.pos)}: only ${titleOf(rowCustomers(s).find((x) => x.id === legal[0]) ?? { name: orderCard?.name ?? '' })} takes it` : `${dieWords(sel.f, sel.pos)}: tap one of ${legal.length} lit trays`)
+      : orderLeft ? orderNote : `Pick a die from your rack${offered}.${greenNote}`)
     : passed ? (diceRules(s.config).offerTurns === 'once' ? (shared ? 'Done for today' : 'You are done for today') : shared ? 'Passed for today' : 'You have passed for today') : s.phase === 'stall' ? `Wait for your turn${offered}` : '';
 
   // With one asking price for each customer (the older rule) the Price step is the sheet it was.
@@ -683,24 +877,29 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
         )}
         <div class="sl-grow" />
         {s.phase === 'bid' && byFruit && myFruits.length > 0 && (pricing || prices) && (
-          <FlipStrip s={s} viewer={viewer} shared={shared} mine={myFruits} prices={pricing ? dial : prices ?? {}} low={pricing ? first : startPrices(s, viewer)} onSet={pricing ? put : undefined} />
+          <FlipStrip s={s} viewer={viewer} shared={shared} mine={myFruits} prices={pricing ? dial : prices ?? {}} low={pricing ? first : startPrices(s, viewer)} onSet={pricing ? put : undefined} facts={false} />
+        )}
+        {s.phase === 'bid' && byFruit && myFruits.length > 0 && (pricing || prices) && (
+          <PriceContests s={s} viewer={viewer} prices={pricing ? dial : prices ?? {}} locked={!pricing} />
         )}
         {s.phase === 'bid' && <PricingLine s={s} viewer={viewer} shared={shared} />}
         {rush && !done && byFruit && <PriceTable s={s} viewer={viewer} shared={shared} />}
+        {done && human && <MyRush s={s} viewer={viewer} shared={shared} />}
         {done && <OrderLine s={s} viewer={viewer} shared={shared} />}
         {done && <Standings s={s} viewer={viewer} shared={shared} totals={rushTotals(s)} />}
       </div>
       {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} onTakeBack={takeBack} armed={armed} note={note} head={head}
-        wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} bar={<TurnBar s={s} viewer={viewer} step="offer" now={null} shared={shared} />} />}
+        wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} bar={<TurnBar s={s} viewer={viewer} step="offer" now={null} shared={shared} />}
+        only={legal.length === 1 ? onlyName(s, legal[0], orderCard) : null} onPlaceOnly={legal.length === 1 ? () => place(legal[0]) : undefined} lit={legal.length} onDisarm={() => setArmed(false)} />}
       {s.phase === 'bid' && (
         <Dock>
           {pricing
             ? (
               <button type="button" class="sl-btn primary" data-a="dd-confirm" disabled={!!why} title={why ?? undefined} onClick={(e) => { e.stopPropagation(); fx.card(); c.act({ kind: 'prices', prices: dial }); }}>
-                Lock prices<small>{live.length ? `${plural(live.length, 'offer')} · $${live.reduce((a, l) => a + l.offer.ask, 0)} in all` : myOrder && orderPlaced(s, viewer).length ? 'your order needs no price' : 'no offer at these prices'}</small>
+                Lock prices<small>{live.length ? `up to $${live.reduce((a, l) => a + l.offer.ask, 0)} if sold` : myOrder && orderPlaced(s, viewer).length ? 'your order needs no price' : 'no offer at these prices'}</small>
               </button>
             )
-            : <div class="sl-wait" role="status">{left.length ? `Waiting for ${left.map((p) => who(s, p, viewer, shared)).join(', ')}` : 'Every price is in'}</div>}
+            : <div class="sl-wait" role="status">{left.length ? `${s.asks?.[viewer] ? 'Your prices are locked · ' : ''}Waiting for ${left.map((p) => who(s, p, viewer, shared)).join(', ')}…` : 'Every price is in'}</div>}
         </Dock>
       )}
       {rush && !done && <Dock><RushProgress at={at} n={steps} order={!!orderRes} onAll={at !== null ? () => c.hurry() : undefined} /></Dock>}

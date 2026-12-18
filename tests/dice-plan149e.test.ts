@@ -72,7 +72,7 @@ describe('PLAN-149 review: the order\'s words fit a phone', () => {
     expect(s.phase).toBe('order');
     const o = s.standing!;
     const keys = bidLines(s, 0, o, 3).map((l) => l.k);
-    expect(keys).toEqual(['If you win', `All ${o.qty}`, 'Fewer']);
+    expect(keys).toEqual(['If you win', `All ${o.qty}`, 'One short']); // PLAN-185
     for (const k of keys) expect(k.length).toBeLessThanOrEqual(10);
     expect(bidLines(s, 0, o, 3)[2].v).toContain('is lost');
   });

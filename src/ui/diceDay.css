@@ -86,3 +86,9 @@
 /* ... and the line under the name a size down, so "Fresh only" is read whole beside three stars on a narrow phone */
 .dd.many .dd-sub { font-size: 0.625rem; gap: 3px; }
 
+
+/* PLAN-185 (UX review 24): the end of the game in two lines over the scores */
+.dice-fin { display: grid; gap: 3px; margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--x-ink); color: var(--x-paper); }
+.dice-fin-hd { font: 400 1.375rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; color: var(--x-mustard); }
+.dice-fin > span { font: 600 0.8125rem/1.3 var(--f-label); }
+.dice-fin > .sbk-sub { color: rgb(255 255 255 / 0.75); }

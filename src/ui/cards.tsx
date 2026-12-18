@@ -177,7 +177,8 @@ export const DICE_TAKES: Record<Pref, string> = { premium: 'Fresh only', everyda
  * PLAN-177 (owner's refined customer card, 18 Dec 2026): a Dice Market customer or guest. A bar in the type's colour
  * with the type on the left and what it takes on the right ("2+ Fresh or Okay"), the name in title case on one line,
  * the picture, one line about them, then the order: one row per fruit with a picture of each die wanted and a rounded
- * price box ("Max price / fruit"; a guest's gold box says "Fixed price / fruit"). The card's number sits small in the
+ * price box ("Max price / fruit"; PLAN-185: a guest's gold box says "Max price / fruit · set": no event changes it, and like
+ * any customer it pays the seller's own price up to it). The card's number sits small in the
  * bottom corner; a guest names the event it comes with. `pref`: the type in this mode (customerCards), when it is not
  * the name's own. `event`: a guest's event title.
  */
@@ -204,7 +205,7 @@ export function DiceCustomerCard({ who, wants, n, guest, pref: own, event, eager
       </div>
       <p class="cd-dc-quirk">{look.quirk}</p>
       <div class="cd-dc-order">
-        <div class="cd-dc-heads"><span>Order</span><span>{guest ? 'Fixed price / fruit' : 'Max price / fruit'}</span></div>
+        <div class="cd-dc-heads"><span>Order</span><span>{guest ? 'Max price / fruit · set' : 'Max price / fruit'}</span></div>
         <ul class="cd-dc-rows">
           {rows.map((x) => (
             <li class={cx(laneClass(x.fruit), x.done && 'done')}>

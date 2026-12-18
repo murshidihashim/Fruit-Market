@@ -400,16 +400,20 @@ describe('PLAN-145: one price for each fruit', () => {
     expect(unitWords({ mango: 7, apple: 4 })).toBe('apple $4, mango $7');
   });
 
-  it('the panel has four places in the fruits\' order, a dial for each fruit placed, and starts where no die is too dear', () => {
+  it('the panel has a dial for each fruit placed, in the fruits\' order, and starts where no die is too dear', () => {
     const p = activePlayer(price);
     const view = publicView(price, p);
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: p, active: p, activeHuman: true, humans: [p] }) }));
-    const at = FRUITS.map((f) => html.indexOf(`data-a="dd-dial-${f}"`));
-    expect(at.every((i) => i >= 0)).toBe(true);
-    expect([...at].sort((a, b) => a - b)).toEqual(at);
     const mine = priceFruits(view, p);
     expect(mine.length).toBeGreaterThan(0);
-    expect((html.match(/class="sl-fc-flat">not offered</g) ?? []).length).toBe(FRUITS.length - mine.length);
+    // PLAN-185 (UX review 10): only the fruits offered take the room; the others are no longer drawn "not offered"
+    const at = FRUITS.filter((f) => mine.includes(f)).map((f) => html.indexOf(`data-a="dd-dial-${f}"`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    for (const f of FRUITS.filter((x) => !mine.includes(x))) expect(html).not.toContain(`data-a="dd-dial-${f}"`);
+    expect(html).not.toContain('class="sl-fc-flat">not offered<');
+    // and each offered fruit's contest stands under the book
+    for (const f of mine) expect(html).toContain(`data-a="dd-ct-${f}"`);
     const start = startPrices(view, p);
     expect(Object.keys(start).sort()).toEqual([...mine].sort());
     expect(validateFruitPrices(view, p, start)).toBeNull();

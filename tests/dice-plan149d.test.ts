@@ -157,12 +157,12 @@ describe('PLAN-149 screens: the bid', () => {
     // the card is marked as an order, never as a customer
     expect(toStaticHtml(h(OrderPoster, { name: orderName(o), fruit: 'apple', qty: o.qty, price: `≤$${o.ceiling}`, vp: o.vp ?? 0, label }))).toContain('do-tag');
   });
-  it('what a bid means: the stake now, all delivered, fewer', () => {
+  it('what a bid means: the stake now and the cash left, all delivered, one short (PLAN-185)', () => {
     const lines = bidLines(s, 0, o, 4);
-    expect(lines.map((l) => l.k)).toEqual(['If you win', `All ${o.qty}`, 'Fewer']);
-    expect(lines[0].v).toBe(`You put down the $${o.stake} stake now. You have $20.`);
-    expect(lines[1].v).toBe(`$${4 * o.qty}, the $${o.stake} back and ${o.vp} stars.`);
-    expect(lines[2].v).toBe(`$4 for each die. No stars, and the $${o.stake} is lost.`);
+    expect(lines.map((l) => l.k)).toEqual(['If you win', `All ${o.qty}`, 'One short']);
+    expect(lines[0].v).toBe(`You put down the $${o.stake} stake now and have $${20 - o.stake} left to buy fruit.`);
+    expect(lines[1].v).toBe(`$${4 * o.qty} + the $${o.stake} stake back and ${o.vp} stars.`);
+    expect(lines[2].v).toBe(`${o.qty - 1} delivered: $${4 * (o.qty - 1)}. No stars, and the $${o.stake} stake is lost.`);
   });
   it('a stall without the stake in cash can only pass, and is told why', () => {
     expect(stakeShort(s, 0, o)).toBeNull();

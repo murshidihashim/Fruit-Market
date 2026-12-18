@@ -35,14 +35,14 @@
     {
       "id": "T4",
       "text": "CI verify:full on the pull request",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "PR #83 CI checks (verify:full) success 2026-12-19 03:26 on head of claude/dice-orders-day3-day5"
     },
     {
       "id": "T5",
       "text": "Deploy LIVE game and the live site serves 1.63.0",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "Deploy LIVE game run 50371438120 success 2026-12-19 03:38 (verify, release check, deploy, smoke test of the live site, tag v1.63.0 at a259653)"
     }
   ],
   "approval": {
@@ -52,7 +52,7 @@
   },
   "delivery": "implemented",
   "release": "1.63.0",
-  "build": "branch claude/dice-orders-day3-day5",
+  "build": "main a259653 (PR #83), release 1.63.0, tag v1.63.0",
   "reports": [
     "REP-216"
   ],

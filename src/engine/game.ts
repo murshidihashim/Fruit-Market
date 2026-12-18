@@ -4221,6 +4221,17 @@ export function leavingTonight(s: GameState, p: number): Record<FruitId, number>
   return ageShelf(s, view, clone(pl.stock));
 }
 
+/** PLAN-185 (UX review 15): shop `p`'s shelf as it will stand tomorrow morning, by the night's own steps (the same
+ *  as `leavingTonight`, which counts what leaves it). Today's shelf on the final day. */
+export function shelfTomorrow(s: GameState, p: number): Stock {
+  const pl = s.players[p];
+  const stock = clone(pl.stock);
+  if (s.phase === 'over' || s.day >= s.config.days) return stock;
+  const view = pl.trait === 'keeper' && pl.shade === undefined ? { ...pl, shade: shadePick(s, p) } : pl;
+  ageShelf(s, view, stock);
+  return stock;
+}
+
 /** Tonight's forecast for shop `p`: how many pieces will spoil and how many its Juice Bar will juice (JUICE_VALUE each). */
 export function nightOutlook(s: GameState, p: number): NightOutlook {
   const leaving = leavingTonight(s, p);

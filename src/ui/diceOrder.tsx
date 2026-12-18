@@ -13,7 +13,7 @@
 import { useState } from 'preact/hooks';
 import { FRUIT, ORDER_CARDS, acceptsStage, deliveryPos, stageAt, type FruitId } from '../engine/data';
 import {
-  buyCost, buyLimit, diceFavourGain, heldOrder, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderDueToday, orderStake, shelfPos, vpOf,
+  buyCost, buyLimit, count, diceFavourGain, heldOrder, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderDueToday, orderStake, shelfPos, vpOf,
   type GameState, type OrderResult, type Player, type Standing,
 } from '../engine/game';
 import { customerArt, customerFocus, focusCss } from './deckArt';
@@ -23,6 +23,7 @@ import { FavourGains, Gem, VpStars } from './gem';
 import { DiceReward, hasStars, rewardWords } from './diceReward';
 import { RewardFoot } from './diceSell';
 import { shownAvatar } from './looks';
+import { tonightNote } from './rackWords';
 import { Swatch } from './ticket';
 import './diceOrder.css';
 
@@ -157,9 +158,11 @@ export function bidLines(s: GameState, p: number, o: Standing, bid: number): { k
   const gain = rewardWords(s, o.vp ?? 0, true);
   const none = hasStars(s) ? 'No stars' : 'No favour card';
   return [
-    { k: 'If you win', v: `You put down the $${stake} stake now. You have $${s.players[p].cash}.` },
-    { k: `All ${o.qty}`, v: gain === 'nothing more' ? `$${bid * o.qty} and the $${stake} back.` : `$${bid * o.qty}, the $${stake} back and ${gain}.` },
-    { k: 'Fewer', v: `$${bid} for each die. ${none}, and the $${stake} is lost.` },
+    // PLAN-185 (UX review 18, 19): the cash left to buy with, then full and one-short in dollars; the stake that comes
+    // back is not revenue, and a lost stake is counted once
+    { k: 'If you win', v: `You put down the $${stake} stake now and have $${Math.max(0, s.players[p].cash - stake)} left to buy fruit.` },
+    { k: `All ${o.qty}`, v: gain === 'nothing more' ? `$${bid * o.qty} + the $${stake} stake back.` : `$${bid * o.qty} + the $${stake} stake back and ${gain}.` },
+    { k: 'One short', v: `${o.qty - 1} delivered: $${bid * (o.qty - 1)}. ${none}, and the $${stake} stake is lost.` },
   ];
 }
 
@@ -348,6 +351,12 @@ export function marketDayNotes(s: GameState, viewer: number, shared: boolean): D
     out.push(o && o.holder === null
       ? { key: 'market', tag: 'Market Day', text: `${orderName(o)} wants ${orderDice(o.fruit, o.qty)} ${dueWord(s, o.due)}. Bids up to $${o.ceiling} a die, in secret, after the news. Stake $${o.stake}.${short}${build}` }
       : { key: 'market', tag: 'Market Day', text: `No standing order today.${build}` });
+  }
+  // PLAN-185 (UX review 27): an event that ages the dice faster tonight leads with what it does to this stall's rack
+  const me2 = shared ? undefined : s.players[viewer];
+  if (me2 && (s.event?.ageExtra ?? 0) > 0 && count(me2.stock) > 0) {
+    const night = tonightNote(s, viewer).replace(/^Tonight · /, '');
+    if (night) out.unshift({ key: 'rack', tag: 'Your rack', text: `Tonight every die ages ${1 + (s.event?.ageExtra ?? 0)} steps: ${night}.` });
   }
   // PLAN-183: on Day 5 the order due today is Day 3's, beside the new one just turned over.
   const d = orderDueToday(s);

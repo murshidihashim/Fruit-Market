@@ -572,7 +572,7 @@ function KeepPick({ offers, onKeep }: { offers: FavourId[][]; onKeep: (pick: num
       <div class="fav-row" role="group" aria-label="Favour cards you drew: keep one">
         {offer.map((id, i) => <FavourMini id={id} ready act="Keep" onOpen={() => onKeep(i)} />)}
       </div>
-      <p class="ev-hint" role="status">Tap the card you keep; the other goes under the deck. Lights out without choosing keeps {FAVOURS[offer[charmerKeep(offer)]].title}.</p>
+      <p class="ev-hint" role="status">Tap the card you keep; the other goes under the deck. Only you see these choices. Lights out without choosing keeps {FAVOURS[offer[charmerKeep(offer)]].title}.</p>
     </section>
   );
 }
@@ -707,7 +707,7 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone 
         <EveningPanel s={s} p={p} onCard={(i) => { keep(chosen); onCard(i); }} onShade={onShade ? (f) => { keep(chosen); onShade(f); } : undefined} onKeep={onKeep ? (i) => { keep(chosen); onKeep(i); } : undefined} pick={chosen} onPick={choose} onOpen={setOpen} fruit={fruit} onFruit={setFruit} />
         <i class="ev-more" aria-hidden="true" />
       </div>
-      <EveningBar chosen={chosen} fruit={chosen === 'specialty' ? fruit ?? specialtyPick(s, p) : undefined} onBuild={build} onDone={onDone} />
+      <EveningBar chosen={chosen} fruit={chosen === 'specialty' ? fruit ?? specialtyPick(s, p) : undefined} onBuild={build} onDone={onDone} cash={s.players[p].cash} built={s.players[p].upgrades.length} />
       {intro && <MarketDayPopup s={s} p={p} offers={isDraftNight(s) ? offersTonight(s, p) : []} onDone={() => { marketDayRead(); setIntro(false); }} />}
       {open && <UpgradeOpen s={s} p={p} open={open} onClose={() => setOpen(null)} />}
     </>
@@ -717,12 +717,18 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone 
 /** The evening's one main button, in the action bar's place: "Build Order Book · $3" beside "Lights out without
  *  building" once an upgrade is chosen, otherwise "Lights out". Only the main button is a `.btn` (the browser tests
  *  press that one). The evening never ends by itself. */
-export function EveningBar({ chosen, fruit, onBuild, onDone }: { chosen: UpgradeId | null; fruit?: FruitId; onBuild: () => void; onDone: () => void }) {
+export function EveningBar({ chosen, fruit, onBuild, onDone, cash, built }: {
+  chosen: UpgradeId | null; fruit?: FruitId; onBuild: () => void; onDone: () => void;
+  /** PLAN-185 (UX review 16): the stall's cash and the upgrades it has, for the line under Build. */
+  cash?: number; built?: number;
+}) {
   return (
     <div class="pp-lock ev-lock" data-two={chosen ? '' : undefined}>
       {chosen ? (
         <>
-          <button type="button" class="btn primary wide big" onClick={onBuild}>Build {UPGRADES[chosen].title}{fruit ? ` (${FRUIT[fruit].plural})` : ''} · ${upgradePrice(chosen)}</button>
+          {/* PLAN-185 (UX review 16): the cash before and after, and whether it fills the last slot */}
+          <button type="button" class="btn primary wide big" onClick={onBuild}>Build {UPGRADES[chosen].title}{fruit ? ` (${FRUIT[fruit].plural})` : ''} · ${upgradePrice(chosen)}
+            {cash !== undefined && <small class="btn-sub">{`$${cash} → $${cash - upgradePrice(chosen)}${(built ?? 0) + 1 >= MAX_UPGRADES ? ' · fills your last slot' : ''}`}</small>}</button>
           <button type="button" class="ev-out" onClick={onDone}>Lights out without building</button>
         </>
       ) : <button type="button" class="btn primary wide big" onClick={onDone}>Lights out <small class="btn-sub">next day</small></button>}

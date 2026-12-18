@@ -42,7 +42,7 @@ describe('PLAN-177: the Dice Market customer card', () => {
       const s = toStaticHtml(h(DiceCustomerCard, { who: g.name, wants: g.wants.map((w) => ({ ...w, max: DICE_RULES.guestPay[w.fruit] })), guest: true }));
       expect(s).toContain('cd-dc-guest');
       expect(s).toContain(`<b>Guest</b> · ${PREF_INFO[g.pref ?? prefOf(g.name)].title}`);
-      expect(s).toContain('Fixed price / fruit');
+      expect(s).toContain('Max price / fruit · set'); // PLAN-185: was "Fixed price / fruit"
       expect(s).toContain(`Comes with ${diceEvent(DICE_RULES, e).title}`);
     }
     const juice = ALL_EVENT_CARDS.find((e) => e.id === 'juiceStall')!.extra!;
