@@ -4674,10 +4674,35 @@
     },
     {
       "id": "DEC-188",
-      "title": "Dice Market upgrades and favour cards in three colours, with payoff and bonus lines (PLAN-180)",
+      "title": "Illustrated Edition pictures in the game (PLAN-180)",
+      "question": "How do the print's new paintings come into the live game?",
+      "choice": "Each painting is taken from the print as it lies on its card and saved as a webp file in public/art-ticket, replacing the flat drawing of that card in both editions. Guests get their own painting. Cards without a painting keep their drawings.",
+      "rationale": "Owner, 19:51: \"incorporate the new designs into the live version\". The print's card layouts are the app's own, so only the pictures change.",
+      "impact": {
+        "player": "Every customer, guest, event, shopkeeper and favour card is painted.",
+        "technical": "public/art-ticket (112 webp in, 102 SVG out, 4.8 MB folder), src/ui/deckArt.ts, src/ui/cards.tsx (ART_SIZE), tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 19:51: \"incorporate the new designs into the live version\", with the print Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.59.0, 42 pages). Taken as approval to build and publish.",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-180",
+      "reviewTrigger": "Owner sees a card whose picture is cut badly in a small frame.",
+      "reports": [
+        "REP-211"
+      ]
+    },
+    {
+      "id": "DEC-189",
+      "title": "Dice Market upgrades and favour cards in three colours, with payoff and bonus lines (PLAN-181)",
       "question": "How should the Dice Market's upgrades and favour cards change so that they build toward a small engine and different play styles, with no new major mechanic?",
-      "choice": "Proposed, not decided. Six upgrades in three colours, two a stall as today: Fresh (Cold Room $4, new; Premium Display $5, paying on every Fresh die with a Cold Room), Bulk (Handcart $6; Juice Bar $5 with a Bargain-customer tip and 4 juices with a Handcart), Specialist (Ripening Room $4; Specialty Stand $5, new, a named fruit pays $1 more a die). A favour deck of 12 in the same colours, each card with a bonus line for a stall owning an upgrade of its colour; Taste Test and Ripe and Ready are new; Scout is retired. Nothing pays on standing orders.",
-      "rationale": "REP-211. Today one early upgrade pays a little, every pair is worth less than its halves and computers build only the Ripening Room; stalls use 57 to 69% of their buys, grapes and watermelons sell out, quantity decides most sales and most mango is wasted. Published small engines (Puerto Rico, Viticulture, Istanbul, Food Chain Magnate, Wingspan and others) use a cheap starter, a payoff stronger with it, caps, and one-shot cards worth more with the matching upgrade. Tested with computers: the Fresh pair is worth about +$5 and 9 points of wins at 4 stalls; the Bulk pair turns from a loss to a small gain and is strong at 6 stalls; a bonus line roughly doubles a favour card's worth to the matching stall; the economy hardly moves in whole games. The Specialist (mango) pair still does not pay for computers, and early leads hold more often at 4 and 6 stalls.",
+      "choice": "Six upgrades in three colours, two a stall as today: Fresh (Cold Room $4, new; Premium Display $5, paying on every Fresh die with a Cold Room), Bulk (Handcart $6; Juice Bar $5 with a Bargain-customer tip and 4 juices with a Handcart), Specialist (Ripening Room $4; Specialty Stand $5, new, a named fruit pays $1 more a die). A favour deck of 12 in the same colours, each card with a bonus line for a stall owning an upgrade of its colour; Taste Test and Ripe and Ready are new; Scout is retired. Nothing pays on standing orders.",
+      "rationale": "REP-212. Today one early upgrade pays a little, every pair is worth less than its halves and computers build only the Ripening Room; stalls use 57 to 69% of their buys, grapes and watermelons sell out, quantity decides most sales and most mango is wasted. Published small engines (Puerto Rico, Viticulture, Istanbul, Food Chain Magnate, Wingspan and others) use a cheap starter, a payoff stronger with it, caps, and one-shot cards worth more with the matching upgrade. Tested with computers: the Fresh pair is worth about +$5 and 9 points of wins at 4 stalls; the Bulk pair turns from a loss to a small gain and is strong at 6 stalls; a bonus line roughly doubles a favour card's worth to the matching stall; the economy hardly moves in whole games. The Specialist (mango) pair still does not pay for computers, and early leads hold more often at 4 and 6 stalls.",
       "impact": {
         "player": "Upgrades and favour cards read as three ways to run a stall; two new upgrades and two new favour cards; Scout goes. If built: Dice games in progress set aside; older phones cannot join a Dice room.",
         "technical": "If approved: src/engine/data.ts, src/engine/game.ts, src/engine/ai.ts, src/net/protocol.ts, the evening sheet and favour hand, How to play, RULES.md, docs/DICE-MARKET-RULES.txt, scripts/dice-rules-text.ts, tests. Nothing changed by this proposal.",
@@ -4686,15 +4711,15 @@
       "cost": "RM0.",
       "owner": "Murshidi",
       "approval": {
-        "status": "proposed",
-        "evidence": "",
-        "date": ""
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 20:57: \"approve per your recommendation, build it\", in answer to REP-212 (sent as REP-211) and its three decisions: all six upgrades and twelve favour cards as proposed; Scout retired; mango built as proposed.",
+        "date": "2026-12-18"
       },
-      "delivery": "not started",
-      "plan": "PLAN-180",
-      "reviewTrigger": "When the owner has read REP-211; again after the owner has played a built version.",
+      "delivery": "in progress",
+      "plan": "PLAN-181",
+      "reviewTrigger": "When the owner has read REP-212; again after the owner has played a built version.",
       "reports": [
-        "REP-211"
+        "REP-212"
       ]
     }
   ],
@@ -6784,8 +6809,16 @@
       "text": "PLAN-178 (DEC-186) implemented on branch claude/fix-evening-upgrades: in a Dice Market evening the chosen upgrade's Build button lay under your rack (live since 1.57.0 every evening); the bar now grows below the rack. New browser test scripts/e2e-dice-evening.cjs. REP-209."
     },
     {
-      "at": "2026-12-18 19:34",
-      "text": "PLAN-180 (DEC-188) proposed: Dice Market upgrades and favour cards in three colours (Fresh, Bulk, Specialist) with payoff and bonus lines, two new upgrades (Cold Room, Specialty Stand), two new favour cards (Taste Test, Ripe and Ready), Scout retired. Research and simulations in REP-211; nothing in the game changed. Awaiting the owner."
+      "at": "2026-12-18 20:05",
+      "text": "PLAN-180 (DEC-188) implemented on branch claude/illustrated-art: 112 Illustrated Edition paintings from Fruit_Market_A4.pdf replace the flat drawings of customers, guests (now their own), events, shopkeepers (and their faces) and five favours. REP-211."
+    },
+    {
+      "at": "2026-12-18 21:05",
+      "text": "PLAN-181 (DEC-189) proposed (first sent at 19:34 as PLAN-180, DEC-188 and REP-211 from branch claude/gracious-ritchie-c2p66q; renumbered because the Illustrated Edition pictures took those numbers on main): Dice Market upgrades and favour cards in three colours (Fresh, Bulk, Specialist) with payoff and bonus lines, Cold Room and Specialty Stand new, Taste Test and Ripe and Ready new, Scout retired. REP-212."
+    },
+    {
+      "at": "2026-12-18 21:05",
+      "text": "PLAN-181 (DEC-189) approved. Owner, 2026-12-18 20:57: \"approve per your recommendation, build it\" (all six upgrades and twelve favour cards; Scout retired; mango built as proposed). Building on branch claude/gracious-ritchie-c2p66q; publishing not approved."
     }
   ]
 }

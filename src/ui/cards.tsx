@@ -37,9 +37,10 @@ import { OKAY_LESS, SOFT_LESS } from './stageWords';
 
 /** Pixel sizes of the picture files in public/art-ticket (for width and height, so nothing jumps while loading). */
 export const ART_SIZE = {
-  customer: [600, 400],
-  event: [600, 384],
-  scene: [600, 400],
+  // PLAN-180: the Illustrated Edition paintings (customers and guests, events, shopkeepers)
+  customer: [716, 354],
+  event: [800, 316],
+  scene: [716, 354],
   badge: [181, 181],
   small: [300, 150],
 } as const;

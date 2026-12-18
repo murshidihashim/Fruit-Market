@@ -1,91 +1,53 @@
 {
   "id": "PLAN-180",
-  "title": "Dice Market upgrades and favour cards as a small engine: three colours, two new upgrades, two new favour cards (proposal)",
-  "problem": "Owner, 2026-12-18, with a link to the tracker's Customer cards tab: \"based on this and the latest live game, do research on how to better build a mini engine for fruit market using the upgrades card without introducing any new major mechanics, i want it to be building towards synergy and different playstyles of the current game, given current demand and supply profile, research aceoss other board games, the only final things i want to finalise are upgrades and favours\". In release 1.59.0 there is no engine: one upgrade built on Day 1 pays $1 to $3, every pair is worth less than its two halves, late builds lose money, and computers build only the Ripening Room. A favour card is worth about $1.",
+  "title": "Illustrated Edition pictures in the game: customers, guests, events, shopkeepers and five favours",
+  "problem": "The owner's print Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.59.0) paints every customer, guest, event, shopkeeper and favour card. The game still showed the flat drawings of PLAN-083, and guests borrowed their event's picture.",
   "scope": [
-    "Upgrades in three colours, still two a stall and one an evening from Day 1 to Day 6: Fresh (Cold Room $4, new: each night up to 2 of your dice showing 3 do not drop; Premium Display $5, with a Cold Room it pays on every Fresh die), Bulk (Handcart $6, unchanged; Juice Bar $5, +$1 for each die a Bargain customer buys and each Okay or Soft die anyone else buys, juices 2 a night at $2, 4 with a Handcart), Specialist (Ripening Room $4, unchanged; Specialty Stand $5, new: name a fruit when you build it, +$1 for each die of it a customer or guest buys)",
-    "Favour deck of 12 (two of each) in the same colours, each with a bonus line for a stall owning an upgrade of its colour: Fridge (bonus: tonight none of your dice drop), Taste Test (new: today the first Fresh die each customer buys pays $1 more; bonus: every Fresh die), Free Fruit (bonus: 2 of the same fruit), Priority (bonus: 1 more die tomorrow), Gossip (bonus: also the top card of the customer deck), Ripe and Ready (new: your Green mangoes ripen now; bonus: first take 1 Green mango from the market free). Scout retired",
-    "No upgrade or favour card pays on standing orders",
-    "If approved: engine, computers (which upgrade, pairs, the named fruit, when to play the new cards), screens (evening sheet, favour hand, How to play), rules text, tracker and printed cards; DICE_BEFORE_180 keeps the old game for tests; Dice version 17, protocol 13",
-    "Research done for this proposal: REP-211 (live supply and demand, fair tests of today's cards and of the proposal at 2, 4 and 6 stalls, whole games, about twenty published games)"
+    "112 paintings taken from the print (the picture that lies on top on each card) and saved as webp at most 800 px wide, quality 76 (4.4 MB in all): 48 customers, 10 guests, 40 events and Calm Day, 8 shopkeepers, 5 favours (Gossip, Free Fruit, Priority, Scout, Fridge)",
+    "The 8 small shopkeeper faces (avatars) cut square from the new shopkeeper paintings",
+    "deckArt.ts: the new files; a guest shows its own painting; a focus point per painting (the face, read off a 10% grid), so a narrow frame keeps the face",
+    "cards.tsx ART_SIZE: the paintings' sizes; the replaced SVG drawings removed from public/art-ticket",
+    "Both editions (Classic and Dice Market) show the new pictures, since they share the characters and events"
   ],
   "exclusions": [
-    "Any new step in the day or new kind of action",
-    "Shopkeeper perks, standing orders, the customer and lorry decks, mango prices (a separate study if the owner wants one: REP-211 section 7)",
-    "The standard game",
-    "The Handcart's extra buy at 5 and 6 stalls (noted, left as it is)",
-    "Publishing the live game (needs its own approval)"
+    "Card layouts, words, numbers and rules (the print's layouts are the app's own)",
+    "Standing-order clients, upgrades, Favoured Trade and the deck backs (no painting in the print): flat drawings kept",
+    "The Home screen's moving Rosa (host/rosa.svg) and the owner's earlier illustrations in public/art",
+    "Lorries, standing orders and reference cards (no pictures)"
   ],
   "acceptance": [
     {
       "id": "T1",
-      "text": "Supply and demand of the live game measured at 2, 4 and 6 stalls",
+      "text": "Every card that has a painting in the print shows it in the game; the picture tests updated",
       "result": "PASS",
-      "evidence": "REP-211 section 2: scripts/dice-sim.ts on release 1.59.0, 300 games a size, every part on"
+      "evidence": "tests/cards.test.ts and tests/dice-day.test.ts: 59 tests PASS (every file on disk, one picture each, guests own pictures, webp for paintings, focus points on the faces)"
     },
     {
       "id": "T2",
-      "text": "Today's upgrades, pairs and favour cards valued in fair tests (same seeds, with and without)",
+      "text": "Screens seen with the new pictures: Dice home, shopkeeper choice, a day's morning and buying (event card, guest and customers in the row, faces in the buying order)",
       "result": "PASS",
-      "evidence": "REP-211 section 3: 800 games a row at 2 and 4 stalls, 400 to 800 at 6"
+      "evidence": "scripts/dm-shots.ts and scripts/e2e-dice.cjs on the new build, pictures checked"
     },
     {
       "id": "T3",
-      "text": "Published games reviewed for small engines, upgrades and one-shot cards",
+      "text": "npm run verify",
       "result": "PASS",
-      "evidence": "REP-211 section 4 and sources: about twenty games; quotes from search extracts, not all checked on the page"
+      "evidence": "npm run verify 2026-12-18 20:15 (release 1.60.0 candidate): records, palette, lint, typecheck, 180 files / 2,079 tests, build"
     },
     {
       "id": "T4",
-      "text": "The proposal tested on a research copy of the engine at 2, 4 and 6 stalls: single upgrades, pairs, favour cards with and without the bonus line, whole games",
-      "result": "PASS",
-      "evidence": "REP-211 section 6 (research copy in a scratch folder, not committed)"
-    },
-    {
-      "id": "T5",
-      "text": "Nothing in the game changed: only docs/workflow and the generated views",
-      "result": "PASS",
-      "evidence": "git diff --name-only main on branch claude/gracious-ritchie-c2p66q, 2026-12-18: only docs/workflow/ (REP-211, PLAN-180, decisions.json, STATE.md and the generated DECISIONS.md and PDFs)"
-    },
-    {
-      "id": "T6",
-      "text": "npm run verify (records, palette, lint, types, unit tests, build)",
-      "result": "PASS",
-      "evidence": "npm run verify 2026-12-18 19:38: records OK, palette, lint, typecheck, 180 files / 2,079 tests, build"
-    },
-    {
-      "id": "T7",
-      "text": "Built in the engine with unit tests; every pinned old-rules Dice game replays with DICE_BEFORE_180",
+      "text": "Browser tests (verify:full) in CI",
       "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
-    },
-    {
-      "id": "T8",
-      "text": "Simulation of the built version against release 1.59.0 at 2 to 6 stalls, with computers that plan pairs",
-      "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
-    },
-    {
-      "id": "T9",
-      "text": "CI verify:full (browser tests)",
-      "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
-    },
-    {
-      "id": "T10",
-      "text": "Play by the owner on a phone",
-      "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
+      "evidence": "pull request CI"
     }
   ],
   "approval": {
-    "status": "proposed",
-    "evidence": "",
-    "date": ""
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 19:51: \"incorporate the new designs into the live version\", with the print Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.59.0, 42 pages). Taken as approval to build and publish.",
+    "date": "2026-12-18"
   },
-  "delivery": "not started",
-  "release": "unreleased",
-  "build": "not applicable (proposal; nothing in the game changed)",
+  "delivery": "implemented",
+  "build": "branch claude/illustrated-art (on main b1a8635, release 1.59.0)",
   "reports": [
     "REP-211"
   ],
@@ -93,10 +55,19 @@
     "DEC-188"
   ],
   "changes": {
-    "added": [],
-    "changed": [],
+    "added": [
+      "Illustrated Edition pictures for customers, guests, events, shopkeepers and five favours"
+    ],
+    "changed": [
+      "Guests show their own picture; shopkeeper faces cut from the new pictures"
+    ],
     "fixed": [],
-    "removed": []
+    "removed": [
+      "The flat drawings those pictures replace"
+    ]
   },
-  "playerNotes": []
+  "playerNotes": [
+    "New illustrated pictures for every customer, guest, event, shopkeeper and favour card"
+  ],
+  "release": "unreleased"
 }
