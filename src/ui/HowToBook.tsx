@@ -20,7 +20,7 @@ import { stageLess } from './stageWords';
 import { Piece, More } from './howtoParts';
 import { Freshness, HowToPlay, WhoBuys } from './howtoRules';
 import { Customers, Favours, LorryEvent, MarketDay } from './howtoMarket';
-import { DiceGuide } from './DiceGuide';
+import { DiceLearn, type LearnTab } from './DiceLearn';
 
 // ---------- 7 try a sale ----------
 
@@ -141,7 +141,8 @@ export const PAGES: { title: string; body: () => ComponentChildren; info?: { lab
  * REP-140 B-01 and B-16: the chapter tabs and Back / Next stay in view on every page and screen size; only the page
  * between them scrolls. The chapter shown is scrolled into view in the tab row.
  */
-export function HowTo({ onDone, inTab, dice }: { onDone: () => void; inTab?: boolean; dice?: boolean }) {
+export function HowTo({ onDone, inTab, dice, start, onPlay }: { onDone: () => void; inTab?: boolean; dice?: boolean;
+  /** PLAN-161, the Dice Market: the tab to open on, and what Start playing does (from Home). */ start?: LearnTab; onPlay?: () => void }) {
   const [i, setI] = useState(0);
   // PLAN-154: the Dice Market's page (DiceGuide.tsx, the owner's sheet) is the Dice Market's How to play: its home and
   // its games open it. The seven pages are the Classic edition's, and only Classic opens them; neither links to the other.
@@ -155,19 +156,8 @@ export function HowTo({ onDone, inTab, dice }: { onDone: () => void; inTab?: boo
     if (row && on && row.scrollTo) row.scrollTo({ left: Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2) });
   }, [i]);
   const s = PAGES[i];
-  if (dice) {
-    return (
-      <div class={`page howto tk-page dg-page${inTab ? ' howto-tab' : ''}`}>
-        <header class="topbar"><button class="icon-btn" onClick={onDone} aria-label="Close">✕</button><div class="day"><b>How to play</b></div><span class="muted">Fruit Market</span></header>
-        <main class="scroll pad" ref={top}>
-          <section class="slide" key="dice"><DiceGuide /></section>
-        </main>
-        <footer class="ht-foot">
-          <div class="dg-foot"><button class="btn primary" data-a="guide-done" onClick={onDone}>Done</button></div>
-        </footer>
-      </div>
-    );
-  }
+  // PLAN-161: the Dice Market's How to play is its own walkthrough, quick reference, full rules and practice (DiceLearn.tsx).
+  if (dice) return <DiceLearn onDone={onDone} onPlay={onPlay} start={start} inTab={inTab} />;
   return (
     <div class={`page howto tk-page${inTab ? ' howto-tab' : ''}`}>
       <header class="topbar">{!inTab && <button class="icon-btn" onClick={onDone} aria-label="Close">✕</button>}<div class="day"><b>How to play</b></div><span class="muted">{i + 1}/{PAGES.length}</span></header>

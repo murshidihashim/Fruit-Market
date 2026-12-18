@@ -63,9 +63,12 @@ export function layoutOf(s: GameState, c: LayoutFacts, online: boolean, firstUp:
   const { busy, active, activeHuman, viewer } = c;
   const pl = s.players[active];
   const picker = traitPicker(s, viewer, online);
+  // PLAN-183: a Dice Market's Offer step is played in the open, turn by turn (not a secret step, so myBidTurn is false):
+  // the person whose Offer turn it is gets the 'Offer your dice' tip.
+  const dicePlacing = s.phase === 'stall' && diceOn(s.config) && activeHuman;
   const coach = online || busy ? null : tipFor(s, {
     // (not at the standing-order bid: the "Secret prices" tip is about pricing fruit, and lay over the bid's stepper)
-    myBuyTurn: s.phase === 'buy' && activeHuman && !busy, boughtToday: pl?.boughtToday ?? 0, pricing: c.myBidTurn && s.phase !== 'order',
+    myBuyTurn: s.phase === 'buy' && activeHuman && !busy, boughtToday: pl?.boughtToday ?? 0, pricing: (c.myBidTurn || dicePlacing) && s.phase !== 'order',
     picker: picker >= 0, evening: s.phase === 'evening' && activeHuman,
   });
   const rivals = seats(s.players.length, viewer).map((x) => x.p);

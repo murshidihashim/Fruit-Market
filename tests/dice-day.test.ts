@@ -90,6 +90,16 @@ describe('Dice Market 2.0: what the table lays out from the Offer step to the en
     expect(layoutOf(publicView(std, 0), facts(), false, false, -1).dice).toBe(false);
   });
 
+  it('PLAN-183: the person whose Offer turn it is gets the "Offer your dice" tip (the Offer step is played in the open)', () => {
+    const seat = activePlayer(offer);
+    const mine = layoutOf(publicView(offer, seat), facts({ active: seat, viewer: seat, actor: seat, activeHuman: true }), false, false, -1);
+    expect(mine.coach?.id).toBe('dice-stall');
+    expect(mine.coach?.title).toBe('Offer your dice');
+    // not while a computer stall offers, and never online
+    expect(layoutOf(publicView(offer, seat), facts({ active: seat, viewer: seat, activeHuman: false }), false, false, -1).coach?.id).not.toBe('dice-stall');
+    expect(layoutOf(publicView(offer, seat), facts({ active: seat, viewer: seat, actor: seat, activeHuman: true }), true, false, -1).coach).toBeNull();
+  });
+
   it('the market keeps a row of cells for every two numbers its fullest tray holds', () => {
     const s = structuredClone(offer);
     s.market = { grape: [0, 0, 0], watermelon: [0, 0, 0, 0], apple: [0, 0, 0, 0, 0, 0], mango: [0, 0, 0, 0, 0] };

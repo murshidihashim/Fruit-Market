@@ -44,7 +44,9 @@ const KINDS: { name: string; mark: string; takes: [boolean, boolean, boolean] }[
   { name: 'Bargain', mark: '1+', takes: [true, true, true] },
 ];
 
-export function DiceGuide() {
+/** `more`: the button that opens the full rules under the sheet (off in How to play's Quick ref tab, PLAN-183, where Full
+ *  rules is its own tab). */
+export function DiceGuide({ more: withMore = true }: { more?: boolean; children?: ComponentChildren } = {}) {
   const [more, setMore] = useState(false);
   const md = diceMarketDays();
   return (
@@ -146,10 +148,10 @@ export function DiceGuide() {
         <p class="dg-note">If tied, the win is shared.</p>
       </section>
 
-      <button type="button" class="btn wide dg-more" data-a="guide-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+      {withMore && <button type="button" class="btn wide dg-more" data-a="guide-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
         {more ? 'Hide the full rules' : 'Every detail: the full rules'}
-      </button>
-      {more && <section class="dg-full" data-a="guide-full"><DiceHowTo /></section>}
+      </button>}
+      {withMore && more && <section class="dg-full" data-a="guide-full"><DiceHowTo /></section>}
     </div>
   );
 }

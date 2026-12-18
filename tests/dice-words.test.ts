@@ -122,15 +122,18 @@ describe('How to play for a Dice Market', () => {
     expect(html).toContain(`pays $${DICE_RULES.premiumAsk} extra for the first Fresh die a customer buys from you (never from a guest)`);
     expect(html).not.toMatch(/asking price|open to the table/);
   });
-  it('PLAN-154: the Classic book keeps its seven pages and no longer links to the Dice Market; the Dice Market\'s book is the owner\'s page', () => {
+  it('PLAN-154: the Classic book keeps its seven pages and no longer links to the Dice Market; the Dice Market\'s book is the Learn pages, its Quick ref the owner\'s page', () => {
     expect(PAGES).toHaveLength(7);
     const html = toStaticHtml(h(HowTo, { onDone: () => undefined, inTab: true }));
     expect(html).toContain('1/7');
     expect(html).not.toMatch(/howto-dice|Dice Market/);
+    // PLAN-183: the Dice Market's book opens on its eight Learn pages; its Quick ref tab is the owner's page.
     const dice = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true }));
-    expect(dice).toContain('Fruit Market — How to Play');
+    expect(dice).toContain('1 / 8');
     expect(dice).not.toContain('1/7');
     expect(dice).not.toMatch(/howto-standard|Standard game/);
+    const ref = toStaticHtml(h(HowTo, { onDone: () => undefined, dice: true, start: 'ref' }));
+    expect(ref).toContain('Fruit Market — How to Play');
   });
 });
 

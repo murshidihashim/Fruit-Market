@@ -31,7 +31,7 @@ const DICE = 'dice-';
 export const DICE_TIPS: Tip[] = [
   // PLAN-149: starting cash goes by Day 1's buying order, which the first morning's tip says where that is so.
   { id: `${DICE}morning`, title: 'Morning', text: `Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s.${new Set(DICE_RULES.seatCash).size > 1 ? ' Stalls that buy later today start with a little more cash.' : ''} Tap Start buying.` },
-  { id: `${DICE}buy`, title: 'Your turn to buy', text: `Tap a price tag in the market to buy that die. Its number is the days it has left${DICE_RULES.marketCarry ? '; older dice cost less' : '. What nobody buys today is gone tomorrow'}. Tap a customer to see what the card costs to fill: fill a whole card and you win its stars.${DICE_RULES.walkInsDown ? ' A walk-in is face down until buying ends: its back shows only the fruits it wants.' : ''}` },
+  { id: `${DICE}buy`, title: 'Your turn to buy', text: `Tap a price tag in the market to buy that die. Its number is the days it has left${DICE_RULES.marketCarry ? '; older dice cost less' : '. What nobody buys today is gone tomorrow'}. Tap a customer to see what the card costs to fill: ${DICE_RULES.stars ? 'fill a whole card and you win its stars' : 'fill a whole card and you get a favour card'}.${DICE_RULES.walkInsDown ? ' A walk-in is face down until buying ends: its back shows only the fruits it wants.' : ''}` },
   { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack. Rivals saw you buy it; after today they see only how many dice you hold. Tap Done buying when you\'re finished. Your cash, top right, opens the list of stalls.' },
   { id: `${DICE}stall`, title: 'Offer your dice', text: DICE_RULES.offerTurns === 'once'
     ? `Your one turn to offer: tap a die on your rack, then a tray that lights up under a customer. Place as many as you like; Take back lifts the last one off. Tap Done when you are finished. ${DICE_RULES.pooledOrder === 'price' ? 'Dice at a lower price sell first; fresher dice break a level price.' : 'Fresh dice sell first.'}`
@@ -58,6 +58,14 @@ export function skipTutorial() {
   // first sale, FIRST_SALE_DONE.)
   markSeen('day2');
   markSeen('off');
+}
+
+/** PLAN-161, How to play's Practice: the Dice Market's first-game tips show again in the next Dice Market game. The
+ *  standard game's tips keep what this phone has seen ('off' goes, so 'day2' still ends those). */
+export function replayDiceTips() {
+  const keep = load().filter((id) => !id.startsWith(DICE) && id !== 'off');
+  if (load().includes('off')) keep.push('day2');
+  try { localStorage.setItem(KEY, JSON.stringify([...new Set(keep)])); } catch { /* storage blocked: every tip shows anyway */ }
 }
 
 export function resetTutorial() {

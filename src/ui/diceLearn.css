@@ -1,0 +1,339 @@
+/* How to play for the Dice Market (PLAN-161, DiceLearn.tsx). Learn: six pages, one market day, with no tab bar. Two levels
+   of words: the story (larger, ink) that says what you do and why, and the small print under a rule (smaller, slate)
+   with the limits, orders and special cases. The pictures are the game's own pieces. The other tabs (Quick ref, Full
+   rules, Practice) keep the tab bar. Spacing comes from the --dl-s steps; colours from the palette (exchange.css
+   --x-..., styles.css --fresh/--okay/--notso). Yellow marks what you do and what you win. */
+
+.dl-frame { position: relative; --dl-s1: 4px; --dl-s2: 8px; --dl-s3: 12px; --dl-s4: 16px; --dl-s5: 24px; --dl-edge: max(18px, env(safe-area-inset-left)); }
+.dl-frame .topbar .dl-skip {
+  min-height: 34px; padding: 0 var(--dl-s3); border: 2px solid var(--x-paper); background: transparent; color: var(--x-paper);
+  font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.dl-tabs { justify-content: center; }
+.dl-tabs button { flex: 1 1 0; max-width: 132px; }
+.dl-main { flex: 1; min-height: 0; }
+.dl-main.dl-tab-learn { display: flex; flex-direction: column; overflow-x: hidden; }
+.dl-wrap { flex: 1; display: flex; flex-direction: column; }
+.dl-frame .qr-tag { background: var(--x-mustard); color: var(--x-ink); box-shadow: 0 0 0 2px var(--x-ink); }
+
+/* ---------- a Learn page ---------- */
+.dl-page {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--dl-s3); margin: 0 auto; width: 100%; max-width: 480px; box-sizing: border-box;
+  padding: var(--dl-s3) var(--dl-edge);
+  animation: dl-in 0.22s ease-out;
+}
+@keyframes dl-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.dl-head { display: flex; flex-direction: column; gap: var(--dl-s2); }
+.dl-title { margin: 0; font: 800 1.5rem/1.1 var(--f-display); color: var(--x-ink); }
+.dl-lead p { margin: 0; font-size: 1.0625rem; line-height: 1.45; color: var(--x-ink); }
+.dl-show { display: flex; flex-direction: column; align-items: center; gap: var(--dl-s3); }
+.dl-say { margin: 0; align-self: stretch; font-size: 1rem; line-height: 1.45; color: var(--x-ink); }
+.dl-more { display: flex; flex-direction: column; gap: var(--dl-s2); padding-top: var(--dl-s3); border-top: 2px solid var(--x-edge); }
+.dl-more > p { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--x-slate); }
+.dl-more > p.dl-next, .dl-more > p.dl-end { color: var(--x-ink); font-size: 1rem; font-weight: 700; }
+.dl-more > p.dl-end { font: 800 1.25rem/1.2 var(--f-display); }
+.dl-h3 { margin: 0; font: 800 0.75rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-ink); }
+.dl-row { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.dl-replay { display: inline-flex; align-items: center; min-height: 34px; margin-left: var(--dl-s1); padding: 0 var(--dl-s3); border: 2px solid var(--x-ink); background: var(--x-paper); color: var(--x-ink); font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; vertical-align: middle; }
+.dl-more > .dl-replay { align-self: flex-start; margin-left: 0; }
+.dl-arrow { align-self: center; font: 800 1.5rem/1 var(--f-display); font-style: normal; color: var(--x-ink); }
+.dl-x { display: grid; place-items: center; width: 30px; height: 30px; font: 800 1.125rem/1 var(--f-display); color: var(--x-red-d); }
+
+/* the game's customer cards: their own design at the size each page needs */
+.dl-page .dp-card { width: 118px; flex: none; --dp-lines: 2; }
+.dl-c1, .dl-c4, .dl-anno { flex: none; }
+
+.dl-who { overflow: hidden; display: inline-flex; align-items: center; gap: var(--dl-s2); padding-left: var(--dl-s2); border-left: 4px solid var(--seat); min-width: 0; }
+.dl-who b { font: 800 0.875rem/1 var(--f-label); color: var(--x-ink); }
+
+/* sections inside a page, and the small pieces they share */
+.dl-sec { display: flex; flex-direction: column; gap: var(--dl-s2); width: 100%; }
+.dl-sec + .dl-sec { padding-top: var(--dl-s2); border-top: 2px solid var(--x-edge); }
+.dl-cap { font: 800 0.6875rem/1.2 var(--f-label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--x-slate); }
+.dl-note { display: flex; align-items: center; gap: var(--dl-s2); margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--x-slate); }
+.dl-note > :first-child { flex: none; }
+.dl-rules-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.dl-rules-list li { font-size: 0.875rem; line-height: 1.45; color: var(--x-ink); }
+.dl-rules-list li::marker { color: var(--x-slate); }
+.dl-ref-note { color: var(--x-slate); }
+
+/* 1 objective: the score, the day, the week */
+.dl-eq { display: flex; align-items: center; justify-content: center; gap: var(--dl-s1); }
+.dl-eq figure { margin: 0; }
+.dl-c1 { zoom: 0.56; }
+.dl-op { font: 800 1.125rem/1 var(--f-display); color: var(--x-ink); }
+.dl-cash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 60px; height: 92px; background: var(--x-paper); border: 2px solid var(--x-ink); }
+.dl-frame .dl-cash b { font: 800 1.25rem/1 var(--f-display); color: var(--x-green); }
+.dl-cash small { font: 800 0.5625rem/1.1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--x-slate); text-align: center; }
+.dl-cash span { font-size: 0.75rem; }
+.dl-frame .dl-total { display: flex; align-items: center; gap: 2px; padding: var(--dl-s1) var(--dl-s2); background: var(--x-ink); color: var(--x-mustard); font: 800 1.375rem/1 var(--f-display); }
+.dl-total svg { width: 18px; height: 18px; }
+.dl-phases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--dl-s2); }
+.dl-phases li { display: grid; grid-template-columns: 70px 1fr; gap: var(--dl-s3); align-items: center; font-size: 0.9375rem; line-height: 1.35; color: var(--x-ink); }
+.dl-frame .dl-step { justify-self: start; background: var(--x-mustard); color: var(--x-ink); box-shadow: 0 0 0 2px var(--x-ink); }
+.dl-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 100%; }
+.dl-week > span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; padding: 3px 0; border: 2px solid var(--x-edge); }
+.dl-week small { font: 800 0.5625rem/1 var(--f-label); text-transform: uppercase; color: var(--x-slate); }
+.dl-week b { font: 800 1rem/1.1 var(--f-display); color: var(--x-ink); }
+.dl-week > span.md { border-color: var(--x-ink); background: var(--x-mustard); }
+.dl-week i { font: 800 0.5rem/1.1 var(--f-label); font-style: normal; text-transform: uppercase; text-align: center; color: var(--x-ink); }
+
+/* 2 customers and fruits: the card's own parts carry numbered marks; the callouts stand beside them */
+.dl-read { display: flex; align-items: flex-end; justify-content: center; gap: var(--dl-s4); }
+.dl-anno { zoom: 0.86; }
+.dl-anno .dp-pcs, .dl-anno .dp-pip > b, .dl-anno .dp-ft > b, .dl-anno .dp-stars { position: relative; }
+.dl-anno .dp-pcs::before, .dl-anno .dp-pip > b::before, .dl-anno .dp-ft > b::before, .dl-anno .dp-stars::before {
+  position: absolute; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--x-red-d); color: var(--x-paper);
+  box-shadow: 0 0 0 2px var(--x-paper); font: 800 0.5625rem/1 var(--f-label); font-style: normal; z-index: 1;
+}
+.dl-anno .dp-pcs::before { content: '1'; left: -5px; top: -10px; }
+.dl-anno .dp-pip > b::before { content: '2'; right: -7px; top: -10px; }
+.dl-anno .dp-ft > b::before { content: '3'; left: -5px; top: -12px; }
+.dl-anno .dp-stars::before { content: '4'; right: -5px; top: -12px; }
+.dl-key { list-style: none; margin: 0 0 2px; padding: 0; display: flex; flex-direction: column; gap: var(--dl-s2); width: 170px; }
+.dl-key li { display: flex; align-items: flex-start; gap: var(--dl-s2); font-size: 0.875rem; line-height: 1.3; color: var(--x-ink); }
+.dl-frame .dl-key li > b { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--x-red-d); color: var(--x-paper); font: 800 0.625rem/1 var(--f-label); }
+.dl-back { display: inline-block; zoom: 0.38; vertical-align: middle; }
+.dl-back .dp-card { width: 118px; }
+.dl-arrive { display: flex; justify-content: center; gap: var(--dl-s4); }
+.dl-arrive > span { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.dl-arrive small { font-size: 0.75rem; font-weight: 700; color: var(--x-ink); }
+.dl-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--dl-s1); width: 100%; }
+.dl-st { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--dl-s1) 2px; border: 2px solid var(--x-ink); }
+.dl-st b { font: 800 0.9375rem/1 var(--f-display); color: var(--x-ink); }
+.dl-st small { font: 800 0.625rem/1 var(--f-label); text-transform: uppercase; color: var(--x-ink); }
+.dl-st.fresh { background: var(--fresh); }
+.dl-st.okay { background: var(--okay); }
+.dl-st.soft { background: var(--notso); }
+.dl-st.gone { background: var(--x-edge); }
+.dl-st.no { opacity: 0.55; }
+.dl-x { display: grid; place-items: center; width: 26px; height: 26px; font: 800 1rem/1 var(--f-display); color: var(--x-red-d); }
+.dl-takes { margin: -2px 0 0; width: 100%; }
+.dl-takes span { display: block; width: calc(50% - 2px); padding-top: 3px; border-top: 3px solid var(--x-red-d); text-align: center; font: 700 0.75rem/1.3 var(--f-label); color: var(--x-red-d); }
+
+/* 3 buy: market, then your rack */
+.dl-buy { width: 100%; }
+.dl-buy .dk-wants { display: none; }
+.dl-buy .dk-market { margin: 0; }
+.dl-frame .dk-awning > b { color: var(--x-paper); }
+.dl-down { margin: -6px 0; font: 800 1.25rem/1 var(--f-display); font-style: normal; color: var(--x-green); }
+.dl-rackrow { display: flex; align-items: flex-end; gap: var(--dl-s3); width: 100%; }
+.dl-rk { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--dl-s1); }
+.dl-wallet { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--dl-s2) var(--dl-s3); border: 2px solid var(--x-ink); background: var(--x-paper); }
+.dl-wallet small { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--x-slate); }
+.dl-frame .dl-wallet b { font: 800 1.625rem/1 var(--f-display); color: var(--x-ink); }
+.dl-frame .dl-wallet b.down { color: var(--x-red-d); }
+
+/* 4 offer: place, then price */
+.dl-chain { display: flex; align-items: flex-end; justify-content: center; gap: var(--dl-s3); }
+.dl-ch { display: flex; flex-direction: column; align-items: center; gap: var(--dl-s1); }
+.dl-from { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: var(--dl-s2); background: var(--x-wood); border: 2px solid var(--x-ink); border-bottom-width: 6px; }
+.dl-moving { opacity: 0.3; }
+.dl-to { display: flex; align-items: center; }
+.dl-c4 { zoom: 0.5; }
+.dl-tray { display: flex; padding: var(--dl-s1); margin-left: -2px; background: var(--x-paper); border: 2px solid var(--x-green); }
+.dl-tray .dl-row { flex-direction: column; }
+.dl-price { width: 100%; zoom: 0.88; }
+.dl-price .sl-book { margin: 0; }
+.dl-price .sl-fc.watermelon { box-shadow: 0 0 0 3px var(--x-mustard); }
+
+/* 5 rush: her demand, the stalls in the order she buys, then the night */
+.dl-want { display: flex; align-items: center; gap: var(--dl-s3); width: 100%; }
+.dl-c5 { zoom: 0.48; flex: none; }
+.dl-want p { margin: 0; font-size: 0.9375rem; line-height: 1.4; color: var(--x-ink); }
+.dl-left { display: block; margin-top: 2px; font: 700 0.875rem/1.3 var(--f-label); color: var(--x-slate); }
+.dl-frame .dl-left b { color: var(--x-red-d); font-size: 1.125rem; }
+.dl-sales { display: flex; flex-direction: column; gap: var(--dl-s1); width: 100%; }
+.dl-sale { display: grid; grid-template-columns: 78px 38px 1fr auto; align-items: center; gap: var(--dl-s2); padding: var(--dl-s1) var(--dl-s2); border: 2px solid var(--x-ink); background: var(--x-paper); transition: opacity 0.3s, background 0.3s; }
+.dl-sale.none { opacity: 0.55; }
+.dl-sale.keeps { background: var(--x-mustard); }
+.dl-ptag { justify-self: start; padding: 3px 6px; border: 2px solid var(--x-ink); font: 800 0.9375rem/1 var(--f-display); color: var(--x-ink); }
+.dl-sd { display: flex; gap: var(--dl-s2); }
+.dl-sdie { position: relative; display: inline-grid; place-items: center; transition: opacity 0.25s; }
+.dl-sdie.sold::after { content: ''; position: absolute; inset: -3px; border: 3px solid var(--x-green); }
+.dl-sdie.back { opacity: 0.35; }
+.dl-pick { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--x-green); color: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); font-style: normal; z-index: 1; }
+.dl-out { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 48px; }
+.dl-frame .dl-out b { font: 800 1.125rem/1 var(--f-display); color: var(--x-green); }
+.dl-sale.keeps .dl-out b { color: var(--x-ink); }
+.dl-out small { font-size: 0.8125rem; color: var(--x-slate); }
+.dl-out em { font-style: normal; font-size: 0.875rem; }
+.dl-steps { margin: 0; padding-left: 20px; align-self: stretch; display: flex; flex-direction: column; gap: 2px; }
+.dl-steps li { font-size: 0.9375rem; line-height: 1.4; color: var(--x-ink); }
+.dl-say.dl-card { padding: var(--dl-s2) var(--dl-s3); border-left: 4px solid var(--x-edge); font-size: 0.9375rem; transition: background 0.3s, border-color 0.3s; }
+.dl-say.dl-card.on { background: var(--x-mustard); border-left-color: var(--x-ink); }
+.dl-ties { font-size: 0.875rem; line-height: 1.45; color: var(--x-ink); }
+.dl-ties summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; font: 700 0.875rem/1.2 var(--f-label); color: var(--x-ink); text-decoration: underline; text-underline-offset: 3px; }
+.dl-ties p { margin: var(--dl-s1) 0 0; }
+.dl-overnight { display: flex; flex-direction: column; gap: var(--dl-s1); }
+.dl-overnight > p { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--x-ink); }
+.dl-night { display: flex; align-items: flex-end; justify-content: center; gap: var(--dl-s3); }
+.dl-nb { display: flex; flex-direction: column; gap: 2px; width: 130px; }
+@media (prefers-reduced-motion: reduce) { .dl-page { animation: none; } .dl-sdie, .dl-sale, .dl-say.dl-card { transition: none; } }
+
+/* 6 market days: one row for each of the three, the game's own card beside its words */
+.dl-mech { display: grid; grid-template-columns: 84px 1fr; gap: var(--dl-s3); align-items: start; width: 100%; padding-top: var(--dl-s2); border-top: 2px solid var(--x-edge); }
+.dl-mech p { margin: 0 0 var(--dl-s1); font-size: 0.8125rem; line-height: 1.45; color: var(--x-ink); }
+.dl-mech .dl-h3 { margin-bottom: var(--dl-s1); }
+.dl-mc { zoom: 0.7; }
+.dl-mc .dp-card { width: 118px; }
+.dl-mc-up { zoom: 0.36; }
+.dl-mc-up .cd { width: 232px; }
+
+/* ---------- the footer: progress, Back and Next ---------- */
+.dl-foot .dl-prog { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto; max-width: 560px; padding: var(--dl-s2) var(--dl-s4) 0; box-sizing: border-box; }
+.dl-dot { width: 12px; height: 12px; padding: 0; border: 2px solid var(--x-ink); border-radius: 50%; background: var(--x-paper); cursor: pointer; }
+.dl-dot.done { background: var(--x-ink); }
+.dl-dot.on { width: 26px; border-radius: 6px; background: var(--x-mustard); }
+.dl-prog small { margin-left: 6px; font: 800 0.75rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--x-ink); white-space: nowrap; }
+.dl-nav { display: flex; gap: var(--dl-s3); }
+.dl-nav .btn { flex: 1; min-height: 50px; }
+.dl-nav .btn.ghost { flex: 0 0 34%; }
+.dl-nav .btn:disabled { opacity: 0.4; }
+
+/* ---------- full rules: a calmer accordion ---------- */
+.dl-rules { padding-bottom: var(--dl-s5); }
+.dl-rules > p { margin: 0 0 var(--dl-s3); font-size: 1rem; line-height: 1.5; }
+.dl-rules .ht-sec { border-bottom: 2px solid var(--x-edge); }
+.dl-rules .ht-sec:first-of-type { border-top: 2px solid var(--x-ink); }
+.dl-rules .ht-sec > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; }
+.dl-rules .ht-sec > summary::-webkit-details-marker { display: none; }
+.dl-rules .ht-sec > summary::after { content: '+'; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--x-ink); font: 800 1rem/1 var(--f-display); color: var(--x-ink); }
+.dl-rules .ht-sec[open] > summary::after { content: '−'; background: var(--x-ink); color: var(--x-mustard); }
+.dl-rules .ht-sec > summary .ht-h3 { flex: 1; margin: 0; padding: 0; border: 0; font-size: 0.875rem; }
+.dl-rules .ht-sec[open] { padding-bottom: var(--dl-s3); }
+.dl-rules .ht-sec > p, .dl-rules .ht-sec > ul, .dl-rules .ht-sec > ol { margin: 0 0 var(--dl-s3); font-size: 0.9375rem; line-height: 1.55; }
+.dl-rules .ht-sec li { margin-bottom: var(--dl-s1); }
+
+/* ---------- practice ---------- */
+.dl-practice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--dl-s4); min-height: 100%; margin: 0 auto; max-width: 420px; padding: var(--dl-s5) var(--dl-edge); box-sizing: border-box; text-align: center; }
+.dl-practice h2 { margin: 0; font: 800 1.75rem/1.15 var(--f-display); color: var(--x-ink); }
+.dl-practice p { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--x-ink); }
+.dl-practice .dl-go { min-height: 64px; font-size: 1.25rem; }
+.dl-opts { display: flex; flex-direction: column; gap: var(--dl-s2); width: 100%; margin-top: var(--dl-s3); padding-top: var(--dl-s4); border-top: 2px solid var(--x-edge); text-align: left; }
+.dl-practice .dl-hint { font-size: 0.875rem; color: var(--x-slate); }
+.dl-faces { display: flex; gap: var(--dl-s3); }
+
+/* a short phone: less air and slightly smaller pieces; the words keep their size and the page may scroll */
+@media (max-height: 760px) {
+  .dl-page { gap: var(--dl-s3); padding-top: var(--dl-s3); justify-content: flex-start; }
+  .dl-title { font-size: 1.375rem; }
+  .dl-show { zoom: 0.9; }
+  .dl-foot .dl-prog { padding-top: var(--dl-s1); }
+  .dl-nav .btn { min-height: 46px; }
+}
+.dl-p2, .dl-p4, .dl-p5, .dl-p6 { gap: var(--dl-s3); }
+.dl-p5 .dl-show, .dl-p6 .dl-show { gap: var(--dl-s2); }
+.dl-p2 .dl-sec { gap: 6px; }
+
+/* ---------- REP-193: seven pages ---------- */
+/* 1 objective */
+.dl-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--dl-s2); width: 100%; }
+.dl-box { display: grid; gap: 2px; padding: var(--dl-s2); border: 2px solid var(--x-ink); background: var(--x-paper); font-size: 0.8125rem; line-height: 1.35; color: var(--x-ink); }
+.dl-box .dl-bh { display: flex; align-items: center; gap: 4px; font: 800 1rem/1.1 var(--f-display); }
+.dl-box.cash .dl-bh { color: var(--x-green); }
+.dl-box.fav { background: var(--x-mustard); }
+.dl-box.fav .dl-bh { color: var(--x-ink); }
+.dl-eq figcaption { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 3px; font: 800 0.875rem/1 var(--f-display); color: var(--x-ink); }
+.dl-morning { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--dl-s2); width: 100%; }
+.dl-morning li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--dl-s1); border: 2px solid var(--x-ink); background: var(--x-paper); text-align: center; }
+.dl-morning b { font: 800 0.875rem/1.1 var(--f-display); color: var(--x-ink); }
+.dl-morning small { font-size: 0.6875rem; line-height: 1.2; color: var(--x-slate); }
+.dl-mi { display: grid; place-items: center; width: 34px; height: 32px; overflow: hidden; }
+.dl-mi.ev > * { zoom: 0.14; }
+.dl-phases.row { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 6px; } /* six steps: two lines on a phone */
+.dl-phases .dl-night-tag { background: var(--x-ink); color: var(--x-paper); }
+.dl-phases.row li { display: block; }
+.dl-phases .dl-ar { font: 800 1.125rem/1 var(--f-display); color: var(--x-ink); }
+.dl-p1 .dl-sec { align-items: center; }
+
+/* 2 customers: the customer reveal, as the classic guide shows it */
+.dl-seg { width: 100%; }
+.dl-seg button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 0.75rem; }
+.dl-board { display: grid; gap: var(--dl-s2); width: 100%; padding: var(--dl-s2); border: 2px solid var(--x-ink); background: var(--c-efe9df); }
+.dl-board .dl-today { color: var(--x-ink); }
+.dl-crow { display: grid; grid-template-columns: repeat(2, minmax(0, 132px)); justify-content: center; gap: var(--dl-s2); }
+.dl-cc { display: grid; gap: 2px; justify-items: center; }
+.dl-cc > small { font: 700 0.6875rem/1 var(--f-label); text-transform: uppercase; letter-spacing: 0.04em; color: var(--x-slate); }
+.dl-cc .dp-card { width: 100%; }
+.dl-cc.flip { animation: dl-flip 0.45s ease both; }
+@keyframes dl-flip { from { transform: rotateY(90deg); } to { transform: none; } }
+.dl-p2 .dl-say { min-height: 3.6em; }
+@media (prefers-reduced-motion: reduce) { .dl-cc.flip { animation: none; } }
+
+/* 3 fruits */
+.dl-life { display: grid; gap: 3px; width: 100%; }
+.dl-lf { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: var(--dl-s2); padding: 3px var(--dl-s2); border: 2px solid var(--x-ink); background: var(--x-paper); }
+.dl-lfn { font: 800 0.875rem/1 var(--f-display); color: var(--x-ink); }
+.dl-lfd { display: flex; gap: 2px; }
+.dl-lfd .green { opacity: 0.85; outline: 2px dashed var(--x-green); outline-offset: -1px; }
+.dl-lf small { font-size: 0.6875rem; font-weight: 700; color: var(--x-slate); text-align: right; }
+.dl-lorry { display: flex; flex-direction: column; align-items: center; gap: var(--dl-s1); width: 100%; }
+.dl-lc { zoom: 0.62; }
+.dl-mkt { zoom: 0.86; }
+
+/* 5 offer */
+.dl-offer { width: 100%; }
+.dl-myrack { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dl-s2); width: 100%; }
+.dl-myrack .dl-cap { flex: 1 0 100%; }
+.dl-myrack em { font-size: 0.875rem; color: var(--x-slate); }
+.dl-myrack .dl-replay { margin-left: auto; }
+.dl-pick-die { all: unset; display: grid; place-items: center; padding: 3px; border: 2px solid transparent; cursor: pointer; }
+.dl-pick-die.on { border-color: var(--x-mustard); background: var(--x-paper); box-shadow: 0 0 0 2px var(--x-ink); }
+.dl-applies { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dl-s2); width: 100%; font: 700 0.875rem/1 var(--f-label); color: var(--x-ink); }
+.dl-applies > span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 2px solid var(--x-ink); background: var(--x-paper); }
+.dl-applies > i { font-style: normal; font-weight: 800; }
+
+/* 6 rush */
+.dl-rs { display: grid; grid-template-columns: 70px 1fr; gap: var(--dl-s2); align-items: center; width: 100%; }
+.dl-rs .dl-c5 { zoom: 0.5; }
+.dl-rs .dl-c5 .dp-card { width: 140px; }
+.dl-rs .dl-sale { grid-template-columns: 70px 34px 1fr; }
+.dl-res { transition: opacity 0.3s; }
+.dl-res:not(.on) .dl-results { opacity: 0.25; }
+.dl-results { display: grid; gap: 3px; width: 100%; transition: opacity 0.3s; }
+.dl-rr { display: grid; grid-template-columns: 80px 52px 1fr; align-items: center; gap: var(--dl-s2); padding: 3px var(--dl-s2); border: 2px solid var(--x-ink); background: var(--x-paper); }
+.dl-rr.keeps { background: var(--x-mustard); }
+.dl-rr.none { opacity: 0.6; }
+.dl-cashout { font: 800 1.125rem/1 var(--f-display); color: var(--x-green); }
+.dl-rr.none .dl-cashout { color: var(--x-slate); }
+.dl-cardout { display: flex; align-items: center; gap: 6px; }
+.dl-cardout small { font-size: 0.75rem; font-weight: 700; color: var(--x-slate); }
+.dl-mini { zoom: 0.24; }
+.dl-mini .dp-card { width: 140px; }
+.dl-facts { margin: 0; padding-left: 1.1em; font-size: 0.8125rem; line-height: 1.45; color: var(--x-ink); }
+.dl-facts li + li { margin-top: 2px; }
+.dl-p5 .dl-h3 { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+
+/* 7 market days */
+.dl-bidwrap { display: grid; gap: 2px; width: 100%; }
+.dl-bid { zoom: 0.82; pointer-events: none; }
+.dl-ba { display: flex; align-items: center; gap: var(--dl-s2); margin: 2px 0 var(--dl-s1); }
+.dl-ba > span { display: grid; justify-items: center; padding: 3px 8px; border: 2px solid var(--x-ink); background: var(--x-paper); }
+.dl-ba > span.on { background: var(--x-mustard); }
+.dl-ba small { font-size: 0.625rem; font-weight: 700; text-transform: uppercase; color: var(--x-slate); }
+.dl-ba b { font: 800 1rem/1 var(--f-display); color: var(--x-ink); }
+.dl-ba > i { font-style: normal; font-weight: 800; }
+/* the bids turned over */
+.dl-bids { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--dl-s1); width: 100%; }
+.dl-bids > span { display: grid; justify-items: center; gap: 2px; padding: var(--dl-s1); border: 2px solid var(--x-ink); background: var(--x-paper); }
+.dl-bids > span.won { background: var(--x-mustard); }
+.dl-bids b.dl-bn { font: 800 1rem/1 var(--f-display); color: var(--x-ink); }
+.dl-bids small { font-size: 0.6875rem; font-weight: 700; color: var(--x-slate); }
+.dl-bids .won small { color: var(--x-ink); }
+.dl-p1 .dl-show { gap: 6px; } /* page 1 fits a 390x844 phone without scrolling */
+
+/* PLAN-183: the favour card a filled customer gives (page 1 and the Rush), and the Evenings page: the six upgrades in
+   their three colours (the colour classes of cards.css), then one favour card of each colour. */
+.dl-c1.dl-fav { zoom: 1; --card-w: 66px; } /* the card back inherits its width: as tall as the customer card beside it (92px) */
+.dl-frame .dl-favout { font: 800 0.75rem/1.1 var(--f-label); text-transform: uppercase; color: var(--x-ink); }
+.dl-ups { display: flex; flex-direction: column; gap: var(--dl-s2); width: 100%; } /* one colour a row, its two cards side by side */
+.dl-col { display: flex; flex-direction: column; align-items: center; gap: var(--dl-s1); padding: var(--dl-s1); border: 2px solid var(--col, var(--x-ink)); }
+.dl-col-fresh { --col: var(--x-fresh); }
+.dl-col-bulk { --col: var(--x-bulk); }
+.dl-col-special { --col: var(--x-special); }
+.dl-frame .dl-colh { align-self: stretch; text-align: center; padding: 2px 0; font: 800 0.6875rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; background: var(--col, var(--x-ink)); color: var(--x-paper); }
+.dl-pair { display: flex; justify-content: center; gap: var(--dl-s2); }
+.dl-ups .dl-mc { zoom: 0.56; }
+.dl-favs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--dl-s2); } /* as big as the upgrades: two a row on a phone */
+.dl-favs .dl-mc { zoom: 0.56; }
