@@ -6865,6 +6865,10 @@
     {
       "at": "2026-12-18 22:41",
       "text": "Publishing approved for PLAN-182 (DEC-190). Owner, 2026-12-18 22:33: \"push this live together to update over 1.61 which is live right now\". Merged with main (1.61.0): in a Dice Market with colours the favour cards are drawn with their colour and bonus line, not as 1.61's printed favour pictures (those have neither, and none exist for Taste Test or Ripe and Ready); events and shopkeepers keep their printed pictures. Release 1.62.0 candidate."
+    },
+    {
+      "at": "2026-12-18 23:23",
+      "text": "Release 1.62.0 published (PLAN-182, DEC-190), on the owner's request of 22:33 (\"push this live together to update over 1.61 which is live right now\"): PR #80 merged as 2cf331a after CI (verify:full) passed; Deploy LIVE game run 50324124684 success (verify, deploy, smoke test), tagged v1.62.0. Live site checked in a browser: 1.62.0 with the new upgrade and favour words, no page errors. PR #80 also carried the 1.61.0 published record (PR #79 has nothing left to merge)."
     }
   ]
 }
