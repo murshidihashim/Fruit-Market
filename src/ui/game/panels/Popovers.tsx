@@ -5,6 +5,8 @@ import { FAVOURS, ORDER_CARDS, lookOf } from '../../../engine/data';
 import { canPlayFavour, diceOn, effectiveMax, handLimit } from '../../../engine/game';
 import { track } from '../../../net/telemetry';
 import { FavourCard, OrderCard, TradingCard } from '../../cards';
+import { diceMode } from '../../diceMode';
+import { PrintedCardHost, PrintedCustomer, printedCustomerArt } from '../../printedCards';
 import { GUEST_EVENT } from '../../deckArt';
 import { markSeen, skipTutorial, type Tip } from '../../tutorial';
 import { MorningCard } from './MorningCard';
@@ -98,6 +100,11 @@ export function FavourPopView({ s, actor, idx, onPlay, onClose }: { s: GameState
 export function CustomerPopView({ s, tip }: { s: GameState; tip: Customer }) {
   const order = tip.order ? ORDER_CARDS.find((x) => x.name === tip.name) : undefined;
   const qty = (i: number) => (tip.wants[i].qty <= 0 ? tip.original?.[i]?.qty ?? 0 : tip.wants[i].qty);
+  // PLAN-181: a Dice Market customer opens as its printed card, with today's order under it
+  const guest = !!GUEST_EVENT[tip.name] || !!tip.guest;
+  if (!order && diceMode() && printedCustomerArt(tip.name, guest)) {
+    return <PrintedCustomer name={tip.name} guest={guest} lines={tip.wants.map((w, i) => ({ fruit: w.fruit, qty: qty(i), price: effectiveMax(s, w, tip.generous) }))} />;
+  }
   return (
     <div class="cd-pop-in">
       {order && tip.order
@@ -170,6 +177,9 @@ export function Popovers({ c, coach, onExit, onWear, room }: { c: GameController
     </TrapBox>
   )}
 
+
+  {/* PLAN-181: a customer's printed card, opened from its poster card (dicePoster.tsx) */}
+  <PrintedCardHost />
 
   {wardrobe && onWear && <div class="wd-overlay"><Wardrobe onBack={() => setWardrobe(false)} onChange={onWear} /></div>}
   {howto && <div class="wd-overlay ht-overlay" role="dialog" aria-modal="true" aria-label="How to play"><HowTo onDone={() => setHowto(false)} dice={diceOn(c.s.config)} /></div>}

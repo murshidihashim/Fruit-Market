@@ -33,6 +33,7 @@ import {
 } from './deckArt';
 import { cardChips, type Pay } from './eventChips';
 import { FruitSvg } from './fruitIcons';
+import { PrintedFace, printedEventArt, printedFavourArt, printedShopArt } from './printedCards';
 import { OKAY_LESS, SOFT_LESS } from './stageWords';
 
 /** Pixel sizes of the picture files in public/art-ticket (for width and height, so nothing jumps while loading). */
@@ -345,6 +346,12 @@ function Pic({ src, alt, size, focus, eager, tall }: { src: string | null; alt: 
  *  picture is one size on every event card (PLAN-106). The text is the event text from data.ts (eventCardText). */
 export function Gazette({ event, n, eager, class: cls }: { event: EventCard; n?: number; eager?: boolean; class?: string }) {
   const num = n ?? ALL_EVENT_CARDS.findIndex((e) => e.id === event.id) + 1;
+  // PLAN-181: a Dice Market shows the printed event card (printedCards.tsx), its words kept for a screen reader
+  const printed = diceMode() ? printedEventArt(event.id) : null;
+  if (printed) {
+    return <PrintedFace src={printed} cls={cx('cd-event', cls)} eager={eager} title={`Event${num > 0 ? ` ${two(num)}` : ''}: ${event.title}`}
+      text={`${eventCardText(event)} Lasts until night.`} />;
+  }
   return (
     <article class={cx('cd', 'cd-a', 'cd-event', cls)}>
       <Head label="Event" right={num > 0 && <b>{`No ${two(num)}`}</b>} title={event.title} oneLine />
@@ -360,6 +367,8 @@ export function Gazette({ event, n, eager, class: cls }: { event: EventCard; n?:
  *  card of the event deck, drawn and turned over on a morning with no event (Day 1: the rules draw no event that day).
  *  It has no number: it is not one of the deck's event cards, and it changes nothing. */
 export function CalmCard({ text, eager, class: cls }: { text: string; eager?: boolean; class?: string }) {
+  const printed = diceMode() ? printedEventArt('calm') : null;
+  if (printed) return <PrintedFace src={printed} cls={cx('cd-event', 'cd-calm', cls)} eager={eager} title="Event: Calm Day" text={`${text} Lasts until night.`} />;
   return (
     <article class={cx('cd', 'cd-a', 'cd-event', 'cd-calm', cls)}>
       <Head label="Event" title="Calm Day" oneLine />
@@ -493,15 +502,27 @@ export type StallPattern = 'stripes' | 'dots' | 'checks' | 'zigzag' | 'bars' | '
  * took this character (shown as a stamp). `pattern`: the stall sheet this shopkeeper sits at, when that is known (the
  * card then shows it; otherwise it shows the shopkeeper's number).
  */
-export function StallSign({ avatar, pattern, selected, takenBy, eager, perkText, class: cls }: {
+export function StallSign({ avatar, pattern, selected, takenBy, eager, perkText, printed: asPrint, class: cls }: {
   avatar: string; pattern?: StallPattern; selected?: boolean; takenBy?: string; eager?: boolean; class?: string;
   /** The perk's words when they are not the standard game's (the set-up page with Dice Market chosen). */
   perkText?: (id: TraitId) => string | undefined;
+  /** PLAN-181: draw the Dice Market's printed card (default: in a Dice Market game). */
+  printed?: boolean;
 }) {
   const i = RIVALS.findIndex((x) => x.avatar === avatar);
   const name = RIVALS[i]?.name ?? 'Shopkeeper';
   const traitId = CHARACTER_TRAIT[avatar];
   const trait = traitId ? TRAITS[traitId] : undefined;
+  const printed = (asPrint ?? diceMode()) ? printedShopArt(avatar) : null;
+  if (printed) {
+    return (
+      <PrintedFace src={printed} cls={cx('cd-keeper', selected && 'is-selected', takenBy && 'is-taken', cls)} eager={eager}
+        title={`Shopkeeper ${i >= 0 ? two(i + 1) : ''}: ${name}`}
+        text={trait && traitId ? `Perk: ${trait.title}. ${perkText?.(traitId) ?? trait.text}` : ''}>
+        {takenBy && <span class="cd-taken">{`Taken by ${takenBy}`}</span>}
+      </PrintedFace>
+    );
+  }
   const right = pattern ? <span class="cd-pat">{pattern}<i class={`cd-sw pat-${pattern}`} /></span> : i >= 0 && <b>{`No ${two(i + 1)}`}</b>;
   return (
     <article class={cx('cd', 'cd-a', 'cd-keeper', selected && 'is-selected', takenBy && 'is-taken', cls)}>
@@ -525,6 +546,12 @@ export const HOLD_NOTE = `Hold ${FAVOUR_HAND_LIMIT} (Charmer ${FAVOUR_HAND_LIMIT
  *  hand; without it the footer gives both limits, as on the printed card (S15). */
 export function FavourCard({ id, hold, eager, class: cls }: { id: FavourId; hold?: number; eager?: boolean; class?: string }) {
   const d = FAVOURS[id];
+  // PLAN-181: a Dice Market shows the printed favour card (it has no hand limit: "No hand limit" is printed on it)
+  const printed = diceMode() ? printedFavourArt(id) : null;
+  if (printed) {
+    return <PrintedFace src={printed} cls={cx('cd-favour', cls)} eager={eager} title={`Favour: ${d.title}`}
+      text={`${FAVOUR_WHEN[d.when]}. ${d.text} Keep secret. Discard after use.`} />;
+  }
   return (
     <article class={cx('cd', 'cd-a', 'cd-favour', cls)}>
       <Head label="Favour" right={<span>Keep secret</span>} title={d.title} />

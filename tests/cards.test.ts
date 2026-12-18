@@ -74,7 +74,8 @@ describe('card picture files (PLAN-083)', () => {
 
   it('the art folder holds no picture that nothing uses', () => {
     const dir = 'public/art-ticket';
-    const onDisk = readdirSync(dir).flatMap((d) => readdirSync(join(dir, d)).map((f) => `${dir}/${d}/${f}`)).sort();
+    // (print/: the Dice Market's printed card faces, PLAN-181; checked by tests/dice-plan181.test.ts)
+    const onDisk = readdirSync(dir).filter((d) => d !== 'print').flatMap((d) => readdirSync(join(dir, d)).map((f) => `${dir}/${d}/${f}`)).sort();
     expect(onDisk).toEqual([...new Set(used.map(([, url]) => file(url)))].sort());
   });
 
