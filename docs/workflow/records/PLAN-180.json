@@ -1,0 +1,73 @@
+{
+  "id": "PLAN-180",
+  "title": "Illustrated Edition pictures in the game: customers, guests, events, shopkeepers and five favours",
+  "problem": "The owner's print Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.59.0) paints every customer, guest, event, shopkeeper and favour card. The game still showed the flat drawings of PLAN-083, and guests borrowed their event's picture.",
+  "scope": [
+    "112 paintings taken from the print (the picture that lies on top on each card) and saved as webp at most 800 px wide, quality 76 (4.4 MB in all): 48 customers, 10 guests, 40 events and Calm Day, 8 shopkeepers, 5 favours (Gossip, Free Fruit, Priority, Scout, Fridge)",
+    "The 8 small shopkeeper faces (avatars) cut square from the new shopkeeper paintings",
+    "deckArt.ts: the new files; a guest shows its own painting; a focus point per painting (the face, read off a 10% grid), so a narrow frame keeps the face",
+    "cards.tsx ART_SIZE: the paintings' sizes; the replaced SVG drawings removed from public/art-ticket",
+    "Both editions (Classic and Dice Market) show the new pictures, since they share the characters and events"
+  ],
+  "exclusions": [
+    "Card layouts, words, numbers and rules (the print's layouts are the app's own)",
+    "Standing-order clients, upgrades, Favoured Trade and the deck backs (no painting in the print): flat drawings kept",
+    "The Home screen's moving Rosa (host/rosa.svg) and the owner's earlier illustrations in public/art",
+    "Lorries, standing orders and reference cards (no pictures)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Every card that has a painting in the print shows it in the game; the picture tests updated",
+      "result": "PASS",
+      "evidence": "tests/cards.test.ts and tests/dice-day.test.ts: 59 tests PASS (every file on disk, one picture each, guests own pictures, webp for paintings, focus points on the faces)"
+    },
+    {
+      "id": "T2",
+      "text": "Screens seen with the new pictures: Dice home, shopkeeper choice, a day's morning and buying (event card, guest and customers in the row, faces in the buying order)",
+      "result": "PASS",
+      "evidence": "scripts/dm-shots.ts and scripts/e2e-dice.cjs on the new build, pictures checked"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-18 20:15 (release 1.60.0 candidate): records, palette, lint, typecheck, 180 files / 2,079 tests, build"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (verify:full) in CI",
+      "result": "NOT RUN",
+      "evidence": "pull request CI"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 19:51: \"incorporate the new designs into the live version\", with the print Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.59.0, 42 pages). Taken as approval to build and publish.",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/illustrated-art (on main b1a8635, release 1.59.0)",
+  "reports": [
+    "REP-211"
+  ],
+  "decisions": [
+    "DEC-188"
+  ],
+  "changes": {
+    "added": [
+      "Illustrated Edition pictures for customers, guests, events, shopkeepers and five favours"
+    ],
+    "changed": [
+      "Guests show their own picture; shopkeeper faces cut from the new pictures"
+    ],
+    "fixed": [],
+    "removed": [
+      "The flat drawings those pictures replace"
+    ]
+  },
+  "playerNotes": [
+    "New illustrated pictures for every customer, guest, event, shopkeeper and favour card"
+  ],
+  "release": "unreleased"
+}
