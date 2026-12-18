@@ -1,0 +1,83 @@
+{
+  "id": "PLAN-177",
+  "title": "Dice Market customer cards: the owner's refined design and the new pictures, in the app and in print",
+  "problem": "The refined Dice Market customer card and the new card pictures were made in another session and never reached the repo. The owner asked to publish them with the lorry cards.",
+  "scope": [
+    "cards.tsx DiceCustomerCard (cards.css .cd-dc), rebuilt from the owner's printed sheets: the type's bar with what it takes ('2+ Fresh or Okay'), the name on one line, the picture, one line, order rows with a die for each fruit wanted and a rounded price box ('Max price / fruit'; a guest's gold box, 'Fixed price / fruit', and 'Comes with' its event), the number in the bottom corner; TradingCard draws it in a Dice Market; the walk-in back's footer 'Reveal after buying'",
+    "The art patch dice-market-card-art (owner's Drive): 12 customer portraits, 20 event scenes, deckArt.ts, its tests and generators",
+    "Farmer Faizal and Captain Ismail redrawn as on the owner's sheets (taken from the PDF at print resolution)",
+    "Grape in place of blueberry in the 18 pictures that still showed blueberries (8 events, 2 standing orders, 6 shopkeeper scenes, 2 upgrades)",
+    "scripts/print-dice-cards.ts (was print-dice-lorries.ts): customers, guests and lorries in print/dice"
+  ],
+  "exclusions": [
+    "The customer row's small cards in a game (dicePoster), not shown on the owner's sheets",
+    "Customer orders, prices and types (from customerCards and guestPay)",
+    "The standard game's customer card",
+    "The Smoothie Stand order's blue drinks"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "All 48 customers and 10 guests: type and what it takes, name, prices, number or event",
+      "result": "PASS",
+      "evidence": "tests/dice-plan177.test.ts"
+    },
+    {
+      "id": "T2",
+      "text": "A Dice Market draws this card wherever a customer card is shown; walk-in back 'Reveal after buying'",
+      "result": "PASS",
+      "evidence": "tests/dice-plan177.test.ts"
+    },
+    {
+      "id": "T3",
+      "text": "No picture shows a blueberry",
+      "result": "PASS",
+      "evidence": "tests/dice-plan177.test.ts"
+    },
+    {
+      "id": "T4",
+      "text": "Printed decks: customers 12 pages, guests 4, lorries 6; fonts, pictures and fit checked",
+      "result": "PASS",
+      "evidence": "scripts/print-dice-cards.ts through print-render.ts"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-18 12:38 (release 1.58.0 candidate): records, palette, lint, typecheck, 179 files / 2,056 tests, build"
+    },
+    {
+      "id": "T6",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 12:05: \"push this live with the new customer and lorry card design\"; 12:17: \"take the customer cards from here\" with Fruit_Market_Dice_Market_Cards_A4.pdf (10:24, the refined customer card of claude/dice-market-card-art-2026-12-18.md).",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-bad-harvest-printed (on release 1.57.0, after PLAN-175 and PLAN-176)",
+  "reports": [
+    "REP-208"
+  ],
+  "decisions": [
+    "DEC-185"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market customer and guest card design, 12 customer portraits and 20 event pictures"
+    ],
+    "changed": [
+      "Grapes in place of blueberries in 18 pictures"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: new customer and guest cards (what each takes in the header, a price box for each fruit), new pictures for 12 customers and 20 events"
+  ],
+  "release": "unreleased"
+}

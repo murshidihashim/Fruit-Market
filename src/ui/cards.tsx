@@ -22,8 +22,9 @@ import {
   MAX_STALLS, MAX_UPGRADES, MIN_STALLS, ORDER_BOOK_BONUS, ORDER_LEAD, PREF_INFO, RIVALS, TRAITS, UPGRADES, acceptsStage, lookOf, orderQty,
   prefOf,
   type EventCard, type FarmerCard, type FavourDef, type FavourId, type FruitId, type OrderCard as OrderDef, type Pref, type Stalls,
-  type TraitId, type UpgradeId,
+  type TraitId, type UpgradeId, type Stage, FARMER_CARDS, STAGE_WORD, deliveryPos, trackLength,
 } from '../engine/data';
+import { DICE_RULES, diceEvent } from '../engine/game';
 import { LANES } from './boardModel';
 import { fitTitle } from './cardType';
 import {
@@ -136,6 +137,8 @@ export const prefClass = (p: Pref) => `pref-${p}`;
 export function TradingCard({ who, wants, n, guest, eager, bigTable, class: cls }: {
   who: string; wants: CardLine[]; n?: number; guest?: boolean; eager?: boolean; bigTable?: { fruit: FruitId; stalls: number }; class?: string;
 }) {
+  // PLAN-177: a Dice Market draws its own customer card
+  if (diceMode()) return <DiceCustomerCard who={who} wants={wants} n={n} guest={guest} pref={DICE_RULES.cards[who]?.pref} eager={eager} class={cls} />;
   const look = lookOf(who);
   const pref = prefOf(who);
   const num = guest ? undefined : n ?? customerNumber(who);
@@ -165,6 +168,55 @@ export function TradingCard({ who, wants, n, guest, eager, bigTable, class: cls 
   );
 }
 
+/** PLAN-177: what a customer type takes, in the words of the Dice Market's card header (owner's choice: "Any freshness"). */
+export const DICE_TAKES: Record<Pref, string> = { premium: 'Fresh only', everyday: 'Fresh or Okay', bargain: 'Any freshness' };
+
+/**
+ * PLAN-177 (owner's refined customer card, 18 Dec 2026): a Dice Market customer or guest. A bar in the type's colour
+ * with the type on the left and what it takes on the right ("2+ Fresh or Okay"), the name in title case on one line,
+ * the picture, one line about them, then the order: one row per fruit with a picture of each die wanted and a rounded
+ * price box ("Max price / fruit"; a guest's gold box says "Fixed price / fruit"). The card's number sits small in the
+ * bottom corner; a guest names the event it comes with. `pref`: the type in this mode (customerCards), when it is not
+ * the name's own. `event`: a guest's event title.
+ */
+export function DiceCustomerCard({ who, wants, n, guest, pref: own, event, eager, class: cls }: {
+  who: string; wants: CardLine[]; n?: number; guest?: boolean; pref?: Pref; event?: string; eager?: boolean; class?: string;
+}) {
+  const look = lookOf(who);
+  // a guest is its event's customer: its type and the event's name come from the event card, as the mode words it
+  const from = guest ? ALL_EVENT_CARDS.find((e) => e.extra?.name === who) : undefined;
+  const pref = own ?? from?.extra?.pref ?? prefOf(who);
+  const comes = event ?? (from ? diceEvent(DICE_RULES, from).title : undefined);
+  const num = guest ? undefined : n ?? customerNumber(who);
+  const [w, h] = ART_SIZE[guest ? 'event' : 'customer'];
+  const rows = byLane(wants);
+  return (
+    <article class={cx('cd', 'cd-dc', prefClass(pref), guest && 'cd-dc-guest', rows.length > 2 && 'cd-dc-3', cls)}>
+      <header class="cd-dc-bar">
+        <span>{guest && <><b>Guest</b>{' · '}</>}{PREF_INFO[pref].title}</span>
+        <span><i>{PREF_DIE[pref]}</i>{DICE_TAKES[pref]}</span>
+      </header>
+      <strong class="cd-dc-name" style={titleSize(look.title, NAME_BOX, 22, ONE_LINE_MIN)}>{look.title}</strong>
+      <div class="cd-dc-pic">
+        <CardArt src={guest ? guestArt(who) : customerArt(who)} alt={look.title} w={w} h={h} eager={eager} focus={guest ? guestFocus(who) : customerFocus(who)} />
+      </div>
+      <p class="cd-dc-quirk">{look.quirk}</p>
+      <div class="cd-dc-order">
+        <div class="cd-dc-heads"><span>Order</span><span>{guest ? 'Fixed price / fruit' : 'Max price / fruit'}</span></div>
+        <ul class="cd-dc-rows">
+          {rows.map((x) => (
+            <li class={cx(laneClass(x.fruit), x.done && 'done')}>
+              <Pieces fruit={x.fruit} n={x.qty} label={piecesOf(x.qty, x.fruit)} />
+              <b class="cd-dc-price">{`$${x.max}`}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <footer class="cd-dc-ft">{guest ? <><span>{comes ? `Comes with ${comes}` : ''}</span><span>Guest</span></> : <><span /><span>{num !== undefined ? two(num) : ''}</span></>}</footer>
+    </article>
+  );
+}
+
 /**
  * The back of a customer card, for a face-down walk-in. One design for every customer: four fixed squares, one per
  * fruit in the board's lane order, filled for each fruit the card wants. It takes no name on purpose, so it cannot
@@ -182,7 +234,7 @@ export function TradingCardBack({ fruits, class: cls }: { fruits: FruitId[]; cla
           {LANES.map((f) => <span class={cx('cd-sq', wanted.includes(f) && 'on')}>{wanted.includes(f) && <FruitSvg id={f} size={58} alt="" />}</span>)}
         </div>
       </div>
-      <footer class="cd-foot">Turns face up at stocking</footer>
+      <footer class="cd-foot">{diceMode() ? 'Reveal after buying' : 'Turns face up at stocking'}</footer>
     </article>
   );
 }
@@ -352,6 +404,82 @@ export function LorryCard({ card, stalls, count, class: cls }: { card: FarmerCar
         {LANES.map((f) => <span class={`cd-ly-e ${laneClass(f)}`} />)}
       </div>
       {notes.length > 0 && <footer class="cd-ft">{notes.map((t) => <span>{t}</span>)}</footer>}
+    </article>
+  );
+}
+
+/** PLAN-176: the die a lorry's fruit arrives on and its freshness word: a Green mango on its far Green space, the Seconds
+ *  Lorry's ripe fruit on its freshest Okay space, every other fruit on its first Fresh space (the engine's deliveryPos). */
+export function lorryArrival(card: Pick<FarmerCard, 'unripe' | 'okay'>, f: FruitId): { die: number; stage: Stage } {
+  if (card.unripe === f) return { die: trackLength(f, true), stage: 'unripe' };
+  return { die: deliveryPos(card, f) + 1, stage: card.okay ? 'okay' : 'fresh' };
+}
+
+/** PLAN-176: a lorry card's number in the deck, 1 to 20, in the order of FARMER_CARDS (the same names in every mode). */
+export const lorryNo = (card: Pick<FarmerCard, 'name'>): number | undefined => {
+  const i = FARMER_CARDS.findIndex((c) => c.name === card.name);
+  return i < 0 ? undefined : i + 1;
+};
+
+/**
+ * PLAN-176: the Dice Market's lorry card, one template for the app and the printed deck (owner's brief, 18 Dec 2026: a
+ * delivery manifest). A quiet green label and the card's number, the name on one line in a box of one height (so the
+ * table is in the same place on every card), the table of dice that arrive at 2 to 6 stalls under the fruit icons, the
+ * die and freshness each fruit arrives at, and the Seconds Lorry's Okay band. `count`: the dice that arrive (the
+ * engine's lorryLoadOf; the card's own load when left out). `stalls`: this table's size, whose row is boxed and the
+ * others dimmed (leave it out for the printed card). `no`: the card's number in the deck.
+ */
+export function DiceLorryCard({ card, count, stalls, no, class: cls }: {
+  card: FarmerCard; count?: (n: Stalls, f: FruitId) => number; stalls?: number; no?: number; class?: string;
+}) {
+  const on = stalls === undefined ? undefined : lorryRow(stalls);
+  const at = (n: Stalls, f: FruitId) => (count ? count(n, f) : card.table[n][f]);
+  const row = (n: Stalls) => LANES.map((f) => piecesOf(at(n, f), f).toLowerCase()).join(', ');
+  const said = on ? `With ${on} stalls: ${row(on)}` : SIZES.map((n) => `${n} stalls: ${row(n)}`).join('. ');
+  const arrive = LANES.map((f) => ({ f, ...lorryArrival(card, f) }));
+  const note = arrive.map((a) => `${FRUIT[a.f].plural} arrive ${STAGE_WORD[a.stage]}, showing ${a.die}`).join('. ');
+  const ripe = arrive.find((a) => a.stage !== 'unripe');
+  return (
+    <article class={cx('cd', 'cd-dl', on !== undefined && 'cd-dl-hl', cls)} role="img" aria-label={`Lorry card ${card.name}. ${said}. ${note}.`}>
+      <div class="cd-dl-top" aria-hidden="true">
+        <span><svg class="cd-dl-mark" viewBox="0 0 48 42"><path d="M2 11h27v22H2zM31 17h9l6 8v8H31z" /><circle cx="11" cy="35" r="6" /><circle cx="37" cy="35" r="6" /></svg>Lorry</span>
+        {no !== undefined && <b>{`No ${two(no)}`}</b>}
+      </div>
+      <i class="cd-dl-rule" aria-hidden="true" />
+      <strong class="cd-dl-name" style={titleSize(card.name, TITLE_BOX, 25, ONE_LINE_MIN)} aria-hidden="true">{card.name}</strong>
+      <div class="cd-dl-t" aria-hidden="true">
+        <span class="cd-dl-sh"><b>{`${MIN_STALLS}–${MAX_STALLS}`}</b>Stalls</span>
+        {LANES.map((f) => <span class={`cd-dl-fh ${laneClass(f)}`}><b><FruitSvg id={f} size={20} alt="" /></b></span>)}
+        {SIZES.map((n, i) => [
+          <span class={cx('cd-dl-s', i % 2 === 1 && 'alt', n === on && 'on')}>{n}</span>,
+          ...LANES.map((f, j) => <span class={cx('cd-dl-n', laneClass(f), i % 2 === 1 && 'alt', n === on && 'on', j === LANES.length - 1 && 'end', !at(n, f) && 'nil')}>{at(n, f)}</span>),
+        ])}
+      </div>
+      <div class="cd-dl-arr" aria-hidden="true">
+        <span class="cd-dl-k">Delivers<br />at</span>
+        {arrive.map((a) => <span class={`cd-dl-a st-${a.stage}`}><i>{a.die}</i>{STAGE_WORD[a.stage]}</span>)}
+      </div>
+      {card.okay && ripe && (
+        <div class="cd-dl-alert" aria-hidden="true">
+          <i>{ripe.die}</i>
+          <span>{`Other fruit arrives ${STAGE_WORD.okay}`}<small>{`Set them to ${ripe.die}. ${card.unripe ? `${FRUIT[card.unripe].plural} still arrive ${STAGE_WORD.unripe}.` : ''}`}</small></span>
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** PLAN-176: the back of every Dice Market lorry card: the deck's green lorry pattern and a paper band. Shows no load. */
+export function DiceLorryBack({ class: cls }: { class?: string }) {
+  return (
+    <article class={cx('cd-bk', 'cd-bk-lorry', 'cd-dlb', cls)} role="img" aria-label="Lorry card, face down" style={{ backgroundImage: `url(${tileArt('lorry')})` }}>
+      <div class="cd-band">
+        <span class="cd-sm">Fruit Market</span>
+        <i class="cd-dl-rule" />
+        <svg class="cd-dlb-mark" viewBox="0 0 48 42" aria-hidden="true"><path d="M2 11h27v22H2zM31 17h9l6 8v8H31z" /><circle cx="11" cy="35" r="6" /><circle cx="37" cy="35" r="6" /></svg>
+        <span class="cd-dlb-wd">Lorry</span>
+        <span class="cd-dlb-sub">Wholesale delivery</span>
+      </div>
     </article>
   );
 }

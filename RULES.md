@@ -500,8 +500,9 @@ fresh. Everyone sees the Wholesale Market, each purchase as it is made, every st
 every die once it is placed on a card. Dice that lose an offer go back to their owner's hidden rack. In Pass &
 Play the phone covers the rack of the person whose turn it is until they tap it.
 
-**The Wholesale Market.** Each day's lorry brings the load printed on its card, as the day's event changes it, and one
-more die of each fruit it carries except mango. The mode's lorry cards print their own loads (PLAN-172: about 15 dice a
+**The Wholesale Market.** Each day's lorry brings the dice its card shows: the card's own load and one more die of each
+fruit it carries except mango. An event's extra dice add to that number; Bad Harvest, like the events that halve one
+fruit, halves it (round up) after the extra die (PLAN-175), so a table halves the number on the card. The mode's lorry cards print their own loads (PLAN-172: about 15 dice a
 day at 4 stalls, 11 at 2 and 3, 19 at 5, 24 at 6; docs/DICE-MARKET-RULES.txt lists every card). Fruit nobody buys is taken away at night, whatever the night's event:
 each morning the market holds only that day's lorry load (PLAN-148). So every die at the market is as fresh as it
 arrived; the Seconds Lorry brings Okay dice, and a mango is bought Green. Two events are the exceptions: on a Lorry

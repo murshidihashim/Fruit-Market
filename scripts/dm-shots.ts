@@ -57,7 +57,7 @@ const main = async () => {
   const info = await p.evaluate(() => {
     const btn = Array.from(document.querySelectorAll('footer.actionbar button')).find((b) => /start buying/i.test(b.textContent ?? '')) as HTMLElement | undefined;
     const dm = document.querySelector('.dm') as HTMLElement | null;
-    return { btn: btn ? getComputedStyle(btn).opacity : 'none', scroll: dm ? [dm.scrollHeight, dm.clientHeight] : null, on: document.querySelectorAll('.dm .cd-ly .on').length };
+    return { btn: btn ? getComputedStyle(btn).opacity : 'none', scroll: dm ? [dm.scrollHeight, dm.clientHeight] : null, on: document.querySelectorAll('.dm .cd-dl-t .on').length };
   });
   console.log(JSON.stringify(info));
   await p.click('footer.actionbar button:has-text("Start buying")');

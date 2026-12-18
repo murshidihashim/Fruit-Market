@@ -12,7 +12,7 @@ import { lorryLoadOf, type GameState } from '../../../engine/game';
 import type { FarmerCard, FruitId, Stalls } from '../../../engine/data';
 import type { NightJuice } from '../../../engine/story';
 import { todaysLorry } from '../../boardModel';
-import { CalmCard, DeckBack, Gazette, LorryCard } from '../../cards';
+import { CalmCard, DeckBack, DiceLorryCard, Gazette, lorryNo } from '../../cards';
 import { BEAT, isReduced } from '../../motion';
 import { MorningCard } from './MorningCard';
 import '../../diceMorning.css';
@@ -216,8 +216,8 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
           <span class="dm-pile-name">{m.events ? 'Event deck' : ''}</span>
         </div>
         <div class="dm-pile" data-d="lorry">
-          {m.next ? <><i class="dm-edge" /><i class="dm-edge" /><LorryCard card={m.next} count={lorryCount(s, m.next)} /></> : <i class="dm-empty" />}
-          {dealing && m.lorry && <div class="dm-top"><LorryCard card={m.lorry} count={lorryCount(s, m.lorry)} /></div>}
+          {m.next ? <><i class="dm-edge" /><i class="dm-edge" /><DiceLorryCard card={m.next} count={lorryCount(s, m.next)} no={lorryNo(m.next)} /></> : <i class="dm-empty" />}
+          {dealing && m.lorry && <div class="dm-top"><DiceLorryCard card={m.lorry} count={lorryCount(s, m.lorry)} no={lorryNo(m.lorry)} /></div>}
           <span class="dm-pile-name"><span class="dm-was">Lorry deck</span><span class="dm-now">{m.next ? "Tomorrow's lorry" : 'No lorry tomorrow'}</span></span>
         </div>
       </div>
@@ -234,7 +234,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
           </div>
           <div class="dm-tc" data-d={m.lorry ? 'lorry' : 'none'}>
             {m.lorry
-              ? <div class="dm-face"><LorryCard card={m.lorry} stalls={hl ? m.stalls : undefined} count={lorryCount(s, m.lorry)} /></div>
+              ? <div class="dm-face"><DiceLorryCard card={m.lorry} stalls={hl ? m.stalls : undefined} count={lorryCount(s, m.lorry)} no={lorryNo(m.lorry)} /></div>
               : <div class="dm-none"><b>No lorry today</b><span>Lorry Breakdown</span></div>}
           </div>
         </div>

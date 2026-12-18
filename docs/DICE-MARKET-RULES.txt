@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.56.0 with the rules of PLAN-169 (Dice Market version 14; the standard game's rules
+Game version 1.58.0 with the rules of PLAN-169 (Dice Market version 15; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -170,11 +170,13 @@ most, so she keeps the card and draws a favour card.
 6. THE WHOLESALE MARKET AND THE LORRIES
 ====================================================================================================
 
-Each day's lorry brings the load printed on its card for the number of stalls, as the day's event
-changes it, and 1 more grape, 1 more watermelon, 1 more apple, 0 more mango (a fruit the lorry does
-not carry stays away). Dice arrive at the freshest number; the Seconds Lorry brings Okay dice; a
-mango is bought Green. Exceptions: on a Lorry Breakdown yesterday's unsold dice are still there, one
-step older; a Mango Windfall's extra mangoes arrive ripe.
+Each day's lorry brings the dice its card shows for the number of stalls: the card's own load and 1
+more grape, 1 more watermelon, 1 more apple, 0 more mango, the numbers in the table below (a fruit
+the lorry does not carry stays away). An event's extra dice add to that number; Bad Harvest and the
+events that halve one fruit halve it (round up), after the extra dice (PLAN-175). Dice arrive at the
+freshest number; the Seconds Lorry brings Okay dice; a mango is bought Green. Exceptions: on a Lorry
+Breakdown yesterday's unsold dice are still there, one step older; a Mango Windfall's extra mangoes
+arrive ripe.
 
 What a die costs (an event may add or take off $1; a Bargain Hunter's first die of the day costs $1
 less; never below $1):

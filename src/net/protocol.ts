@@ -25,8 +25,9 @@ export const AI_VERSION = 9;
  *  the Dice Market without stars, so a phone on older rules shows no stars a room no longer has; 8, PLAN-172: the Dice
  *  Market's own lorries, orders and prices, which each phone reads from its own copy of the rules; 9, PLAN-173: the Dice
  *  Market's deck of 40 event cards, whose words and effects each phone reads from its own copy; 10, PLAN-174: the Dice
- *  Market's upgrades on sale every evening, which each phone checks from its own copy). */
-export const PROTOCOL_VERSION = 10;
+ *  Market's upgrades on sale every evening, which each phone checks from its own copy; 11, PLAN-175: Bad Harvest halves the
+ *  dice the lorry card shows, which each phone counts from its own copy). */
+export const PROTOCOL_VERSION = 11;
 export const UPDATE_MSG = 'A new version of Fruit Market is out. Update the app (or refresh the page) to play online.';
 
 export const MAX_SEATS = 6;

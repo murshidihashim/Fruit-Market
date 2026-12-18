@@ -1,0 +1,80 @@
+{
+  "id": "PLAN-175",
+  "title": "Dice Market Bad Harvest halves the dice the lorry card shows",
+  "problem": "Bad Harvest says \"The lorry brings half the load on its card (round up)\", but the game halved the card's own load before the mode's extra grape, watermelon and apple. The lorry cards show the dice that arrive (PLAN-158, PLAN-172), so half of the number on the card was 1 die short of what the game unloaded on 157 of 390 fruit counts. The events that halve one fruit already count the dice the card shows (PLAN-173).",
+  "scope": [
+    "DICE_RULES.harvestOnCard: in lorryLoadOf, Bad Harvest (an event's supplyMult) halves after supplyShift, round up; DICE_BEFORE_175 turns it back",
+    "DICE_VERSION 15, PROTOCOL_VERSION 11",
+    "RULES.md, scripts/dice-rules-text.ts and docs/DICE-MARKET-RULES.txt, tests, the owner's tracker"
+  ],
+  "exclusions": [
+    "Bad Harvest's +$1 for every customer",
+    "The lorry loads, the extra die and the other events",
+    "The standard game (Bad Harvest halves the printed load as before)",
+    "The lorry card redesign (mockups only, waiting for the owner's approval)",
+    "Publishing (separate approval)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Every card, table size and fruit: Bad Harvest brings half the dice the card shows, round up; equal to Apple Blight on apples",
+      "result": "PASS",
+      "evidence": "tests/dice-plan175.test.ts"
+    },
+    {
+      "id": "T2",
+      "text": "Turned back with DICE_BEFORE_175, and in the standard game: half the card's own load first",
+      "result": "PASS",
+      "evidence": "tests/dice-plan175.test.ts; every pinned old-rules Dice game replays with DICE_BEFORE_175"
+    },
+    {
+      "id": "T3",
+      "text": "Unit tests",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-18 11:51: 177 files, 2,047 tests"
+    },
+    {
+      "id": "T4",
+      "text": "Simulation, before against after, 100 games at 2, 4 and 6 stalls",
+      "result": "PASS",
+      "evidence": "REP-206: final cash within $0.4; Bad Harvest days are 12 in 100 games; stall-days with no purchase on them 4 → 17% (2 stalls), 31 → 42% (4), 38 → 43% (6)"
+    },
+    {
+      "id": "T5",
+      "text": "npm run verify (lint, types, records, build)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-18 12:05: records, palette, lint, typecheck, 177 files / 2,047 tests, build"
+    },
+    {
+      "id": "T6",
+      "text": "Play by the owner",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 11:43: \"okay\", in answer to \"Want me to make Bad Harvest halve the printed number?\" (lorry card redesign review, after \"numbers need to follow the latest tweak for the lorry supply\").",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-bad-harvest-printed (on release 1.57.0)",
+  "reports": [
+    "REP-206"
+  ],
+  "decisions": [
+    "DEC-183"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [
+      "Dice Market Bad Harvest halves the dice the lorry card shows"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: Bad Harvest halves the number on the lorry card (round up)"
+  ],
+  "release": "unreleased"
+}

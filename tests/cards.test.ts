@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { h, type FunctionComponent } from 'preact';
 import {
-  CHARACTER_TRAIT, CUSTOMER_CARDS, CUSTOMER_LOOKS, EVENT_CARDS, FARMER_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, FRUITS, ORDER_CARDS,
+  ALL_EVENT_CARDS, CHARACTER_TRAIT, CUSTOMER_CARDS, DICE_CUSTOMER_CARDS, CUSTOMER_LOOKS, EVENT_CARDS, FARMER_CARDS, FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, FRUITS, ORDER_CARDS,
   PREF_INFO, RIVALS, TRAITS, UPGRADES, lookOf, orderQty, prefOf,
   type FavourId, type FruitId, type Stage, type Stalls, type UpgradeId,
 } from '../src/engine/data';
@@ -33,7 +33,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 /** What a player can see or hear on a card: its text, alt text and labels. */
 const seen = (s: string) => [...s.matchAll(/>([^<]+)</g), ...s.matchAll(/(?:alt|aria-label)="([^"]*)"/g)].map((m) => m[1]).join(' | ');
 const srcs = (s: string) => [...s.matchAll(/src="([^"]*)"/g)].map((m) => m[1]);
-const GUESTS = EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra] : []));
+const GUESTS = ALL_EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra] : []));
 const STAGES: Stage[] = ['fresh', 'okay', 'notso', 'unripe'];
 const FAV = Object.keys(FAVOURS) as FavourId[];
 const UPS = Object.keys(UPGRADES) as UpgradeId[];
@@ -43,9 +43,9 @@ const two = (n: number) => String(n).padStart(2, '0');
 describe('card picture files (PLAN-083)', () => {
   /** Every picture the game's data points at, with what it is for. */
   const used: [string, string | null][] = [
-    ...CUSTOMER_CARDS.map((c): [string, string | null] => [`customer ${c.name}`, customerArt(c.name)]),
+    ...DICE_CUSTOMER_CARDS.map((c): [string, string | null] => [`customer ${c.name}`, customerArt(c.name)]),
     ...GUESTS.map((g): [string, string | null] => [`guest ${g.name}`, guestArt(g.name)]),
-    ...EVENT_CARDS.map((e): [string, string | null] => [`event ${e.id}`, eventArt(e.id)]),
+    ...ALL_EVENT_CARDS.map((e): [string, string | null] => [`event ${e.id}`, eventArt(e.id)]),
     ['Calm Day', CALM_ART],
     ...RIVALS.flatMap((r): [string, string | null][] => [[`shopkeeper scene ${r.name}`, shopScene(r.avatar)], [`shopkeeper face ${r.name}`, shopBadge(r.avatar)]]),
     ...ORDER_CARDS.map((o): [string, string | null] => [`standing-order client ${o.name}`, customerArt(o.name)]),
@@ -57,8 +57,9 @@ describe('card picture files (PLAN-083)', () => {
   it('every customer, guest, event, shopkeeper, standing-order client, favour, upgrade and deck back has a picture file on disk', () => {
     const missing = used.filter(([, url]) => !url || !existsSync(file(url))).map(([what]) => what);
     expect(missing).toEqual([]);
-    // 36 customers, 5 guests, 20 events and Calm Day, 8 scenes and 8 faces, 8 clients, 6 favours, 5 upgrades, 6 tiles
-    expect(used).toHaveLength(36 + 5 + 20 + 1 + 16 + 8 + 6 + 5 + 6);
+    // 48 customers (36 + the Dice Market's 12), 10 guests, 40 events and Calm Day, 8 scenes and 8 faces, 8 clients, 6 favours,
+    // 5 upgrades, 6 tiles
+    expect(used).toHaveLength(48 + 10 + 40 + 1 + 16 + 8 + 6 + 5 + 6);
     expect(file(customerArt('John'))).toBe('public/art-ticket/customers/john.svg');
     expect(file(customerArt('Pie Factory'))).toBe('public/art-ticket/orders/pie-factory.svg');
     expect([...ART_COMING]).toEqual([]); // every card of the set is drawn
@@ -86,10 +87,10 @@ describe('card picture files (PLAN-083)', () => {
 
   it('every picture has a focus point inside it', () => {
     const points: [string, Focus][] = [
-      ...CUSTOMER_CARDS.map((c): [string, Focus] => [c.name, customerFocus(c.name)]),
+      ...DICE_CUSTOMER_CARDS.map((c): [string, Focus] => [c.name, customerFocus(c.name)]),
       ...ORDER_CARDS.map((o): [string, Focus] => [o.name, customerFocus(o.name)]),
       ...GUESTS.map((g): [string, Focus] => [g.name, guestFocus(g.name)]),
-      ...EVENT_CARDS.map((e): [string, Focus] => [e.id, eventFocus(e.id)]),
+      ...ALL_EVENT_CARDS.map((e): [string, Focus] => [e.id, eventFocus(e.id)]),
       ['calm', eventFocus('calm')],
       ...RIVALS.map((r): [string, Focus] => [r.name, shopFocus(r.avatar)]),
       ...FAV.map((id): [string, Focus] => [id, favourFocus(id)]),
@@ -102,7 +103,7 @@ describe('card picture files (PLAN-083)', () => {
       expect(y, what).toBeLessThanOrEqual(100);
     }
     // A customer's head is drawn in the middle of the picture.
-    for (const c of CUSTOMER_CARDS) expect(customerFocus(c.name)[0], c.name).toBe(50);
+    for (const c of DICE_CUSTOMER_CARDS) expect(customerFocus(c.name)[0], c.name).toBe(50);
   });
 
   it('missing art says so and never borrows a picture', () => {

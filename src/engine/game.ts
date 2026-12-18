@@ -232,8 +232,9 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  5: PLAN-149 (leftover cash turns into stars at the end, starting cash by Day 1 buying order, all 20 events, and the
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
- *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial. */
-export const DICE_VERSION = 14;
+ *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial.
+ *  15: PLAN-175 (Bad Harvest halves the dice the lorry card shows, after the mode's extra die). */
+export const DICE_VERSION = 15;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -267,6 +268,9 @@ export interface DiceSettings {
   /** PLAN-174: are upgrades on sale every evening (Day 1 to the day before the last), not only after Market Days? Still
    *  one an evening and MAX_UPGRADES a stall. */
   dailyUpgrades: boolean;
+  /** PLAN-175: does Bad Harvest (an event's `supplyMult`) halve the dice the lorry brings as its card shows them, after
+   *  `supplyShift`, as the events that halve one fruit do? Off: it halves the card's own load before the extra die. */
+  harvestOnCard: boolean;
   /** PLAN-149, Health Inspector in this mode: the fine for each Soft die on a rack at dawn. */
   inspectorFine: number;
   /** PLAN-149, Price Controls in this mode: every customer card pays this much less for each die that day (never
@@ -428,6 +432,7 @@ export const DICE_RULES: DiceSettings = {
   fullEvents: true,
   events40: true,
   dailyUpgrades: true,
+  harvestOnCard: true,
   inspectorFine: 1,
   priceControls: 1,
   breakdownKeeps: true,
@@ -568,6 +573,10 @@ export const DICE_BEFORE_172 = {
 /** PLAN-174: upgrades only on the evenings after Market Days (Day 3 and Day 6), as in release 1.56.0. For tests and
  *  simulations. */
 export const DICE_BEFORE_174 = { dailyUpgrades: false } as const;
+
+/** PLAN-175: Bad Harvest halves the card's own load before the mode's extra die, as in release 1.57.0. For tests and
+ *  simulations. */
+export const DICE_BEFORE_175 = { harvestOnCard: false } as const;
 
 export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
 
@@ -1290,8 +1299,12 @@ export function printedSupply(card: FarmerCard, f: FruitId, shops: number): numb
 export function lorryLoadOf(c: GameConfig, card: FarmerCard, e: EventCard | null | undefined, f: FruitId, shops: number): number {
   let n = printedSupply(card, f, shops) + eventSupply(e, f, shops);
   if (e?.noFruit === f) n = 0;
-  if (e?.supplyMult) n = Math.ceil(n * e.supplyMult);
+  // PLAN-175: in a Dice Market Bad Harvest halves the dice the lorry card shows (after the mode's extra die), so the
+  // printed number is the one a table halves; before it, and in the standard game, the card's own load.
+  const late = diceOn(c) && diceRules(c).harvestOnCard;
+  if (e?.supplyMult && !late) n = Math.ceil(n * e.supplyMult);
   if (diceOn(c) && n > 0) n = Math.ceil(n * diceRules(c).supplyMult) + diceRules(c).supplyShift[f];
+  if (e?.supplyMult && late) n = Math.ceil(n * e.supplyMult);
   // PLAN-173: one fruit halved (round up), or fewer of it per 3 stalls (still 1 if the lorry brings any), counted on
   // the dice the lorry brings, as its card shows them.
   if (e?.halveFruit?.includes(f)) n = Math.ceil(n / 2);
