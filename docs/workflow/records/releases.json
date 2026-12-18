@@ -1266,19 +1266,33 @@
       "tagged": true
     },
     {
-      "version": "1.59.0",
-      "status": "candidate",
+      "version": "1.58.1",
+      "status": "published",
       "plans": [
-        "PLAN-178",
+        "PLAN-178"
+      ],
+      "notes": [
+        "Dice Market: fixed the evening's Build button, which lay hidden under your rack so upgrades could not be built"
+      ],
+      "date": "2026-12-18",
+      "commit": "8e0c2af",
+      "tagged": true
+    },
+    {
+      "version": "1.59.0",
+      "status": "published",
+      "plans": [
         "PLAN-179"
       ],
       "notes": [
         "Dice Market, Rosa: when her price is level with a rival's, the customer buys her dice first, before freshness is compared",
         "Dice Market, Ah Chen: starts with 1 favour card, and whenever he earns one he draws two and keeps one",
         "Dice Market, Pak Din: his Shade Cloth keeps up to 2 ripe dice of the fruit he names from dropping (the oldest first), not every die of it",
-        "Dice Market: fixed the evening's Build button, which lay hidden under your rack so upgrades could not be built",
         "A Dice Market game you had not finished starts again under the new rules; older apps must update to join a Dice room"
-      ]
+      ],
+      "date": "2026-12-18",
+      "commit": "67418a1",
+      "tagged": true
     }
   ]
 }
