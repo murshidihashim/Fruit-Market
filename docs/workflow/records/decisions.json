@@ -4465,7 +4465,7 @@
         "evidence": "Owner, 2026-12-17, the build spec \"Fruit Market – Dice Market rule change: Grape replaces Blueberry, Watermelon gets shorter life\" (rename Blueberry to Grape everywhere; grape 4 days, watermelon 3 days; Dice Market watermelon cost fresh 2 / okay 1; swap the grape and watermelon numbers on every lorry; events, guests and standing orders name grape; dice faces; computers read the data; bump DICE_VERSION and RULES_VERSION; then AI-only simulations at 2 to 6 stalls). Answers the same day: \"Both games (Recommended)\" (Classic and Dice Market), \"By what they bring (Recommended)\" (lorry names), \"Wait for grape\" (the card-strip fix ships with this).",
         "date": "2026-12-17"
       },
-      "delivery": "implemented",
+      "delivery": "released",
       "plan": "PLAN-171",
       "reviewTrigger": "Real match records after release (npm run matches): watermelon spoilage and profit against the apple; the owner's play.",
       "reports": [
@@ -4746,6 +4746,31 @@
       "reports": [
         "REP-213",
         "REP-214"
+      ]
+    },
+    {
+      "id": "DEC-191",
+      "title": "Dice Market How to play as Learn pages on today's game, with the real cards (PLAN-183)",
+      "question": "How should the Learn pages built on 15-16 December (never merged) come into the game now that the Dice Market has changed in fourteen releases?",
+      "choice": "Proposed: port the Learn code onto main 1.62.0 and rewrite its content for today's rules: most cash wins, grape, today's cards, loads and prices, the Rush tray as in the game, standing orders for cash and a favour card, and a new eighth page for evenings (upgrades and favour cards in colours). One real Day 1 played by the engine, re-found for today's rules. Tabs Learn, Quick ref, Full rules, Practice. The two first-game tip faults fixed with it.",
+      "rationale": "The pages use the game's own card components and engine states, so the cards already look as they do in the game and tests catch drift; only the words and the worked example are out of date. Porting the code onto main avoids merging 14 releases of conflicts and the branch's clashing record numbers.",
+      "impact": {
+        "player": "A new How to play that shows the real table and cards step by step; tips that no longer mention stars and an Offer tip that appears.",
+        "technical": "src/ui only (DiceLearn, diceLearn, DiceGuide, howtoDice, HowToBook, tutorial, seats or tableLayout for the Offer tip), tests and scripts. No engine, rule, save or online change.",
+        "data": "None."
+      },
+      "cost": "RM0. Effort only; no paid service.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "proposed",
+        "evidence": "",
+        "date": ""
+      },
+      "delivery": "not started",
+      "plan": "PLAN-183",
+      "reviewTrigger": "Owner's answers to the three questions in REP-215; again after the owner reads the pages on a phone.",
+      "reports": [
+        "REP-215"
       ]
     }
   ],
@@ -6869,6 +6894,14 @@
     {
       "at": "2026-12-18 23:23",
       "text": "Release 1.62.0 published (PLAN-182, DEC-190), on the owner's request of 22:33 (\"push this live together to update over 1.61 which is live right now\"): PR #80 merged as 2cf331a after CI (verify:full) passed; Deploy LIVE game run 50324124684 success (verify, deploy, smoke test), tagged v1.62.0. Live site checked in a browser: 1.62.0 with the new upgrade and favour words, no page errors. PR #80 also carried the 1.61.0 published record (PR #79 has nothing left to merge)."
+    },
+    {
+      "at": "2026-12-19 00:42",
+      "text": "Correction: PLAN-171 (DEC-179) was published in release 1.54.0 on 2026-12-17 (PR #66, c9cb975, Deploy LIVE game run 79, tag v1.54.0); its published record (branch claude/release-154-published-17975066788359) never reached main, so it is marked released here."
+    },
+    {
+      "at": "2026-12-19 00:42",
+      "text": "PLAN-183 proposed (DEC-191; REP-215). Owner, 2026-12-18: \"no, theres a more updated one, which refers to how cards shows up in game as well\" (the Learn pages on branch claude/dice-how-to-play-redesign, REP-193, never merged), then \"Plan the update\". Planning only; no game change made."
     }
   ]
 }

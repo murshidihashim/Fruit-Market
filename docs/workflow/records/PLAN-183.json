@@ -1,0 +1,82 @@
+{
+  "id": "PLAN-183",
+  "title": "Dice Market How to play: bring the Learn pages (built 15-16 December, never merged) up to date with release 1.62 and into the game (proposal)",
+  "problem": "Owner, 2026-12-18: \"no, theres a more updated one, which refers to how cards shows up in game as well\", then \"Plan the update\". The seven Learn pages that show the game being played with its real cards (REP-193 on branch claude/dice-how-to-play-redesign, built on release 1.48.0) were never merged. The game still opens the owner's one-page sheet (PLAN-154). Since 1.48.0 fourteen releases changed the Dice Market: no stars (1.53), grape and the 3-day watermelon (1.54), the mode's own lorry loads and customer prices (1.55), an event deck of 40 (1.56), upgrades every evening (1.57), new customer and lorry cards (1.58), perks (1.59), illustrated pictures (1.60), printed cards a tap away (1.61) and upgrades and favour cards in three colours (1.62). The branch's pages still teach stars, blueberries, upgrades only after a Market Day and the old prices. Its records also use numbers that main has since given to other work (PLAN-161, DEC-169, REP-188 to REP-193). Separately, the first-game tips on main still say \"fill a whole card and you win its stars\", and the \"Offer your dice\" tip never shows in a Dice game (the coach only shows on secret steps, and the Dice Offer step is open).",
+  "scope": [
+    "Port the Learn code only (DiceLearn.tsx, diceLearn.ts, diceLearn.css, tests/dice-learn.test.ts, scripts/learn-shots.cjs, the How to play tabs) onto main 1.62.0; leave the branch's records behind and record this work as PLAN-183",
+    "How to play gets four tabs as on the branch: Learn (no tab bar: Skip, Back, Next), Quick ref (the page a game's menu opens on), Full rules (howtoDice.tsx as it is on main, every detail) and Practice (a game against the computers, first-game tips back on if wanted)",
+    "Page 1 Objective: most cash wins; a filled customer card or a delivered standing order gives a favour card; no star sums",
+    "Page 2 Customers: today's customer cards (1.58 design, 1.60 pictures), tap a card to see the printed card (1.61); reading a card ends with '+1 favour card for the stall that sells the most dice', not stars",
+    "Page 3 Fruits: grape (4 days) and watermelon (3 days); the lorry card as a delivery manifest with the mode's own loads (1.55, 1.58)",
+    "Pages 4 to 6 Buy, Offer, Rush: one real Day 1 played by the engine under today's rules, found again from a new seed (the old example's lorry and prices no longer exist); the Rush tray as in the game: SOLD for every seller, '+1 Favour Card' or 'No Favour Card', Pricier and Too pricey",
+    "Page 7 Market Days: a real standing order bid at today's ceilings, paid in cash and a favour card",
+    "Page 8 (new) Evenings: upgrades every evening from Day 1 in three colours, favour cards with their bonus lines (1.57, 1.62), with real cards from the game",
+    "First-game tips: the buying tip says 'fill a whole card and you get a favour card'; the 'Offer your dice' tip shows on a person's first Offer turn",
+    "Records: mark PLAN-171 released in 1.54.0 (its published record never reached main); the branch claude/dice-how-to-play-redesign stays as the history of the first build"
+  ],
+  "exclusions": [
+    "Any rule or balance change: the pages teach the game as it is",
+    "The Classic game's How to play",
+    "New artwork: the pages use the game's own cards and pictures",
+    "Publishing: a separate approval (would be a release on top of whatever is live then)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "The Learn pages, Quick ref, Full rules and Practice ported onto main; npm run verify",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T2",
+      "text": "tests/dice-learn.test.ts rewritten for today's engine: the example's lorry, buys, offers, the rush at every price the page allows, the standing order and the evening match what the engine does",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T3",
+      "text": "No page, tab or tip mentions stars or blueberries; every number on the pages is read from the game's settings (test)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T4",
+      "text": "Phone pictures at 390 x 844 and 360 x 640: page 1 fits one screen, nothing is wider than the screen, no page errors (scripts/learn-shots.cjs)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T5",
+      "text": "Browser suite npm run verify:full, with Home to Learn to the tabs and back in scripts/e2e-dice.cjs",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T6",
+      "text": "The owner reads the pages on a phone",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "proposed",
+    "evidence": "",
+    "date": ""
+  },
+  "delivery": "not started",
+  "build": "Plan only, on branch claude/learn-pages-update-1797612105 (on main 1.62.0)",
+  "reports": [
+    "REP-215"
+  ],
+  "decisions": [
+    "DEC-191"
+  ],
+  "changes": {
+    "added": [],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [],
+  "release": "unreleased"
+}
