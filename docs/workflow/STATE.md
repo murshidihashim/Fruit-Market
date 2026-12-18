@@ -1,8 +1,9 @@
 # Current state · Fruit Market
 
-Updated 2026-12-17 23:30 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
+Updated 2026-12-18 13:45 (Asia/Kuala_Lumpur), session checkpoint. Only what is needed to resume; the story is in `records/decisions.json` (history), `DECISIONS.md`, the reports and Git.
 
 ## Where we are
+- **ACTIVE: PLAN-178 (DEC-186; REP-209), implemented 2026-12-18 13:45; release 1.58.1 candidate.** Owner: "players cant click to build upgrades, fix that". In a Dice Market evening the chosen upgrade's Build button lay under your rack (dice.css: the bar now grows below the rack). New browser test `scripts/e2e-dice-evening.cjs` (fails on 1.58.0, passes now). Branch `claude/fix-evening-upgrades` (on the 1.58.0 published record and the tracker's card pictures). **Next:** verify, PR, CI; publishing 1.58.1 on the owner's word.
 - **LIVE: release 1.58.0 (PLAN-175, PLAN-176, PLAN-177; DEC-183 to DEC-185; REP-206 to REP-208), published 2026-12-18 13:13** (main e36f603, PR #72, CI verify:full PASS, Deploy LIVE game success, tag v1.58.0). Owner: "push this live with the new customer and lorry card design". Smoke test PASS. **Next:** owner plays and looks at a printed sheet (NOT RUN); the customer row's small cards are unchanged (owner to say if they should follow the new card).
 - **Released in 1.58.0: PLAN-176 (DEC-184; REP-207), implemented 2026-12-18 12:12.** Owner's brief: Dice Market lorry cards as delivery manifests; "push this live with the new customer and lorry card design". `DiceLorryCard`, `DiceLorryBack`, the print script and `print/dice`. Same branch as PLAN-175.
 - **Released in 1.58.0: PLAN-175 (DEC-183; REP-206), implemented 2026-12-18 11:55.** Owner: "okay" to Bad Harvest halving the number printed on the lorry card (lorry card redesign review). `DICE_RULES.harvestOnCard`, `DICE_BEFORE_175`, Dice version 15, protocol 11. Branch `claude/dice-bad-harvest-printed` (on 1.57.0). **Next:** owner plays; publishing on the owner's word (would be 1.58.0).

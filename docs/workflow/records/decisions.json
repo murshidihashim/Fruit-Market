@@ -4621,6 +4621,31 @@
       "reports": [
         "REP-208"
       ]
+    },
+    {
+      "id": "DEC-186",
+      "title": "Dice Market evening: Build button above the rack (PLAN-178)",
+      "question": "How does a chosen upgrade's Build button stay pressable on the Dice Market's evening, where your rack sits between the sheet and the bar?",
+      "choice": "On that screen the bar grows by its second button and your rack moves up with it, over the foot of the sheet; the bar is no longer pulled up under the rack. Nothing else changes.",
+      "rationale": "Owner, 13:28: players can't build upgrades in the live game. Drawing the bar over the rack instead would hide your rack while you choose.",
+      "impact": {
+        "player": "Upgrades can be built again in the Dice Market.",
+        "technical": "src/ui/dice.css; scripts/e2e-dice-evening.cjs; scripts/e2e.mjs.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 13:28: \"theres a bug in current live game where players cant click to build upgrades, fix that\". Publishing the fix: not yet approved.",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-178",
+      "reviewTrigger": "Owner builds an upgrade on a phone.",
+      "reports": [
+        "REP-209"
+      ]
     }
   ],
   "history": [
@@ -6703,6 +6728,10 @@
     {
       "at": "2026-12-18 13:13",
       "text": "Release 1.58.0 published (PLAN-175, PLAN-176, PLAN-177; DEC-183 to DEC-185): PR #72 merged as e36f603 after CI (verify:full) passed, Deploy LIVE game run success (verify, deploy, smoke test), tagged v1.58.0."
+    },
+    {
+      "at": "2026-12-18 13:45",
+      "text": "PLAN-178 (DEC-186) implemented on branch claude/fix-evening-upgrades: in a Dice Market evening the chosen upgrade's Build button lay under your rack (live since 1.57.0 every evening); the bar now grows below the rack. New browser test scripts/e2e-dice-evening.cjs. REP-209."
     }
   ]
 }
