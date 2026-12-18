@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BARROW_BUY, BARROW_SHELF, BASE_BUY, BASE_SHELF, CHARACTER_AVATARS, CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FRUIT,
-  FRUITS, JUICE_CAP, LOCAL_FAVOURITE_TIP, NEST_EGG_BONUS, RIVALS, START_CASH, TRAITS, UPGRADES, favourDeckFor, lookOf, prefOf,
+  FRUITS, JUICE_CAP, LOCAL_FAVOURITE_TIP, NEST_EGG_BONUS, RIVALS, STANDARD_UPGRADES, START_CASH, TRAITS, UPGRADES, favourDeckFor, lookOf, prefOf,
   type FruitId,
 } from '../src/engine/data';
 import { autoplay } from '../src/engine/ai';
@@ -346,7 +346,8 @@ describe('rules 11: shopkeepers (spec section 6)', () => {
 
 describe('rules 11: upgrades and favours (spec section 7)', () => {
   it('five upgrades (rules 14), at rules 18 prices: Juice Bar $6 (juices up to 2), Handcart $6, Premium Display $5, Ripening Room $4, Order Book $3', () => {
-    expect(Object.keys(UPGRADES).sort()).toEqual(['barrow', 'juicebar', 'orderbook', 'premium', 'ripening']);
+    // the standard game's five (PLAN-182 adds the Dice Market's Cold Room and Specialty Stand to the card list)
+    expect([...STANDARD_UPGRADES].sort()).toEqual(['barrow', 'juicebar', 'orderbook', 'premium', 'ripening']);
     expect([UPGRADES.juicebar.cost, UPGRADES.barrow.cost, UPGRADES.premium.cost, UPGRADES.ripening.cost, UPGRADES.orderbook.cost]).toEqual([6, 6, 5, 4, 3]);
     expect(JUICE_CAP).toBe(2);
     expect(UPGRADES.barrow.text).toBe('Buy up to 5 pieces a day. Your shelf holds 10.');

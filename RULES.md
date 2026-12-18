@@ -473,7 +473,7 @@ and brought one customer fewer a day from 3 stalls, so that more stalls meet on 
 PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. PLAN-153 raised every standing
 order's highest bid to $3 above the dearest customer card of its fruit, and set the computers' levels apart. PLAN-169
 removed the stars from this mode: the most cash wins, and a favour card is drawn for each whole customer card and each
-standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening. PLAN-179 changed three perks in this mode: the Haggler, the Charmer and Shade Cloth (see the perks below).
+standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening. PLAN-179 changed three perks in this mode: the Haggler, the Charmer and Shade Cloth (see the perks below). PLAN-182 put the upgrades and favour cards in three colours, with two new upgrades and two new favour cards, and retired Scout.
 A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
@@ -646,21 +646,45 @@ Each plays as its card says (docs/DICE-MARKET-RULES.txt has every card's words),
 - Haggler: the second step of the rush order above: at a level price its dice sell first, before freshness is
   compared (PLAN-179). Nest Egg: $3 more to start, and first to buy on Day 3. Charmer: starts with 1 favour card, and
   whenever it earns one it draws two and keeps one; the other goes under the deck (PLAN-179; a person chooses in the
-  evening, and Lights out without choosing keeps the first of Free Fruit, Fridge, Priority, Gossip, Scout that was
-  drawn; a computer keeps by that order at once, and so does everyone on the last day; no other Charmer rule applies
+  evening, and Lights out without choosing keeps the first of Free Fruit, Fridge, Priority, Taste Test, Ripe and
+  Ready, Gossip that was drawn; a computer keeps by that order at once, and so does everyone on the last day; no other Charmer rule applies
   here). Shade Cloth: up to 2 ripe dice of the named fruit, the oldest first, do not drop that night; its other dice
   drop and its green mangoes ripen as usual (PLAN-179). Tip Jar: $2 for each whole customer card you fill. Sharp Ears: each evening it looks at TWO of
   tomorrow's walk-ins (the first two it has not seen); its tip as in the standard game.
-- Favour cards: a deck of 10, 2 each of Gossip, Free Fruit, Priority, Scout and Fridge. One is drawn for each whole
-  customer card kept and each standing order delivered in full. There is no daily limit and no hand limit; when the
-  deck runs out, the played cards (those not in any hand) are shuffled back in. Scout: on your buying turn, look at one of today's face-down walk-ins; everyone
-  sees that you played it, not what you saw. A hand is secret: the other stalls see how many cards a stall holds and
-  that it drew one, never which, until a card is played. The rules keep it so, not only the screen.
-- Upgrades: Juice Bar, Handcart, Premium Display, Ripening Room. Premium Display ($5): when you win a customer, $1
-  extra for the FIRST Fresh die they buy from you (never from a guest). It is paid on top and is not part of the
-  total the customer compares, like the Juice Bar's tip.
-  Juice Bar: $1 on top of your price for each Okay or Soft die sold, and its juice at night as usual.
-- **Out:** Favoured Trade, the Order Book, and the extra piece per order at 6 stalls.
+- **Colours (PLAN-182).** Upgrades and favour cards come in three colours: Fresh, Bulk and Specialist. A favour
+  card's bonus line counts for a stall that owns an upgrade of the card's colour; an upgrade's payoff line counts for
+  a stall that owns both upgrades of its colour (Fresh and Bulk have one). No upgrade and no favour card pays on a
+  standing order.
+- Favour cards: a deck of 12, 2 each of Fridge and Taste Test (Fresh), Free Fruit and Priority (Bulk), Gossip and
+  Ripe and Ready (Specialist). One is drawn for each whole customer card kept and each standing order delivered in
+  full. There is no daily limit and no hand limit; when the deck runs out, the played cards (those not in any hand)
+  are shuffled back in. A hand is secret: the other stalls see how many cards a stall holds and that it drew one,
+  never which, until a card is played. The rules keep it so, not only the screen.
+  - Fridge: every ripe die on your rack goes up 1 (never above its fruit's top). Bonus: tonight none of your ripe
+    dice drop either.
+  - Taste Test (new): today the first Fresh die each customer buys from you pays $1 more, never a guest. Bonus:
+    every Fresh die.
+  - Free Fruit: 1 die from the Wholesale Market, free, not one of your buys. Bonus: 2 of the same fruit (the second
+    from the same place, else the freshest there is).
+  - Priority: you buy first tomorrow. Bonus: you may also buy 1 more die tomorrow.
+  - Gossip: look at all of tomorrow's walk-ins. Bonus: tomorrow morning you also see the walk-ins drawn for the day
+    after. (The card printed "the top card of the customer deck"; that card is the next face-up customer, which
+    everyone sees the next morning, so the bonus looks one draw further.)
+  - Ripe and Ready (new): every Green mango on your rack ripens now (it shows 3). Bonus: first take 1 Green mango
+    from the market, free; it ripens with the rest.
+- Upgrades, two a stall, one an evening: Cold Room ($4) and Premium Display ($5) (Fresh); Handcart ($6) and Juice
+  Bar ($5) (Bulk); Ripening Room ($4) and Specialty Stand ($5) (Specialist).
+  - Cold Room (new): each night up to 2 of your dice showing 3 do not drop: mango first, then watermelon, apple,
+    grape. A die the Shade Cloth already keeps is not counted again.
+  - Premium Display: when you win a customer, $1 extra for the FIRST Fresh die they buy from you (never from a
+    guest). It is paid on top and is not part of the total the customer compares, like the Juice Bar's tip. Payoff,
+    with a Cold Room: every Fresh die.
+  - Juice Bar ($5, was $6): $1 on top of your price for each die a Bargain customer buys from you and each Okay or
+    Soft die anyone else buys, and its juice at night as usual (2 dice at $2). Payoff, with a Handcart: up to 4.
+  - Specialty Stand (new): name a fruit when you build it (a computer names the fruit it holds most ripe dice of).
+    $1 on top of your price for each die of that fruit a customer or guest buys from you.
+  - Handcart and Ripening Room as in the standard game.
+- **Out:** Favoured Trade, Scout (PLAN-182), the Order Book, and the extra piece per order at 6 stalls.
 
 ## What changed from the paper draft
 

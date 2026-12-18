@@ -5,13 +5,13 @@
 // A walk-in's front is used only when this shop has seen the card (Market Gossip or Scout).
 // Each call to aiStep does one action, so the UI can animate them one at a time.
 
-import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, acceptsStage, freshPos, orderQty, prefOf, stageAt, type CustomerCard, type FarmerCard, type FruitId, type Pref, type UpgradeId, type Want } from './data';
+import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, UPGRADE_COLOUR, acceptsStage, freshPos, orderQty, prefOf, stageAt, type Colour, type CustomerCard, type FarmerCard, type FruitId, type Pref, type UpgradeId, type Want } from './data';
 import {
   activePlayer, beginBuying, charmerKeep, keepFavour, bestCap, buy, maxPrice, printedSupply, farmerCards, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
-  decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn, handLimit, upgradeCost,
+  decideTie, rushIncome, eveningOpen, stageSetup, openDay, diceOn, handLimit, upgradeCost, coloursOn, favourBonus, greenOnRack, greenAtMarket,
   applyAction, canPlaceDie, cardPrice, cardVp, customerCards, dieAt, eventGuest, diceRules, freeDice, legalCustomers, mangoFree, marketCost, maxAsk, minAsk, offerCustomers, placedBy, rowCustomer, vpOf, cashPerStar, fruitPricingOn, priceFruits, fruitPriceMax, offerAt, diceOrderCard, lorryLoadOf, pooledFreshness, starsOn, diceFavourGain,
   type Action, type Ask, type FruitPrices, type DiceProfile, type Crate, type Customer, type GameState, type Level, type Post, type Stall, type Standing, type Stock,
 } from './game';
@@ -559,7 +559,7 @@ export function wantsFavouredTrade(s: GameState, p: number): boolean {
  * with no rival holding one it added $1.54 a game at Normal and $2.81 at Hard, which with its $4 cost over the seven
  * days left is 0.8 and 1.0 a day (it was 1.7 and 1.5 with the discount).
  */
-export const UPGRADE_RATE: Record<Level, Record<Exclude<UpgradeId, 'orderbook'>, number>> = {
+export const UPGRADE_RATE: Record<Level, Partial<Record<UpgradeId, number>>> = {
   easy: { juicebar: 1.35, premium: 1.3, barrow: 0.75, ripening: 0.8 },
   normal: { juicebar: 1.35, premium: 1.3, barrow: 0.75, ripening: 0.8 },
   hard: { juicebar: 1.3, premium: 1.0, barrow: 1.05, ripening: 1.0 },
@@ -591,7 +591,7 @@ export function upgradeWorth(s: GameState, p: number, u: UpgradeId): number {
     return held + later * (1.3 / n) * (orderQty(n) * ORDER_BOOK_BONUS * 0.8 + 1) - cost;
   }
   if (u === 'ripening' && (!s.config.unripe || left < 2)) return -cost;
-  let rate = UPGRADE_RATE[level(s, p)][u];
+  let rate = UPGRADE_RATE[level(s, p)][u] ?? 0;
   if (u === 'juicebar') {
     // Old fruit about (on its shelf or cheap at the market) is what a Juice Bar lives on.
     const atRisk = FRUITS.reduce((a, f) => a + pl.stock[f][0] + (pl.stock[f][1] ?? 0), 0);
@@ -786,6 +786,9 @@ export const DICE_AI = {
   /** ... and the cash a stall keeps for tomorrow's buying when it builds (the table was measured for stalls that
    *  kept at least this much; with less in hand the same builds lost stars). */
   upgradeKeep: 6,
+  /** PLAN-182, upgrades in colours: whether rivals' builds of the same upgrade lower the worth of the second upgrade of
+   *  a colour too (off: the pair is bought for its own payoff and bonus lines). */
+  pairCrowd: false,
   /** PLAN-149, standing orders. While it weighs a bid: each stall ahead of it in today's buying order is taken to
    *  buy this many of the order's dice before its turn ... */
   orderRivalTake: 1,
@@ -1897,14 +1900,16 @@ function dicePrices(v: GameState, p: number): FruitPrices {
           ? below(x.sp, u, x.g > g ? 1 : x.g === g ? (ahead2(x.r) ? 1 : 0) : 0, card)
           : x.g > g ? eligible(x.sp, card) : x.g === g ? below(x.sp, u, ahead2(x.r) ? 1 : 0, card) : 0), 0);
         const chance = Math.max(0, Math.min(1, w.qty - ahead));
-        const juice = pl.upgrades.includes('juicebar') && stageAt(d.fruit, d.pos) !== 'fresh' ? rules.juiceTip : 0;
+        const juice = pl.upgrades.includes('juicebar') && (stageAt(d.fruit, d.pos) !== 'fresh' || (rules.colours && c.pref === 'bargain')) ? rules.juiceTip : 0;
         pays += chance * ((u + juice) * dollar - diceKeep(v, d, lv, st));
         sold += chance;
       });
     }
     const keep = sold > rivalMost + 0.25 ? 1 : sold >= rivalMost - 0.25 ? 0.5 : 0;
     const tip = pl.trait === 'favourite' ? rules.tipJar * dollar : 0;
-    return pays + (filled && sold > 0 ? keep * (vpW * diceGain(v, c.vp) + tip) : 0) + (o.premium && sold > 0 ? o.premium * dollar * Math.min(1, sold) : 0);
+    // PLAN-182: the Specialty Stand and Taste Test pay on the dice that sell.
+    const bonus = o.bonus && sold > 0 ? o.bonus * dollar * Math.min(1, sold / o.dice.length) : 0;
+    return pays + (filled && sold > 0 ? keep * (vpW * diceGain(v, c.vp) + tip) : 0) + (o.premium && sold > 0 ? o.premium * dollar * Math.min(1, sold) : 0) + bonus;
   };
   /** A rival level with this stall on freshness and price takes the die when it is ahead in the tie-breaks. */
   const ahead2 = (r: number): boolean => !ahead(r);
@@ -1928,11 +1933,11 @@ function dicePrices(v: GameState, p: number): FruitPrices {
         }
         win *= beat;
       }
-      const juice = pl.upgrades.includes('juicebar') ? rules.juiceTip * o.dice.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh').length : 0;
+      const juice = pl.upgrades.includes('juicebar') ? rules.juiceTip * o.dice.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh' || (rules.colours && t.c.pref === 'bargain')).length : 0;
       const tip = o.complete && pl.trait === 'favourite' ? rules.tipJar : 0;
       const stars = o.complete ? vpW * diceGain(v, t.c.vp) : 0;
       const kept = o.dice.reduce((a, d) => a + diceKeep(v, d, lv, st), 0);
-      value = win * ((o.ask + o.premium + juice + tip) * dollar + Math.max(0, stars - kept));
+      value = win * ((o.ask + o.premium + (o.bonus ?? 0) + juice + tip) * dollar + Math.max(0, stars - kept));
     }
     t.seen.set(key, value);
     return value;
@@ -1973,19 +1978,46 @@ export type DiceUpgradeId = Exclude<UpgradeId, 'orderbook'>;
  * level: Hard was measured at 4 stalls only (Ripening Room 0.40, the others 0.21 to 0.28).
  * The standard game's dollar-a-day table (`UPGRADE_RATE`) is not used in the mode.
  */
-export const DICE_UPGRADE_STARS_AT: Record<2 | 4 | 6, Record<DiceUpgradeId | 'premiumAll', number>> = {
+export const DICE_UPGRADE_STARS_AT: Record<2 | 4 | 6, Record<'juicebar' | 'barrow' | 'premium' | 'premiumAll' | 'ripening', number>> = {
   2: { juicebar: 0.32, barrow: 0.48, premium: 0.24, premiumAll: 0.74, ripening: 0.65 },
   4: { juicebar: 0.16, barrow: 0.27, premium: 0.14, premiumAll: 0.81, ripening: 0.84 },
   6: { juicebar: 0.19, barrow: 0.08, premium: 0.12, premiumAll: 0.52, ripening: 0.65 },
 };
 
+/**
+ * PLAN-182: the same for a Dice Market with the upgrades in colours (`colours`), measured afresh for the six upgrades
+ * of that rule: what one upgrade built on the evening of Day 1 of a 7-day game added to a computer stall's cash by the
+ * end, before its cost, divided by $10 (the rule's dollars a star), with no rival building, 400 seeds a table size
+ * at Normal (docs/workflow/reports/REP-213.md). A build later in the game is worth the share of the selling days
+ * left (`DICE_AI.colourDays`).
+ */
+export const DICE_COLOUR_STARS_AT: Record<2 | 4 | 6, Record<DiceUpgradeId, number>> = {
+  2: { coldroom: 0.37, premium: 0.75, barrow: 0.53, juicebar: 0.62, ripening: 0.69, specialty: 0.63 },
+  4: { coldroom: 0.56, premium: 0.82, barrow: 0.69, juicebar: 0.68, ripening: 0.52, specialty: 0.65 },
+  6: { coldroom: 0.68, premium: 1.02, barrow: 1.05, juicebar: 0.88, ripening: 0.65, specialty: 0.73 },
+};
+
+/** PLAN-182: what a second upgrade is worth beside the first, as a share of the table: of the same colour (the pair
+ *  turns its payoff line on and lights its favour cards' bonus lines, measured: a Fresh pair is worth its two parts,
+ *  a Bulk pair about three quarters, a Specialist pair half), or of another colour (the stall's dice and cash are
+ *  already spread over one plan). */
+export const DICE_PAIR: Record<Colour, number> & { other: number } = { fresh: 1, bulk: 0.72, special: 0.5, other: 0.7 };
+
 /** The table above for a table of `stalls` (3 and 5 stalls: midway between their neighbours), with the Premium
- *  Display this game plays (`first`: it pays for the first Fresh die of a customer only). */
-export function diceUpgradeStars(stalls: number, first = true): Record<DiceUpgradeId, number> {
-  const at = (n: number) => DICE_UPGRADE_STARS_AT[n <= 2 ? 2 : n >= 6 ? 6 : 4];
-  const lo = at(stalls % 2 ? stalls - 1 : stalls), hi = at(stalls % 2 ? stalls + 1 : stalls);
-  const mid = (k: DiceUpgradeId | 'premiumAll'): number => (lo[k] + hi[k]) / 2;
-  return { juicebar: mid('juicebar'), barrow: mid('barrow'), premium: mid(first ? 'premium' : 'premiumAll'), ripening: mid('ripening') };
+ *  Display this game plays (`first`: it pays for the first Fresh die of a customer only); `colours`: the six
+ *  upgrades of PLAN-182 (`DICE_COLOUR_STARS_AT`). Without colours the Cold Room and the Specialty Stand are not sold. */
+export function diceUpgradeStars(stalls: number, first = true, colours = false): Record<DiceUpgradeId, number> {
+  const pick = <T,>(t: Record<2 | 4 | 6, T>, n: number): T => t[n <= 2 ? 2 : n >= 6 ? 6 : 4];
+  const lo = stalls % 2 ? stalls - 1 : stalls, hi = stalls % 2 ? stalls + 1 : stalls;
+  if (colours) {
+    const a = pick(DICE_COLOUR_STARS_AT, lo), b = pick(DICE_COLOUR_STARS_AT, hi);
+    const out = { ...a };
+    (Object.keys(out) as DiceUpgradeId[]).forEach((k) => { out[k] = (a[k] + b[k]) / 2; });
+    return out;
+  }
+  const a = pick(DICE_UPGRADE_STARS_AT, lo), b = pick(DICE_UPGRADE_STARS_AT, hi);
+  const mid = (k: keyof typeof a): number => (a[k] + b[k]) / 2;
+  return { juicebar: mid('juicebar'), barrow: mid('barrow'), premium: mid(first ? 'premium' : 'premiumAll'), ripening: mid('ripening'), coldroom: 0, specialty: 0 };
 }
 
 /**
@@ -2003,9 +2035,19 @@ export function diceUpgradeWorth(v: GameState, p: number, u: UpgradeId): number 
   if (u === 'orderbook' || left <= 0) return -cost;
   if (u === 'ripening' && (!v.config.unripe || left < 2)) return -cost;
   const same = v.players.filter((o, i) => i !== p && o.upgrades.includes(u)).length;
-  const stars = diceUpgradeStars(v.players.length, diceRules(v.config).premiumFirst)[u];
+  const colours = coloursOn(v.config);
+  const stars = diceUpgradeStars(v.players.length, diceRules(v.config).premiumFirst, colours)[u];
   const crowd = 1 + (DICE_AI.upgradeCrowd * same) / Math.max(1, v.players.length - 1);
-  return (stars * Math.min(1, left / DICE_AI.upgradeDays)) / crowd - cost;
+  if (!colours) return (stars * Math.min(1, left / DICE_AI.upgradeDays)) / crowd - cost;
+  // PLAN-182: in proportion to the selling days left after a Day 1 build, and as the second of a pair or beside
+  // another colour (`DICE_PAIR`).
+  const own = v.players[p].upgrades;
+  const colour = UPGRADE_COLOUR[u];
+  const second = !!colour && own.some((x) => UPGRADE_COLOUR[x] === colour);
+  const pair = !colour || !own.length ? 1 : second ? DICE_PAIR[colour] : DICE_PAIR.other;
+  // The second of a pair is bought for its payoff and bonus lines, which no rival's build shares (`pairCrowd`).
+  const crowded = second && !DICE_AI.pairCrowd ? 1 : crowd;
+  return (stars * pair * Math.min(1, left / Math.max(1, v.config.days - 1))) / crowded - cost;
 }
 
 /**
@@ -2087,12 +2129,23 @@ function diceScout(s: GameState, p: number): number | null {
 
 /** A favour card a Dice Market computer plays in its buying turn (null: none): Free Fruit for the die it would buy
  *  next (else the dearest die it could use later), a Fridge when it holds old dice, Scout when a look at one of
- *  today's face-down walk-ins is likely to change what it buys (`diceScout`). Planned on its public view. */
+ *  today's face-down walk-ins is likely to change what it buys (`diceScout`). PLAN-182: Taste Test when it holds
+ *  two Fresh dice or more (one on the last day), and Ripe and Ready on its Green mangoes (or a free one with the
+ *  bonus line), both once it has bought what it means to. Planned on its public view. */
 function diceFavour(s: GameState, p: number): GameState | null {
   const pl = s.players[p];
+  const last = s.day === s.config.days;
   for (let i = 0; i < pl.favours.length; i++) {
     const id = pl.favours[i];
     if (canPlayFavour(s, p, i)) continue;
+    // Both after the buying is done: today's Fresh dice count, and the Green mangoes bought today ripen with the rest.
+    if ((id === 'taste' || id === 'ripe') && dicePurchase(s, p)) continue;
+    if (id === 'taste') {
+      let fresh = 0;
+      for (const f of FRUITS) for (let pos = 0; pos < FRUIT[f].ripe.length; pos++) if (stageAt(f, pos) === 'fresh') fresh += pl.stock[f][pos];
+      if (fresh >= 2 || (last && fresh >= 1)) return playFavour(s, p, i);
+    }
+    if (id === 'ripe' && (greenOnRack(pl) > 0 || (favourBonus(s.config, pl, 'ripe') && greenAtMarket(s)))) return playFavour(s, p, i);
     if (id === 'scout') {
       const customer = diceScout(s, p);
       if (customer !== null) return playFavour(s, p, i, { customer });

@@ -71,14 +71,19 @@ export function guestArt(name: string): string | null {
 
 const FAVOUR_FILES: Record<FavourId, string> = {
   gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', favouredTrade: 'favoured-trade', fridge: 'fridge',
+  taste: 'taste-test', ripe: 'ripe-and-ready',
 };
-/** A favour card's picture: a painting for the Dice Market's five (PLAN-180); Favoured Trade keeps its drawing. */
+/** The favour cards drawn rather than painted: Favoured Trade, and (PLAN-182) Taste Test and Ripe and Ready until they
+ *  have paintings of their own. */
+const DRAWN_FAVOURS: FavourId[] = ['favouredTrade', 'taste', 'ripe'];
+/** A favour card's picture: a painting for the Dice Market's five (PLAN-180); the others a drawing. */
 export function favourArt(id: FavourId): string {
-  return `${BASE}favours/${FAVOUR_FILES[id]}.${id === 'favouredTrade' ? 'svg' : 'webp'}`;
+  return `${BASE}favours/${FAVOUR_FILES[id]}.${DRAWN_FAVOURS.includes(id) ? 'svg' : 'webp'}`;
 }
 
 const UPGRADE_FILES: Record<UpgradeId, string> = {
   juicebar: 'juice-bar', barrow: 'handcart', premium: 'premium-display', ripening: 'ripening-room', orderbook: 'order-book',
+  coldroom: 'cold-room', specialty: 'specialty-stand',
 };
 /** An upgrade card's picture. */
 export function upgradeArt(id: UpgradeId): string {
@@ -140,9 +145,11 @@ const GUEST_FOCUS: Record<string, Focus> = {
 };
 const FAVOUR_FOCUS: Record<FavourId, Focus> = {
   gossip: [45, 40], freeFruit: [50, 45], priority: [35, 45], scout: [30, 40], favouredTrade: [26, 50], fridge: [30, 40],
+  taste: [50, 50], ripe: [50, 50],
 };
 const UPGRADE_FOCUS: Record<UpgradeId, Focus> = {
   juicebar: [50, 72], barrow: [48, 45], premium: [50, 42], ripening: [50, 55], orderbook: [55, 50],
+  coldroom: [50, 50], specialty: [50, 45],
 };
 
 /** A customer's or standing-order client's focus point. */

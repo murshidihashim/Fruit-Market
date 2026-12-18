@@ -16,7 +16,7 @@ const blight = diceEvent(DICE_RULES, ALL_EVENT_CARDS.find((e) => e.id === 'bligh
 describe('PLAN-175: Bad Harvest halves the number on the lorry card', () => {
   it('is on (the Dice Market version, 15 with this plan, is 16 since PLAN-179)', () => {
     expect(DICE_RULES.harvestOnCard).toBe(true);
-    expect(DICE_VERSION).toBe(16);
+    expect(DICE_VERSION).toBe(17); // PLAN-182 raised it
   });
 
   it('every card, table size and fruit: half the dice the card shows, rounded up', () => {

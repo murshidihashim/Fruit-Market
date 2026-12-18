@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DICE_PROFILES, aiStep, diceAction, dicePurchase } from '../src/engine/ai';
 import { CHARACTER_TRAIT, EVENT_CARDS, FRUITS, type EventId, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_150, DICE_BEFORE_151, DICE_EVENTS, DICE_RULES, DICE_RULES as DICE_RULES_NOW, DICE_VERSION, activePlayer, beginBuying, buyCost, canSubmitPrices, cardPrice, cashLeft, cashPerStar, cashStars,
   cashStarsNow, count, diceEvent, diceRules, diceStartCash, emptyStock, eventGuest, finishReveal, fruitPriceMax, marketCost, newGame, pickTrait, places, priceFruits,
   printedSupply, ranking, rowCustomers, staleDiceGame, starsOf, validateFruitPrices, vpOf, winners,
@@ -25,7 +25,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
@@ -76,7 +76,7 @@ describe('PLAN-149: every new switch turned back, the mode plays the game it pla
   ];
   it('the switches: on in the game, and one set of replacements turns them all back', () => {
     expect(DICE_RULES).toMatchObject({ seatCash: [10, 11, 12, 12, 13, 13], cashPerStar: 10, fullEvents: true, inspectorFine: 1, priceControls: 1, breakdownKeeps: true });
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_149A }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, seatCash: [], cashPerStar: 0, fullEvents: false });
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_149A }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, seatCash: [], cashPerStar: 0, fullEvents: false });
     // mangoes, lorry loads, card prices and the top-up were not touched
     expect(DICE_RULES).toMatchObject({ startCash: 10, nestEgg: 3, topUp: 4, supplyMult: 1, buy: 4, rack: 8, marketCarry: false, walkInsDown: true });
     expect(DICE_RULES.cost.mango).toEqual({ fresh: 4, okay: 3, notso: 2, unripe: 4 });
@@ -328,7 +328,7 @@ describe('PLAN-149: the mode draws from all 20 event cards', () => {
   it('a card as the mode plays it: the Inspector fines $1, Price Controls takes $1 off every card, the rest are as printed', () => {
     const card = (id: EventId) => EVENT_CARDS.find((e) => e.id === id)!;
     // The 20 as the mode played them before PLAN-173's deck of 40 (dice-plan173 tests the revised eleven).
-    const DICE_RULES = { ...DICE_RULES_NOW, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179 };
+    const DICE_RULES = { ...DICE_RULES_NOW, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182 };
     expect(diceEvent(DICE_RULES, card('inspector'))).toEqual({ ...card('inspector'), inspector: 1 });
     const pc = diceEvent(DICE_RULES, card('priceControls'));
     expect(pc).toMatchObject({ id: 'priceControls', title: 'Price Controls', priceAll: -1 });

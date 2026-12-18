@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { h } from 'preact';
-import { ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, FAVOURS, RIVALS, lookOf, type FavourId } from '../src/engine/data';
+import { ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, RIVALS, lookOf, type FavourId } from '../src/engine/data';
 import { CalmCard, FavourCard, Gazette, StallSign, toStaticHtml } from '../src/ui/cards';
 import { GUEST_EVENT } from '../src/ui/deckArt';
 import { setDiceMode } from '../src/ui/diceMode';
@@ -57,16 +57,19 @@ describe('PLAN-181: printed card files', () => {
 
 describe('PLAN-181: cards in a Dice Market', () => {
   const festival = ALL_EVENT_CARDS[0];
-  it('an event, the Calm Day, a favour and a shopkeeper are the printed faces, with their words kept for a screen reader', () => {
+  it('an event, the Calm Day and a shopkeeper are the printed faces, with their words kept for a screen reader; a favour is drawn in its colour', () => {
     setDiceMode(true);
     const ev = toStaticHtml(h(Gazette, { event: festival }));
     expect(srcs(ev)).toEqual([printedEventArt('festival')]);
     expect(ev).toContain('aria-label="Event 01: Festival"');
     expect(ev).toContain('Lasts until night.');
     expect(srcs(toStaticHtml(h(CalmCard, { text: 'Day 1 has no event. Nothing changes today.' })))).toEqual([printedEventArt('calm')]);
-    const fav = toStaticHtml(h(FavourCard, { id: 'scout' }));
-    expect(srcs(fav)).toEqual([printedFavourArt('scout')]);
-    expect(fav).toContain(FAVOURS.scout.text.slice(0, 20));
+    // PLAN-182: favour cards come in colours with a bonus line, which the printed faces lack, so in a Dice Market they
+    // are drawn: the colour, the words and the bonus line, not the printed picture
+    const fav = toStaticHtml(h(FavourCard, { id: 'fridge' }));
+    expect(srcs(fav)).not.toContain(printedFavourArt('fridge'));
+    expect(fav).toContain('col-fresh');
+    expect(fav).toContain('With a Fresh upgrade');
     const shop = toStaticHtml(h(StallSign, { avatar: RIVALS[0].avatar, takenBy: 'Kiki' }));
     expect(srcs(shop)).toEqual([printedShopArt(RIVALS[0].avatar)]);
     expect(shop).toContain('Taken by Kiki');

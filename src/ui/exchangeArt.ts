@@ -116,6 +116,9 @@ const G: Record<string, () => Part[]> = {
   bellTicket() { const b = ticket('paper'); return [b, S(b), P(BELL_D, 'gold', { x: 'transform="translate(-2.4 0)"', sw: 1.5 }), Ci(12, 22.2, 1.2, 'ink'), L('M12 9.8v1.4', { sw: 1.4 }), L('M20.6 13.2l2.4-1.6v9.6', { sw: 2 })]; },
   lens() { const l = Ci(13, 13, 9, 'ice'), h = P('M18.6 21.4 21.4 18.6 29 26.2a2 2 0 0 1-2.8 2.8Z', 'wood'); return [h, S(h), l, Ci(13, 13, 9, 'line', { sw: 2.6 })]; },
   contract() { const s = P('M7 5h17v19.4c0 1.8-1 2.6-2.6 2.6H7Z', 'paper'); return [s, S(s), Bx(5, 3, 21, 3.8, 'paper', 1.9, { sw: 1.6 }), L('M10 10h10M10 13h10M10 16h6.4', { sw: 1 }), L('M9.6 21c1.4-2 2.4 1 3.6-.8s1.6.8 2.6-.2', { sw: 1 }), P('M19 25.4l-1.6 5.4 2.2-1 1 1.8.9-4.8Z', 'red', { sw: 1.1 }), P('M25 25.4l1.6 5.4-2.2-1-1 1.8-.9-4.8Z', 'red', { sw: 1.1 }), P(starD(22, 22.4, 6.2, 5, 12), 'red', { sw: 1.3 }), Ci(22, 22.4, 3.2, 'line', { sw: 0.9 })]; },
+  // PLAN-182: Taste Test (a tasting spoon with a slice) and Ripe and Ready (a ripe mango with the morning sun's rays).
+  spoon() { const bowl = El(11, 11, 6.6, 7.6, 'paper'); return [L('M14.6 16.6 27 28.6', { sw: 3.6 }), LC('M14.6 16.6 27 28.6', 'wood', { sw: 1.6 }), bowl, S(bowl), P('M7.4 13.4a3.6 3.6 0 0 1 7.2 0Z', 'orange', { sw: 1.2 }), L('M22 4.6l1.2 2.4M26.4 7.4l-2.2 1.4M27.6 2.6l-1 2', { sw: 1.4 })]; },
+  ripeMango() { const m = P('M9 12.6C5.6 20 10 29 18 29c7 0 11-7.4 8.6-15C24.2 6.6 16.6 4 11.4 6.6 9.6 8 9.6 10.6 9 12.6Z', 'gold'); return [L(rays(25.4, 6.6, 3.4, 5.6, 6), { sw: 1.4 }), m, S(m), El(12.8, 17, 1.8, 4, 'paper', { ns: true }), leaf(13, 5.4, -50, 'leaf', 0.9)]; },
   fridge() { const b = Bx(8, 2.5, 16, 27, 'cream', 3); return [b, S(b), L('M8 12h16'), L('M11.6 6.4v2.8M11.6 15v6', { sw: 2.6 }), Ci(19.4, 19.5, 1.7, 'red'), L(flake(27.4, 5.4, 2.8), { sw: 1.1 })]; },
   // stall props
   chalkTicker() { const f = Bx(4, 3.5, 24, 17.5, 'gold', 1.6); return [P('M8.4 19h3.4l-2.9 10.5H5.5Z', 'wood'), P('M20.2 19h3.4l2.9 10.5h-3.4Z', 'wood'), f, S(f), Bx(6.6, 6, 18.8, 12.4, 'chalk', 0.6), LC('M9 15.6l3.4-3 2.8 1.8 4.6-4.6', 'cream', { sw: 1.3 }), P('M17.6 8.6h3.4v3.4Z', 'cream', { ns: true }), LC('M9 8.4h3.4', 'gold', { sw: 1.1 })]; },
@@ -192,7 +195,7 @@ const memo = (key: string, make: () => string) => { let v = cache.get(key); if (
 
 export type IconName = 'coin' | 'crate' | 'cart' | 'sun' | 'moon' | 'star' | 'heart' | 'hourglass' | 'ear' | 'lantern' | 'scales'
   | 'tag' | 'egg' | 'handcart' | 'coolroom' | 'signboard' | 'juicer'
-  | 'fv_gossip' | 'fv_freeFruit' | 'fv_priority' | 'fv_scout' | 'fv_favouredTrade' | 'fv_fridge';
+  | 'fv_gossip' | 'fv_freeFruit' | 'fv_priority' | 'fv_scout' | 'fv_favouredTrade' | 'fv_fridge' | 'fv_taste' | 'fv_ripe' | 'stand';
 
 /** Which drawing each icon uses (the Exchange twists: token, trolley, medal star, ear trumpet, stock ticket, ...). */
 export const ICON_GLYPH: Record<IconName, string> = {
@@ -200,6 +203,7 @@ export const ICON_GLYPH: Record<IconName, string> = {
   ear: 'earTrumpet', lantern: 'lantern', scales: 'scales', tag: 'stockTag', egg: 'eggBond',
   handcart: 'handcart', coolroom: 'vault', signboard: 'tickerBoard', juicer: 'juicer',
   fv_gossip: 'gazette', fv_freeFruit: 'voucher', fv_priority: 'bellTicket', fv_scout: 'lens', fv_favouredTrade: 'contract', fv_fridge: 'fridge',
+  fv_taste: 'spoon', fv_ripe: 'ripeMango', stand: 'starMedal',
 };
 export const isIconName = (s: string): s is IconName => Object.prototype.hasOwnProperty.call(ICON_GLYPH, s);
 export const ICON_NAMES: IconName[] = Object.keys(ICON_GLYPH).filter(isIconName);

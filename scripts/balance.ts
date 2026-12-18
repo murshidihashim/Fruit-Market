@@ -2,7 +2,7 @@
 // Run: npx vite-node scripts/balance.ts [games-per-test]
 // Prints JSON lines (one per test) followed by a readable summary.
 import { aiStep, pickUpgrade } from '../src/engine/ai';
-import { EVENT_CARDS, FRUITS, TRAITS, UPGRADES, type FruitId, type TraitId, type UpgradeId } from '../src/engine/data';
+import { EVENT_CARDS, FRUITS, STANDARD_UPGRADES, TRAITS, type FruitId, type TraitId, type UpgradeId } from '../src/engine/data';
 
 import {
   beginBuying, buyUpgrade, canUpgrade, count, endEvening, finishReveal, newGame, ranking,
@@ -10,7 +10,7 @@ import {
 } from '../src/engine/game';
 
 const G = Number(process.argv[2] ?? 400);
-const UPS = Object.keys(UPGRADES) as UpgradeId[];
+const UPS: UpgradeId[] = STANDARD_UPGRADES;
 let ORDER_RULE: 'default' | 'rotate' | 'snake' = 'default';
 
 interface Policy { upgrades?: 'ai' | 'none' | UpgradeId[]; ban?: UpgradeId }

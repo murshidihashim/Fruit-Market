@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoplay } from '../src/engine/ai';
-import { EVENT_CARDS, FAVOUR_DECK, FAVOURS, ORDER_CARDS, RIVALS, UPGRADES } from '../src/engine/data';
+import { EVENT_CARDS, FAVOUR_DECK, ORDER_CARDS, RIVALS, STANDARD_UPGRADES } from '../src/engine/data';
 import { newGame, winners, type GameState, type Level, type LineResult } from '../src/engine/game';
 import {
   ACHIEVEMENTS, ALL_GUESTS, CARDS, GROUPS, TIER_COUNT, customersServed, evaluate, gameFacts, guestsServed, progressOf, standing, tierById,
@@ -67,8 +67,10 @@ describe('the catalogue', () => {
     expect(tierById('event_all')!.step.goal).toBe(EVENT_CARDS.length);
     expect(tierById('event_all')!.step.text).toBe('See all 20 event cards.');
     expect(tierById('shop_8')!.step.goal).toBe(RIVALS.length);
-    expect(tierById('card_sharp')!.step.goal).toBe(Object.keys(FAVOURS).length);
-    expect(tierById('upgrades_5')!.step.goal).toBe(Object.keys(UPGRADES).length);
+    // PLAN-182: the standard game's six kinds of favour card and five upgrades (the Dice Market's own two of each
+    // are not counted)
+    expect(tierById('card_sharp')!.step.goal).toBe(6);
+    expect(tierById('upgrades_5')!.step.goal).toBe(STANDARD_UPGRADES.length);
     expect(tierById('orders_8')!.step.goal).toBe(ORDER_CARDS.length);
     for (const a of ACHIEVEMENTS) expect(a.text, a.id).not.toMatch(/!/);
   });
@@ -407,7 +409,7 @@ describe('earnable under rules 18', () => {
       counts: { ...Object.fromEntries(traits.map((t) => [`win_${t}`, 6 - k])), fruit_grape: 1000 - k, fruit_watermelon: 1000 - k, fruit_apple: 1000 - k, fruit_mango: 1000 - k, onlineWins: 25 - k },
       sets: {
         modes: ['new', 'daily', 'league', 'online'].slice(k), favours: FAVOUR_DECK.filter((f, i) => FAVOUR_DECK.indexOf(f) === i).slice(k),
-        built: Object.keys(UPGRADES).slice(k), wonBuilt: Object.keys(UPGRADES).slice(k), beatenHard: RIVALS.map((r) => r.name).slice(k),
+        built: [...STANDARD_UPGRADES].slice(k), wonBuilt: [...STANDARD_UPGRADES].slice(k), beatenHard: RIVALS.map((r) => r.name).slice(k),
         online: Array.from({ length: 50 - k }, (_, i) => String(i)),
       },
     });
@@ -418,8 +420,8 @@ describe('earnable under rules 18', () => {
       expect(full, id).toContain(id);
       expect(short, id).not.toContain(id);
     }
-    // every kind of favour card is in the deck, so all six can be played
-    expect(new Set(FAVOUR_DECK).size).toBe(Object.keys(FAVOURS).length);
+    // every kind of favour card the feat counts is in the standard deck, so all six can be played
+    expect(new Set(FAVOUR_DECK).size).toBe(tierById('card_sharp')!.step.goal);
     // the feats that are simply done or not are only ever given by a game or by the board
     for (const id of ['bare_stall', 'daily_top10']) expect(full, id).not.toContain(id);
   });

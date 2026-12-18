@@ -6,7 +6,7 @@
 // Every trophy of the earlier list (43 of them) is a tier here under the same code name, so what a player earned stays
 // earned. A tier's code name is never reused or renamed.
 import {
-  CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_VALUE, LEGACY_RIVAL_NAMES, ORDER_CARDS, RIVALS, TRAITS, UPGRADES,
+  CHARACTER_TRAIT, CUSTOMER_CARDS, EVENT_CARDS, FAVOUR_DECK, FRUIT, FRUITS, JUICE_VALUE, LEGACY_RIVAL_NAMES, ORDER_CARDS, RIVALS, STANDARD_UPGRADES, TRAITS,
   type FavourId, type FruitId, type TraitId, type UpgradeId,
 } from '../engine/data';
 import { count, winners, type GameState, type LineResult } from '../engine/game';
@@ -73,7 +73,10 @@ export const ALL_GUESTS = EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra.name] :
 const CUSTOMER_NAMES = new Set(CUSTOMER_CARDS.map((c) => c.name));
 const ORDER_NAMES = new Set(ORDER_CARDS.map((c) => c.name));
 const EVENT_IDS = new Set<string>(EVENT_CARDS.map((e) => e.id));
-const UPGRADE_IDS = Object.keys(UPGRADES);
+// The standard game's five upgrades and six kinds of favour card: the targets stay as they were (PLAN-182 adds the
+// Dice Market's own two of each).
+const UPGRADE_IDS: string[] = STANDARD_UPGRADES;
+const FAVOUR_IDS: string[] = [...new Set(FAVOUR_DECK)];
 /** "The first six" counts the six original shopkeepers (RIVALS order); Pak Din and Farah came with rules 11. */
 const ROLL_CALL = 6;
 
@@ -161,8 +164,8 @@ export const CARDS: Card[] = [
   // 3. Fruit and decks (the lorries card comes later: the day's record does not keep the lorry's name)
   ...FRUIT_CARDS,
   feat('mango_mogul', 'fruit', 'Ten mangoes', { kind: 'event', id: 'mangoCraze' }, 'silver', 'Sell 10 mangoes in one game.'),
-  { id: 'favours', group: 'fruit', title: 'Favour cards', pic: { kind: 'favour', id: 'gossip' }, unit: 'kinds played', value: (s) => sizeOf(s, 'favours', Object.keys(FAVOURS)),
-    steps: [step('favours_3', 'bronze', 3, 'Play 3 different kinds of favour card.'), step('card_sharp', 'silver', Object.keys(FAVOURS).length, 'Play all 6 kinds of favour card.')] },
+  { id: 'favours', group: 'fruit', title: 'Favour cards', pic: { kind: 'favour', id: 'gossip' }, unit: 'kinds played', value: (s) => sizeOf(s, 'favours', FAVOUR_IDS),
+    steps: [step('favours_3', 'bronze', 3, 'Play 3 different kinds of favour card.'), step('card_sharp', 'silver', FAVOUR_IDS.length, 'Play all 6 kinds of favour card.')] },
   { id: 'upgrades', group: 'fruit', title: 'Upgrades', pic: { kind: 'upgrade', id: 'barrow' }, unit: 'kinds built', value: (s) => sizeOf(s, 'built', UPGRADE_IDS),
     steps: [
       step('fully_fitted', 'bronze', 1, 'Build 2 upgrades in one game.', done('fully_fitted')),

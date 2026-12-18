@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { h } from 'preact';
 import { aiStep, planOrderBid } from '../src/engine/ai';
-import { RIVALS, UPGRADES, type UpgradeId } from '../src/engine/data';
+import { RIVALS, STANDARD_UPGRADES } from '../src/engine/data';
 import { activePlayer, beginBuying, bidOrder, canBidOrder, finishReveal, newGame, publicView, type GameState } from '../src/engine/game';
 import * as engine from '../src/engine/game';
 import { AI_VERSION, RULES_VERSION } from '../src/net/protocol';
@@ -108,11 +108,11 @@ describe('open bidding for a standing order', () => {
 
 describe('upgrades after a Market Day', () => {
   it('every upgrade a stall has not built is on offer (five to start with)', () => {
-    expect(Object.keys(UPGRADES)).toHaveLength(5);
+    expect(STANDARD_UPGRADES).toHaveLength(5); // PLAN-182: the Dice Market's two more are not in the standard game
     const g = newGame({ players: RIVALS.slice(0, 3).map((r) => ({ name: r.name, kind: 'ai' as const, level: 'normal' as const, avatar: r.avatar })), days: 10, unripe: true, upgrades: true, events: false, seed: 9 });
     let s = g;
     s = playTo(s, 3, 'evening'); // the evening of the first Market Day
-    for (const pl of s.players) expect(pl.upgradeOffer).toEqual((Object.keys(UPGRADES) as UpgradeId[]).filter((u) => !pl.upgrades.includes(u)));
+    for (const pl of s.players) expect(pl.upgradeOffer).toEqual(STANDARD_UPGRADES.filter((u) => !pl.upgrades.includes(u)));
   });
 });
 

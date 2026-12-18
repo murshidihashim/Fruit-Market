@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiStep } from '../src/engine/ai';
 import { EVENT_CARDS, FRUIT, ORDER_CARDS, type EventId, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182,
   DICE_RULES, activePlayer, beginBuying, bidOrder, diceOrderCard, emptyStock, endBuyTurn, finishReveal, newGame, passOffer, placeDie, priceFruits, publicView,
   starsOf, submitPrices, vpOf, cashStars,
   type GameConfig, type GameState, type Stock,
@@ -44,7 +44,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);

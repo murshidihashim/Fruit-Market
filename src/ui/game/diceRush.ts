@@ -1,7 +1,7 @@
 // Dice Market 2.0: the rush as the table plays it. Every asking price is turned over at the same moment; then the
 // customers are settled one at a time in row order: who they bought from, what was paid and the stars. A tap on the
 // table hurries it (motion.ts), the fast setting shortens it, and with reduced motion only the reading pauses are kept.
-import { rushSales, type GameState } from '../../engine/game';
+import { rushSales, saleExtras, type GameState } from '../../engine/game';
 import * as A from '../anim';
 import { holdCash, payCash } from '../cashShown';
 import { setDiceRush } from '../diceRushShown';
@@ -40,7 +40,7 @@ export async function playDiceRush(g: GameState): Promise<void> {
     if (sales.length) fx.coin();
     // (the Juice Bar's tip and, PLAN-145, the Premium Display's bonus are paid on top of the price; PLAN-150: under the
     // pooled rule every stall that sold to the customer is paid for its own dice)
-    for (const x of sales) void payCash(x.player, x.paid + x.juice + x.premium);
+    for (const x of sales) void payCash(x.player, x.paid + saleExtras(x));
     if (!A.hurried()) await A.hold(card.offers.length ? DICE_RUSH.customer : DICE_RUSH.empty);
   }
   // PLAN-149: the standing order due today is settled after the customers: its dice are paid, the stake comes back.

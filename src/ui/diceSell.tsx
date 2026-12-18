@@ -14,7 +14,7 @@ import { render, type ComponentChild, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
-  cardPrice, cashPerStar, cashStarsNow, diceFavourGain, diceRules, dieAt, fruitPriceMax, minAsk, ranking, rushSales, vpOf,
+  cardPrice, cashPerStar, saleExtras, cashStarsNow, diceFavourGain, diceRules, dieAt, fruitPriceMax, minAsk, ranking, rushSales, vpOf,
   type Customer, type FruitPrices, type GameState, type PricedOffer, type RushCard, type RushOffer, type RushReason,
 } from '../engine/game';
 import { STAGE_WORD } from '../engine/data';
@@ -339,7 +339,7 @@ export function PriceZone({ s, viewer, shared = false, c, title, of, placed, off
       </div>
       <div class="sl-pz-sum" aria-hidden="true">
         {offer
-          ? <><b>{offer.dice.length ? `= $${offer.ask}` : 'Too pricey'}</b>{offer.premium > 0 && <i>+${offer.premium} display</i>}
+          ? <><b>{offer.dice.length ? `= $${offer.ask}` : 'Too pricey'}</b>{offer.premium > 0 && <i>+${offer.premium} display</i>}{(offer.bonus ?? 0) > 0 && <i>+${offer.bonus} stand</i>}
             <span class={offer.complete ? 'whole' : ''}>{offer.complete ? <>Whole <DiceReward s={s} vp={c.vp ?? 0} /></> : offer.dice.length ? 'Part order' : 'No offer'}</span></>
           : <><b class="wait">{typeof total === 'number' ? `= $${total}` : '$ ?'}</b><span>{placed.length} of {(c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0)}</span></>}
       </div>
@@ -493,7 +493,7 @@ export function LaneZone({ s, viewer, shared, r, of, mode, die, pays }: {
 }
 
 /** What a winner was paid on top of its price: the Juice Bar's tip and the Premium Display's bonus. */
-export const rushExtras = (r: RushCard): number => r.juice + (r.premium ?? 0);
+export const rushExtras = (r: RushCard): number => saleExtras(r);
 
 /** What a settled card needs of a zone (PLAN-170: a SOLD box for each stall that sold, what was paid on top, a tag for
  *  each stall that lost, the foot). `compact`: the other sellers' boxes on one line. */
@@ -502,7 +502,7 @@ export const soldNeed = (r: RushCard, narrow = false, compact = false): number =
   // (on a narrow phone, or with $10 or more, "Sold" and what was paid may stand on two lines)
   const full = (got: number) => 53 + (narrow || got > 9 ? 16 : 0);
   const others = rushSales(r).filter((x) => x.player !== r.winner);
-  return full(r.paid + rushExtras(r)) + others.reduce((a, x) => a + (compact ? 27 : full(x.paid + x.juice + x.premium)), 0)
+  return full(r.paid + rushExtras(r)) + others.reduce((a, x) => a + (compact ? 27 : full(x.paid + saleExtras(x))), 0)
     + (rushExtras(r) ? 17 : 0) + r.offers.filter((o) => !o.won).length * 33 + 36;
 };
 
@@ -542,14 +542,14 @@ export function SoldZone({ s, viewer, shared, r, of, tight, compact = false, die
   );
   // PLAN-150 (the pooled rule): the other stalls that sold dice to this customer, under the stall that keeps the card
   const also = rushSales(r).filter((x) => x.player !== r.winner).map((x) => {
-    const got = x.paid + x.juice + x.premium;
+    const got = x.paid + saleExtras(x);
     return box(x.player, x.dice, got, `${who(s, x.player, viewer, shared)} sold ${diceWords(x.dice)} for $${got}`, `dd-also-${r.customerId}-${x.player}`, tight || compact);
   });
   return (
     <div class={`sl-sold ${tight ? 'tight' : ''}`} role="group" aria-label={label}>
       {box(r.winner, win?.dice ?? [], gain, win ? offerWords(s, viewer, shared, win, of, 'sold') : undefined, `dd-res-${r.customerId}`, tight)}
       {also}
-      {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : ''].filter(Boolean).join(' · ')}</div>}
+      {rushExtras(r) > 0 && <div class="sl-extra" aria-hidden="true">{[r.juice ? `$${r.juice} juice` : '', r.premium ? `$${r.premium} display` : '', r.stand ? `$${r.stand} stand` : '', r.taste ? `$${r.taste} taste` : ''].filter(Boolean).join(' · ')}</div>}
       {lost}
       <RewardFoot s={s} viewer={viewer} p={r.complete ? r.winner : null} vp={r.vpAwarded} tight={tight} />
     </div>

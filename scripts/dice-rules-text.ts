@@ -3,11 +3,11 @@
 // Run:  npx vite-node scripts/dice-rules-text.ts        (or with check=on: fail when the file is out of date)
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
-  ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, MAX_UPGRADES,
+  ALL_EVENT_CARDS, COLOUR_NAME, DICE_CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS, FAVOUR_COLOUR, FAVOURS, FRUIT, FRUITS, MAX_UPGRADES, UPGRADE_COLOUR,
   NO_MANGO_DAYS, ORDER_CARDS, ORDER_LEAD, STAGE_WORD, TRAITS, UPGRADES, orderQty, prefOf, stageAt, type FruitId,
 } from '../src/engine/data';
 import { CUSTOMER_LOOKS } from '../src/engine/data';
-import { DICE_RULES, DICE_VERSION, customerCards, diceEvent, diceFavourOut, farmerCards, upgradeCost, type GameConfig } from '../src/engine/game';
+import { CHARMER_KEEPS, DICE_RULES, DICE_VERSION, customerCards, diceEvent, diceFavourOut, farmerCards, upgradeCost, upgradesInGame, type GameConfig } from '../src/engine/game';
 import { DICE_AI } from '../src/engine/ai';
 import { RULES_VERSION } from '../src/net/protocol';
 import pkg from '../package.json';
@@ -236,16 +236,24 @@ for (const e of deck) {
 end();
 
 h1('11. Upgrades');
-li(`Built on the evening of Day 3 and of Day 6 (one an evening), paid from cash. Each can be built once; a stall has room for ${MAX_UPGRADES}.`);
-li('In this mode: Juice Bar, Handcart, Premium Display, Ripening Room. The Order Book is out.');
+const ups = upgradesInGame(cfg(4));
+li(`${R.dailyUpgrades ? 'Built in the evening, one an evening, on every evening but the last' : 'Built on the evening of Day 3 and of Day 6 (one an evening)'}, paid from cash. Each can be built once; a stall has room for ${MAX_UPGRADES}.`);
+li(`In this mode: ${ups.map((u) => UPGRADES[u].title).join(', ')}. The Order Book is out.`);
+// PLAN-182: three colours, two upgrades each; a payoff line counts for a stall that owns both of its colour.
+if (R.colours) li(`Each upgrade has a colour: ${(['fresh', 'bulk', 'special'] as const).map((c) => `${COLOUR_NAME[c]} (${ups.filter((u) => UPGRADE_COLOUR[u] === c).map((u) => UPGRADES[u].title).join(', ')})`).join('; ')}. A stall that owns both of a colour gets the payoff line printed on the second (Fresh and Bulk have one).`);
 end();
 const upText: Record<string, string> = {
-  juicebar: `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer or guest buys from you. Each night up to 2 of your dice that would spoil become juice: $2 each.`,
+  juicebar: R.colours
+    ? `+$${R.juiceTip} on top of your price for each die a Bargain customer buys from you, and for each Okay or Soft die anyone else (a guest included) buys. Each night up to 2 of your dice that would spoil become juice: $2 each. Payoff line, with a Handcart: up to ${R.juiceCartCap}.`
+    : `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer or guest buys from you. Each night up to 2 of your dice that would spoil become juice: $2 each.`,
   barrow: `Buy up to ${R.handcartBuy} dice a day. Your rack holds ${R.handcartRack}.`,
-  premium: `When you win a customer, $${R.premiumAsk} extra for the FIRST Fresh die they buy from you (never from a guest). Paid on top, not part of the price compared.`,
+  premium: `When you win a customer, $${R.premiumAsk} extra for the FIRST Fresh die they buy from you (never from a guest). Paid on top, not part of the price compared.${R.colours ? ' Payoff line, with a Cold Room: for every Fresh die.' : ''}`,
   ripening: UPGRADES.ripening.text.replace(/pieces/g, 'dice'),
+  coldroom: `Each night up to ${R.coldCap} of your dice showing 3 don't drop (they stay Fresh): mango first, then watermelon, apple, grape. A die the Shade Cloth already keeps is not counted again.`,
+  specialty: `When you build it, name a fruit (a computer names the fruit it holds most ripe dice of). +$${R.specialtyTip} on top of your price for each die of that fruit a customer or guest buys from you.`,
 };
-for (const u of ['juicebar', 'barrow', 'premium', 'ripening'] as const) li(`${UPGRADES[u].title} ($${upgradeCost(cfg(4), u)}): ${upText[u]}`);
+for (const u of ups) li(`${UPGRADES[u].title} ($${upgradeCost(cfg(4), u)})${R.colours && UPGRADE_COLOUR[u] ? `, ${COLOUR_NAME[UPGRADE_COLOUR[u]!]}` : ''}: ${upText[u]}`);
+li('No upgrade and no favour card pays on a standing order.');
 end();
 
 h1('12. Shopkeepers and perks');
@@ -254,7 +262,7 @@ const perk: Record<string, string> = {
   haggler: R.hagglerFirst ? 'At a level price the customer buys your dice first, before freshness is compared (the second step of the rush order).' : 'Wins the third tie-break in the rush: a level price and a level number.',
   basket: 'Buy 1 extra die each day.',
   bargain: 'Your first die each day costs $1 less (never below $1).',
-  charmer: `Start with ${R.charmerStart} favour card${R.charmerStart === 1 ? '' : 's'}.${R.charmerPick > 1 ? ` Whenever you earn a favour card (a customer card kept, a standing order delivered in full), draw ${R.charmerPick} and keep one; the other${R.charmerPick > 2 ? 's go' : ' goes'} under the deck. A person chooses in the evening (Lights out without choosing keeps the first of Free Fruit, Fridge, Priority, Gossip, Scout that was drawn); a computer keeps by that order at once, and so does everyone on the last day.` : ''}`,
+  charmer: `Start with ${R.charmerStart} favour card${R.charmerStart === 1 ? '' : 's'}.${R.charmerPick > 1 ? ` Whenever you earn a favour card (a customer card kept, a standing order delivered in full), draw ${R.charmerPick} and keep one; the other${R.charmerPick > 2 ? 's go' : ' goes'} under the deck. A person chooses in the evening (Lights out without choosing keeps the first of ${CHARMER_KEEPS.filter((f) => !diceFavourOut(R).includes(f)).map((f) => FAVOURS[f].title).join(', ')} that was drawn); a computer keeps by that order at once, and so does everyone on the last day.` : ''}`,
   favourite: `$${R.tipJar} for each whole customer card you fill (keep).`,
   nestegg: `Start with $${R.nestEgg} more. Buy first on Day 3 (a Priority card goes ahead).`,
   keeper: R.shadeCap > 0 ? `Each night, name 1 fruit. Up to ${R.shadeCap} of your ripe dice of it, the oldest first, don't drop that night (a Heatwave included). Your other dice of it drop and your green mangoes ripen as usual.` : TRAITS.keeper.text.replace('pieces', 'dice'),
@@ -271,7 +279,19 @@ li('When the favour deck runs out, the played cards (those not in any hand) are 
 li('A hand is secret: the other stalls see how many cards a stall holds and that it drew one, never which, until a card is played.');
 end();
 const when: Record<string, string> = { buy: 'Your buying turn', evening: 'Evening', tie: 'After prices' };
-for (const f of Object.values(FAVOURS).filter((x) => !outCards.includes(x.id))) li(`${f.title} (${when[f.when].toLowerCase()}): ${f.text.replace(/pieces?/g, (m) => (m === 'piece' ? 'die' : 'dice')).replace(/shelf/g, 'rack')}`);
+// PLAN-182: with colours, each card's colour and its bonus line (for a stall that owns an upgrade of that colour).
+const BONUS: Record<string, string> = {
+  fridge: 'tonight none of your ripe dice drop either.',
+  taste: 'every Fresh die pays the $1, not only the first.',
+  freeFruit: 'take 2 dice of the same fruit (the second from the same place, else the freshest there is).',
+  priority: 'you may also buy 1 more die tomorrow.',
+  gossip: 'tomorrow morning you also see the walk-ins drawn for the day after (the next face-up customer is drawn first and everyone sees it).',
+  ripe: 'first take 1 Green mango from the market, free (not one of your buys); it ripens with the rest.',
+};
+for (const f of Object.values(FAVOURS).filter((x) => !outCards.includes(x.id))) {
+  const c = R.colours ? FAVOUR_COLOUR[f.id] : undefined;
+  li(`${f.title} (${when[f.when].toLowerCase()}${c ? `, ${COLOUR_NAME[c]}` : ''}): ${f.text.replace(/pieces?/g, (m) => (m === 'piece' ? 'die' : 'dice')).replace(/shelf/g, 'rack')}${c && BONUS[f.id] ? ` Bonus line, with a ${COLOUR_NAME[c]} upgrade: ${BONUS[f.id]}` : ''}`);
+}
 end();
 
 h1('14. The computer players');

@@ -2,7 +2,7 @@
 // standard game's (data.ts holds the standard words). The game screen says which game is on the table (diceMode.ts),
 // so the many places that print a card's words need no new parameter. Only words: every number comes from the mode's
 // own settings (engine DICE_RULES), and no rule reads this file.
-import { ALL_EVENT_CARDS, CHARMER_DAILY_FAVOURS, EVENT_CARDS, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, MARKET_DAY_EVERY, ORDER_LEAD, TRAITS, UPGRADES, type EventCard, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
+import { ALL_EVENT_CARDS, CHARMER_DAILY_FAVOURS, COLOUR_NAME, EVENT_CARDS, FAVOURS, FAVOUR_COLOUR, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, MARKET_DAY_EVERY, ORDER_LEAD, TRAITS, UPGRADES, UPGRADE_COLOUR, type Colour, type EventCard, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import { DICE_RULES as R, diceEvent } from '../engine/game';
 import { diceMode } from './diceMode';
 
@@ -29,21 +29,74 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
 };
 
 export const DICE_UPGRADE_TEXT: Partial<Record<UpgradeId, string>> = {
-  juicebar: `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer buys from you. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each.`,
+  // PLAN-182 (`colours`): the Juice Bar also tips on every die a Bargain customer buys, and juices more with a Handcart.
+  juicebar: R.colours
+    ? `+$${R.juiceTip} on top of your price for each die a Bargain customer (1+) buys from you, and each Okay or Soft die others buy. Each night up to ${JUICE_CAP} dice that would spoil become juice, $${JUICE_VALUE} each (${R.juiceCartCap} with a Handcart).`
+    : `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer buys from you. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each.`,
   barrow: `Buy up to ${R.handcartBuy} dice a day. Your rack holds ${R.handcartRack}.`,
   // PLAN-145 (one price for each fruit): the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip.
   // PLAN-149 (`premiumFirst`): for the first Fresh die of each customer only.
-  premium: R.fruitPricing
+  premium: (R.fruitPricing
     ? (R.premiumFirst
       ? `+$${R.premiumAsk} on top of your price for the first Fresh die each customer buys from you. Never from a guest.`
       : `+$${R.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`)
     : (R.premiumFirst
       ? `You may ask $${R.premiumAsk} more of a customer you offer a Fresh die. Never of a guest.`
-      : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`),
+      : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`))
+    // PLAN-182 (`colours`): the payoff line of the Fresh pair.
+    + (R.colours && R.premiumFirst ? ' With a Cold Room: every Fresh die.' : ''),
+  // PLAN-182: the two new upgrades (only in a game with `colours`).
+  coldroom: `Each night up to ${R.coldCap} of your dice showing 3 don't drop: mango first, then watermelon, apple, grape.`,
+  specialty: `When you build it, name a fruit. +$${R.specialtyTip} for each die of that fruit a customer or guest buys from you.`,
 };
 
-/** PLAN-149: what the How to play page says of the Premium Display and the Juice Bar in the Rush. */
-export const diceExtrasWords = (): string => `A Premium Display pays $${R.premiumAsk} extra for ${R.premiumFirst ? 'the first Fresh die a customer buys from you' : 'each Fresh die you sell'} (never from a guest). A Juice Bar pays $${R.juiceTip} extra for each Okay or Soft die. Both are paid on top and are not part of the total the customer compares.`;
+/** PLAN-182: favour cards' words in a Dice Market with `colours` (dice, not pieces), where they differ. */
+export const DICE_FAVOUR_TEXT: Partial<Record<FavourId, string>> = {
+  freeFruit: 'Take 1 die from the Wholesale Market for free. It does not count toward the dice you may buy today.',
+  fridge: 'Every ripe die on your rack goes up 1 (never above its fruit\'s top). Green mangoes do not change.',
+};
+
+/** PLAN-182: each favour card's bonus line, for a stall that owns an upgrade of the card's colour. */
+export const DICE_FAVOUR_BONUS: Partial<Record<FavourId, string>> = {
+  fridge: 'Tonight none of your ripe dice drop either.',
+  taste: 'Every Fresh die pays $1 more, not only the first.',
+  freeFruit: 'Take 2 dice of the same fruit.',
+  priority: 'You may also buy 1 more die tomorrow.',
+  gossip: 'Tomorrow morning you also see the walk-ins who come the day after.',
+  ripe: 'First take 1 Green mango from the market, free.',
+};
+
+/** PLAN-182: does the game on the table play the upgrades and favour cards in colours? */
+export const coloursShown = (): boolean => diceMode() && R.colours;
+/** PLAN-182: an upgrade's or a favour card's colour in the game on the table (undefined: none, or no colours). */
+export const upgradeColour = (id: UpgradeId): Colour | undefined => (coloursShown() ? UPGRADE_COLOUR[id] : undefined);
+export const favourColour = (id: FavourId): Colour | undefined => (coloursShown() ? FAVOUR_COLOUR[id] : undefined);
+/** A favour card's words for the game on the table. */
+export const favourText = (id: FavourId): string => (coloursShown() ? DICE_FAVOUR_TEXT[id] : undefined) ?? FAVOURS[id].text;
+/** PLAN-182: a favour card's bonus line, with what it needs ("With a Fresh upgrade"), in the game on the table. */
+export const favourBonusLine = (id: FavourId): { needs: string; text: string } | undefined => {
+  const c = favourColour(id);
+  const text = DICE_FAVOUR_BONUS[id];
+  return c && text ? { needs: `With a ${COLOUR_NAME[c]} upgrade`, text } : undefined;
+};
+/** PLAN-182: a colour's name ("Fresh") for a label. */
+export const colourName = (c: Colour): string => COLOUR_NAME[c];
+
+/** PLAN-149: what the How to play page says of the Premium Display and the Juice Bar in the Rush. PLAN-182: with
+ *  colours, also the Specialty Stand and Taste Test, and the two payoff lines. */
+export const diceExtrasWords = (): string => (R.colours
+  ? `A Premium Display pays $${R.premiumAsk} extra for ${R.premiumFirst ? 'the first Fresh die a customer buys from you (never from a guest); beside a Cold Room, for every Fresh die' : 'each Fresh die you sell (never from a guest)'}. A Juice Bar pays $${R.juiceTip} extra for each Okay or Soft die, and for every die a Bargain customer buys. A Specialty Stand pays $${R.specialtyTip} extra for each die of its fruit; Taste Test pays $${R.premiumAsk} extra for the first Fresh die each customer buys from you on the day it is played. All are paid on top and are not part of the total the customer compares.`
+  : `A Premium Display pays $${R.premiumAsk} extra for ${R.premiumFirst ? 'the first Fresh die a customer buys from you' : 'each Fresh die you sell'} (never from a guest). A Juice Bar pays $${R.juiceTip} extra for each Okay or Soft die. Both are paid on top and are not part of the total the customer compares.`);
+
+/** PLAN-182: what the How to play page says of the three colours of upgrades and favour cards. */
+export const diceColourWords = (): string[] => {
+  const cost = (id: UpgradeId) => `${UPGRADES[id].title} $${id === 'premium' ? R.premiumCost : id === 'juicebar' ? R.juiceCost : UPGRADES[id].cost}`;
+  return [
+    `Upgrades come in three colours, two of each: Fresh (${cost('coldroom')}, ${cost('premium')}), Bulk (${cost('barrow')}, ${cost('juicebar')}) and Specialist (${cost('ripening')}, ${cost('specialty')}). A stall has room for two, one an evening.`,
+    `Own both upgrades of a colour and the second one's payoff line counts: a Premium Display beside a Cold Room pays on every Fresh die, and a Juice Bar beside a Handcart turns up to ${R.juiceCartCap} dice into juice a night. A Specialty Stand names its fruit when it is built.`,
+    'Favour cards come in the same colours, two of each kind. Each has a bonus line that counts while you own an upgrade of its colour: Fridge and Taste Test (Fresh), Free Fruit and Priority (Bulk), Gossip and Ripe and Ready (Specialist).',
+  ];
+};
 
 /** PLAN-149: what the How to play page says of favour cards in the mode. */
 export const diceFavourWords = (): string => `With perks and favour cards on: ${R.favourLimits
@@ -163,11 +216,16 @@ export const traitText = (id: TraitId): string => (diceMode() ? DICE_TRAIT_TEXT[
 /** An upgrade's words for the game on the table. */
 export const upgradeText = (id: UpgradeId): string => (diceMode() ? DICE_UPGRADE_TEXT[id] : undefined) ?? UPGRADES[id].text;
 /** What an upgrade costs to build in the game on the table (engine `upgradeCost`, by the mode's own rule). */
-export const upgradePrice = (id: UpgradeId): number => (diceMode() && id === 'premium' ? R.premiumCost : UPGRADES[id].cost);
+export const upgradePrice = (id: UpgradeId): number => (diceMode() && id === 'premium' ? R.premiumCost : diceMode() && id === 'juicebar' ? R.juiceCost : UPGRADES[id].cost);
 /** The two big words on an upgrade's card for the game on the table, where the mode's differ (undefined: as printed). */
-export const upgradeFigure = (id: UpgradeId): { big: string; small: string } | undefined => (diceMode() && id === 'premium'
-  ? { big: `+$${R.premiumAsk}`, small: R.premiumFirst ? 'First Fresh die of a customer' : 'Each Fresh die sold' }
-  : undefined);
+export const upgradeFigure = (id: UpgradeId): { big: string; small: string } | undefined => {
+  if (!diceMode()) return undefined;
+  if (id === 'premium') return { big: `+$${R.premiumAsk}`, small: R.premiumFirst ? 'First Fresh die of a customer' : 'Each Fresh die sold' };
+  if (id === 'juicebar' && R.colours) return { big: `+$${R.juiceTip}`, small: 'Each Bargain, Okay or Soft die' };
+  if (id === 'coldroom') return { big: `${R.coldCap}`, small: 'Dice showing 3 kept a night' };
+  if (id === 'specialty') return { big: `+$${R.specialtyTip}`, small: 'Each die of your fruit' };
+  return undefined;
+};
 /** PLAN-173: the event cards of the game on the table, as its players see them: in a Dice Market its deck of 40 (the
  *  first 20 as the mode makes them, titles included); otherwise the 20. */
 export const shownEvents = (): EventCard[] => (diceMode() && R.events40 ? ALL_EVENT_CARDS.map((e) => diceEvent(R, e)) : EVENT_CARDS);

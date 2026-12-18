@@ -2,7 +2,7 @@
 // finished game and from what the phone keeps. Words and choices only, no drawing: the screens draw them.
 import { shownEvent } from './diceWords';
 import { FRUIT, ORDER_CARDS, RIVALS, lookOf, type FruitId } from '../engine/data';
-import { diceOn, rushSaleOf, type GameState, type Level } from '../engine/game';
+import { diceOn, rushSaleOf, saleExtras, type GameState, type Level } from '../engine/game';
 import type { Look } from '../net/looks';
 import type { CardLine } from './cards';
 import { GUEST_EVENT } from './deckArt';
@@ -41,7 +41,7 @@ export function bestSale(s: GameState, viewer: number): BestSale | null {
     for (const d of s.history ?? []) for (const c of d.rush ?? []) {
       // PLAN-150: under the pooled rule a stall may sell to a customer whose card another stall keeps
       const mine = rushSaleOf(c, viewer);
-      const total = mine ? mine.paid + mine.juice + mine.premium : 0;
+      const total = mine ? mine.paid + saleExtras(mine) : 0;
       if (!mine || (best && total <= best.total)) continue;
       best = {
         day: d.day,

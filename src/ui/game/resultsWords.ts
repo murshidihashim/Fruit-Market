@@ -2,7 +2,7 @@
 // sales the game kept (DayRecord), and what to say when the person made no sales at all. Pure: tests read them
 // without a page. Drawn by panels/Results.tsx.
 import { FRUIT, lookOf, type FruitId } from '../../engine/data';
-import { cashPerStar, diceOn, starsOn, winners, type GameState } from '../../engine/game';
+import { cashPerStar, diceOn, saleExtras, starsOn, winners, type GameState } from '../../engine/game';
 
 const pieces = (f: FruitId, n: number) => `${n} ${(n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase()}`;
 
@@ -73,7 +73,7 @@ export function decisiveMoment(s: GameState, owner: number): { day: number; text
   if (dice) {
     // the winner's sale that day worth the most stars, then the most money
     // (what a sale brought in: its price, the Juice Bar's tip and, PLAN-145, the Premium Display's bonus)
-    const taken = (c: { paid: number; juice: number; premium?: number }) => c.paid + c.juice + (c.premium ?? 0);
+    const taken = (c: { paid: number; juice: number; premium?: number; stand?: number; taste?: number }) => c.paid + saleExtras(c);
     const won = (d.rush ?? []).filter((c) => c.winner === w).sort((a, b) => b.vpAwarded - a.vpAwarded || taken(b) - taken(a))[0];
     // (PLAN-150, the pooled rule: the dice it sold there, perhaps not all it offered)
     const mine = won?.offers.find((o) => o.player === w);
