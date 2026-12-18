@@ -12,6 +12,10 @@ import { DICE_AI } from '../src/engine/ai';
 import { RULES_VERSION } from '../src/net/protocol';
 import pkg from '../package.json';
 
+/** PLAN-183: the Market Days and each one's due day, from the mode's own rules (Days 3 and 5 of 7). */
+const MD = DICE_RULES.orderDays.filter((d) => d < 7).map((d) => ({ day: d, due: Math.min(d + ORDER_LEAD, 7) }));
+const MD_WORDS = MD.map((m) => `Day ${m.day}`).join(' and ');
+
 const R = DICE_RULES;
 const OUT = 'docs/DICE-MARKET-RULES.txt';
 const cfg = (n: number): GameConfig => ({
@@ -100,7 +104,7 @@ h1('5. A day, step by step');
 p('Morning, standing-order bid (Market Days only), buying, offer, price, rush, evening, night.');
 h2('5.1 Morning');
 li(`The event card is turned (from Day 2; Day 1 has none). See section 10.`, '1.');
-li(`On a Market Day (Day 3 and Day 6) the standing order is turned (section 9).`, '2.');
+li(`On a Market Day (${MD_WORDS}) the standing order is turned (section 9).`, '2.');
 li(`Health Inspector days: $${R.inspectorFine} for each Soft die on your rack, never more than your cash.`, '3.');
 li(`Top-up: from Day 2, a stall with less than $${R.topUp} is brought up to $${R.topUp}. A stake standing on an order counts as cash it has.`, '4.');
 li('The lorry unloads at the Wholesale Market (section 6).', '5.');
@@ -180,10 +184,14 @@ li('The game: most cash at the end of Day 7, then shared.');
 end();
 
 h1('9. Market Days and standing orders');
-li(`Day 3 and Day 6 are Market Days; the lorry still comes. In the morning the next card of the order deck (${ORDER_CARDS.length} cards: 2 for each fruit) is turned over.`);
+li(`${MD_WORDS} are Market Days; the lorry still comes. In the morning the next card of the order deck (${ORDER_CARDS.length} cards: 2 for each fruit) is turned over.`);
 li(`It wants dice of one fruit, Fresh or Okay: ${[2, 3, 4, 5, 6].map((n) => `${orderQty(n)} at ${n} stalls`).join(', ')}.`);
-li(`It is due ${ORDER_LEAD} days later, or on the last day if that comes first: Day 3's order is due on Day 5, Day 6's on Day 7.`);
-li('A mango order is passed over (put under the deck, the next card turned) on Day 6, because a Green mango needs two nights, and whenever today\'s lorry brings fewer mangoes than the order wants.');
+li(`It is due ${ORDER_LEAD} days later, or on the last day if that comes first: ${MD.map((m) => `Day ${m.day}'s order is due on Day ${m.due}`).join(', ')}.`);
+// PLAN-183: Day 3's order is due on Day 5, the morning Day 5's is turned over.
+const OVERLAP = MD.find((m) => MD.some((x) => x.due === m.day));
+if (OVERLAP) li(`On Day ${OVERLAP.day} two orders stand at once: the one turned over on Day ${OVERLAP.day - ORDER_LEAD} is delivered that day (its holder alone, as below), and the new one is bid for that morning. A stall may hold both; both stakes count as its cash at the top-up.`);
+const SHORT = MD.filter((m) => m.due - m.day < ORDER_LEAD);
+li(`A mango order is passed over (put under the deck, the next card turned) ${SHORT.length ? `on ${SHORT.map((m) => `Day ${m.day}`).join(' and ')}, because a Green mango needs two nights, and ` : ''}whenever today's lorry brings fewer mangoes than the order wants.`);
 end();
 out.push(table(['Order', 'Cards', 'Highest bid a die', 'Dearest customer card', 'Stake'], FRUITS.map((f) => [
   NAME[f], ORDER_CARDS.filter((o) => o.fruit === f).map((o) => o.name).join(', '), `$${R.orderCeiling[f]}`, `$${dearest(f)}`, `$${R.orderStake[f]}`,

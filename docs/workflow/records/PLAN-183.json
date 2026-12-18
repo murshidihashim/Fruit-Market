@@ -1,0 +1,77 @@
+{
+  "id": "PLAN-183",
+  "title": "Dice Market standing orders on Days 3 and 5, with two orders on Day 5",
+  "problem": "Owner, 2026-12-19 01:34: \"update so that standing order is on day 3 and day instead\". Asked which day: \"Day 3 and Day 5\". Told that Day 3's order is due on Day 5, the morning Day 5's would be bid for, and the game holds one order at a time: \"Two orders on Day 5\". In release 1.62.0 orders are turned over on Days 3 and 6, Day 6's is due the next day and a mango order is never turned over on Day 6.",
+  "scope": [
+    "Dice Market: standing orders turned over on Day 3 (due Day 5) and Day 5 (due Day 7), DICE_RULES.orderDays; DICE_BEFORE_183 keeps Days 3 and 6 for tests",
+    "Two orders on Day 5: an order due that day steps aside (GameState.delivering) so the new one is bid for; it is delivered and settled that day; a stall may hold both and both stakes count at the top-up",
+    "Computers plan for both orders and do not count dice owed today when bidding for the new one",
+    "Screens and words: morning notes, held strip, stall pop-up, Offer order label, How to play, guide, tip, set-up line; RULES.md and docs/DICE-MARKET-RULES.txt",
+    "Dice version 18, protocol 14"
+  ],
+  "exclusions": [
+    "The standard game (Market Day every third day)",
+    "Order sizes, highest bids, stakes and the order deck",
+    "Publishing the live game, the tracker and the printed standing-order cards (their own steps)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "New tests: Days 3 and 5, the old switch, the overlap at 2 to 6 stalls, both stakes, old rules never use the second slot",
+      "result": "PASS",
+      "evidence": "tests/dice-plan183.test.ts, 6 tests, 2026-12-19 01:42"
+    },
+    {
+      "id": "T2",
+      "text": "npm run verify (lint, types, every unit test, build, records)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-19 02:13 to 02:21: lint, types, 2,126 tests in 183 files, build, records check"
+    },
+    {
+      "id": "T3",
+      "text": "Simulations against Days 3 and 6 at 2 to 6 stalls",
+      "result": "PASS",
+      "evidence": "REP-215 section 2: 200 games a size a rule, same seeds, 2026-12-19 01:53 to 01:58"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (npm run test:e2e, the second half of verify:full)",
+      "result": "NOT RUN",
+      "evidence": "Runs in CI when the branch is merged"
+    },
+    {
+      "id": "T5",
+      "text": "Play by the owner on a phone, Day 5 with two orders",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-19 01:34: \"update so that standing order is on day 3 and day instead\"; answers: \"Day 3 and Day 5\", \"Two orders on Day 5\". Publishing not approved.",
+    "date": "2026-12-19"
+  },
+  "delivery": "implemented",
+  "release": "unreleased",
+  "build": "branch claude/dice-orders-day3-day5",
+  "reports": [
+    "REP-215"
+  ],
+  "decisions": [
+    "DEC-191"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: on Day 5 two standing orders stand at once: Day 3's is delivered while Day 5's is bid for"
+    ],
+    "changed": [
+      "Dice Market: standing orders on Days 3 and 5 (were Days 3 and 6); Day 5's order is due on Day 7 and can be a mango order",
+      "Dice version 18 (unfinished Dice games set aside); protocol 14"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: standing orders now come on Day 3 and Day 5. On Day 5 you deliver Day 3's order and bid for a new one, due on Day 7"
+  ]
+}

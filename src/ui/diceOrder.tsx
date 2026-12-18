@@ -13,7 +13,7 @@
 import { useState } from 'preact/hooks';
 import { FRUIT, ORDER_CARDS, acceptsStage, deliveryPos, stageAt, type FruitId } from '../engine/data';
 import {
-  buyCost, buyLimit, diceFavourGain, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderStake, shelfPos, vpOf,
+  buyCost, buyLimit, diceFavourGain, heldOrder, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderDueToday, orderStake, shelfPos, vpOf,
   type GameState, type OrderResult, type Player, type Standing,
 } from '../engine/game';
 import { customerArt, customerFocus, focusCss } from './deckArt';
@@ -310,7 +310,7 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
 
 /** Who holds the order and what it means, as one sentence (null: no order is held). */
 export function heldWords(s: GameState, viewer: number, shared: boolean): string | null {
-  const o = s.standing;
+  const o = heldOrder(s);
   if (!o || o.holder === null || o.price === null) return null;
   const mine = o.holder === viewer && !shared;
   const who = s.players[o.holder]?.name ?? 'A stall';
@@ -319,7 +319,7 @@ export function heldWords(s: GameState, viewer: number, shared: boolean): string
 
 /** The held order in one line under the step bar: what, when, who and at what price. */
 export function HeldStrip({ s, viewer, shared }: { s: GameState; viewer: number; shared: boolean }) {
-  const o = s.standing;
+  const o = heldOrder(s);
   const said = heldWords(s, viewer, shared);
   if (!o || o.holder === null || !said || s.phase === 'over') return null;
   const mine = o.holder === viewer && !shared;
@@ -349,9 +349,11 @@ export function marketDayNotes(s: GameState, viewer: number, shared: boolean): D
       ? { key: 'market', tag: 'Market Day', text: `${orderName(o)} wants ${orderDice(o.fruit, o.qty)} ${dueWord(s, o.due)}. Bids up to $${o.ceiling} a die, in secret, after the news. Stake $${o.stake}.${short}${build}` }
       : { key: 'market', tag: 'Market Day', text: `No standing order today.${build}` });
   }
-  if (o && o.holder !== null && o.price !== null && o.due === s.day) {
-    const mine = o.holder === viewer && !shared;
-    out.push({ key: 'due', tag: 'Order due', text: `${mine ? 'You deliver' : `${s.players[o.holder]?.name} delivers`} ${orderDice(o.fruit, o.qty)} to ${orderName(o)} today at $${o.price} a die: its card is at the end of the row.` });
+  // PLAN-183: on Day 5 the order due today is Day 3's, beside the new one just turned over.
+  const d = orderDueToday(s);
+  if (d && d.holder !== null && d.price !== null) {
+    const mine = d.holder === viewer && !shared;
+    out.push({ key: 'due', tag: 'Order due', text: `${mine ? 'You deliver' : `${s.players[d.holder]?.name} delivers`} ${orderDice(d.fruit, d.qty)} to ${orderName(d)} today at $${d.price} a die: its card is at the end of the row.` });
   }
   return out;
 }
@@ -445,7 +447,7 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
         <small>{step === 'offer' ? (mine && !shared ? 'Only you' : 'Holder only') : step === 'price' ? 'Fixed price' : 'Settled last'}</small>
       </div>
       {step === 'offer' && mine && lit && onPlace
-        ? <button type="button" class="sl-tray lit" data-a="dd-tray-order" aria-label={`${orderName(s.standing ?? { card: -1 })}: place the picked die on your order. ${dice.length} of ${qty} placed`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>
+        ? <button type="button" class="sl-tray lit" data-a="dd-tray-order" aria-label={`${orderName(orderDueToday(s) ?? { card: -1 })}: place the picked die on your order. ${dice.length} of ${qty} placed`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>
         : <div class="sl-tray" data-a="dd-tray-order" role="img" aria-label={said}>{tray}</div>}
     </div>
   );

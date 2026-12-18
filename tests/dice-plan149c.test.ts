@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { DICE_AI, aiActFor, aiStep, diceAction, diceOrderBid, diceOrderPlan, dicePurchase } from '../src/engine/ai';
 import { EVENT_CARDS, FARMER_CARDS, FRUIT, FRUITS, ORDER_CARDS, orderQty, type EventId, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182, DICE_BEFORE_183,
   DICE_BEFORE_149C, DICE_BEFORE_150, DICE_BEFORE_151, DICE_RULES, activePlayer, beginBuying, bidOrder, buy, canBidOrder, canPlaceDie, count, diceOrderCard, diceRules, emptyStock, endBuyTurn,
   finishReveal, heldStake, isDraftNight, isMarketDay, legalCustomers, lorryLoadOf, newGame, offerCustomers, orderDueDay, orderDueToday, orderPlaced, orderStake,
   passOffer, placeCards, placeDie, priceFruits, publicView, rowCustomers, staleDiceGame, starsOf, submitPrices, vpOf, winners,
@@ -18,7 +18,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: true, core: false, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-150: this file tests release 1.42.0's Offer step and rush (tests/dice-plan150.test.ts has the new ones)
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, ...DICE_BEFORE_150, ...DICE_BEFORE_151, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
