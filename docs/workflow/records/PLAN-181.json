@@ -1,0 +1,73 @@
+{
+  "id": "PLAN-181",
+  "title": "Printed cards in the Dice Market: the redesigned events, favours and shopkeepers, and every customer card opens its printed card",
+  "problem": "The owner's redesign of the Event, Shopkeeper and Favour cards (18 Dec 2026: labelled effect rows, day tags, timing tags, bigger pictures) is in the print files but not in the game, and a player cannot see a customer's actual printed card from the table.",
+  "scope": [
+    "public/art-ticket/print: 112 printed card faces as webp, 600 x 838 (5.3 MB): the 48 customers and 10 guests of the Illustrated Edition print (Fruit_Market_A4.pdf, Dice Market 1.59.0), and the redesigned 41 events (with Calm Day), 5 favours and 8 shopkeepers",
+    "src/ui/printedCards.tsx: the printed faces by key, PrintedFace (the card's words kept for a screen reader), the printed customer card with today's order under it, and one pop-up host",
+    "cards.tsx: in a Dice Market, Gazette, CalmCard, FavourCard and StallSign draw the printed face; the set-up page asks for it when the Dice Market is chosen (StallSign printed)",
+    "dicePoster.tsx: every face-up customer and guest poster card opens its printed card; a card whose tap already does something (picked while buying, a die placed) gets a small Card button on its picture",
+    "Popovers.tsx: the Tomorrow strip's customer opens as its printed card too; PrintedCardHost",
+    "tests/dice-plan181.test.ts; tests/cards.test.ts leaves print/ to it; scripts/plan181-shots.ts (phone pictures)"
+  ],
+  "exclusions": [
+    "Rules, numbers and words of play (the printed faces follow the 1.59.0 rules; the redesign's source conflicts stay open with the owner)",
+    "The Classic edition (its 20 events, six favours and perks are drawn as before)",
+    "Lorries, standing orders, upgrades and card backs; face-down walk-ins stay face down",
+    "The poster cards' own layout in the row"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Every printed face exists and matches its card (customers by printed number and name, guests, 41 events in deck order, 5 favours, 8 shopkeepers); Dice Market cards draw the printed faces, the Classic edition does not",
+      "result": "PASS",
+      "evidence": "tests/dice-plan181.test.ts: 6 tests PASS"
+    },
+    {
+      "id": "T2",
+      "text": "Screens seen at 390 x 844: morning event card, buying row with the Card buttons, a printed customer card with today's order, a favour card, the shopkeeper set-up",
+      "result": "PASS",
+      "evidence": "scripts/plan181-shots.ts and a set-up check, no page errors (e2e-output/plan181d2)"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-18 21:39: records, palette, lint, typecheck, 181 files / 2,085 tests, build"
+    },
+    {
+      "id": "T4",
+      "text": "Browser tests (verify:full)",
+      "result": "PASS",
+      "evidence": "npm run test:e2e locally 2026-12-18: E2E OK (solo, dice, online with a leaver, quick match, reconnect), performance budget OK (longest task 166 ms); CI on the pull request to follow; PR #78 CI checks (verify:full) success; Deploy LIVE game run 50313439461 success incl. smoke test"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 20:56: \"push the new events, favour and shopkeeper on the live game, make every customer cards clickable so players can click and view the actual physical card\". Taken as approval to build and publish.",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/printed-cards-dice-2 (on 3f7b3d5: main 08f18d4, release 1.60.0, plus its published record, PR #77)",
+  "reports": [
+    "REP-212"
+  ],
+  "decisions": [
+    "DEC-189"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: tap a customer or guest card to see its printed card, with today's order under it"
+    ],
+    "changed": [
+      "Dice Market: event, favour and shopkeeper cards are the redesigned printed cards"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market: event, favour and shopkeeper cards now look like the new printed cards",
+    "Dice Market: tap any customer or guest to see its printed card (a small Card button on the picture while buying or placing dice)"
+  ],
+  "release": "1.61.0"
+}

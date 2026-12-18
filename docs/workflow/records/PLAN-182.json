@@ -13,8 +13,7 @@
     "Any new step in the day or new kind of action",
     "Shopkeeper perks, standing orders, the customer and lorry decks, mango prices (a separate study if the owner wants one: REP-213 section 7)",
     "The standard game",
-    "The Handcart's extra buy at 5 and 6 stalls (noted, left as it is)",
-    "Publishing the live game (needs its own approval)"
+    "The Handcart's extra buy at 5 and 6 stalls (noted, left as it is)"
   ],
   "acceptance": [
     {
@@ -92,12 +91,12 @@
   ],
   "approval": {
     "status": "approved",
-    "evidence": "Owner, 2026-12-18 20:57: \"approve per your recommendation, build it\", in answer to REP-213 (sent as REP-211, then REP-212; now REP-213) and its three decisions: all six upgrades and twelve favour cards as proposed; Scout retired; mango built as proposed.",
+    "evidence": "Owner, 2026-12-18 20:57: \"approve per your recommendation, build it\", in answer to REP-213 (sent as REP-211, then REP-212; now REP-213) and its three decisions: all six upgrades and twelve favour cards as proposed; Scout retired; mango built as proposed. Publishing: owner, 2026-12-18 22:33: \"push this live together to update over 1.61 which is live right now\".",
     "date": "2026-12-18"
   },
   "delivery": "implemented",
   "release": "unreleased",
-  "build": "branch claude/gracious-ritchie-c2p66q (on main 08f18d42, the 1.60.0 candidate)",
+  "build": "branch claude/gracious-ritchie-c2p66q, merged with main 8fcba9e (release 1.61.0); release 1.62.0 candidate",
   "reports": [
     "REP-213",
     "REP-214"

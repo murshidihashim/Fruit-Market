@@ -19,6 +19,7 @@ import { FruitSvg } from './fruitIcons';
 import { gemSides } from './gem';
 import { DiceReward, rewardWords } from './diceReward';
 import { C } from './palette';
+import { printedCustomerArt, showPrinted } from './printedCards';
 import './dicePoster.css';
 
 const fruitWord = (f: FruitId, n: number) => (n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase();
@@ -130,11 +131,37 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
     </>
   );
   const cls = `dp-card ${prefClass(pref)} ${guest ? 'guest' : ''} ${state}`;
+  // PLAN-181 (the owner: "make every customer cards clickable so players can click and view the actual physical card"):
+  // a card with a printed card opens it over the table. A card that does something else on a tap (picked while buying,
+  // a die placed on it) gets a small Card button on its picture instead.
+  const print = printedCustomerArt(c.name, guest) ? () => { showPrinted({ name: c.name, guest, lines }); } : undefined;
   // the row keeps one height: every card has room for as many fruit rows as the tallest (--dp-lines, set by CardRow)
   if (onTap) {
-    return <button type="button" class={cls} data-a={anchor} data-c={c.id} aria-pressed={pressed} aria-label={said} onClick={(e) => { e.stopPropagation(); onTap(); }}>{inner}</button>;
+    return (
+      <>
+        <button type="button" class={cls} data-a={anchor} data-c={c.id} aria-pressed={pressed} aria-label={said} onClick={(e) => { e.stopPropagation(); onTap(); }}>{inner}</button>
+        {print && <SeeCard name={lookOf(c.name).title} onSee={print} />}
+      </>
+    );
+  }
+  if (print) {
+    return <button type="button" class={`${cls} dp-printable`} data-a={anchor} data-c={c.id} aria-label={`${said} Tap to see the printed card.`} aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); print(); }}>{inner}</button>;
   }
   return <div class={cls} data-a={anchor} data-c={c.id} role="img" aria-label={said}>{inner}</div>;
+}
+
+/** PLAN-181: the small button on a card's picture that opens its printed card (the card's own tap does something else). */
+function SeeCard({ name, onSee }: { name: string; onSee: () => void }) {
+  return (
+    <button type="button" class="dp-see" aria-haspopup="dialog" aria-label={`See ${name}'s printed card`} onClick={(e) => { e.stopPropagation(); onSee(); }}>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <rect x="2.5" y="1.5" width="9" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="M5 5h4M5 7.6h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="11" cy="11" r="2.6" fill="var(--x-ink)" stroke="currentColor" stroke-width="1.6" />
+        <path d="m12.9 12.9 1.8 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+  );
 }
 
 /** A walk-in still face down: the back of a customer card with the four fruit squares, lit for the fruit it wants. */
