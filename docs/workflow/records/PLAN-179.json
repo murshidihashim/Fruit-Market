@@ -58,8 +58,8 @@
     {
       "id": "T7",
       "text": "CI on the pull request (verify:full: browser tests)",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "CI run 50263800414 on pull request 74, 2026-12-18 17:39: verify:full success (browser tests included); Android build success"
     },
     {
       "id": "T8",
@@ -74,7 +74,7 @@
     "date": "2026-12-18"
   },
   "delivery": "implemented",
-  "build": "branch claude/dice-shopkeeper-perks (on main 8e0c2af, release 1.58.1 candidate)",
+  "build": "main 67418a1 (pull request 74), tag v1.59.0",
   "reports": [
     "REP-210"
   ],
