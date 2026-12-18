@@ -1323,7 +1323,7 @@
     },
     {
       "version": "1.62.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-182"
       ],
@@ -1331,7 +1331,10 @@
         "Dice Market: upgrades and favour cards now come in three colours (Fresh, Bulk, Specialist). Own both upgrades of a colour for a payoff line; a favour card gets a bonus line when you own an upgrade of its colour",
         "New in the Dice Market: Cold Room and Specialty Stand upgrades, Taste Test and Ripe and Ready favour cards; Scout is retired; the Juice Bar costs $5",
         "A Dice Market game you had not finished starts again under the new rules; older apps must update to join a Dice room"
-      ]
+      ],
+      "date": "2026-12-18",
+      "commit": "2cf331a",
+      "tagged": true
     }
   ]
 }

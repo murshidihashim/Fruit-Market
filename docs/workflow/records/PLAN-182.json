@@ -50,7 +50,7 @@
       "id": "T6",
       "text": "npm run verify (records, palette, lint, types, unit tests, build)",
       "result": "PASS",
-      "evidence": "npm run verify 2026-12-18 22:29 on the final code: records OK, palette, lint, typecheck, 181 files / 2,114 tests, build (19:38 on the proposal: 180 files / 2,079 tests)"
+      "evidence": "npm run verify 2026-12-18 22:29 on the final code: records OK, palette, lint, typecheck, 181 files / 2,114 tests, build (19:38 on the proposal: 180 files / 2,079 tests); again after the merge with 1.61.0, 22:44: 182 files / 2,120 tests, records checked against main; and in Deploy LIVE game run 50324124684"
     },
     {
       "id": "T7",
@@ -67,26 +67,32 @@
     {
       "id": "T9",
       "text": "CI verify:full (browser tests)",
-      "result": "NOT RUN",
-      "evidence": "Runs when the branch is merged to main. The same browser tests passed locally (T11)"
+      "result": "PASS",
+      "evidence": "PR #80 CI checks (verify:full) success 2026-12-18 23:13 on head 2ee2cab7 (the merge with 1.61.0)"
     },
     {
       "id": "T10",
       "text": "Play by the owner on a phone",
       "result": "NOT RUN",
-      "evidence": "After the merge, on the preview copy"
+      "evidence": "Published as 1.62.0; the owner plays on a phone"
     },
     {
       "id": "T11",
       "text": "Browser tests locally (npm run test:e2e, the second half of verify:full)",
       "result": "PASS",
-      "evidence": "E2E OK 2026-12-18 21:43 to 22:07 on commit 291433b5: solo, Dice home and evening, League, one phone, performance budget (on its built-in second try; the first, 508 ms, ran while print sheets rendered on the same machine), online match with a leaver, quick match, Dice room, public room, Sprint, four players, reconnect, quick match of four. After the last screen change (colour tags on the compact evening sheet), the Dice evening browser test rerun at 22:28: PASS"
+      "evidence": "E2E OK 2026-12-18 21:43 to 22:07 on commit 291433b5: solo, Dice home and evening, League, one phone, performance budget (on its built-in second try; the first, 508 ms, ran while print sheets rendered on the same machine), online match with a leaver, quick match, Dice room, public room, Sprint, four players, reconnect, quick match of four. After the last screen change (colour tags on the compact evening sheet), the Dice evening browser test rerun at 22:28: PASS. Again on the merge with 1.61.0 (2ee2cab7), 22:46 to 23:06: E2E OK (Dice home, Dice evening at 390 and 375, Dice room with leaks 0, budget OK, online, quick, public, Sprint, four players, reconnect, quick match of four)"
     },
     {
       "id": "T12",
       "text": "Printed Dice favour cards (12) and upgrades (36) render without overflow",
       "result": "PASS",
       "evidence": "npx vite-node scripts/print-dice-cards.ts: print/dice/Dice_Market_Favour_Cards_A4.pdf and Dice_Market_Upgrade_Cards_A4.pdf, no problems reported, pages checked by eye; found and fixed the Premium Display card leaving out its payoff line"
+    },
+    {
+      "id": "T13",
+      "text": "Live release: Deploy LIVE game (verify, deploy, smoke test, tag) and the live site serves 1.62.0",
+      "result": "PASS",
+      "evidence": "Deploy LIVE game run 50324124684 success 2026-12-18 23:21 (verify, release check, deploy, smoke test, tag v1.62.0 at 2cf331a); the live site loaded in a browser at 390x844: version 1.62.0 and the new card words (Cold Room, Specialty Stand, Taste Test, Ripe and Ready) in its scripts, no page errors"
     }
   ],
   "approval": {
@@ -95,8 +101,8 @@
     "date": "2026-12-18"
   },
   "delivery": "implemented",
-  "release": "unreleased",
-  "build": "branch claude/gracious-ritchie-c2p66q, merged with main 8fcba9e (release 1.61.0); release 1.62.0 candidate",
+  "release": "1.62.0",
+  "build": "main 2cf331a (PR #80), release 1.62.0, tag v1.62.0",
   "reports": [
     "REP-213",
     "REP-214"
