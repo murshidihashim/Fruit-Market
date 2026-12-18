@@ -31,18 +31,18 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
 export const DICE_UPGRADE_TEXT: Partial<Record<UpgradeId, string>> = {
   // PLAN-181 (`colours`): the Juice Bar also tips on every die a Bargain customer buys, and juices more with a Handcart.
   juicebar: R.colours
-    ? `+$${R.juiceTip} on top of your price for each die a Bargain customer (1+) buys from you, and for each Okay or Soft die anyone else buys. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each. With a Handcart: up to ${R.juiceCartCap}.`
+    ? `+$${R.juiceTip} on top of your price for each die a Bargain customer (1+) buys from you, and each Okay or Soft die others buy. Each night up to ${JUICE_CAP} dice that would spoil become juice, $${JUICE_VALUE} each (${R.juiceCartCap} with a Handcart).`
     : `+$${R.juiceTip} on top of your price for each Okay or Soft die a customer buys from you. Each night up to ${JUICE_CAP} of your dice that would spoil become juice: $${JUICE_VALUE} each.`,
   barrow: `Buy up to ${R.handcartBuy} dice a day. Your rack holds ${R.handcartRack}.`,
   // PLAN-145 (one price for each fruit): the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip.
   // PLAN-149 (`premiumFirst`): for the first Fresh die of each customer only.
-  premium: R.fruitPricing
+  premium: (R.fruitPricing
     ? (R.premiumFirst
       ? `+$${R.premiumAsk} on top of your price for the first Fresh die each customer buys from you. Never from a guest.`
       : `+$${R.premiumAsk} on top of your price for each Fresh die a customer buys from you. Never from a guest.`)
     : (R.premiumFirst
       ? `You may ask $${R.premiumAsk} more of a customer you offer a Fresh die. Never of a guest.`
-      : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`)
+      : `You may ask $${R.premiumAsk} more for each Fresh die you offer a customer. Never for a guest.`))
     // PLAN-181 (`colours`): the payoff line of the Fresh pair.
     + (R.colours && R.premiumFirst ? ' With a Cold Room: every Fresh die.' : ''),
   // PLAN-181: the two new upgrades (only in a game with `colours`).

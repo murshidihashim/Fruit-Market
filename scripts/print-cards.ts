@@ -69,7 +69,7 @@ const TILES = Math.ceil(246 / 72) * Math.ceil(346 / 72);
  * background about forty times larger than the same tiles laid out as pictures, so in print the same file is laid in a
  * grid from the same corner (.pk-tiles), which gives the same pattern.
  */
-function deckBack(deck: DeckId): string {
+export function deckBack(deck: DeckId): string {
   const html = toStaticHtml(h(DeckBack, { deck }));
   const tile = tileArt(deck);
   const asBackground = ` style="background-image:url(${tile})"`;

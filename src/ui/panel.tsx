@@ -5,7 +5,7 @@ import { boxOf } from './anim';
 import { believe, planPrices } from '../engine/ai';
 import { FAVOURS, FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, UPGRADE_COLOUR, acceptsStage, lookOf, stageAt, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import {
-  canPlayFavour, canUpgrade, charmerKeep, count, crateCounts, favourBonus, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadeCap, shadePick, shelfSize,
+  canPlayFavour, canUpgrade, charmerKeep, count, crateCounts, diceRules, favourBonus, forSale, handLimit, isDraftNight, maxPrice, minPrice, nightOutlook, rowCount, shadeCap, shadePick, shelfSize,
   specialtyPick, upgradesInGame, validatePrices, type Crate, type Customer, type GameState, type Post,
 } from '../engine/game';
 import { closingNote, heatwaveLine, tonightText } from '../engine/story';
@@ -399,12 +399,23 @@ export function offersTonight(s: GameState, p: number): UpgradeId[] {
 export function colourFoot(s: GameState, p: number, u: UpgradeId): string | null {
   const c = upgradeColour(u);
   if (!c) return null;
-  const pair = s.players[p].upgrades.some((x) => x !== u && UPGRADE_COLOUR[x] === c);
-  return pair ? `${colourName(c)} · pairs with yours` : colourName(c);
+  return pairsWithYours(s, p, u) ? `${colourName(c)} · pairs with yours` : colourName(c);
 }
 
-/** PLAN-155: under the Dice Market's grid of offers (all in sight): only the room a stall has. */
-export const roomHint = (): string => `A stall has room for ${inWords(MAX_UPGRADES)}. Tap a card to choose it.`;
+/** PLAN-181: does stall `p` own the other upgrade of `u`'s colour (so building `u` completes a pair)? */
+const pairsWithYours = (s: GameState, p: number, u: UpgradeId): boolean => s.players[p].upgrades.some((x) => x !== u && UPGRADE_COLOUR[x] === UPGRADE_COLOUR[u]);
+
+/** PLAN-181: the offer's colour as a short tag, for the compact evening sheet where the foot is hidden: "Fresh", or
+ *  "✓ Fresh" when it pairs with an upgrade the stall owns. */
+export function colourTag(s: GameState, p: number, u: UpgradeId): string | null {
+  const c = upgradeColour(u);
+  if (!c) return null;
+  return pairsWithYours(s, p, u) ? `✓ ${colourName(c)}` : colourName(c);
+}
+
+/** PLAN-155: under the Dice Market's grid of offers (all in sight): only the room a stall has. PLAN-181: and what the
+ *  tick on a colour tag means, when an offer has one. */
+export const roomHint = (pairs = false): string => `A stall has room for ${inWords(MAX_UPGRADES)}. Tap a card to choose it.${pairs ? ' ✓ pairs with an upgrade you own.' : ''}`;
 
 /** Under the row of offers: which ones lie past the first two, to the right ("Swipe for Premium Display $5 and Handcart $6"). */
 export function swipeHint(offers: UpgradeId[]): string {
@@ -417,9 +428,11 @@ export function swipeHint(offers: UpgradeId[]): string {
  * An upgrade on offer, as a card you choose: label, picture, name, cost and the card's text. Tap it to choose it;
  * the evening's main button then builds it. `why`: the reason it cannot be built now (it is then greyed and says so).
  */
-function UpgradePick({ id, chosen, why, foot, onPick, onOpen }: { id: UpgradeId; chosen: boolean; why: string | null; onPick?: () => void;
+function UpgradePick({ id, chosen, why, foot, tag, onPick, onOpen }: { id: UpgradeId; chosen: boolean; why: string | null; onPick?: () => void;
   /** PLAN-181: the offer's colour, said at its foot when it can be built (colourFoot). */
   foot?: string | null;
+  /** PLAN-181: the offer's colour as a short tag before its text, shown when the sheet is compact (colourTag). */
+  tag?: string | null;
   /** Opens the whole card. An offer that cannot be built is never chosen, but a tap still opens it to be read (PLAN-090). */
   onOpen?: () => void }) {
   const d = UPGRADES[id];
@@ -432,7 +445,7 @@ function UpgradePick({ id, chosen, why, foot, onPick, onOpen }: { id: UpgradeId;
       <CardArt class="uo-pic" src={upgradeArt(id)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(id)} />
       <b class="uo-nm">{d.title}</b>
       <span class="uo-cost">{`$${upgradePrice(d.id)}`}</span>
-      <span class="uo-tx">{upgradeText(d.id)}</span>
+      <span class="uo-tx">{tag && <span class="uo-col" aria-hidden="true">{tag}</span>}{upgradeText(d.id)}</span>
       <span class="uo-ft">{why ?? foot ?? 'Build once'}</span>
     </button>
   );
@@ -508,11 +521,11 @@ export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPic
           {/* The offers as cards in a row that swipes sideways: tap one to choose it, then build it with the main button. */}
           {offers.length > 0 && (
             <div class={`uo-row ${s.config.dice ? 'uo-grid' : ''}`} role="group" aria-label="Upgrades on offer">
-              {offers.map((u) => <UpgradePick id={u} chosen={pick === u} why={canUpgrade(s, p, u)} foot={colourFoot(s, p, u)} onPick={onPick ? () => onPick(pick === u ? null : u) : undefined} onOpen={onOpen ? () => onOpen(u) : undefined} />)}
+              {offers.map((u) => <UpgradePick id={u} chosen={pick === u} why={canUpgrade(s, p, u)} foot={colourFoot(s, p, u)} tag={colourTag(s, p, u)} onPick={onPick ? () => onPick(pick === u ? null : u) : undefined} onOpen={onOpen ? () => onOpen(u) : undefined} />)}
             </div>
           )}
           {pick === 'specialty' && onFruit && <SpecialtyPick s={s} p={p} fruit={fruit} onFruit={onFruit} />}
-          {offers.length > 0 && <p class="ev-hint">{s.config.dice ? roomHint() : swipeHint(offers)}</p>}
+          {offers.length > 0 && <p class="ev-hint">{s.config.dice ? roomHint(offers.some((u) => colourTag(s, p, u)?.startsWith('✓'))) : swipeHint(offers)}</p>}
           {pl.upgrades.length > 0 && <div class="owned-row">Built: {pl.upgrades.map((u) => <span class="chip"><Icon name={UP_ICON[u]} size={16} /> {UPGRADES[u].title}{u === 'specialty' && pl.specialty ? ` (${FRUIT[pl.specialty].plural})` : ''}</span>)}</div>}
         </section>
       )}
@@ -536,7 +549,7 @@ function SpecialtyPick({ s, p, fruit, onFruit }: { s: GameState; p: number; frui
   const chosen = fruit ?? specialtyPick(s, p);
   return (
     <section class="ev-sec ev-shade ev-specialty">
-      <p class="ev-hint">{`Name your Specialty Stand's fruit: +$1 for each die of it you sell.${fruit === null ? ` Suggested: ${FRUIT[chosen].plural.toLowerCase()}.` : ''}`}</p>
+      <p class="ev-hint">{`Name your Specialty Stand's fruit: +$${diceRules(s.config).specialtyTip} for each die of it you sell.${fruit === null ? ` Suggested: ${FRUIT[chosen].plural.toLowerCase()}.` : ''}`}</p>
       <div class="seg small shade-pick" role="radiogroup" aria-label="The Specialty Stand's fruit">
         {LANES.map((f) => (
           <button type="button" role="radio" aria-checked={chosen === f} class={chosen === f ? 'on' : ''} aria-label={FRUIT[f].plural} onClick={() => onFruit(f)}>

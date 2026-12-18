@@ -9,6 +9,7 @@
 // The standard game is not touched. DICE_BEFORE_181 gives back release 1.59 (the old-rules replays in the other Dice
 // test files carry it).
 import { describe, expect, it } from 'vitest';
+import { h } from 'preact';
 import { aiStep } from '../src/engine/ai';
 import {
   COLD_ORDER, FAVOUR_COLOUR, FRUITS, JUICE_CAP, STANDARD_UPGRADES, UPGRADE_COLOUR, prefOf,
@@ -21,6 +22,10 @@ import {
   upgradeInGame, upgradesInGame, type Customer, type GameConfig, type GameState, type RushSale,
 } from '../src/engine/game';
 import { AI_VERSION, PROTOCOL_VERSION, RULES_VERSION } from '../src/net/protocol';
+import { FavourCard, UpgradeCard, toStaticHtml } from '../src/ui/cards';
+import { setDiceMode } from '../src/ui/diceMode';
+import { favourBonusLine, upgradePrice, upgradeText } from '../src/ui/diceWords';
+import { EveningPanel } from '../src/ui/panel';
 
 const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameConfig => ({
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
@@ -415,6 +420,61 @@ describe('PLAN-181: whole computer games', () => {
         expect(pl.stats.played ?? []).not.toContain('taste');
         expect(pl.stats.played ?? []).not.toContain('ripe');
       }
+    }
+  });
+});
+
+describe('PLAN-181: the cards and the evening sheet say what they do', () => {
+  it('the upgrades: the payoff lines and the two new cards, in a Dice Market only', () => {
+    setDiceMode(true);
+    try {
+      expect(upgradeText('premium')).toBe('+$1 on top of your price for the first Fresh die each customer buys from you. Never from a guest. With a Cold Room: every Fresh die.');
+      expect(upgradeText('juicebar')).toMatch(/each die a Bargain customer \(1\+\) buys from you, and each Okay or Soft die others buy\..*\(4 with a Handcart\)\.$/);
+      expect(upgradeText('coldroom')).toBe('Each night up to 2 of your dice showing 3 don\'t drop: mango first, then watermelon, apple, grape.');
+      expect(upgradeText('specialty')).toBe('When you build it, name a fruit. +$1 for each die of that fruit a customer or guest buys from you.');
+      expect(upgradePrice('juicebar')).toBe(5);
+      const card = toStaticHtml(h(UpgradeCard, { id: 'coldroom' }));
+      expect(card).toContain('Upgrade · Fresh');
+      expect(card).toContain('col-fresh');
+    } finally {
+      setDiceMode(false);
+    }
+    expect(upgradeText('premium')).not.toMatch(/Cold Room/);
+    expect(upgradePrice('juicebar')).toBe(6);
+  });
+  it('the favour cards: their colour and their bonus line, in a Dice Market only', () => {
+    setDiceMode(true);
+    try {
+      const needs: Record<string, string> = { fridge: 'Fresh', taste: 'Fresh', freeFruit: 'Bulk', priority: 'Bulk', gossip: 'Specialist', ripe: 'Specialist' };
+      for (const [id, colour] of Object.entries(needs)) expect(favourBonusLine(id as FavourId)?.needs).toBe(`With a ${colour} upgrade`);
+      expect(favourBonusLine('scout')).toBeUndefined();
+      const html = toStaticHtml(h(FavourCard, { id: 'ripe', hold: Infinity }));
+      expect(html).toContain('Favour · Specialist');
+      expect(html).toContain('Every Green mango on your rack ripens now: it shows 3.');
+      expect(html).toContain('With a Specialist upgrade:</b> First take 1 Green mango from the market, free.');
+    } finally {
+      setDiceMode(false);
+    }
+    expect(favourBonusLine('ripe')).toBeUndefined();
+  });
+  it('the evening sheet offers the six in colour order, says which pairs with yours, and asks for the stand\'s fruit', () => {
+    const s = evening({ grape: [3, 3] }, ['coldroom']);
+    s.players[0].cash = 20;
+    setDiceMode(true);
+    try {
+      const html = toStaticHtml(h(EveningPanel, { s, p: 0, onCard: () => undefined, pick: 'specialty', onPick: () => undefined, onFruit: () => undefined }));
+      const at = (t: string) => html.indexOf(t);
+      for (const t of ['Premium Display', 'Handcart', 'Juice Bar', 'Ripening Room', 'Specialty Stand']) expect(at(t)).toBeGreaterThan(-1);
+      expect(at('Premium Display')).toBeLessThan(at('Handcart'));
+      expect(at('Juice Bar')).toBeLessThan(at('Ripening Room'));
+      expect(html).toContain('Fresh · pairs with yours');
+      // the compact sheet hides the foot: a colour tag starts the text line, ticked when it pairs
+      expect(html).toContain('<span class="uo-col" aria-hidden="true">✓ Fresh</span>');
+      expect(html).toContain('<span class="uo-col" aria-hidden="true">Bulk</span>');
+      expect(html).toContain('Tap a card to choose it. ✓ pairs with an upgrade you own.');
+      expect(html).toContain('Name your Specialty Stand\'s fruit: +$1 for each die of it you sell. Suggested: grapes.');
+    } finally {
+      setDiceMode(false);
     }
   });
 });

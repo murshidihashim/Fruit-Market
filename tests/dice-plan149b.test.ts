@@ -452,7 +452,8 @@ describe('PLAN-149: the Premium Display pays for the first Fresh die of each cus
     }
   });
   it('the card says what the rule is', () => {
-    expect(DICE_UPGRADE_TEXT.premium).toBe('+$1 on top of your price for the first Fresh die each customer buys from you. Never from a guest.');
+    // PLAN-181: with the payoff line of the Fresh pair
+    expect(DICE_UPGRADE_TEXT.premium).toBe('+$1 on top of your price for the first Fresh die each customer buys from you. Never from a guest. With a Cold Room: every Fresh die.');
     expect(diceExtrasWords()).toMatch(/pays \$1 extra for the first Fresh die a customer buys from you \(never from a guest\)/);
     setDiceMode(true);
     expect(upgradeText('premium')).toBe(DICE_UPGRADE_TEXT.premium);

@@ -51,31 +51,43 @@
       "id": "T6",
       "text": "npm run verify (records, palette, lint, types, unit tests, build)",
       "result": "PASS",
-      "evidence": "npm run verify 2026-12-18 19:38: records OK, palette, lint, typecheck, 180 files / 2,079 tests, build"
+      "evidence": "npm run verify 2026-12-18 22:29 on the final code: records OK, palette, lint, typecheck, 181 files / 2,114 tests, build (19:38 on the proposal: 180 files / 2,079 tests)"
     },
     {
       "id": "T7",
       "text": "Built in the engine with unit tests; every pinned old-rules Dice game replays with DICE_BEFORE_181",
-      "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
+      "result": "PASS",
+      "evidence": "tests/dice-plan181.test.ts, 35 tests (every upgrade, payoff line, favour card and bonus line, the named fruit, a bogus upgrade word refused, whole computer games); every pinned old-rules Dice game (dice-plan149 to 153, dice-market, dice-prices, dice-ai and others) carries DICE_BEFORE_181 and still passes. REP-213 section 6"
     },
     {
       "id": "T8",
       "text": "Simulation of the built version against release 1.59.0 at 2 to 6 stalls, with computers that plan pairs",
-      "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
+      "result": "PASS",
+      "evidence": "REP-213 section 4: scripts/dice-sim.ts, 300 games a size at 2 to 6 stalls, every part on, against this build with DICE_BEFORE_181 (release 1.59 rules); computers build pairs from 4 stalls up. Fresh strongest at 4 and 5 stalls; Day 1 first buyer 41% of wins at 4 stalls (33% before): a follow-up for a separate plan"
     },
     {
       "id": "T9",
       "text": "CI verify:full (browser tests)",
       "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
+      "evidence": "Runs when the branch is merged to main. The same browser tests passed locally (T11)"
     },
     {
       "id": "T10",
       "text": "Play by the owner on a phone",
       "result": "NOT RUN",
-      "evidence": "waiting for the owner's approval"
+      "evidence": "After the merge, on the preview copy"
+    },
+    {
+      "id": "T11",
+      "text": "Browser tests locally (npm run test:e2e, the second half of verify:full)",
+      "result": "PASS",
+      "evidence": "E2E OK 2026-12-18 21:43 to 22:07 on commit 291433b5: solo, Dice home and evening, League, one phone, performance budget (on its built-in second try; the first, 508 ms, ran while print sheets rendered on the same machine), online match with a leaver, quick match, Dice room, public room, Sprint, four players, reconnect, quick match of four. After the last screen change (colour tags on the compact evening sheet), the Dice evening browser test rerun at 22:28: PASS"
+    },
+    {
+      "id": "T12",
+      "text": "Printed Dice favour cards (12) and upgrades (36) render without overflow",
+      "result": "PASS",
+      "evidence": "npx vite-node scripts/print-dice-cards.ts: print/dice/Dice_Market_Favour_Cards_A4.pdf and Dice_Market_Upgrade_Cards_A4.pdf, no problems reported, pages checked by eye; found and fixed the Premium Display card leaving out its payoff line"
     }
   ],
   "approval": {
@@ -83,20 +95,34 @@
     "evidence": "Owner, 2026-12-18 20:57: \"approve per your recommendation, build it\", in answer to REP-212 (sent as REP-211) and its three decisions: all six upgrades and twelve favour cards as proposed; Scout retired; mango built as proposed.",
     "date": "2026-12-18"
   },
-  "delivery": "in progress",
+  "delivery": "implemented",
   "release": "unreleased",
-  "build": "branch claude/gracious-ritchie-c2p66q (in progress)",
+  "build": "branch claude/gracious-ritchie-c2p66q (on main 08f18d42, the 1.60.0 candidate)",
   "reports": [
-    "REP-212"
+    "REP-212",
+    "REP-213"
   ],
   "decisions": [
     "DEC-189"
   ],
   "changes": {
-    "added": [],
-    "changed": [],
+    "added": [
+      "Dice Market: Cold Room and Specialty Stand upgrades; Taste Test and Ripe and Ready favour cards",
+      "Dice Market: upgrades and favour cards in three colours (Fresh, Bulk, Specialist), payoff lines for a pair and bonus lines on favour cards",
+      "Printed Dice Market favour and upgrade cards (print/dice)"
+    ],
+    "changed": [
+      "Dice Market: Juice Bar $5, with a tip on every die a Bargain customer buys and 4 juices a night with a Handcart",
+      "Dice Market: computers value pairs of a colour, name a fruit for a Specialty Stand and play the new cards",
+      "Dice version 17 (unfinished Dice games set aside); protocol 13"
+    ],
     "fixed": [],
-    "removed": []
+    "removed": [
+      "Dice Market: the Scout favour card"
+    ]
   },
-  "playerNotes": []
+  "playerNotes": [
+    "Dice Market: upgrades and favour cards now come in three colours (Fresh, Bulk, Specialist). Own both upgrades of a colour for a payoff line; a favour card gets a bonus line when you own an upgrade of its colour",
+    "New in the Dice Market: Cold Room and Specialty Stand upgrades, Taste Test and Ripe and Ready favour cards; Scout is retired; the Juice Bar costs $5"
+  ]
 }

@@ -9,7 +9,7 @@ token from the game data (`src/engine/data.ts`), so the table and the app show t
 | `print/kit` | Every card with its back, the player aid, the character reference | `npx vite-node scripts/print-deck.ts` |
 | `print/table` | The board (2 × A3), stall sheets, counters, shutters, bid cards and tokens, and the rules guidebook | `npx vite-node scripts/print-table.ts` and `npx vite-node scripts/print-update.ts` |
 | `print/fruit-3d` | 3D-printable fruit pieces in three styles (STL) with a picture of each | `python3 -I scripts/fruit-3d.py print/fruit-3d` |
-| `print/dice` | The Dice Market's own cards: 48 customers, 10 guests (PLAN-177) and 20 lorries (PLAN-176), each with its back, in the app's own templates | `npx vite-node scripts/print-dice-cards.ts` |
+| `print/dice` | The Dice Market's own cards: 48 customers, 10 guests (PLAN-177), 20 lorries (PLAN-176), 12 favour cards and 36 upgrades (six kinds, one for every stall; PLAN-181), each with its back, in the app's own templates | `npx vite-node scripts/print-dice-cards.ts` |
 | `print/dice/images` | One picture (JPEG, 378 × 528) of each Dice Market customer, guest, event and lorry card front at release 1.58.0, for the tracker's visual references | rendered from the same templates as `print/dice` |
 | `print/art` | The earlier illustrations at print resolution. Not used since rules 18 (the cards use `public/art-ticket`) | kept by hand |
 
