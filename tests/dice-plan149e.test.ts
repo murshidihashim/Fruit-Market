@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiStep, diceUpgrade, pickUpgrade } from '../src/engine/ai';
 import {
-  DICE_BEFORE_149A, DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182, beginBuying, bidOrder, activePlayer, finishReveal, newGame, publicView,
+  DICE_BEFORE_149A, DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182, DICE_BEFORE_183, beginBuying, bidOrder, activePlayer, finishReveal, newGame, publicView,
   type GameConfig, type GameState,
 } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
@@ -100,7 +100,7 @@ describe('PLAN-149 review: the computers\' upgrade choice under the older rules 
   it('it is the choice made from the view, and does not change when what the stall cannot see is changed', () => {
     let seen = 0, built = 0, dealt = 0;
     for (const n of [2, 4, 6]) for (const seed of [3, 17]) {
-      let s = newGame(config(n, seed, { diceRules: { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_149A } }));
+      let s = newGame(config(n, seed, { diceRules: { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, ...DICE_BEFORE_149A } }));
       for (let i = 0; i < 9000 && s.phase !== 'over'; i++) {
         if (s.phase === 'evening') {
           for (let p = 0; p < n; p++) {

@@ -51,7 +51,7 @@ describe('How to play: the owner\'s sheet', () => {
     expect(html).toContain('If prices tie, the freshest fruit sells first.');
     expect(html).toContain('the stall that sold the most fruits wins the customer card');
     expect(html).toContain('A whole card also gives a favour card. Incomplete orders pay cash only.'); // PLAN-169
-    expect(html).toContain('Market Days — Days 3 &amp; 6');
+    expect(html).toContain('Market Days — Days 3 &amp; 5');
     expect(html).toContain('Most cash after Day 7 wins!');
     expect(html).toContain('If tied, the win is shared.'); // PLAN-169
   });

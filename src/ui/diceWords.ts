@@ -2,7 +2,7 @@
 // standard game's (data.ts holds the standard words). The game screen says which game is on the table (diceMode.ts),
 // so the many places that print a card's words need no new parameter. Only words: every number comes from the mode's
 // own settings (engine DICE_RULES), and no rule reads this file.
-import { ALL_EVENT_CARDS, CHARMER_DAILY_FAVOURS, COLOUR_NAME, EVENT_CARDS, FAVOURS, FAVOUR_COLOUR, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, MARKET_DAY_EVERY, ORDER_LEAD, TRAITS, UPGRADES, UPGRADE_COLOUR, type Colour, type EventCard, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
+import { ALL_EVENT_CARDS, CHARMER_DAILY_FAVOURS, COLOUR_NAME, EVENT_CARDS, FAVOURS, FAVOUR_COLOUR, FAVOUR_HAND_LIMIT, FRUIT, JUICE_CAP, JUICE_VALUE, ORDER_LEAD, TRAITS, UPGRADES, UPGRADE_COLOUR, type Colour, type EventCard, type FavourId, type FruitId, type TraitId, type UpgradeId } from '../engine/data';
 import { DICE_RULES as R, diceEvent } from '../engine/game';
 import { diceMode } from './diceMode';
 
@@ -129,11 +129,15 @@ export function diceStartWords(seat: number[] = R.seatCash, flat: number = R.sta
 
 /** The Dice Market's length (Setup.tsx DICE_DAYS; said here so the words need not load the set-up page). */
 const WEEK = 7;
-/** The Market Days of a game `days` long and the day each one's order is due: Day 3 (due Day 5) and Day 6 (due Day 7). */
+/** The Market Days of a game `days` long and the day each one's order is due. PLAN-183: the mode's own days, Day 3
+ *  (due Day 5) and Day 5 (due Day 7); before it, Day 3 and Day 6 (due Day 7). */
 export function diceMarketDays(days: number = WEEK): { day: number; due: number }[] {
-  const out: { day: number; due: number }[] = [];
-  for (let d = MARKET_DAY_EVERY; d < days; d += MARKET_DAY_EVERY) out.push({ day: d, due: Math.min(d + ORDER_LEAD, days) });
-  return out;
+  return R.orderDays.filter((d) => d < days).map((d) => ({ day: d, due: Math.min(d + ORDER_LEAD, days) }));
+}
+/** PLAN-183: the Market Day whose new order is turned over on the day an earlier one is due (Day 5), if any. */
+export function diceOrderOverlap(days: number = WEEK): { day: number; due: number } | null {
+  const md = diceMarketDays(days);
+  return md.find((m) => md.some((x) => x.due === m.day)) ?? null;
 }
 const andList = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 /** A number for each fruit, said by its groups: "$5 for grapes, $6 for watermelons and apples, $10 for mangoes". */
@@ -159,9 +163,21 @@ export function diceMarketDayWords(days: number = WEEK): string {
 /** How to play, standing orders: the bid ... */
 export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Level bids: the stall with ${R.stars ? 'fewer stars' : 'less cash'}, then the earlier in today's buying order. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
 /** ... the delivery ... */
-export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, ${R.stars ? 'no stars' : 'no favour card'}, and the stake is lost.`;
+export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, ${R.stars ? 'no stars' : 'no favour card'}, and the stake is lost.${overlapWords()}`;
+/** PLAN-183: one sentence on Day 5, when one order is delivered and the next is bid for ('' when no days overlap). */
+function overlapWords(): string {
+  const o = diceOrderOverlap();
+  return o ? ` On Day ${o.day} two orders stand at once: the one turned over on Day ${o.day - ORDER_LEAD} is delivered, and the new one is bid for that morning.` : '';
+}
 /** ... and when a mango order is passed over. */
-export const diceOrderMangoWords = (): string => 'A mango order is passed over, and the next card turned, when it could not be met: on the last Market Day (a Green mango needs two nights to ripen), or when that day\'s lorry brings fewer mangoes than the order wants.';
+export const diceOrderMangoWords = (): string => {
+  // PLAN-183: a mango order comes only on the days its printed card names (Day 3 only); before it, the last Market Day
+  // was too short for a Green mango (two nights to ripen).
+  const md = diceMarketDays();
+  const only = md.filter((m) => R.mangoOrderDays.includes(m.day) && m.due - m.day >= ORDER_LEAD).map((m) => `Day ${m.day}`);
+  const days = only.length && only.length < md.length ? `A mango order comes only on ${only.join(' and ')}: on another Market Day the card is passed over and the next one turned. It is also passed over` : 'A mango order is passed over, and the next card turned,';
+  return `${days} when that day's lorry brings fewer mangoes than the order wants.`;
+};
 
 /** PLAN-151: today's crowd before events, in words: "One customer for each stall, one fewer from 3 stalls (2 customers
  *  at 2 stalls, 3 at 4, 5 at 6), before events." */

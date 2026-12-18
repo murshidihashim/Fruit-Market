@@ -1335,6 +1335,19 @@
       "date": "2026-12-18",
       "commit": "2cf331a",
       "tagged": true
+    },
+    {
+      "version": "1.63.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-183",
+        "PLAN-184"
+      ],
+      "notes": [
+        "Dice Market: standing orders now come on Day 3 and Day 5. On Day 5 you deliver Day 3's order and bid for a new one, due on Day 7. Mango orders come on Day 3 only",
+        "New card art: every card is the new printed edition, now including the favour, upgrade and standing-order cards",
+        "A Dice Market game you had not finished starts again under the new rules; older apps must update to join a Dice room"
+      ]
     }
   ]
 }

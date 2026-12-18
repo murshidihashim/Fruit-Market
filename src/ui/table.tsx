@@ -704,7 +704,8 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
   // A favour card won in the rush counts once it has reached the stall (rushShown.ts).
   const favours = shownFavours(p, pl.favours).length;
   // PLAN-149, Dice Market: everyone knows who holds the standing order and when it is due.
-  const holds = diceOn(s.config) && s.standing && s.standing.holder === p && s.phase !== 'over' ? s.standing : null;
+  // PLAN-183: on Day 5 a stall may hold two; the one shown is the later (the one due today is on the row).
+  const holds = diceOn(s.config) && s.phase !== 'over' ? [s.standing, s.delivering].find((o) => o && o.holder === p) ?? null : null;
   return (
     <div class="rival-drop tk-drop" role="dialog" aria-label={`${pl.name}: stall`} onClick={(e) => e.stopPropagation()}>
       <div class="rd-head">

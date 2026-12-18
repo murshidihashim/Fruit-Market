@@ -253,8 +253,9 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  16: PLAN-179 (the shopkeepers' perks: the Haggler before freshness, the Charmer's choice of two, Shade Cloth for
  *  two dice).
  *  17: PLAN-182 (upgrades and favour cards in three colours: Cold Room and Specialty Stand, payoff and bonus lines,
- *  Taste Test and Ripe and Ready, Scout out of the deck). */
-export const DICE_VERSION = 17;
+ *  Taste Test and Ripe and Ready, Scout out of the deck).
+ *  18: PLAN-183 (standing orders on Days 3 and 5; Day 3's order is delivered on Day 5 while Day 5's is bid for). */
+export const DICE_VERSION = 18;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -318,6 +319,13 @@ export interface DiceSettings {
   /** PLAN-149: does the mode have Market Days (every third day but the last: Days 3 and 6 of 7), each with a standing
    *  order to bid for? A game's own switch (`GameConfig.marketDays`) can still turn them off. */
   marketDays: boolean;
+  /** PLAN-183: the days a Dice Market turns a standing order over (Market Days). Each order is due two days later, or
+   *  on the last day if that comes first. Days 3 and 5 of 7: Day 3's order is due on Day 5, the morning Day 5's is bid
+   *  for, so two orders can stand at once (`GameState.delivering`). Before PLAN-183: Days 3 and 6. */
+  orderDays: readonly number[];
+  /** PLAN-183: the Market Days a mango order may be turned over on (the printed mango orders say "Day 3 only"). On
+   *  another day a mango card goes under the deck and the next is turned. */
+  mangoOrderDays: readonly number[];
   /** PLAN-149, standing orders in this mode, by the order's fruit: the highest bid for a die (PLAN-153: $3 above the
    *  dearest customer card for the fruit, so an order can pay more than a customer) ... */
   orderCeiling: Record<FruitId, number>;
@@ -486,6 +494,8 @@ export const DICE_RULES: DiceSettings = {
   premiumFirst: true,
   premiumCost: 5,
   marketDays: true,
+  orderDays: [3, 5],
+  mangoOrderDays: [3],
   orderCeiling: { grape: 9, watermelon: 11, apple: 11, mango: 14 },
   orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
   orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
@@ -637,6 +647,9 @@ export const DICE_BEFORE_179 = { hagglerFirst: false, charmerStart: 2, charmerPi
 /** PLAN-182: the upgrades and favour cards of release 1.59: four upgrades with no colours, payoff or bonus lines, a
  *  $6 Juice Bar, and the favour deck with Scout and without Taste Test and Ripe and Ready. For tests and simulations. */
 export const DICE_BEFORE_182 = { colours: false, scout: true, juiceCost: 6 } as const;
+
+/** PLAN-183: standing orders on Days 3 and 6, as in release 1.62.0. For tests and simulations. */
+export const DICE_BEFORE_183 = { orderDays: [3, 6], mangoOrderDays: [3, 6] } as const;
 
 export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
 
@@ -1170,6 +1183,10 @@ export interface GameState {
   deliveryRipe?: Partial<Record<FruitId, number>>;
   /** Rules 14: the standing order in play (null: none). */
   standing?: Standing | null;
+  /** PLAN-183, Dice Market: an order won earlier and due today, moved here on the Market Day morning a new order is
+   *  turned over (Day 3's order, due on Day 5, while Day 5's is bid for). Only its holder delivers it today; it goes
+   *  at night. Null or absent on every other day. */
+  delivering?: Standing | null;
   /** Rules 14: the standing-order deck (indexes into ORDER_CARDS). */
   orderDeck?: number[];
   /** The person's own moves in a daily challenge, so the server can replay the game to check the score. */
@@ -1276,12 +1293,16 @@ export function orderDueDay(s: GameState, day = s.day): number {
 /** PLAN-149: the stake stall `p` has standing on an order it holds (0: none). In a Dice Market it counts as cash the
  *  stall has when the dawn top-up is worked out. */
 export function heldStake(s: GameState, p: number): number {
-  return s.standing && s.standing.holder === p ? s.standing.staked ?? 0 : 0;
+  const held = (o: Standing | null | undefined) => (o && o.holder === p ? o.staked ?? 0 : 0);
+  // PLAN-183: on Day 5 a stall may hold two orders (the one due today and the one it has just won).
+  return held(s.standing) + held(s.delivering);
 }
 
 /** Market Day: every 3rd day (never the last). Rules 14: it brings a standing order; the lorry still comes. */
 export function isMarketDay(s: GameState, day = s.day): boolean {
-  return marketDaysOn(s) && day % MARKET_DAY_EVERY === 0 && day < s.config.days;
+  if (!marketDaysOn(s) || day >= s.config.days) return false;
+  // PLAN-183: a Dice Market's own days (Days 3 and 5).
+  return diceOn(s.config) ? diceRules(s.config).orderDays.includes(day) : day % MARKET_DAY_EVERY === 0;
 }
 
 /** Specialities are offered on the evening after each Market Day day (3, 6, 9, 12), whether or not Market Days are on.
@@ -2129,6 +2150,7 @@ export function beginBuying(state: GameState): GameState {
 /** On a Market Day morning a new standing order is announced, when its due day still falls inside the game. */
 function drawStanding(s: GameState) {
   if (s.standing && s.standing.due < s.day) s.standing = null;
+  if (s.delivering && s.delivering.due < s.day) s.delivering = null;
   if (diceOn(s.config)) { drawDiceStanding(s); return; }
   if (s.config.core || !isMarketDay(s) || s.day + ORDER_LEAD > s.config.days || s.standing) return;
   // PLAN-115: a league stage names the order of each Market Day it has one on (the deck is not drawn).
@@ -2153,7 +2175,13 @@ function drawStanding(s: GameState) {
  * cards have nothing to do with it (the standard game's `core` switch is not read here).
  */
 function drawDiceStanding(s: GameState) {
-  if (!isMarketDay(s) || s.standing) return;
+  if (!isMarketDay(s)) return;
+  // PLAN-183: an order due today (Day 3's on Day 5) steps aside, so today's new order can be bid for alongside it.
+  if (s.standing && s.standing.due === s.day && s.standing.holder !== null && !s.delivering) {
+    s.delivering = s.standing;
+    s.standing = null;
+  }
+  if (s.standing) return;
   const rules = diceRules(s.config);
   const n = s.players.length;
   const qty = orderQty(n);
@@ -2165,14 +2193,23 @@ function drawDiceStanding(s: GameState) {
   for (let k = s.orderDeck.length; k > 0; k--) {
     const card = s.orderDeck.shift()!;
     const c = ORDER_CARDS[card];
-    if (c.fruit === 'mango' && (due - s.day < ORDER_LEAD || mangoes < qty)) { s.orderDeck.push(card); continue; }
+    if (c.fruit === 'mango' && (due - s.day < ORDER_LEAD || mangoes < qty || !rules.mangoOrderDays.includes(s.day))) { s.orderDeck.push(card); continue; }
     s.standing = { card, fruit: c.fruit, qty, ceiling: rules.orderCeiling[c.fruit], stake: rules.orderStake[c.fruit], due, bids: s.players.map(() => null), holder: null, price: null, vp: rules.stars ? rules.orderVp[c.fruit] : 0 };
     return;
   }
 }
 
+/** PLAN-183: the order to show as held: today's order once it has a holder, else one due today that was won earlier
+ *  (Day 3's on the morning of Day 5, while Day 5's is still bid for). Null: no order is held. */
+export function heldOrder(s: GameState): Standing | null {
+  if (s.standing && s.standing.holder !== null) return s.standing;
+  return s.delivering && s.delivering.holder !== null ? s.delivering : null;
+}
+
 /** The standing order a stall must fill today, if it holds one that is due. */
 export function orderDueToday(s: GameState): Standing | null {
+  const d = s.delivering;
+  if (d && d.holder !== null && d.due === s.day) return d;
   return s.standing && s.standing.holder !== null && s.standing.due === s.day ? s.standing : null;
 }
 
@@ -3865,6 +3902,7 @@ export function finishReveal(state: GameState): GameState {
   s.secondMarket = [];
   s.firstMarket = [];
   if (s.standing && s.standing.due <= s.day) s.standing = null;
+  if (s.delivering) s.delivering = null;
   if (s.day >= s.config.days) {
     // Rules 20: after the last rush the market simply closes. Fruit left on a shelf is worth nothing (no jam maker).
     s.phase = 'over';

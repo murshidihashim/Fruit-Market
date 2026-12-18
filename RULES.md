@@ -572,11 +572,14 @@ the event (from Day 2), a Market Day's standing order, the Health Inspector's fi
    Raj's 3. Kiki is paid $8 for two dice, Raj $5 for one; Rosa's dice go back. Kiki sold the most, so she keeps the
    card and draws a favour card.
 
-**Market Days and standing orders (PLAN-149).** Day 3 and Day 6 are Market Days; the lorry still comes. In the morning
-the next card of the order deck (8 cards: 2 for each fruit) is turned over: it wants dice of one fruit, 3 at 2 or 3
-stalls, 4 at 4 stalls, 5 at 5 or 6. Day 3's order is due on Day 5, Day 6's on Day 7. A mango order is passed over
-(under the deck, the next card is turned) on Day 6, because a Green mango needs two nights, and whenever today's lorry
-brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
+**Market Days and standing orders (PLAN-149; PLAN-183: Days 3 and 5).** Day 3 and Day 5 are Market Days; the lorry
+still comes. In the morning the next card of the order deck (8 cards: 2 for each fruit) is turned over: it wants dice of
+one fruit, 3 at 2 or 3 stalls, 4 at 4 stalls, 5 at 5 or 6. Day 3's order is due on Day 5, Day 5's on Day 7. On Day 5 two
+orders stand at once: Day 3's is delivered (its holder alone, in its Offer turn) while Day 5's is bid for that morning; a
+stall may hold both, and both stakes count as its cash at the top-up. A mango order comes only on Day 3, as the printed
+mango orders say ("Day 3 only"): on Day 5 a mango card is passed over (under the deck, the next card is turned). It is
+also passed over whenever today's lorry brings fewer mangoes than the order wants (so always on a Lorry Breakdown).
+(Before PLAN-183, release 1.62.0: Days 3 and 6, Day 6's order due on Day 7, and a mango order passed over on Day 6.)
 
 | Order | Highest bid a die | Stake |
 |---|---|---|

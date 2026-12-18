@@ -1236,8 +1236,8 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
     return pick === card.wants ? card : { ...card, wants: pick.map((w) => ({ ...w })) };
   };
   // PLAN-149: the standing order this stall holds is planned for like a card of its due day (at every level).
-  const held = diceOrderGoal(v, p);
-  const cards = [...diceCards(v, p, lv.ahead, lv.backs, lv.read), ...(held ? [held] : [])]
+  const held = diceOrderGoals(v, p);
+  const cards = [...diceCards(v, p, lv.ahead, lv.backs, lv.read), ...held]
     .map(aim)
     .map((card) => ({ card, odds: crowd(card) }))
     .map((x) => ({ ...x, value: (x.card.fronts ? backWorth(x.card, order(x.card)) : worth(x.card, order(x.card), true)) * x.odds }))
@@ -1250,13 +1250,16 @@ function diceBuy(v: GameState, p: number): { f: FruitId; pos: number } | null {
   // the market must hold all that is missing, or the order is left to the ordinary weighing below, a die at a time).
   /** ... and the cash for its dice still to come (at a newly delivered die's price) is not spent on anything else. */
   let owed = 0;
-  if (held) {
-    const { missing } = diceTake(v, cloneStock(rack), held);
-    if (held.nights > 0) owed = missing.length * diceRules(v.config).cost[held.wants[0].fruit][held.wants[0].fruit === 'mango' ? 'unripe' : 'fresh'];
+  // PLAN-183: on Day 5 it may hold two orders: the one due today first, then the later one, each from the dice the
+  // other has not taken.
+  const pool = cloneStock(rack);
+  for (const g of held) {
+    const { missing } = diceTake(v, pool, g);
+    if (g.nights > 0) owed += missing.length * diceRules(v.config).cost[g.wants[0].fruit][g.wants[0].fruit === 'mango' ? 'unripe' : 'fresh'];
     const fits: number[] = [];
-    v.market[held.wants[0].fruit].forEach((k, pos) => { if (diceFits(v, held, onRack(held.wants[0].fruit, pos))) for (let i = 0; i < k; i++) fits.push(pos); });
-    if (missing.length > 0 && fits.length > 0 && (held.nights > 0 || (fits.length >= missing.length && buys >= missing.length && room >= missing.length))) {
-      const f = held.wants[0].fruit;
+    v.market[g.wants[0].fruit].forEach((k, pos) => { if (diceFits(v, g, onRack(g.wants[0].fruit, pos))) for (let i = 0; i < k; i++) fits.push(pos); });
+    if (missing.length > 0 && fits.length > 0 && (g.nights > 0 || (fits.length >= missing.length && buys >= missing.length && room >= missing.length))) {
+      const f = g.wants[0].fruit;
       const pos = fits.sort((a, b) => marketCost(v, f, a) - marketCost(v, f, b) || b - a)[0];
       if (!canBuy(v, p, f, pos)) return { f, pos };
     }
@@ -1474,11 +1477,12 @@ function dicePooledWeigh(v: GameState, p: number, c: Customer, free: Stock, lv: 
   return gain > 0 ? { customer: c.id, adds, value: gain } : null;
 }
 
-/** PLAN-149: the standing order stall `p` holds, as a card to buy for (null: it holds none, or it is past). */
-function diceOrderGoal(v: GameState, p: number): DiceCard | null {
-  const o = v.standing;
-  if (!o || o.holder !== p || o.price === null || o.due < v.day) return null;
-  return { wants: [{ fruit: o.fruit, qty: o.qty, max: o.price, fixed: true }], pref: 'everyday', vp: diceGain(v, o.vp, true), nights: o.due - v.day, order: true, stake: o.staked ?? 0 };
+/** PLAN-149: the standing orders stall `p` holds, as cards to buy for (none: it holds none, or they are past).
+ *  PLAN-183: on Day 5 it may hold two: the one due today (`delivering`) and the one it has just won. */
+function diceOrderGoals(v: GameState, p: number): DiceCard[] {
+  return [v.delivering, v.standing].flatMap((o) => (!o || o.holder !== p || o.price === null || o.due < v.day ? [] : [
+    { wants: [{ fruit: o.fruit, qty: o.qty, max: o.price, fixed: true }], pref: 'everyday' as const, vp: diceGain(v, o.vp, true), nights: o.due - v.day, order: true, stake: o.staked ?? 0 },
+  ]));
 }
 
 /** PLAN-149, the Offer step: what the dice in `free` are worth on the standing order stall `p` must deliver today
@@ -1508,7 +1512,10 @@ export function diceOrderPlan(v: GameState, p: number, o: Standing): DiceOrderPl
   const f = o.fruit;
   const nights = o.due - v.day;
   const takes = (pos: number, after: number): boolean => diceTakes(v, 'everyday', { fruit: f, pos }, after);
-  const held = pl.stock[f].reduce((a, k, pos) => a + (takes(pos, nights) ? k : 0), 0);
+  // PLAN-183: dice it must deliver today on an older order of the same fruit are not there for this one.
+  const d = v.delivering;
+  const owed = d && d.holder === p && d.fruit === f && d.due === v.day && o !== d ? d.qty : 0;
+  const held = Math.max(0, pl.stock[f].reduce((a, k, pos) => a + (takes(pos, nights) ? k : 0), 0) - owed);
   const need = Math.max(0, o.qty - held);
   const limit = buyLimit(pl, v.config);
   // Today: the dice at the market that will still do on the due day, less what stalls ahead of it may take.
@@ -1630,8 +1637,8 @@ function dicePlace(v: GameState, p: number): { customer: number; fruit: FruitId;
   }
   // ... and on a day before it is due: the dice that will do on the due day are kept for it (each is worth the bid and
   // its share of the stars and the stake), unless a customer today is worth more than what the order then loses.
-  const goal = diceOrderGoal(v, p);
-  if (goal && goal.nights > 0) {
+  const goal = diceOrderGoals(v, p).find((g) => g.nights > 0);
+  if (goal) {
     const each = goal.wants[0].max + (diceVpWorth(v, st) * goal.vp + (goal.stake ?? 0)) / Math.max(1, goal.wants[0].qty);
     const kept = (free: Stock): Die[] => diceTake(v, cloneStock(free), goal, true).got;
     const mine = kept(all);

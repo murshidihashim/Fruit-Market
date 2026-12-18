@@ -4747,6 +4747,57 @@
         "REP-213",
         "REP-214"
       ]
+    },
+    {
+      "id": "DEC-191",
+      "title": "Dice Market standing orders on Days 3 and 5, with two orders on Day 5 (PLAN-183)",
+      "question": "On which days does the Dice Market turn over its standing orders, and how do two orders fit when Day 3's is due on the day of the next?",
+      "choice": "Day 3 (due Day 5) and Day 5 (due Day 7). On Day 5 Day 3's order is delivered while Day 5's is bid for; a stall may hold both, and both stakes count as its cash at the top-up.",
+      "rationale": "The owner's request and answers. Every order now has two nights, so a mango order is no longer passed over for time. REP-215: in computer games mango orders come about twice as often, slightly fewer orders are taken and delivered in full at 2 and 3 stalls, and cash and leads hardly move.",
+      "impact": {
+        "player": "Orders on Days 3 and 5; Day 5 can mean delivering one order and bidding for another. Unfinished Dice games saved before the update are set aside; an older copy of the app must update to play online.",
+        "technical": "src/engine/game.ts (orderDays, delivering, orderDueToday, heldStake, heldOrder), src/engine/ai.ts, src/net/protocol.ts (14), src/ui/diceOrder.tsx, diceWords.ts, table.tsx, DiceDay.tsx, RULES.md, docs/DICE-MARKET-RULES.txt, scripts/dice-rules-text.ts, tests (tests/dice-plan183.test.ts; old-rules replays carry DICE_BEFORE_183).",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-19 01:34: \"update so that standing order is on day 3 and day instead\"; answers: \"Day 3 and Day 5\", \"Two orders on Day 5\". Publishing not approved.",
+        "date": "2026-12-19"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-183",
+      "reviewTrigger": "After the owner has played Day 5 with two orders.",
+      "reports": [
+        "REP-215",
+        "REP-216"
+      ]
+    },
+    {
+      "id": "DEC-192",
+      "title": "The 1.62 print in the game: printed favours, upgrades and standing orders, new paintings (PLAN-184)",
+      "question": "How should the game show the owner's new print of the 1.62 cards?",
+      "choice": "Every printed face from the new print; in a Dice Market the favour, upgrade and standing-order cards are printed faces; the print's paintings for standing-order clients, the six Dice Market upgrades, Taste Test and Ripe and Ready.",
+      "rationale": "The owner's request with the print. The print now has the favours in colour with bonus lines, so the reason favours were drawn in 1.62 is gone.",
+      "impact": {
+        "player": "New card art everywhere; favours, upgrades and orders look like the physical cards.",
+        "technical": "public/art-ticket/print (6.4 MB), public/art-ticket orders, upgrades and favours paintings, src/ui/cards.tsx, printedCards.tsx, deckArt.ts, tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-19 02:29, with Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.62.0, orders on Days 3 and 5): \"update with the below cards and push it to live with the updated standing order days\". Taken as approval to build and publish.",
+        "date": "2026-12-19"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-184",
+      "reviewTrigger": "After the owner has seen the cards on a phone.",
+      "reports": [
+        "REP-216"
+      ]
     }
   ],
   "history": [
@@ -6869,6 +6920,14 @@
     {
       "at": "2026-12-18 23:23",
       "text": "Release 1.62.0 published (PLAN-182, DEC-190), on the owner's request of 22:33 (\"push this live together to update over 1.61 which is live right now\"): PR #80 merged as 2cf331a after CI (verify:full) passed; Deploy LIVE game run 50324124684 success (verify, deploy, smoke test), tagged v1.62.0. Live site checked in a browser: 1.62.0 with the new upgrade and favour words, no page errors. PR #80 also carried the 1.61.0 published record (PR #79 has nothing left to merge)."
+    },
+    {
+      "at": "2026-12-19 02:12",
+      "text": "PLAN-183 (DEC-191) implemented on branch claude/dice-orders-day3-day5: Dice Market standing orders on Days 3 and 5 (were 3 and 6); on Day 5 Day 3's order is delivered while Day 5's is bid for. Owner, 01:34: \"update so that standing order is on day 3 and day instead\"; answers \"Day 3 and Day 5\", \"Two orders on Day 5\". Unit tests pass; 2,000 simulated games (REP-215). Publishing not approved."
+    },
+    {
+      "at": "2026-12-19 02:45",
+      "text": "PLAN-183 (DEC-191) amended on the owner's answer (about 02:35, \"Day 3 only (Recommended)\"): mango orders only on Day 3, as the new printed mango orders say. PLAN-184 (DEC-192) implemented: the owner's 1.62 print (Fruit_Market_A4.pdf, 02:29) in the game, printed favours, upgrades and standing orders, new paintings. Publishing approved by the owner's request \"push it to live with the updated standing order days\". Release 1.63.0 candidate. REP-216."
     }
   ]
 }

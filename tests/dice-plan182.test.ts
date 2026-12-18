@@ -115,8 +115,8 @@ describe('PLAN-182: the settings and the version numbers', () => {
     expect(coloursOn(config(3, 1, { dice: false }))).toBe(false);
   });
   it('the Dice Market version and the messages change; the rules and the computers of the standard game do not', () => {
-    expect(DICE_VERSION).toBe(17);
-    expect(PROTOCOL_VERSION).toBe(13);
+    expect(DICE_VERSION).toBe(18); // PLAN-183 raised it from 17
+    expect(PROTOCOL_VERSION).toBe(14); // PLAN-183 raised it from 13
     expect(RULES_VERSION).toBe(21);
     expect(AI_VERSION).toBe(9);
   });
@@ -434,7 +434,9 @@ describe('PLAN-182: the cards and the evening sheet say what they do', () => {
       expect(upgradeText('specialty')).toBe('When you build it, name a fruit. +$1 for each die of that fruit a customer or guest buys from you.');
       expect(upgradePrice('juicebar')).toBe(5);
       const card = toStaticHtml(h(UpgradeCard, { id: 'coldroom' }));
-      expect(card).toContain('Upgrade · Fresh');
+      // PLAN-184: the printed card, its colour and words kept for a screen reader
+      expect(card).toContain('Upgrade: Cold Room');
+      expect(card).toContain('Fresh. $4 to build.');
       expect(card).toContain('col-fresh');
     } finally {
       setDiceMode(false);
@@ -449,9 +451,9 @@ describe('PLAN-182: the cards and the evening sheet say what they do', () => {
       for (const [id, colour] of Object.entries(needs)) expect(favourBonusLine(id as FavourId)?.needs).toBe(`With a ${colour} upgrade`);
       expect(favourBonusLine('scout')).toBeUndefined();
       const html = toStaticHtml(h(FavourCard, { id: 'ripe', hold: Infinity }));
-      expect(html).toContain('Favour · Specialist');
+      expect(html).toContain('Specialist. '); // PLAN-184: printed; the colour in the words for a screen reader
       expect(html).toContain('Every Green mango on your rack ripens now: it shows 3.');
-      expect(html).toContain('With a Specialist upgrade:</b> First take 1 Green mango from the market, free.');
+      expect(html).toContain('With a Specialist upgrade: First take 1 Green mango from the market, free.');
     } finally {
       setDiceMode(false);
     }

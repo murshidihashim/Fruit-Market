@@ -14,7 +14,7 @@
 // every length in cards.css is a number of those units. Names, numbers and text come from the game data (data.ts),
 // never from the art. The smaller versions the phone shows are in phoneCards.tsx and ticket.tsx. Styles: cards.css.
 import { PREF_DIE, PREF_DIE_WORDS, diceMode } from './diceMode';
-import { colourName, coloursShown, eventText, favourBonusLine, favourColour, favourText, upgradeColour, upgradeFigure, upgradePrice, upgradeText } from './diceWords';
+import { colourName, eventText, favourBonusLine, favourColour, favourText, upgradeColour, upgradeFigure, upgradePrice, upgradeText } from './diceWords';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { isValidElement } from 'preact';
 import {
@@ -33,7 +33,7 @@ import {
 } from './deckArt';
 import { cardChips, type Pay } from './eventChips';
 import { FruitSvg } from './fruitIcons';
-import { PrintedFace, printedEventArt, printedFavourArt, printedShopArt } from './printedCards';
+import { PrintedFace, printedEventArt, printedFavourArt, printedOrderArt, printedShopArt, printedUpgradeArt } from './printedCards';
 import { OKAY_LESS, SOFT_LESS } from './stageWords';
 
 /** Pixel sizes of the picture files in public/art-ticket (for width and height, so nothing jumps while loading). */
@@ -550,12 +550,11 @@ export function FavourCard({ id, hold, eager, class: cls }: { id: FavourId; hold
   const colour = favourColour(id);
   const bonus = favourBonusLine(id);
   // PLAN-181: a Dice Market shows the printed favour card (it has no hand limit: "No hand limit" is printed on it).
-  // PLAN-182: not while the cards are in colours: the printed faces have no colour or bonus line, and there are none
-  // for Taste Test or Ripe and Ready, so every favour card is drawn alike.
-  const printed = diceMode() && !coloursShown() ? printedFavourArt(id) : null;
+  // PLAN-184: the print of 1.62.0 has all six in their colours with the bonus line, so they are printed again.
+  const printed = diceMode() ? printedFavourArt(id) : null;
   if (printed) {
-    return <PrintedFace src={printed} cls={cx('cd-favour', cls)} eager={eager} title={`Favour: ${d.title}`}
-      text={`${FAVOUR_WHEN[d.when]}. ${d.text} Keep secret. Discard after use.`} />;
+    return <PrintedFace src={printed} cls={cx('cd-favour', colour && `col-${colour}`, cls)} eager={eager} title={`Favour: ${d.title}`}
+      text={`${colour ? `${colourName(colour)}. ` : ''}${FAVOUR_WHEN[d.when]}. ${favourText(id)}${bonus ? ` ${bonus.needs}: ${bonus.text}` : ''} Keep secret. Discard after use.`} />;
   }
   return (
     <article class={cx('cd', 'cd-a', 'cd-favour', colour && `col-${colour}`, cls)}>
@@ -591,6 +590,12 @@ export function UpgradeCard({ id, eager, class: cls }: { id: UpgradeId; eager?: 
   const fig = upgradeFigure(id) ?? UPGRADE_FIGURE[id];
   // PLAN-182: in a Dice Market with colours the card says its colour.
   const colour = upgradeColour(id);
+  // PLAN-184: a Dice Market in colours shows the printed upgrade card (cost, colour and payoff line printed on it).
+  const printed = colour ? printedUpgradeArt(id) : null;
+  if (printed) {
+    return <PrintedFace src={printed} cls={cx('cd-upgrade', `col-${colour}`, cls)} eager={eager} title={`Upgrade: ${d.title}`}
+      text={`${colourName(colour!)}. $${upgradePrice(id)} to build. ${upgradeText(id)} Build any evening but the last. Room for ${WORDS[MAX_UPGRADES] ?? MAX_UPGRADES}.`} />;
+  }
   return (
     <article class={cx('cd', 'cd-a', 'cd-upgrade', colour && `col-${colour}`, cls)}>
       <Head label={colour ? `Upgrade · ${colourName(colour)}` : 'Upgrade'} right={<span>Build once</span>} title={d.title} />
@@ -620,6 +625,13 @@ function orderSizes(): string {
 export function OrderCard({ card, qty, due, bid, stake, class: cls }: {
   card: OrderDef; qty?: number; due?: string; bid?: number; stake?: number; class?: string;
 }) {
+  // PLAN-184: a Dice Market shows the printed order card, with today's numbers under it once the order is won.
+  if (diceMode()) {
+    const said = bid !== undefined ? `${qty !== undefined ? `${piecesOf(qty, card.fruit)} · ` : ''}winning bid $${bid} each · stake $${stake ?? card.stake}${due ? ` · ${due.toLowerCase()}` : ''}` : '';
+    const face = <PrintedFace src={printedOrderArt(card.name)} cls={cx('cd-order', !said && cls)} title={`Standing order: ${card.title}`}
+      text={`${card.quirk} ${said ? `${said}.` : `Highest bid $${card.ceiling} a die, stake $${card.stake}.`} Lowest bid wins and pays the stake. Deliver every die and the stake comes back with a favour card. Fall short and it's lost. No tips.`} />;
+    return said ? <div class={cx('cd-print-wrap', cls)}>{face}<p class="cd-print-today" aria-hidden="true">{said}</p></div> : face;
+  }
   return (
     <article class={cx('cd', 'cd-a', 'cd-order', cls)}>
       <Head label="Standing order" right={<span>{due ?? `Due in ${ORDER_LEAD} days`}</span>} title={card.title} small={25} />

@@ -1,15 +1,16 @@
 // PLAN-181 (the owner, 2026-12-18: "push the new events, favour and shopkeeper on the live game, make every customer
 // cards clickable so players can click and view the actual physical card"). The Dice Market's printed card faces, as
 // pictures of the cards themselves (public/art-ticket/print, 600 px wide webp):
-//   customers/NN, guests/<name>   the Illustrated Edition print, Dice Market 1.59.0 (Fruit_Market_A4.pdf)
-//   events/<id>, favours/<file>, shopkeepers/<file>   the redesigned Event, Shopkeeper and Favour faces (same print
-//                                 edition, redesign of 18 Dec 2026: labelled effect rows, timing tags, bigger pictures)
+//   customers/NN, guests/<name>, events/<id>, shopkeepers/<file>, favours/<file>, upgrades/<id>, orders/<name>
+//       PLAN-184: the Illustrated Edition print for Dice Market 1.62.0 with orders on Days 3 and 5 (Fruit_Market_A4.pdf,
+//       21 sheets, 183 cards): favours and upgrades in their three colours with bonus and payoff lines, and the eight
+//       standing orders. (favours/scout is the 1.59 print's, for games under the rules before PLAN-182.)
 // In a Dice Market the event, favour and shopkeeper cards are drawn as these printed faces (cards.tsx), with the card's
 // words kept for a screen reader; a customer's poster card opens its printed card over the table (dicePoster.tsx).
 // Only for show: no rule reads anything here.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { DICE_CUSTOMER_CARDS, FRUIT, RIVALS, lookOf, type FavourId, type FruitId } from '../engine/data';
+import { DICE_CUSTOMER_CARDS, FRUIT, RIVALS, lookOf, type FavourId, type FruitId, type UpgradeId } from '../engine/data';
 import { TrapBox } from './focusTrap';
 import { fx } from './fx';
 import { GUEST_EVENT } from './deckArt';
@@ -41,9 +42,21 @@ const EVENT_SET = new Set(PRINTED_EVENTS);
 /** An event's printed card (the redesign), or null for an event the print does not have. */
 export const printedEventArt = (id: string): string | null => (EVENT_SET.has(id) ? `${BASE}events/${id}.webp` : null);
 
-const FAVOUR_FILES: Partial<Record<FavourId, string>> = { gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', fridge: 'fridge' };
-/** A favour's printed card: the Dice Market's five (Favoured Trade is not in that deck). */
+const FAVOUR_FILES: Partial<Record<FavourId, string>> = {
+  gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', fridge: 'fridge', taste: 'taste', ripe: 'ripe',
+};
+/** A favour's printed card: the Dice Market's (Favoured Trade is not in that deck). PLAN-184: the six of the colour
+ *  deck, each with its colour and bonus line printed. */
 export const printedFavourArt = (id: FavourId): string | null => (FAVOUR_FILES[id] ? `${BASE}favours/${FAVOUR_FILES[id]}.webp` : null);
+
+const UPGRADE_FILES: Partial<Record<UpgradeId, string>> = {
+  coldroom: 'coldroom', premium: 'premium', barrow: 'barrow', juicebar: 'juicebar', ripening: 'ripening', specialty: 'specialty',
+};
+/** PLAN-184: an upgrade's printed card (the Dice Market's six, in colours; the Order Book has none). */
+export const printedUpgradeArt = (id: UpgradeId): string | null => (UPGRADE_FILES[id] ? `${BASE}upgrades/${UPGRADE_FILES[id]}.webp` : null);
+
+/** PLAN-184: a standing order's printed card, by the order's name ("Cider Press"). */
+export const printedOrderArt = (name: string): string => `${BASE}orders/${slug(name)}.webp`;
 
 const SHOP_FILES = ['rosa', 'benny', 'chen', 'saleh', 'raj', 'kiran', 'pakdin', 'farah'] as const;
 /** A shopkeeper's printed card, by avatar (RIVALS order). */

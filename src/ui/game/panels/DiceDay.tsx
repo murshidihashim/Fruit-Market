@@ -18,7 +18,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, PREF_INFO, lookOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
 import {
-  askOf, canTakeBackDie, saleExtras, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
+  askOf, canTakeBackDie, saleExtras, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderDueToday, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
   validateAsks, validateFruitPrices,
   type Ask, type Customer, type FruitPrices, type GameState, type Placement, type PricedOffer, type RushCard, type RushReason,
 } from '../../../engine/game';
@@ -636,7 +636,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     const f = orderCard.original[0]?.fruit ?? orderCard.wants[0]?.fruit;
     const placed = orderPlaced(s, o.holder).map(({ fruit, pos }) => ({ fruit, pos }));
     const ok = legal.includes(orderCard.id);
-    const said = s.standing ? orderLabel(s, s.standing) : orderCard.name;
+    const due = orderDueToday(s); // PLAN-183: on Day 5 the order due is Day 3's, not the one just turned over
+    const said = due ? orderLabel(s, due) : orderCard.name;
     if (f) items.push({
       key: orderCard.id, cls: `do-col ${ok ? 'lit' : ''} ${sel && !ok ? 'off' : ''}`,
       card: <OrderPoster name={orderCard.name} fruit={f} qty={orderQty} price={`$${o.price}`} vp={orderCard.vp ?? 0} fav={orderFav(s)} held={placed.length} id={orderCard.id} anchor="dd-order"

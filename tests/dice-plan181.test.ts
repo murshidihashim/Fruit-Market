@@ -48,9 +48,10 @@ describe('PLAN-181: printed card files', () => {
     expect(printedFavourArt('favouredTrade')).toBeNull();
     for (const r of RIVALS) expect(existsSync(file(printedShopArt(r.avatar))), r.name).toBe(true);
     // and the folder holds nothing else
-    expect(readdirSync('public/art-ticket/print')).toEqual(['customers', 'events', 'favours', 'guests', 'shopkeepers']);
+    // PLAN-184 added the upgrades and standing orders of the 1.62 print
+    expect(readdirSync('public/art-ticket/print')).toEqual(['customers', 'events', 'favours', 'guests', 'orders', 'shopkeepers', 'upgrades']);
     expect(readdirSync('public/art-ticket/print/events')).toHaveLength(41);
-    expect(readdirSync('public/art-ticket/print/favours')).toHaveLength(5);
+    expect(readdirSync('public/art-ticket/print/favours')).toHaveLength(7); // PLAN-184: Taste Test and Ripe and Ready added (Scout kept for older rules)
     expect(readdirSync('public/art-ticket/print/shopkeepers')).toHaveLength(8);
   });
 });
@@ -64,10 +65,10 @@ describe('PLAN-181: cards in a Dice Market', () => {
     expect(ev).toContain('aria-label="Event 01: Festival"');
     expect(ev).toContain('Lasts until night.');
     expect(srcs(toStaticHtml(h(CalmCard, { text: 'Day 1 has no event. Nothing changes today.' })))).toEqual([printedEventArt('calm')]);
-    // PLAN-182: favour cards come in colours with a bonus line, which the printed faces lack, so in a Dice Market they
-    // are drawn: the colour, the words and the bonus line, not the printed picture
+    // PLAN-184: the 1.62 print has the favour cards in colours with their bonus lines, so they are printed again; the
+    // colour and the words stay for a screen reader
     const fav = toStaticHtml(h(FavourCard, { id: 'fridge' }));
-    expect(srcs(fav)).not.toContain(printedFavourArt('fridge'));
+    expect(srcs(fav)).toEqual([printedFavourArt('fridge')]);
     expect(fav).toContain('col-fresh');
     expect(fav).toContain('With a Fresh upgrade');
     const shop = toStaticHtml(h(StallSign, { avatar: RIVALS[0].avatar, takenBy: 'Kiki' }));

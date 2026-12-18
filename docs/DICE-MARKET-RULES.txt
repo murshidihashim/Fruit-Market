@@ -1,5 +1,5 @@
 FRUIT MARKET: DICE MARKET, THE COMPLETE RULES
-Game version 1.60.0 with the rules of PLAN-169 (Dice Market version 17; the standard game's rules
+Game version 1.62.0 with the rules of PLAN-169 (Dice Market version 18; the standard game's rules
 version stays 21). Made by scripts/dice-rules-text.ts from the game's own code: every number and
 card below is what the app plays. The standard game (online, Daily market, Market League) has its
 own rules in RULES.md.
@@ -79,7 +79,7 @@ Morning, standing-order bid (Market Days only), buying, offer, price, rush, even
 -----------
 
   1. The event card is turned (from Day 2; Day 1 has none). See section 10.
-  2. On a Market Day (Day 3 and Day 6) the standing order is turned (section 9).
+  2. On a Market Day (Day 3 and Day 5) the standing order is turned (section 9).
   3. Health Inspector days: $1 for each Soft die on your rack, never more than your cash.
   4. Top-up: from Day 2, a stall with less than $4 is brought up to $4. A stake standing on an order
      counts as cash it has.
@@ -304,14 +304,17 @@ Auntie Leela       Leela       3 grape at $5 + 1 mango at $9       Everyday (Fre
 9. MARKET DAYS AND STANDING ORDERS
 ====================================================================================================
 
-  - Day 3 and Day 6 are Market Days; the lorry still comes. In the morning the next card of the
+  - Day 3 and Day 5 are Market Days; the lorry still comes. In the morning the next card of the
     order deck (8 cards: 2 for each fruit) is turned over.
   - It wants dice of one fruit, Fresh or Okay: 3 at 2 stalls, 3 at 3 stalls, 4 at 4 stalls, 5 at 5
     stalls, 5 at 6 stalls.
   - It is due 2 days later, or on the last day if that comes first: Day 3's order is due on Day 5,
-    Day 6's on Day 7.
-  - A mango order is passed over (put under the deck, the next card turned) on Day 6, because a
-    Green mango needs two nights, and whenever today's lorry brings fewer mangoes than the order
+    Day 5's order is due on Day 7.
+  - On Day 5 two orders stand at once: the one turned over on Day 3 is delivered that day (its
+    holder alone, as below), and the new one is bid for that morning. A stall may hold both; both
+    stakes count as its cash at the top-up.
+  - A mango order is passed over (put under the deck, the next card turned) on Day 5 (the mango
+    orders are printed "Day 3 only"), and whenever today's lorry brings fewer mangoes than the order
     wants.
 
 Order       Cards                           Highest bid a die  Dearest customer card  Stake

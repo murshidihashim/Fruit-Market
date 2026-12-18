@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DICE_AI, diceUpgradeStars, aiActFor, aiStep, diceAction, dicePool, diceUpgrade, diceUpgradeWorth, pickUpgrade } from '../src/engine/ai';
 import { FAVOURS, FRUITS, UPGRADES, prefOf, type FavourId, type FruitId, type UpgradeId } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182, DICE_BEFORE_183,
   DICE_BEFORE_149A, DICE_BEFORE_149B, DICE_BEFORE_151, DICE_NO_FAVOURS, DICE_PREMIUM_DEAR, DICE_RULES, FAVOUR_BACK, activePlayer, beginBuying, buyUpgrade, canPlayFavour, canUpgrade, cardVp,
   customerCards, diceFavourOut, diceRules, emptyStock, endBuyTurn, eveningOpen, finishReveal, maxAsk, newGame, offerAt, passOffer, placeDie, playFavour, publicView,
   servingCustomers, submitPrices, upgradeCost,
@@ -19,7 +19,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: false, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, ...over.diceRules },
 });
 const step = (s: GameState): GameState => {
   if (s.phase === 'morning') return beginBuying(s);
@@ -88,8 +88,8 @@ describe('PLAN-149: the switches of the favour, perk and upgrade step', () => {
   it('are on in the game, and one set of replacements turns them back', () => {
     // PLAN-182 retired Scout (DICE_BEFORE_182 brings it back)
     expect(DICE_RULES).toMatchObject({ scout: false, hiddenFavours: true, earPeeks: 2, premiumFirst: true, premiumCost: 5, premiumAsk: 1 });
-    expect({ ...DICE_RULES, ...DICE_BEFORE_182 }).toMatchObject({ scout: true });
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_149B }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, scout: false, hiddenFavours: false, earPeeks: 1, premiumFirst: false });
+    expect({ ...DICE_RULES, ...DICE_BEFORE_182, ...DICE_BEFORE_183 }).toMatchObject({ scout: true });
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_149B }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, scout: false, hiddenFavours: false, earPeeks: 1, premiumFirst: false });
     expect(DICE_PREMIUM_DEAR).toEqual({ premiumFirst: false, premiumCost: 7 });
     // nothing the brief did not name: the other upgrades' costs and the favour hand are as they were
     expect([UPGRADES.juicebar.cost, UPGRADES.barrow.cost, UPGRADES.premium.cost, UPGRADES.ripening.cost]).toEqual([6, 6, 5, 4]);
@@ -109,7 +109,7 @@ describe('PLAN-149: Scout is back in the favour deck', () => {
   it('Scout stays out with the switch off, and with walk-ins face up from the morning (it would have nothing to look at)', () => {
     // PLAN-182 retired Scout: out of today's deck, back with DICE_BEFORE_182
     expect(diceFavourOut(DICE_RULES)).toEqual(['favouredTrade', 'scout']);
-    expect(diceFavourOut({ ...DICE_RULES, ...DICE_BEFORE_182 })).toEqual(['favouredTrade']);
+    expect(diceFavourOut({ ...DICE_RULES, ...DICE_BEFORE_182, ...DICE_BEFORE_183 })).toEqual(['favouredTrade']);
     for (const rules of [{ scout: false }, { walkInsDown: false }] as DiceOverrides[]) {
       expect(diceFavourOut(diceRules(config(3, 1, { diceRules: rules })))).toEqual(['favouredTrade', 'scout']);
       for (const s of states(config(4, 5, { diceRules: rules }))) expect(cards(s)).not.toContain('scout');
