@@ -83,7 +83,7 @@ function deckBack(deck: DeckId): string {
  * styles; but it is never dealt face down and never shuffled into the customer deck, so in place of "Walk-in" and the
  * line about stocking it names the event it comes with. tests/print-kit.test.ts holds it to the customer back's structure.
  */
-function guestBack(guest: CustomerCard, event: EventCard): string {
+export function guestBack(guest: CustomerCard, event: EventCard): string {
   const wanted = LANES.filter((f) => guest.wants.some((w) => w.fruit === f));
   const said = `${lookOf(guest.name).title}, a guest of ${event.title}. Wants ${wanted.map((f) => FRUIT[f].name.toLowerCase()).join(', ')}`;
   return `<article class="cd cd-m cd-custback" role="img" aria-label="${esc(said)}">`

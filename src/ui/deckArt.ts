@@ -3,7 +3,7 @@
 // Sources and their generators are in docs/studio/art-drafts/cards-18. The small square shopkeeper faces (avatars/)
 // are the earlier webp files. Keys are the hidden code keys (data.ts); the names players see come from the game data,
 // never from the art.
-import { CUSTOMER_CARDS, EVENT_CARDS, ORDER_CARDS, RIVALS, type FavourId, type UpgradeId } from '../engine/data';
+import { ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, ORDER_CARDS, RIVALS, type FavourId, type UpgradeId } from '../engine/data';
 
 const BASE = `${import.meta.env.BASE_URL ?? './'}art-ticket/`;
 
@@ -13,6 +13,8 @@ const SHOP_FILES = ['rosa', 'benny', 'chen', 'saleh', 'raj', 'kiran', 'pakdin', 
 /** Guests have no portrait of their own: they borrow their event's scene, which shows them. */
 export const GUEST_EVENT: Record<string, string> = {
   Influencer: 'mangoCraze', 'Gym Club': 'superfood', 'Hotel Chef': 'hotel', 'Wedding Caterer': 'kenduri', Bakery: 'bakeOff',
+  // PLAN-173: the Dice Market's five further guests, each in its own event's picture.
+  'Juice Stall': 'juiceStall', 'Pie Stall': 'pieStall', 'Pastry Chef': 'hotelDessert', 'Resort Chef': 'resortPlatter', Restaurant: 'restaurantOrder',
 };
 
 /**
@@ -21,23 +23,17 @@ export const GUEST_EVENT: Record<string, string> = {
  */
 export const ART_COMING: ReadonlySet<string> = new Set<string>([]);
 const slug = (key: string) => key.toLowerCase().replace(/ /g, '-');
-const CUSTOMER_KEYS = new Set(CUSTOMER_CARDS.map((c) => c.name));
-/**
- * Dice Market 2.0: the mode's own 12 customers have no picture of their own yet. Until they are drawn, each borrows
- * the portrait of one of the 36 (its own name and title still print on the card), so that no card stands without a face.
- */
-export const DICE_PORTRAIT: Record<string, string> = {
-  Aiman: 'Hadi', Bala: 'Vijay', Chong: 'Tan', Dayang: 'Aisyah', Esther: 'Grace', Faizal: 'Farid',
-  Gopal: 'Kumar', Hana: 'Nurul', Ismail: 'Osman', Joyce: 'Hui Min', Kamal: 'Marcus', Leela: 'Lakshmi',
-};
+/** All 48 customers have their own picture: the 36 of the standard deck and the Dice Market's 12 (cards 37 to 48,
+ *  drawn by docs/studio/art-drafts/cards-18/dice_customers.py; until then they borrowed one of the 36). */
+const CUSTOMER_KEYS = new Set(DICE_CUSTOMER_CARDS.map((c) => c.name));
 // Standing orders (rules 14) stand in the row like customers, so they have a card picture too: their client's place.
 const ORDER_KEYS = new Set(ORDER_CARDS.map((c) => c.name));
-const EVENT_IDS = new Set<string>(EVENT_CARDS.map((e) => e.id).filter((id) => !ART_COMING.has(id)));
+// Every event of either deck: the first 20 and the Dice Market's 20 (PLAN-173, drawn by dice_events.py).
+const EVENT_IDS = new Set<string>(ALL_EVENT_CARDS.map((e) => e.id).filter((id) => !ART_COMING.has(id)));
 
 /** A customer's card picture, or a standing-order client's; null for anyone without one (guests, the walk-in). */
 export function customerArt(key: string): string | null {
-  const face = DICE_PORTRAIT[key] ?? key;
-  return CUSTOMER_KEYS.has(face) ? `${BASE}customers/${slug(face)}.svg` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
+  return CUSTOMER_KEYS.has(key) ? `${BASE}customers/${slug(key)}.svg` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
 }
 
 /** A shopkeeper's art file key ('rosa', 'benny', ...) by avatar, or null for anyone else. */
@@ -120,10 +116,17 @@ const EVENT_FOCUS: Record<string, Focus> = {
   blight: [50, 46], glut: [50, 40], goodHarvest: [46, 48], badHarvest: [52, 48], priceHike: [52, 45], priceControls: [50, 38],
   inspector: [48, 40], strike: [50, 55], touristBus: [50, 52], monsoon: [50, 42], durian: [42, 45], kenduri: [50, 48],
   mangoWindfall: [48, 48], pasarMalam: [55, 50], bakeOff: [55, 55],
+  // PLAN-173
+  juiceStall: [50, 45], grapeSale: [60, 45], grapeShortage: [50, 50], grapeSupermarket: [50, 45],
+  melonClearance: [50, 50], picnicCancelled: [48, 58], poorMelonHarvest: [52, 55], melonFreight: [38, 50],
+  pieStall: [50, 50], appleSale: [58, 48], appleImports: [50, 50], appleFreight: [50, 48],
+  hotelDessert: [50, 50], mangoSale: [60, 42], mangoSlump: [42, 48], mangoExport: [50, 50],
+  quietMarket: [45, 55], wholesaleSale: [50, 55], resortPlatter: [52, 50], restaurantOrder: [55, 50],
 };
 /** Where each guest stands in the event picture it borrows. */
 const GUEST_FOCUS: Record<string, Focus> = {
   Influencer: [74, 45], 'Gym Club': [36, 42], 'Hotel Chef': [30, 52], 'Wedding Caterer': [50, 50], Bakery: [68, 52],
+  'Juice Stall': [72, 42], 'Pie Stall': [27, 42], 'Pastry Chef': [73, 42], 'Resort Chef': [32, 42], Restaurant: [75, 44],
 };
 const FAVOUR_FOCUS: Record<FavourId, Focus> = {
   gossip: [22, 50], freeFruit: [55, 48], priority: [15, 50], scout: [14, 48], favouredTrade: [26, 50], fridge: [50, 58],

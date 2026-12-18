@@ -13,7 +13,7 @@ import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DIC
 } from '../src/engine/game';
 import { standing } from '../src/engine/story';
 import { toStaticHtml, customerNumber, eventCardText } from '../src/ui/cards';
-import { DICE_PORTRAIT, customerArt } from '../src/ui/deckArt';
+import { customerArt } from '../src/ui/deckArt';
 import { setDiceMode } from '../src/ui/diceMode';
 import { setDiceRush } from '../src/ui/diceRushShown';
 import { traitText, upgradeText } from '../src/ui/diceWords';
@@ -277,8 +277,7 @@ describe('Dice Market 2.0: the words of the mode', () => {
 
   it('each of the mode\'s own 12 customers has a face, a title and a number', () => {
     for (const c of DICE_EXTRA_CUSTOMERS) {
-      expect(DICE_PORTRAIT[c.name]).toBeTruthy();
-      expect(customerArt(c.name)).toMatch(/customers\/[a-z-]+\.svg$/);
+      expect(customerArt(c.name)).toMatch(new RegExp(`art-ticket/customers/${c.name.toLowerCase()}\\.svg$`));
       expect(customerNumber(c.name)).toBeGreaterThan(36);
     }
     expect(customerNumber('John')).toBe(1);

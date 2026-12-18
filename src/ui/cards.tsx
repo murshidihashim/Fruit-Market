@@ -24,6 +24,7 @@ import {
   type EventCard, type FarmerCard, type FavourDef, type FavourId, type FruitId, type OrderCard as OrderDef, type Pref, type Stalls,
   type TraitId, type UpgradeId, type Stage, FARMER_CARDS, STAGE_WORD, deliveryPos, trackLength,
 } from '../engine/data';
+import { DICE_RULES, diceEvent } from '../engine/game';
 import { LANES } from './boardModel';
 import { fitTitle } from './cardType';
 import {
@@ -136,6 +137,8 @@ export const prefClass = (p: Pref) => `pref-${p}`;
 export function TradingCard({ who, wants, n, guest, eager, bigTable, class: cls }: {
   who: string; wants: CardLine[]; n?: number; guest?: boolean; eager?: boolean; bigTable?: { fruit: FruitId; stalls: number }; class?: string;
 }) {
+  // PLAN-177: a Dice Market draws its own customer card
+  if (diceMode()) return <DiceCustomerCard who={who} wants={wants} n={n} guest={guest} pref={DICE_RULES.cards[who]?.pref} eager={eager} class={cls} />;
   const look = lookOf(who);
   const pref = prefOf(who);
   const num = guest ? undefined : n ?? customerNumber(who);
@@ -165,6 +168,55 @@ export function TradingCard({ who, wants, n, guest, eager, bigTable, class: cls 
   );
 }
 
+/** PLAN-177: what a customer type takes, in the words of the Dice Market's card header (owner's choice: "Any freshness"). */
+export const DICE_TAKES: Record<Pref, string> = { premium: 'Fresh only', everyday: 'Fresh or Okay', bargain: 'Any freshness' };
+
+/**
+ * PLAN-177 (owner's refined customer card, 18 Dec 2026): a Dice Market customer or guest. A bar in the type's colour
+ * with the type on the left and what it takes on the right ("2+ Fresh or Okay"), the name in title case on one line,
+ * the picture, one line about them, then the order: one row per fruit with a picture of each die wanted and a rounded
+ * price box ("Max price / fruit"; a guest's gold box says "Fixed price / fruit"). The card's number sits small in the
+ * bottom corner; a guest names the event it comes with. `pref`: the type in this mode (customerCards), when it is not
+ * the name's own. `event`: a guest's event title.
+ */
+export function DiceCustomerCard({ who, wants, n, guest, pref: own, event, eager, class: cls }: {
+  who: string; wants: CardLine[]; n?: number; guest?: boolean; pref?: Pref; event?: string; eager?: boolean; class?: string;
+}) {
+  const look = lookOf(who);
+  // a guest is its event's customer: its type and the event's name come from the event card, as the mode words it
+  const from = guest ? ALL_EVENT_CARDS.find((e) => e.extra?.name === who) : undefined;
+  const pref = own ?? from?.extra?.pref ?? prefOf(who);
+  const comes = event ?? (from ? diceEvent(DICE_RULES, from).title : undefined);
+  const num = guest ? undefined : n ?? customerNumber(who);
+  const [w, h] = ART_SIZE[guest ? 'event' : 'customer'];
+  const rows = byLane(wants);
+  return (
+    <article class={cx('cd', 'cd-dc', prefClass(pref), guest && 'cd-dc-guest', rows.length > 2 && 'cd-dc-3', cls)}>
+      <header class="cd-dc-bar">
+        <span>{guest && <><b>Guest</b>{' · '}</>}{PREF_INFO[pref].title}</span>
+        <span><i>{PREF_DIE[pref]}</i>{DICE_TAKES[pref]}</span>
+      </header>
+      <strong class="cd-dc-name" style={titleSize(look.title, NAME_BOX, 22, ONE_LINE_MIN)}>{look.title}</strong>
+      <div class="cd-dc-pic">
+        <CardArt src={guest ? guestArt(who) : customerArt(who)} alt={look.title} w={w} h={h} eager={eager} focus={guest ? guestFocus(who) : customerFocus(who)} />
+      </div>
+      <p class="cd-dc-quirk">{look.quirk}</p>
+      <div class="cd-dc-order">
+        <div class="cd-dc-heads"><span>Order</span><span>{guest ? 'Fixed price / fruit' : 'Max price / fruit'}</span></div>
+        <ul class="cd-dc-rows">
+          {rows.map((x) => (
+            <li class={cx(laneClass(x.fruit), x.done && 'done')}>
+              <Pieces fruit={x.fruit} n={x.qty} label={piecesOf(x.qty, x.fruit)} />
+              <b class="cd-dc-price">{`$${x.max}`}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <footer class="cd-dc-ft">{guest ? <><span>{comes ? `Comes with ${comes}` : ''}</span><span>Guest</span></> : <><span /><span>{num !== undefined ? two(num) : ''}</span></>}</footer>
+    </article>
+  );
+}
+
 /**
  * The back of a customer card, for a face-down walk-in. One design for every customer: four fixed squares, one per
  * fruit in the board's lane order, filled for each fruit the card wants. It takes no name on purpose, so it cannot
@@ -182,7 +234,7 @@ export function TradingCardBack({ fruits, class: cls }: { fruits: FruitId[]; cla
           {LANES.map((f) => <span class={cx('cd-sq', wanted.includes(f) && 'on')}>{wanted.includes(f) && <FruitSvg id={f} size={58} alt="" />}</span>)}
         </div>
       </div>
-      <footer class="cd-foot">Turns face up at stocking</footer>
+      <footer class="cd-foot">{diceMode() ? 'Reveal after buying' : 'Turns face up at stocking'}</footer>
     </article>
   );
 }
