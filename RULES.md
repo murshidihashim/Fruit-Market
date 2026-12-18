@@ -473,7 +473,7 @@ and brought one customer fewer a day from 3 stalls, so that more stalls meet on 
 PLAN-152 made a customer take the cheapest dice first, freshness breaking a level price. PLAN-153 raised every standing
 order's highest bid to $3 above the dearest customer card of its fruit, and set the computers' levels apart. PLAN-169
 removed the stars from this mode: the most cash wins, and a favour card is drawn for each whole customer card and each
-standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening. PLAN-179 changed three perks in this mode: the Haggler, the Charmer and Shade Cloth (see the perks below). PLAN-181 put the upgrades and favour cards in three colours, with two new upgrades and two new favour cards, and retired Scout.
+standing order delivered in full, with no daily or hand limit. PLAN-173 gave the mode its own deck of 40 event cards; PLAN-174 put its upgrades on sale every evening. PLAN-179 changed three perks in this mode: the Haggler, the Charmer and Shade Cloth (see the perks below). PLAN-182 put the upgrades and favour cards in three colours, with two new upgrades and two new favour cards, and retired Scout.
 A Dice Market game left unfinished under older rules
 of the mode starts again; a finished one keeps the result it ended with.
 
@@ -651,7 +651,7 @@ Each plays as its card says (docs/DICE-MARKET-RULES.txt has every card's words),
   here). Shade Cloth: up to 2 ripe dice of the named fruit, the oldest first, do not drop that night; its other dice
   drop and its green mangoes ripen as usual (PLAN-179). Tip Jar: $2 for each whole customer card you fill. Sharp Ears: each evening it looks at TWO of
   tomorrow's walk-ins (the first two it has not seen); its tip as in the standard game.
-- **Colours (PLAN-181).** Upgrades and favour cards come in three colours: Fresh, Bulk and Specialist. A favour
+- **Colours (PLAN-182).** Upgrades and favour cards come in three colours: Fresh, Bulk and Specialist. A favour
   card's bonus line counts for a stall that owns an upgrade of the card's colour; an upgrade's payoff line counts for
   a stall that owns both upgrades of its colour (Fresh and Bulk have one). No upgrade and no favour card pays on a
   standing order.
@@ -684,7 +684,7 @@ Each plays as its card says (docs/DICE-MARKET-RULES.txt has every card's words),
   - Specialty Stand (new): name a fruit when you build it (a computer names the fruit it holds most ripe dice of).
     $1 on top of your price for each die of that fruit a customer or guest buys from you.
   - Handcart and Ripening Room as in the standard game.
-- **Out:** Favoured Trade, Scout (PLAN-181), the Order Book, and the extra piece per order at 6 stalls.
+- **Out:** Favoured Trade, Scout (PLAN-182), the Order Book, and the extra piece per order at 6 stalls.
 
 ## What changed from the paper draft
 

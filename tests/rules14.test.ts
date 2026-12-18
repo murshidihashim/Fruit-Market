@@ -237,7 +237,7 @@ describe('rules 14: standing orders', () => {
 
 describe('rules 14: upgrades', () => {
   it('five upgrades, and a stall has room for two', () => {
-    // the standard game's five (PLAN-181 adds the Dice Market's Cold Room and Specialty Stand to the card list)
+    // the standard game's five (PLAN-182 adds the Dice Market's Cold Room and Specialty Stand to the card list)
     expect([...STANDARD_UPGRADES].sort()).toEqual(['barrow', 'juicebar', 'orderbook', 'premium', 'ripening']);
     expect(MAX_UPGRADES).toBe(2);
     const s = structuredClone(newGame(humans(2)));

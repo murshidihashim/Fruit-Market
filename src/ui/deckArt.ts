@@ -73,7 +73,7 @@ const FAVOUR_FILES: Record<FavourId, string> = {
   gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', favouredTrade: 'favoured-trade', fridge: 'fridge',
   taste: 'taste-test', ripe: 'ripe-and-ready',
 };
-/** The favour cards drawn rather than painted: Favoured Trade, and (PLAN-181) Taste Test and Ripe and Ready until they
+/** The favour cards drawn rather than painted: Favoured Trade, and (PLAN-182) Taste Test and Ripe and Ready until they
  *  have paintings of their own. */
 const DRAWN_FAVOURS: FavourId[] = ['favouredTrade', 'taste', 'ripe'];
 /** A favour card's picture: a painting for the Dice Market's five (PLAN-180); the others a drawing. */

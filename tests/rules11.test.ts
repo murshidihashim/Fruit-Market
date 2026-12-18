@@ -346,7 +346,7 @@ describe('rules 11: shopkeepers (spec section 6)', () => {
 
 describe('rules 11: upgrades and favours (spec section 7)', () => {
   it('five upgrades (rules 14), at rules 18 prices: Juice Bar $6 (juices up to 2), Handcart $6, Premium Display $5, Ripening Room $4, Order Book $3', () => {
-    // the standard game's five (PLAN-181 adds the Dice Market's Cold Room and Specialty Stand to the card list)
+    // the standard game's five (PLAN-182 adds the Dice Market's Cold Room and Specialty Stand to the card list)
     expect([...STANDARD_UPGRADES].sort()).toEqual(['barrow', 'juicebar', 'orderbook', 'premium', 'ripening']);
     expect([UPGRADES.juicebar.cost, UPGRADES.barrow.cost, UPGRADES.premium.cost, UPGRADES.ripening.cost, UPGRADES.orderbook.cost]).toEqual([6, 6, 5, 4, 3]);
     expect(JUICE_CAP).toBe(2);

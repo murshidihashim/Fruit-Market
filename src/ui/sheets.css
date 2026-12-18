@@ -261,7 +261,7 @@
 #app .tkt .sh-evening[data-tight='4']:not([data-tight='1']) .uo-nm { min-height: 24px; margin: 6px 6px 0; font-size: 0.75rem; }
 #app .tkt .sh-evening[data-tight='4']:not([data-tight='1']) .uo-cost { margin: 3px 6px 6px; padding: 2px 5px; font-size: 0.875rem; }
 #app .tkt .sh-evening[data-tight='4']:not([data-tight='1']) .uo-tx { margin: 0 0 0 -56px; padding: 4px 6px; border-top: 2px solid var(--x-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* PLAN-181: with the foot hidden, the offer's colour is a tag at the start of its text line */
+/* PLAN-182: with the foot hidden, the offer's colour is a tag at the start of its text line */
 .tkt .sh-evening[data-tight='4']:not([data-tight='1']) .uo-pick .uo-col { display: inline-block; margin-right: 5px; padding: 1px 4px; background: var(--col); color: var(--col-ink); font: 800 0.5625rem/1.2 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 1px; }
 #app .tkt .sh-evening[data-tight='4']:not([data-tight='1']) .evening-panel { gap: 6px; padding-bottom: 6px; }
 #app .tkt .sh-evening[data-tight='4']:not([data-tight='1']) .ev-head { padding-top: 4px; padding-bottom: 4px; }

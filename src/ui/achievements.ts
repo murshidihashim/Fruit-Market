@@ -73,7 +73,7 @@ export const ALL_GUESTS = EVENT_CARDS.flatMap((e) => (e.extra ? [e.extra.name] :
 const CUSTOMER_NAMES = new Set(CUSTOMER_CARDS.map((c) => c.name));
 const ORDER_NAMES = new Set(ORDER_CARDS.map((c) => c.name));
 const EVENT_IDS = new Set<string>(EVENT_CARDS.map((e) => e.id));
-// The standard game's five upgrades and six kinds of favour card: the targets stay as they were (PLAN-181 adds the
+// The standard game's five upgrades and six kinds of favour card: the targets stay as they were (PLAN-182 adds the
 // Dice Market's own two of each).
 const UPGRADE_IDS: string[] = STANDARD_UPGRADES;
 const FAVOUR_IDS: string[] = [...new Set(FAVOUR_DECK)];

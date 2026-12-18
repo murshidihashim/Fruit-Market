@@ -149,15 +149,15 @@ export interface Player extends PlayerConfig {
    *  the evening; the rest go under the deck. Lights out keeps the suggested card of every list still open. Secret,
    *  like a hand (`hideDiceSecrets`). */
   favourOffer?: FavourId[][];
-  /** PLAN-181, Specialty Stand: the fruit named when it was built (public). */
+  /** PLAN-182, Specialty Stand: the fruit named when it was built (public). */
   specialty?: FruitId;
-  /** PLAN-181: the day this stall played Taste Test (its sales that day pay the card's dollar). */
+  /** PLAN-182: the day this stall played Taste Test (its sales that day pay the card's dollar). */
   tasteDay?: number;
-  /** PLAN-181: the night (by its day) none of this stall's dice drop (Fridge's bonus line). */
+  /** PLAN-182: the night (by its day) none of this stall's dice drop (Fridge's bonus line). */
   fridgeNight?: number;
-  /** PLAN-181: dice this stall may buy today on top of its allowance (Priority's bonus line; set at nightfall). */
+  /** PLAN-182: dice this stall may buy today on top of its allowance (Priority's bonus line; set at nightfall). */
   extraBuy?: number;
-  /** PLAN-181: the morning (by its day) this stall sees the walk-ins drawn for the day after (Gossip's bonus line). */
+  /** PLAN-182: the morning (by its day) this stall sees the walk-ins drawn for the day after (Gossip's bonus line). */
   gossipAhead?: number;
   stats: Stats;
   /** Merchant trait, picked from `traitOffer` on the first morning. */
@@ -252,7 +252,7 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  15: PLAN-175 (Bad Harvest halves the dice the lorry card shows, after the mode's extra die).
  *  16: PLAN-179 (the shopkeepers' perks: the Haggler before freshness, the Charmer's choice of two, Shade Cloth for
  *  two dice).
- *  17: PLAN-181 (upgrades and favour cards in three colours: Cold Room and Specialty Stand, payoff and bonus lines,
+ *  17: PLAN-182 (upgrades and favour cards in three colours: Cold Room and Specialty Stand, payoff and bonus lines,
  *  Taste Test and Ripe and Ready, Scout out of the deck). */
 export const DICE_VERSION = 17;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
@@ -338,17 +338,17 @@ export interface DiceSettings {
   /** PLAN-179, Shade Cloth: at most this many ripe dice of the named fruit sit the night out, the oldest first; its
    *  other dice age and its green mangoes ripen as any night (0: every die of the fruit sits out, as before). */
   shadeCap: number;
-  /** PLAN-181: are the mode's upgrades and favour cards in three colours (Fresh, Bulk, Specialist)? On (the rule): the
+  /** PLAN-182: are the mode's upgrades and favour cards in three colours (Fresh, Bulk, Specialist)? On (the rule): the
    *  Cold Room and the Specialty Stand are on sale; a Premium Display with a Cold Room pays on every Fresh die; a Juice
    *  Bar tips on every die a Bargain customer buys and juices `juiceCartCap` with a Handcart; each favour card has a
    *  bonus line for a stall that owns an upgrade of its colour (`favourBonus`); Taste Test and Ripe and Ready join the
    *  deck. Off: as release 1.59. */
   colours: boolean;
-  /** PLAN-181, Cold Room: at most this many dice showing 3 sit the night out (COLD_ORDER: mango first). */
+  /** PLAN-182, Cold Room: at most this many dice showing 3 sit the night out (COLD_ORDER: mango first). */
   coldCap: number;
-  /** PLAN-181, Specialty Stand: added for each die of the named fruit a customer or guest buys. */
+  /** PLAN-182, Specialty Stand: added for each die of the named fruit a customer or guest buys. */
   specialtyTip: number;
-  /** PLAN-181: what a Juice Bar costs to build in this mode ($6 as its card prints before) ... */
+  /** PLAN-182: what a Juice Bar costs to build in this mode ($6 as its card prints before) ... */
   juiceCost: number;
   /** ... and, with `colours`, how many dice it juices a night with a Handcart (JUICE_CAP without one). */
   juiceCartCap: number;
@@ -479,7 +479,7 @@ export const DICE_RULES: DiceSettings = {
   inspectorFine: 1,
   priceControls: 1,
   breakdownKeeps: true,
-  // PLAN-181: Scout is retired; Taste Test and Ripe and Ready join the deck (`colours`).
+  // PLAN-182: Scout is retired; Taste Test and Ripe and Ready join the deck (`colours`).
   scout: false,
   hiddenFavours: true,
   earPeeks: 2,
@@ -634,9 +634,9 @@ export const DICE_BEFORE_175 = { harvestOnCard: false } as const;
  *  with 2 cards to start and no choice, Shade Cloth for every die of a fruit. For tests and simulations. */
 export const DICE_BEFORE_179 = { hagglerFirst: false, charmerStart: 2, charmerPick: 1, shadeCap: 0 } as const;
 
-/** PLAN-181: the upgrades and favour cards of release 1.59: four upgrades with no colours, payoff or bonus lines, a
+/** PLAN-182: the upgrades and favour cards of release 1.59: four upgrades with no colours, payoff or bonus lines, a
  *  $6 Juice Bar, and the favour deck with Scout and without Taste Test and Ripe and Ready. For tests and simulations. */
-export const DICE_BEFORE_181 = { colours: false, scout: true, juiceCost: 6 } as const;
+export const DICE_BEFORE_182 = { colours: false, scout: true, juiceCost: 6 } as const;
 
 export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
 
@@ -684,19 +684,19 @@ export function diceFavourOut(r: DiceSettings): FavourId[] {
 }
 
 /** What an upgrade costs to build in this game: as its card prints, but for a Dice Market's Premium Display
- *  (`premiumCost`) and Juice Bar (PLAN-181, `juiceCost`). */
+ *  (`premiumCost`) and Juice Bar (PLAN-182, `juiceCost`). */
 export function upgradeCost(c: GameConfig, u: UpgradeId): number {
   if (diceOn(c) && u === 'premium') return diceRules(c).premiumCost;
   if (diceOn(c) && u === 'juicebar') return diceRules(c).juiceCost;
   return UPGRADES[u].cost;
 }
 
-/** PLAN-181: does this game play the upgrades and favour cards in three colours? Only a Dice Market with `colours`. */
+/** PLAN-182: does this game play the upgrades and favour cards in three colours? Only a Dice Market with `colours`. */
 export function coloursOn(c: GameConfig): boolean {
   return diceOn(c) && diceRules(c).colours;
 }
 
-/** PLAN-181: is this upgrade sold in this game at all? The standard game: its five (STANDARD_UPGRADES). A Dice
+/** PLAN-182: is this upgrade sold in this game at all? The standard game: its five (STANDARD_UPGRADES). A Dice
  *  Market: those but the Order Book, and with `colours` the Cold Room and the Specialty Stand too. */
 export function upgradeInGame(c: GameConfig, u: UpgradeId): boolean {
   // An online action names its upgrade in a word from a phone: only a card the game has.
@@ -706,37 +706,37 @@ export function upgradeInGame(c: GameConfig, u: UpgradeId): boolean {
   return STANDARD_UPGRADES.includes(u) || diceRules(c).colours;
 }
 
-/** PLAN-181: the upgrades this game sells, in the order the screens list them (by colour in a Dice Market with
+/** PLAN-182: the upgrades this game sells, in the order the screens list them (by colour in a Dice Market with
  *  colours: Fresh, Bulk, Specialist, the starter first). */
 export function upgradesInGame(c: GameConfig): UpgradeId[] {
   if (coloursOn(c)) return ['coldroom', 'premium', 'barrow', 'juicebar', 'ripening', 'specialty'];
   return STANDARD_UPGRADES.filter((u) => upgradeInGame(c, u));
 }
 
-/** PLAN-181: does this stall own an upgrade of this colour? */
+/** PLAN-182: does this stall own an upgrade of this colour? */
 export function ownsColour(pl: Player, colour: Colour): boolean {
   return pl.upgrades.some((u) => UPGRADE_COLOUR[u] === colour);
 }
 
-/** PLAN-181: does favour card `id` played by `pl` count its bonus line (the stall owns an upgrade of its colour)? */
+/** PLAN-182: does favour card `id` played by `pl` count its bonus line (the stall owns an upgrade of its colour)? */
 export function favourBonus(c: GameConfig, pl: Player, id: FavourId): boolean {
   const colour = FAVOUR_COLOUR[id];
   return coloursOn(c) && !!colour && ownsColour(pl, colour);
 }
 
-/** PLAN-181: the payoff line of a colour: the stall owns both upgrades of it (Fresh: a Premium Display that pays on
+/** PLAN-182: the payoff line of a colour: the stall owns both upgrades of it (Fresh: a Premium Display that pays on
  *  every Fresh die; Bulk: a Juice Bar that juices `juiceCartCap`). */
 export function payoffOn(c: GameConfig, pl: Player, colour: Colour): boolean {
   return coloursOn(c) && pl.upgrades.filter((u) => UPGRADE_COLOUR[u] === colour).length >= 2;
 }
 
-/** PLAN-181: does a Premium Display pay only for the first Fresh die of each customer (the rule, `premiumFirst`), or
+/** PLAN-182: does a Premium Display pay only for the first Fresh die of each customer (the rule, `premiumFirst`), or
  *  for every one (`premiumFirst` off, or with a Cold Room beside it)? */
 function displayFirstOnly(c: GameConfig, pl: Player): boolean {
   return diceRules(c).premiumFirst && !payoffOn(c, pl, 'fresh');
 }
 
-/** PLAN-181: the favour deck of this game, before shuffling: the standard deck, and in a Dice Market less the cards it
+/** PLAN-182: the favour deck of this game, before shuffling: the standard deck, and in a Dice Market less the cards it
  *  leaves out (`diceFavourOut`), with two Taste Tests and two Ripe and Readys when `colours` is on. */
 export function favourPool(c: GameConfig): FavourId[] {
   const base = favourDeckFor(c.players.length);
@@ -745,14 +745,14 @@ export function favourPool(c: GameConfig): FavourId[] {
   return [...base.filter((f) => !out.includes(f)), ...(diceRules(c).colours ? (['taste', 'taste', 'ripe', 'ripe'] as FavourId[]) : [])];
 }
 
-/** PLAN-181, Specialty Stand: the extra a sale of these dice pays the stall (`specialtyTip` for each die of its named
+/** PLAN-182, Specialty Stand: the extra a sale of these dice pays the stall (`specialtyTip` for each die of its named
  *  fruit). */
 export function standTip(c: GameConfig, pl: Player, dice: { fruit: FruitId }[]): number {
   if (!coloursOn(c) || !pl.upgrades.includes('specialty') || !pl.specialty) return 0;
   return diceRules(c).specialtyTip * dice.filter((d) => d.fruit === pl.specialty).length;
 }
 
-/** PLAN-181, Taste Test: the extra a sale of these dice to customer `c` pays the stall on the day it played the card
+/** PLAN-182, Taste Test: the extra a sale of these dice to customer `c` pays the stall on the day it played the card
  *  (`premiumAsk` for its first Fresh die; for every Fresh die with the bonus line). Never a guest. */
 export function tasteTip(s: GameState, pl: Player, c: { guest?: boolean }, dice: { fruit: FruitId; pos: number }[]): number {
   if (c.guest || pl.tasteDay !== s.day) return 0;
@@ -760,7 +760,7 @@ export function tasteTip(s: GameState, pl: Player, c: { guest?: boolean }, dice:
   return diceRules(s.config).premiumAsk * (favourBonus(s.config, pl, 'taste') ? fresh : Math.min(1, fresh));
 }
 
-/** PLAN-181, Juice Bar: its tip on a sale of these dice to customer `c`: `juiceTip` for each Okay or Soft die; with
+/** PLAN-182, Juice Bar: its tip on a sale of these dice to customer `c`: `juiceTip` for each Okay or Soft die; with
  *  `colours`, for every die a Bargain customer buys. */
 function juiceTipOf(c: GameConfig, cust: { pref?: Pref }, dice: { fruit: FruitId; pos: number }[]): number {
   const r = diceRules(c);
@@ -768,14 +768,14 @@ function juiceTipOf(c: GameConfig, cust: { pref?: Pref }, dice: { fruit: FruitId
   return r.juiceTip * dice.filter((d) => stageAt(d.fruit, d.pos) !== 'fresh').length;
 }
 
-/** Everything a sale paid on top of its price: juice, display and (PLAN-181) the Specialty Stand and Taste Test. */
+/** Everything a sale paid on top of its price: juice, display and (PLAN-182) the Specialty Stand and Taste Test. */
 export function saleExtras(x: { juice: number; premium?: number; stand?: number; taste?: number }): number {
   return x.juice + (x.premium ?? 0) + (x.stand ?? 0) + (x.taste ?? 0);
 }
 
-/** PLAN-181, Specialty Stand: the fruit a stall names when it builds one without naming it (a computer, or a person
+/** PLAN-182, Specialty Stand: the fruit a stall names when it builds one without naming it (a computer, or a person
  *  who did not choose): the fruit with the most ripe dice on its rack (ties: watermelon, grape, apple, mango). Not
- *  mango for a Ripening Room: that pair lost money in the research (REP-212). */
+ *  mango for a Ripening Room: that pair lost money in the research (REP-213). */
 export function specialtyPick(s: GameState, p: number): FruitId {
   const pl = s.players[p];
   const order: FruitId[] = ['watermelon', 'grape', 'apple', 'mango'];
@@ -951,7 +951,7 @@ export interface RushCard {
   /** PLAN-145 (`fruitPricing`): what the winner's Premium Display added on top (`premiumAsk` for each Fresh die sold;
    *  never from a guest). Absent when nothing. */
   premium?: number;
-  /** PLAN-181: what the winner's Specialty Stand and Taste Test added on top. Absent when nothing. */
+  /** PLAN-182: what the winner's Specialty Stand and Taste Test added on top. Absent when nothing. */
   stand?: number;
   taste?: number;
   /** Every piece on the card was filled by the winner: it keeps the card and its stars. */
@@ -967,7 +967,7 @@ export interface RushCard {
 /** PLAN-150: one stall's sale to a customer under the pooled rule. */
 export interface RushSale {
   player: number; dice: { fruit: FruitId; pos: number }[]; paid: number; juice: number; premium: number;
-  /** PLAN-181: the Specialty Stand's and Taste Test's extra (absent when nothing). */
+  /** PLAN-182: the Specialty Stand's and Taste Test's extra (absent when nothing). */
   stand?: number; taste?: number;
 }
 
@@ -1232,7 +1232,7 @@ export function shelfSize(p: Player, c?: GameConfig): number {
 export function buyLimit(p: Player, c?: GameConfig): number {
   const barrow = p.upgrades.includes('barrow');
   const base = c && diceOn(c) ? (barrow ? diceRules(c).handcartBuy : diceRules(c).buy) : barrow ? BARROW_BUY : BASE_BUY;
-  // PLAN-181: Priority's bonus line adds a die on the day it buys first.
+  // PLAN-182: Priority's bonus line adds a die on the day it buys first.
   return base + (p.trait === 'basket' ? 1 : 0) + (c && diceOn(c) ? p.extraBuy ?? 0 : 0);
 }
 
@@ -1829,7 +1829,7 @@ export function newGame(config: GameConfig): GameState {
     farmerDeck: r.shuffle(FARMER_CARDS.map((_, i) => i)),
     customerDeck: r.shuffle(customerCards(config).map((_, i) => i)),
     eventDeck: newEventDeck(config, r, false),
-    // PLAN-181: with colours the deck is the mode's own pool; without, shuffled and thinned as before (old games replay).
+    // PLAN-182: with colours the deck is the mode's own pool; without, shuffled and thinned as before (old games replay).
     favourDeck: coloursOn(config) ? r.shuffle(favourPool(config)) : r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !diceFavourOut(diceRules(config)).includes(f)),
     event: null,
     nextEvent: null,
@@ -2056,7 +2056,7 @@ function drawTomorrowsCrowd(s: GameState) {
   if (s.day < s.config.days) {
     s.nextForecast = drawCustomer(s, false, s.day + 1);
     for (let i = 0; i < walkInsOn(s, s.day + 1, null); i++) drawInto(s, s.nextQueue, s.day + 1);
-    // PLAN-181, Gossip's bonus line: the stall sees these walk-ins as they are drawn.
+    // PLAN-182, Gossip's bonus line: the stall sees these walk-ins as they are drawn.
     s.players.forEach((pl, p) => {
       if (pl.gossipAhead !== s.day) return;
       for (const c of s.nextQueue) c.seenBy = [...new Set([...(c.seenBy ?? []), p])];
@@ -2365,7 +2365,7 @@ function favourBlock(s: GameState, p: number, idx: number): string | null {
   return null;
 }
 
-/** PLAN-181: the freshest place of a fruit at the Wholesale Market that has a die (ripe first; null: none there). */
+/** PLAN-182: the freshest place of a fruit at the Wholesale Market that has a die (ripe first; null: none there). */
 function bestMarketPos(s: GameState, f: FruitId): number | null {
   const ripe = FRUIT[f].ripe.length;
   for (let i = ripe - 1; i >= 0; i--) if ((s.market[f][i] ?? 0) > 0) return i;
@@ -2373,12 +2373,12 @@ function bestMarketPos(s: GameState, f: FruitId): number | null {
   return null;
 }
 
-/** PLAN-181: Green mangoes on a rack. */
+/** PLAN-182: Green mangoes on a rack. */
 export function greenOnRack(pl: Player): number {
   return pl.stock.mango.slice(FRUIT.mango.ripe.length).reduce((a, k) => a + k, 0);
 }
 
-/** PLAN-181: is there a Green mango at the Wholesale Market? */
+/** PLAN-182: is there a Green mango at the Wholesale Market? */
 export function greenAtMarket(s: GameState): boolean {
   return s.market.mango.slice(FRUIT.mango.ripe.length).some((k) => k > 0);
 }
@@ -2396,7 +2396,7 @@ export function playFavour(state: GameState, p: number, idx: number, args: Favou
     case 'gossip':
       // Only this shop learns what tomorrow's walk-ins want; everyone sees the card was played.
       for (const c of s.queue) c.seenBy = [...new Set([...(c.seenBy ?? []), p])];
-      // PLAN-181, bonus line: tomorrow morning it also sees the walk-ins drawn for the day after.
+      // PLAN-182, bonus line: tomorrow morning it also sees the walk-ins drawn for the day after.
       if (favourBonus(s.config, pl, 'gossip')) pl.gossipAhead = s.day + 1;
       break;
     case 'freeFruit': {
@@ -2405,7 +2405,7 @@ export function playFavour(state: GameState, p: number, idx: number, args: Favou
       if (count(pl.stock) >= shelfSize(pl, s.config)) throw new RuleError('Your shelf is full');
       s.market[fruit][pos]--;
       takeToShelf(pl, fruit, shelfPos(pl, fruit, pos));
-      // PLAN-181, bonus line: a second die of the same fruit (the same place, or else the freshest there is).
+      // PLAN-182, bonus line: a second die of the same fruit (the same place, or else the freshest there is).
       if (favourBonus(s.config, pl, 'freeFruit') && count(pl.stock) < shelfSize(pl, s.config)) {
         const at = (s.market[fruit][pos] ?? 0) > 0 ? pos : bestMarketPos(s, fruit);
         if (at !== null) {
@@ -2420,7 +2420,7 @@ export function playFavour(state: GameState, p: number, idx: number, args: Favou
       break;
     case 'ripe': {
       const L = FRUIT.mango.ripe.length;
-      // PLAN-181, bonus line: first a Green mango from the market, free (not one of the day's buys).
+      // PLAN-182, bonus line: first a Green mango from the market, free (not one of the day's buys).
       if (favourBonus(s.config, pl, 'ripe') && count(pl.stock) < shelfSize(pl, s.config)) {
         for (let q = s.market.mango.length - 1; q >= L; q--) {
           if (s.market.mango[q] <= 0) continue;
@@ -2451,7 +2451,7 @@ export function playFavour(state: GameState, p: number, idx: number, args: Favou
       break;
     }
     case 'fridge':
-      // PLAN-181, bonus line: tonight none of the stall's dice drop.
+      // PLAN-182, bonus line: tonight none of the stall's dice drop.
       if (favourBonus(s.config, pl, 'fridge')) pl.fridgeNight = s.day;
       // Today's purchases move with the shelf, so what rivals saw bought still matches where the pieces are.
       for (const f of FRUITS) for (const t of [pl.stock[f], pl.boughtFruit?.[f]]) {
@@ -3061,7 +3061,7 @@ export interface PricedOffer {
   ask: number;
   /** What a Premium Display adds for the stall if it wins (not part of the total the customer compares). */
   premium: number;
-  /** PLAN-181: what the Specialty Stand and Taste Test add if these dice sell (absent when nothing). */
+  /** PLAN-182: what the Specialty Stand and Taste Test add if these dice sell (absent when nothing). */
   bonus?: number;
   /** The eligible dice fill every piece on the card. */
   complete: boolean;
@@ -3087,7 +3087,7 @@ export function offerAt(s: GameState, p: number, customerId: number, prices: Fru
     if (rules.ceiling === 'out' && unit > top) { offer.out.push(die); continue; }
     offer.dice.push(die);
     offer.ask += Math.min(unit, top);
-    // PLAN-149 (`premiumFirst`): the display pays for the first Fresh die of the offer only (PLAN-181: every one with
+    // PLAN-149 (`premiumFirst`): the display pays for the first Fresh die of the offer only (PLAN-182: every one with
     // a Cold Room).
     if (stageAt(x.fruit, x.pos) === 'fresh' && !(displayFirstOnly(s.config, pl) && offer.premium > 0)) offer.premium += display;
   }
@@ -3416,7 +3416,7 @@ function settlePooled(
     const fresh = got.filter((d) => stageAt(d.fruit, d.pos) === 'fresh').length;
     const display = !c.guest && pl.upgrades.includes('premium') ? rules.premiumAsk : 0;
     const premium = display * (displayFirstOnly(s.config, pl) ? Math.min(1, fresh) : fresh);
-    // PLAN-181: the Specialty Stand's and Taste Test's extra.
+    // PLAN-182: the Specialty Stand's and Taste Test's extra.
     const stand = standTip(s.config, pl, got);
     const taste = tasteTip(s, pl, c, got);
     for (const d of got) {
@@ -3932,7 +3932,7 @@ function settlePriority(s: GameState): number[] {
   const first = earliest(s, played);
   s.priorityNext = first;
   const winner = s.players[first];
-  // PLAN-181, bonus line: one more die tomorrow.
+  // PLAN-182, bonus line: one more die tomorrow.
   if (favourBonus(s.config, winner, 'priority')) winner.extraBuy = 1;
   winner.stats.played = [...new Set([...(winner.stats.played ?? []), 'priority' as const])];
   const back = played.filter((p) => p !== first);
@@ -3984,7 +3984,7 @@ export function buyUpgrade(state: GameState, p: number, u: UpgradeId, fruit?: Fr
     const t = pl.stock[f], ripe = FRUIT[f].ripe.length;
     for (let i = ripe + 1; i < t.length; i++) { t[ripe] += t[i]; t[i] = 0; }
   }
-  // PLAN-181, Specialty Stand: the fruit named (the suggested one when none is).
+  // PLAN-182, Specialty Stand: the fruit named (the suggested one when none is).
   if (u === 'specialty') pl.specialty = fruit ?? specialtyPick(s, p);
   pl.upgradeOffer = []; // one upgrade after each Market Day
   s.log.push(`${pl.name} built an upgrade: ${UPGRADES[u].title}${u === 'specialty' ? ` (${FRUIT[pl.specialty!].name})` : ''}`);
@@ -4053,7 +4053,7 @@ export function endEvening(state: GameState, p: number): GameState {
 }
 
 function nightfall(s: GameState): GameState {
-  // PLAN-181: a Priority bonus die is for the one day after the card is used.
+  // PLAN-182: a Priority bonus die is for the one day after the card is used.
   for (const pl of s.players) delete pl.extraBuy;
   const back = settlePriority(s);
   delete s.eveningDone;
@@ -4100,7 +4100,7 @@ function ageShelf(s: GameState, pl: Player, stock: Stock): Record<FruitId, numbe
   const sitOut = nightKept(s, pl, stock);
   for (const f of FRUITS) {
     if (pl.trait === 'keeper' && pl.shade === f && cap <= 0) { out[f] = 0; continue; }
-    // PLAN-179: up to `cap` ripe dice of the shaded fruit, the oldest first, sit the night out; PLAN-181: so do the
+    // PLAN-179: up to `cap` ripe dice of the shaded fruit, the oldest first, sit the night out; PLAN-182: so do the
     // Cold Room's and (Fridge's bonus line) every ripe die. The rest age and greens ripen.
     const kept = sitOut[f];
     kept.forEach((k, i) => { stock[f][i] -= k; });
@@ -4110,7 +4110,7 @@ function ageShelf(s: GameState, pl: Player, stock: Stock): Record<FruitId, numbe
   return out;
 }
 
-/** The dice of each fruit that sit tonight out on this shelf, by position: a Shade Cloth's (PLAN-179), then (PLAN-181)
+/** The dice of each fruit that sit tonight out on this shelf, by position: a Shade Cloth's (PLAN-179), then (PLAN-182)
  *  a Cold Room's `coldCap` dice showing 3 (COLD_ORDER) among the rest; on a night of Fridge's bonus line, every ripe
  *  die. */
 function nightKept(s: GameState, pl: Player, stock: Stock): Record<FruitId, number[]> {
@@ -4150,7 +4150,7 @@ export function shaded(track: number[], f: FruitId, cap: number): number[] {
   return kept;
 }
 
-/** Of the pieces leaving a shelf tonight, a Juice Bar juices up to JUICE_CAP (PLAN-181: `juiceCartCap` with a Handcart
+/** Of the pieces leaving a shelf tonight, a Juice Bar juices up to JUICE_CAP (PLAN-182: `juiceCartCap` with a Handcart
  *  beside it); the rest spoil. */
 function splitNight(c: GameConfig, pl: Player, leaving: number): NightOutlook {
   const cap = payoffOn(c, pl, 'bulk') ? diceRules(c).juiceCartCap : JUICE_CAP;

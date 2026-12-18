@@ -908,7 +908,7 @@ describe('H. rulings', () => {
     for (const n of [2, 3, 4, 5, 6]) {
       const deck = favourDeckFor(n);
       expect(deck).toHaveLength(12);
-      // the standard game's six kinds (PLAN-181: Taste Test and Ripe and Ready are the Dice Market's only)
+      // the standard game's six kinds (PLAN-182: Taste Test and Ripe and Ready are the Dice Market's only)
       for (const id of ['gossip', 'freeFruit', 'priority', 'scout', 'favouredTrade', 'fridge']) expect(deck.filter((x) => x === id)).toHaveLength(2);
       const s = newGame(humans(n));
       expect(s.favourDeck.length + s.players.flatMap((p) => p.favours).length).toBe(12);

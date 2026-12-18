@@ -384,7 +384,7 @@ const WORDS = ['none', 'one', 'two', 'three', 'four', 'five'];
 const inWords = (n: number) => WORDS[n] ?? String(n);
 
 /** The offers tonight, in the order they are laid out, the cheapest first: every upgrade the stall has not built
- *  (none when it is full). PLAN-181: with colours, by colour (Fresh, Bulk, Specialist; the two of a colour side by
+ *  (none when it is full). PLAN-182: with colours, by colour (Fresh, Bulk, Specialist; the two of a colour side by
  *  side, as the game lists them). */
 export function offersTonight(s: GameState, p: number): UpgradeId[] {
   const pl = s.players[p];
@@ -394,7 +394,7 @@ export function offersTonight(s: GameState, p: number): UpgradeId[] {
   return [...offers].sort((a, b) => upgradePrice(a) - upgradePrice(b));
 }
 
-/** PLAN-181: what an offer's foot says of its colour: "Fresh", or "Fresh · pairs with yours" when the stall owns the
+/** PLAN-182: what an offer's foot says of its colour: "Fresh", or "Fresh · pairs with yours" when the stall owns the
  *  other upgrade of that colour (its payoff line, and the favour cards' bonus lines it already has). */
 export function colourFoot(s: GameState, p: number, u: UpgradeId): string | null {
   const c = upgradeColour(u);
@@ -402,10 +402,10 @@ export function colourFoot(s: GameState, p: number, u: UpgradeId): string | null
   return pairsWithYours(s, p, u) ? `${colourName(c)} · pairs with yours` : colourName(c);
 }
 
-/** PLAN-181: does stall `p` own the other upgrade of `u`'s colour (so building `u` completes a pair)? */
+/** PLAN-182: does stall `p` own the other upgrade of `u`'s colour (so building `u` completes a pair)? */
 const pairsWithYours = (s: GameState, p: number, u: UpgradeId): boolean => s.players[p].upgrades.some((x) => x !== u && UPGRADE_COLOUR[x] === UPGRADE_COLOUR[u]);
 
-/** PLAN-181: the offer's colour as a short tag, for the compact evening sheet where the foot is hidden: "Fresh", or
+/** PLAN-182: the offer's colour as a short tag, for the compact evening sheet where the foot is hidden: "Fresh", or
  *  "✓ Fresh" when it pairs with an upgrade the stall owns. */
 export function colourTag(s: GameState, p: number, u: UpgradeId): string | null {
   const c = upgradeColour(u);
@@ -413,7 +413,7 @@ export function colourTag(s: GameState, p: number, u: UpgradeId): string | null 
   return pairsWithYours(s, p, u) ? `✓ ${colourName(c)}` : colourName(c);
 }
 
-/** PLAN-155: under the Dice Market's grid of offers (all in sight): only the room a stall has. PLAN-181: and what the
+/** PLAN-155: under the Dice Market's grid of offers (all in sight): only the room a stall has. PLAN-182: and what the
  *  tick on a colour tag means, when an offer has one. */
 export const roomHint = (pairs = false): string => `A stall has room for ${inWords(MAX_UPGRADES)}. Tap a card to choose it.${pairs ? ' ✓ pairs with an upgrade you own.' : ''}`;
 
@@ -429,9 +429,9 @@ export function swipeHint(offers: UpgradeId[]): string {
  * the evening's main button then builds it. `why`: the reason it cannot be built now (it is then greyed and says so).
  */
 function UpgradePick({ id, chosen, why, foot, tag, onPick, onOpen }: { id: UpgradeId; chosen: boolean; why: string | null; onPick?: () => void;
-  /** PLAN-181: the offer's colour, said at its foot when it can be built (colourFoot). */
+  /** PLAN-182: the offer's colour, said at its foot when it can be built (colourFoot). */
   foot?: string | null;
-  /** PLAN-181: the offer's colour as a short tag before its text, shown when the sheet is compact (colourTag). */
+  /** PLAN-182: the offer's colour as a short tag before its text, shown when the sheet is compact (colourTag). */
   tag?: string | null;
   /** Opens the whole card. An offer that cannot be built is never chosen, but a tap still opens it to be read (PLAN-090). */
   onOpen?: () => void }) {
@@ -486,7 +486,7 @@ export function EveningTomorrow({ s, p }: { s: GameState; p: number }) {
  */
 export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPick, onOpen, fruit = null, onFruit }: {
   s: GameState; p: number; onUpgrade?: (u: UpgradeId, fruit?: FruitId) => void; onCard: (i: number) => void;
-  /** PLAN-181: the fruit named for a chosen Specialty Stand (null: the suggested one, `specialtyPick`). */
+  /** PLAN-182: the fruit named for a chosen Specialty Stand (null: the suggested one, `specialtyPick`). */
   fruit?: FruitId | null; onFruit?: (f: FruitId) => void;
   /** Opens an offer's whole card (one that cannot be built now). */
   onOpen?: (u: UpgradeId) => void;
@@ -543,7 +543,7 @@ export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPic
   );
 }
 
-/** PLAN-181, the Specialty Stand: name its fruit before building it. Until you choose, the suggested fruit (the one
+/** PLAN-182, the Specialty Stand: name its fruit before building it. Until you choose, the suggested fruit (the one
  *  you hold most ripe dice of; engine specialtyPick) is named. */
 function SpecialtyPick({ s, p, fruit, onFruit }: { s: GameState; p: number; fruit: FruitId | null; onFruit: (f: FruitId) => void }) {
   const chosen = fruit ?? specialtyPick(s, p);
@@ -665,7 +665,7 @@ export function EveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onDone 
 }) {
   const key = `${s.config.seed}:${s.day}:${p}`;
   const [pick, setPick] = useState<UpgradeId | null>(() => (kept?.key === key ? kept.pick : null));
-  // PLAN-181: the Specialty Stand's fruit, once named (null: the suggested one).
+  // PLAN-182: the Specialty Stand's fruit, once named (null: the suggested one).
   const [fruit, setFruit] = useState<FruitId | null>(null);
   const root = useRef<HTMLDivElement>(null);
   // Only an offer that can be built now stays chosen (the cash or the offers may have changed).

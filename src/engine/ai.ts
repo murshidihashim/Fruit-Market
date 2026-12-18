@@ -786,7 +786,7 @@ export const DICE_AI = {
   /** ... and the cash a stall keeps for tomorrow's buying when it builds (the table was measured for stalls that
    *  kept at least this much; with less in hand the same builds lost stars). */
   upgradeKeep: 6,
-  /** PLAN-181, upgrades in colours: whether rivals' builds of the same upgrade lower the worth of the second upgrade of
+  /** PLAN-182, upgrades in colours: whether rivals' builds of the same upgrade lower the worth of the second upgrade of
    *  a colour too (off: the pair is bought for its own payoff and bonus lines). */
   pairCrowd: false,
   /** PLAN-149, standing orders. While it weighs a bid: each stall ahead of it in today's buying order is taken to
@@ -1907,7 +1907,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
     }
     const keep = sold > rivalMost + 0.25 ? 1 : sold >= rivalMost - 0.25 ? 0.5 : 0;
     const tip = pl.trait === 'favourite' ? rules.tipJar * dollar : 0;
-    // PLAN-181: the Specialty Stand and Taste Test pay on the dice that sell.
+    // PLAN-182: the Specialty Stand and Taste Test pay on the dice that sell.
     const bonus = o.bonus && sold > 0 ? o.bonus * dollar * Math.min(1, sold / o.dice.length) : 0;
     return pays + (filled && sold > 0 ? keep * (vpW * diceGain(v, c.vp) + tip) : 0) + (o.premium && sold > 0 ? o.premium * dollar * Math.min(1, sold) : 0) + bonus;
   };
@@ -1985,10 +1985,10 @@ export const DICE_UPGRADE_STARS_AT: Record<2 | 4 | 6, Record<'juicebar' | 'barro
 };
 
 /**
- * PLAN-181: the same for a Dice Market with the upgrades in colours (`colours`), measured afresh for the six upgrades
+ * PLAN-182: the same for a Dice Market with the upgrades in colours (`colours`), measured afresh for the six upgrades
  * of that rule: what one upgrade built on the evening of Day 1 of a 7-day game added to a computer stall's cash by the
  * end, before its cost, divided by $10 (the rule's dollars a star), with no rival building, 400 seeds a table size
- * at Normal (docs/workflow/reports/REP-212.md). A build later in the game is worth the share of the selling days
+ * at Normal (docs/workflow/reports/REP-213.md). A build later in the game is worth the share of the selling days
  * left (`DICE_AI.colourDays`).
  */
 export const DICE_COLOUR_STARS_AT: Record<2 | 4 | 6, Record<DiceUpgradeId, number>> = {
@@ -1997,7 +1997,7 @@ export const DICE_COLOUR_STARS_AT: Record<2 | 4 | 6, Record<DiceUpgradeId, numbe
   6: { coldroom: 0.68, premium: 1.02, barrow: 1.05, juicebar: 0.88, ripening: 0.65, specialty: 0.73 },
 };
 
-/** PLAN-181: what a second upgrade is worth beside the first, as a share of the table: of the same colour (the pair
+/** PLAN-182: what a second upgrade is worth beside the first, as a share of the table: of the same colour (the pair
  *  turns its payoff line on and lights its favour cards' bonus lines, measured: a Fresh pair is worth its two parts,
  *  a Bulk pair about three quarters, a Specialist pair half), or of another colour (the stall's dice and cash are
  *  already spread over one plan). */
@@ -2005,7 +2005,7 @@ export const DICE_PAIR: Record<Colour, number> & { other: number } = { fresh: 1,
 
 /** The table above for a table of `stalls` (3 and 5 stalls: midway between their neighbours), with the Premium
  *  Display this game plays (`first`: it pays for the first Fresh die of a customer only); `colours`: the six
- *  upgrades of PLAN-181 (`DICE_COLOUR_STARS_AT`). Without colours the Cold Room and the Specialty Stand are not sold. */
+ *  upgrades of PLAN-182 (`DICE_COLOUR_STARS_AT`). Without colours the Cold Room and the Specialty Stand are not sold. */
 export function diceUpgradeStars(stalls: number, first = true, colours = false): Record<DiceUpgradeId, number> {
   const pick = <T,>(t: Record<2 | 4 | 6, T>, n: number): T => t[n <= 2 ? 2 : n >= 6 ? 6 : 4];
   const lo = stalls % 2 ? stalls - 1 : stalls, hi = stalls % 2 ? stalls + 1 : stalls;
@@ -2039,7 +2039,7 @@ export function diceUpgradeWorth(v: GameState, p: number, u: UpgradeId): number 
   const stars = diceUpgradeStars(v.players.length, diceRules(v.config).premiumFirst, colours)[u];
   const crowd = 1 + (DICE_AI.upgradeCrowd * same) / Math.max(1, v.players.length - 1);
   if (!colours) return (stars * Math.min(1, left / DICE_AI.upgradeDays)) / crowd - cost;
-  // PLAN-181: in proportion to the selling days left after a Day 1 build, and as the second of a pair or beside
+  // PLAN-182: in proportion to the selling days left after a Day 1 build, and as the second of a pair or beside
   // another colour (`DICE_PAIR`).
   const own = v.players[p].upgrades;
   const colour = UPGRADE_COLOUR[u];
@@ -2129,7 +2129,7 @@ function diceScout(s: GameState, p: number): number | null {
 
 /** A favour card a Dice Market computer plays in its buying turn (null: none): Free Fruit for the die it would buy
  *  next (else the dearest die it could use later), a Fridge when it holds old dice, Scout when a look at one of
- *  today's face-down walk-ins is likely to change what it buys (`diceScout`). PLAN-181: Taste Test when it holds
+ *  today's face-down walk-ins is likely to change what it buys (`diceScout`). PLAN-182: Taste Test when it holds
  *  two Fresh dice or more (one on the last day), and Ripe and Ready on its Green mangoes (or a free one with the
  *  bonus line), both once it has bought what it means to. Planned on its public view. */
 function diceFavour(s: GameState, p: number): GameState | null {

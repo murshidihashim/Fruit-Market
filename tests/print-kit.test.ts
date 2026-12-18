@@ -27,7 +27,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const shows = (html: string, text: string) => html.includes(esc(text));
 const count = <T>(xs: T[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>());
 const FAV = [...new Set(FAVOUR_DECK)];
-const UPS: UpgradeId[] = STANDARD_UPGRADES; // the tabletop kit is the standard game's (PLAN-181)
+const UPS: UpgradeId[] = STANDARD_UPGRADES; // the tabletop kit is the standard game's (PLAN-182)
 const SIZES = Array.from({ length: MAX_STALLS - MIN_STALLS + 1 }, (_, i) => (MIN_STALLS + i) as Stalls);
 /** The slots of a sheet page in reading order: the card in each, or null for an empty slot. */
 const slots = (page: string) => [...page.matchAll(/<div class="pk-slot(?: is-empty)?"(?: data-card="([^"]*)" data-side="(front|back)")?>/g)].map((m) => (m[1] ? { card: m[1], side: m[2] } : null));

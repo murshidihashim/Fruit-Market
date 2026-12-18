@@ -108,7 +108,7 @@ describe('open bidding for a standing order', () => {
 
 describe('upgrades after a Market Day', () => {
   it('every upgrade a stall has not built is on offer (five to start with)', () => {
-    expect(STANDARD_UPGRADES).toHaveLength(5); // PLAN-181: the Dice Market's two more are not in the standard game
+    expect(STANDARD_UPGRADES).toHaveLength(5); // PLAN-182: the Dice Market's two more are not in the standard game
     const g = newGame({ players: RIVALS.slice(0, 3).map((r) => ({ name: r.name, kind: 'ai' as const, level: 'normal' as const, avatar: r.avatar })), days: 10, unripe: true, upgrades: true, events: false, seed: 9 });
     let s = g;
     s = playTo(s, 3, 'evening'); // the evening of the first Market Day

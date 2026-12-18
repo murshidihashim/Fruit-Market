@@ -139,7 +139,7 @@ export function Customers() {
 
 // ---------- 5 favour ----------
 
-// The standard game's six kinds (PLAN-181: Taste Test and Ripe and Ready are the Dice Market's only).
+// The standard game's six kinds (PLAN-182: Taste Test and Ripe and Ready are the Dice Market's only).
 const FAVOUR_IDS = [...new Set(FAVOUR_DECK)] as FavourId[];
 
 export function Favours() {
@@ -189,7 +189,7 @@ export function LorryEvent() {
 const ORDER = ORDER_CARDS[0];
 const ORDER_N = orderQty(3);
 const BID = 7;
-// The standard game's five (PLAN-181: the Cold Room and the Specialty Stand are the Dice Market's only).
+// The standard game's five (PLAN-182: the Cold Room and the Specialty Stand are the Dice Market's only).
 const UPGRADE_IDS = STANDARD_UPGRADES;
 
 function UpgradeTile({ id }: { id: UpgradeId }) {

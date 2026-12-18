@@ -180,7 +180,7 @@ export const FAVOUR_BAND: Record<FavourDef['when'], string> = { ...FAVOUR_WHEN, 
  * played. `ready`: it can be played at this step, so the card says "Play" at its foot.
  */
 export function FavourMini({ id, ready, bonus: on, onOpen, act = 'Play' }: { id: FavourId; ready?: boolean; onOpen: () => void; act?: string;
-  /** PLAN-181: the holder owns an upgrade of the card's colour, so its bonus line counts. */
+  /** PLAN-182: the holder owns an upgrade of the card's colour, so its bonus line counts. */
   bonus?: boolean }) {
   const d = FAVOURS[id];
   const bonus = favourBonusLine(id);

@@ -58,7 +58,7 @@ describe('card picture files (PLAN-083)', () => {
     const missing = used.filter(([, url]) => !url || !existsSync(file(url))).map(([what]) => what);
     expect(missing).toEqual([]);
     // 48 customers (36 + the Dice Market's 12), 10 guests, 40 events and Calm Day, 8 scenes and 8 faces, 8 clients, 8 favours
-    // and 7 upgrades (PLAN-181: the Dice Market's Taste Test, Ripe and Ready, Cold Room and Specialty Stand), 6 tiles
+    // and 7 upgrades (PLAN-182: the Dice Market's Taste Test, Ripe and Ready, Cold Room and Specialty Stand), 6 tiles
     expect(used).toHaveLength(48 + 10 + 40 + 1 + 16 + 8 + 8 + 7 + 6);
     expect(file(customerArt('John'))).toBe('public/art-ticket/customers/john.webp');
     expect(file(customerArt('Pie Factory'))).toBe('public/art-ticket/orders/pie-factory.svg');
@@ -79,7 +79,7 @@ describe('card picture files (PLAN-083)', () => {
   });
 
   it('the Illustrated Edition paintings are webp; standing orders, upgrades, Favoured Trade and deck backs stay SVG (PLAN-180)', () => {
-    // PLAN-181: Taste Test and Ripe and Ready are drawn too, until they have paintings of their own
+    // PLAN-182: Taste Test and Ripe and Ready are drawn too, until they have paintings of their own
     const drawn = (what: string) => /^(standing-order client|upgrade|back tile) /.test(what) || ['favour favouredTrade', 'favour taste', 'favour ripe'].includes(what);
     for (const [what, url] of used) expect(url, what).toMatch(drawn(what) ? /\.svg$/ : /\.webp$/);
   });

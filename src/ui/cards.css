@@ -509,14 +509,14 @@
 .fav-nm { margin: 7px 7px 0; font: 400 0.875rem/1 var(--f-display); text-transform: uppercase; }
 .fav-when { margin-top: 6px; padding: 4px 7px; background: var(--x-mustard); font: 800 0.6875rem/1.2 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
 .fav-tx { margin: 6px 7px 7px; font: 600 0.6875rem/1.3 var(--f-label); }
-/* PLAN-181: the Dice Market's three colours of upgrades and favour cards (palette colours: the grape, watermelon and
+/* PLAN-182: the Dice Market's three colours of upgrades and favour cards (palette colours: the grape, watermelon and
    favour-card blues and greens), on an offer's foot, a card's bonus line and a favour card's bonus in hand */
 :root { --x-fresh: var(--c-3558a2); --x-bulk: var(--c-0e9a58); --x-special: var(--c-763b96); }
 .col-fresh { --col: var(--x-fresh); --col-ink: var(--x-paper); }
 .col-bulk { --col: var(--x-bulk); --col-ink: var(--x-paper); }
 .col-special { --col: var(--x-special); --col-ink: var(--x-paper); }
 .uo:is(.col-fresh, .col-bulk, .col-special):not([aria-disabled]) .uo-ft { background: var(--col); color: var(--col-ink); }
-/* PLAN-181: the colour tag before an offer's text; shown only on the compact evening sheet (sheets.css), where the foot is hidden */
+/* PLAN-182: the colour tag before an offer's text; shown only on the compact evening sheet (sheets.css), where the foot is hidden */
 .uo-col { display: none; }
 .fav-bonus { margin: 0 7px 7px; padding: 3px 6px; background: var(--col, var(--x-ink)); color: var(--col-ink, var(--x-paper)); font: 700 0.6875rem/1.3 var(--f-label); }
 .cd-bonus { flex: none; margin-top: calc(var(--u) * 2); padding: calc(var(--u) * 4) calc(var(--u) * 6); border-left: calc(var(--u) * 4) solid var(--col, var(--x-ink)); background: rgb(0 0 0 / 0.06); }

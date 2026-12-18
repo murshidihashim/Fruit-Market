@@ -1,4 +1,4 @@
-// PLAN-181, Dice Market only: upgrades and favour cards in three colours (REP-212).
+// PLAN-182, Dice Market only: upgrades and favour cards in three colours (REP-213).
 // - Six upgrades, two of each colour: Fresh (Cold Room $4, Premium Display $5), Bulk (Handcart $6, Juice Bar $5) and
 //   Specialist (Ripening Room $4, Specialty Stand $5). A stall still has room for two, one an evening.
 // - Payoff lines: a Premium Display beside a Cold Room pays on every Fresh die; a Juice Bar beside a Handcart juices up
@@ -6,7 +6,7 @@
 // - Favour deck of 12, two of each of six kinds: Scout retired, Taste Test and Ripe and Ready in. Each card has a bonus
 //   line that counts while its player owns an upgrade of the card's colour.
 // - Computers value a second upgrade of the colour they already own.
-// The standard game is not touched. DICE_BEFORE_181 gives back release 1.59 (the old-rules replays in the other Dice
+// The standard game is not touched. DICE_BEFORE_182 gives back release 1.59 (the old-rules replays in the other Dice
 // test files carry it).
 import { describe, expect, it } from 'vitest';
 import { h } from 'preact';
@@ -16,7 +16,7 @@ import {
   type FavourId, type FruitId, type Pref, type UpgradeId,
 } from '../src/engine/data';
 import {
-  CHARMER_KEEPS, DICE_BEFORE_181, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, buyLimit, canPlayFavour, canUpgrade,
+  CHARMER_KEEPS, DICE_BEFORE_182, DICE_RULES, DICE_VERSION, activePlayer, applyAction, beginBuying, buyLimit, canPlayFavour, canUpgrade,
   cardVp, coloursOn, customerCards, diceRules, emptyStock, endBuyTurn, endEvening, eveningOpen, favourBonus, favourPool, finishReveal,
   leavingTonight, newGame, nightOutlook, passOffer, payoffOn, placeDie, playFavour, specialtyPick, submitPrices, upgradeCost,
   upgradeInGame, upgradesInGame, type Customer, type GameConfig, type GameState, type RushSale,
@@ -31,7 +31,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: 'normal' as const, avatar: 'a' })),
   days: 7, unripe: true, upgrades: true, events: true, marketDays: false, core: false, street: false, pulse: false, seed, dice: true, ...over,
 });
-const OLD: Partial<GameConfig> = { diceRules: DICE_BEFORE_181 };
+const OLD: Partial<GameConfig> = { diceRules: DICE_BEFORE_182 };
 type Dice = Partial<Record<FruitId, number[]>>;
 function setRack(s: GameState, p: number, dice: Dice) {
   const stock = emptyStock(true);
@@ -106,8 +106,8 @@ function buying(card: FavourId, dice: Dice, ups: UpgradeId[] = [], over: Partial
   return { s, p };
 }
 
-describe('PLAN-181: the settings and the version numbers', () => {
-  it('colours on, Scout out, the new numbers; DICE_BEFORE_181 gives back release 1.59', () => {
+describe('PLAN-182: the settings and the version numbers', () => {
+  it('colours on, Scout out, the new numbers; DICE_BEFORE_182 gives back release 1.59', () => {
     expect(DICE_RULES).toMatchObject({ colours: true, scout: false, coldCap: 2, specialtyTip: 1, juiceCost: 5, juiceCartCap: 4 });
     expect(diceRules(config(3, 1, OLD))).toEqual({ ...DICE_RULES, colours: false, scout: true, juiceCost: 6 });
     expect(coloursOn(config(3, 1))).toBe(true);
@@ -122,7 +122,7 @@ describe('PLAN-181: the settings and the version numbers', () => {
   });
 });
 
-describe('PLAN-181: the upgrades on sale', () => {
+describe('PLAN-182: the upgrades on sale', () => {
   it('six in three colours in a Dice Market, the starter first; four without colours; the standard five elsewhere', () => {
     expect(upgradesInGame(config(4, 1))).toEqual(['coldroom', 'premium', 'barrow', 'juicebar', 'ripening', 'specialty']);
     expect(upgradesInGame(config(4, 1)).map((u) => UPGRADE_COLOUR[u])).toEqual(['fresh', 'fresh', 'bulk', 'bulk', 'special', 'special']);
@@ -153,7 +153,7 @@ describe('PLAN-181: the upgrades on sale', () => {
   });
 });
 
-describe('PLAN-181: Cold Room keeps two dice showing 3 a night', () => {
+describe('PLAN-182: Cold Room keeps two dice showing 3 a night', () => {
   it('three Fresh watermelons: two stay at 3, one drops', () => {
     expect(rack(night(evening({ watermelon: [3, 3, 3] }, ['coldroom'])), 0, 'watermelon')).toEqual([2, 3, 3]);
     expect(rack(night(evening({ watermelon: [3, 3, 3] })), 0, 'watermelon')).toEqual([2, 2, 2]);
@@ -182,7 +182,7 @@ describe('PLAN-181: Cold Room keeps two dice showing 3 a night', () => {
   });
 });
 
-describe('PLAN-181: what a sale pays on top', () => {
+describe('PLAN-182: what a sale pays on top', () => {
   const everyday = oneFruitCard(config(3, 3), 2, 'everyday');
   const bargain = oneFruitCard(config(3, 3), 2, 'bargain');
   const two = (f: FruitId): [FruitId, number][] => [[f, 3], [f, 3]];
@@ -227,7 +227,7 @@ describe('PLAN-181: what a sale pays on top', () => {
   });
 });
 
-describe('PLAN-181: Juice Bar beside a Handcart juices up to 4 a night', () => {
+describe('PLAN-182: Juice Bar beside a Handcart juices up to 4 a night', () => {
   it('five Soft dice: 4 juiced with a Handcart, 2 without', () => {
     const both = evening({ watermelon: [1, 1, 1, 1, 1] }, ['juicebar', 'barrow']);
     expect(nightOutlook(both, 0)).toEqual({ spoil: 1, juice: DICE_RULES.juiceCartCap });
@@ -239,7 +239,7 @@ describe('PLAN-181: Juice Bar beside a Handcart juices up to 4 a night', () => {
   });
 });
 
-describe('PLAN-181: the Specialty Stand names its fruit', () => {
+describe('PLAN-182: the Specialty Stand names its fruit', () => {
   it('a person names it; the card says it; the cost is paid', () => {
     const s = applyAction(evening({}), 0, { kind: 'upgrade', upgrade: 'specialty', fruit: 'grape' });
     expect(s.players[0].upgrades).toEqual(['specialty']);
@@ -264,7 +264,7 @@ describe('PLAN-181: the Specialty Stand names its fruit', () => {
   });
 });
 
-describe('PLAN-181: the favour deck', () => {
+describe('PLAN-182: the favour deck', () => {
   it('12 cards, two of each of six kinds, at every table; the old deck without colours', () => {
     for (const n of [2, 3, 4, 5, 6]) {
       const want = ['freeFruit', 'freeFruit', 'fridge', 'fridge', 'gossip', 'gossip', 'priority', 'priority', 'ripe', 'ripe', 'taste', 'taste'];
@@ -294,7 +294,7 @@ describe('PLAN-181: the favour deck', () => {
   });
 });
 
-describe('PLAN-181: the favour cards and their bonus lines', () => {
+describe('PLAN-182: the favour cards and their bonus lines', () => {
   it('Taste Test is played on a buying turn, once a day', () => {
     const { s, p } = buying('taste', {});
     const t = playFavour(s, p, 0);
@@ -383,7 +383,7 @@ describe('PLAN-181: the favour cards and their bonus lines', () => {
   });
 });
 
-describe('PLAN-181: whole computer games', () => {
+describe('PLAN-182: whole computer games', () => {
   /** Plays a computer game to the end; returns its final state. */
   const play = (c: GameConfig): GameState => {
     let s = newGame(c);
@@ -424,7 +424,7 @@ describe('PLAN-181: whole computer games', () => {
   });
 });
 
-describe('PLAN-181: the cards and the evening sheet say what they do', () => {
+describe('PLAN-182: the cards and the evening sheet say what they do', () => {
   it('the upgrades: the payoff lines and the two new cards, in a Dice Market only', () => {
     setDiceMode(true);
     try {

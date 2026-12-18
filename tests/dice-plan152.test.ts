@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
 import { FRUITS, prefOf, type FruitId } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_181,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182,
   DICE_BEFORE_152, DICE_BEFORE_153, DICE_RULES, DICE_VERSION, activePlayer, beginBuying, cardVp, customerCards, diceRules, emptyStock, endBuyTurn, finishReveal,
   newGame, passOffer, placeDie, submitPrices, vpOf,
   type Customer, type GameConfig, type GameState, type RushCard,
@@ -19,7 +19,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_181, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...over.diceRules },
 });
 type Dice = Partial<Record<FruitId, number[]>>;
 function setRack(s: GameState, p: number, dice: Dice) {
@@ -74,8 +74,8 @@ const sales = (card: RushCard) => card.sales!.map((x) => [x.player, x.dice.map((
 describe('PLAN-152: the setting', () => {
   it('is on by default, and DICE_BEFORE_152 turns it back (the rules version stays 21, raised by PLAN-171 only: the mode is not online)', () => {
     expect(DICE_RULES.pooledOrder).toBe('price');
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_152 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_181, pooledOrder: 'fresh' });
-    expect(DICE_VERSION).toBe(17); // PLAN-153, PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175, PLAN-179 and PLAN-181 raised it from 8
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_152 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, pooledOrder: 'fresh' });
+    expect(DICE_VERSION).toBe(17); // PLAN-153, PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175, PLAN-179 and PLAN-182 raised it from 8
     expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
   });
 });

@@ -525,7 +525,7 @@ export const HOLD_NOTE = `Hold ${FAVOUR_HAND_LIMIT} (Charmer ${FAVOUR_HAND_LIMIT
  *  hand; without it the footer gives both limits, as on the printed card (S15). */
 export function FavourCard({ id, hold, eager, class: cls }: { id: FavourId; hold?: number; eager?: boolean; class?: string }) {
   const d = FAVOURS[id];
-  // PLAN-181: in a Dice Market with colours the card has a colour, and a bonus line for a stall with an upgrade of it.
+  // PLAN-182: in a Dice Market with colours the card has a colour, and a bonus line for a stall with an upgrade of it.
   const colour = favourColour(id);
   const bonus = favourBonusLine(id);
   return (
@@ -550,7 +550,7 @@ export const UPGRADE_FIGURE: Record<UpgradeId, { big: string; small: string }> =
   premium: { big: '+$1', small: 'On a Fresh piece' },
   ripening: { big: '1 night', small: 'Green mangoes ripen' },
   orderbook: { big: `+$${ORDER_BOOK_BONUS}`, small: 'Each piece you deliver' },
-  // PLAN-181: Dice Market only (diceWords upgradeFigure gives their words there).
+  // PLAN-182: Dice Market only (diceWords upgradeFigure gives their words there).
   coldroom: { big: '2', small: 'Dice showing 3 kept a night' },
   specialty: { big: '+$1', small: 'Each die of your fruit' },
 };
@@ -560,7 +560,7 @@ const WORDS = ['none', 'one', 'two', 'three', 'four'];
 export function UpgradeCard({ id, eager, class: cls }: { id: UpgradeId; eager?: boolean; class?: string }) {
   const d = UPGRADES[id];
   const fig = upgradeFigure(id) ?? UPGRADE_FIGURE[id];
-  // PLAN-181: in a Dice Market with colours the card says its colour.
+  // PLAN-182: in a Dice Market with colours the card says its colour.
   const colour = upgradeColour(id);
   return (
     <article class={cx('cd', 'cd-a', 'cd-upgrade', colour && `col-${colour}`, cls)}>

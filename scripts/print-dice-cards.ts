@@ -3,7 +3,7 @@
 //   PLAN-177 customers (48) and guests (10): cards.tsx DiceCustomerCard, with the mode's types and prices (customerCards,
 //            guestPay); the walk-in back with "Reveal after buying"
 //   PLAN-176 lorries (20): DiceLorryCard with the dice that arrive (lorryLoadOf), and DiceLorryBack
-//   PLAN-181 favour cards (12: two of each kind, with their colour and bonus line) and upgrades (6 kinds, one for every
+//   PLAN-182 favour cards (12: two of each kind, with their colour and bonus line) and upgrades (6 kinds, one for every
 //            stall: 36), cards.tsx FavourCard and UpgradeCard in the mode's words, on the decks' pattern backs
 // Run:  npx vite-node scripts/print-dice-cards.ts [out-folder]   (default print/dice)
 import { h } from 'preact';
@@ -67,7 +67,7 @@ function guestDeck(): PrintDeck {
   return { key: 'guests', title: 'Dice Market guests', file: 'Dice_Guests', what: 'The 10 guests of the Dice Market', copies: 1, cards };
 }
 
-/** PLAN-181: the 12 favour cards, two of each of six kinds, in colours with their bonus lines (no hand limit). */
+/** PLAN-182: the 12 favour cards, two of each of six kinds, in colours with their bonus lines (no hand limit). */
 function favourDeck(): PrintDeck {
   const pool = favourPool(DICE_CONFIG);
   const kinds = [...new Set(pool)];
@@ -82,7 +82,7 @@ function favourDeck(): PrintDeck {
   return { key: 'favours', title: 'Dice Market favours', file: 'Dice_Favours', what: `The ${cards.length} favour cards of the Dice Market`, copies: 2, cards };
 }
 
-/** PLAN-181: the six upgrades in their colours, one of each for every stall (each stall may build each once). */
+/** PLAN-182: the six upgrades in their colours, one of each for every stall (each stall may build each once). */
 function upgradeDeck(): PrintDeck {
   const b = deckBack('upgrade');
   const cards: PrintCard[] = upgradesInGame(DICE_CONFIG).flatMap((id: UpgradeId) => Array.from({ length: MAX_STALLS }, (_, i) => ({

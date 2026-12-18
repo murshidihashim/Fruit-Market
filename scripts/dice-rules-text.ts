@@ -239,7 +239,7 @@ h1('11. Upgrades');
 const ups = upgradesInGame(cfg(4));
 li(`${R.dailyUpgrades ? 'Built in the evening, one an evening, on every evening but the last' : 'Built on the evening of Day 3 and of Day 6 (one an evening)'}, paid from cash. Each can be built once; a stall has room for ${MAX_UPGRADES}.`);
 li(`In this mode: ${ups.map((u) => UPGRADES[u].title).join(', ')}. The Order Book is out.`);
-// PLAN-181: three colours, two upgrades each; a payoff line counts for a stall that owns both of its colour.
+// PLAN-182: three colours, two upgrades each; a payoff line counts for a stall that owns both of its colour.
 if (R.colours) li(`Each upgrade has a colour: ${(['fresh', 'bulk', 'special'] as const).map((c) => `${COLOUR_NAME[c]} (${ups.filter((u) => UPGRADE_COLOUR[u] === c).map((u) => UPGRADES[u].title).join(', ')})`).join('; ')}. A stall that owns both of a colour gets the payoff line printed on the second (Fresh and Bulk have one).`);
 end();
 const upText: Record<string, string> = {
@@ -279,7 +279,7 @@ li('When the favour deck runs out, the played cards (those not in any hand) are 
 li('A hand is secret: the other stalls see how many cards a stall holds and that it drew one, never which, until a card is played.');
 end();
 const when: Record<string, string> = { buy: 'Your buying turn', evening: 'Evening', tie: 'After prices' };
-// PLAN-181: with colours, each card's colour and its bonus line (for a stall that owns an upgrade of that colour).
+// PLAN-182: with colours, each card's colour and its bonus line (for a stall that owns an upgrade of that colour).
 const BONUS: Record<string, string> = {
   fridge: 'tonight none of your ripe dice drop either.',
   taste: 'every Fresh die pays the $1, not only the first.',

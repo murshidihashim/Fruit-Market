@@ -60,7 +60,7 @@ describe('rules 13', () => {
   });
 
   it('no Cold Room (rules 14 has five upgrades: see rules14.test.ts)', () => {
-    // PLAN-181: the Dice Market has a Cold Room of its own (a different card); the standard game still has none
+    // PLAN-182: the Dice Market has a Cold Room of its own (a different card); the standard game still has none
     expect(STANDARD_UPGRADES).not.toContain('coldroom');
     expect(EVENT_CARDS.some((e) => /Cold Room/.test(e.text))).toBe(false);
   });

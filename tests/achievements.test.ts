@@ -67,7 +67,7 @@ describe('the catalogue', () => {
     expect(tierById('event_all')!.step.goal).toBe(EVENT_CARDS.length);
     expect(tierById('event_all')!.step.text).toBe('See all 20 event cards.');
     expect(tierById('shop_8')!.step.goal).toBe(RIVALS.length);
-    // PLAN-181: the standard game's six kinds of favour card and five upgrades (the Dice Market's own two of each
+    // PLAN-182: the standard game's six kinds of favour card and five upgrades (the Dice Market's own two of each
     // are not counted)
     expect(tierById('card_sharp')!.step.goal).toBe(6);
     expect(tierById('upgrades_5')!.step.goal).toBe(STANDARD_UPGRADES.length);

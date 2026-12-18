@@ -14,7 +14,7 @@ const room = (seats: PublicSeat[], extra: Partial<RoomView> = {}): RoomView => (
 
 describe('versions (PLAN-112)', () => {
   it('the messages changed, the rules and the computer players did not', () => {
-    expect(PROTOCOL_VERSION).toBe(13); // PLAN-181: Dice colours, the Specialty Stand names a fruit; PLAN-179: the Dice shopkeepers' perks; PLAN-167: Dice Market rooms; PLAN-169: no stars; PLAN-172: Dice lorries and prices; PLAN-173: Dice deck of 40; PLAN-174: daily Dice upgrades; PLAN-175: Bad Harvest on the card
+    expect(PROTOCOL_VERSION).toBe(13); // PLAN-182: Dice colours, the Specialty Stand names a fruit; PLAN-179: the Dice shopkeepers' perks; PLAN-167: Dice Market rooms; PLAN-169: no stars; PLAN-172: Dice lorries and prices; PLAN-173: Dice deck of 40; PLAN-174: daily Dice upgrades; PLAN-175: Bad Harvest on the card
     expect(RULES_VERSION).toBe(21); // rules 21 (PLAN-171): grape for blueberry, the two lives swapped; computer players 9 (new Daily boards)
     // 8 since PLAN-117 (the Daily's rivals all at Normal), 9 since PLAN-171; online rooms do not use it.
     expect(AI_VERSION).toBe(9);
