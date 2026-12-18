@@ -313,8 +313,9 @@ Auntie Leela       Leela       3 grape at $5 + 1 mango at $9       Everyday (Fre
   - On Day 5 two orders stand at once: the one turned over on Day 3 is delivered that day (its
     holder alone, as below), and the new one is bid for that morning. A stall may hold both; both
     stakes count as its cash at the top-up.
-  - A mango order is passed over (put under the deck, the next card turned) whenever today's lorry
-    brings fewer mangoes than the order wants.
+  - A mango order is passed over (put under the deck, the next card turned) on Day 5 (the mango
+    orders are printed "Day 3 only"), and whenever today's lorry brings fewer mangoes than the order
+    wants.
 
 Order       Cards                           Highest bid a die  Dearest customer card  Stake
 ----------  ------------------------------  -----------------  ---------------------  -----

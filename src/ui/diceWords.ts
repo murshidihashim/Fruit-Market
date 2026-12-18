@@ -171,9 +171,12 @@ function overlapWords(): string {
 }
 /** ... and when a mango order is passed over. */
 export const diceOrderMangoWords = (): string => {
-  // PLAN-183: with orders on Days 3 and 5 every order has two nights, so no Market Day is too short for a Green mango.
-  const short = diceMarketDays().some((m) => m.due - m.day < ORDER_LEAD);
-  return `A mango order is passed over, and the next card turned, when it could not be met: ${short ? 'on the last Market Day (a Green mango needs two nights to ripen), or ' : ''}when that day's lorry brings fewer mangoes than the order wants.`;
+  // PLAN-183: a mango order comes only on the days its printed card names (Day 3 only); before it, the last Market Day
+  // was too short for a Green mango (two nights to ripen).
+  const md = diceMarketDays();
+  const only = md.filter((m) => R.mangoOrderDays.includes(m.day) && m.due - m.day >= ORDER_LEAD).map((m) => `Day ${m.day}`);
+  const days = only.length && only.length < md.length ? `A mango order comes only on ${only.join(' and ')}: on another Market Day the card is passed over and the next one turned. It is also passed over` : 'A mango order is passed over, and the next card turned,';
+  return `${days} when that day's lorry brings fewer mangoes than the order wants.`;
 };
 
 /** PLAN-151: today's crowd before events, in words: "One customer for each stall, one fewer from 3 stalls (2 customers

@@ -337,7 +337,7 @@ describe('PLAN-149 screens: How to play and the first-game tips', () => {
     for (const part of [
       'The most cash wins.', 'Level cash: the win is shared.', 'Starting cash goes by Day 1\'s buying order',
       'Three switches, all on unless you turn them off', 'Market Days and standing orders', 'Day 3 and Day 5 are Market Days', 'due on Day 5 and Day 7',
-      'The lowest bid wins', 'the stake comes back', 'the stake is lost', 'one event card for the day', FRUIT.mango.name === 'Mango' ? 'A mango order is passed over' : '',
+      'The lowest bid wins', 'the stake comes back', 'the stake is lost', 'one event card for the day', FRUIT.mango.name === 'Mango' ? 'A mango order comes only on Day 3' : '' // PLAN-183,
     ]) expect(page).toContain(part);
     expect(page).toContain(diceOrderBidWords());
     expect(page).toContain(diceOrderDeliverWords());

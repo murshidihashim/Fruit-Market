@@ -190,8 +190,9 @@ li(`It is due ${ORDER_LEAD} days later, or on the last day if that comes first: 
 // PLAN-183: Day 3's order is due on Day 5, the morning Day 5's is turned over.
 const OVERLAP = MD.find((m) => MD.some((x) => x.due === m.day));
 if (OVERLAP) li(`On Day ${OVERLAP.day} two orders stand at once: the one turned over on Day ${OVERLAP.day - ORDER_LEAD} is delivered that day (its holder alone, as below), and the new one is bid for that morning. A stall may hold both; both stakes count as its cash at the top-up.`);
-const SHORT = MD.filter((m) => m.due - m.day < ORDER_LEAD);
-li(`A mango order is passed over (put under the deck, the next card turned) ${SHORT.length ? `on ${SHORT.map((m) => `Day ${m.day}`).join(' and ')}, because a Green mango needs two nights, and ` : ''}whenever today's lorry brings fewer mangoes than the order wants.`);
+// PLAN-183: a mango order only on the days its printed card names ("Day 3 only").
+const NO_MANGO = MD.filter((m) => m.due - m.day < ORDER_LEAD || !DICE_RULES.mangoOrderDays.includes(m.day));
+li(`A mango order is passed over (put under the deck, the next card turned) ${NO_MANGO.length ? `on ${NO_MANGO.map((m) => `Day ${m.day}`).join(' and ')} (the mango orders are printed "Day 3 only"), and ` : ''}whenever today's lorry brings fewer mangoes than the order wants.`);
 end();
 out.push(table(['Order', 'Cards', 'Highest bid a die', 'Dearest customer card', 'Stake'], FRUITS.map((f) => [
   NAME[f], ORDER_CARDS.filter((o) => o.fruit === f).map((o) => o.name).join(', '), `$${R.orderCeiling[f]}`, `$${dearest(f)}`, `$${R.orderStake[f]}`,

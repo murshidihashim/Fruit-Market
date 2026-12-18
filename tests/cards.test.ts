@@ -61,7 +61,7 @@ describe('card picture files (PLAN-083)', () => {
     // and 7 upgrades (PLAN-182: the Dice Market's Taste Test, Ripe and Ready, Cold Room and Specialty Stand), 6 tiles
     expect(used).toHaveLength(48 + 10 + 40 + 1 + 16 + 8 + 8 + 7 + 6);
     expect(file(customerArt('John'))).toBe('public/art-ticket/customers/john.webp');
-    expect(file(customerArt('Pie Factory'))).toBe('public/art-ticket/orders/pie-factory.svg');
+    expect(file(customerArt('Pie Factory'))).toBe('public/art-ticket/orders/pie-factory.webp'); // PLAN-184: painted
     expect([...ART_COMING]).toEqual([]); // every card of the set is drawn
   });
 
@@ -79,9 +79,9 @@ describe('card picture files (PLAN-083)', () => {
     expect(onDisk).toEqual([...new Set(used.map(([, url]) => file(url)))].sort());
   });
 
-  it('the Illustrated Edition paintings are webp; standing orders, upgrades, Favoured Trade and deck backs stay SVG (PLAN-180)', () => {
-    // PLAN-182: Taste Test and Ripe and Ready are drawn too, until they have paintings of their own
-    const drawn = (what: string) => /^(standing-order client|upgrade|back tile) /.test(what) || ['favour favouredTrade', 'favour taste', 'favour ripe'].includes(what);
+  it('the Illustrated Edition paintings are webp; the Order Book, Favoured Trade and deck backs stay SVG (PLAN-180, PLAN-184)', () => {
+    // PLAN-184: standing orders, the six Dice Market upgrades, Taste Test and Ripe and Ready are painted (the 1.62 print)
+    const drawn = (what: string) => /^back tile /.test(what) || ['favour favouredTrade', 'upgrade orderbook'].includes(what);
     for (const [what, url] of used) expect(url, what).toMatch(drawn(what) ? /\.svg$/ : /\.webp$/);
   });
 

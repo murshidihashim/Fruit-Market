@@ -7,7 +7,8 @@
     "Two orders on Day 5: an order due that day steps aside (GameState.delivering) so the new one is bid for; it is delivered and settled that day; a stall may hold both and both stakes count at the top-up",
     "Computers plan for both orders and do not count dice owed today when bidding for the new one",
     "Screens and words: morning notes, held strip, stall pop-up, Offer order label, How to play, guide, tip, set-up line; RULES.md and docs/DICE-MARKET-RULES.txt",
-    "Dice version 18, protocol 14"
+    "Dice version 18, protocol 14",
+    "Amended 2026-12-19 (owner, about 02:35, \"Day 3 only (Recommended)\"): mango orders only on Day 3 (DICE_RULES.mangoOrderDays), as the printed mango orders say"
   ],
   "exclusions": [
     "The standard game (Market Day every third day)",
@@ -52,10 +53,11 @@
     "date": "2026-12-19"
   },
   "delivery": "implemented",
-  "release": "unreleased",
+  "release": "1.63.0",
   "build": "branch claude/dice-orders-day3-day5",
   "reports": [
-    "REP-215"
+    "REP-215",
+    "REP-216"
   ],
   "decisions": [
     "DEC-191"

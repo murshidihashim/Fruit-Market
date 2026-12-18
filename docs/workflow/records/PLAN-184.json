@@ -1,0 +1,78 @@
+{
+  "id": "PLAN-184",
+  "title": "The Illustrated Edition print of Dice Market 1.62.0 in the game: printed favours, upgrades and standing orders, new paintings",
+  "problem": "The owner's new print (Fruit_Market_A4.pdf, 21 sheets, 183 cards and 6 references) has every card of 1.62.0 with orders on Days 3 and 5: favours in colour with bonus lines, the six upgrades and the eight standing orders painted. The game showed 1.61's printed faces, drew favours in colour without the print, and drew upgrades and standing-order clients as flat SVGs.",
+  "scope": [
+    "public/art-ticket/print: every printed face replaced from the new print (48 customers, 10 guests, 41 events, 8 shopkeepers, 6 favours); new folders upgrades (6) and orders (8)",
+    "cards.tsx: in a Dice Market the favour, upgrade and standing-order cards are the printed faces (words kept for a screen reader); a won order shows its numbers under the card",
+    "deckArt.ts: paintings from the print for the standing-order clients, the six Dice Market upgrades, Taste Test and Ripe and Ready; their SVG drawings removed",
+    "tests/dice-plan184.test.ts; scripts/plan184-shots.ts"
+  ],
+  "exclusions": [
+    "The print's lorry and reference cards",
+    "The Order Book and Favoured Trade (no painting)",
+    "Any rule change (the mango order days are PLAN-183)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Every printed face cut and checked against the print (events by title and number)",
+      "result": "PASS",
+      "evidence": "REP-216 section 1"
+    },
+    {
+      "id": "T2",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-19 02:50 to 02:57: lint, types, 2,130 tests in 184 files, build, records check"
+    },
+    {
+      "id": "T3",
+      "text": "Phone pictures: morning event and bid screen, no page errors",
+      "result": "PASS",
+      "evidence": "scripts/plan184-shots.ts, 390 x 844, 2026-12-19 02:38"
+    },
+    {
+      "id": "T4",
+      "text": "CI verify:full on the pull request",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T5",
+      "text": "Deploy LIVE game and the live site serves 1.63.0",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-19 02:29, with Fruit_Market_A4.pdf (Illustrated Edition, Dice Market 1.62.0, orders on Days 3 and 5): \"update with the below cards and push it to live with the updated standing order days\". Taken as approval to build and publish.",
+    "date": "2026-12-19"
+  },
+  "delivery": "implemented",
+  "release": "1.63.0",
+  "build": "branch claude/dice-orders-day3-day5",
+  "reports": [
+    "REP-216"
+  ],
+  "decisions": [
+    "DEC-192"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: printed upgrade and standing-order cards"
+    ],
+    "changed": [
+      "Every printed card face from the owner's 1.62 print; favour cards printed again, in colour",
+      "Paintings for standing-order clients, the six Dice Market upgrades, Taste Test and Ripe and Ready"
+    ],
+    "fixed": [],
+    "removed": [
+      "The flat drawings of those cards"
+    ]
+  },
+  "playerNotes": [
+    "New card art: every card is the new printed edition, now including the favour, upgrade and standing-order cards"
+  ]
+}

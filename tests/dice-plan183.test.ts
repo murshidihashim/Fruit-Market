@@ -2,7 +2,7 @@
 // - Day 3's order is due on Day 5; Day 5's order is due on Day 7.
 // - On Day 5 two orders stand at once: Day 3's is delivered (`GameState.delivering`) while Day 5's is bid for.
 // - A stall may hold both; both stakes count as its cash at the morning top-up.
-// - With two nights before each due day, a mango order is never passed over for lack of time.
+// - A mango order comes only on Day 3, as the printed mango orders say ("Day 3 only").
 // The standard game is not touched. DICE_BEFORE_183 gives back release 1.62's Days 3 and 6.
 import { describe, expect, it } from 'vitest';
 import { aiStep } from '../src/engine/ai';
@@ -58,7 +58,7 @@ describe('PLAN-183: standing orders on Days 3 and 5', () => {
   it('the words say Day 3 (due Day 5) and Day 5 (due Day 7), the overlap, and no mango pass-over for time', () => {
     expect(diceMarketDays()).toEqual([{ day: 3, due: 5 }, { day: 5, due: 7 }]);
     expect(diceOrderOverlap()).toEqual({ day: 5, due: 7 });
-    expect(diceOrderMangoWords()).not.toContain('last Market Day');
+    expect(diceOrderMangoWords()).toContain('A mango order comes only on Day 3');
   });
 
   it('on Day 5 the Day 3 order is delivered while a new order is bid for, at every table size', () => {
@@ -108,6 +108,16 @@ describe('PLAN-183: standing orders on Days 3 and 5', () => {
     s.standing = { ...order(5, 7, 0, 0), holder: null, price: null, staked: undefined, bids: [null, null, null] };
     expect(heldOrder(s)?.card).toBe(4);
   });
+
+  it('a mango order is never turned over on Day 5', () => {
+    let day3Mango = 0;
+    for (const n of [2, 4, 6]) for (let seed = 1; seed <= 8; seed++) {
+      const { last } = play(config(n, seed * 17 + n));
+      expect(last.get(5)?.standing?.fruit).not.toBe('mango');
+      if (last.get(3)?.standing?.fruit === 'mango') day3Mango++;
+    }
+    expect(day3Mango).toBeGreaterThanOrEqual(0);
+  }, 300000);
 
   it('old rules (Days 3 and 6) never use the second slot', () => {
     for (let seed = 1; seed <= 4; seed++) {

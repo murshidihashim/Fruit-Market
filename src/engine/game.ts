@@ -323,6 +323,9 @@ export interface DiceSettings {
    *  on the last day if that comes first. Days 3 and 5 of 7: Day 3's order is due on Day 5, the morning Day 5's is bid
    *  for, so two orders can stand at once (`GameState.delivering`). Before PLAN-183: Days 3 and 6. */
   orderDays: readonly number[];
+  /** PLAN-183: the Market Days a mango order may be turned over on (the printed mango orders say "Day 3 only"). On
+   *  another day a mango card goes under the deck and the next is turned. */
+  mangoOrderDays: readonly number[];
   /** PLAN-149, standing orders in this mode, by the order's fruit: the highest bid for a die (PLAN-153: $3 above the
    *  dearest customer card for the fruit, so an order can pay more than a customer) ... */
   orderCeiling: Record<FruitId, number>;
@@ -492,6 +495,7 @@ export const DICE_RULES: DiceSettings = {
   premiumCost: 5,
   marketDays: true,
   orderDays: [3, 5],
+  mangoOrderDays: [3],
   orderCeiling: { grape: 9, watermelon: 11, apple: 11, mango: 14 },
   orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
   orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
@@ -645,7 +649,7 @@ export const DICE_BEFORE_179 = { hagglerFirst: false, charmerStart: 2, charmerPi
 export const DICE_BEFORE_182 = { colours: false, scout: true, juiceCost: 6 } as const;
 
 /** PLAN-183: standing orders on Days 3 and 6, as in release 1.62.0. For tests and simulations. */
-export const DICE_BEFORE_183 = { orderDays: [3, 6] } as const;
+export const DICE_BEFORE_183 = { orderDays: [3, 6], mangoOrderDays: [3, 6] } as const;
 
 export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
 
@@ -2189,7 +2193,7 @@ function drawDiceStanding(s: GameState) {
   for (let k = s.orderDeck.length; k > 0; k--) {
     const card = s.orderDeck.shift()!;
     const c = ORDER_CARDS[card];
-    if (c.fruit === 'mango' && (due - s.day < ORDER_LEAD || mangoes < qty)) { s.orderDeck.push(card); continue; }
+    if (c.fruit === 'mango' && (due - s.day < ORDER_LEAD || mangoes < qty || !rules.mangoOrderDays.includes(s.day))) { s.orderDeck.push(card); continue; }
     s.standing = { card, fruit: c.fruit, qty, ceiling: rules.orderCeiling[c.fruit], stake: rules.orderStake[c.fruit], due, bids: s.players.map(() => null), holder: null, price: null, vp: rules.stars ? rules.orderVp[c.fruit] : 0 };
     return;
   }

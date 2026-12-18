@@ -2,8 +2,9 @@
 // shown (nothing is bundled into the code or put into the page). PLAN-180: the customers, guests, events, shopkeepers
 // and the Dice Market's five favours are the owner's Illustrated Edition paintings (webp, taken from the print
 // Fruit_Market_A4.pdf, Dice Market 1.59.0); the small square shopkeeper faces (avatars/) are cut from those
-// shopkeeper paintings. Standing-order clients, upgrades, Favoured Trade and the deck backs keep the flat SVG drawings
-// of PLAN-083 (sources in docs/studio/art-drafts/cards-18). Keys are the hidden code keys (data.ts); the names players see come from the game data,
+// shopkeeper paintings. PLAN-184: the standing-order clients, the six Dice Market upgrades, Taste Test and Ripe and
+// Ready are paintings too (from the 1.62 print). The Order Book, Favoured Trade and the deck backs keep the flat SVG
+// drawings of PLAN-083 (sources in docs/studio/art-drafts/cards-18). Keys are the hidden code keys (data.ts); the names players see come from the game data,
 // never from the art.
 import { ALL_EVENT_CARDS, DICE_CUSTOMER_CARDS, ORDER_CARDS, RIVALS, type FavourId, type UpgradeId } from '../engine/data';
 
@@ -35,7 +36,7 @@ const EVENT_IDS = new Set<string>(ALL_EVENT_CARDS.map((e) => e.id).filter((id) =
 
 /** A customer's card picture, or a standing-order client's; null for anyone without one (guests, the walk-in). */
 export function customerArt(key: string): string | null {
-  return CUSTOMER_KEYS.has(key) ? `${BASE}customers/${slug(key)}.webp` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.svg` : null;
+  return CUSTOMER_KEYS.has(key) ? `${BASE}customers/${slug(key)}.webp` : ORDER_KEYS.has(key) ? `${BASE}orders/${slug(key)}.webp` : null;
 }
 
 /** A shopkeeper's art file key ('rosa', 'benny', ...) by avatar, or null for anyone else. */
@@ -73,9 +74,8 @@ const FAVOUR_FILES: Record<FavourId, string> = {
   gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', favouredTrade: 'favoured-trade', fridge: 'fridge',
   taste: 'taste-test', ripe: 'ripe-and-ready',
 };
-/** The favour cards drawn rather than painted: Favoured Trade, and (PLAN-182) Taste Test and Ripe and Ready until they
- *  have paintings of their own. */
-const DRAWN_FAVOURS: FavourId[] = ['favouredTrade', 'taste', 'ripe'];
+/** The favour cards drawn rather than painted: Favoured Trade (PLAN-184 painted Taste Test and Ripe and Ready). */
+const DRAWN_FAVOURS: FavourId[] = ['favouredTrade'];
 /** A favour card's picture: a painting for the Dice Market's five (PLAN-180); the others a drawing. */
 export function favourArt(id: FavourId): string {
   return `${BASE}favours/${FAVOUR_FILES[id]}.${DRAWN_FAVOURS.includes(id) ? 'svg' : 'webp'}`;
@@ -87,7 +87,8 @@ const UPGRADE_FILES: Record<UpgradeId, string> = {
 };
 /** An upgrade card's picture. */
 export function upgradeArt(id: UpgradeId): string {
-  return `${BASE}upgrades/${UPGRADE_FILES[id]}.svg`;
+  // PLAN-184: painted, but for the standard game's Order Book
+  return `${BASE}upgrades/${UPGRADE_FILES[id]}.${id === 'orderbook' ? 'svg' : 'webp'}`;
 }
 
 /** The six decks with a pattern back (DEC-096). The customer deck has its own back, which shows the fruit wanted. */
