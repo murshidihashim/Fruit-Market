@@ -143,6 +143,11 @@ export interface Player extends PlayerConfig {
   favouredTrade: boolean;
   /** Shade Cloth: the fruit this shop keeps from ageing tonight (null: none). Chosen in the evening; reset each morning. */
   shade?: FruitId | null;
+  /** PLAN-179, a Dice Market Charmer played by a person: the favour cards drawn and not yet chosen between, one list
+   *  for each card earned (`charmerPick` cards in each). The stall keeps one of the first list with `keepFavour` in
+   *  the evening; the rest go under the deck. Lights out keeps the suggested card of every list still open. Secret,
+   *  like a hand (`hideDiceSecrets`). */
+  favourOffer?: FavourId[][];
   stats: Stats;
   /** Merchant trait, picked from `traitOffer` on the first morning. */
   trait?: TraitId | null;
@@ -233,8 +238,10 @@ export const FAVOUR_BACK: FavourId = 'priority';
  *  parts the later steps of that package add).
  *  4: PLAN-147 and PLAN-148 (walk-ins face down while stalls buy; nothing stays at the market overnight).
  *  3: PLAN-145 (hidden racks, one price per fruit). 2: Dice Market 2.0. None: the trial.
- *  15: PLAN-175 (Bad Harvest halves the dice the lorry card shows, after the mode's extra die). */
-export const DICE_VERSION = 15;
+ *  15: PLAN-175 (Bad Harvest halves the dice the lorry card shows, after the mode's extra die).
+ *  16: PLAN-179 (the shopkeepers' perks: the Haggler before freshness, the Charmer's choice of two, Shade Cloth for
+ *  two dice). */
+export const DICE_VERSION = 16;
 /** PLAN-149: the first version whose finished games count leftover cash as stars (`cashPerStar`). A game finished
  *  under an earlier version keeps the result it ended with. */
 const DICE_CASH_STARS_FROM = 5;
@@ -309,6 +316,15 @@ export interface DiceSettings {
   nestEgg: number;
   /** Favour cards the Charmer starts with in this mode. */
   charmerStart: number;
+  /** PLAN-179, the Charmer: the cards it draws for each favour card it earns, keeping one; the others go under the deck
+   *  (1: one card and no choice, as before). The cards it starts with are dealt singly. */
+  charmerPick: number;
+  /** PLAN-179, the Haggler: does it win a tied price before the numbers on the dice are compared (true, the rule), or
+   *  only when price and number are both level (false, as before)? */
+  hagglerFirst: boolean;
+  /** PLAN-179, Shade Cloth: at most this many ripe dice of the named fruit sit the night out, the oldest first; its
+   *  other dice age and its green mangoes ripen as any night (0: every die of the fruit sits out, as before). */
+  shadeCap: number;
   /** At dawn from day 2, a stall with less cash than this is brought up to it. */
   topUp: number;
   /** The lorry's printed load is multiplied by this (rounded up). 1: the printed load. */
@@ -446,7 +462,10 @@ export const DICE_RULES: DiceSettings = {
   orderStake: { grape: 2, watermelon: 3, apple: 3, mango: 4 },
   orderVp: { grape: 2, watermelon: 2, apple: 2, mango: 3 },
   nestEgg: 3,
-  charmerStart: 2,
+  charmerStart: 1,
+  charmerPick: 2,
+  hagglerFirst: true,
+  shadeCap: 2,
   topUp: 4,
   supplyMult: 1,
   supplyShift: { grape: 1, watermelon: 1, apple: 1, mango: 0 },
@@ -577,6 +596,10 @@ export const DICE_BEFORE_174 = { dailyUpgrades: false } as const;
 /** PLAN-175: Bad Harvest halves the card's own load before the mode's extra die, as in release 1.57.0. For tests and
  *  simulations. */
 export const DICE_BEFORE_175 = { harvestOnCard: false } as const;
+
+/** PLAN-179: the shopkeepers' perks of release 1.58: the Haggler only when price and number are level, the Charmer
+ *  with 2 cards to start and no choice, Shade Cloth for every die of a fruit. For tests and simulations. */
+export const DICE_BEFORE_179 = { hagglerFirst: false, charmerStart: 2, charmerPick: 1, shadeCap: 0 } as const;
 
 export const DICE_BEFORE_173 = { events40: false, hawker: 3 } as const;
 
@@ -842,7 +865,9 @@ export interface Offer {
 export interface LineResult { customerId: number; name: string; fruit: FruitId; want: number; max: number; offers: Offer[] }
 export interface DayResult {
   lines: LineResult[];
-  favours: { player: number; customer: string; favour: FavourId }[];
+  /** `choose` (PLAN-179): the cards a Charmer played by a person drew for this one and is still to choose between;
+   *  `favour` is then the first of them and not yet in the hand. */
+  favours: { player: number; customer: string; favour: FavourId; choose?: FavourId[] }[];
   happy: string[];
   leftAngry: string[];
   movedToWaiting: string[];
@@ -1474,18 +1499,88 @@ function drawEvent(s: GameState): EventCard {
 }
 
 /** Next favour card. When the deck runs out, the played cards are shuffled back in (cards still in hands stay there), as on a table. */
-function drawFavour(s: GameState): FavourId | null {
+function drawFavour(s: GameState, drawn: FavourId[] = []): FavourId | null {
   if (s.favourDeck.length === 0) {
     // A Dice Market leaves some kinds of card in the box (`diceFavourOut`).
     const out = diceOn(s.config) ? diceFavourOut(diceRules(s.config)) : [];
     const pool = favourDeckFor(s.players.length).filter((f) => !out.includes(f));
-    for (const held of s.players.flatMap((p) => p.favours)) {
+    // PLAN-179: nor are the cards a Charmer is choosing between, or has just drawn (`drawn`), in the new deck.
+    for (const held of [...s.players.flatMap((p) => [...p.favours, ...(p.favourOffer ?? []).flat()]), ...drawn]) {
       const k = pool.indexOf(held);
       if (k >= 0) pool.splice(k, 1);
     }
     s.favourDeck = withRng(s, (r) => r.shuffle(pool));
   }
   return s.favourDeck.shift() ?? null;
+}
+
+/** PLAN-179: the order a computer (and a person who does not choose) keeps a Charmer's drawn cards in: the first of
+ *  these that was drawn. */
+export const CHARMER_KEEPS: FavourId[] = ['freeFruit', 'fridge', 'priority', 'gossip', 'scout', 'favouredTrade'];
+/** Of these drawn cards, the place of the one `CHARMER_KEEPS` keeps. */
+export function charmerKeep(cards: FavourId[]): number {
+  let best = 0;
+  cards.forEach((c, i) => { if (CHARMER_KEEPS.indexOf(c) < CHARMER_KEEPS.indexOf(cards[best])) best = i; });
+  return best;
+}
+
+/**
+ * A favour card earned in a Dice Market (a filled customer card, a standing order delivered in full). PLAN-179: a
+ * Charmer draws `charmerPick` cards and keeps one; the others go under the deck. A computer keeps `charmerKeep`'s card
+ * at once, and so does anybody on the last day (no evening follows); a person's cards wait in `favourOffer` until the
+ * evening. Returns false when the deck had no card.
+ */
+function earnFavour(s: GameState, p: number, customer: string, res: DayResult): boolean {
+  const pl = s.players[p];
+  const n = pl.trait === 'charmer' ? Math.max(1, diceRules(s.config).charmerPick) : 1;
+  const drawn: FavourId[] = [];
+  for (let k = 0; k < n; k++) { const f = drawFavour(s, drawn); if (f) drawn.push(f); }
+  if (!drawn.length) return false;
+  pl.stats.favours++;
+  if (drawn.length > 1 && pl.kind !== 'ai' && s.day < s.config.days) {
+    (pl.favourOffer ??= []).push(drawn);
+    res.favours.push({ player: p, customer, favour: drawn[0], choose: [...drawn] });
+    return true;
+  }
+  const keep = charmerKeep(drawn);
+  pl.favours.push(drawn[keep]);
+  s.favourDeck.push(...drawn.filter((_, i) => i !== keep));
+  res.favours.push({ player: p, customer, favour: drawn[keep] });
+  return true;
+}
+
+/** PLAN-179: why stall `p` cannot keep card `pick` of the cards it drew (null: it can). */
+export function canKeepFavour(s: GameState, p: number, pick: number): string | null {
+  const turn = eveningBlock(s, p);
+  if (turn) return turn;
+  const offer = s.players[p].favourOffer?.[0];
+  if (!offer) return 'No cards to choose from';
+  return Number.isInteger(pick) && pick >= 0 && pick < offer.length ? null : 'No such card';
+}
+
+/** PLAN-179: a Charmer keeps card `pick` of the first cards it drew and has not chosen between; the others go under
+ *  the favour deck. */
+export function keepFavour(state: GameState, p: number, pick: number): GameState {
+  const why = canKeepFavour(state, p, pick);
+  if (why) throw new RuleError(why);
+  const s = clone(state);
+  holdEvening(s);
+  keepOffered(s, p, pick);
+  return s;
+}
+
+/** Settles the first open list of stall `p`: card `pick` to the hand (the suggested card when not given), the rest
+ *  under the deck; the day's record then names the card kept. */
+function keepOffered(s: GameState, p: number, pick?: number) {
+  const pl = s.players[p];
+  const offer = pl.favourOffer?.shift();
+  if (!offer) return;
+  if (!pl.favourOffer!.length) delete pl.favourOffer;
+  const keep = pick ?? charmerKeep(offer);
+  pl.favours.push(offer[keep]);
+  s.favourDeck.push(...offer.filter((_, i) => i !== keep));
+  const line = s.results?.favours.find((x) => x.player === p && x.choose);
+  if (line) { line.favour = offer[keep]; delete line.choose; }
 }
 
 /** Ages one fruit's track (oldest slot first) by `steps` nights, in place. Returns the pieces that fell off the end. */
@@ -2366,8 +2461,13 @@ function hideDiceSecrets(s: GameState, seat: number, memory: boolean | 'today') 
       if (i === seat) return;
       s.favourDeck.push(...pl.favours);
       pl.favours = pl.favours.map(() => FAVOUR_BACK);
+      // PLAN-179: the cards a Charmer is choosing between are as secret as its hand.
+      if (pl.favourOffer) {
+        s.favourDeck.push(...pl.favourOffer.flat());
+        pl.favourOffer = pl.favourOffer.map((o) => o.map(() => FAVOUR_BACK));
+      }
     });
-    if (s.results) s.results.favours = s.results.favours.map((f) => (f.player === seat ? f : { ...f, favour: FAVOUR_BACK }));
+    if (s.results) s.results.favours = s.results.favours.map((f) => (f.player === seat ? f : { player: f.player, customer: f.customer, favour: FAVOUR_BACK }));
   }
   s.favourDeck.sort();
   const back = (c: Customer): Customer => {
@@ -3067,9 +3167,11 @@ function settlePooled(
   const fresher: DieTest = ['freshness', (a, b) => pooledFreshness(s, b.f, b.pos) - pooledFreshness(s, a.f, a.pos)];
   const cheaper: DieTest = ['price', (a, b) => price(a.o, a.f) - price(b.o, b.f)];
   // PLAN-152: the cheapest first, then the freshest ('price', the rule); or the freshest first ('fresh')
+  const charm: DieTest = ['haggler', (a, b) => haggler(b.o.player) - haggler(a.o.player)];
+  // PLAN-179 (`hagglerFirst`): at a level price the Haggler's dice go first, whatever their numbers; then the freshest.
   const dieTests: DieTest[] = [
-    ...(rules.pooledOrder === 'price' ? [cheaper, fresher] : [fresher, cheaper]),
-    ['haggler', (a, b) => haggler(b.o.player) - haggler(a.o.player)],
+    ...(rules.pooledOrder !== 'price' ? [fresher, cheaper] : rules.hagglerFirst ? [cheaper, charm, fresher] : [cheaper, fresher]),
+    charm,
     ['order', (a, b) => s.order.indexOf(a.o.player) - s.order.indexOf(b.o.player)],
   ];
   const dieCompare = (a: Parameters<(typeof dieTests)[0][1]>[0], b: Parameters<(typeof dieTests)[0][1]>[0]) => {
@@ -3165,14 +3267,7 @@ function settlePooled(
     (res.tipJar ??= []).push({ player: top.player, customer: c.name, tip: rules.tipJar });
   }
   // PLAN-169: with no favour limits every filled card gives one, however many the stall holds or won today.
-  if (!s.config.core && partOn(s.config, 'favours') && diceFavourRoom(s, pl, res, top.player)) {
-    const fav = drawFavour(s);
-    if (fav) {
-      pl.favours.push(fav);
-      pl.stats.favours++;
-      res.favours.push({ player: top.player, customer: c.name, favour: fav });
-    }
-  }
+  if (!s.config.core && partOn(s.config, 'favours') && diceFavourRoom(s, pl, res, top.player)) earnFavour(s, top.player, c.name, res);
 }
 
 /** May stall `p` (`pl`) draw a favour card for a filled card in a Dice Market? With `favourLimits` (before PLAN-169):
@@ -3209,13 +3304,7 @@ function settleDiceOrder(s: GameState, res: DayResult, sold: Set<Placement>, pay
   const vp = full ? c.vp ?? 0 : 0;
   if (full) (pl.cards ??= []).push({ name: c.name, vp, day: s.day, order: true });
   const favours = full && !s.config.core && partOn(s.config, 'favours') ? diceRules(s.config).orderFavours : 0;
-  for (let k = 0; k < favours; k++) {
-    const fav = drawFavour(s);
-    if (!fav) break;
-    pl.favours.push(fav);
-    pl.stats.favours++;
-    res.favours.push({ player: holder, customer: c.name, favour: fav });
-  }
+  for (let k = 0; k < favours; k++) if (!earnFavour(s, holder, c.name, res)) break;
   res.order = {
     name: c.name, fruit: o.fruit, qty: want, holder, price: c.order.price, ceiling: c.order.ceiling,
     sales: n ? [{ player: holder, n, price: c.order.price }] : [], short: want - n, stake, back: full ? stake : 0,
@@ -3604,6 +3693,8 @@ export function eveningChoice(s: GameState, p: number): boolean {
   if (s.phase !== 'evening' || !pl) return false;
   if (isDraftNight(s) && pl.upgrades.length < MAX_UPGRADES && (pl.upgradeOffer ?? []).some((u) => pl.cash >= upgradeCost(s.config, u))) return true;
   if (pl.favours.some((id, i) => FAVOURS[id].when === 'evening' && favourBlock(s, p, i) === null)) return true;
+  // PLAN-179: a Charmer with favour cards drawn and not yet chosen between.
+  if (pl.favourOffer?.length) return true;
   return pl.trait === 'keeper' && pl.kind === 'human' && shelfSteps(s, pl) > 0 && count(pl.stock) > 0;
 }
 
@@ -3715,10 +3806,14 @@ export function shadePick(s: GameState, p: number): FruitId | null {
   if (steps <= 0) return null;
   let best: FruitId | null = null;
   let bestLoss = 0;
+  // PLAN-179: a Shade Cloth for `cap` dice saves what its oldest `cap` ripe dice of the fruit would lose; greens ripen.
+  const cap = shadeCap(s.config);
   for (const f of FRUITS) {
     const def = FRUIT[f];
     let loss = 0;
-    pl.stock[f].forEach((c, i) => {
+    const kept = cap > 0 ? shaded(pl.stock[f], f, cap) : null;
+    pl.stock[f].forEach((all, i) => {
+      const c = kept ? kept[i] : all;
       if (!c) return;
       const to = i - steps;
       if (i >= def.ripe.length) loss -= to < def.ripe.length ? c : 0; // green fruit that would ripen tonight
@@ -3736,6 +3831,8 @@ export function endEvening(state: GameState, p: number): GameState {
   if (why) throw new RuleError(why);
   const s = clone(state);
   holdEvening(s);
+  // PLAN-179: cards a Charmer has not chosen between: the suggested one of each list is kept.
+  while (s.players[p].favourOffer?.length) keepOffered(s, p);
   s.eveningDone![p] = true;
   return settleEvening(s);
 }
@@ -3743,6 +3840,9 @@ export function endEvening(state: GameState, p: number): GameState {
 function nightfall(s: GameState): GameState {
   const back = settlePriority(s);
   delete s.eveningDone;
+  // PLAN-179: no Charmer's choice outlasts the evening (Lights out settles them; this is for a state that got here
+  // another way).
+  s.players.forEach((pl, p) => { while (pl.favourOffer?.length) keepOffered(s, p); });
   const heat = s.event?.ageExtra ?? 0;
   // Fruit nobody bought stays at the market and ages with the night, so tonight's event changes it as it changes a
   // shelf; what falls off the end is gone. PLAN-148: in a Dice Market the lorry takes it all away instead (whatever
@@ -3779,8 +3879,34 @@ function shelfSteps(s: GameState, _pl: Player): number {
 function ageShelf(s: GameState, pl: Player, stock: Stock): Record<FruitId, number> {
   const steps = shelfSteps(s, pl);
   const out = {} as Record<FruitId, number>;
-  for (const f of FRUITS) out[f] = pl.trait === 'keeper' && pl.shade === f ? 0 : ageTrack(stock[f], steps);
+  const cap = shadeCap(s.config);
+  for (const f of FRUITS) {
+    if (pl.trait !== 'keeper' || pl.shade !== f) out[f] = ageTrack(stock[f], steps);
+    else if (cap <= 0) out[f] = 0;
+    else {
+      // PLAN-179: up to `cap` ripe dice of the fruit, the oldest first, sit the night out; the rest age, greens ripen.
+      const kept = shaded(stock[f], f, cap);
+      kept.forEach((k, i) => { stock[f][i] -= k; });
+      out[f] = ageTrack(stock[f], steps);
+      kept.forEach((k, i) => { stock[f][i] += k; });
+    }
+  }
   return out;
+}
+
+/** PLAN-179: how many ripe dice of the fruit a Shade Cloth keeps from ageing (0: every die of it; always 0 in the
+ *  standard game). */
+export function shadeCap(c: GameConfig): number {
+  return diceOn(c) ? diceRules(c).shadeCap : 0;
+}
+
+/** PLAN-179: of one fruit's track, the dice a Shade Cloth for `cap` dice keeps tonight, by position: ripe dice only,
+ *  the oldest first. */
+export function shaded(track: number[], f: FruitId, cap: number): number[] {
+  const kept = track.map(() => 0);
+  let left = cap;
+  for (let i = 0; i < FRUIT[f].ripe.length && left > 0; i++) { kept[i] = Math.min(left, track[i]); left -= kept[i]; }
+  return kept;
 }
 
 /** Of the pieces leaving a shelf tonight, a Juice Bar juices up to JUICE_CAP; the rest spoil. */
@@ -3885,6 +4011,8 @@ export type Action =
   | { kind: 'endEvening' }
   | { kind: 'trait'; trait: TraitId }
   | { kind: 'shade'; fruit: FruitId | null }
+  // PLAN-179: a Charmer keeps one of the favour cards it drew.
+  | { kind: 'keep'; pick: number }
   | { kind: 'order'; price: number | null }
   // Dice Market 2.0: place one die against a customer; pass for the day; the secret asking prices (`fruitPricing` off).
   | { kind: 'place'; customer: number; fruit: FruitId; pos: number }
@@ -3907,6 +4035,7 @@ export function applyAction(s: GameState, p: number, a: Action): GameState {
     case 'endEvening': return endEvening(s, p);
     case 'trait': return pickTrait(s, p, a.trait);
     case 'shade': return setShade(s, p, a.fruit);
+    case 'keep': return keepFavour(s, p, a.pick);
     case 'order': return bidOrder(s, p, a.price);
     case 'place': return placeDie(s, p, a.customer, a.fruit, a.pos);
     case 'passOffer': return passOffer(s, p);

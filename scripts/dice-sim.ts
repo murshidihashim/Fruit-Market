@@ -113,6 +113,8 @@ class Tally {
   seatWins: number[]; seatVp: number[];
   /** Wins, seats and stars by perk (`perk:`) and by upgrade built (`built:`), when those parts are on. */
   partWins: Record<string, number> = {}; partSeats: Record<string, number> = {}; partVp: Record<string, number> = {};
+  /** PLAN-179: by perk and upgrade, the final cash less the table's average that game (and its square, for the error). */
+  partRel: Record<string, number> = {}; partRel2: Record<string, number> = {}; partSpoiled: Record<string, number> = {};
   /** PLAN-149: favour cards played, by card (from the game's own log, where every play is said aloud). */
   favourPlays: Record<string, number> = {};
   profileWins: Record<string, number> = {}; profileSeats: Record<string, number> = {}; profileVp: Record<string, number> = {}; profileCash: Record<string, number> = {};
@@ -484,6 +486,10 @@ function play(o: Options, g: number, t: Tally) {
       t.partWins[part] = (t.partWins[part] ?? 0) + share;
       t.partSeats[part] = (t.partSeats[part] ?? 0) + 1;
       t.partVp[part] = (t.partVp[part] ?? 0) + vps[p];
+      const rel = pl.cash - s.players.reduce((a, x) => a + x.cash, 0) / s.players.length;
+      t.partRel[part] = (t.partRel[part] ?? 0) + rel;
+      t.partRel2[part] = (t.partRel2[part] ?? 0) + rel * rel;
+      t.partSpoiled[part] = (t.partSpoiled[part] ?? 0) + pl.stats.spoiled;
     }
     for (const id of Object.keys(FAVOURS) as FavourId[]) {
       const said = `${pl.name} played ${FAVOURS[id].title}`;
@@ -594,7 +600,7 @@ function report(o: Options, t: Tally) {
       firstBuysBySeat: t.firstBuys.map((v) => r2(v / t.games)),
       mostOftenFirstBuyerWinsPct: pct(t.firstBuyerWins, t.firstBuyerGames), fairSharePct: r1(100 / n),
       favourPlaysAGame: Object.fromEntries(Object.keys(t.favourPlays).sort().map((k) => [k, r2(t.favourPlays[k] / t.games)])),
-      byPart: Object.fromEntries(Object.keys(t.partSeats).sort().map((k) => [k, { seats: t.partSeats[k], pickPct: pct(t.partSeats[k], t.games * n), winPct: pct(t.partWins[k], t.partSeats[k]), vp: r2(t.partVp[k] / t.partSeats[k]) }])),
+      byPart: Object.fromEntries(Object.keys(t.partSeats).sort().map((k) => [k, { seats: t.partSeats[k], pickPct: pct(t.partSeats[k], t.games * n), winPct: pct(t.partWins[k], t.partSeats[k]), vp: r2(t.partVp[k] / t.partSeats[k]), cashVsTable: r2(t.partRel[k] / t.partSeats[k]), cashVsTableSe: r2(Math.sqrt(Math.max(0, t.partRel2[k] / t.partSeats[k] - (t.partRel[k] / t.partSeats[k]) ** 2) / t.partSeats[k])), spoiled: r2(t.partSpoiled[k] / t.partSeats[k]) }])),
       byProfile: Object.fromEntries(Object.keys(t.profileSeats).map((k) => [k, { seats: t.profileSeats[k], winPct: pct(t.profileWins[k], t.profileSeats[k]), vp: r2(t.profileVp[k] / t.profileSeats[k]), cash: r1(t.profileCash[k] / t.profileSeats[k]) }])),
     },
     /** PLAN-149. Standing orders (all 0 with Market Days off). `holderWinPct`: of the orders taken, how often the
@@ -695,7 +701,7 @@ function report(o: Options, t: Tally) {
   line('first buys a game by seat', k.firstBuysBySeat.join('  '));
   line('won by the most frequent first buyer', `${k.mostOftenFirstBuyerWinsPct}%  (fair share ${k.fairSharePct}%)`);
   for (const [name, v] of Object.entries(k.byProfile)) line(`  ${name}`, `win ${v.winPct}%  VP ${v.vp}  cash $${v.cash}  (${v.seats} seats)`);
-  for (const [name, v] of Object.entries(k.byPart)) line(`  ${name}`, `picked ${v.pickPct}% of seats  win ${v.winPct}%  VP ${v.vp}  (${v.seats} seats; fair win share ${k.fairSharePct}%)`);
+  for (const [name, v] of Object.entries(k.byPart)) line(`  ${name}`, `picked ${v.pickPct}% of seats  win ${v.winPct}%  VP ${v.vp}  cash against the table ${v.cashVsTable >= 0 ? '+' : '-'}$${Math.abs(v.cashVsTable)} (± $${v.cashVsTableSe})  spoiled ${v.spoiled}  (${v.seats} seats; fair win share ${k.fairSharePct}%)`);
   if (Object.keys(k.favourPlaysAGame).length) line('favour cards played a game (all stalls)', Object.entries(k.favourPlaysAGame).map(([id, v]) => `${id} ${v}`).join('  '));
   const od = out.orders;
   if (od.announcedAGame > 0) {

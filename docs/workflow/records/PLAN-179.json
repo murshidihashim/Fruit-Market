@@ -1,0 +1,103 @@
+{
+  "id": "PLAN-179",
+  "title": "Dice Market shopkeeper perks: the Haggler before freshness, the Charmer's choice of two, Shade Cloth for two dice",
+  "problem": "The owner proposed a new perk for each of the eight shopkeepers, one play style each. Simulated against release 1.58 (about 30,000 computer games), the set evened the perks out at 2 to 4 stalls but broke at 5 and 6: Saleh's $3 for each standing order delivered made him the best stall (25% of wins at 6 stalls against a fair 17%), and Farah's tip cut to $1 made her nearly the worst. Rosa, the weakest perk in the live game, improved. The owner approved the set as recommended: balanced.",
+  "scope": [
+    "Rosa (Haggler), DICE_RULES.hagglerFirst: at a level price her dice are bought first, before the numbers on the dice are compared",
+    "Ah Chen (Charmer), charmerStart 1 and charmerPick 2: starts with 1 favour card; for each card earned draws two and keeps one, the other under the deck. A person chooses in the evening (new action 'keep', a section on the evening sheet); Lights out keeps the suggested card; a computer, and anybody on the last day, keeps it at once",
+    "Pak Din (Shade Cloth), shadeCap 2: up to two ripe dice of the named fruit, the oldest first, do not drop; the others drop and green mangoes ripen",
+    "Unchanged, as recommended: Saleh (Nest Egg: $3 more, first on Day 3), Farah (Sharp Ears: two walk-ins, $2 tip from 3 stalls, $1 at 2), Uncle Benny, Raj, Kiki",
+    "DICE_BEFORE_179 turns the three changes back; DICE_VERSION 16, PROTOCOL_VERSION 12",
+    "The perk words on every screen and printed card (src/ui/diceWords.ts), How to play, RULES.md, scripts/dice-rules-text.ts and docs/DICE-MARKET-RULES.txt, tests, the owner's tracker",
+    "scripts/dice-sim.ts prints final cash against the table by perk"
+  ],
+  "exclusions": [
+    "Saleh's $3 for each standing order delivered in full: simulated in four versions ($3 and $2 for every order, $3 for the first only, each without the Day 3 first buy; $3 with it); every one made him the best stall at 5 and 6 stalls, so his live perk stays",
+    "Farah's tip at $1 for every table size",
+    "The standard game (its perks are untouched)",
+    "The computers' play apart from the Charmer's keep and Hard's reading of a level price",
+    "New art; the physical rulebook (tracker FM-04)"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Haggler: at a level price her Okay dice are bought before a rival's Fresh dice, and the rival's tray says Haggler; a lower price still beats her; turned back with DICE_BEFORE_179",
+      "result": "PASS",
+      "evidence": "tests/dice-plan179.test.ts (the Haggler sells first at a level price)"
+    },
+    {
+      "id": "T2",
+      "text": "Charmer: 1 card to start; a person's two drawn cards wait for the evening, are secret from rivals, one is kept by 'keep' and the other goes under the deck; Lights out and a minding computer keep the suggested card; a computer and the last day keep at once; no favour card is ever lost or copied in whole games",
+      "result": "PASS",
+      "evidence": "tests/dice-plan179.test.ts (the Charmer draws two and keeps one; 4 whole games of 6 stalls)"
+    },
+    {
+      "id": "T3",
+      "text": "Shade Cloth: two ripe dice, the oldest first; the others drop; green mangoes ripen; the rack's words and the suggestion follow it; turned back with DICE_BEFORE_179",
+      "result": "PASS",
+      "evidence": "tests/dice-plan179.test.ts (Shade Cloth; the rack at night)"
+    },
+    {
+      "id": "T4",
+      "text": "Every pinned old-rules Dice game replays with DICE_BEFORE_179",
+      "result": "PASS",
+      "evidence": "npx vitest run 2026-12-18 16:35: every pinned Dice test passes with DICE_BEFORE_179 added; the simulator with DICE_BEFORE_179 gives the 1.58 figures exactly (REP-210)"
+    },
+    {
+      "id": "T5",
+      "text": "Simulation, release 1.58 perks against the new ones on the same seeds, 2 to 6 stalls: the gap between the best and the worst perk is no wider at any table size, and the economy does not move",
+      "result": "PASS",
+      "evidence": "REP-210: gap in wins 9.6 → 6.7, 12.7 → 8.0, 6.5 → 3.9, 8.4 → 8.2, 10.4 → 9.7 points (2 to 6 stalls; 2,500 / 2,000 / 2,000 / 2,100 / 1,700 games each way); final cash within $0.2. Uncle Benny stays 5 to 6 points above a fair share at 5 and 6 stalls, as before (not in scope)"
+    },
+    {
+      "id": "T6",
+      "text": "npm run verify (records, palette, lint, types, unit tests, build)",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-18 17:10: records, palette, lint, typecheck, 180 files / 2,079 tests, build"
+    },
+    {
+      "id": "T7",
+      "text": "CI on the pull request (verify:full: browser tests)",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T8",
+      "text": "Play by the owner, with Ah Chen as a person (the keep-one section on a phone)",
+      "result": "NOT RUN",
+      "evidence": "waiting for the owner"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-18 16:01: \"approve per your reccomendation to make it balanced, push it live and update tracker afterwards\", in answer to the simulation of the owner's eight proposed perks (14:53) and the recommendation: keep the Rosa change, leave Farah at $2 from 3 stalls, and rework Saleh so that his bonus does not win him the order auction.",
+    "date": "2026-12-18"
+  },
+  "delivery": "implemented",
+  "build": "branch claude/dice-shopkeeper-perks (on main 8e0c2af, release 1.58.1 candidate)",
+  "reports": [
+    "REP-210"
+  ],
+  "decisions": [
+    "DEC-187"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: Ah Chen draws two favour cards for each one earned and keeps one"
+    ],
+    "changed": [
+      "Dice Market: Rosa's dice sell first at a level price, before freshness",
+      "Dice Market: Ah Chen starts with 1 favour card",
+      "Dice Market: Pak Din's Shade Cloth keeps two ripe dice of the named fruit, not all of them"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "Dice Market, Rosa: when her price is level with a rival's, the customer buys her dice first, before freshness is compared",
+    "Dice Market, Ah Chen: starts with 1 favour card, and whenever he earns one he draws two and keeps one",
+    "Dice Market, Pak Din: his Shade Cloth keeps up to 2 ripe dice of the fruit he names from dropping (the oldest first), not every die of it",
+    "A Dice Market game you had not finished starts again under the new rules; older apps must update to join a Dice room"
+  ],
+  "release": "unreleased"
+}

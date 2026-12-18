@@ -102,6 +102,8 @@ export interface OwnDay {
   line: string;
   /** Favour cards won in the rush. */
   won: FavourId[];
+  /** PLAN-179: favour cards a Charmer earned today and still chooses in the evening (two drawn for each). */
+  choose?: number;
   /** A standing order they held today and did not deliver in full: how many and the stake lost (null: none). */
   order: string | null;
   /** What the night does, or did, to their shelf. */
@@ -115,5 +117,5 @@ export function ownDayAfterRush(s: GameState, p: number): OwnDay | null {
   if (!r) return null;
   const night = tonightLine(s, p);
   const order = orderLine(r, p);
-  return { day: s.day, line: daySoldLine(s, p, false), won: r.favours.filter((x) => x.player === p).map((x) => x.favour), order: r.order?.short ? order : null, night: night ? [night] : [] };
+  return { day: s.day, line: daySoldLine(s, p, false), won: r.favours.filter((x) => x.player === p && !x.choose).map((x) => x.favour), ...(r.favours.some((x) => x.player === p && x.choose) ? { choose: r.favours.filter((x) => x.player === p && x.choose).length } : {}), order: r.order?.short ? order : null, night: night ? [night] : [] };
 }

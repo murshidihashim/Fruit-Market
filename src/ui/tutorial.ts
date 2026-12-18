@@ -80,6 +80,8 @@ export function eveningTip(s: GameState, p: number): string {
     // (a Dice Market sells upgrades on those evenings whether or not its Market Days are on)
     : upgrade ? (diceOn(s.config) && !marketDaysOn(s) ? 'You can build 1 upgrade now.' : 'After a Market Day you can build 1 upgrade now.')
     : pl.trait === 'keeper' ? 'Name the fruit your Shade Cloth keeps from ageing tonight.'
+    // PLAN-179: a Charmer with two favour cards drawn has that choice, whatever else the evening holds
+    : pl.favourOffer?.length ? 'Keep one of the favour cards you drew.'
     : 'Make your choices for tonight.';
   const steps = Math.max(0, 1 + (s.event?.ageExtra ?? 0));
   const night = diceOn(s.config)

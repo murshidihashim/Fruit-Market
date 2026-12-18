@@ -128,8 +128,8 @@ h2('5.5 Rush');
 li('The customers are settled one at a time, in row order (the regular, the walk-ins in the order they were drawn, then a guest; a standing order due today last).');
 li('For each fruit on the card the customer takes as many dice as it wants from ALL eligible dice placed on it, whichever stall placed them, in this order:');
 li('the lowest price (the cheapest);', '   1.');
-li('the highest number (the freshest);', '   2.');
-li('the Haggler perk;', '   3.');
+li(R.hagglerFirst ? 'the Haggler perk;' : 'the highest number (the freshest);', '   2.');
+li(R.hagglerFirst ? 'the highest number (the freshest);' : 'the Haggler perk;', '   3.');
 li('the earlier place in today\'s buying order.', '   4.');
 li('Each die bought leaves its stall\'s rack and pays that stall its own price. Juice Bar: +$' + R.juiceTip + ' for each Okay or Soft die sold. Premium Display: +$' + R.premiumAsk + ' for the first Fresh die each customer buys from you (never from a guest). Both are paid on top and are not part of the price the customer compares.');
 li('Every die not bought goes back to its stall\'s rack (and still ages tonight).');
@@ -173,7 +173,7 @@ out.push(table(['Customer', 'Code', 'Wants', 'Freshness'], DICE_CUSTOMER_CARDS.m
 
 h1('8. Who buys first, and other ties');
 li('Buying order: section 5.1, step 6.');
-li('A die in the rush: lowest price, then highest number, then Haggler, then earlier buyer (section 5.5).');
+li(`A die in the rush: lowest price, then ${R.hagglerFirst ? 'Haggler, then highest number' : 'highest number, then Haggler'}, then earlier buyer (section 5.5).`);
 li('A customer card: most dice sold, then higher total of numbers sold, then lower total paid, then the LATER buyer.');
 li('A standing-order bid: the stall with less cash, then the earlier buyer.');
 li('The game: most cash at the end of Day 7, then shared.');
@@ -251,13 +251,13 @@ end();
 h1('12. Shopkeepers and perks');
 const KEEPER: Record<string, string> = { haggler: 'Rosa', basket: 'Uncle Benny', bargain: 'Raj', charmer: 'Ah Chen', favourite: 'Kiki', nestegg: 'Saleh', keeper: 'Pak Din', earful: 'Farah' };
 const perk: Record<string, string> = {
-  haggler: 'Wins the third tie-break in the rush: a level price and a level number.',
+  haggler: R.hagglerFirst ? 'At a level price the customer buys your dice first, before freshness is compared (the second step of the rush order).' : 'Wins the third tie-break in the rush: a level price and a level number.',
   basket: 'Buy 1 extra die each day.',
   bargain: 'Your first die each day costs $1 less (never below $1).',
-  charmer: `Start with ${R.charmerStart} favour cards.`,
+  charmer: `Start with ${R.charmerStart} favour card${R.charmerStart === 1 ? '' : 's'}.${R.charmerPick > 1 ? ` Whenever you earn a favour card (a customer card kept, a standing order delivered in full), draw ${R.charmerPick} and keep one; the other${R.charmerPick > 2 ? 's go' : ' goes'} under the deck. A person chooses in the evening (Lights out without choosing keeps the first of Free Fruit, Fridge, Priority, Gossip, Scout that was drawn); a computer keeps by that order at once, and so does everyone on the last day.` : ''}`,
   favourite: `$${R.tipJar} for each whole customer card you fill (keep).`,
   nestegg: `Start with $${R.nestEgg} more. Buy first on Day 3 (a Priority card goes ahead).`,
-  keeper: TRAITS.keeper.text.replace('pieces', 'dice'),
+  keeper: R.shadeCap > 0 ? `Each night, name 1 fruit. Up to ${R.shadeCap} of your ripe dice of it, the oldest first, don't drop that night (a Heatwave included). Your other dice of it drop and your green mangoes ripen as usual.` : TRAITS.keeper.text.replace('pieces', 'dice'),
   earful: `Each evening, look at TWO of tomorrow's walk-ins (the first two not yet seen). Once a day, a walk-in you have seen tips you $${R.sharpEars.more} when you sell to them ($${R.sharpEars.two} at 2 stalls).`,
 };
 for (const t of Object.keys(TRAITS)) li(`${KEEPER[t]}, ${TRAITS[t as keyof typeof TRAITS].title}: ${perk[t]}`);

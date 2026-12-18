@@ -315,7 +315,7 @@ export function TakingsView({ s, viewer, shared, root, onStall }: { s: GameState
         <div class="tg-won">
           <b class="tg-tag">Favour won</b>
           <CardArt src={favourArt(x.favour)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} eager focus={favourFocus(x.favour)} />
-          <span>{FAVOURS[x.favour].title}. You served {lookOf(x.customer).title}'s whole order alone.</span>
+          <span>{x.choose ? `${x.choose.map((f) => FAVOURS[f].title).join(' or ')}: keep one this evening.` : `${FAVOURS[x.favour].title}. You served ${lookOf(x.customer).title}'s whole order alone.`}</span>
         </div>
       ))}
       {(chips.length > 0 || tonight) && (

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { DICE_AI, DICE_AI_BEFORE_153, DICE_LEVEL, aiStep } from '../src/engine/ai';
 import { FRUITS } from '../src/engine/data';
-import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175,
+import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179,
   DICE_BEFORE_153, DICE_RULES, DICE_VERSION, beginBuying, customerCards, diceRules, finishReveal, newGame, vpOf,
   type GameConfig, type GameState,
 } from '../src/engine/game';
@@ -19,7 +19,7 @@ const config = (n: number, seed: number, over: Partial<GameConfig> = {}): GameCo
   players: Array.from({ length: n }, (_, i) => ({ name: `P${i}`, kind: 'ai' as const, level: (['normal', 'hard', 'easy'] as const)[i % 3], avatar: 'a' })),
   days: 7, unripe: true, upgrades: false, events: true, marketDays: false, core: true, street: false, pulse: false, seed, dice: true, ...over,
   // PLAN-169: these tests play the rules with stars (DICE_BEFORE_169) unless a test names its own
-  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...over.diceRules },
+  diceRules: 'diceRules' in over && !over.diceRules ? undefined : { ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...over.diceRules },
 });
 function play(c: GameConfig): GameState {
   let s = newGame(c);
@@ -47,8 +47,8 @@ describe('PLAN-153: standing orders pay more than a customer can', () => {
     expect(DICE_RULES.orderVp).toEqual({ grape: 2, watermelon: 2, apple: 2, mango: 3 });
   });
   it('DICE_BEFORE_153 turns the old highest bids back; a version-8 game in progress is stale (the rules version stays 21, raised by PLAN-171 only)', () => {
-    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
-    expect(DICE_VERSION).toBe(15); // PLAN-169, PLAN-171 PLAN-172, PLAN-173 and PLAN-174 raised it from 9
+    expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
+    expect(DICE_VERSION).toBe(16); // PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175 and PLAN-179 raised it from 9
     expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
   });
 });

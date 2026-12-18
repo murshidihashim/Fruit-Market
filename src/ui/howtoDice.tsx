@@ -49,10 +49,11 @@ export function DiceHowTo() {
           <>
             <p>A customer buys from <b>every stall</b> that offered. For each fruit on the card it takes the dice it wants:</p>
             <ol>
-              {R.pooledOrder === 'price'
-                ? <><li>the lowest price first (too-pricey dice are never bought);</li><li>then the freshest (the highest number);</li></>
-                : <><li>the freshest first (the highest number);</li><li>then the lowest price (too-pricey dice are never bought);</li></>}
-              <li>then the Haggler perk;</li>
+              {R.pooledOrder !== 'price'
+                ? <><li>the freshest first (the highest number);</li><li>then the lowest price (too-pricey dice are never bought);</li><li>then the Haggler perk;</li></>
+                : R.hagglerFirst
+                ? <><li>the lowest price first (too-pricey dice are never bought);</li><li>then the Haggler perk;</li><li>then the freshest (the highest number);</li></>
+                : <><li>the lowest price first (too-pricey dice are never bought);</li><li>then the freshest (the highest number);</li><li>then the Haggler perk;</li></>}
               <li>then the earlier place in today's buying order.</li>
             </ol>
             <p>Each die bought pays its own stall that stall's price and leaves its rack. Dice not bought go back, hidden again.</p>

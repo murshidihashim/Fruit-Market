@@ -203,6 +203,7 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | DEC-184 | Dice Market lorry cards as delivery manifests (PLAN-176) | Approved (owner, 2026-12-18) | Implemented | REP-207 |
 | DEC-185 | Dice Market customer cards: refined design and new pictures (PLAN-177) | Approved (owner, 2026-12-18) | Implemented | REP-208 |
 | DEC-186 | Dice Market evening: Build button above the rack (PLAN-178) | Approved (owner, 2026-12-18) | Implemented | REP-209 |
+| DEC-187 | Dice Market shopkeeper perks: three change, five stay (PLAN-179) | Approved (owner, 2026-12-18) | Implemented | REP-210 |
 
 ## Work packages
 
@@ -386,6 +387,7 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-176 | Dice Market lorry cards as delivery manifests: one template for the app and the printed deck | Approved (owner, 2026-12-18) | Implemented | Unreleased |
 | PLAN-177 | Dice Market customer cards: the owner's refined design and the new pictures, in the app and in print | Approved (owner, 2026-12-18) | Implemented | Unreleased |
 | PLAN-178 | Dice Market evening: the Build button lay under your rack, so no upgrade could be built | Approved (owner, 2026-12-18) | Implemented | Unreleased |
+| PLAN-179 | Dice Market shopkeeper perks: the Haggler before freshness, the Charmer's choice of two, Shade Cloth for two dice | Approved (owner, 2026-12-18) | Implemented | Unreleased |
 
 ## Decision details
 
@@ -3187,6 +3189,21 @@ Approval status and delivery status are separate. Only the owner's explicit word
 - **Delivery:** Implemented (PLAN-178)
 - **Review trigger:** Owner builds an upgrade on a phone.
 - **Reports:** REP-209
+
+### DEC-187 · Dice Market shopkeeper perks: three change, five stay (PLAN-179)
+
+- **Question:** Which of the owner's eight proposed perks go into the Dice Market, so that the set is balanced?
+- **Choice:** Three change. Rosa: at a level price her dice sell first, before freshness. Ah Chen: 1 favour card to start; for each card earned he draws two and keeps one (a person chooses in the evening; the other goes under the deck). Pak Din: the Shade Cloth keeps up to two ripe dice of the named fruit, the oldest first. Five stay as in release 1.58: Saleh ($3 more, first on Day 3), Farah ($2 tip from 3 stalls), Uncle Benny, Raj, Kiki. DICE_VERSION 16, PROTOCOL_VERSION 12.
+- **Rationale:** Simulation (REP-210). Rosa's live perk is the weakest at every table size; selling first at a level price is worth $0.5 to $2 a game to her. Saleh's proposed $3 for each standing order delivered wins him the order auction (bids already sit at about 95% of the highest bid allowed, and the order's holder wins about half of all games): four versions of it all left him the best stall at 5 and 6 stalls, so his perk stays. Farah is at a fair share today; a $1 tip costs her $1 to $4 a game from 3 stalls. Ah Chen and Pak Din change little in strength but play as the owner described (a choice of cards; a cloth for two dice).
+- **Player impact:** Rosa can hold older fruit and still sell at a rival's price. Ah Chen chooses his favour cards. Pak Din protects two dice. Dice games in progress are set aside; older phones cannot join a Dice room.
+- **Technical impact:** src/engine/game.ts (hagglerFirst, charmerPick, shadeCap, earnFavour, keepFavour, favourOffer, DICE_BEFORE_179, DICE_VERSION), src/engine/ai.ts, src/net/protocol.ts, server/room.ts, src/ui/panel.tsx (KeepPick), src/ui/diceWords.ts, src/ui/howtoDice.tsx, src/ui/game/tonight.ts, scripts/dice-rules-text.ts, scripts/dice-sim.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.
+- **Data and security:** None. The new evening action is not in match records (Dice games keep no action trail).
+- **Cost:** RM0.
+- **Owner:** Murshidi
+- **Approval:** Approved: “Owner, 2026-12-18 16:01: "approve per your reccomendation to make it balanced, push it live and update tracker afterwards", in answer to the simulation of the owner's eight proposed perks (14:53) and the recommendation: keep the Rosa change, leave Farah at $2 from 3 stalls, and rework Saleh so that his bonus does not win him the order auction. Publishing: approved in the same message ("push it live").” (2026-12-18)
+- **Delivery:** Implemented (PLAN-179)
+- **Review trigger:** Owner's play as Ah Chen and against Rosa; any new idea for Saleh's standing orders (it needs a version that does not win him the auction).
+- **Reports:** REP-210
 
 ## History (oldest first)
 

@@ -4646,6 +4646,31 @@
       "reports": [
         "REP-209"
       ]
+    },
+    {
+      "id": "DEC-187",
+      "title": "Dice Market shopkeeper perks: three change, five stay (PLAN-179)",
+      "question": "Which of the owner's eight proposed perks go into the Dice Market, so that the set is balanced?",
+      "choice": "Three change. Rosa: at a level price her dice sell first, before freshness. Ah Chen: 1 favour card to start; for each card earned he draws two and keeps one (a person chooses in the evening; the other goes under the deck). Pak Din: the Shade Cloth keeps up to two ripe dice of the named fruit, the oldest first. Five stay as in release 1.58: Saleh ($3 more, first on Day 3), Farah ($2 tip from 3 stalls), Uncle Benny, Raj, Kiki. DICE_VERSION 16, PROTOCOL_VERSION 12.",
+      "rationale": "Simulation (REP-210). Rosa's live perk is the weakest at every table size; selling first at a level price is worth $0.5 to $2 a game to her. Saleh's proposed $3 for each standing order delivered wins him the order auction (bids already sit at about 95% of the highest bid allowed, and the order's holder wins about half of all games): four versions of it all left him the best stall at 5 and 6 stalls, so his perk stays. Farah is at a fair share today; a $1 tip costs her $1 to $4 a game from 3 stalls. Ah Chen and Pak Din change little in strength but play as the owner described (a choice of cards; a cloth for two dice).",
+      "impact": {
+        "player": "Rosa can hold older fruit and still sell at a rival's price. Ah Chen chooses his favour cards. Pak Din protects two dice. Dice games in progress are set aside; older phones cannot join a Dice room.",
+        "technical": "src/engine/game.ts (hagglerFirst, charmerPick, shadeCap, earnFavour, keepFavour, favourOffer, DICE_BEFORE_179, DICE_VERSION), src/engine/ai.ts, src/net/protocol.ts, server/room.ts, src/ui/panel.tsx (KeepPick), src/ui/diceWords.ts, src/ui/howtoDice.tsx, src/ui/game/tonight.ts, scripts/dice-rules-text.ts, scripts/dice-sim.ts, RULES.md, docs/DICE-MARKET-RULES.txt, tests.",
+        "data": "None. The new evening action is not in match records (Dice games keep no action trail)."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-18 16:01: \"approve per your reccomendation to make it balanced, push it live and update tracker afterwards\", in answer to the simulation of the owner's eight proposed perks (14:53) and the recommendation: keep the Rosa change, leave Farah at $2 from 3 stalls, and rework Saleh so that his bonus does not win him the order auction. Publishing: approved in the same message (\"push it live\").",
+        "date": "2026-12-18"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-179",
+      "reviewTrigger": "Owner's play as Ah Chen and against Rosa; any new idea for Saleh's standing orders (it needs a version that does not win him the auction).",
+      "reports": [
+        "REP-210"
+      ]
     }
   ],
   "history": [
