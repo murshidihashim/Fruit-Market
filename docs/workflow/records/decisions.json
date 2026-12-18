@@ -6699,6 +6699,10 @@
     {
       "at": "2026-12-18 12:30",
       "text": "Publishing approved for PLAN-175, PLAN-176 and PLAN-177 (DEC-183, DEC-184, DEC-185). Owner, 2026-12-18 12:05: \"push this live with the new customer and lorry card design\". Release 1.58.0 prepared as a candidate."
+    },
+    {
+      "at": "2026-12-18 13:13",
+      "text": "Release 1.58.0 published (PLAN-175, PLAN-176, PLAN-177; DEC-183 to DEC-185): PR #72 merged as e36f603 after CI (verify:full) passed, Deploy LIVE game run success (verify, deploy, smoke test), tagged v1.58.0."
     }
   ]
 }

@@ -1250,7 +1250,7 @@
     },
     {
       "version": "1.58.0",
-      "status": "candidate",
+      "status": "published",
       "plans": [
         "PLAN-175",
         "PLAN-176",
@@ -1260,7 +1260,10 @@
         "Dice Market: Bad Harvest halves the number on the lorry card (round up)",
         "Dice Market: new lorry cards, easier to read: your table size's row is boxed, and each fruit shows the die it arrives on",
         "Dice Market: new customer and guest cards, and new pictures for 12 customers and 20 events"
-      ]
+      ],
+      "date": "2026-12-18",
+      "commit": "e36f603",
+      "tagged": true
     }
   ]
 }
