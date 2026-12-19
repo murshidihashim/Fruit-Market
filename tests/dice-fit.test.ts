@@ -127,9 +127,9 @@ describe('the price panel\'s "more below" mark', () => {
     const cards = rowCustomers(view);
     expect(cards.length).toBeGreaterThan(0);
     for (const c of cards) expect(html).toContain(`data-a="dd-line-${c.id}"`);
-    // every fruit this stall placed stands, at the price book's price, in a zone
+    // every fruit this stall placed stands, at the price book's price, in the book (PLAN-186: one section a fruit)
     for (const f of priceFruits(view, p)) {
-      expect(html).toContain(`class="sl-pz-row ${f} `);
+      expect(html).toContain(`class="sl-pb-f ${f}"`);
       expect(html).toContain(`data-a="dd-unit-${f}" aria-live="polite">$${first[f]}<`);
     }
   });

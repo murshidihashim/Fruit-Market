@@ -1,0 +1,18 @@
+.dice-res { position: relative; }
+/* PLAN-186 (the owner's UX mockups, frame 24): the top of a Dice game's results (Results.tsx DiceTop). The headline,
+   podium and finish note it replaces stay in the page for screen readers and are hidden here. */
+.dice-res .jp-head, .dice-res .jp-pods-lab, .dice-res .jp-pods, .dice-res .dice-fin { display: none; }
+.dr-top { display: flex; flex-direction: column; margin: -4px 0 14px; padding: 0 16px; color: var(--x-ink); font: 500 0.875rem/1.3 var(--f-label); }
+.dr-band { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin: 0 -16px 14px; background: var(--x-ink); color: var(--x-mustard); font: 800 0.9375rem/1 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; }
+.dr-band > i { font-style: normal; }
+.dr-band.dark { justify-content: flex-start; min-height: 40px; margin: 14px 0 0; padding: 0 12px; color: var(--x-paper); font-size: 0.8125rem; letter-spacing: 0.06em; }
+.dr-art { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+.dr-h { margin: 14px 0 6px; font: 400 1.5rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; }
+.dr-sub { margin-bottom: 10px; font: 500 0.9375rem/1.3 var(--f-label); }
+.dr-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dr-rows > li { display: grid; grid-template-columns: 52px 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; }
+.dr-rows > li > i { font: 800 1rem/1 var(--f-label); font-style: normal; text-align: center; }
+.dr-rows > li > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 1rem/1 var(--f-label); letter-spacing: 0.05em; text-transform: uppercase; }
+.dr-rows > li > strong { font: 400 1.375rem/1 var(--f-display); }
+.dr-face { display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden; }
+.dr-top > .sl-hint { margin-top: 12px; }

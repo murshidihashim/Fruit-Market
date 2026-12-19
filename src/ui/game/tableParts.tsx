@@ -110,7 +110,7 @@ export function DiceBidTop({ s, c, seat, ordering }: { s: GameState; c: GameCont
   const line = bidLine(s, seat, { ordering, shown: !!c.orderShow, shared: c.shared });
   return (
     <section class="dz-top sl-top" data-a="street">
-      <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>
+      {/* PLAN-186 (the owner's UX mockups, frame 19): the bid page has no Tomorrow line */}
       <PhaseBar step={line.step} text={line.text} turn={line.turn} />
     </section>
   );

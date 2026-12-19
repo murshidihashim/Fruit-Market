@@ -38,8 +38,8 @@
     {
       "id": "T4",
       "text": "CI verify:full on main and the preview copy updated",
-      "result": "NOT RUN",
-      "evidence": ""
+      "result": "PASS",
+      "evidence": "Main CI run 50380752630 for 55c4199 (PR #84 merged): verify:full and the preview copy update succeeded, 2026-12-19 about 04:30"
     },
     {
       "id": "T5",
@@ -53,7 +53,7 @@
     "evidence": "Owner, 2026-12-19 02:29, with Fruit_Market_UX.pdf: \"incorporate ux feedback this version with the ux change to staging\"; scope answer \"Everything\". For the preview copy (staging) only; publishing to the live game not approved.",
     "date": "2026-12-19"
   },
-  "delivery": "implemented",
+  "delivery": "verified",
   "release": "unreleased",
   "build": "branch claude/dice-ux-review",
   "reports": [

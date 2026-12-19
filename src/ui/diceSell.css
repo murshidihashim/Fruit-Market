@@ -52,6 +52,8 @@
 /* PLAN-155: the rivals' dice on a card (RivalDice): a stall a line, its face and its dice, large where the room allows;
    a tap opens them all large (.sl-peek) */
 .sl-rd { all: unset; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 2px 3px; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* PLAN-186 (the owner's UX mockups): no rival dice on a card is a quiet line in the middle of its cell */
+.sl-rd.none { align-items: center; justify-content: center; text-align: center; }
 .sl-rd.none { cursor: default; }
 .sl-rd.count { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 2px 3px; }
 .sl-rd:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: -3px; }
@@ -71,27 +73,25 @@
 .sl-peek-who > small { margin-left: auto; font: 700 0.75rem/1 var(--f-label); color: var(--x-slate); }
 .sl-peek-d { display: flex; flex-wrap: wrap; gap: 4px; }
 .sl-peek-x { all: unset; box-sizing: border-box; height: 44px; display: grid; place-items: center; background: var(--x-ink); color: var(--x-mustard); font: 400 1rem/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
-.sl-rv.none { font: 600 0.6875rem/1 var(--f-label); color: var(--x-slate); white-space: nowrap; }
+.sl-rv.none { height: auto; justify-content: center; font: 500 0.75rem/1.2 var(--f-label); color: var(--x-ink); white-space: normal; }
 .sl-rvc { flex: none; height: 19px; display: inline-flex; align-items: center; gap: 2px; padding: 0 3px 0 0; border: 1.5px solid var(--seat); background: var(--x-paper); font: 800 0.6875rem/1 var(--f-label); }
 .sl-tray {
-  all: unset; position: relative; box-sizing: border-box; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 2px solid var(--x-line); text-align: left;
-  background: repeating-linear-gradient(90deg in oklch, rgb(120 84 30 / 0.09) 0 9px, transparent 9px 23px), linear-gradient(in oklch, var(--c-f3e2bd), var(--c-e3c995));
+  all: unset; position: relative; box-sizing: border-box; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 2px solid var(--x-line); text-align: center;
+  background: var(--c-f3e2bd);
 }
-.sl-tray-hd { flex: none; height: 17px; display: flex; align-items: center; justify-content: space-between; padding: 0 5px; background: var(--c-c9a96f); color: var(--c-3d2c0c); font: 800 0.6875rem/1 var(--f-label); text-transform: uppercase; white-space: nowrap; }
+/* PLAN-186 (the owner's UX mockups): "YOUR TRAY · 1" over the dice placed and one place for the next */
+.sl-tray-hd { flex: none; height: 26px; display: flex; align-items: flex-end; justify-content: center; padding: 0 4px; color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); text-transform: uppercase; white-space: nowrap; }
 .sl-tray-hd > b { font-weight: 800; letter-spacing: 0.05em; }
-/* (a slot is 44px square at the least; where the zone has the height, the rows stand further apart) */
-.sl-slots { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 44px)); grid-auto-rows: minmax(44px, 60px); justify-content: center; align-content: center; }
-.sl-slot { position: relative; min-width: 0; display: grid; place-items: center; }
-.sl-slot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 1.5px dashed var(--c-8a6a35); border-radius: 4px; background: rgb(255 252 245 / 0.45); }
-.sl-slot.full::before { border: 2px solid var(--x-line); background: var(--c-fff1b8); }
+.sl-slots { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; padding: 4px; }
+.sl-slot { position: relative; min-width: 0; min-height: 44px; display: grid; place-items: center; }
+.sl-slot.next::before { content: ''; width: 34px; height: 40px; border: 1.5px solid var(--c-8a6a35); background: var(--x-paper); }
 .sl-slot > .dice-gem { position: relative; }
+.sl-here { box-sizing: border-box; min-height: 30px; max-width: 100%; display: grid; place-items: center; padding: 4px 6px; border: 2px solid var(--x-line); background: var(--x-mustard); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
 button.sl-tray { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sl-tray.lit { z-index: 1; outline: 3px dashed var(--x-mustard); outline-offset: -3px; background: linear-gradient(in oklch, var(--c-fff1b8), var(--c-fbe08a)); }
-.sl-tray.lit > .sl-tray-hd { background: var(--x-ink); color: var(--x-mustard); }
-.sl-tray.lit .sl-slot.next::before { border: 2px dashed var(--x-line); background: var(--x-mustard); }
-.sl-tray.lit .sl-slot.next::after { content: '+'; position: relative; font: 400 1.25rem/1 var(--f-display); color: var(--x-ink); }
 .sl-tray.lit:active { filter: brightness(0.94); }
 button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset: -3px; }
+/* the column the picked die may go to stands out with a mustard edge round card and zone */
+.sl-cards .dp-col:has(.sl-oz.lit) { z-index: 1; box-shadow: 0 0 0 3px var(--x-mustard); }
 
 /* ---------- Price: your dice on the card with the price of each, the total, what it wins ---------- */
 .sl-pz { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -178,7 +178,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 /* ---------- under the row ---------- */
 .sl-under { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 6px var(--pad) 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .sl-under::-webkit-scrollbar { display: none; }
-.sl-grow { flex: 1 1 0; min-height: 4px; }
+.sl-grow { flex: 0 0 0; min-height: 0; }
 /* one slim line of what the other stalls are doing */
 .sl-line {
   flex: none; min-height: 30px; margin: 0 calc(-1 * var(--pad)); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 14px; padding: 5px var(--pad);
@@ -196,8 +196,11 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl-dots { font: 800 0.8125rem/1 var(--f-label); font-style: normal; margin-left: 1px; }
 .sl-tick { flex: none; width: 6px; height: 11px; margin: -3px 2px 0 3px; border: solid var(--c-0e9a58); border-width: 0 2.5px 2.5px 0; transform: rotate(40deg); }
 .sl-stall .sl-line { margin-top: -6px; border-top: 0; }
-.sl-picked { flex: none; margin: auto 0; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; border: 2px dashed var(--x-line); background: var(--c-fff4c7); font: 800 0.75rem/1.2 var(--f-label); }
-.sl-picked + .sl-grow { flex: 0 0 0; min-height: 0; }
+/* PLAN-186 (the owner's UX mockups): a hint, a whole sentence in a pale band with a coloured edge on its left: mustard
+   for what to do next, green for what went well, red for what went wrong. The Dice Market's screens share it. */
+.sl-hint { flex: none; margin: 10px 0 0; padding: 9px 12px; border-left: 4px solid var(--x-mustard); background: var(--c-fff1b8); color: var(--x-ink); font: 500 0.875rem/1.3 var(--f-label); text-wrap: pretty; }
+.sl-hint.good { border-left-color: var(--x-green); background: var(--c-dff0e5); }
+.sl-hint.bad { border-left-color: var(--x-red); background: var(--c-fbe5e1); }
 
 /* the price book: four flip cards, one for each fruit, in the fruits' order */
 .sl-book { flex: none; min-width: 0; display: flex; flex-direction: column; }
@@ -279,7 +282,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--x-ink); }
 .sl-btn:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
 .sl-btn.primary { flex: 1 1 auto; min-height: 48px; grid-auto-flow: row; background: var(--x-ink); color: var(--x-mustard); box-shadow: 0 3px 0 var(--c-000000); font: 400 1.125rem/1 var(--f-display); letter-spacing: 0.04em; }
-.sl-btn.primary > small { font: 800 0.6875rem/1 var(--f-label); letter-spacing: 0.03em; color: var(--x-paper); }
+.sl-btn.primary > small { font: 600 0.8125rem/1 var(--f-label); letter-spacing: 0; text-transform: none; color: var(--x-paper); }
 .sl-btn.primary:disabled { opacity: 0.45; cursor: default; }
 .sl-btn.primary:has(> .sl-chev) { grid-auto-flow: column; justify-content: center; gap: 10px; }
 .sl-chev { width: 0; height: 0; border: 5px solid transparent; border-left: 7px solid currentColor; border-right: 0; }
@@ -328,7 +331,7 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl.sl-long { min-height: 0; }
 .sl.sl-long > .sl-under { flex: 1 0 auto; overflow: visible; }
 .sl.sl-long > .sl-dock { position: sticky; bottom: 0; }
-.sl.sl-long .sl-picked { display: none; }
+.sl.sl-long .sl-hint { margin-top: 6px; padding-top: 6px; padding-bottom: 6px; }
 
 /* a narrow phone */
 @media (max-width: 379px) {
@@ -342,15 +345,22 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 }
 @media (prefers-reduced-motion: reduce) { .sl-zs { animation: none; } }
 
-.sl-btn.sl-back { margin-left: auto; margin-right: 6px; }
 
-/* PLAN-185 (UX review 06 to 09): the rack's count of picked or placed dice, and the "offer nothing?" question */
-.sl-rk-st { margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: var(--x-mustard); color: var(--x-ink); font: 800 0.6875rem/1.2 var(--f-label); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; }
-.sl-rk-ask { display: grid; gap: 6px; padding: 10px 12px 0; border-top: 2px solid var(--x-line); }
-.sl-rk-ask > b { font: 400 1.125rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; }
-.sl-rk-ask > p { margin: 0; font: 600 0.875rem/1.3 var(--f-body, var(--f-label)); }
-.sl-rk-ask > .sl-rk-btns { padding: 4px 0 0; border-top: 0; }
-.sl-btn.sl-ask-keep { min-height: 48px; padding: 0 14px; background: var(--x-paper); color: var(--x-ink); box-shadow: 0 2px 0 var(--x-ink); font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+/* PLAN-186 (the owner's UX mockups): the rack under a red rule, "YOUR RACK · 2/8" and what it is doing at the right */
+.sl-dock.rack.shelfy > .tn-bar { padding-left: 12px; padding-right: 12px; border-top: 0; }
+.sl-dock.rack.shelfy > .sl-shelf { border-top: 4px solid var(--x-red); }
+.sl-shelf-hd { padding-top: 10px; }
+.sl-shelf-hd > .tk-label { font-size: 0.8125rem; letter-spacing: 0.06em; }
+.sl-rk-st { margin-left: auto; font: 800 0.8125rem/1 var(--f-label); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; }
+.sl-rk-btns { border-top: 0; }
+.sl-rk-btns > .sl-back { min-width: 92px; min-height: 52px; margin: 0; box-shadow: none; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.875rem; }
+/* "Offer nothing?" as a sheet from the foot of the screen over the dimmed table: back to the rack first */
+.sl-ask-sheet { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; background: color-mix(in oklch, var(--x-ink) 55%, transparent); }
+.sl-rk-ask { display: grid; gap: 12px; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px max(16px, env(safe-area-inset-bottom)); border-top: 6px solid var(--x-mustard); background: var(--x-paper); color: var(--x-ink); }
+.sl-rk-ask > b { font: 400 1.375rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; }
+.sl-rk-ask > p { margin: 0 0 4px; font: 500 1rem/1.35 var(--f-label); }
+.sl-rk-ask > .sl-btn { min-height: 56px; }
+.sl-btn.sl-ask-keep { min-height: 56px; padding: 0 14px; background: var(--x-paper); color: var(--x-ink); box-shadow: none; font: 800 1rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
 
 /* PLAN-185 (UX review 10 to 12, 25, 26): each offered fruit's contest under the price book */
 .sl-contest { display: grid; gap: 6px; margin-top: 6px; }
@@ -368,3 +378,64 @@ button.sl-tray:focus-visible { outline: 3px solid var(--x-line); outline-offset:
 .sl-mine { display: grid; gap: 3px; margin: 6px 0; padding: 8px 10px; border-radius: 6px; background: var(--x-paper); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.8); }
 .sl-mine-hd { font: 800 0.8125rem/1.2 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
 .sl-mine > small { font: 600 0.8125rem/1.3 var(--f-label); }
+
+/* ---------- PLAN-186 (the owner's UX mockups): the Price step ---------- */
+/* a card's cell: "NO OFFER" on grey, "YOURS ×1" on the tray's sand */
+.sl-z.sl-pc { display: grid; place-items: center; padding: 0 3px; background: var(--c-efe9df); font: 800 0.75rem/1.1 var(--f-label); letter-spacing: 0.05em; text-transform: uppercase; text-align: center; }
+.sl-z.sl-pc.own { background: var(--c-f3e2bd); }
+.sl-z.sl-pc.dear { color: var(--x-red-d); }
+/* the price book: a dark band, then each fruit with − $5 +, its customers, the rivals' dice and a hint */
+.sl-pb { flex: none; display: grid; gap: 0; margin-top: 12px; }
+.sl-pb-hd { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; background: var(--x-ink); color: var(--x-paper); font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
+.sl-pb-hd > i { font-style: normal; opacity: 0.8; }
+.sl-pb-f { display: grid; padding-bottom: 6px; }
+.sl-pb-f + .sl-pb-f { border-top: 2px solid var(--x-line); }
+.sl-pb-row { display: flex; align-items: center; gap: 8px; min-height: 60px; }
+.sl-pb-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 1rem/1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+.sl-pb-btns { flex: none; display: flex; align-items: center; gap: 10px; }
+.sl-pb-btns > button { all: unset; box-sizing: border-box; width: 50px; height: 50px; display: grid; place-items: center; border: 2px solid var(--x-line); background: var(--x-paper); color: var(--x-ink); font: 800 1.25rem/1 var(--f-label); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sl-pb-btns > button:disabled { opacity: 0.35; cursor: default; }
+.sl-pb-btns > button:focus-visible { outline: 3px solid var(--tk-berry); outline-offset: 2px; }
+.sl-pb-btns > button:active:not(:disabled) { background: var(--x-mustard); }
+.sl-pb-btns > b { min-width: 52px; text-align: center; font: 400 1.5rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.sl-pb-lock { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border: 2px solid var(--x-line); background: var(--x-mustard); font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.05em; text-transform: uppercase; }
+.sl-pb-lock > i { font-style: normal; }
+.sl-pb-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; border-bottom: 1.5px solid rgb(0 0 0 / 0.12); font: 500 0.875rem/1.25 var(--f-label); }
+.sl-pb-r > b { flex: none; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+.sl-pb-r.dear > b { color: var(--x-red-d); }
+.sl-pb-f > .sl-hint { margin-top: 12px; }
+
+/* ---------- PLAN-186 (the owner's UX mockups): the rush ---------- */
+/* a settled card's cell: the stall that keeps it and what it took on mustard, other sellers under it; no sale on grey */
+.sl-won { flex: 1 1 auto; display: grid; place-items: center; align-content: center; gap: 4px; padding: 6px 3px; background: var(--x-mustard); color: var(--x-ink); text-align: center; }
+.sl-won > b { font: 800 0.8125rem/1.1 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
+.sl-won > small { font: 500 0.75rem/1.1 var(--f-label); }
+.sl-won.none { background: var(--c-efe9df); color: var(--x-slate); }
+.sl-z.rush:has(> .sl-won) { padding: 0; }
+/* the customer being settled: each stall's dice and price, the one that sold on mustard */
+.sl-now-p { flex: none; display: grid; gap: 0; margin-top: 10px; }
+.sl-now-name { font: 400 1.25rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; }
+.sl-now-r { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1.5px solid rgb(0 0 0 / 0.12); }
+.sl-now-r.won { background: color-mix(in oklch, var(--x-mustard) 22%, var(--x-paper)); }
+.sl-now-who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font: 800 0.9375rem/1 var(--f-label); text-transform: uppercase; letter-spacing: 0.04em; }
+.sl-now-d { display: inline-flex; gap: 2px; }
+.sl-now-p-ask { min-width: 44px; text-align: right; padding-right: 4px; font: 800 0.9375rem/1 var(--f-label); }
+/* the day settled: the hint, the cards won, your sales and cash, every other stall's cash */
+.sl-sum { flex: none; display: grid; gap: 0; }
+.sl-sum > .sl-hint > small { display: block; margin-top: 4px; font: 500 0.8125rem/1.3 var(--f-label); }
+.sl-sum-hd { margin-top: 12px; }
+.sl-sum-cash { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 52px; margin-top: 12px; background: var(--x-everyday); color: var(--x-paper); font: 400 1.125rem/1 var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; }
+.sl-sum-cash > i { font-style: normal; }
+.sl-sum-tot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 12px 0 4px; font: 800 0.8125rem/1.2 var(--f-label); letter-spacing: 0.05em; text-transform: uppercase; }
+.sl-sum-tot > i { font-style: normal; }
+
+/* ---------- PLAN-186 (the owner's UX mockups, frame 21): your order on its due day, in place of the row ---------- */
+.sl-of { flex: none; display: flex; flex-direction: column; padding: 8px var(--pad) 0; }
+.sl-of-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-bottom: 8px; border-bottom: 1.5px solid rgb(0 0 0 / 0.12); font: 500 0.875rem/1 var(--f-label); }
+.sl-of-slots { all: unset; box-sizing: border-box; min-height: 92px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 12px 0; }
+button.sl-of-slots { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sl-of-slots > .sl-here { min-width: 56px; min-height: 44px; font-size: 1.125rem; }
+.sl-of-slots > .sl-slot.next::before { width: 44px; height: 48px; }
+/* narrow columns (five cards or more): the tray's words a size down */
+@container dpcol (max-width: 104px) { .sl-tray-hd > b { font-size: 0.625rem; letter-spacing: 0; } }
+.sl-won > .sl-won-out { color: var(--x-red-d); font-weight: 700; }

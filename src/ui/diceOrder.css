@@ -125,3 +125,16 @@
 .do-md { display: block; width: 4px; height: 5px; background: var(--x-mustard); opacity: 0.55; }
 .do-md.on { opacity: 1; }
 .dice-tm.many .do-ahead.do-ahead { padding: 2px 2px 1px; font-size: 0.5625rem; letter-spacing: 0; }
+
+/* ---------- PLAN-186 (the owner's UX mockups, frame 19): the bid as one page while you decide ---------- */
+.do-main.paged > .do-top { display: none; }
+.do-main.paged > .do-sec { order: 2; margin-top: 6px; }
+.do-page { display: flex; flex-direction: column; }
+.do-art { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+.do-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 6px; }
+.do-title > h2 { margin: 0; min-width: 0; font: 400 1.375rem/1.1 var(--f-display); letter-spacing: 0.03em; text-transform: uppercase; }
+.do-day { flex: none; padding: 6px 16px; border: 2px solid var(--x-line); background: var(--x-mustard); font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
+.do-stepper { margin-top: 4px; }
+.do-p { margin: 4px 0 8px; font: 500 0.875rem/1.3 var(--f-label); }
+.do-page > .sl-hint > .do-warn-l { display: block; margin-top: 4px; font: 600 0.8125rem/1.3 var(--f-label); }
+.do-due { margin: 14px 0 4px; text-align: center; font: 800 0.75rem/1.2 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }

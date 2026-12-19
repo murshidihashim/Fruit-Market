@@ -153,7 +153,7 @@ describe('PLAN-149 screens: the bid', () => {
     for (const part of [orderName(o), `${o.qty} apple dice`, 'on Day 5', `up to $${o.ceiling} a die`, `Stake $${o.stake}`, `${o.vp} stars`]) expect(label).toContain(part);
     const me = activePlayer(s);
     const html = text(h(DiceBid, { s: publicView(s, me), p: me, ordering: true, shared: false, onBid: () => undefined }));
-    for (const part of [`${o.qty} apple dice`, 'Fresh or Okay', 'Day 5', `$${o.ceiling} a die`, `$${o.stake}`, 'Who is bidding', 'Pass', 'Bid $', 'lowest wins']) expect(html).toContain(part);
+    for (const part of [`${o.qty} apple dice`, 'Fresh or Okay', 'Day 5', `$${o.ceiling} a die`, `$${o.stake}`, 'Who is bidding', 'Pass', 'Bid $', 'Lowest bid wins']) expect(html).toContain(part);
     // the card is marked as an order, never as a customer
     expect(toStaticHtml(h(OrderPoster, { name: orderName(o), fruit: 'apple', qty: o.qty, price: `≤$${o.ceiling}`, vp: o.vp ?? 0, label }))).toContain('do-tag');
   });
@@ -215,8 +215,8 @@ describe('PLAN-149 screens: the bid', () => {
     const html = text(h(DiceBid, { s: seen, p: viewer, ordering: true, shared: false, onBid: () => undefined }));
     expect(html).toContain(`${t.players[first].name} bid in`);
     expect(html).not.toContain('$5 wins');
-    expect(bidLine(t, viewer, { ordering: true, shown: false, shared: false })).toEqual({ step: 'Order', text: 'Market Day · bid in secret, or pass', turn: true });
-    expect(bidLine(t, viewer, { ordering: true, shown: false, shared: true }).text).toBe(`${t.players[viewer].name}: bid in secret, or pass`);
+    expect(bidLine(t, viewer, { ordering: true, shown: false, shared: false })).toEqual({ step: 'Market Day', text: `Day ${t.day} · Secret bid`, turn: true });
+    expect(bidLine(t, viewer, { ordering: true, shown: false, shared: true }).text).toBe(`${t.players[viewer].name}: secret bid`);
     expect(bidLine(t, viewer, { ordering: false, shown: true, shared: false }).text).toBe('The bids are turned over');
   });
   it('the result: who won and at what price; level bids say how they were split; nobody bid', () => {
@@ -288,7 +288,7 @@ describe('PLAN-149 screens: the order while it is held, and on its due day', () 
     const n = full.results!.rush!.length;
     expect(sellLine(full, 0, false, false, n).text).toBe(`Customer ${n} of ${n}`);
     expect(sellLine(full, 0, false, false, n + 1).text).toBe('The standing order');
-    expect(sellLine(full, 0, false, false, null).text).toBe('The day is settled');
+    expect(sellLine(full, 0, false, false, null).text).toBe(`All ${n === 1 ? '1 customer' : `${n} customers`} settled`);
     const zone = text(h(OrderZone, { s: full, viewer: 0, shared: false, holder: 0, price: 3, qty: 4, placed: [], step: 'rush', result: r, stage: 'done' }));
     for (const part of ['+$12', '4 of 4', `+$${r.stake} stake back`, `+${r.vpAwarded} Stars`]) expect(zone).toContain(part);
     // while the customers are settled the dice still lie on the order

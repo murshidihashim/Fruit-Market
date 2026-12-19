@@ -1,0 +1,84 @@
+{
+  "id": "PLAN-186",
+  "title": "The Dice Market's screens rebuilt to the owner's UX mockups (Fruit_Market_UX.pdf): top bar, buying, offer, price, rush, evening, bid, order due and results",
+  "problem": "PLAN-185 took in the review's words but kept the old layouts. Compared side by side, most screens matched the mockups only in part or in words. The owner: \"build as close as possible per the mockup\".",
+  "scope": [
+    "Top bar: plain D1, the event a mustard band, rank and cash; Tomorrow in one line (lorry fruit, the expected customer's die, walk-ins); the step in a mustard tag with a short line at the right",
+    "Cards: the type's name in the band (\"2+ EVERYDAY\")",
+    "Buying: a dark \"Wholesale Market / Tap a price to buy\" band, each crate headed by what is wanted, \"5 left\" and a flat \"+ $2\"; a hint under the market; chips for the buying order; \"Your rack · 0/8 · $12 left\"; Undo beside Skip buying / Done buying with a second line",
+    "Offer: under each card a rivals cell (\"No rival offers\") and \"Your tray · N\" with + Place here; a hint sentence; Offer order chips in turn order; a red rule over \"Your rack · 2/8 · 0 placed\"; Offer nothing? as a sheet from the foot",
+    "Price: one cell under each card (\"Yours ×1\"); the price book: a dark band, each fruit with − $5 +, its customers (max, eligible, $), each rival's dice of it, a coloured hint",
+    "Rush: the customer being settled under the row; settled cells (\"Rosa +$5\"); after the rush a hint, Customer cards, Your sales / Cash on a green band and every stall's cash",
+    "Evening as a page: On your rack tonight (each die now and tomorrow), Tomorrow with the expected customer and a hint, Upgrades with View all and an upgrade's page (Back / Build for $4), favours; Lights out with Keep $X · Start Day N",
+    "Market Day bid as one page (picture, Day 5, limits, bid per die, outcomes, hint); the order due today in place of the row, with Return to row",
+    "Results: Market closed band, the winner's shop, headline, places and cash, When the lead changed",
+    "Palette: two hint colours; tests updated; scripts/ux-shots.ts (morning and end shots)"
+  ],
+  "exclusions": [
+    "Any rule, balance or legal-move change",
+    "The morning page (frame 27): the morning's dealt printed cards are the owner's own design (PLAN-157) and stay until the owner chooses",
+    "Set-up (01), Learn (29), a favour's own page (17) and Choose a favour as a list (28)",
+    "Publishing the live game"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Phone pictures of the rebuilt screens beside the mockups at 390 x 844, no page errors",
+      "result": "PASS",
+      "evidence": "scripts/ux-shots.ts (buy, offer, pick, nothing, price, rush, evening, bid, due, end), 2026-12-19 08:30 to 10:20"
+    },
+    {
+      "id": "T2",
+      "text": "Offline browser tests (Dice home, Dice evening build at two sizes, solo playthrough with layout and style checks, League, one-phone hand-over, performance budget)",
+      "result": "PASS",
+      "evidence": "E2E_SKIP_ONLINE=1 node scripts/e2e.mjs: E2E OK, 2026-12-19 about 09:50"
+    },
+    {
+      "id": "T3",
+      "text": "npm run verify",
+      "result": "PASS",
+      "evidence": "npm run verify 2026-12-19 10:23 to 10:29: records, palette, lint, types, 2,137 tests in 185 files, build"
+    },
+    {
+      "id": "T4",
+      "text": "CI verify:full on main and the preview copy updated",
+      "result": "NOT RUN",
+      "evidence": ""
+    },
+    {
+      "id": "T5",
+      "text": "The owner plays on the preview copy",
+      "result": "NOT RUN",
+      "evidence": ""
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Owner, 2026-12-19, after the three-way comparison: \"build as close as possible per the mockup\". Continues PLAN-185 for the preview copy (staging) only; publishing to the live game not approved.",
+    "date": "2026-12-19"
+  },
+  "delivery": "implemented",
+  "release": "unreleased",
+  "build": "branch claude/dice-ux-mockups",
+  "reports": [
+    "REP-218"
+  ],
+  "decisions": [
+    "DEC-194"
+  ],
+  "changes": {
+    "added": [
+      "Dice Market: the evening as a page (your rack tonight, tomorrow, upgrades with their own page); the order due today in place of the row; the customer being settled under the row; hints in a coloured band on every step"
+    ],
+    "changed": [
+      "Dice Market screens laid out as the owner's UX mockups: top bar, one-line Tomorrow, step tag, buying crates, Offer trays, the price book, settled cells and the rush summary, the bid page, the results top"
+    ],
+    "fixed": [],
+    "removed": [
+      "Dice Market: the flip-card price book and the price contests under it (the new price book has both)"
+    ]
+  },
+  "playerNotes": [
+    "The Dice Market's screens follow the new mockups: cleaner cards and trays, one price row per fruit, a page for the evening and the bid, and a hint on every step"
+  ]
+}

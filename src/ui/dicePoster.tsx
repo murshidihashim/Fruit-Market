@@ -127,7 +127,7 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
           </span>
         ))}
       </span>
-      <span class="dp-ft"><b title={PREF_INFO[pref].text}>{PREF_DIE[pref]}</b><i class="dp-stars"><DiceReward s={s} vp={vp} /></i></span>
+      <span class="dp-ft"><b title={PREF_INFO[pref].text}>{PREF_DIE[pref]}</b><span class="dp-type">{PREF_INFO[pref].title}</span><i class="dp-stars"><DiceReward s={s} vp={vp} /></i></span>
     </>
   );
   const cls = `dp-card ${prefClass(pref)} ${guest ? 'guest' : ''} ${state}`;

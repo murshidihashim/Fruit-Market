@@ -7,6 +7,7 @@ import { setDiceMode } from './diceMode';
 import type { OnlineClient } from '../net/client';
 import * as A from './anim';
 import { BEAT } from './motion';
+import { DiceEveningSheet } from './diceEvening';
 import { EveningSheet } from './panel';
 import { DicePeek, Market, MyStall, Stalls, diceMarketRows, lorryDue } from './table';
 import { tokenOnItsWay } from './firstShown';
@@ -22,6 +23,7 @@ import { TopBar } from './game/panels/TopBar';
 import { MorningCard } from './game/panels/MorningCard';
 import { DiceMorning } from './game/panels/DiceMorning';
 import { TurnBar } from './diceTurns';
+import { buyHint } from './diceBuy';
 import { TraitPick } from './game/panels/TraitPick';
 import { RushTable } from './game/panels/RushTable';
 import { DaySheet } from './game/panels/DaySheet';
@@ -154,6 +156,8 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
       {d.buying && (s.phase === 'buy' || s.phase === 'morning' || d.night) && (
         <div class={`dz-mid ${s.phase === 'buy' ? '' : 'hold'}`}>
           {/* PLAN-159: the turn bar (the same bar as in the Offer step) directly above your rack, from the lorry on (no stall lit while it unloads) */}
+          {/* PLAN-186 (the owner's UX mockups): on your own turn, a hint under the market */}
+          {d.mine && s.phase === 'buy' && (() => { const h = buyHint(s, viewer); return <div class={`sl-hint dz-hint-box ${h.tone}`} role="status">{h.text}</div>; })()}
           {t.rivals.length > 0 && <TurnBar s={s} viewer={viewer} step="buy" now={d.opening ? -1 : d.now} shared={c.shared} />}
         </div>
       )}
@@ -267,7 +271,10 @@ function middle(t: Layout, s: GameState, c: GameController, online: boolean) {
     // Stocking and the takings: one element, kept while its contents change, so the lanes never show between them
     // (sheet.ts slides a panel only when it is replaced).
     case 'day': return <DaySheet key={`day-${s.day}-${viewer}`} s={s} viewer={viewer} c={c} online={online} tip={!!t.coach} />;
-    case 'evening': return <EveningSheet key={`ev-${s.day}-${t.evP}`} s={s} p={t.evP} onUpgrade={(u, fruit) => act({ kind: 'upgrade', upgrade: u, ...(fruit ? { fruit } : {}) })} onCard={c.playCard} onShade={(f) => act({ kind: 'shade', fruit: f })} onKeep={(pick) => { fx.card(); act({ kind: 'keep', pick }); }}
+    // PLAN-186 (the owner's UX mockups): a Dice Market's evening is a page of its own (diceEvening.tsx)
+    case 'evening': return diceOn(s.config) ? <DiceEveningSheet key={`ev-${s.day}-${t.evP}`} s={s} p={t.evP} onUpgrade={(u, fruit) => act({ kind: 'upgrade', upgrade: u, ...(fruit ? { fruit } : {}) })} onCard={c.playCard} onShade={(f) => act({ kind: 'shade', fruit: f })} onKeep={(pick) => { fx.card(); act({ kind: 'keep', pick }); }}
+      onDone={() => { fx.tap(); act({ kind: 'endEvening' }); }} />
+      : <EveningSheet key={`ev-${s.day}-${t.evP}`} s={s} p={t.evP} onUpgrade={(u, fruit) => act({ kind: 'upgrade', upgrade: u, ...(fruit ? { fruit } : {}) })} onCard={c.playCard} onShade={(f) => act({ kind: 'shade', fruit: f })} onKeep={(pick) => { fx.card(); act({ kind: 'keep', pick }); }}
       onDone={() => { fx.tap(); act({ kind: 'endEvening' }); }} />;
     default: return null;
   }

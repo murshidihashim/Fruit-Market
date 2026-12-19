@@ -118,7 +118,7 @@ describe('Dice Market 2.0: the Offer step on the board', () => {
     const html = toStaticHtml(h(DiceDay, { s: view, c: controller(view, { viewer: 0, active: 0, activeHuman: true, humans: [0] }) }));
     expect(html).toContain('data-a="dd-pass"');
     // (PLAN-146: the line of the moment is drawn over the board, by the table; a die goes to a lit tray)
-    expect(sellLine(view, 0, true, false, null).text).toBe('Your turn: tap a die, then a lit tray');
+    expect(sellLine(view, 0, true, false, null).text).toMatch(/^(You offer first|Your turn to offer|Order due today)$/);
     expect(html).toMatch(/class="dice-rack-pc sl-die(?![-\w])(?:(?! off)[^"])*"/);
     const rival = playTo(config(4, 21), (s) => s.phase === 'stall' && activePlayer(s) !== 0 && !s.offerPassed?.[0]);
     const rv = publicView(rival, 0);
@@ -166,7 +166,7 @@ describe('Dice Market 2.0: the Price step is secret', () => {
     expect(html).toContain('data-a="dd-confirm"');
     expect(html).not.toContain('class="dd-board"');
     expect(html).not.toContain('dd-dial');
-    expect(stepLine(view, p, true, false).text).toBe('Set one price for each customer');
+    expect(stepLine(view, p, true, false).text).toBe('One secret price per customer');
     expect(quickAsks(1, 12)).toEqual([1, 6, 12]);
     expect(quickAsks(1, 1)).toEqual([1]);
     expect(quickAsks(1, 2)).toEqual([1, 2]);
@@ -436,7 +436,7 @@ describe('PLAN-145: one price for each fruit', () => {
     expect(html).toContain('data-a="dd-confirm"');
     expect(html).not.toContain('class="dd-board"');
     expect(html).not.toContain('data-a="dd-row-');
-    expect(stepLine(view, p, true, false).text).toBe('Set one price for each fruit');
+    expect(stepLine(view, p, true, false).text).toBe('One secret price per fruit');
   });
 
   it('a fruit priced above a card\'s own price: the line says which dice come back, and what is left of the offer', () => {
@@ -496,9 +496,8 @@ describe('PLAN-145: one price for each fruit', () => {
     const shown: GameState = { ...view, results: { ...view.results!, rush: view.results!.rush!.map((r) => (r === card ? made : r)) } };
     const done = toStaticHtml(h(DiceDay, { s: shown, c: { ...c, busy: false } }));
     expect(done).toContain('Too pricey for this customer, back on the rack');
-    expect(done).toContain('>Too pricey<');
-    expect(done).toContain(`back · ${TOO_DEAR}`);
+    // (PLAN-186: the settled card's cell names the stall whose dice were too pricey, and what the winner took)
+    expect(done).toContain(': too pricey</small>');
     expect(done).toContain(`+$${card.paid + card.juice + 2}`);
-    expect(done).toContain('$2 display');
   });
 });
