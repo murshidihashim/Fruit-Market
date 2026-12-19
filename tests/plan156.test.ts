@@ -46,15 +46,15 @@ describe('PLAN-156: the rest of the buying screen', () => {
   const html = toStaticHtml(DiceCrates({ s, p: s.order[0], market: s.market, onPick: () => undefined, onPulse: () => undefined }));
   it('a crate of one kind of die has no label; the count stays', () => {
     expect(html).not.toContain('dk-lab');
-    expect(html).toMatch(/class="dk-n[^"]*"><b>×\d+<\/b><small>left<\/small>/);
+    expect(html).toMatch(/class="dk-n[^"]*"><b>\d+<\/b><small>left<\/small>/);
   });
   it('no lorry drawn on the market', () => {
     expect(html).not.toContain('tb-lorry');
   });
-  it('the step bar says only whose turn it is', () => {
+  it('the step bar says whose turn it is and how many are bought (PLAN-186)', () => {
     const me = s.order[s.turn];
-    expect(buyLine(s, me, { opening: false, mine: true, now: me, shared: false }).text).toBe('Your turn');
-    expect(buyLine(s, me, { opening: false, mine: true, now: me, shared: true }).text).toBe(`${s.players[me].name}'s turn`);
+    expect(buyLine(s, me, { opening: false, mine: true, now: me, shared: false }).text).toMatch(/^Your turn · 0 of \d+ bought$/);
+    expect(buyLine(s, me, { opening: false, mine: true, now: me, shared: true }).text).toMatch(new RegExp(`^${s.players[me].name}'s turn · 0 of \\d+ bought$`));
   });
   it('the Tomorrow row: one label, the lorry deck face up, then the customers; no lorry name', () => {
     setDiceMode(true);
@@ -66,7 +66,8 @@ describe('PLAN-156: the rest of the buying screen', () => {
       expect(deck).toBeLessThan(t.indexOf('data-tm='));
       expect(t).not.toContain('dice-tm-lorry');
       expect(t).toContain("Tomorrow's lorry:");
-      expect((t.slice(deck).match(/class="ln-/g) ?? []).length).toBeGreaterThanOrEqual(4);
+      // (PLAN-186: one line; only the fruits the lorry brings are named)
+      expect((t.slice(deck).match(/class="ln-/g) ?? []).length).toBeGreaterThanOrEqual(1);
     } finally { setDiceMode(false); }
   });
 });

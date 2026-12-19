@@ -545,7 +545,7 @@ export function EveningPanel({ s, p, onCard, onShade, onKeep, pick = null, onPic
 
 /** PLAN-182, the Specialty Stand: name its fruit before building it. Until you choose, the suggested fruit (the one
  *  you hold most ripe dice of; engine specialtyPick) is named. */
-function SpecialtyPick({ s, p, fruit, onFruit }: { s: GameState; p: number; fruit: FruitId | null; onFruit: (f: FruitId) => void }) {
+export function SpecialtyPick({ s, p, fruit, onFruit }: { s: GameState; p: number; fruit: FruitId | null; onFruit: (f: FruitId) => void }) {
   const chosen = fruit ?? specialtyPick(s, p);
   return (
     <section class="ev-sec ev-shade ev-specialty">
@@ -563,7 +563,7 @@ function SpecialtyPick({ s, p, fruit, onFruit }: { s: GameState; p: number; frui
 
 /** PLAN-179, a Dice Market Charmer: the favour cards drawn for one card earned; tap the one to keep. The card kept
  *  at Lights out, if none is chosen, is the game's suggestion and is named. */
-function KeepPick({ offers, onKeep }: { offers: FavourId[][]; onKeep: (pick: number) => void }) {
+export function KeepPick({ offers, onKeep }: { offers: FavourId[][]; onKeep: (pick: number) => void }) {
   const offer = offers[0];
   const rest = offers.length - 1;
   return (
@@ -578,7 +578,7 @@ function KeepPick({ offers, onKeep }: { offers: FavourId[][]; onKeep: (pick: num
 }
 
 /** Shade Cloth: pick tonight's fruit. Until you choose, the suggested fruit (the one with most to lose) is used. */
-function ShadePick({ s, p, onShade }: { s: GameState; p: number; onShade: (f: FruitId | null) => void }) {
+export function ShadePick({ s, p, onShade }: { s: GameState; p: number; onShade: (f: FruitId | null) => void }) {
   const pl = s.players[p];
   const chosen = pl.shade === undefined ? shadePick(s, p) : pl.shade;
   // The evening sheet covers the shelf, so each fruit's button says what you hold of it (owner, 2026-11-24).

@@ -4823,6 +4823,31 @@
       "reports": [
         "REP-217"
       ]
+    },
+    {
+      "id": "DEC-194",
+      "title": "The Dice Market's screens rebuilt to the owner's UX mockups, for the preview copy (PLAN-186)",
+      "question": "How close to the mockups should the Dice Market's screens go, beyond PLAN-185's words?",
+      "choice": "Rebuild the layouts of the main loop (buying, offer, price, rush, evening, bid, order due, results) to the mockups, keeping every action, rule and test hook; leave the morning's dealt cards, set-up, Learn and the favour pages for the owner to choose.",
+      "rationale": "The owner's request after the comparison (\"build as close as possible per the mockup\"). The morning's dealt printed cards were the owner's own earlier choice (PLAN-157), so replacing them waits for a yes.",
+      "impact": {
+        "player": "The screens look like the mockups; no rule change.",
+        "technical": "src/ui: DiceDay.tsx, diceSell.tsx/.css, diceBuy.tsx/.css, diceOrder.tsx/.css, diceTurns.css, dicePoster.tsx/.css, dice.css, table.tsx, Game.tsx, ActionBar.tsx, tableParts.tsx, Results.tsx, diceEvening.tsx/.css (new), diceResults.css (new), panel.tsx (exports), palette; tests.",
+        "data": "None."
+      },
+      "cost": "RM0.",
+      "owner": "Murshidi",
+      "approval": {
+        "status": "approved",
+        "evidence": "Owner, 2026-12-19: \"build as close as possible per the mockup\". Preview copy only; publishing to the live game not approved.",
+        "date": "2026-12-19"
+      },
+      "delivery": "implemented",
+      "plan": "PLAN-186",
+      "reviewTrigger": "After the owner has played on the preview copy.",
+      "reports": [
+        "REP-218"
+      ]
     }
   ],
   "history": [
@@ -6961,6 +6986,14 @@
     {
       "at": "2026-12-19 03:39",
       "text": "PLAN-185 (DEC-193) implemented on branch claude/dice-ux-review: the owner's UX review (Fruit_Market_UX.pdf) across the Dice day's screens; frame 29 and the P3 motion retiming not built. For the preview copy only (owner, 02:29: \"with the ux change to staging\"). REP-217."
+    },
+    {
+      "at": "2026-12-19 10:25",
+      "text": "PLAN-185 (DEC-193) verified: main CI run 50380752630 (verify:full) passed and the preview copy was updated. Recorded late (the package said NOT RUN)."
+    },
+    {
+      "at": "2026-12-19 10:25",
+      "text": "PLAN-186 (DEC-194) implemented on branch claude/dice-ux-mockups: the Dice Market's screens rebuilt to the owner's UX mockups (owner: \"build as close as possible per the mockup\"). Morning page, set-up, Learn and favour pages not built. For the preview copy only. REP-218."
     }
   ]
 }

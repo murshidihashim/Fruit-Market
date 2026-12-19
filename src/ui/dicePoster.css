@@ -5,12 +5,13 @@
 
 /* ---------- the step bar (32px on every screen of the mode) ---------- */
 .dp-phase {
-  position: relative; z-index: 2; flex: none; box-sizing: border-box; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px;
-  background: var(--x-wood); border-bottom: 2px solid var(--x-line); color: var(--x-ink);
+  position: relative; z-index: 2; flex: none; box-sizing: border-box; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  background: var(--x-wood); color: var(--x-ink);
 }
-.dp-step { flex: none; padding: 3px 7px; background: var(--x-ink); color: var(--x-mustard); font: 400 0.8125rem/1 var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; }
-.dp-phase.turn > .dp-step { background: var(--x-mustard); color: var(--x-ink); box-shadow: 0 0 0 2px var(--x-ink); }
-.dp-phase > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 0.75rem/1.2 var(--f-label); }
+/* PLAN-186 (the owner's UX mockups): the step in a mustard tag with an ink edge, the line of the moment at the right */
+.dp-step { flex: none; min-width: 72px; box-sizing: border-box; padding: 4px 10px; text-align: center; background: var(--x-mustard); color: var(--x-ink); border: 2px solid var(--x-line); font: 400 0.8125rem/1 var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; }
+.dp-phase.turn > .dp-step { box-shadow: 2px 2px 0 var(--x-ink); }
+.dp-phase > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font: 500 0.875rem/1.2 var(--f-label); }
 
 /* ---------- the row of cards ---------- */
 /* The row is a size container: a card's width is a share of the row's, whatever the number of cards. Up to four share
@@ -76,7 +77,9 @@ button.dp-card:focus-visible { outline: 3px solid var(--x-mustard); outline-offs
 .dp-pc.has::before { content: ''; position: absolute; right: -4px; bottom: -4px; width: 11px; height: 11px; border-radius: 50%; background: var(--x-mustard); border: 1.5px solid var(--x-line); }
 .dp-pc.has::after { content: ''; position: absolute; right: -0.5px; bottom: -0.5px; width: 2.5px; height: 5px; border: solid var(--x-ink); border-width: 0 1.5px 1.5px 0; transform: rotate(40deg); }
 .dp-ft { flex: none; height: 22px; display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 4px; background: var(--bar, var(--x-ink)); }
-.dp-ft > b { flex: none; padding: 2px 5px; border-radius: 3px; background: var(--x-paper); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); }
+.dp-ft > b { flex: none; padding: 2px 4px; border-radius: 0; background: var(--x-paper); color: var(--x-ink); font: 800 0.6875rem/1 var(--f-label); }
+/* PLAN-186 (the owner's UX mockups): the type's name beside its lowest die, "2+ EVERYDAY" */
+.dp-type { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; padding-left: 4px; color: var(--bar-ink, var(--x-paper)); font: 800 0.625rem/1 var(--f-label); letter-spacing: 0.06em; text-transform: uppercase; }
 .dp-stars { display: inline-flex; gap: 1px; font-size: 14px; line-height: 0; color: var(--bar-num, var(--x-mustard)); }
 .dp-card.guest { box-shadow: 0 2px 0 var(--x-ink), 0 0 0 2px var(--x-mustard); }
 /* a narrow card (five or more on a narrow phone): three pieces stand closer, so the price is read whole */
@@ -85,6 +88,7 @@ button.dp-card:focus-visible { outline: 3px solid var(--x-mustard); outline-offs
   .dp-pc .x-fruit, .dp-pc svg, .dp-pc img { width: 13px; height: 13px; }
   .dp-pip > b { font-size: 0.8125rem; }
   .dp-stars { font-size: 12px; }
+  .dp-type { display: none; }
   .dp-name { padding: 0 3px; letter-spacing: -0.055em; }
 }
 /* the states a screen gives a card */
@@ -110,3 +114,6 @@ button.dp-card:focus-visible { outline: 3px solid var(--x-mustard); outline-offs
 .dp-see::before { content: ''; position: absolute; inset: -7px; }
 .dp-see:focus-visible { outline: 3px solid var(--x-mustard); outline-offset: 2px; }
 @container dpcol (max-width: 84px) { .dp-see { top: 35px; right: 4px; width: 22px; height: 22px; } .dp-see svg { width: 12px; height: 12px; } }
+
+/* PLAN-186: a card too narrow for its type's name keeps the die alone ("2+") */
+@container dpcol (max-width: 104px) { .dp-type { display: none; } }

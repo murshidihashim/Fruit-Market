@@ -27,6 +27,7 @@ import { useStockShown, shownStock } from './stockShown';
 import { isReduced } from './motion';
 import { STAGE_WORD } from './stageWords';
 import { deliveryBoxes } from './tableModel';
+import { boughtNote } from './rackWords';
 import { heldBuyer, shownBought, shownBoughtCount } from './tableShown';
 import { Swatch } from './ticket';
 import './diceBuy.css';
@@ -253,6 +254,7 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
       </div>
       <div class="dk-awning">
         <b data-a="truck">Wholesale Market</b>
+        <span class="dk-awn-how">Tap a price to buy</span>
         {lorry}
         {pill ? <span class={`dk-awn-pill ${pill.kind}`} role="status">{pill.kind !== 'lit' && <Lock />}{pill.text}</span>
           : chips.slice(0, 1).map((c) => <span class={`dk-awn-pill chip ${c.up ? 'up' : 'down'}`}>{c.text}{c.fruit && <FruitSvg id={c.fruit} size={12} alt={marketChipFruit(c.fruit)} />}</span>)}
@@ -287,7 +289,7 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                       <span class="dk-in" aria-hidden="true">
                         {(split || rows) && <i class="dk-lab">{word}</i>}
                         <span class={`dk-stack ${all > 1 ? 'more' : ''}`}><Gem f={f} pos={pos} size={rows ? 18 : split ? 26 : 34} ghost={all === 0} /></span>
-                        <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>×{all}</b><small>left</small></span>
+                        <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>{all}</b><small>left</small></span>
                       </span>
                       <span class="dk-tag" aria-hidden="true">
                         {gone ? 'Cleared' : all === 0 ? 'Sold out' : ok ? <><i class="dk-plus">+</i>${cost}</> : <>{!shut && <Lock />}${cost}</>}
@@ -520,8 +522,9 @@ export function RackBuyHead({ s, p, mine }: { s: GameState; p: number; mine: boo
   const full = bought >= limit;
   return (
     <span class={`dz-rackhd ${mine ? 'turn' : ''}`}>
-      {full ? <span class="dz-pill on">{bought} / {limit} bought · ${cash} left</span>
-        : <><span class="dz-pill">Bought {bought} of {limit}</span><span class="dz-left" role="img" aria-label={`Cash left: $${cash}`}><b>${cash}</b><em>Cash</em></span></>}
+      {/* PLAN-186 (the owner's UX mockups): "$12 LEFT" at the rack's right; how many are bought is in the step bar */}
+      <span class="dice-sr">{`Bought ${bought} of ${limit}`}</span>
+      <span class={`dz-left ${full ? 'full' : ''}`} role="img" aria-label={`Cash left: $${cash}`}><em>left</em><b>${cash}</b></span>
     </span>
   );
 }
@@ -538,11 +541,11 @@ export function buyLine(s: GameState, viewer: number, o: { opening: boolean; min
     const limit = buyLimit(pl, s.config);
     const b = pl.boughtToday;
     // PLAN-156: the owner, 2026-12-14: no "tap a price tag to buy that die"
-    if (b === 0) return { step: 'Buy', text: o.shared ? `${pl.name}'s turn` : 'Your turn', turn: true };
-    return { step: 'Buy', text: `${b} of ${limit} bought · ${b >= limit ? 'undo or finish' : 'buy more or finish'}`, turn: true };
+    // PLAN-186 (the owner's UX mockups): "Your turn · 2 of 5 bought"
+    return { step: 'Buy', text: `${o.shared ? `${pl.name}'s turn` : 'Your turn'} · ${b} of ${limit} bought`, turn: true };
   }
   const who = o.now !== null ? s.players[o.now]?.name ?? null : null;
-  if (o.now === viewer && !o.shared) return { step: 'Buy', text: 'Your turn next…', turn: false };
+  if (o.now === viewer && !o.shared) return { step: 'Buy', text: 'Your turn next', turn: false };
   const at = s.order.indexOf(viewer);
   const nowAt = o.now === null ? s.turn : s.order.indexOf(o.now);
   const word = o.shared || at < 0 ? '' : at < nowAt ? 'you are done' : at === nowAt + 1 ? 'you buy next' : `you buy ${nth(at + 1)}`;
@@ -554,4 +557,13 @@ export function thenBuys(s: GameState, buyer: number): string {
   const at = s.order.indexOf(buyer);
   const next = at < 0 ? [] : s.order.slice(at + 1).map((p) => s.players[p]?.name ?? '').filter((n) => n !== '');
   return next.length === 0 ? 'selling starts after' : `then ${next.length > 2 ? `${next.length} more stalls buy` : `${next.join(' and ')} ${next.length > 1 ? 'buy' : 'buys'}`} · selling starts after`;
+}
+
+/** PLAN-186 (the owner's UX mockups, frames 02 to 04): the hint under the market on your buying turn: what today's
+ *  purchases become (green), or that the walk-ins show only their fruit until buying ends. */
+export function buyHint(s: GameState, p: number): { text: string; tone: 'tip' | 'good' } {
+  const note = shownBoughtCount(p, s.players[p]?.boughtToday ?? 0) > 0 ? boughtNote(s, p) : '';
+  if (note) return { text: `Bought today: ${note}.`, tone: 'good' };
+  if (s.queue.some((c) => !c.seenBy?.includes(p))) return { text: 'Walk-in cards show fruit types only. Quantities are still hidden.', tone: 'tip' };
+  return { text: 'Tap a price to buy a die. Tap a customer to light the crates they need.', tone: 'tip' };
 }

@@ -16,9 +16,9 @@
 // are exported for tests.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { FRUIT, FRUITS, PREF_INFO, lookOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
+import { FRUIT, FRUITS, PREF_INFO, lookOf, prefOf, stageAt, type FruitId, type Pref } from '../../../engine/data';
 import {
-  askOf, canTakeBackDie, saleExtras, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderDueToday, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
+  askOf, canTakeBackDie, diceFavourGain, ranking, rushSales, saleExtras, cardPrice, diceOrderCard, diceRules, freeDice, fruitPriceMax, fruitPricingOn, legalCustomers, maxAsk, minAsk, offerAt, orderDueToday, orderPlaced, placedBy, priceFruits, rackHidden, rowCustomers, shelfSize,
   validateAsks, validateFruitPrices,
   type Ask, type Customer, type FruitPrices, type GameState, type Placement, type PricedOffer, type RushCard, type RushReason,
 } from '../../../engine/game';
@@ -28,13 +28,14 @@ import { OrderLine, OrderPoster, OrderZone, orderFav, orderLabel, orderSettleWor
 import { DiceReward, hasStars, noRewardWords, rewardWords } from '../../diceReward';
 import { useDiceRush } from '../../diceRushShown';
 import {
-  Dock, FlipStrip, LaneZone, OfferZone, PriceTable, PriceZone, PricingLine, Quiet, RushProgress, SELL, SoldZone, Standings, dieWords, laneMode,
-  rushExtras, sellSize, soldNeed, unitWords, type BoardOffer,
+  Dock, LaneZone, OfferZone, PriceTable, PriceZone, PricingLine, Quiet, RushProgress, SELL, dieWords, laneMode,
+  rushExtras, sellSize, unitWords, type BoardOffer,
 } from '../../diceSell';
 import { fx } from '../../fx';
+import { PREF_DIE } from '../../diceMode';
+import { Swatch } from '../../ticket';
 import { Gem, rackPieces } from '../../gem';
 import { FruitSvg } from '../../fruitIcons';
-import { Awning } from '../../table';
 import { TurnBar } from '../../diceTurns';
 import { useMoreBelow } from '../moreBelow';
 import type { GameController } from '../useGameController';
@@ -332,6 +333,161 @@ export function PriceContests({ s, viewer, prices, locked }: { s: GameState; vie
   );
 }
 
+const COUNT_WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+/** PLAN-186 (the owner's UX mockups): a rival's dice of one fruit on the cards this stall offered it to, in words that
+ *  give their numbers and never a price ("two at 2", "one at 3 and one at 2"). */
+export function rivalDiceWords(s: GameState, p: number, rival: number, f: FruitId): string {
+  const pos = new Map<number, number>();
+  for (const c of rowCustomers(s)) {
+    if (!placedBy(s, p, c.id).some((x) => x.fruit === f)) continue;
+    for (const x of placedBy(s, rival, c.id)) if (x.fruit === f) pos.set(x.pos, (pos.get(x.pos) ?? 0) + 1);
+  }
+  return [...pos].sort((a, b) => a[0] - b[0]).map(([at, n]) => `${COUNT_WORD[n] ?? n} at ${at + 1}`).join(' and ');
+}
+
+/** The hint under one fruit of the price book: what goes wrong at this price (red), the contest for its places, or that
+ *  every die of it qualifies (green). */
+export function contestHint(k: PriceContest, locked: boolean): { text: string; tone: 'tip' | 'good' | 'bad' } {
+  if (k.dear.length) return { text: k.dear.join(' '), tone: 'bad' };
+  const word = (n: number) => (n === 1 ? FRUIT[k.fruit].name.toLowerCase() : FRUIT[k.fruit].plural.toLowerCase());
+  if (k.rivals.length) return { text: `${k.offered} ${word(k.offered)} offered for ${plural(k.places, 'place')}. ${locked ? 'Waiting for the reveal.' : 'Other prices are secret.'}`, tone: 'tip' };
+  const mine = k.rows.reduce((a, r) => a + r.mine, 0);
+  return { text: `${mine === 1 ? `Your ${word(1)} qualifies` : `${mine === 2 ? 'Both' : `All ${COUNT_WORD[mine] ?? mine}`} ${word(mine)} qualify`}. ${locked ? 'Waiting for the reveal.' : 'Other stalls may still beat your price.'}`, tone: 'good' };
+}
+
+/**
+ * PLAN-186 (the owner's UX mockups): the price book of the Price step. A dark band, "Your price book / Secret", then for
+ * each fruit this stall offered: its name with − $5 + (or "$5 / Locked"), what each customer it stands on pays at most
+ * and what they would take at that price, each rival's dice of that fruit there (never a price), and a hint.
+ */
+export function PriceBook({ s, viewer, shared, mine, prices, onSet }: {
+  s: GameState; viewer: number; shared: boolean; mine: FruitId[]; prices: FruitPrices; onSet?: (f: FruitId, v: number) => void;
+}) {
+  const min = minAsk(s);
+  const shown = FRUITS.filter((f) => mine.includes(f));
+  return (
+    <div class="sl-pb" data-a="dd-contest" role="group" aria-label={`${shared ? `${s.players[viewer]?.name}: your` : 'Your'} prices, secret until every stall has set theirs`}>
+      <div class="sl-pb-hd"><b>{shared ? `${s.players[viewer]?.name}'s price book` : 'Your price book'}</b><i>/</i><b>Secret</b></div>
+      {shown.map((f) => {
+        const v = prices[f] ?? min;
+        const max = fruitPriceMax(s, viewer, f);
+        const k = priceContest(s, viewer, f, v);
+        const word = FRUIT[f].plural.toLowerCase();
+        const hint = contestHint(k, !onSet);
+        const rivals = [...new Set(rowCustomers(s).flatMap((c) => (placedBy(s, viewer, c.id).some((x) => x.fruit === f) ? offersOn(s, c.id).filter((o) => o.player !== viewer && o.dice.some((d) => d.fruit === f)).map((o) => o.player) : [])))];
+        return (
+          <section class={`sl-pb-f ${f}`} data-a={`dd-ct-${f}`}>
+            <div class="sl-pb-row" data-a={`dd-dial-${f}`}>
+              <b class="sl-pb-name">{(k.rows.reduce((a, r) => a + r.mine, 0) === 1 ? FRUIT[f].name : FRUIT[f].plural)}</b>
+              {onSet
+                ? (
+                  <span class="sl-pb-btns" role="group" aria-label={`Price for each of your ${word}: $${v}, from $${min} to $${max}`}>
+                    <button type="button" data-a={`dd-less-${f}`} aria-label={`$1 less for ${word}`} disabled={v <= min} onClick={(e) => { e.stopPropagation(); onSet(f, v - 1); }}>−</button>
+                    <b data-a={`dd-unit-${f}`} aria-live="polite">${v}</b>
+                    <button type="button" data-a={`dd-more-${f}`} aria-label={`$1 more for ${word}`} disabled={v >= max} onClick={(e) => { e.stopPropagation(); onSet(f, v + 1); }}>+</button>
+                  </span>
+                )
+                : <span class="sl-pb-lock" data-a={`dd-unit-${f}`}>${v}<i>/</i>Locked</span>}
+            </div>
+            {k.rows.map((r) => (
+              <div class={`sl-pb-r ${r.ok ? '' : 'dear'}`}>
+                <span>{r.name} · max ${r.max}</span>
+                <b>{r.ok ? `${r.ok} eligible · $${r.pay}` : 'Over limit · $0'}</b>
+              </div>
+            ))}
+            {rivals.map((q) => (
+              <div class="sl-pb-r riv">
+                <span>{s.players[q]?.name ?? 'A stall'} · {rivalDiceWords(s, viewer, q, f)}</span>
+                <b>{k.rivals.find((x) => x.name === (s.players[q]?.name ?? 'A stall'))?.n ?? 0} offered</b>
+              </div>
+            ))}
+            <div class={`sl-hint ${hint.tone}`} role={hint.tone === 'bad' ? 'note' : undefined}>{hint.text}</div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** PLAN-186 (the owner's UX mockups): what a stall took from one sale, everything on top included. */
+const saleTake = (x: { paid: number; juice: number; premium: number; stand?: number; taste?: number }): number => x.paid + x.juice + x.premium + (x.stand ?? 0) + (x.taste ?? 0);
+
+/** PLAN-186: a settled customer's cell under its card: who keeps the card and what each stall that sold took
+ *  ("ROSA +$5"), or "No sale". */
+export function SettledCell({ s, viewer, shared, r }: { s: GameState; viewer: number; shared: boolean; r: RushCard }) {
+  const sales = rushSales(r);
+  const name = (p: number) => (p === viewer && !shared ? 'You' : s.players[p]?.name ?? 'A stall');
+  const pricey = r.offers.filter((o) => (o.out?.length ?? 0) > 0).map((o) => name(o.player));
+  const said = `${sales.length ? sales.map((x) => `${name(x.player)} +$${saleTake(x)}`).join(', ') : 'No sale'}${pricey.length ? `. Too pricey for this customer, back on the rack: ${pricey.join(', ')}` : ''}`;
+  return (
+    <div class={`sl-won ${sales.length ? '' : 'none'} ${sales.some((x) => x.player === viewer) ? 'me' : ''}`} data-a={r.winner !== null ? `dd-res-${r.customerId}` : undefined} role="img" aria-label={`${lookOf(r.name).title}: ${said}`}>
+      {sales.length
+        ? <>{sales.map((x, i) => (i === 0 ? <b>{name(x.player)} +${saleTake(x)}</b> : <small>{name(x.player)} +${saleTake(x)}</small>))}</>
+        : <b>No sale</b>}
+      {pricey.map((n) => <small class="sl-won-out">{n}: too pricey</small>)}
+    </div>
+  );
+}
+
+/** PLAN-186 (the owner's UX mockups): the customer being settled now, under the row: each stall's dice and price,
+ *  the stall that sold first. */
+export function RushNow({ s, viewer, shared, r }: { s: GameState; viewer: number; shared: boolean; r: RushCard }) {
+  const cu = rowCustomers(s).find((x) => x.id === r.customerId);
+  const wants = cu ? (cu.original?.length ? cu.original : cu.wants) : [];
+  const pref = cu ? cu.pref ?? prefOf(cu.name) : undefined;
+  const name = (p: number) => (p === viewer && !shared ? 'You' : s.players[p]?.name ?? 'A stall');
+  return (
+    <div class="sl-now-p" data-a="dd-now" role="group" aria-label={`Settling ${lookOf(r.name).title}`}>
+      <b class="sl-now-name">{lookOf(r.name).title}</b>
+      {wants.length > 0 && <div class="sl-pb-r"><span>{wants.map((w) => `${w.qty} ${fruitWord(w.fruit, w.qty)}`).join(' and ')}{pref ? ` · ${PREF_DIE[pref]}` : ''}</span><b>{wants.map((w) => `up to $${cu ? cardPrice(s, cu, w.fruit) : 0}`).filter((x, i, a) => a.indexOf(x) === i).join(' · ')}</b></div>}
+      {r.offers.map((o) => {
+        const sold = rushSales(r).find((x) => x.player === o.player);
+        const unit = o.unit ? Object.values(o.unit)[0] : undefined;
+        return (
+          <div class={`sl-now-r ${sold ? 'won' : ''}`} data-a={`dd-now-${o.player}`}>
+            <span class="sl-now-who"><Swatch p={o.player} who={s.players[o.player]?.avatar} look={s.players[o.player]?.look} size={30} /><b>{name(o.player)}</b></span>
+            <span class="sl-now-d">{[...o.dice, ...(o.out ?? [])].map((d) => <Gem f={d.fruit} pos={d.pos} size={24} />)}</span>
+            <b class="sl-now-p-ask">{unit !== undefined ? `$${unit}` : `$${o.ask}`}</b>
+          </div>
+        );
+      })}
+      {!r.offers.length && <div class="sl-hint">Nobody offered. The customer leaves.</div>}
+      {r.offers.length > 0 && <div class={`sl-hint ${rushSales(r).some((x) => x.player === viewer) ? 'good' : r.offers.some((o) => o.player === viewer) ? 'bad' : ''}`}>{rushLineOf(s, r, viewer, shared)}</div>}
+    </div>
+  );
+}
+
+/** PLAN-186 (the owner's UX mockups): the day settled, under the row: why your dice came back (or what sold), the
+ *  customer cards won today, your sales and cash on a green band, and every other stall's cash in one line. */
+export function RushSummary({ s, viewer, shared }: { s: GameState; viewer: number; shared: boolean }) {
+  const rush = s.results?.rush ?? [];
+  const human = s.players[viewer]?.kind === 'human' && !(shared && s.players.filter((p) => p.kind === 'human').length > 1);
+  const notes = human ? [...rushNotes(s, viewer)].sort((a, b) => Number(b.includes('came back')) - Number(a.includes('came back'))) : [];
+  const income = s.results?.income[viewer] ?? 0;
+  const name = (p: number) => (p === viewer && !shared ? 'You' : s.players[p]?.name ?? 'A stall');
+  const won = rush.filter((r) => r.complete && r.winner !== null);
+  const reward = (vp: number) => (hasStars(s) ? `+${plural(vp, 'star')}` : `+${diceFavourGain(s.config, false)} favour`);
+  const tone = notes.length ? 'bad' : income > 0 ? 'good' : 'tip';
+  const first = notes[0] ?? (income > 0 ? `You sold $${income} today.` : 'You sold nothing today.');
+  return (
+    <div class="sl-sum" data-a="dd-mine">
+      {human && <div class={`sl-hint ${tone}`} role="note">{first}{notes.length > 1 && <small>{notes.slice(1).join(' ')}</small>}</div>}
+      <div class="sl-pb-hd sl-sum-hd"><b>Customer cards</b></div>
+      {won.length
+        ? won.map((r) => {
+          const sale = rushSales(r)[0];
+          const of = (rowCustomers(s).find((x) => x.id === r.customerId)?.original ?? []).reduce((a, w) => a + w.qty, 0) || sale?.dice.length || 0;
+          return <div class="sl-pb-r"><span>{name(r.winner!)} · {sale?.dice.length ?? 0} of {of} at {lookOf(r.name).title.split(' ').slice(-1)[0]}</span><b>{reward(r.vpAwarded)}</b></div>;
+        })
+        : <div class="sl-pb-r"><span>No card was filled today</span><b>–</b></div>}
+      {human && <div class="sl-sum-cash" data-a={`dd-tot-${viewer}`}><b>Your sales ${income}</b><i>/</i><b>Cash ${s.players[viewer]?.cash ?? 0}</b></div>}
+      <div class="sl-sum-tot" role="list" aria-label="Every stall's cash">
+        {ranking(s).filter((p) => !(human && p === viewer)).map((p, i) => <>{i > 0 && <i aria-hidden="true">·</i>}<span role="listitem" data-a={`dd-tot-${p}`}>{name(p)} ${s.players[p]?.cash ?? 0}</span></>)}
+      </div>
+    </div>
+  );
+}
+
 /** PLAN-185 (UX review 13, 14): why this stall's dice came back from each customer of the rush, in words that name the
  *  stall that sold instead and the reason ("Rosa matched your $5. Haggler wins the tie."), and the card's keeper. */
 export function rushNotes(s: GameState, viewer: number): string[] {
@@ -392,14 +548,23 @@ export function stepLine(s: GameState, viewer: number, myTurn: boolean, shared: 
   const active = s.phase === 'stall' ? s.order[s.offerTurn ?? -1] : -1;
   const name = (p: number) => s.players[p]?.name ?? 'A stall';
   if (s.phase === 'stall') {
-    if (myTurn) return { step: 'Offer', text: shared ? `${name(viewer)}: tap a die, then a lit tray` : 'Your turn: tap a die, then a lit tray' };
+    // PLAN-186 (the owner's UX mockups): short lines, right-aligned in the step bar
+    if (myTurn) {
+      const placed = placedBy(s, viewer).length;
+      const left = rackPieces(freeDice(s, viewer)).length;
+      if (placed) return { step: 'Offer', text: `${placed} placed · ${left} on rack` };
+      if (orderDueToday(s)?.holder === viewer) return { step: 'Offer', text: 'Order due today' };
+      const first = (s.offerTurn ?? 0) === 0 || s.order.slice(0, s.offerTurn ?? 0).every((p) => p === viewer);
+      return { step: 'Offer', text: shared ? `${name(viewer)} offers` : first ? 'You offer first' : 'Your turn to offer' };
+    }
     // (your own turn is about to be handed to you: the board is still showing the last move)
-    if (active === viewer && !shared) return { step: 'Offer', text: 'Your turn next…' };
-    return { step: 'Offer', text: active >= 0 ? `${name(active)} is placing…` : 'Placing dice' };
+    if (active === viewer && !shared) return { step: 'Offer', text: 'Your turn next' };
+    return { step: 'Offer', text: active >= 0 ? `${name(active)} is placing` : 'Placing dice' };
   }
   if (s.phase === 'bid') {
     const left = s.order.filter((p) => s.asks?.[p] === null);
-    if (myTurn) return { step: 'Price', text: fruitPricingOn(s.config) ? 'Set one price for each fruit' : 'Set one price for each customer' };
+    if (myTurn) return { step: 'Price', text: fruitPricingOn(s.config) ? 'One secret price per fruit' : 'One secret price per customer' };
+    if (s.asks?.[viewer] && left.length && !shared) return { step: 'Price', text: 'Your prices are locked' };
     return { step: 'Price', text: left.length ? `Waiting for ${left.map(name).join(', ')}` : 'Every price is in' };
   }
   return { step: 'Rush', text: 'Most dice wins, then the lowest price' };
@@ -411,7 +576,7 @@ export function sellLine(s: GameState, viewer: number, myTurn: boolean, shared: 
   if (s.phase !== 'reveal') return stepLine(s, viewer, myTurn, shared);
   const n = s.results?.rush?.length ?? 0;
   if (at !== null && at > n) return { step: 'Rush', text: 'The standing order' };
-  return { step: 'Rush', text: at === null ? 'The day is settled' : at === 0 ? 'Every price is turned over' : `Customer ${at} of ${n}` };
+  return { step: 'Rush', text: at === null ? `All ${plural(n, 'customer')} settled` : at === 0 ? 'Every price is turned over' : `Customer ${at} of ${n}` };
 }
 
 /** How many dice stand side by side on a rack `wide` px wide (each die's button is 44px and never narrower). */
@@ -427,7 +592,12 @@ export function rackTwoRails(roomy: boolean, slots: number, wide: number): numbe
 /** PLAN-185 (UX review 08): what happens after this stall's Done (the next stall offers, or prices come). */
 function doneNext(s: GameState, viewer: number): string {
   const turn = s.offerTurn ?? -1;
-  return s.order.slice(turn + 1).some((p) => p !== viewer && !s.offerPassed?.[p]) ? 'other stalls offer next' : 'prices come next';
+  return s.order.slice(turn + 1).some((p) => p !== viewer && !s.offerPassed?.[p]) ? 'Other stalls offer next' : 'Prices come next';
+}
+
+/** PLAN-186 (the owner's UX mockups): "Keep both fruits": keeping the dice still on the rack, in words. */
+function keepWords(n: number): string {
+  return n === 1 ? 'Keep my fruit' : n === 2 ? 'Keep both fruits' : 'Keep my fruits';
 }
 
 /** PLAN-185 (UX review 09): why offering nothing costs something: the first die a customer would take, and what it
@@ -441,9 +611,37 @@ function emptyWords(s: GameState, viewer: number): string {
     const name = who ? titleOf(who) : 'A customer';
     const others = takers.length > 1 ? ` (and ${plural(takers.length - 1, 'other')})` : '';
     const tonight = d.pos === 0 ? 'it spoils tonight' : `it drops to ${d.pos} tonight`;
-    return `${name}${others} would take your ${FRUIT[d.f].name.toLowerCase()} showing ${d.pos + 1}. Keeping it means ${tonight}.`;
+    return `${name}${others} ${takers.length > 1 ? 'accept' : 'accepts'} your ${FRUIT[d.f].name.toLowerCase()}. Keeping it means ${tonight}.`;
   }
   return 'No customer takes your dice today. They stay on your rack.';
+}
+
+/** PLAN-186 (the owner's UX mockups): the hint over the Offer order, a whole sentence on what to do next or what just
+ *  happened ('good': a die was just placed). */
+export function offerHint(s: GameState, viewer: number, myTurn: boolean, sel: { f: FruitId; pos: number } | null, legal: number[], order: Customer | null, orderWords: string): { text: string; tone: 'tip' | 'good' | 'bad' } | null {
+  const name = (id: number) => (order && order.id === id ? order.name : titleOf(rowCustomers(s).find((x) => x.id === id) ?? { name: '' }));
+  const mine = placedBy(s, viewer);
+  const last = mine[mine.length - 1];
+  const rack = rackPieces(freeDice(s, viewer));
+  const green = rack.filter((d) => stageAt(d.f, d.pos) === 'unripe');
+  const greenWords = green.length ? ` Your ${green.length > 1 ? 'mangoes are' : 'mango is'} still green.` : '';
+  const dieName = (f: FruitId, pos: number) => `${FRUIT[f].name} ${pos + 1}`;
+  if (s.phase !== 'stall') return null;
+  if (!myTurn) {
+    if (!last) return null;
+    return { text: `Your ${FRUIT[last.fruit].name.toLowerCase()} is on ${name(last.customer)}'s tray. Prices stay secret.`, tone: 'tip' };
+  }
+  if (sel) {
+    return { text: legal.length === 1 ? `${dieName(sel.f, sel.pos)} is in your hand. Tap ${name(legal[0])}'s tray to place it.` : `${dieName(sel.f, sel.pos)} is in your hand. Tap one of ${legal.length} lit trays.`, tone: 'tip' };
+  }
+  if (orderWords) return { text: orderWords, tone: 'bad' };
+  if (last) {
+    const on = mine.filter((x) => x.customer === last.customer);
+    const counts = FRUITS.filter((f) => on.some((x) => x.fruit === f)).map((f) => { const n = on.filter((x) => x.fruit === f).length; return `${n} ${fruitWord(f, n)}`; });
+    const stays = green.length ? ` Your ${green.length > 1 ? 'mangoes stay' : 'mango stays'} on the rack.` : rack.length ? '' : ' Your rack is empty.';
+    return { text: `${name(last.customer)} · ${counts.join(' and ')} offered.${stays}`, tone: 'good' };
+  }
+  return { text: rack.length ? `Pick a fruit from your rack.${greenWords}` : 'No dice on your rack today.', tone: 'tip' };
 }
 
 /**
@@ -485,7 +683,6 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
   const passed = !!s.offerPassed?.[viewer];
   const once = diceRules(s.config).offerTurns === 'once';
   const slots = shelfSize(s.players[viewer], s.config);
-  const pl = s.players[viewer];
   const room = Math.max(slots - placed, dice.length);
   // PLAN-162: who the rack waits for while it is not your turn (the room of the buttons holds it)
   const active = s.order[s.offerTurn ?? -1] ?? -1;
@@ -499,10 +696,11 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
     <Dock cls={`rack shelfy ${myTurn ? 'turn' : ''}`}>
       {bar}
       <section class="sl-shelf" aria-label={head}>
-        <Awning p={viewer} look={pl?.look} />
         <div class="sl-shelf-hd">
-          <b class="tk-label">{head} · {dice.length} of {slots}{sel && myTurn ? <em class="sl-rk-st">1 selected</em> : placed ? <em class="sl-rk-st">{placed} placed</em> : null}</b>
-          <small role="status">{note}</small>
+          <b class="tk-label">{head} · {dice.length}/{slots}</b>
+          {/* PLAN-186 (the owner's UX mockups): what the rack is doing at the right; the hint over the order says the rest */}
+          <em class="sl-rk-st">{sel && myTurn ? '1 selected' : `${placed} placed`}</em>
+          <small class="sl-sr" role="status">{note}</small>
         </div>
         <div class="dice-shelf">
           <div class="dice-rack mine sl-pick" style={`--g:38px;--slots:${room}`} role="group" aria-label={`${head}: ${dice.length ? plural(dice.length, 'die', 'dice') : 'no dice'} not placed, ${placed} placed`}>
@@ -534,12 +732,12 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
       {!myTurn && waitingFor && <div class="sl-rk-btns sl-rk-wait"><div class="sl-wait" role="status">{waitingFor}</div></div>}
       {/* PLAN-185 (UX review 09): offering nothing while a die could go somewhere is asked once, with a clear way back */}
       {myTurn && once && armed && !sel && (
-        <div class="sl-rk-ask" role="alertdialog" aria-label="Offer nothing?" data-a="dd-ask">
-          <b>Offer nothing?</b>
-          <p>{emptyWords(s, viewer)}</p>
-          <div class="sl-rk-btns">
+        <div class="sl-ask-sheet" data-a="dd-ask-sheet" onClick={(e) => { e.stopPropagation(); fx.tap(); onDisarm?.(); }}>
+          <div class="sl-rk-ask" role="alertdialog" aria-modal="true" aria-label="Offer nothing?" data-a="dd-ask" onClick={(e) => e.stopPropagation()}>
+            <b>Offer nothing?</b>
+            <p>{emptyWords(s, viewer)}</p>
             <button type="button" class="sl-btn primary" data-a="dd-ask-back" onClick={(e) => { e.stopPropagation(); fx.tap(); onDisarm?.(); }}>Back to my rack</button>
-            <button type="button" class="sl-btn sl-ask-keep" data-a="dd-ask-keep" onClick={(e) => { e.stopPropagation(); onPass(); }}>Keep my dice</button>
+            <button type="button" class="sl-btn sl-ask-keep" data-a="dd-ask-keep" onClick={(e) => { e.stopPropagation(); onPass(); }}>{keepWords(dice.length)}</button>
           </div>
         </div>
       )}
@@ -550,22 +748,22 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
           {only
             ? (
               <button type="button" class="sl-btn primary" data-a="dd-place-only" aria-label={`Place the picked die with ${only}`} onClick={(e) => { e.stopPropagation(); onPlaceOnly?.(); }}>
-                {`Place with ${only}`}<small>the only customer who takes it</small>
+                {only === 'your order' ? 'Place on your order' : `Place with ${only}`}<small>{only === 'your order' ? 'Your order takes it' : 'Only eligible customer'}</small>
               </button>
             )
             : (
               <button type="button" class="sl-btn primary" data-a="dd-place-pick" disabled aria-label={`Tap one of the ${lit ?? 0} lit trays to place the die`}>
-                Tap a lit tray<small>{`${plural(lit ?? 0, 'customer')} take${(lit ?? 0) === 1 ? 's' : ''} it`}</small>
+                Choose a tray<small>{`${plural(lit ?? 0, 'customer')} take${(lit ?? 0) === 1 ? 's' : ''} it`}</small>
               </button>
             )}
         </div>
       )}
-      {myTurn && !(once && sel) && !(once && armed && !sel) && (
+      {myTurn && !(once && sel) && (
         <div class="sl-rk-btns">
           {once && (
             <button type="button" class="sl-btn sl-back" data-a="dd-back" aria-label="Take back the die you placed last" disabled={!!canTakeBackDie(s, viewer)}
               onClick={(e) => { e.stopPropagation(); onTakeBack?.(); }}>
-              ↶ Take back
+              Undo
             </button>
           )}
           {once
@@ -573,7 +771,7 @@ function RackDock({ s, viewer, myTurn, sel, onSel, onPass, onTakeBack, armed, no
             ? (
               <button type="button" class="sl-btn primary sl-pass" data-a="dd-pass" aria-label={placed ? `Done: offer these ${plural(placed, 'die', 'dice')} and end your turn` : 'Offer nothing today and end your turn'}
                 onClick={(e) => { e.stopPropagation(); onPass(); }}>
-                {placed ? `Done offering · ${placed}` : 'Offer nothing'}<small>{placed ? doneNext(s, viewer) : dice.length ? 'keep your dice on the rack' : 'nothing to offer today'}</small>
+                {placed ? `Done offering · ${placed}` : 'Offer nothing'}<small>{placed ? doneNext(s, viewer) : dice.length ? `${keepWords(dice.length)} on the rack` : 'Nothing to offer today'}</small>
               </button>
             )
             : (
@@ -623,6 +821,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const at = useDiceRush();
   const [sel, setSel] = useState<{ f: FruitId; pos: number } | null>(null);
   const [armed, setArmed] = useState(false);
+  // PLAN-186 (the owner's UX mockups, frame 21): on the due day the Offer step opens on your order; "Return to row"
+  const [rowView, setRowView] = useState<string>('');
   const shared = c.shared;
   const human = s.players[viewer]?.kind === 'human';
   const mine = c.activeHuman && c.active === viewer && !c.busy && !c.handoffDue;
@@ -696,7 +896,8 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const size = sellSize(fit.room, stalls, Math.max(pieces, orderQty), !!(orderCard || orderRes));
   // (the rivals' lines keep one height all through the Offer step, so a tray never moves as dice are placed)
   // PLAN-155: the rivals' dice have all the zone over the tray, so they are drawn as large as it allows (rivalFit)
-  const rivalRoom = human ? size.zone - SELL.trayHead - Math.ceil(pieces / 2) * SELL.slot - 8 : size.zone - 4;
+  // PLAN-186 (the owner's UX mockups): the rivals' cell takes about two fifths of the zone, your tray the rest
+  const rivalRoom = human ? Math.round(size.zone * 0.42) : size.zone - 4;
   const lanes = laneMode(size.zone, size.die, Math.max(1, ...(rush ?? []).map((r) => r.offers.length)));
 
   // ----- the row scrolls sideways with more cards than fit: the card being settled is brought into view, and while a
@@ -772,6 +973,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     );
   }
 
+  const hint = human && !cover ? offerHint(s, viewer, myTurn, sel, legal, orderCard, orderLeft ? orderNote : '') : null;
   const lines = s.phase === 'bid' && prices ? priceLines(s, viewer, prices) : [];
   const live = lines.filter((l) => l.state !== 'none');
   const why = pricing ? validateFruitPrices(s, viewer, dial) : null;
@@ -782,8 +984,6 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
     if (r) {
       const stage = stageOf(i);
       const settled = stage !== 'wait';
-      /** The height the zone has for a settled card (less the Settling now label). */
-      const room = size.zone - (stage === 'now' ? 22 : 0) - 6;
       const label = `${posterLabel(s, cu)}${settled ? ` ${rushLineOf(s, r, viewer, shared)}` : ''}`;
       return {
         key: cu.id, cls: `${stage} ${stage === 'now' ? 'now' : ''}`,
@@ -792,7 +992,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
           <div class={`sl-z rush ${stage}`}>
             {stage === 'now' && <div class="sl-now" aria-hidden="true">Settling now</div>}
             {settled
-              ? <SoldZone s={s} viewer={viewer} shared={shared} r={r} of={of} tight={soldNeed(r, fit.wide < 380, true) > room} compact={soldNeed(r, fit.wide < 380) > room} die={size.die} label={rushLineOf(s, r, viewer, shared)} />
+              ? <SettledCell s={s} viewer={viewer} shared={shared} r={r} />
               : <LaneZone s={s} viewer={viewer} shared={shared} r={r} of={of} mode={lanes} die={size.die} pays={pays} />}
           </div>
         ),
@@ -811,7 +1011,11 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       return {
         key: cu.id, cls: placed.length ? 'own' : '',
         card: <PosterCard s={s} c={cu} anchor={`dd-c${cu.id}`} />,
-        zone: <div class="sl-z price"><PriceZone s={s} viewer={viewer} shared={shared} c={cu} title={title} of={of} placed={placed} offer={l?.offer ?? null} prices={prices} rivals={rivals} die={size.die} label={said} total={byFruit ? undefined : askOf(s, viewer, cu.id)} /></div>,
+        // PLAN-186 (the owner's UX mockups): with one price per fruit, a card's cell says only whether your dice are on it
+        // ("Yours ×1"); the price book under the row has the rest
+        zone: byFruit
+          ? <div class={`sl-z price sl-pc ${placed.length ? 'own' : ''} ${l?.state === 'none' ? 'dear' : ''}`} data-a={`dd-line-${cu.id}`} role="img" aria-label={said}>{placed.length ? `Yours ×${placed.length}` : 'No offer'}</div>
+          : <div class="sl-z price"><PriceZone s={s} viewer={viewer} shared={shared} c={cu} title={title} of={of} placed={placed} offer={l?.offer ?? null} prices={prices} rivals={rivals} die={size.die} label={said} total={askOf(s, viewer, cu.id)} /></div>,
       };
     }
     const ok = legal.includes(cu.id);
@@ -836,12 +1040,14 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
       key: orderCard.id, cls: `do-col ${ok ? 'lit' : ''} ${sel && !ok ? 'off' : ''}`,
       card: <OrderPoster name={orderCard.name} fruit={f} qty={orderQty} price={`$${o.price}`} vp={orderCard.vp ?? 0} fav={orderFav(s)} held={placed.length} id={orderCard.id} anchor="dd-order"
         onTap={ok ? () => place(orderCard.id) : undefined} state={ok ? 'legal' : ''} label={ok ? `Place the die on your order. ${said}` : said} />,
-      zone: (
-        <div class={`sl-z do-z ${s.phase === 'bid' ? 'price' : 'offer'}`}>
-          <OrderZone s={s} viewer={viewer} shared={shared} holder={o.holder} price={o.price} qty={orderQty} placed={placed} step={s.phase === 'bid' ? 'price' : 'offer'}
-            lit={ok} off={!!sel && !ok} onPlace={ok ? () => place(orderCard.id) : undefined} />
-        </div>
-      ),
+      zone: s.phase === 'bid' && byFruit
+        ? <div class={`sl-z price sl-pc ${placed.length ? 'own' : ''}`} role="img" aria-label={`${said}: ${placed.length} of ${orderQty} placed, at $${o.price} each`}>{placed.length ? `Order ${placed.length}/${orderQty}` : 'No dice'}</div>
+        : (
+          <div class={`sl-z do-z ${s.phase === 'bid' ? 'price' : 'offer'}`}>
+            <OrderZone s={s} viewer={viewer} shared={shared} holder={o.holder} price={o.price} qty={orderQty} placed={placed} step={s.phase === 'bid' ? 'price' : 'offer'}
+              lit={ok} off={!!sel && !ok} onPlace={ok ? () => place(orderCard.id) : undefined} />
+          </div>
+        ),
     });
   }
   if (orderRes && rush) {
@@ -861,32 +1067,55 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
   const steps = (rush?.length ?? 0) + (orderRes ? 1 : 0);
   const edgeWord: [string, string] = s.phase === 'bid' ? ['offer of yours', 'offers of yours'] : ['lit tray', 'lit trays'];
   const left = s.phase === 'bid' ? s.order.filter((p) => s.asks?.[p] === null) : [];
+  const focusKey = `${s.day}-${viewer}`;
+  const focus = myOrder && myTurn && !!orderCard?.order && rowView !== focusKey && !cover;
+  const orderSlots = focus && orderCard?.order ? (() => {
+    const o = orderCard.order!;
+    const f = orderCard.original[0]?.fruit ?? orderCard.wants[0]?.fruit;
+    const placed = orderPlaced(s, viewer);
+    const ok = legal.includes(orderCard.id);
+    return (
+      <div class="sl-of" data-a="dd-order-focus">
+        <div class="sl-of-row"><span>Today's customers · {customers.length}</span>
+          <button type="button" class="de-all" data-a="dd-row" onClick={(e) => { e.stopPropagation(); fx.tap(); setRowView(focusKey); }}>Return to row ›</button></div>
+        <div class="sl-pb-hd"><b>{orderCard.name}</b><i>/</i><b>Due now</b></div>
+        <div class="sl-pb-r"><span>{f ? FRUIT[f].plural : 'Dice'} · 2+</span><b>{placed.length} / {orderQty} placed</b></div>
+        {ok
+          ? (
+            <button type="button" class="sl-tray lit sl-of-slots" data-a={`dd-tray-${orderCard.id}`} aria-label={`Place the picked die on your order: ${placed.length} of ${orderQty} placed`} onClick={(e) => { e.stopPropagation(); place(orderCard.id); }}>
+              {placed.map((x) => <Gem f={x.fruit} pos={x.pos} size={44} />)}<span class="sl-here">+</span>
+            </button>
+          )
+          : (
+            <div class="sl-of-slots" role="img" aria-label={`Your order: ${placed.length} of ${orderQty} placed`}>
+              {placed.map((x) => <Gem f={x.fruit} pos={x.pos} size={44} />)}{placed.length < orderQty && <span class="sl-slot next" />}
+            </div>
+          )}
+        <div class="sl-pb-r"><span>Order · ${o.price} each</span><b>${placed.length * o.price}</b></div>
+      </div>
+    );
+  })() : null;
   return (
     <div class={`sl sl-${s.phase} ${size.long ? 'sl-long' : ''} ${stalls > 4 ? 'sl-many' : ''} die${size.die}`} data-a="dice-day"
       ref={(el) => { root.current = el; if (el) measure(); }}>
-      <div class="sl-cards">
+      {orderSlots ?? <div class="sl-cards">
         {items.length
-          ? <CardRow items={items} lines={Math.max(rowLines(s, cards.map((x) => x.c)), orderCard || orderRes ? 1 : 0)} zone={size.zone} label={orderCard || orderRes ? "Today's customers and the dice offered to them, then the standing order due today" : "Today's customers and the dice offered to them"} cls={edge.r > 0 ? 'counted' : ''} rowRef={(el) => { row.current = el; }} />
+          ? <CardRow items={items} lines={Math.max(rowLines(s, cards.map((x) => x.c)), orderCard || orderRes ? 1 : 0)} zone={s.phase === 'bid' && byFruit ? 52 : done ? 64 : size.zone} label={orderCard || orderRes ? "Today's customers and the dice offered to them, then the standing order due today" : "Today's customers and the dice offered to them"} cls={edge.r > 0 ? 'counted' : ''} rowRef={(el) => { row.current = el; }} />
           : <Quiet a="No customers today" />}
         {edge.l > 0 && <button type="button" class="sl-edge l" data-a="dd-edge-l" aria-label={`${plural(edge.l, ...edgeWord)} to the left: show`} onClick={(e) => { e.stopPropagation(); toLit('l'); }}><i aria-hidden="true">◀</i>{edge.l}</button>}
         {edge.r > 0 && <button type="button" class="sl-edge r" data-a="dd-edge-r" aria-label={`${plural(edge.r, ...edgeWord)} to the right: show`} onClick={(e) => { e.stopPropagation(); toLit('r'); }}>{edge.r}<i aria-hidden="true">▶</i></button>}
-      </div>
+      </div>}
       <div class="sl-under">
-        {s.phase === 'stall' && myTurn && sel && (
-          <div class="sl-picked" aria-hidden="true"><Gem f={sel.f} pos={sel.pos} size={26} /><span>{FRUIT[sel.f].name} {sel.pos + 1} picked · tap a lit tray</span></div>
-        )}
+        {hint && <div class={`sl-hint ${hint.tone}`} role="status" data-a="dd-hint">{hint.text}</div>}
         <div class="sl-grow" />
         {s.phase === 'bid' && byFruit && myFruits.length > 0 && (pricing || prices) && (
-          <FlipStrip s={s} viewer={viewer} shared={shared} mine={myFruits} prices={pricing ? dial : prices ?? {}} low={pricing ? first : startPrices(s, viewer)} onSet={pricing ? put : undefined} facts={false} />
-        )}
-        {s.phase === 'bid' && byFruit && myFruits.length > 0 && (pricing || prices) && (
-          <PriceContests s={s} viewer={viewer} prices={pricing ? dial : prices ?? {}} locked={!pricing} />
+          <PriceBook s={s} viewer={viewer} shared={shared} mine={myFruits} prices={pricing ? dial : prices ?? {}} onSet={pricing ? put : undefined} />
         )}
         {s.phase === 'bid' && <PricingLine s={s} viewer={viewer} shared={shared} />}
-        {rush && !done && byFruit && <PriceTable s={s} viewer={viewer} shared={shared} />}
-        {done && human && <MyRush s={s} viewer={viewer} shared={shared} />}
+        {rush && !done && byFruit && !(at !== null && at >= 1 && at <= rush.length) && <PriceTable s={s} viewer={viewer} shared={shared} />}
+        {rush && !done && at !== null && at >= 1 && at <= rush.length && <RushNow s={s} viewer={viewer} shared={shared} r={rush[at - 1]} />}
         {done && <OrderLine s={s} viewer={viewer} shared={shared} />}
-        {done && <Standings s={s} viewer={viewer} shared={shared} totals={rushTotals(s)} />}
+        {done && <RushSummary s={s} viewer={viewer} shared={shared} />}
       </div>
       {s.phase === 'stall' && human && <RackDock s={s} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} onTakeBack={takeBack} armed={armed} note={note} head={head}
         wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} bar={<TurnBar s={s} viewer={viewer} step="offer" now={null} shared={shared} />}
@@ -910,7 +1139,7 @@ export function DiceDay({ s, c }: { s: GameState; c: GameController }) {
             ? <div class="sl-wait waiting-dots" role="status" data-a="dd-waiting">Waiting for {c.waitingFor(c.humansNotVoted)}</div>
             : (
               <button type="button" class="sl-btn primary" data-a="dd-continue" onClick={(e) => { e.stopPropagation(); c.proceed(); }}>
-                {s.day >= s.config.days ? 'See the results' : 'Continue to the evening'}<i class="sl-chev" aria-hidden="true" />
+                {s.day >= s.config.days ? 'See the results' : 'Continue to evening'}<small>{s.day >= s.config.days ? 'The market closes' : 'Review your rack'}</small>
               </button>
             )}
         </Dock>

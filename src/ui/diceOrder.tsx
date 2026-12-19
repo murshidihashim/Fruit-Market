@@ -206,9 +206,10 @@ export function stakeMissWords(s: GameState, viewer: number, shared: boolean, o:
 
 /** The step bar's words while the order is bid for. */
 export function bidLine(s: GameState, p: number, o: { ordering: boolean; shown: boolean; shared: boolean }): { step: string; text: string; turn: boolean } {
-  if (o.shown) return { step: 'Order', text: 'The bids are turned over', turn: false };
-  if (o.ordering) return { step: 'Order', text: o.shared ? `${s.players[p]?.name}: bid in secret, or pass` : 'Market Day · bid in secret, or pass', turn: true };
-  return { step: 'Order', text: 'Market Day · the stalls are bidding', turn: false };
+  // PLAN-186 (the owner's UX mockups, frame 19): "MARKET DAY · Day 3 · Secret bid"
+  if (o.shown) return { step: 'Market Day', text: 'The bids are turned over', turn: false };
+  if (o.ordering) return { step: 'Market Day', text: o.shared ? `${s.players[p]?.name}: secret bid` : `Day ${s.day} · Secret bid`, turn: true };
+  return { step: 'Market Day', text: 'The stalls are bidding', turn: false };
 }
 
 /**
@@ -235,7 +236,7 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
   const bid = Math.max(1, Math.min(o.ceiling, v));
   return (
     <div class={`sl do-bid ${shown ? 'shown' : ''} n${s.players.length}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>
-      <div class="do-main">
+      <div class={`do-main ${ordering && !shown && !short ? 'paged' : ''}`}>
         <div class="do-top">
           <OrderPoster name={orderName(o)} fruit={o.fruit} qty={o.qty} price={o.price !== null && open ? `$${o.price}` : `≤$${o.ceiling}`} vp={o.vp ?? 0} fav={orderFav(s)} label={orderLabel(s, o)} />
           <dl class="do-facts">
@@ -266,6 +267,7 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
         </div>
         {shown
           ? <p class={`do-result ${open ? '' : 'hid'}`} role="status">{open ? [bidResultWords(s, p, shared, o), stakeMissWords(s, p, shared, o)].filter(Boolean).join(' ') : ''}</p>
+          : ordering && !short ? <BidPage s={s} p={p} o={o} bid={bid} setV={setV} shared={shared} />
           : ordering && (
             <>
               <div class="do-get">
@@ -291,20 +293,51 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
               </>
             ) : (
               <>
-                <div class="do-step" role="group" aria-label={`${shared ? `${s.players[p]?.name}: your` : 'Your'} secret bid for each die: $${bid}, from $1 to $${o.ceiling}`}>
-                  <span class="do-step-k"><b class="tk-label">{shared ? `${s.players[p]?.name}: secret bid` : 'Your secret bid'}</b><small>for each die · lowest wins</small></span>
-                  <button type="button" class="do-pm" data-a="ob-less" aria-label="Bid $1 less" disabled={bid <= 1} onClick={(e) => { e.stopPropagation(); setV(bid - 1); }}>−</button>
-                  <b class="do-price" data-a="ob-price" aria-live="polite">${bid}</b>
-                  <button type="button" class="do-pm" data-a="ob-more" aria-label="Bid $1 more" disabled={bid >= o.ceiling} onClick={(e) => { e.stopPropagation(); setV(bid + 1); }}>+</button>
-                </div>
                 <div class="do-btns">
                   <button type="button" class="sl-btn" data-a="ob-pass" onClick={(e) => { e.stopPropagation(); onBid(null); }}>Pass</button>
-                  <button type="button" class="sl-btn primary" data-a="ob-bid" onClick={(e) => { e.stopPropagation(); onBid(bid); }}>Bid ${bid} a die<small>${bid * o.qty} for all {o.qty}</small></button>
+                  <button type="button" class="sl-btn primary" data-a="ob-bid" onClick={(e) => { e.stopPropagation(); onBid(bid); }}>Bid ${bid} each<small>Secret until everyone responds</small></button>
                 </div>
               </>
             )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * PLAN-186 (the owner's UX mockups, frame 19): a Market Day's bid while this stall decides, as one page: the order's
+ * picture, its name and due day, what it wants and its limits, the bid per die with − and +, what winning means
+ * (all delivered, one short) and a hint with the cash left to buy with.
+ */
+function BidPage({ s, p, o, bid, setV, shared }: { s: GameState; p: number; o: Standing; bid: number; setV: (v: number) => void; shared: boolean }) {
+  const stake = orderStake(s, p) || o.stake;
+  const days = o.due - s.day;
+  const art = customerArt(orderName(o));
+  const gain = rewardWords(s, o.vp ?? 0, true);
+  const left = Math.max(0, s.players[p].cash - stake);
+  const word = FRUIT[o.fruit].name.toLowerCase();
+  const get = orderGet(s, p, o);
+  const warn = orderShortWords(o, get);
+  return (
+    <div class="do-page">
+      {art && <img class="do-art" src={art} alt="" decoding="async" draggable={false} />}
+      <div class="do-title"><h2>{orderName(o)}</h2><span class="do-day">Day {o.due}</span></div>
+      <div class="sl-pb-r"><span>{o.qty} {FRUIT[o.fruit].plural.toLowerCase()} · 2+</span><b>Fresh or Okay</b></div>
+      <div class="sl-pb-r"><span>Maximum ${o.ceiling} each</span><b data-a="order-stake">Stake ${stake}</b></div>
+      <div class="sl-pb-row do-stepper" role="group" aria-label={`${shared ? `${s.players[p]?.name}: your` : 'Your'} secret bid for each ${word}: $${bid}, from $1 to $${o.ceiling}`}>
+        <b class="sl-pb-name">Bid per {word}</b>
+        <span class="sl-pb-btns">
+          <button type="button" data-a="ob-less" aria-label="Bid $1 less" disabled={bid <= 1} onClick={(e) => { e.stopPropagation(); setV(bid - 1); }}>−</button>
+          <b data-a="ob-price" aria-live="polite">${bid}</b>
+          <button type="button" data-a="ob-more" aria-label="Bid $1 more" disabled={bid >= o.ceiling} onClick={(e) => { e.stopPropagation(); setV(bid + 1); }}>+</button>
+        </span>
+      </div>
+      <p class="do-p">Lowest bid wins. The winner puts down ${stake}.</p>
+      <div class="sl-pb-r"><span>All {o.qty} delivered</span><b>${bid * o.qty} + stake back</b></div>
+      <div class="sl-pb-r"><span>{o.qty - 1} delivered</span><b>${bid * (o.qty - 1)} · lose stake</b></div>
+      <div class={`sl-hint ${warn ? 'bad' : ''}`}>{`If you win, you'll have $${left} left to buy fruit.${gain === 'nothing more' ? '' : ` Full delivery also earns ${gain}.`}`}{warn && <small class="do-warn-l">{warn}</small>}</div>
+      <p class="do-due">{days <= 1 ? 'Due tomorrow' : `Due in ${days === 2 ? 'two' : days} days`} · no upgrade bonuses</p>
     </div>
   );
 }

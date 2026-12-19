@@ -17,7 +17,7 @@ describe('Dice Market UI craft (PLAN-168)', () => {
     const bad = each((f, css) => [...css.matchAll(LINE)].map((m) => m[1] ?? m[2] ?? m[3] ?? '').filter((v) => SOLID.test(v) && !MEANING.test(v.trim())).map((v) => `${f}: ${v.trim()}`));
     expect(bad).toEqual([]);
     // a line on a dark surface is light ink: dark ink over the dark walk-in card would vanish
-    expect(code(read('dice'))).toMatch(/\.dice-tm-sqs i \{[^}]*inset 0 0 0 1\.5px var\(--x-line-light\)/);
+    // (PLAN-186: tomorrow's walk-ins are a line of words now, with a small square for each, edged in mustard)
     expect(code(read('dicePoster'))).toMatch(/\.dp-sqs > i \{[^}]*inset 0 0 0 1\.5px var\(--x-line-light\)/);
     expect(read('exchange')).toMatch(/--x-line: color-mix\(in oklch, var\(--x-ink\) \d+%, transparent\)/);
   });

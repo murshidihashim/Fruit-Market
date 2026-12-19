@@ -16,6 +16,7 @@ const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`${k
 const OUT = resolve(arg('out', 'e2e-output/ux'));
 const W = Number(arg('w', '390')), H = Number(arg('h', '844')), SEED = Number(arg('seed', '7')), N = Number(arg('n', '4'));
 const SHOTS = arg('shots', 'buy,offer,pick,price,rush,evening,bid,due').split(',');
+const DIST = resolve(arg('dist', 'dist-single'));
 const rivals = Array.from({ length: N - 1 }, () => ({ kind: 'ai' as const, level: 'normal' as const, name: '' }));
 const cfg = localGame({ name: 'You', avatar: RIVALS[0].avatar }, rivals, rivals.map((_, i) => RIVALS[i + 1].avatar), rivals.map(() => ''), SEED, SEED,
   { perks: true, upgrades: true, marketDays: true });
@@ -41,14 +42,18 @@ function until(s: GameState, want: (x: GameState) => boolean): GameState | null 
 const me = (s: GameState) => activePlayer(s) === 0;
 const targets: Record<string, (s: GameState) => boolean> = {
   buy: (s) => s.day === 1 && s.phase === 'buy' && me(s),
+  morning: (s) => s.day === 2 && s.phase === 'morning',
   offer: (s) => s.day === 1 && s.phase === 'stall' && me(s),
   pick: (s) => s.day === 1 && s.phase === 'stall' && me(s),
+  nothing: (s) => s.day === 1 && s.phase === 'stall' && me(s),
   price: (s) => s.day === 1 && s.phase === 'bid' && (s.asks?.[0] ?? null) === null,
   rush: (s) => s.day === 1 && s.phase === 'reveal',
   evening: (s) => s.day === 1 && s.phase === 'evening' && eveningOpen(s, 0),
   bid: (s) => s.phase === 'order' && s.standing?.bids[0] === null,
   due: (s) => s.phase === 'stall' && me(s) && orderDueToday(s)?.holder === 0,
   over: (s) => s.phase === 'over',
+  // PLAN-186: the results, reached by Lights out on the last evening (a finished game is not resumed)
+  end: (s) => s.day === s.config.days && s.phase === 'reveal',
 };
 
 const main = async () => {
@@ -71,13 +76,22 @@ const main = async () => {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(`${name}: ${String(e)}`));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
-    await p.goto(`file://${resolve('dist-single/index.html')}`);
+    await p.goto(`file://${DIST}/index.html`);
     const cont = p.locator('[data-a="continue-dice"]');
     if (await cont.count()) await cont.click(); else console.log(`${name}: no continue button`);
     await p.waitForTimeout(3500);
     // past a morning sheet, if one is up
     const go = p.locator('footer.actionbar button:has-text("Start buying")');
-    if (await go.count()) { await go.click(); await p.waitForTimeout(1500); }
+    if (name !== 'morning' && await go.count()) { await go.click(); await p.waitForTimeout(1500); }
+    if (name === 'end') {
+      await p.waitForTimeout(4000);
+      const see = p.locator('[data-a="dd-continue"]').first();
+      if (await see.count()) { await see.click(); await p.waitForTimeout(3000); }
+    }
+    if (name === 'nothing') {
+      const done = p.locator('[data-a="dd-pass"]');
+      if (await done.count()) { await done.click(); await p.waitForTimeout(600); }
+    }
     if (name === 'pick') {
       const die = p.locator('.dd-rack button:not([disabled]), [data-a^="dd-die"]:not([disabled])').first();
       if (await die.count()) { await die.click(); await p.waitForTimeout(600); }

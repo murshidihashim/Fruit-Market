@@ -156,45 +156,24 @@ button.dice-st:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--tk
   .dice-mk-die .dice-gem { width: 20px; height: 20px; }
 }
 
-/* ---------- tomorrow's customers as small cards ---------- */
-/* the strip is its own band over today's customers: a perforation under it, as on the ticket */
-.dice-tm { padding-bottom: 6px !important; border-bottom: 1.5px dashed var(--x-rule-strong) !important; }
-/* the label's block takes the room the cards leave, so the cards always stand at the strip's right end */
-.dice-tm-id { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; align-content: center; margin-right: 3px; }
-.dice-tm-card {
-  all: unset; flex: none; box-sizing: border-box; width: 46px; height: 60px; display: grid; grid-template-rows: 13px minmax(0, 1fr) auto; overflow: hidden;
-  border: 2px solid var(--x-line); background: var(--tk-paper); color: var(--tk-ink); font: 700 0.5625rem/1 var(--tk-txt); text-align: center;
-}
-button.dice-tm-card { cursor: pointer; }
-.dice-tm-card.gone { opacity: 0; transition: opacity calc(var(--ns-ms, 0ms) * 0.3) ease; }
-.dice-tm-hd { display: flex; align-items: center; justify-content: center; gap: 3px; overflow: hidden; white-space: nowrap; background: var(--bar, var(--tk-ink)); color: var(--bar-ink, var(--tk-paper)); font: 800 0.4375rem/1 var(--tk-txt); letter-spacing: 0.03em; text-transform: uppercase; }
-.dice-tm-hd b { font-size: 0.5625rem; color: var(--bar-num, var(--tk-yel)); }
-.dice-tm-face { display: grid; place-items: center; overflow: hidden; }
-.dice-tm-wants { display: flex; align-items: center; justify-content: center; gap: 2px; height: 16px; border-top: 1.5px solid var(--x-line); font: 800 0.625rem/1 var(--tk-txt); }
-.dice-tm-wants span { display: inline-flex; align-items: center; gap: 1px; }
-.dice-tm-card.heard { box-shadow: 0 0 0 2px var(--tk-yel); }
-/* the back of a customer card: ink, a mustard edge, and the four fruit squares */
-.dice-tm-card.back { grid-template-rows: 13px minmax(0, 1fr); background: var(--tk-ink); border-color: var(--tk-yel); box-shadow: 0 0 0 1.5px var(--tk-ink); }
-.dice-tm-card.back .dice-tm-hd { background: var(--tk-ink); color: var(--tk-yel); }
-.dice-tm-sqs { display: grid; grid-template-columns: repeat(2, 17px); grid-auto-rows: 17px; gap: 3px; justify-content: center; align-content: center; }
-.dice-tm-sqs i { display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--x-line-light); } /* light ink: always on a walk-in's dark back */
-.dice-tm-sqs i.on { background: var(--tk-paper); box-shadow: none; }
-.dice-tm.many .dice-tm-card { width: 40px; }
-.dice-tm.many .dice-tm-sqs { grid-template-columns: repeat(2, 15px); grid-auto-rows: 15px; gap: 2px; }
-/* a card face up is a little wider than a back, so two wants fit on its line */
-.dice-tm .dice-tm-card:not(.back) { width: 54px; }
-/* PLAN-156: the lorry deck, face up, in the row: its top card says what tomorrow's lorry brings at this table, a
-   fruit's lane colour and its count in each of four boxes; two card edges under it make it a deck */
-.dice-tm-card.dice-tm-deck { grid-template-rows: 13px minmax(0, 1fr); margin-right: 4px; box-shadow: 2px 2px 0 -0.5px var(--tk-paper), 2px 2px 0 1px var(--tk-ink), 4px 4px 0 0.5px var(--tk-paper), 4px 4px 0 2px var(--tk-ink); overflow: visible; }
-.dice-tm-deck .dice-tm-hd { background: var(--tk-ink); color: var(--tk-yel); }
-.dice-tm-ld { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; }
-.dice-tm-ld i { display: flex; align-items: center; justify-content: center; gap: 1px; min-width: 0; background: var(--lane); color: var(--lane-ink); font: 800 0.6875rem/1 var(--tk-txt); font-style: normal; }
-.dice-tm-ld i > * { flex: none; }
-.dice-tm-ld b { width: 13px; height: 13px; display: grid; place-items: center; border-radius: 50%; background: var(--tk-paper); }
-.dice-tm-ld i.nil { opacity: 0.45; }
-/* ... and the strip's label goes a size down, so "Tomorrow" is read whole on a narrow phone */
-.dice-tm.many .dice-tm-k { font-size: 0.625rem; letter-spacing: 0.02em; }
-.dice-tm.many .dice-tm-id { margin-right: 0; }
+/* ---------- tomorrow in one line (PLAN-186, the owner's UX mockups) ---------- */
+/* "TOMORROW" on the left; the lorry's fruit, the expected customer's die and the walk-ins at the right end */
+.dice-tm.line { display: flex !important; align-items: center; gap: 6px; white-space: nowrap; min-height: 34px; padding: 4px 0 !important; border-bottom: 0 !important; font: 800 0.875rem/1 var(--tk-txt); color: var(--tk-ink); }
+.dice-tm-id { flex: 1 0 auto; display: flex; gap: 6px; align-items: center; }
+.dice-tm-k { font-size: 0.75rem; letter-spacing: 0.05em; }
+.dice-tm-load { display: inline-flex; align-items: center; gap: 6px; }
+.dice-tm.line > * { flex: none; }
+.dice-tm-load i { display: inline-flex; align-items: center; gap: 2px; font-style: normal; font-weight: 600; }
+.dice-tm-pref { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 28px; font: 800 0.875rem/1 var(--tk-txt); }
+.dice-tm-pref.heard { padding: 0 4px; box-shadow: inset 0 -2px 0 var(--tk-yel); }
+.dice-tm-pref.gone, .dice-tm-sq.gone { opacity: 0; transition: opacity calc(var(--ns-ms, 0ms) * 0.3) ease; }
+.dice-tm-walk { flex: 0 1 auto !important; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: 2px; text-transform: uppercase; letter-spacing: 0; font-size: 0.8125rem; }
+.dice-tm-walk::before { content: '·'; margin-right: 3px; }
+/* a narrow phone, or a lorry of four fruits: the walk-ins' squares go, their count stays */
+@media (max-width: 400px) { .dice-tm-load { gap: 4px; } .dice-tm-load i { gap: 0; font-size: 0.8125rem; } .dice-tm-load:has(> i:nth-child(4)) ~ .dice-tm-walk .dice-tm-sq { width: 0; box-shadow: none; } }
+.dice-tm-walk b { margin-left: 3px; }
+/* each walk-in a small face-down square, where the night's walk sets off from */
+.dice-tm-sq { display: inline-block; width: 7px; height: 9px; background: var(--tk-ink); box-shadow: 0 0 0 1px var(--tk-yel); }
 
 /* ---------- less height (most Android phones are 740 to 800px tall): the rows' words a size down, no perforation ---------- */
 @media (max-height: 819px) {
@@ -209,7 +188,6 @@ button.dice-tm-card { cursor: pointer; }
   .dice-st-face { zoom: 0.85; }
   .dice-st-go { font-size: 0.8125rem; }
   .dice-st-first { top: -6px; height: 12px; padding: 0 4px; border-width: 1.5px; font-size: 0.5rem; }
-  .dice-tm { padding-bottom: 0 !important; border-bottom: 0 !important; }
 }
 
 /* ---------- a short phone (an iPhone SE, a small Android): everything a size down, so the market keeps its trays ---------- */
@@ -225,13 +203,6 @@ button.dice-tm-card { cursor: pointer; }
   .dice-stalls.many .dice-st-rack .dice-rack { --g: clamp(11px, calc((100cqw - 14px) / var(--slots) - 1px), 15px) !important; }
   .dice-st-rack .dice-rack { --g: clamp(11px, calc((100cqw - 14px) / var(--slots) - 1px), 17px) !important; }
   .dice-shelf .dice-rack.mine { --g: clamp(22px, calc((100cqw - 12px) / var(--slots) - 2.5px), 30px) !important; margin: 2px 0 3px; }
-  .dice-tm-id { gap: 3px; }
-  .dice-tm-card { width: 40px; height: 46px; grid-template-rows: 11px minmax(0, 1fr) auto; }
-  .dice-tm-card.back { grid-template-rows: 11px minmax(0, 1fr); }
-  .dice-tm .dice-tm-card:not(.back) { width: 50px; }
-  .dice-tm-face { zoom: 0.62; }
-  .dice-tm-wants { height: 14px; }
-  .dice-tm-sqs { grid-template-columns: repeat(2, 14px); grid-auto-rows: 14px; gap: 2px; }
 }
 
 /* a star of the score, in the colour and at the size of its words */
@@ -311,8 +282,8 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table .tk-menu { width: 44px !important; }
 /* the morning's card does not say "Tomorrow" and the lorry's name again where the strip over it does: its line keeps
    what the strip has no room for, the pieces that lorry brings */
-.dice-table:has(.dice-tm .dice-tm-deck) .mt-next > :is(.tk-label, .mt-name) { display: none !important; }
-.dice-table:has(.dice-tm .dice-tm-deck) .mt-next::before { content: 'Next lorry brings'; font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; }
+.dice-table:has(.dice-tm .dice-tm-load) .mt-next > :is(.tk-label, .mt-name) { display: none !important; }
+.dice-table:has(.dice-tm .dice-tm-load) .mt-next::before { content: 'Next lorry brings'; font: 800 0.6875rem/1 var(--tk-txt); letter-spacing: 0.08em; text-transform: uppercase; }
 /* the top bar's rank and cash: a button that opens the stalls */
 .dice-table .dice-peek-btn { all: unset; box-sizing: border-box; min-height: 44px; min-width: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; justify-self: end; padding-right: 10px !important; }
 .dice-table .dice-peek-btn:focus-visible { outline: 3px solid var(--tk-yel); outline-offset: -3px; }
@@ -376,8 +347,6 @@ button.dice-tm-card { cursor: pointer; }
 /* your rack's heading while the stalls buy, with a perk's or an upgrade's mark in it: the words "Your rack" give their
    room to the marks (the count stays, and the rack is right under it), so the cash left is never pushed off the screen */
 .dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) { min-width: 0; }
-.dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf { font-size: 0 !important; }
-.dice-table > .my-stall .tb-dock-head:has(.tk-dock-marks):has(.dz-rackhd) .tk-shelf span { font-size: 0.75rem; }
 .dice-table > .my-stall .tb-dock-head:has(.dz-rackhd) .tk-dock-marks { flex: 0 1 auto; min-width: 0; overflow-x: clip; overflow-y: visible; }
 
 /* PLAN-157: Start buying waits, hidden, while the morning's cards are dealt (panels/DiceMorning.tsx), then fades in.
@@ -385,3 +354,23 @@ button.dice-tm-card { cursor: pointer; }
 .dice-table.ph-morning > .actionbar .btn { transition: opacity 250ms ease-out, transform 250ms ease-out !important; }
 .dice-table.dm-deal > .actionbar .btn { opacity: 0 !important; transform: translateY(10px) !important; pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { .dice-table.ph-morning > .actionbar .btn { transition: none !important; } }
+
+/* ---------- PLAN-186 (the owner's UX mockups): the top bar ----------
+   The menu and a plain "D1" on the left, today's event a mustard band filling the middle, the rank and cash at the right. */
+.dice-table .tk-top-row { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 10px !important; }
+.dice-table .tk-top-row > .tk-event { justify-self: stretch !important; max-width: none !important; }
+.dice-table .tk-day:not(.last) .tk-pill { min-width: 0 !important; padding: 0 2px !important; border-color: transparent !important; background: none !important; font-size: 1.125rem !important; }
+.dice-table .tk-ticks { display: none !important; }
+/* PLAN-186 (the owner's UX mockups): the evening page lists your rack, so the rack itself steps aside until lights out */
+.dice-table.dz-buy:has(> .centre > .de-sheet) > .my-stall, .dice-table.dz-buy:has(> .centre > .de-sheet) > .dz-mid { display: none !important; }
+/* PLAN-186 (the owner's UX mockups): the buying foot, UNDO in an outlined box beside the main button, whose second
+   line says what it does ("No purchases yet", "Reveal walk-ins after buying") */
+.dice-table .actionbar .dz-undo { flex: none !important; min-width: 92px !important; min-height: 52px !important; border: 2px solid var(--x-line) !important; border-radius: 0 !important; background: var(--x-paper) !important; color: var(--x-ink) !important; box-shadow: none !important; font: 800 0.875rem/1 var(--f-label) !important; letter-spacing: 0.04em !important; text-transform: uppercase !important; }
+.dice-table .actionbar .dz-undo:disabled { opacity: 0.4 !important; }
+.dice-table .actionbar .dz-done { flex-direction: column !important; gap: 4px !important; min-height: 52px !important; }
+.dice-table .actionbar .dz-done > .btn-sub { display: block !important; margin: 0 !important; font: 600 0.8125rem/1 var(--f-label) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--x-paper) !important; }
+.dice-table.dz-buy > .dz-mid > .tn-bar { padding-left: 12px; padding-right: 12px; }
+/* PLAN-186 (the owner's UX mockups): the rack under a red rule, "YOUR RACK · 0/8" on the left, no awning */
+.dice-table > .my-stall > .tb-awn { display: none !important; }
+.dice-table > .my-stall { border-top: 4px solid var(--x-red) !important; }
+.dice-table > .my-stall .tk-shelf { font-size: 0.8125rem !important; letter-spacing: 0.06em !important; }

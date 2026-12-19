@@ -12,6 +12,8 @@ import { lookById, partsOf, tagOf, titleOf, type Look, type LookSet } from '../.
 import { TIER_NAME, customersServed } from '../../achievements';
 import * as A from '../../anim';
 import { Face } from '../../art';
+import { shopScene } from '../../deckArt';
+import '../../diceResults.css';
 import { fx, playSound } from '../../fx';
 import { PropSprite, RoofBand } from '../../icons';
 import { achievementFor, syncLooks, toggleLook, worn, wornIn, wornSounds } from '../../looks';
@@ -163,6 +165,45 @@ export function diceFinish(s: GameState, me: number): { head: string; turn: stri
   const total = sales.reduce((a, x) => a + x.cash, 0);
   const turn = day <= 1 ? `${name(top)} led from Day 1.` : `${name(top)} took the lead for good on Day ${day}${total ? ` with $${total} in sales` : ''}.`;
   return { head, turn, best: sales.sort((a, b) => b.cash - a.cash).slice(0, 3).map((x) => `${x.name} · $${x.cash}`) };
+}
+
+/**
+ * PLAN-186 (the owner's UX mockups, frame 24): the top of a Dice game's results for the stall on this phone. A dark
+ * band ("Market closed / Day 7"), the winner's shop, the headline and your stall, every stall's place and cash, then
+ * when the lead last changed hands (green) and that day's best sales. The places' cards, the scores and the chart
+ * follow as before.
+ */
+function DiceTop({ s, owner, headline }: { s: GameState; owner: number; headline: string }) {
+  const order = ranking(s);
+  const place = places(s);
+  const f = diceFinish(s, owner);
+  const art = shopScene(s.players[order[0]]?.avatar ?? '');
+  const word = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][s.config.days] ?? String(s.config.days);
+  return (
+    <div class="dr-top" data-a="dice-top">
+      <div class="dr-band">Market closed <i>/</i> Day {s.config.days}</div>
+      {art && <img class="dr-art" src={art} alt="" decoding="async" draggable={false} />}
+      <h2 class="dr-h">{headline}</h2>
+      <span class="dr-sub">{s.players[owner]?.name ?? 'Your stall'} · {starsOn(s.config) ? 'Most stars' : 'Most cash'} after {word} days</span>
+      <ol class="dr-rows" aria-label="Places at this table">
+        {order.map((i) => (
+          <li class={i === owner ? 'me' : ''}>
+            <span class="dr-face"><Face who={shownAvatar(s.players, i)} size={52} /></span>
+            <i>{place[i]}</i>
+            <b>{i === owner ? 'You' : s.players[i].name}</b>
+            <strong>{starsOn(s.config) && <><VpStar /> {starsOf(s, i)} · </>}${s.players[i].cash}</strong>
+          </li>
+        ))}
+      </ol>
+      {f && (
+        <>
+          <div class="dr-band dark">When the lead changed</div>
+          <div class="sl-hint good">{f.turn}</div>
+          {f.best.map((b) => { const [n, v] = b.split(' · '); return <div class="sl-pb-r"><span>{n}</span><b>{v}</b></div>; })}
+        </>
+      )}
+    </div>
+  );
 }
 
 /** Dice Market 2.0: every stall's customer cards (its score), its cash and a few numbers, in finishing order. */
@@ -619,8 +660,9 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const { main, what, retry } = resultsButtons(s, !!online, cleared);
   const myLook = lookOfSeat(owner);
   return (
-    <section class="sbk sbk-res results jp-res" onClick={hurry}>
+    <section class={`sbk sbk-res results jp-res ${diceOn(s.config) && !named ? 'dice-res' : ''}`} onClick={hurry}>
       <div class="sbk-in" style="flex: 1 0 auto">
+        {diceOn(s.config) && !named && <DiceTop s={s} owner={owner} headline={headline} />}
         <div class={`sbk-win jp-head ${headline.length > 22 ? 'long' : ''}`}>
           <small>Market closed · Day {s.config.days} of {s.config.days}{mode}</small>
           <h2>{headline}</h2>

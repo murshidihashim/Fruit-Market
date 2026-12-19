@@ -813,7 +813,7 @@ export function MyStall({ s, p, onCard, flashCards, night, hidden }: { s: GameSt
       style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
       <Awning p={p} look={pl.look} />
       <div class="tb-dock-head">
-        <b class={`tk-label tk-shelf ${used >= cap ? 'full' : ''}`} aria-label={`${diceMode() ? 'Rack' : 'Shelf'} space: ${used} of ${cap} used`}>{diceMode() ? 'Your rack' : 'Your shelf'}<i> · </i><span>{used} of {cap}</span></b>
+        <b class={`tk-label tk-shelf ${used >= cap ? 'full' : ''}`} aria-label={`${diceMode() ? 'Rack' : 'Shelf'} space: ${used} of ${cap} used`}>{diceMode() ? 'Your rack' : 'Your shelf'}<i> · </i><span>{diceMode() ? `${used}/${cap}` : `${used} of ${cap}`}</span></b>
         {(pl.trait || pl.upgrades.length > 0) && (
           <span class="tk-dock-marks">
             {pl.trait && <span title={`${TRAITS[pl.trait].title}: ${traitText(pl.trait)}`}><Icon name={TRAIT_ICON[pl.trait]} size={13} /></span>}
@@ -1164,11 +1164,10 @@ export function Tomorrow({ s, viewer, onTip, night }: { s: GameState; viewer: nu
 }
 
 /**
- * PLAN-141, Dice Market: tomorrow's customers as small cards (the owner: "use actual card back ... since we have more
- * space now"). The expected customer is a small card face up: the lowest die they take, their face, what they want
- * (tap for the card). A walk-in is the back of a customer card as on the table: "Walk-in" and the four fruit squares,
- * lit for the fruit it wants; its front if you played Gossip on it. The cards keep the names the night's walk finds
- * them by (`data-tm`).
+ * PLAN-141, Dice Market: tomorrow in one line. PLAN-186 (the owner's UX mockups): one line under the top bar, "Tomorrow",
+ * then what tomorrow's lorry brings (each fruit and its count), the expected customer's lowest die ("1+", a tap shows
+ * the card) and how many walk-ins come. Each customer keeps a mark in the line with the name the night's walk finds
+ * it by (`data-tm`): the walk-ins' marks are small fruit squares beside their count.
  */
 function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
   s: GameState; viewer: number; forecast: Customer | null; queue: Customer[]; left: boolean; onTip?: (c: Customer) => void; night?: ShelfNight;
@@ -1176,11 +1175,9 @@ function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
   const front = (c: Customer, heard: boolean) => {
     const pref = c.pref ?? prefOf(c.name);
     return (
-      <button type="button" key={c.id} class={`dice-tm-card pref-${pref} ${heard ? 'heard' : ''} ${left ? 'gone' : ''}`} data-tm={c.id} onClick={(e) => { e.stopPropagation(); onTip?.(c); }}
+      <button type="button" key={c.id} class={`dice-tm-pref pref-${pref} ${heard ? 'heard' : ''} ${left ? 'gone' : ''}`} data-tm={c.id} onClick={(e) => { e.stopPropagation(); onTip?.(c); }}
         aria-label={`Tomorrow: ${lookOf(c.name).title}, wants ${c.wants.map((w) => `${w.qty} ${FRUIT[w.fruit].plural}`).join(' and ')}. ${PREF_DIE_WORDS[pref]}`}>
-        <span class="dice-tm-hd"><b>{PREF_DIE[pref]}</b></span>
-        <span class="dice-tm-face"><Face who={c.name} size={26} /></span>
-        <span class="dice-tm-wants">{c.wants.map((w) => <span><Fruit id={w.fruit} size={14} />{w.qty}</span>)}</span>
+        {heard && <Face who={c.name} size={18} />}{PREF_DIE[pref]}
       </button>
     );
   };
@@ -1188,37 +1185,35 @@ function DiceTomorrow({ s, viewer, forecast, queue, left, onTip, night }: {
   const load = nextLorry(s);
   const ahead = marketDayAhead(s);
   const lorryWords = load ? `Tomorrow's lorry: ${load.map((l) => `${l.n} ${FRUIT[l.f].plural.toLowerCase()}${l.green ? ' (green)' : ''}`).join(', ')}` : undefined;
-  const many = (forecast ? 1 : 0) + queue.length + (s.priorityNext !== null ? 1 : 0) + (load ? 1 : 0) >= 6;
+  const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+  const backs = queue.filter((c) => !c.seenBy?.includes(viewer));
   return (
-    <div class={`tomorrow dice-tm ${many ? 'many' : ''}`} aria-label="Tomorrow's customers" style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
-      {/* PLAN-156 (the owner, 2026-12-14): one "Tomorrow" label, then every card of tomorrow in one row: the lorry deck
-          lying face up (its top card is tomorrow's lorry: what it brings at this table), then tomorrow's customers */}
+    <div class="tomorrow dice-tm line" aria-label="Tomorrow's customers" style={typeof night === 'number' ? `--ns-ms:${Math.round(night)}ms` : undefined}>
       <span class="dice-tm-id">
         <b class="tk-label dice-tm-k">Tomorrow</b>
         {ahead && <span class="do-ahead" data-a="tm-market" role="img" aria-label={`Tomorrow is a Market Day: a standing order to bid for, due on Day ${ahead.due}`}>Market Day</span>}
       </span>
       {s.priorityNext !== null && s.players[s.priorityNext] && (
         <span class="tm-first" data-a="tm-first" role="img" aria-label={`${s.priorityNext === viewer ? 'You buy' : `${s.players[s.priorityNext].name} buys`} first tomorrow`}>
-          <Swatch p={s.priorityNext} who={s.players[s.priorityNext].avatar} look={s.players[s.priorityNext].look} size={22} /><b>1st</b>
+          <Swatch p={s.priorityNext} who={s.players[s.priorityNext].avatar} look={s.players[s.priorityNext].look} size={18} /><b>1st</b>
         </span>
       )}
       {load && (
-        <span class="dice-tm-card dice-tm-deck" data-a="tm-lorry" role="img" aria-label={`${lorryWords}${lorry ? ` (${lorry})` : ''}`}>
-          <span class="dice-tm-hd">Lorry</span>
-          <span class="dice-tm-ld">{load.map((l) => <i class={`ln-${l.f} ${l.n ? '' : 'nil'}`}><b><FruitSvg id={l.f} size={10} alt="" /></b>{l.n}</i>)}</span>
+        <span class="dice-tm-load" data-a="tm-lorry" role="img" aria-label={`${lorryWords}${lorry ? ` (${lorry})` : ''}`}>
+          {load.filter((l) => l.n > 0).map((l) => <i class={`ln-${l.f}`}><Fruit id={l.f} size={17} />×{l.n}</i>)}
         </span>
       )}
       {forecast && front(forecast, false)}
-      {queue.map((c) => {
-        if (c.seenBy?.includes(viewer)) return front(c, true);
-        const fruits = [...new Set(c.wants.map((w) => w.fruit))];
-        return (
-          <span key={c.id} class={`dice-tm-card back ${left ? 'gone' : ''}`} data-tm={c.id} role="img" aria-label={`Tomorrow: a walk-in, face down${fruits.length ? `, wants ${fruits.map((f) => FRUIT[f].plural).join(' and ')}` : ''}`}>
-            <span class="dice-tm-hd">Walk-in</span>
-            <span class="dice-tm-sqs">{LANES.map((f) => <i class={fruits.includes(f) ? 'on' : ''}>{fruits.includes(f) && <Fruit id={f} size={14} />}</i>)}</span>
-          </span>
-        );
-      })}
+      {queue.filter((c) => c.seenBy?.includes(viewer)).map((c) => front(c, true))}
+      {backs.length > 0 && (
+        <span class="dice-tm-walk" role="img" aria-label={`${plural(backs.length, 'walk-in')} tomorrow, face down`}>
+          {backs.map((c) => {
+            const fruits = [...new Set(c.wants.map((w) => w.fruit))];
+            return <i key={c.id} class={`dice-tm-sq ${left ? 'gone' : ''}`} data-tm={c.id} aria-label={`a walk-in${fruits.length ? `, wants ${fruits.map((f) => FRUIT[f].plural).join(' and ')}` : ''}`} />;
+          })}
+          <b>{plural(backs.length, 'walk-in')}</b>
+        </span>
+      )}
     </div>
   );
 }

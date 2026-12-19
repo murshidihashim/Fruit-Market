@@ -211,8 +211,8 @@ describe('the awning, the line of the moment and the bar\'s words', () => {
     const pill = awnPill(s, first, false, true, buyingRow(s)[0], first)!;
     expect(pill.kind).toBe('lit');
     expect(pill.text).toMatch(/^Lit = .+ needs it$/);
-    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: false })).toMatchObject({ step: 'Buy', turn: true, text: 'Your turn' });
-    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: true }).text).toBe(`${s.players[first].name}'s turn`);
+    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: false })).toMatchObject({ step: 'Buy', turn: true, text: `Your turn · 0 of ${buyLimit(s.players[first], s.config)} bought` });
+    expect(buyLine(s, first, { opening: false, mine: true, now: first, shared: true }).text).toBe(`${s.players[first].name}'s turn · 0 of ${buyLimit(s.players[first], s.config)} bought`);
   });
   it('on a rival\'s turn it says whose turn it is, and when yours comes', () => {
     expect(awnPill(s, other, false, false, null, first)).toMatchObject({ kind: 'wait' });
@@ -308,7 +308,7 @@ describe('a screen the buying page does not fit', () => {
   it('the cash left keeps its figure where the rack\'s heading has no room: the words wrap out of sight first', () => {
     expect(sheet).toMatch(/\.dz-left \{[^}]*flex-flow: row-reverse wrap[^}]*overflow: hidden/);
     expect(sheet).toMatch(/\.dz-rackhd \{[^}]*flex: 0 1 auto[^}]*overflow: hidden/);
-    expect(readFileSync('src/ui/diceBuy.tsx', 'utf8')).toMatch(/class="dz-left"[^>]*aria-label=\{`Cash left: \$\$\{cash\}`\}><b>/);
+    expect(readFileSync('src/ui/diceBuy.tsx', 'utf8')).toMatch(/class=\{`dz-left [^>]*aria-label=\{`Cash left: \$\$\{cash\}`\}><em>left<\/em><b>/);
   });
   it('a crate of four kinds of die keeps rows of 44px, and the lorry\'s screen gives the buying order its room', () => {
     expect(sheet).toMatch(/\.dk-crate\.rows > \.dk-comps \{[^}]*grid-auto-rows: minmax\(44px, 1fr\)/);

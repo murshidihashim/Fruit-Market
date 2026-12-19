@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { aiActFor, aiStep, diceAction } from '../src/engine/ai';
 import { DICE_BEFORE_169, DICE_BEFORE_172, DICE_BEFORE_173, DICE_BEFORE_174, DICE_BEFORE_175, DICE_BEFORE_179, DICE_BEFORE_182, DICE_BEFORE_183,
-  DICE_BEFORE_150, DICE_BEFORE_151, activePlayer, applyAction, beginBuying, finishReveal, newGame, priceFruits, publicView, rowCustomers,
+  DICE_BEFORE_150, DICE_BEFORE_151, activePlayer, applyAction, beginBuying, finishReveal, newGame, priceFruits, publicView, rowCustomers, rushSales,
   type GameConfig, type GameState, type RushOffer,
 } from '../src/engine/game';
 import { toStaticHtml } from '../src/ui/cards';
@@ -131,8 +131,10 @@ describe('the same row of cards on all four steps', () => {
       for (const k of ['offer', 'price', 'rush', 'settled'] as const) {
         const { html, view } = scr[k];
         expect(rowCustomers(view).map((c) => c.id)).toEqual(cards);
-        // the row's own sizes (cards across, lines of fruit, the zone's height) are the same on every step
-        expect(rowOf(html)).toBe(style);
+        // the row's own sizes (cards across, lines of fruit) are the same on every step; the zone's height is the
+        // Offer step's while dice are offered and settled, one line in the Price step and a cell once the day is settled
+        // (PLAN-186, the owner's UX mockups)
+        expect(rowOf(html)).toBe(k === 'price' ? style.replace(/--dp-zone:\d+px/, '--dp-zone:52px') : k === 'settled' ? style.replace(/--dp-zone:\d+px/, '--dp-zone:64px') : style);
         const at = cards.map((id) => html.indexOf(`data-a="dd-c${id}"`));
         expect(at.every((i) => i >= 0)).toBe(true);
         expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -149,9 +151,9 @@ describe('the same row of cards on all four steps', () => {
   it('each step lays its own things under the row, and only its own', () => {
     const scr = fourScreens(4, 21);
     const has = (html: string) => ({
-      line: /class="sl-line[ "]/.test(html) || html.includes('data-a="turn-bar"'), rack: html.includes('class="sl-shelf"'), book: html.includes('class="sl-book"'),
+      line: /class="sl-line[ "]/.test(html) || html.includes('data-a="turn-bar"'), rack: html.includes('class="sl-shelf"'), book: html.includes('class="sl-pb"'),
       lock: html.includes('data-a="dd-confirm"'), table: html.includes('class="sl-ptab'), all: html.includes('data-a="dd-skip"'),
-      res: html.includes('class="sl-res'), go: html.includes('data-a="dd-continue"'), pass: html.includes('data-a="dd-pass"'),
+      res: html.includes('class="sl-sum"'), go: html.includes('data-a="dd-continue"'), pass: html.includes('data-a="dd-pass"'),
     });
     expect(has(scr.offer.html)).toEqual({ line: true, rack: true, pass: true, book: false, lock: false, table: false, all: false, res: false, go: false });
     // (the Price step's line says which stalls have set their prices)
@@ -160,12 +162,11 @@ describe('the same row of cards on all four steps', () => {
     expect(has(scr.settled.html)).toEqual({ line: false, rack: false, pass: false, book: false, lock: false, table: false, all: false, res: true, go: true });
   });
 
-  it('Offer: a tray under every card with a slot for each piece the card wants; the rivals\' dice stand over it', () => {
+  it('Offer: a tray under every card, "Your tray · N", with your dice and a place for the next; the rivals\' dice over it', () => {
     const { html, view } = fourScreens(4, 21).offer;
     for (const c of rowCustomers(view)) {
-      const of = (c.original?.length ? c.original : c.wants).reduce((a, w) => a + w.qty, 0);
-      const tray = new RegExp(`data-a="dd-tray-${c.id}"[\\s\\S]*?<span class="sl-slots"[^>]*>([\\s\\S]*?)</span></(?:div|button)>`).exec(html)?.[1] ?? '';
-      expect(count(tray, 'class="sl-slot')).toBe(of);
+      const mine = view.placements?.filter((x) => x.player === 0 && x.customer === c.id).length ?? 0;
+      expect(html).toMatch(new RegExp(`data-a="dd-tray-${c.id}"[^>]*><span class="sl-tray-hd"><b>Your tray · ${mine}</b>`));
     }
     // (PLAN-159) every stall is named in the offer-order bar over your rack, in buying order, with how many it offered
     for (const p of view.order) expect(html).toContain(`data-a="turn-${p}"`);
@@ -178,12 +179,12 @@ describe('the same row of cards on all four steps', () => {
     for (const r of cards) {
       for (const o of r.offers) {
         expect(rush.html).toContain(`data-a="dd-of-${r.customerId}-${o.player}"`);
-        if (!o.won) expect(settled.html).toContain(`data-a="dd-of-${r.customerId}-${o.player}"`);
       }
       expect(rush.html).not.toContain(`data-a="dd-res-${r.customerId}"`);
       expect(settled.html.includes(`data-a="dd-res-${r.customerId}"`)).toBe(r.winner !== null);
-      // (a crowded zone writes the short form of the reason; the full words are the tag's title)
-      for (const o of r.offers.filter((x) => !x.won)) expect(settled.html.includes(`>${lostTag(o)}<`) || settled.html.includes(`>${lostShort(o)}<`)).toBe(true);
+      // (PLAN-186: a settled card's cell names the stalls that sold and what each took; why your own dice came back is
+      // said under the row)
+      for (const x of rushSales(r)) expect(settled.html).toContain(`+$${x.paid + x.juice + x.premium + (x.stand ?? 0) + (x.taste ?? 0)}`);
     }
     // nothing of who won before the customer is settled
     expect(rush.html).not.toContain('class="sl-lose');
@@ -223,7 +224,7 @@ describe('the words and sums of the selling screens', () => {
     const n = view.results?.rush?.length ?? 0;
     expect(sellLine(view, 0, false, false, 0)).toEqual({ step: 'Rush', text: 'Every price is turned over' });
     expect(sellLine(view, 0, false, false, 2)).toEqual({ step: 'Rush', text: `Customer 2 of ${n}` });
-    expect(sellLine(view, 0, false, false, null)).toEqual({ step: 'Rush', text: 'The day is settled' });
+    expect(sellLine(view, 0, false, false, null)).toEqual({ step: 'Rush', text: `All ${n === 1 ? '1 customer' : `${n} customers`} settled` });
   });
 
   it('a settled card says what it needs of a zone: more with each stall that lost', () => {

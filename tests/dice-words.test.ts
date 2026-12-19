@@ -254,8 +254,8 @@ describe('a shared phone (Pass & Play)', () => {
     expect(sharedPhone(solo)).toBe(false);
     expect(sharedPhone(two)).toBe(true);
     const offer = { ...solo, phase: 'stall' as const, order: [0, 1, 2], offerTurn: 0 };
-    expect(stepLine(offer, 0, false, false).text).toBe('Your turn next…');
-    expect(stepLine(offer, 1, false, false).text).toBe('P0 is placing…');
-    expect(stepLine({ ...two, phase: 'stall' as const, order: [0, 1, 2], offerTurn: 0 }, 0, false, true).text).toBe('P0 is placing…');
+    expect(stepLine(offer, 0, false, false).text).toBe('Your turn next');
+    expect(stepLine(offer, 1, false, false).text).toBe('P0 is placing');
+    expect(stepLine({ ...two, phase: 'stall' as const, order: [0, 1, 2], offerTurn: 0 }, 0, false, true).text).toBe('P0 is placing');
   });
 });

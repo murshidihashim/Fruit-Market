@@ -357,6 +357,9 @@ export const C = {
   slDash: '#8a6a35',
   slTrayInk: '#3d2c0c',
   slLit: '#fff1b8',
+  // PLAN-186 (the owner's UX mockups): the hint's pale green (what went well) and pale red (what went wrong)
+  hintGood: '#dff0e5',
+  hintBad: '#fbe5e1',
   slLitLow: '#fbe08a',
   slNote: '#fff4c7',
   slRivet: '#d7d0c2',

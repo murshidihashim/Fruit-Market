@@ -36,7 +36,7 @@ async function one(browser, file, out, size) {
   const deadline = Date.now() + 4 * 60 * 1000;
   let ready = false;
   while (Date.now() < deadline && !ready) {
-    if (await page.locator('.uo-pick:not([aria-disabled])').count() && await vis('.ev-lock')) { ready = true; break; }
+    if (await page.locator('[data-up]:not([aria-disabled])').count() && await vis('.ev-lock')) { ready = true; break; }
     let acted = false;
     for (const sel of [
       '.ft-pop button:has-text("Got it")', '.trait-card',
@@ -48,7 +48,7 @@ async function one(browser, file, out, size) {
   }
   if (!ready) await fail('no evening with an upgrade to build was reached');
   await page.waitForTimeout(800); // the sheet has settled
-  const offer = page.locator('.uo-pick:not([aria-disabled])').first();
+  const offer = page.locator('[data-up]:not([aria-disabled])').first();
   const id = await offer.getAttribute('data-up');
   await offer.tap();
   await page.waitForTimeout(500);

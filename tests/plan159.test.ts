@@ -86,7 +86,8 @@ describe('PLAN-159: one turn bar over your rack, for buying and for offering', (
     expect(shelf).toBeGreaterThan(bar);
     expect(btns).toBeGreaterThan(shelf);
     expect(html).toContain('class="dice-rack mine sl-pick"');
-    expect(html).toMatch(/class="[^"]*tb-awn /);
+    // (PLAN-186, the owner's UX mockups: no awning over the rack; a red rule, then "YOUR RACK · 2/8")
+    expect(html).not.toMatch(/class="[^"]*tb-awn /);
     // Take back is greyed until a die is placed
     expect(html).toMatch(/data-a="dd-back"[^>]*disabled/);
   });

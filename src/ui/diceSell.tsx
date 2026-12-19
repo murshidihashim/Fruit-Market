@@ -211,19 +211,22 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
 }) {
   const own = offers.find((o) => o.player === viewer)?.dice ?? [];
   const rivals = offers.filter((o) => o.player !== viewer || !mine);
-  const slots = Array.from({ length: of }, (_, k) => own[k] ?? null);
+  // PLAN-186 (the owner's UX mockups): the tray shows the dice placed on it and one place for the next, or, while the
+  // picked die may go here, "+ Place here"
+  const next = own.length < of;
   const tray = (
     <>
-      <span class="sl-tray-hd"><b>Tray</b><span>{own.length} of {of}</span></span>
-      <span class="sl-slots" aria-hidden="true">
-        {slots.map((d, k) => <span class={`sl-slot ${d ? 'full' : k === own.length ? 'next' : ''}`}>{d && <Gem f={d.fruit} pos={d.pos} size={34} />}</span>)}
+      <span class="sl-tray-hd"><b>{shared ? `${s.players[viewer]?.name}'s tray` : 'Your tray'} · {own.length}</b></span>
+      <span class={`sl-slots ${own.length ? 'has' : ''}`} aria-hidden="true">
+        {own.map((d) => <span class="sl-slot full"><Gem f={d.fruit} pos={d.pos} size={own.length > 2 ? 30 : 38} /></span>)}
+        {next && (lit ? <span class="sl-here">+ Place here</span> : !own.length && <span class="sl-slot next" />)}
       </span>
     </>
   );
   const trayWords = `${shared ? `${s.players[viewer]?.name}'s` : 'Your'} tray for ${c.title}: ${own.length ? `${diceWords(own)}. ` : ''}${own.length} of ${of} pieces`;
   return (
-    <div class={`sl-oz ${off ? 'off' : ''}`}>
-      <RivalDice s={s} viewer={viewer} shared={shared} id={c.id} title={c.title} of={of} rivals={rivals} own={mine ? own : null} room={room} none={mine ? 'No rival dice' : 'No dice yet'} />
+    <div class={`sl-oz ${off ? 'off' : ''} ${lit ? 'lit' : ''}`}>
+      <RivalDice s={s} viewer={viewer} shared={shared} id={c.id} title={c.title} of={of} rivals={rivals} own={mine ? own : null} room={room} none={mine ? 'No rival offers' : 'No offers yet'} />
       {mine && (lit && onPlace
         ? <button type="button" class="sl-tray lit" data-a={`dd-tray-${c.id}`} aria-label={`${c.title}: place the picked die on this tray. ${own.length} of ${of} pieces are yours`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>
         : <div class="sl-tray" data-a={`dd-tray-${c.id}`} role="img" aria-label={trayWords}>{tray}</div>)}

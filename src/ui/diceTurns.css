@@ -28,3 +28,19 @@
 .tn-seat.me .tn-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
 /* five or six stalls: the name gives way to the face; place, face, tick and dice stay */
 .tn-seats[style*="--n:5"] .tn-name, .tn-seats[style*="--n:6"] .tn-name { display: none; }
+
+/* ---------- PLAN-186 (the owner's UX mockups): the order as a row of plain chips ----------
+   "OFFER ORDER" (or "BUYING ORDER") over one chip a stall, face and name, in the order the turn goes (the Offer step
+   from the last buyer); the stall whose turn it is on mustard. Place, arrows and dice are left to the screen reader. */
+.tn-bar { gap: 6px; padding: 8px 0 8px; border-top: 0; background: none; }
+.tn-hd small, .tn-dir, .tn-arrow, .tn-ord, .tn-got, .tn-say, .tn-tick { display: none; }
+.tn-bar.left .tn-seats { direction: rtl; }
+.tn-bar.left .tn-seat { direction: ltr; }
+.tn-seats { column-gap: 6px; }
+.tn-seat { min-height: 32px; justify-content: center; padding: 3px 5px; border: 0; border-radius: 0; background: var(--c-efe9df); }
+.tn-who { gap: 5px; }
+.tn-name { font: 500 0.8125rem/1.05 var(--tk-txt); }
+.tn-seat.now { background: var(--x-mustard); box-shadow: none; }
+.tn-seat.done { background: var(--c-efe9df); }
+.tn-seat.done .tn-who { opacity: 0.55; }
+.tn-seat.me .tn-name { text-decoration: none; }
