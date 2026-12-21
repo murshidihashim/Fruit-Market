@@ -1,0 +1,73 @@
+.pc-wholesale {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  gap: 14px;
+  color: var(--pc-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pc-crate {
+  display: flex;
+  flex-direction: column;
+  padding: 13px 10px;
+  border-radius: 12px;
+  min-height: 0;
+}
+.pc-crate.pc-wanted {
+  outline: 5px solid var(--pc-teal);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 9px var(--pc-gold);
+}
+.pc-crate header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 8px 5px;
+  font: 800 18px/1.05 var(--f-label);
+}
+.pc-crate header strong { font: 400 21px/1.12 var(--f-display); letter-spacing: -.02em; }
+.pc-crate.pc-wanted header { color: var(--pc-teal); }
+.pc-bins { display: flex; flex: 1; min-height: 0; align-items: stretch; gap: 4px; }
+.pc-crate .pc-bins button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 0;
+  gap: 3px;
+  padding: 3px 4px;
+  margin: 0;
+  border: 0;
+  background: none;
+  opacity: 1;
+  color: var(--pc-ink);
+  font: 800 18px/1.1 var(--f-label);
+  border-radius: 6px;
+  cursor: grab;
+}
+.pc-crate .pc-bins button:disabled { cursor: default; }
+.pc-crate .pc-bins button:enabled:is(:focus-visible, :hover) { outline: 3px solid var(--pc-teal); }
+.pc-crate .pc-bins button:active:enabled { cursor: grabbing; }
+.pc-samples { display: flex; gap: 5px; align-items: center; justify-content: center; flex: 1; }
+.pc-samples i { display: block; width: 54px; aspect-ratio: 1; min-width: 0; }
+.pc-quote { width: 98px; flex: none; display: grid; justify-items: center; gap: 3px; }
+.pc-quote b {
+  min-width: 90px; padding: 4px; border-radius: 4px;
+  font: 400 23px/1 var(--f-display); background: var(--pc-gold);
+}
+.pc-quote del { font: 600 16px/1 var(--f-label); margin-right: 6px; }
+.pc-bins button:disabled .pc-quote b { background: color-mix(in oklch, var(--pc-ink) 11%, transparent); }
+.pc-quote small { font: 600 17px/1.1 var(--f-label); }
+.pc-split .pc-samples { flex-direction: column; }
+.pc-split .pc-samples i { width: 44px; flex: none; }
+.pc-split .pc-samples small { font-size: 15px; }
+.pc-split .pc-quote { width: 83px; }
+.pc-split .pc-quote b { min-width: 78px; }
+/* Older games can keep stock at the market for several nights. */
+.pc-bins:has(button:nth-child(3)) button { flex-direction: column; gap: 0; padding: 0; }
+.pc-bins:has(button:nth-child(3)) .pc-samples { flex-direction: row; gap: 1px; }
+.pc-bins:has(button:nth-child(3)) i { width: 24px; }
+.pc-bins:has(button:nth-child(3)) .pc-quote { width: 100%; font-size: 14px; gap: 1px; }
+.pc-bins:has(button:nth-child(3)) .pc-quote b { min-width: 0; font-size: 16px; padding: 2px; }
+.pc-bins:has(button:nth-child(3)) :is(del, small) { font-size: 12px; }

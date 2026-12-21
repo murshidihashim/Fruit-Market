@@ -3,6 +3,19 @@
 // as they were. palette.css is generated from this file (npm run palette).
 
 export const C = {
+  c_112f30: '#112f30',
+  c_00675c: '#00675c',
+  c_ffc739: '#ffc739',
+  c_fffbef: '#fffbef',
+  c_ecd1a6: '#ecd1a6',
+  c_cf9d64: '#cf9d64',
+  c_8e5734: '#8e5734',
+  c_af3129: '#af3129',
+  c_603e91: '#603e91',
+  c_a05c09: '#a05c09',
+  c_2654a7: '#2654a7',
+  c_c44815: '#c44815',
+
   night0: '#141a31',
   night: '#1b2240',
   c_1f5753: '#1f5753',

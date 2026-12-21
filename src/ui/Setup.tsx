@@ -26,6 +26,8 @@ import { myAvatar, saveAvatar } from './looks';
 import { fitName, loadName, saveName } from './store';
 import type { LookSet } from '../net/looks';
 import { NAME_MAX } from '../net/protocol';
+import { useTableEntry } from './tabletop/entryLoader';
+import { useTabletop } from './tabletop/preference';
 import './setup.css';
 
 const N = RIVALS.length;
@@ -333,6 +335,8 @@ export function diceLines(marketDays: boolean): string[] {
  */
 export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }: { mode: Extract<PlayWay, 'computer' | 'phone'>; days?: number; edition?: 'dice' | 'classic'; onBack: () => void; onStart: (c: GameConfig, days: number) => void }) {
   const phone = mode === 'phone';
+  const tabletop = useTabletop() && edition === 'dice';
+  const entry = useTableEntry(tabletop);
   const [name, setName] = useState(() => fitName(loadName()));
   const [myChar, setMyChar] = useState<string>(myAvatar);
   const [seats, setSeats] = useState<Seat[]>(() => phone
@@ -369,19 +373,29 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
     onStart(localGame({ name: myName(), avatar: myChar }, seats, keepers, seats.map((_, i) => seatName(i)), days, (Math.random() * 2 ** 31) >>> 0, rules === 'dice' ? DICE_CHOICE : undefined), days);
   };
 
+  const deck = {
+    value: deckValue, taken, name: editing === null ? name : seats[editing].name,
+    nameLabel: editing === null ? 'Your name' : `Name for stall ${editing + 2}`,
+    onPick: (a: string) => editing === null ? setMyChar(a) : setSeat(editing, { avatar: a }),
+    onName: (v: string) => editing === null ? setName(v) : setSeat(editing, { name: v }),
+  };
+  const table = (
+    <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive}
+      mine={{ avatar: myChar, name: myName() }} />
+  );
+  if (tabletop) return entry
+    ? <entry.Setup {...deck} phone={phone} count={seats.length + 1} onBack={onBack} onStart={() => { fx.card(); begin(); }}>{table}</entry.Setup>
+    : <div role="status">Opening Fruit Market…</div>;
+
   return (
     // PLAN-161 (owner): no "On this phone" under Computer; no table label; your stall leads the table row
     <SbPage title={wayName(mode)} sub={phone ? wayLine(mode) : undefined} onBack={onBack} class={`sb-local sb-${mode}`}
       foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game{rules === 'dice' && <small class="sb-go-sub">{`${seats.length} stalls · ${days} days · most cash wins`}</small>}</SbGo>}>
-      <Deck value={deckValue} taken={taken} who={editing === null ? 'your' : `${seatName(editing)}'s`}
-        onPick={(a) => (editing === null ? setMyChar(a) : setSeat(editing, { avatar: a }))}
-        name={editing === null ? name : seats[editing].name} nameLabel={editing === null ? 'Your name' : `Name for stall ${editing + 2}`}
-        onName={(v) => (editing === null ? setName(v) : setSeat(editing, { name: v }))} dice={rules === 'dice'}
+      <Deck {...deck} who={editing === null ? 'your' : `${seatName(editing)}'s`} dice={rules === 'dice'}
         tag="Select a shopkeeper" />
       <section class="sb-sec" aria-label={`The table, ${stallsWord(seats.length + 1)}`}>
         {editing !== null && <SbLabel right={<button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button>}>{`Stall ${editing + 2}`}</SbLabel>}
-        <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive}
-          mine={{ avatar: myChar, name: myName() }} />
+        {table}
         {phone && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
       </section>
       {!edition && <section class="sb-sec sb-rules">

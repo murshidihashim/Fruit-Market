@@ -1,0 +1,11 @@
+import type { FruitId } from '../../engine/data';
+import { C } from '../palette';
+export const fruits: readonly FruitId[] = ['watermelon', 'grape', 'mango', 'apple'];
+const kit = (id: string) => `${import.meta.env.BASE_URL ?? './'}tabletop/kit/${id}.webp`;
+export const priceLeaf = (f: FruitId, n: number | null) => kit(`leaf-${f}-${n ?? 0}`);
+export const pieceImage = (f: FruitId, digit: number) => kit(`${f}-${digit}`);
+export const coinFace = (value: number) => kit(`coin-${value}`);
+export const fruitIcon = (f: FruitId) => kit(`icon-${f}`);
+export const closed = kit('leaf-back');
+const seats = [C.c_af3129, C.c_00675c, C.c_a05c09, C.c_603e91, C.c_2654a7, C.c_c44815];
+export const seatColor = (seat: number) => seats[seat % seats.length];
