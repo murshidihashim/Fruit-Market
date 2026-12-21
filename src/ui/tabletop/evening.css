@@ -1,0 +1,253 @@
+/* The evening lives on the same wood as the market. Keep the cards in pairs
+   and let the forecast use as much width as its visible clues need. */
+.pc-night-board, .pc-night-actions, .pc-night-zoom {
+  --pc-night-line: color-mix(in oklch, var(--pc-ink) 25%, transparent);
+  --pc-night-cast: 1px 2px 1px rgb(0 0 0 / .16), 2px 5px 8px rgb(0 0 0 / .09);
+  color: var(--pc-ink);
+  font: 550 19px/1.23 var(--f-label);
+  font-variant-numeric: tabular-nums;
+}
+.pc-night-board {
+  display: grid;
+  grid-template-rows: 23% 12% 55% 10%;
+  width: 100%;
+  height: 100%;
+  padding: 0 18px;
+}
+.pc-night-board :is(button, h2), .pc-night-actions button, .pc-night-zoom :is(h2, button, p) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+.pc-night-board button, .pc-night-actions button, .pc-night-zoom button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.pc-night-board button:disabled, .pc-night-actions button:disabled, .pc-night-zoom button:disabled {
+  cursor: default;
+  opacity: .72;
+}
+.pc-night-board button:focus-visible, .pc-night-actions button:focus-visible, .pc-night-zoom button:focus-visible {
+  outline: 4px solid var(--pc-teal);
+  outline-offset: 4px;
+}
+.pc-night-board h2 {
+  font: 600 29px/1.1 var(--f-label);
+  letter-spacing: -.02em;
+}
+.pc-night-row, .pc-night-heading, .pc-night-cards, .pc-night-note {
+  display: flex;
+  align-items: center;
+}
+.pc-night-row {
+  justify-content: flex-start;
+  gap: 18px;
+  border-bottom: 2px solid var(--pc-night-line);
+}
+.pc-night-row h2 {
+  flex: 0 0 154px;
+  font-size: 25px;
+  font-weight: 850;
+}
+.pc-night-row small {
+  display: block;
+  font-size: 20px;
+  font-weight: 650;
+  margin-top: 6px;
+  color: var(--pc-teal);
+}
+.pc-night-row button.pc-night-forecast {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  line-height: 1.17;
+  font-size: 17px;
+  border-radius: 6px;
+}
+.pc-night-forecast img {
+  flex: none;
+  width: 68px;
+  aspect-ratio: 63 / 88;
+  border-radius: 4px;
+  box-shadow: var(--pc-night-cast);
+}
+.pc-night-forecast > span {
+  display: grid;
+  gap: 2px;
+}
+.pc-night-forecast b { font-size: 19px; }
+.pc-night-forecast em { font: inherit; color: var(--pc-teal); }
+.pc-night-forecast:hover img, .pc-night-forecast:focus-visible img {
+  transform: scale(1.15);
+  z-index: 2;
+}
+.pc-night-heading {
+  justify-content: space-between;
+  gap: 20px;
+}
+.pc-night-heading h2 { font-size: 32px; font-weight: 850; }
+.pc-night-heading span { font-weight: 750; }
+.pc-night-cards {
+  gap: 14px;
+  justify-content: center;
+}
+.pc-night-cards button.pc-night-offer {
+  width: min(15%, 193px);
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  border-radius: 10px;
+  font-size: 19px;
+}
+.pc-night-offer:nth-child(2n+3) { margin-left: 10px; }
+/* A shallow arc keeps each printed face and its physical backing aligned. */
+.pc-night-cards:has(:nth-child(5)) .pc-night-offer:is(:first-child, :last-child) { translate: 0 9px; }
+.pc-night-cards:has(:nth-child(5)) .pc-night-offer:nth-child(n+3):nth-last-child(n+3) { translate: 0 -6px; }
+.pc-night-cards .pc-night-offer:is(:hover, :focus-visible) { position: relative; z-index: 2; }
+.pc-night-offer > img {
+  display: block;
+  width: 93%;
+  aspect-ratio: 63 / 88;
+  border-radius: 9px;
+  box-shadow: var(--pc-night-cast);
+}
+.pc-night-offer > strong { margin: 13px 0 6px; font-size: 19px; font-weight: 820; }
+.pc-night-offer > span { display: inline-flex; gap: 9px; align-items: center; font-size: 18px; font-weight: 700; }
+.pc-night-offer > span > b {
+  display: inline-block;
+  background: var(--pc-teal);
+  color: var(--pc-paper);
+  font-size: 21px;
+  line-height: 1.32;
+  padding: 1px 10px;
+  border-radius: 5px;
+}
+.pc-night-offer[data-available="no"][data-up] > span { color: var(--pc-red); }
+.pc-night-offer[data-available="no"][data-up] > span > b { background: var(--pc-red); }
+.pc-night-offer:is(:hover, :focus-visible):enabled img {
+  transform: translateY(-14px) scale(1.14);
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 4px var(--pc-gold), 4px 12px 20px rgb(0 0 0 / .25);
+}
+.pc-night-note { justify-content: center; text-align: center; font-weight: 650; }
+.pc-night-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  align-items: center;
+  gap: 34px;
+  width: 100%;
+  height: 100%;
+}
+.pc-night-left, .pc-night-done {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pc-night-left > strong, .pc-night-done > b { font-weight: 850; font-size: 24px; }
+.pc-night-left > b { color: var(--pc-teal); }
+.pc-night-actions .pc-night-commit, .pc-night-zoom .pc-night-commit, .pc-night-zoom .pc-night-back {
+  padding: 13px 20px;
+  background: var(--pc-teal);
+  color: var(--pc-paper);
+  border: 1px solid rgb(0 0 0 / .12);
+  border-radius: 7px;
+  box-shadow: 1px 3px 0 rgb(0 0 0 / .18);
+  font-size: 22px;
+  font-weight: 800;
+}
+.pc-night-zoom .pc-night-back {
+  background: transparent;
+  color: var(--pc-ink);
+  font-size: 18px;
+  box-shadow: none;
+  border-color: var(--pc-night-line);
+}
+.pc-night-actions .pc-night-commit:hover:enabled, .pc-night-zoom .pc-night-commit:hover:enabled,
+.pc-night-zoom .pc-night-back:hover { background: var(--pc-gold); color: var(--pc-ink); }
+.pc-night-pick, .pc-night-draw {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+.pc-night-pick button, .pc-night-draw button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 750;
+  min-width: 0;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  border: 1px solid var(--pc-night-line);
+  border-radius: 6px;
+  padding: 8px 1px;
+}
+.pc-night-pick button[aria-pressed="true"] {
+  background: var(--pc-teal);
+  color: var(--pc-paper);
+  box-shadow: 0 0 0 3px var(--pc-gold);
+}
+.pc-night-pick button:hover:enabled, .pc-night-draw button:hover:enabled { background: var(--pc-gold); color: var(--pc-ink); }
+.pc-night-pick img { height: 35px; width: 35px; object-fit: contain; }
+.pc-night-pick b { font-size: 18px; }
+.pc-night-actions .pc-night-pick button:first-child { flex: 1.32; }
+.pc-night-actions .pc-night-pick button:last-child { flex: .75; }
+.pc-night-draw button {
+  flex-direction: row;
+  text-align: left;
+  font-size: 18px;
+  gap: 12px;
+  justify-content: flex-start;
+  border: none;
+  background: transparent;
+}
+.pc-night-draw img { width: 65px; aspect-ratio: 63 / 88; border-radius: 5px; box-shadow: var(--pc-night-cast); }
+.pc-night-zoom {
+  position: fixed;
+  width: min(826px, 92vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--pc-night-line);
+  border-radius: 17px;
+  background: var(--pc-paper);
+  box-shadow: 6px 18px 45px rgb(0 0 0 / .24);
+  overflow: auto;
+}
+.pc-night-zoom::backdrop { background: rgb(0 0 0 / .4); }
+.pc-night-detail {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 43% minmax(0, 1fr);
+  gap: 27px;
+  padding: 26px;
+}
+.pc-night-detail > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 12px;
+  box-shadow: var(--pc-night-cast);
+}
+.pc-night-text { display: grid; gap: 15px; font-size: 18px; line-height: 1.37; }
+.pc-night-text h2 { font-size: 32px; font-weight: 850; line-height: 1.08; }
+.pc-night-text strong { color: var(--pc-teal); }
+.pc-night-text .pc-night-warn { color: var(--pc-red); font-weight: 750; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="normal"] .pc-night-offer > img, [data-motion="normal"] .pc-night-forecast > img {
+    transition: transform 150ms ease-out;
+  }
+}

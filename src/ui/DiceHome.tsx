@@ -13,6 +13,8 @@ import { myAvatar } from './looks';
 import { waitingGame } from './paused';
 import { GUIDE_TAG } from './DiceGuide';
 import { loadDiceStats, type DiceStats } from './store';
+import { useTableEntry } from './tabletop/entryLoader';
+import { setView, useSuitable, useTabletop } from './tabletop/preference';
 import './journey-home.css';
 import './diceHome.css';
 
@@ -66,12 +68,21 @@ export function DiceHome(p: DiceHomeProps) {
   const me = myAvatar();
   const rivals = RIVALS.filter((r) => r.avatar !== me).slice(0, 3);
   const rec = loadDiceStats();
+  const suitable = useSuitable();
+  const tabletop = useTabletop();
+  const entry = useTableEntry(tabletop);
+  if (tabletop) return entry
+    ? <entry.Home {...p} record={rec.played > 0 ? diceRecordWords(rec) : ''}
+        gear={<GearIcon />} classic={<ClassicIcon />} book={<BookIcon />} />
+    : <div role="status">Opening Fruit Market…</div>;
   return (
     <div class="home hm jh dh">
       <div class="hm-in">
         <LaneBand />
         <div class="hm-title jh-top dh-top">
           <h1 class="hm-name">Fruit<br /> Market</h1>
+          {suitable && <button class="sb-btn" type="button" data-a="tabletop" style={{ width: 'auto', marginLeft: 'auto' }}
+            onClick={() => setView('tabletop')}>Tabletop</button>}
           <button class="jh-gear" data-a="settings" aria-label="Settings" onClick={p.onSettings}><GearIcon /></button>
         </div>
         {inDesktopMode() && <p class="save-notice jh-desk" role="status">{DESKTOP_MODE_NOTE}</p>}

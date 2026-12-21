@@ -14,14 +14,14 @@ export function handOverAsk(s: GameState): string | null {
 }
 
 /** `p`: the person the phone goes to; `mine`: their own day not yet shown to them; `onTap`: the screen was tapped. */
-export function HandOver({ s, p, mine, onTap }: { s: GameState; p: number; mine: OwnDay | null; onTap: () => void }) {
+export function HandOver({ s, p, mine, onTap, desktop }: { desktop?: boolean; s: GameState; p: number; mine: OwnDay | null; onTap: () => void }) {
   const pl = s.players[p];
   const ask = handOverAsk(s);
   return (
     <div class="handoff" onClick={onTap}>
       <div class="ho-card">
         <div class="avatar xl"><Face who={pl.avatar} size={96} /></div>
-        <span class="ho-lab">Pass the phone to</span>
+        <span class="ho-lab">{desktop ? 'Pass to' : 'Pass the phone to'}</span>
         <h2>{pl.name}</h2>
         {ask ? <p>{ask}</p> : null}
         {mine && (

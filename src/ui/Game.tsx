@@ -37,6 +37,10 @@ import { layoutOf, type Layout } from './game/tableLayout';
 import { DiceBidBoard, DiceBidTop, DiceBuyTop, DiceSellTop, GameOver, NetStrips, StreetRows, eveningNote, useFirstTime, useReactions, useUnderSheet } from './game/tableParts';
 import { ReactButton, reactionsOn } from './Reactions';
 
+import { setView, useSuitable, useTabletop } from './tabletop/preference';
+import { useBoard } from './tabletop/load';
+import { canUndo } from './game/turn';
+
 interface Props {
   initial: GameState;
   onExit: () => void;
@@ -95,6 +99,9 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   useEffect(() => { setPeek(false); }, [c.needHandoff, viewer]);
   // A Dice Market's buying screen may be a page that scrolls (a short phone); the screens after it start at the top.
   const dice = diceOn(s.config);
+  const useDesktop = useTabletop() && dice;
+  const desktopOption = useSuitable() && dice;
+  const board = useBoard(useDesktop);
   const dicePage = dice && (s.phase === 'buy' || s.phase === 'order');
   useEffect(() => { if (dice && !dicePage && typeof window !== 'undefined' && window.scrollY > 0) window.scrollTo(0, 0); }, [dice, dicePage]);
 
@@ -103,7 +110,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     tableWas.current = false;
     // S8 (PLAN-110): the takings on a shared phone are everybody's, so each person's own day waits for them here.
     // (called, not drawn as a component of its own, so the screen keeps the elements it had before PLAN-130)
-    return HandOver({ s, p: c.active, mine: c.ownDay(c.active), onTap: () => { if (performance.now() - handoffAt.current < BEAT.handoff.guard) return; fx.tap(); c.handTo(c.active); } });
+    return HandOver({ s, desktop: useDesktop, p: c.active, mine: c.ownDay(c.active), onTap: () => { if (performance.now() - handoffAt.current < BEAT.handoff.guard) return; fx.tap(); c.handTo(c.active); } });
   }
 
   if (s.phase === 'over') {
@@ -117,8 +124,8 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   tableWas.current = t.tableOn;
   const d = diceNow(s, c, t);
   // PLAN-149, Dice Market: the standing order's bid is a board of the mode's own, not the standard game's sheet.
-  const mid = d.bid ? null : middle(t, s, c, !!online);
-  covered.current = t.covered && !d.bid;
+  const mid = d.bid || board ? null : middle(t, s, c, !!online);
+  covered.current = !board && t.covered && !d.bid;
   // A tap on the table hurries what is playing until your next decision (PLAN-081), the rivals' turns included. Not a
   // tap on a button (PLAN-076: Lights out used to skip the whole night when you were the last stall to close). A market
   // box that cannot be bought from lets the tap through (ticket.css), so the lanes count as the table. While a
@@ -129,8 +136,26 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     if (show) A.speedStep();
     else c.hurry();
   };
+  if (board && t.middle !== 'trait' && !t.tying) {
+    // A view switch keeps this controller, including its queue and online connection.
+    // The renderer can only see a projection. The undo point holds a full local snapshot.
+    const view = online ? c.s : s;
+    const safe = { ...c, s: view, point: null };
+    return <div class="pc-shell gx tkt">
+      <board.Tabletop key={viewer} s={view} viewer={viewer} c={safe} t={t} mine={d.mine} now={d.now}
+        opening={d.opening} online={!!online} undoable={canUndo(c.point, c.s, viewer, !!online)} />
+      <div class="fx-layer" ref={c.layerRef} />
+      {c.toast && <div class="toast">{c.toast}</div>}
+      {online && <NetStrips c={c} />}
+      {online && !t.orderUp && <ReactButton class="rx-game" onOpen={() => rx.setReacting(true)} />}
+      <Popovers c={safe} coach={t.coach} onExit={onExit} onWear={online ? (l) => online.wear(l) : undefined} room={online?.code} />
+      {rx.reactions}
+      {first.popup}
+    </div>;
+  }
   return (
     <div class={`${tableClass(s, t, c.night, d.bid)}${d.buying ? ` dz-buy ${d.opening ? 'dz-opening' : ''}` : ''}${d.on && dealing ? ' dm-deal' : ''}`} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
+      {desktopOption && !useDesktop && <button class="btn primary" style={{position:'fixed',left:18,top:18,zIndex:3}} onClick={() => setView('tabletop')}>Tabletop view</button>}
       <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)}
         onPeek={d.on && s.players.length > 1 ? () => { fx.tap(); setPeek(!peek); } : undefined} peeking={peek} />
       {c.eventInfo && !d.on && <EventPop c={c} viewer={viewer} shared={t.together} />}

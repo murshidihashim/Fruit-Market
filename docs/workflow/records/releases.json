@@ -1351,6 +1351,20 @@
       "date": "2026-12-19",
       "commit": "a259653",
       "tagged": true
+    },
+    {
+      "version": "1.64.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-185",
+        "PLAN-186",
+        "PLAN-187"
+      ],
+      "notes": [
+        "On a compatible PC, play Dice Market at a full table with the printed cards. Switch to Compact when you prefer.",
+        "Compare public offers, see which customers accept your price and follow each stall’s payment during the Rush.",
+        "See the delivery due today alongside the new Day 7 bid. Review what happens to your fruit overnight before building upgrades."
+      ]
     }
   ]
 }
