@@ -10,6 +10,7 @@ import {
 import { rackTonight } from '../diceEvening';
 import { useDiceRush } from '../diceRushShown';
 import { fx } from '../fx';
+import { OfferCounts } from '../offerCounts';
 import { OfferedPiece, useOfferHand } from '../offerHand';
 import { cardPieces, offersOn, priceLines, startPrices } from '../game/panels/DiceDay';
 import { moveMs } from '../motion';
@@ -144,6 +145,7 @@ export function useContest() {
 }
 
 interface BookProps {
+  offers?: Tile[];
   prices: FruitPrices;
   step?: (f: FruitId, change: number) => void;
   bounds?: (f: FruitId) => [number, number];
@@ -152,12 +154,13 @@ interface BookProps {
 }
 
 /** These are the printed stacks in physical order. Only a focused leaf accepts wheel input. */
-export function Book({ prices, step, bounds, dialId = 'dd', label = 'Price book' }: BookProps) {
+export function Book({ prices, offers, step, bounds, dialId = 'dd', label = 'Price book' }: BookProps) {
   return <div class="pc-ledger" role="group" aria-label={label} data-a={dialId === 'dd' ? 'dd-contest' : undefined}>
     <div class="pc-ledger-label">{label}</div>
     <div class="pc-ledger-sheet" data-wood="book">
       {fruits.map((f) => {
         const v = prices[f];
+        const placed = offers?.filter(d => d.fruit === f).length;
         const adjustable = !!step && v !== undefined;
         const [min, max] = (v !== undefined && bounds?.(f)) || [1, v ?? 1];
         const word = FRUIT[f].name;
@@ -166,7 +169,7 @@ export function Book({ prices, step, bounds, dialId = 'dd', label = 'Price book'
         return <div class="pc-ledger-cell" key={f} data-a={`${dialId}-dial-${f}`}>
           <div class={`pc-leaf${adjustable ? ' pc-adjust' : ''}`}
             tabIndex={adjustable ? 0 : undefined} role={adjustable ? 'spinbutton' : 'img'}
-            aria-label={v === undefined ? `${word} not offered` : adjustable ? `${word} price, dollars per piece` : `${word}, $${v} each`}
+            aria-label={placed ? `${word}, ${placed} offered` : v === undefined ? `${word} not offered` : adjustable ? `${word} price, dollars per piece` : `${word}, $${v} each`}
             aria-valuemin={adjustable ? min : undefined} aria-valuemax={adjustable ? max : undefined}
             aria-valuenow={adjustable ? v : undefined}
             onClick={(e) => { e.stopPropagation(); if (adjustable) e.currentTarget.focus(); }}
@@ -183,6 +186,7 @@ export function Book({ prices, step, bounds, dialId = 'dd', label = 'Price book'
             }}>
             <img alt="" draggable={false} key={v ?? '-'} src={priceLeaf(f, v ?? null)}
               style={{ animationDuration: `${moveMs(230)}ms` }} />
+            {!!placed && <span class="pc-offered-leaf"><b>{placed}</b>offered</span>}
           </div>
           {adjustable && <div class="pc-leaf-step">
             <button type="button" data-a={id('less')} aria-label={`$1 less for ${word}`} disabled={v <= min} onClick={() => increment(-1)}>−</button>
@@ -277,28 +281,39 @@ function Placed({ offers, card, props, result, delivered }: {
   }).filter(o => o.dice.length);
   if (!groups.length) return null;
   const order = !!card.order;
-  const pairs = groups.length > 2 && groups.every(o => o.dice.length === 1);
-  const rows = pairs ? Math.ceil(groups.length / 2) : groups.length;
-  const compact = !pairs && rows > 2;
-  const rowHeight = Math.floor((210 - (rows - 1) * 4) / rows);
-  return <div class={`pc-offers${pairs ? ' pc-pairs' : compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`} aria-hidden={!g.hand.editable}>
+  // Reserve the strip between the printed demand and the summary. Keep
+  // all dice individually selectable and leave the customer face untouched.
+  // Contracts have their own printed pocket on the left rail.
+  const single = groups.length === 1;
+  const pairs = groups.length > 3 || (groups.length === 2 && groups.every(o => o.dice.length === 1));
+  // A crowded card reserves one full-width row for the local player's
+  // draggable pieces. Only rival pieces shrink into paired half-rows.
+  const movable = groups.length >= 3 && g.hand.editable ? groups.find(o => o.player === props.viewer) : undefined;
+  const others = groups.length - Number(!!movable);
+  const rows = pairs ? Math.ceil(others / 2) : others;
+  const compact = !order && (rows > 1 || !!result);
+  const budget = result ? 70 : props.s.phase === 'stall' ? 110 : 96;
+  const ownHeight = rows === 3 ? 35 : 42;
+  const rowHeight = Math.floor((budget - (movable ? ownHeight + 5 : 0) - (rows - 1) * 5) / rows);
+  return <div class={`pc-offers${pairs ? ' pc-pairs' : ''}${compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`}
+    aria-hidden={!g.hand.editable}>
     {groups.map(o => {
       const n = o.dice.length;
       const prices = fruits.filter(f => o.dice.some(d => d.fruit === f) && o.prices?.[f] !== undefined);
-      const lines = order ? Math.ceil(n / 2) : rows === 1 && n > 2 ? 2 : 1;
-      const cols = Math.ceil(n / lines);
-      const badge = compact ? Math.max(36, Math.min(93, 182 - cols * (rowHeight - 2))) : 0;
-      const width = order ? 72 : 188 - badge;
-      const height = order ? 114 : rowHeight - (compact ? 4 : 28);
-      const size = Math.min(76, Math.floor((width - (cols-1)*2) / cols), Math.floor((height - (lines-1)*2) / lines));
+      const cols = order ? Math.min(2, n) : n;
+      const height = order ? Math.floor(114 / Math.ceil(n / cols)) - 2 : (o === movable ? ownHeight : rowHeight) - (compact ? 4 : 27);
+      const width = order ? 72 : pairs && o !== movable ? 91 : 194;
+      const badge = compact ? Math.max(width === 194 ? 66 : 24, Math.min(100, width - cols * (height + 2))) : 0;
+      const size = Math.min(76, height, Math.floor((width - badge - (cols-1)*2) / cols));
+      const room = !compact || badge >= 60;
       return <div key={o.player} data-a={`dd-of-${card.id}-${o.player}`}
-        class={`pc-stack${result ? ' pc-unsold' : ''}`}
+        class={`pc-stack${result ? ' pc-unsold' : o === movable ? ' pc-movable' : ''}`}
         style={{ '--stall': seatColor(o.player), '--die': size+'px', '--cols': cols, '--badge':badge+'px' }}>
         {!order && <div class="pc-owner">
           <Marker props={props} p={o.player}/>
-          {(!compact || badge >= 68) && <span class="pc-seat-name">{together(props, o.player)}</span>}
-          {result ? !compact && <span class="pc-remains">Unsold</span> :
-            (!compact || (prices.length === 1 && badge >= 85)) && prices.map(f =>
+          {room && <span class="pc-seat-name">{together(props, o.player)}</span>}
+          {result ? single && <span class="pc-remains">Unsold</span> :
+            (!compact || (prices.length === 1 && badge >= 66)) && prices.map(f =>
               <span key={f} class="pc-unit">{prices.length > 1 && <img src={fruitIcon(f)} alt=""/>}${o.prices?.[f]}</span>)}
         </div>}
         <div class="pc-offer-dice">{o.dice.map((d, i) => {
@@ -405,14 +420,18 @@ export function CardContest(props: TableProps & { card: Customer; index: number 
       onKeyDown={preventRepeat}
       onClick={(e) => { e.stopPropagation(); if (legal) g.place(card.id); else if (canInspect) g.inspect(card.id); }}
       >
+      {!total && !order && s.phase === 'stall' && <span class="pc-no-fruit">{legal ? 'Place here' : 'No offers yet'}</span>}
       <span class="pc-chit" data-a={sold ? `dd-res-${card.id}` : s.phase === 'bid' && !order ? `dd-line-${card.id}` : undefined}>
-        {legal ? <><b>Place here</b><span>{total} {order ? 'delivered' : 'offered'} · {cardPieces(card)} wanted</span></>
+        {s.phase === 'stall' && !order ? <>
+          <b>{legal ? 'Place' : 'Offered'}</b>
+          <OfferCounts s={s} card={card} offers={offers} />
+        </> : legal ? <><b>Place here</b><span>{total} {order ? 'delivered' : 'offered'} · {cardPieces(card)} wanted</span></>
           : order ? stamp ? <><b>${(stamp.qty - stamp.short) * stamp.price} revenue</b>
             <span>${stamp.stake} stake {stamp.back ? 'returned' : 'lost'}</span></>
             : <><b>{total} of {cardPieces(card)} placed</b><span>Fixed at ${order.price} each</span></>
           : sold ? <Receipt props={props} r={sold} />
           : <>
-            <b>{total ? `${total} offered · ${cardPieces(card)} wanted` : 'No offers yet'}</b>
+            {!(out && preview?.dice.length) && <b>{total ? `${total} offered · ${cardPieces(card)} wanted` : 'No offers yet'}</b>}
             {out && <span class="pc-return">${g.dial[out.fruit]} &gt; ${cardPrice(s, card, out.fruit)} · {preview?.out.length} back</span>}
             {preview && preview.dice.length > 0 && <span>${preview.ask} if all eligible sell</span>}
             {!preview && !!offers.length && <span>{g.opened ? 'View asks' : `${offers.length} stall${offers.length === 1 ? '' : 's'} · View offers`}</span>}
@@ -510,9 +529,10 @@ export function ContestControls(props: TableProps) {
   if (s.phase !== 'stall' && s.phase !== 'bid' && s.phase !== 'reveal') return null;
   const prices = s.phase === 'bid' || g.opened ? g.dial : {};
   const offered = s.phase === 'bid' ? priceFruits(s, viewer).length : 0;
-  const label = g.opened ? 'Prices revealed' : s.phase === 'bid' ? offered ? 'Private price book' : 'No prices to set' : 'Price book';
+  const pieces = s.phase === 'stall' && !g.covered && (!props.c.shared || g.canOffer) ? placedBy(s, viewer) : undefined;
+  const label = pieces ? 'Your offers' : g.opened ? 'Prices revealed' : s.phase === 'bid' ? offered ? 'Private price book' : 'No prices to set' : 'Price book';
   return <div class="pc-contest" data-a="dice-day" onClick={(e) => e.stopPropagation()} onKeyDownCapture={preventRepeat}>
-    <Book prices={prices} label={label} step={g.canPrice ? g.step : undefined}
+    <Book prices={prices} offers={pieces} label={label} step={g.canPrice ? g.step : undefined}
       bounds={(f) => [minAsk(s), fruitPriceMax(s, viewer, f)]} />
     <div class="pc-decide">
       {s.phase === 'stall' ? <OfferActions {...props} /> : s.phase === 'bid' ? <PriceActions {...props} /> : <RushActions {...props} />}

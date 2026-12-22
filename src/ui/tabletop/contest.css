@@ -62,6 +62,12 @@
   from { transform: rotateX(80deg); filter: brightness(.82); }
   to { transform: rotateX(0deg); filter: brightness(1); }
 }
+.pc-offered-leaf {
+  position:absolute; inset:34% 1px 1px; display:flex; flex-direction:column; align-items:center;
+  justify-content:space-evenly; color:var(--pc-teal); background:var(--pc-paper);
+  border-radius:0 0 4px 4px; font-size:14px; font-weight:850; text-transform:uppercase;
+}
+.pc-offered-leaf b { font:400 43px/1 'Ticket Display',sans-serif; }
 .pc-leaf::before, .pc-leaf::after {
   content: '';
   position: absolute;
@@ -140,16 +146,15 @@
 }
 .pc-ledger button:active:enabled, .pc-decide button:active:enabled { transform: translateY(2px); box-shadow: none; }
 
-/* Actual 3D pieces sit on these spots on the printed card. Badges are always
-   visible beside or above their group, outside the fruit's footprint. */
+/* Attach the physical offers to the card edge just clear of the printed
+   price and demand. Real pieces and pointer targets share these positions. */
 .pc-offers {
-  position:absolute; inset:55px 6px auto;
-  height:210px;
-  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
-  gap:4px; pointer-events:none; z-index:3;
+  position:absolute; inset:calc(100% + 19px) 3px auto; height:96px;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  gap:5px; pointer-events:none; z-index:3;
 }
 .pc-stack {
-  width:max-content; max-width:100%; min-width:94px; padding:0 3px 3px;
+  width:100%; padding:0 3px 3px;
   display:flex; flex-direction:column; align-items:center;
   border-radius:8px;
   background:color-mix(in oklch,var(--pc-paper) 88%,var(--stall));
@@ -175,19 +180,26 @@
   grid-template-columns:repeat(var(--cols),var(--die));
 }
 .pc-offer-dice i { width:var(--die); height:var(--die); }
-.pc-pairs { flex-flow:row wrap; justify-content:center; align-content:flex-end; }
-.pc-pairs .pc-stack { width:94px; }
+.pc-pairs { flex-flow:row wrap; justify-content:center; align-content:flex-start; }
+.pc-pairs .pc-stack { width:97px; }
+.pc-stack.pc-movable { width:100%; order:-1; }
 .pc-pairs .pc-owner { gap:2px; padding:0 3px; font-size:14px; }
 .pc-pairs .pc-remains { font-size:12px; }
 .pc-pairs .pc-owner:has(.pc-remains) .pc-seat-name { display:none; }
 .pc-many .pc-stack { flex-direction:row; padding:2px 3px; gap:3px; }
+.pc-many .pc-offer-dice { flex:1; }
 .pc-many .pc-owner {
-  width:var(--badge); height:auto; align-self:stretch; flex-wrap:wrap;
+  width:var(--badge); height:auto; align-self:stretch;
   align-content:center; justify-content:center; margin:-2px 0 -2px -3px;
-  padding:2px; border-radius:6px 0 0 6px; font-size:15px; gap:2px;
+  padding:0 1px; border-radius:6px 0 0 6px; font-size:15px; gap:2px;
 }
 .pc-many .pc-seat-name { flex:0 1 auto; max-width:calc(100% - 24px); }
 .pc-many .pc-unit { font-size:14px; }
+.pc-many .pc-owner .pc-token-disc { width:17px; height:17px; font-size:12px; }
+.pc-many .pc-owner:has(.pc-unit,.pc-remains) .pc-seat-name { display:none; }
+.pc-stage[data-phase="stall"] .pc-offers:not(.pc-on-order) { height:110px; }
+.pc-offers:has(.pc-unsold) { height:70px; }
+.pc-offers:has(.pc-unsold) .pc-owner { padding:0; }
 .pc-offers.pc-on-order { top:40px; left:10px; width:77px; height:116px; justify-content:center; }
 .pc-on-order .pc-stack { min-width:0; padding:2px; }
 .pc-token-disc {
@@ -237,17 +249,17 @@
 .pc-tray {
   position: absolute;
   display: flex;
-  top: calc(100% + 21px);
+  top: calc(100% + 18px);
   left: 0;
   width: 100%;
-  height: 106px;
-  align-items: flex-start;
+  height: 152px;
+  align-items: flex-end;
   justify-content: center;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--pc-ink);
-  z-index: 4;
+  z-index: 2;
 }
 .pc-tray:disabled { opacity: 1; cursor: default; }
 .pc-chit {
@@ -273,19 +285,34 @@
   box-shadow: 1px 2px 2px rgb(0 0 0 / .2), 3px 4px 8px rgb(0 0 0 / .08);
 }
 .pc-tray.pc-paid .pc-chit { padding: 3px 6px 5px; gap: 2px; }
-.pc-tray.pc-paid:not(.pc-delivery-tray) { height: auto; }
+.pc-tray.pc-paid:not(.pc-delivery-tray) { height:auto; align-items:flex-start; }
+.pc-offers + .pc-tray.pc-paid:not(.pc-delivery-tray) { top:calc(100% + 94px); }
+.pc-offers + .pc-tray.pc-paid .pc-chit { gap:1px; padding:3px; font-size:14px; }
+.pc-offers + .pc-tray.pc-paid .pc-payout .pc-token-disc { width:17px; height:17px; font-size:13px; }
+.pc-offers + .pc-tray.pc-paid .pc-payout strong { font-size:15px; }
+.pc-offers + .pc-tray.pc-paid .pc-chit:has(.pc-payout:nth-of-type(5)) > :nth-child(n+6) { display:none; }
+.pc-tray:not(.pc-paid,.pc-delivery-tray) .pc-chit { padding:3px; gap:2px; min-height:50px; }
+.pc-stage[data-phase="stall"] .pc-tray:not(.pc-delivery-tray) .pc-chit {
+  min-height:35px; flex-direction:row; justify-content:space-evenly; font-size:15px;
+}
+.pc-chit .offer-counts { font-size:16px; gap:5px; }
+.pc-no-fruit {
+  position:absolute; bottom:41px; width:100%; height:110px; display:grid; place-items:center;
+  font-weight:750; border:2px dashed var(--pc-line); color:var(--pc-ink); border-radius:8px;
+}
+.pc-place .pc-no-fruit { background:var(--pc-gold); }
+.pc-tray.pc-place .offer-counts > span { opacity:1; }
 .pc-chit > b { font-weight: 800; }
 .pc-tray.pc-place {
   top: 0;
-  height: calc(100% + 110px);
+  height: calc(100% + 170px);
   border-radius: 7px;
   align-items: flex-end;
-  padding-bottom: 32px;
 }
 .pc-place::before {
   content: '';
   position: absolute;
-  inset: 0 0 110px;
+  inset: 0 0 170px;
   border-radius: inherit;
   outline: 5px solid var(--pc-gold);
   box-shadow: 0 3px 8px rgb(0 0 0 / .12);

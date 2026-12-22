@@ -24,6 +24,8 @@ import { FavourGains, Gem, VpStars } from './gem';
 import { DiceReward, hasStars, rewardWords } from './diceReward';
 import { OfferedPiece, type OfferHand } from './offerHand';
 import { RewardFoot } from './diceSell';
+import { TrapBox } from './focusTrap';
+import { OrderDeck, OrderDraw } from './orderCards';
 import { shownAvatar } from './looks';
 import { tonightNote } from './rackWords';
 import { Swatch } from './ticket';
@@ -199,8 +201,9 @@ export function bidResultWords(s: GameState, viewer: number, shared: boolean, o:
   const tied = o.bids.map((b, i) => (i !== o.holder && b === o.price ? i : -1)).filter((i) => i >= 0);
   if (!tied.length) return won;
   const stars = hasStars(s);
-  const score = (i: number): number => (stars ? vpOf(s, i) : s.players[i].cash);
-  const fewer = tied.every((i) => score(i) > score(o.holder!));
+  // The engine compares cash before taking the winner's stake.
+  const winner = stars ? vpOf(s, o.holder) : s.players[o.holder].cash + (o.staked ?? o.stake);
+  const fewer = tied.every((i) => (stars ? vpOf(s, i) : s.players[i].cash) > winner);
   return `${won} Level at $${o.price}: ${fewer ? (stars ? 'the stall with fewer stars wins' : 'the stall with less cash wins') : 'the stall earlier in today\'s buying order wins'}.`;
 }
 
@@ -254,22 +257,17 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
     const showRack = !!pl && pl.kind === 'human' && (!shared || yourTurn);
     const slots = showRack ? shelfSize(pl, s.config) : 0;
     const stock = showRack ? fruits.flatMap(f => pl.stock[f].flatMap((n, pos) => Array.from({ length:n }, () => ({f, pos})))) : [];
-    return <div class={`sl do-bid pt-bidding ${shown ? 'shown' : ''}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>
-      <div class="do-main">
-        {due && due.holder !== null && due.price !== null &&
-          <section class="pt-order due">
-            <b>Due today · Day {s.day}</b>
-            <img class="pt-print" src={printCard('order',orderName(due))} alt="" />
-            <div>
-              <h3>{orderName(due)}</h3>
-              <b>{due.qty} {FRUIT[due.fruit].plural.toLowerCase()} at ${due.price} each</b>
-              <span>Fresh or Okay · ${due.staked ?? due.stake} held</span>
-              <strong>{nameOf(s,due.holder,p,shared)} · ${due.price * due.qty} plus stake back for all {due.qty}.</strong>
-            </div>
-          </section>}
-        <section class="pt-order">
-          <b>{open && o.holder === p && !shared ? 'Your order' : 'New order'} · Due Day {o.due}</b>
-          <img class="pt-print" src={printCard('order',orderName(o))} alt="" />
+    const title = open ? (o.holder === null ? 'Everyone passed' : 'Order awarded')
+      : yourTurn ? 'Bid or pass' : shown ? 'Bids sealed' : 'Standing order';
+    return <TrapBox role="dialog" aria-modal="true" aria-label={'Standing order · ' + orderName(o)}
+      class={`sl do-bid pt-bidding ${shown ? 'shown' : ''}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>
+      <div class="do-main" key={shown ? 'reveal' : 'bid'}>
+        <section class="pt-order pt-bid-card">
+          <header><OrderDeck /><div>
+            <b>Standing order · Due Day {o.due}</b>
+            <h2>{title}</h2>
+          </div></header>
+          <OrderDraw order={o} stage={shown?.stage} />
           <div>
             <h3>{orderName(o)}</h3>
             <b>{orderDice(o.fruit, o.qty)} · Up to ${o.ceiling} a die</b>
@@ -285,17 +283,28 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
             <b>{open ? 'Bids revealed' : 'Who is bidding'}</b>
             {list.map(i => {
               const value = o.bids[i];
-              return <span key={i} data-a={`ob-p${i}`}>{nameOf(s,i,p,shared)} {open ? (typeof value === 'number' ? '$' + value + (o.holder === i ? ' wins' : '') : stakeMissed(s,i,o) ? 'no stake' : 'passed') : STATE_WORD[bidState(value)]}</span>;
+              return <span key={i} class={open && i === o.holder ? 'pt-bid-winner' : ''} data-a={`ob-p${i}`}>
+                {paid && i === o.holder && <img data-held-order={o.card} src={printCard('order',orderName(o))} alt="" />}
+                {nameOf(s,i,p,shared)} {open ? (typeof value === 'number' ? '$' + value + (o.holder === i ? ' wins' : '') : stakeMissed(s,i,o) ? 'no stake' : 'passed') : STATE_WORD[bidState(value)]}</span>;
             })}
           </footer>
         </section>
         {yourTurn && <div class="pt-bid-info">
-          <b>Lowest bid wins.</b> After the stake you’d have ${pl.cash - stake} left.
-          <div>All {o.qty} delivered · ${o.qty * bid} + stake back{gain === 'nothing more' ? '' : ' + ' + gain}</div>
-          <div>{o.qty - 1} delivered · ${(o.qty - 1) * bid} and lose stake</div>
-          <div>Secret until all stalls respond · No upgrade bonuses</div>
+          <b>Lowest bid wins.</b> ${pl.cash - stake} left after stake.
+          <div>All {o.qty} · ${o.qty * bid} + stake back{gain === 'nothing more' ? '' : ' + ' + gain}</div>
+          <div>Only {o.qty - 1} · ${(o.qty - 1) * bid} and lose the stake</div>
+          <div>Secret bids · No upgrade bonuses</div>
           {warn && <strong role="note">{warn}</strong>}
         </div>}
+        {due && due.holder !== null && due.price !== null &&
+          <section class="pt-order due">
+            <img class="pt-print" src={printCard('order',orderName(due))} alt="" />
+            <div>
+              <b>Due today · {orderName(due)}</b>
+              <span>{nameOf(s,due.holder,p,shared)} · {due.qty} {FRUIT[due.fruit].plural.toLowerCase()} at ${due.price} each</span>
+              <span>Fresh or Okay · ${due.staked ?? due.stake} held</span>
+            </div>
+          </section>}
       </div>
       <div class="sl-dock do-dock">
         {showRack && <>
@@ -305,13 +314,15 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
             {Array.from({length:slots}, (_,i) => stock[i] ? <img src={pieceImage(stock[i].f,stock[i].pos+1)} alt={FRUIT[stock[i].f].name + ' ' + (stock[i].pos+1)} /> : <i />)}
           </div>
         </>}
-        {shown || !ordering ? <div class="sl-wait" role="status">{open ? 'Bids revealed' : 'Waiting for the other stalls'}</div>
+        {shown || !ordering ? <div class="sl-wait" role="status">{open
+          ? o.holder === null ? 'Nobody bid' : nameOf(s,o.holder,p,shared) + ' won at $' + o.price + ' each'
+          : shown ? 'Turning over the bids…' : 'Waiting for the other stalls'}</div>
           : <>{short && <p class="do-short">{short}</p>}<div class="do-btns">
             <button type="button" class="sl-btn" data-a="ob-pass" onClick={e => {e.stopPropagation(); onBid(null);}}>Pass</button>
             {!short && <button type="button" class="sl-btn primary" data-a="ob-bid" onClick={e => {e.stopPropagation(); onBid(bid);}}>Bid ${bid} per {FRUIT[o.fruit].name.toLowerCase()}</button>}
           </div></>}
       </div>
-    </div>;
+    </TrapBox>;
   }
   return (
     <div class={`sl do-bid ${shown ? 'shown' : ''} n${s.players.length}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>

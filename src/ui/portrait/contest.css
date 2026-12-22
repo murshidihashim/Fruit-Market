@@ -54,8 +54,12 @@
 }
 .fm-portrait .pt-empty, .fm-portrait .pt-paid { flex: 1; align-content: center; justify-content: center; }
 .fm-portrait .pt-paid { gap: 6px; color: var(--pt-teal); overflow-wrap: anywhere; }
-.fm-portrait .pt-paid b { font: 400 24px/1 'Ticket Display', sans-serif; }
-.fm-portrait .pt-paid span { font-size: 13px; color: var(--pt-ink); }
+.fm-portrait .pt-paid b { font: 400 clamp(14px,14.5cqw,19px)/1.1 'Ticket Display', sans-serif; }
+.fm-portrait .pt-paid span {
+  text-align: left; padding-left: 4px; border-left: 4px solid var(--stall-ink);
+  font-size: 13px; color: var(--pt-ink);
+}
+.fm-portrait .pt-paid.pt-part { gap: 3px; }
 .fm-portrait .pt-unsold { margin: auto; color: var(--pt-red); }
 .fm-portrait .pt-hold { margin-block: auto; font-size: 12px; }
 .fm-portrait .pt-ticket, .fm-portrait .pt-sell-page .sl-under > .sl-hint {
@@ -190,4 +194,25 @@
 .fm-portrait .sl-rk-btns .sl-auto:disabled { opacity: .5; }
 @media (max-height: 595px) {
   .fm-portrait .sl-stall .pt-sell-page .sl-cards .dp-row .dp-card { height: 122px; }
+}
+
+/* Keep the pieces attached to the lower card edge even when the next
+   customer has more offers. Our movable pieces stay in the first row. */
+.fm-portrait .sl-stall .pt-tray { justify-content: flex-start; padding-top: 3px; gap: 3px; }
+.fm-portrait .sl-stall .pt-tray:not(:has(.pt-own)) .pt-slot { order: -1; }
+.fm-portrait .sl-stall .offer-counts { order: -2; }
+.fm-portrait .sl-stall .pt-own .pt-pieces:has(> :nth-child(4)) {
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); width: 100%; gap: 1px;
+}
+.fm-portrait .sl-stall .pt-own .pt-pieces:has(> :nth-child(4)) .offer-piece { min-width: 0; }
+.fm-portrait .sl-stall .pt-own .pt-pieces:has(> :nth-child(4)) img { max-width: 100%; }
+.fm-portrait .sl-stall .pt-stall:not(.pt-own) .pt-pieces img { width: min(32px, 27cqw); }
+.fm-portrait .sl-stall .pt-stall:not(.pt-own).one .pt-pieces img { width: min(35px, 33cqw); }
+.fm-portrait .sl-stall .pt-tray.many .pt-stall:not(.pt-own) img { width: min(27px, 21cqw); }
+.fm-portrait .sl-stall .pt-tray.many .pt-own img { width: min(34px, 28cqw); }
+@media (max-height: 620px) {
+  .fm-portrait .sl-stall .pt-stall:not(.pt-own) { font-size: 11px; gap: 0; padding: 1px 2px; }
+  .fm-portrait .sl-stall .pt-tray .pt-stall:not(.pt-own) .pt-pieces img { width: min(22px, 21cqw); }
+  .fm-portrait .sl-stall .pt-tray { gap: 2px; padding-top: 1px; }
+  .fm-portrait .sl-stall .pt-slot { min-height: 35px; }
 }

@@ -5,6 +5,8 @@ import {
   orderStake, rackHidden, starsOn, vpOf, type GameState, type Standing,
 } from '../../engine/game';
 import { fx } from '../fx';
+import { TrapBox } from '../focusTrap';
+import { OrderDeck, OrderDraw } from '../orderCards';
 import { seatColor } from './assets';
 import { Book, CardContest, useContest } from './contest';
 import { Print } from './Print';
@@ -47,15 +49,11 @@ function Bidders({ table, order, open }: { table: TableProps; order: Standing; o
   </div>;
 }
 
-function OrderSlip({ table, order: o, auction }: { table: TableProps; order: Standing; auction: boolean }) {
+function OrderSlip({ table, order: o }: { table: TableProps; order: Standing }) {
   const { s, c, viewer } = table;
   const g = useContest();
-  const stage = auction ? c.orderShow?.stage : undefined;
-  const open = stage === 'up' || stage === 'paid';
-  const hidden = auction && !open;
-  const price = hidden ? null : o.price;
-  const holder = hidden ? null : o.holder;
-  const stake = holder === null ? o.stake : o.staked ?? o.stake;
+  const { price, holder } = o;
+  const stake = o.staked ?? o.stake;
   const due = o === orderDueToday(s);
   const card = due && (s.phase === 'stall' || s.phase === 'bid' || s.phase === 'reveal') ? diceOrderCard(s) : null;
   const count = s.results?.rush?.length ?? 0;
@@ -65,11 +63,11 @@ function OrderSlip({ table, order: o, auction }: { table: TableProps; order: Sta
     ? freeDice(s, viewer)[o.fruit].reduce((n, qty, i) => n + (acceptsStage('everyday', stageAt(o.fruit, i)) ? qty : 0), 0)
     : null;
   const when = due ? 'Due today' : `Due Day ${o.due}`;
-  const lead = holder !== null ? who(table, holder) : open ? 'No bids' : 'New order';
+  const lead = holder !== null ? who(table, holder) : 'New order';
   const rate = price === null ? `Up to $${o.ceiling} each` : `$${price} each`;
   const bonus = fullBonus(s, o);
   const detail = `${when}. ${demand(o)}, Fresh or Okay. ${rate}. Deliver all ${o.qty} to get the $${stake} stake back${bonus}. A partial delivery earns the price per piece but loses the stake.`;
-  return <section data-offer-target={card?.id} class={`pc-order-slip${due ? ' pc-due' : ''} ${card ? g.highlight(card) : ''}`} aria-label={`${name(o)}, ${when}`}>
+  return <section data-a={due ? 'order-due' : undefined} data-offer-target={card?.id} class={`pc-order-slip${due ? ' pc-due' : ''} ${card ? g.highlight(card) : ''}`} aria-label={`${name(o)}, ${when}`}>
     <div class="pc-order-header">
       <b>{result ? result.short ? 'Short delivery' : 'Delivered' : when}</b>
       <span title={lead}>{lead}</span>
@@ -81,15 +79,14 @@ function OrderSlip({ table, order: o, auction }: { table: TableProps; order: Sta
         <strong>{demand(o)}</strong>
         <span>Fresh or Okay · {o.fruit === 'mango' ? '2–3' : '2+'}</span>
         <span>{rate}</span>
-        <span data-a={auction ? 'order-stake' : undefined}>
+        <span>
           {result ? `${result.qty - result.short} of ${result.qty} delivered` :
-            holder === null || stage === 'up' ? `$${stake} stake` : `$${stake} held`}
+            holder === null ? `$${stake} stake` : `$${stake} held`}
         </span>
         {ready !== null && <strong>{ready} eligible on rack</strong>}
       </div>
     </div>
     {card ? <CardContest {...table} card={card} index={count} />
-      : auction ? <Bidders table={table} order={o} open={open} />
       : <div class="pc-order-outcomes">
         <b>{price === null ? 'Lowest bid wins' : `All ${o.qty} pay $${price * o.qty}`}{bonus}</b>
         <span>{price === null ? 'The winner pays the stake.' : `Full delivery returns the $${stake} stake.`}</span>
@@ -106,8 +103,13 @@ export function Orders(table: TableProps) {
   const later = Array.from({ length: Math.max(0, s.config.days - s.day) }, (_, i) => s.day + i + 1).find((d) => isMarketDay(s, d));
   if (!s.delivering && !next && (!marketDaysOn(s) || !later)) return null;
   return <aside class="pc-orders" aria-label="Standing orders">
-    {s.delivering && <OrderSlip table={table} order={s.delivering} auction={false} />}
-    {next && <OrderSlip table={table} order={next} auction={t.orderUp} />}
+    {s.delivering && <OrderSlip table={table} order={s.delivering} />}
+    {next && next.holder !== null && !t.orderUp && <OrderSlip table={table} order={next} />}
+    {next && (next.holder === null || t.orderUp) && <div class="pc-orders-deck pc-new-order">
+      <OrderDeck />
+      <b>Standing orders</b>
+      <span>Market Day · Lowest bid wins</span>
+    </div>}
     {!s.delivering && !next && <div class="pc-orders-deck">
       <Print src={printCard('back', 'order')} label="Standing orders" class="pc-order-back"
         detail="Bid in secret on Market Day. The lowest bid wins. Deliver all the fruit on the due day to get the stake back." />
@@ -149,37 +151,55 @@ function Bid({ table, order: o }: { table: TableProps; order: Standing }) {
   const label = open ? o.holder === null ? 'No winning bid' : 'Winning bid'
     : stage ? 'Bids sealed' : again ? (typeof mine === 'number' ? `Bid sent · $${mine} each` : 'Pass sent')
     : deciding && !short ? `Secret bid · $1 to $${o.ceiling} each` : 'Market Day auction';
-  return <div class="pc-contest pc-auction" data-a="order-panel" data-stage={stage ?? 'bid'}>
-    <Book dialId="ob" prices={value === null ? {} : { [o.fruit]: value }} label={label}
-      step={adjust ? (_, delta) => { fx.tap(); setDraft(Math.min(o.ceiling, Math.max(1, bid + delta))); } : undefined}
-      bounds={() => [1, o.ceiling]} />
-    <div class="pc-decide pc-auction-choice">
-      <b>{demand(o)} · Day {o.due}</b>
-      {open ? <div role="status" class="pc-bid-message">
-        {o.holder === null ? 'Everyone passed. No order awarded.' : <>
-          <strong>{who(table, o.holder)} won at ${o.price} each.</strong>
-          {tieBreak(s, o)}
-          <span>${stake} stake {stage === 'paid' ? 'held on the order' : 'due now'}.</span>
-          <span>All {o.qty} pay ${(o.price ?? 0) * o.qty} + ${stake} back{fullBonus(s, o)}.</span>
-        </>}
-      </div> : !deciding ? <div class="pc-bid-message" role="status">
-        {stage === 'in' ? 'All bids are in. Turning them over…' : 'Waiting for the other stalls…'}
-      </div> : <>
-        {short ? <div class="pc-bid-message" role="status">{again ? 'Waiting for the other stalls…' :
-          `The stake is $${stake}. You have $${s.players[p].cash}, so you can only pass.`}</div>
-          : <div class="pc-bid-message">
-            <span>{again ? 'You can change your bid while others decide.' :
-              `Lowest bid wins. Ties go by ${starsOn(s.config) ? 'fewest stars' : 'least cash'}, then buying order.`}</span>
-            <span>${s.players[p].cash - stake} left after the ${stake} stake.</span>
-            <strong>All {o.qty} pay ${bid * o.qty} + ${stake} back{fullBonus(s, o)}.</strong>
-            <span>{o.qty - 1} pay ${bid * (o.qty - 1)} and lose the stake.</span>
-          </div>}
-        <div class="pc-bid-actions">
-          <button type="button" data-a="ob-pass" disabled={c.busy || mine === 'pass'} onClick={(e) => { e.stopPropagation(); send(null); }}>Pass</button>
-          {!short && <button type="button" data-a="ob-bid" class="pc-confirm" disabled={!adjust || mine === bid}
-            onClick={(e) => { e.stopPropagation(); send(bid); }}>{again ? 'Change to' : 'Bid'} ${bid}{!again && ' each'}</button>}
+  return <div class="pc-auction-shade" data-stage={stage ?? 'bid'}>
+    <TrapBox class="pc-bid-popup" role="dialog" aria-modal="true" aria-label={'Standing order · ' + name(o)}
+      data-a="order-panel" data-stage={stage ?? 'bid'}>
+      <OrderDraw order={o} stage={stage} />
+      <div class="pc-bid-paper">
+        <header>
+          <b>Standing order · Due Day {o.due}</b>
+          <h2>{name(o)}</h2>
+          <span>{demand(o)} · Fresh or Okay · Up to ${o.ceiling} each</span>
+          <strong data-a="order-stake">${stake} stake</strong>
+        </header>
+        <Bidders table={table} order={o} open={open} />
+        <div class="pc-contest pc-auction">
+          <Book dialId="ob" prices={value === null ? {} : { [o.fruit]: value }} label={label}
+            step={adjust ? (_, delta) => { fx.tap(); setDraft(Math.min(o.ceiling, Math.max(1, bid + delta))); } : undefined}
+            bounds={() => [1, o.ceiling]} />
+          <div class="pc-decide pc-auction-choice">
+            <b>{open ? 'Bids revealed' : deciding ? short ? 'Pass this order' : 'Bid or pass' : 'Bids sealed'}</b>
+            {open ? <div role="status" class="pc-bid-message">
+              {o.holder === null ? 'Everyone passed. No order awarded.' : <>
+                <strong>{who(table, o.holder)} won at ${o.price} each.</strong>
+                {tieBreak(s, o)}
+                <span>${stake} stake {stage === 'paid' ? 'held on the order' : 'due now'}.</span>
+                <span>All {o.qty} pay ${(o.price ?? 0) * o.qty} + ${stake} back{fullBonus(s, o)}.</span>
+              </>}
+            </div> : !deciding ? <div class="pc-bid-message" role="status">
+              {stage === 'in' ? 'All bids are in. Turning them over…' : 'Waiting for the other stalls…'}
+            </div> : <>
+              {short ? <div class="pc-bid-message" role="status">{again ? 'Waiting for the other stalls…' :
+                `The stake is $${stake}. You have $${s.players[p].cash}, so you can only pass.`}</div>
+                : <div class="pc-bid-message">
+                  <span>{again ? 'You can change your bid while others decide.' :
+                    `Lowest bid wins. Ties go by ${starsOn(s.config) ? 'fewest stars' : 'least cash'}, then buying order.`}</span>
+                  <span>${s.players[p].cash - stake} left after the ${stake} stake.</span>
+                  <strong>All {o.qty} pay ${bid * o.qty} + ${stake} back{fullBonus(s, o)}.</strong>
+                  <span>{o.qty - 1} pay ${bid * (o.qty - 1)} and lose the stake.</span>
+                </div>}
+              <div class="pc-bid-actions">
+                <button type="button" data-a="ob-pass" disabled={c.busy || mine === 'pass'} onClick={(e) => { e.stopPropagation(); send(null); }}>Pass</button>
+                {!short && <button type="button" data-a="ob-bid" class="pc-confirm" disabled={!adjust || mine === bid}
+                  onClick={(e) => { e.stopPropagation(); send(bid); }}>{again ? 'Change to' : 'Bid'} ${bid}{!again && ' each'}</button>}
+              </div>
+            </>}
+          </div>
         </div>
-      </>}
-    </div>
+        {s.delivering && s.delivering.holder !== null && <aside>
+          Due today · {name(s.delivering)} · {who(table,s.delivering.holder)} · {demand(s.delivering)} at ${s.delivering.price} each
+        </aside>}
+      </div>
+    </TrapBox>
   </div>;
 }

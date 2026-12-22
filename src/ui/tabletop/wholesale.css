@@ -68,10 +68,9 @@
 }
 .pc-quote del { font: 600 16px/1 var(--f-label); margin-right: 6px; }
 .pc-bins button:disabled .pc-quote b { background: color-mix(in oklch, var(--pc-ink) 11%, transparent); }
-.pc-quote small { font: 600 17px/1.1 var(--f-label); }
+.pc-quote > span { font-weight: 850; }
 .pc-split .pc-samples { flex-direction: column; }
 .pc-split .pc-samples i { width: 44px; flex: none; }
-.pc-split .pc-samples small { font-size: 15px; }
 .pc-split .pc-quote { width: 83px; }
 .pc-split .pc-quote b { min-width: 78px; }
 /* Older games can keep stock at the market for several nights. */

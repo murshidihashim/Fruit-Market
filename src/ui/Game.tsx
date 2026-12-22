@@ -23,6 +23,8 @@ import { PortraitHeader } from './portrait/Header';
 import './portrait/table.css';
 import { TopBar } from './game/panels/TopBar';
 import { MorningCard } from './game/panels/MorningCard';
+import { RivalBuilds } from './game/rivalBuilds';
+import { MarketTransition } from './game/panels/MarketTransition';
 import { DiceMorning } from './game/panels/DiceMorning';
 import { TurnBar } from './diceTurns';
 import { buyHint } from './diceBuy';
@@ -147,6 +149,8 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     return <div class="pc-shell gx tkt">
       <board.Tabletop key={viewer} s={view} viewer={viewer} c={safe} t={t} mine={d.mine} now={d.now}
         opening={d.opening} online={!!online} undoable={canUndo(c.point, c.s, viewer, !!online)} />
+      <RivalBuilds s={view} viewer={viewer} night={c.night} />
+      <MarketTransition s={view} night={c.night ? c.nightSlide : undefined} onSkip={c.hurry} morning={t.middle === 'morning'} shared={t.together} viewer={viewer} />
       <div class="fx-layer" ref={c.layerRef} />
       {c.toast && <div class="toast">{c.toast}</div>}
       {online && <NetStrips c={c} />}
@@ -167,6 +171,8 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
       {/* PLAN-157, Dice Market: the morning's two printed cards dealt on the table; the event button deals them again */}
       {d.on && <DiceMorning s={s} viewer={viewer} shared={t.together} lost={c.lastNight} juice={c.lastJuice} up={t.middle === 'morning'}
         again={c.eventInfo} onClose={() => c.setEventInfo(false)} onDeal={setDealing} />}
+      {portrait && <RivalBuilds s={s} viewer={viewer} night={c.night} />}
+      {portrait && c.night && <MarketTransition s={s} night={c.nightSlide} onSkip={c.hurry} morning={false} shared={t.together} viewer={viewer} />}
       {online && <NetStrips c={c} />}
       {d.bid ? <DiceBidTop s={s} c={c} seat={t.orderSeat} ordering={t.ordering} />
         : d.buying ? <DiceBuyTop s={s} c={c} me={d.me} opening={d.opening} mine={d.mine} now={d.now} night={d.night ? (c.night ? c.nightSlide : null) : undefined} /> : t.dice ? <DiceSellTop s={s} c={c} /> : <StreetRows s={s} c={c} />}

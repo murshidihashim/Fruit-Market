@@ -37,7 +37,7 @@ const stallName = (customerId: number, fruit: FruitId, player: number) => `${cus
 /** Starts holding back today's tickets and the favour cards won today (`r`: the day's results, `stalls`: how many stalls). */
 export function holdRush(r: DayResult, stalls: number): void {
   const hidden = Array.from({ length: stalls }, () => 0);
-  for (const f of r.favours) if (hidden[f.player] !== undefined) hidden[f.player]++;
+  for (const f of r.favours) if (!f.choose && hidden[f.player] !== undefined) hidden[f.player]++;
   held = { served: new Set(), landed: new Map(), lifted: new Map(), paid: new Set(), hidden, favoured: new Set() };
   changed();
 }

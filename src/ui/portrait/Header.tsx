@@ -5,6 +5,7 @@ import { standing } from '../../engine/story';
 import { Face } from '../art';
 import { nextLorry, todaysLorry } from '../boardModel';
 import { useCashShown, shownCash } from '../cashShown';
+import { RushSeats } from '../game/saleMotion';
 import { useDiceRush } from '../diceRushShown';
 import { TrapBox } from '../focusTrap';
 import { dayName, stepSaid, type OnTable } from '../game/panels/TopBar';
@@ -66,6 +67,7 @@ export function PortraitHeader({ s, viewer, shared, on, night, onMenu, onEvent, 
         <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M2 2l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" /></svg>
       </button>
     </div>
+    {s.phase === 'reveal' && rush !== null ? <RushSeats s={s} viewer={viewer} shared={shared} at={rush} /> : <>
     <div class="pt-strips">
       <button class="pt-next" type="button" onClick={() => setOpen(true)} disabled={!prints.length} aria-haspopup="dialog">
         {s.day < days ? <span>Tomorrow<small>{isMarketDay(s, s.day + 1) ? 'Market Day' : priority !== null ? 'First buyer' : 'Tap to see'}</small></span>
@@ -89,6 +91,7 @@ export function PortraitHeader({ s, viewer, shared, on, night, onMenu, onEvent, 
           aria-label={`Day ${i + 1}${market ? ', Market Day' : ''}`}>{i + 1}</li>;
       })}
     </ol>
+    </>}
     {open && <div class="pt-shade" onClick={e => { e.stopPropagation(); close(); }}>
       <TrapBox role="dialog" aria-label="Tomorrow at the market" aria-modal="true" class="pt-look" onClick={e => e.stopPropagation()} onEscape={close}>
         <h2>Tomorrow · Day {s.day + 1}</h2>

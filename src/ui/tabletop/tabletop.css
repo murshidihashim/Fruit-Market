@@ -59,13 +59,6 @@
 .pc-tools button:nth-child(3) { grid-column:1/3; }
 .pc-ref { grid-column:3; grid-row:1/3; height:81px; width:58px; align-self:center; }
 .pc-left-rail { position:absolute; left:12px; top:0; width:256px; }
-.pc-sequence { position:absolute; top:140px; width:100%; height:148px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:6px; }
-.pc-sequence>strong { font-size:21px; font-weight:850; }
-.pc-sequence>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
-.pc-sequence>div span { height:26px; font-size:16px; line-height:26px; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.pc-sequence b { display:inline-block; width:26px; height:26px; text-align:center; margin:0 7px 0 4px; color:var(--pc-paper); }
-.pc-now { font-weight:900; text-decoration:underline; text-decoration-thickness:2px; }
-.pc-sequence small,.pc-sequence>span { font-size:15px; }
 .pc-next { position:absolute; left:280px; right:320px; top:193px; height:82px; display:flex; gap:13px; justify-content:center; align-items:center; }
 .pc-small { width:58.5px; height:82px; transform:rotate(-2deg); }
 .pc-small:nth-child(even) { transform:rotate(2deg); }
@@ -163,3 +156,49 @@
 .pc-demand:has(del) img { width:18px; height:18px; }
 .pc-next .pc-small:focus-visible { z-index:3; }
 .pc-tile:enabled { user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: grab; }
+/* Keep the customer trays and the rack in their own vertical bands. */
+.pc-near:has(.pc-rail) { top: 846px; height: 224px; }
+.pc-near:has(.pc-rail) .pc-our-stall { gap: 5px; }
+.pc-near:has(.pc-rail) .pc-hand { height: 74px; }
+.pc-near:has(.pc-rail) .pc-mini { width: 50px; height: 70px; }
+.pc-rail {
+  display:flex; align-items:center; gap:16px; position:absolute; left:0; right:0; top:-60px; height:55px;
+  padding:4px 8px; background:var(--pc-teal); color:var(--pc-paper); box-shadow:var(--pc-depth);
+  border:1px solid rgb(0 0 0 / .16); border-radius:10px; font:600 16px/1 var(--f-label);
+}
+.pc-rail>div { flex:none; min-width:131px; text-align:center; }
+.pc-rail strong { font-size:19px; font-weight:850; }
+.pc-rail>div span { display:block; margin-top:3px; color:var(--pc-gold); }
+.pc-rail ol { flex:1; display:flex; gap:21px; margin:0; padding:0; min-width:0; }
+.pc-rail li {
+  flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px;
+  position:relative; height:45px; padding:0 7px; background:var(--pc-paper); color:var(--pc-ink); border-radius:5px;
+}
+.pc-rail li.now { background:var(--pc-gold); }
+.pc-rail li.done { background:color-mix(in oklch, var(--pc-paper) 79%, var(--pc-teal)); }
+.pc-rail li>i {
+  position:absolute; top:17px; left:-18px; height:12px; width:12px; border:solid rgb(255 251 239 / .95);
+  border-width:4px 4px 0 0; transform:rotate(45deg);
+}
+.pc-rail[data-direction="left"] li>i { left:-15px; transform:rotate(-135deg); }
+.pc-rail li>b { min-width:28px; height:28px; background:var(--seat); color:var(--pc-paper); border-radius:50%; text-align:center; line-height:28px; }
+.pc-rail li>div { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.pc-rail li strong, .pc-rail li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc-rail li strong { font-size:17px; }
+.pc-rail li span { font-size:15px; }
+.pc-rail .pc-rail-fruit { display:flex; height:22px; }
+.pc-rail-fruit img { height:22px; width:22px; object-fit:contain; }
+.pc-rail-fruit:has(>:nth-child(5)) img + img { margin-left:-7px; }
+.pc-rail-fruit:has(>:nth-child(7)) img + img { margin-left:-11px; }
+.pc-other { position:relative; }
+.pc-rival-builds { display:flex; position:absolute; align-items:flex-end; bottom:8px; left:1px; }
+.pc-rival-builds .pc-print { width:39px; height:54px; transform:rotate(-8deg); }
+.pc-rival-builds .pc-print + .pc-print { margin-left:-10px; transform:rotate(5deg); }
+.pc-rival-builds .pc-print:is(:hover,:focus-visible) { z-index:1; }
+.pc-far:has(>:nth-child(4)) .pc-rival-builds .pc-print { width:31px; height:43px; }
+.pc-stall-photo .pc-rival-builds { left:-8px; bottom:-7px; }
+.pc-stall-photo:has(.so-stall) .pc-rival-builds { flex-direction:column; }
+.pc-stall-photo:has(.so-stall) .pc-rival-builds .pc-print + .pc-print { margin:-17px 0 0; }
+.pc-person[data-paid],.pc-wallet[data-paid] {
+  background:var(--pc-gold); border-radius:9px; box-shadow:0 0 0 6px var(--pc-gold),0 4px 13px rgb(83 46 0 / .4);
+}

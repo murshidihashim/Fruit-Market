@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FAVOURS, UPGRADES, prefOf, type FruitId } from '../../engine/data';
-import { count, diceRules, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
+import { count, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
 import { buyLine, buyingRow, cardUp } from '../diceBuy';
 import { rackTonight } from '../diceEvening';
 import { CustomerTag } from '../eventPrice';
@@ -12,8 +12,9 @@ import { shownCash, useCashShown } from '../cashShown';
 import { shownFavours } from '../rushShown';
 import { shownRackCount, shownStock } from '../stockShown';
 import { shownBought, shownBoughtCount, cardShown } from '../tableShown';
-import { firstBuyer, firstSaid } from '../firstBuyer';
-import { shownToken } from '../firstShown';
+import { TurnRail } from './TurnRail';
+import { StallOrders } from '../orderCards';
+import { FavourDeck, saleAt } from '../game/saleMotion';
 import { isReduced } from '../motion';
 import { fruitIcon, coinFace, closed, priceLeaf, fruits, seatColor } from './assets';
 import { printBack, printCard } from './printIndex';
@@ -83,6 +84,8 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
   useCashShown();
   const {s,viewer,c,t,mine,low,change} = props;
   const g = useContest();
+  const receipt = saleAt({s, viewer, shared:c.shared}, g.at);
+  const paid = (p:number) => receipt?.payments.some(x => x.player === p) || undefined;
   const [pick, select] = useState<number|null>(null);
   const drag = useRef<{f:FruitId;pos:number}|null>(null);
   const buying = ['morning','order','buy'].includes(s.phase);
@@ -118,11 +121,16 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
         return pieces.slice(0, shownBought(p, f, pieces.length));
       });
       return <div key={p} class={'pc-other' + (active === p ? ' pc-turn' : '')} style={{'--seat':seatColor(p)}}>
-        <Print class="pc-avatar" src={printCard('shopkeeper',pl.avatar)} label={pl.name + ' · ' + pl.avatar}/>
-        <div class="pc-person" data-stall={p}>
+        <div class="pc-stall-photo">
+          <Print class="pc-avatar" src={printCard('shopkeeper',pl.avatar)} label={pl.name + ' · ' + pl.avatar}/>
+          <StallOrders s={s} p={p} shown={c.orderShow} />
+          {pl.upgrades.length > 0 && <div class="pc-rival-builds">{pl.upgrades.map(u =>
+            <Print key={u} src={printCard('upgrade',u)} label={pl.name + ' · ' + UPGRADES[u].title} anchor={'upgrade-'+p+'-'+u} />
+          )}</div>}
+        </div>
+        <div class="pc-person" data-paid={paid(p)} data-stall={p} data-a={'pay-seat-'+p}>
           <strong><i style={{background:seatColor(p)}}/>{pl.name}</strong>
           <b data-a={'cash-'+p}>${shownCash(p,pl.cash)} <small> · {rackCount(s, p, g.settled, shownRackCount(p, s.rackCount?.[p] ?? count(pl.stock)))} on rack</small></b>
-          {pl.upgrades.length > 0 && <span>{pl.upgrades.map(x=>UPGRADES[x].title).join(' · ')}</span>}
           {taken.length > 0 && <span class="pc-taken">{taken.map(({f,pos,copy})=>
             <i key={f+'-'+pos+'-'+copy} role="img" aria-label={dieWords(f, pos)}
               data-piece={f} data-value={pos+1} data-owner={p} data-zone="bought" data-token={`bought-${p}-${f}-${pos}-${copy}`}/>)}</span>}
@@ -143,7 +151,7 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
     </div>
     <Delivery {...props}/>
     <div class="pc-left-rail">
-      <OrderLine {...props} active={active}/>
+      <FavourDeck s={s} viewer={viewer} shared={c.shared} />
       <Orders {...props}/>
     </div>
     {tonight ? <div class="pc-night" style={{left:280+extra/2}}><Evening {...props}/></div> : <>
@@ -204,12 +212,14 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
     </>}
     <div class="pc-near" style={{left:24+extra/3}}>
       <Print class="pc-portrait" label={who.name + ' · ' + who.avatar} src={printCard('shopkeeper',who.avatar)}/>
-      <div class="pc-wallet">
+      <StallOrders s={s} p={viewer} shown={c.orderShow} />
+      <div class="pc-wallet" data-paid={paid(viewer)} data-a={'pay-seat-'+viewer}>
         <strong style={{borderColor:seatColor(viewer)}}>{who.name}</strong>
         <b data-a={'cash-'+viewer}>${shownCash(viewer,who.cash)}</b>
         <Coins cash={shownCash(viewer,who.cash)}/>
       </div>
       <Rack {...props} drop={drop}/>
+      <TurnRail {...props}/>
     </div>
     <div class="pc-controls" style={{right:22+extra/3}}>
       {c.night ? <button class="pc-go" onClick={c.hurry}>Skip nightfall</button> :
@@ -221,27 +231,6 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
 
 function clues(card:Customer) {
   return 'Walk-in · ' + card.wants.map(w=>FRUIT[w.fruit].name).join(' and ');
-}
-
-function OrderLine({s,c,viewer,active}:Props & {active:number|null}) {
-  const reverse = s.phase === 'stall' && diceRules(s.config).offerOrder === 'reverse';
-  const order = reverse ? [...s.order].reverse() : s.order;
-  const why = firstBuyer(s)?.why;
-  const first = why?.kind === 'cash' ? 'Least cash at dawn · $' + why.cash :
-    why?.kind === 'tie' ? 'Tied at $' + why.cash + ' · clockwise first' :
-    why?.kind === 'nestEgg' ? 'Nest Egg buys first' : why?.kind === 'priority' ? 'Priority buys first' :
-    why?.kind === 'random' ? 'Drawn at opening' : 'Clockwise from first buyer';
-  const hidden = !shownToken(s).landed && (s.phase === 'morning' || (s.phase === 'buy' && c.busy));
-  if (hidden) return <div class="pc-sequence"><strong>Buying order</strong>
-    <span>{s.day === 1 ? 'First buyer drawn at opening' : 'Least cash buys first unless a perk or Priority moves a stall ahead.'}</span>
-  </div>;
-  return <div class="pc-sequence">
-    <strong>{reverse ? 'Offering order' : 'Buying order'}</strong>
-    <div>{order.map((p,i) => <span class={active === p ? 'pc-now' : ''} title={s.players[p].name}>
-      <b data-wood="disc" data-color={seatColor(p)}>{i+1}</b>
-      {p===viewer && !c.shared ? 'You' : s.players[p].name}</span>)}</div>
-    <small title={reverse ? undefined : firstSaid(s,viewer) ?? undefined}>{reverse ? 'Last buyer offers first' : first}</small>
-  </div>;
 }
 
 function Rack(props:Props & {drop:()=>void}) {

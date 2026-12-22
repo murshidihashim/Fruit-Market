@@ -6,6 +6,7 @@ import { eventTag, eventWords, wholesalePrice } from '../eventPrice';
 import { crateComps } from '../diceBuy';
 import { lorryDue } from '../table';
 import { shownMarket } from '../tableShown';
+import { marketBefore } from '../tableModel';
 import { fruits } from './assets';
 import type { TableProps } from './types';
 import './wholesale.css';
@@ -17,7 +18,7 @@ type WholesaleProps = TableProps & {
 };
 
 export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }: WholesaleProps) {
-  const market = shownMarket(s.market);
+  const market = s.phase === 'morning' || s.phase === 'order' || c.orderShow ? marketBefore(s) : shownMarket(s.market);
   const due = lorryDue(s, market);
   const act = mine && s.phase === 'buy' && !opening && !c.handoffDue;
   const free = act ? c.freeFruit : null;
@@ -34,7 +35,7 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
             class={`pc-crate${wanted.includes(f) ? ' pc-wanted' : ''}${split ? ' pc-split' : ''}`}>
             <header>
               <strong>{name}</strong>
-              <span>{total ? `${total} left` : boxes.some((b) => b.coming) ? 'Unloading' : 'Sold out'}</span>
+              {!total && <span>{boxes.some((b) => b.coming) ? 'Unloading' : 'Sold out'}</span>}
             </header>
             <div class="pc-bins">
               {boxes.map(({ pos, n, coming }) => {
@@ -42,14 +43,12 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
                 const quote = wholesalePrice(s, viewer, f, pos, free !== null);
                 const price = quote.price;
                 const printed = quote.beforeEvent ?? costs[f][stage];
-                const cash = s.players[viewer].cash - price;
                 const reason = !act ? null : free === null ? canBuy(s, viewer, f, pos) : canPlayFavour(s, viewer, free);
                 const enabled = act && n > 0 && !!s.market[f][pos] && !reason;
                 const digit = dieAt(pos);
                 const grade = STAGE_WORD[stage];
-                const after = cash >= 0 ? `$${cash} after` : `Short $${-cash}`;
                 const label = !n ? coming ? 'Unloading' : 'No stock' :
-                  `${digit} · ${grade}, ${n} left, ${price ? '$' + price + eventWords(quote) : 'free'}, ${after}`;
+                  `${digit} · ${grade}, ${n} left, ${price ? '$' + price + eventWords(quote) : 'free'}`;
                 const action = reason ?? (enabled ? 'Click or drag to your rack' : '');
                 return (
                   <button key={pos} type="button" data-a={`m-${f}-${pos}`} disabled={!enabled} draggable={enabled}
@@ -69,12 +68,10 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
                           {Array.from({ length: split ? 1 : Math.min(n, 3) }, (_, i) => (
                             <i key={i} data-piece={f} data-zone="tray" data-value={digit} data-token={`tray-${f}-${pos}-${i}`} />
                           ))}
-                          {split && <small>{n} left</small>}
                         </span>
                         <span class="pc-quote">
-                          <span>{grade} {digit}</span>
+                          <span>{n} left</span>
                           <b data-event-price={eventTag(quote, 'market')}>{price !== printed && <del>${printed}</del>}{price ? '$' + price : 'Free'}</b>
-                          <small>{after}</small>
                         </span>
                       </>
                     ) : <span>{coming ? `${coming} arriving` : '—'}</span>}

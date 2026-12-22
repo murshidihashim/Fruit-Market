@@ -111,3 +111,57 @@
 .pc-bid-actions { display: flex; gap: 9px; }
 .pc-bid-actions button:first-child:not(:only-child) { flex: 0 0 82px; }
 .pc-bid-actions .pc-confirm { font-size: 20px; }
+/* The auction pauses play, while the printed order leaves the deck on the
+   left. Keep the menu available above the cloth, including online waits. */
+.pc-new-order .so-deck { width:150px; margin-bottom:20px; }
+.pc-orders:has(.pc-due) .pc-new-order { margin-top:0; }
+.pc-orders:has(.pc-due) .pc-new-order .so-deck { width:104px; }
+.pc-auction-shade {
+  position:fixed; inset:0; display:grid; place-items:center; z-index:32;
+  background:color-mix(in oklch,var(--pc-ink) 54%, transparent);
+}
+.pc-stage:has(.pc-auction-shade) .pc-tools { z-index:33; }
+.pc-stage:has(.pc-auction-shade) .pc-print.pc-ref { pointer-events:none; }
+.pc-bid-popup {
+  display:grid; grid-template-columns:332px 820px; gap:44px; align-items:center;
+  outline:none; color:var(--pc-ink);
+}
+.pc-bid-paper {
+  display:grid; gap:17px; padding:24px; border-radius:21px; background:var(--pc-paper);
+  box-shadow:0 5px 0 rgb(97 64 35 / .55), 2px 13px 40px rgb(18 12 9 / .27);
+}
+.pc-bid-paper > header { position:relative; }
+.pc-bid-paper > header b {
+  text-transform:uppercase; color:var(--pc-plum); font-size:19px; font-weight:850; letter-spacing:.06em;
+}
+.pc-bid-paper h2 {
+  margin:7px 0 8px; font:400 39px/1.1 'Ticket Display',sans-serif; color:var(--pc-ink);
+}
+.pc-bid-paper > header span { font-size:21px; }
+.pc-bid-paper > header strong {
+  position:absolute; right:0; bottom:0; padding:10px 17px; font-size:22px;
+  border-radius:8px; color:var(--pc-ink); background:var(--pc-gold);
+}
+.pc-bid-paper .pc-bidders {
+  height:auto; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;
+  margin:0; padding-block:14px; font-size:18px; border-block:1px dashed var(--pc-line);
+}
+.pc-bid-paper .pc-bidders:not(:has(>:nth-child(5))) {
+  grid-template-columns:repeat(auto-fit,minmax(162px,1fr));
+}
+.pc-bid-paper .pc-bidders span {
+  height:36px; padding:4px 9px; background:rgb(116 80 28 / .08); border-radius:7px; gap:9px;
+}
+.pc-bid-paper .pc-bidders .pc-bid-won { background:var(--pc-gold); }
+.pc-bid-paper .pc-bidders i { width:14px; height:14px; }
+.pc-bid-paper .pc-ledger-sheet { background:var(--pc-teal); }
+.pc-bid-paper .pc-auction { width:100%; height:auto; gap:27px; }
+.pc-bid-paper .pc-bid-actions { margin-top:7px; }
+.pc-bid-paper .pc-leaf-step { width:142px; }
+.pc-bid-paper .pc-leaf-step button { width:46px; height:46px; }
+.pc-bid-paper .pc-bid-actions button { min-height:58px; }
+.pc-bid-paper > aside {
+  border-top:1px dashed var(--pc-line); padding-top:12px; color:var(--pc-teal); font-weight:800;
+}
+.pc-auction-shade[data-stage="paid"] { background:transparent; }
+.pc-auction-shade[data-stage="paid"] .pc-bid-paper { opacity:.86; }

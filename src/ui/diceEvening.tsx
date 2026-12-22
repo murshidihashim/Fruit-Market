@@ -170,6 +170,15 @@ export function DiceEveningPanel({ s, p, view, onView, onCard, onShade, onKeep, 
             ))}
           </section>
         )}
+        {portrait && s.players.some((x,i) => i !== p && x.upgrades.length) && (
+          <section class="de-rivals" aria-label="Rival upgrades">
+            <h3>Rival upgrades</h3>
+            <div>{s.players.map((x,i) => i !== p && x.upgrades.length > 0 && <details key={i}>
+              <summary>{x.upgrades.map(u => <img key={u} src={printCard('upgrade',u)} alt={UPGRADES[u].title}/>)}<strong>{x.name}</strong></summary>
+              {x.upgrades.map(u => <div key={u}><img src={printCard('upgrade',u)} alt={UPGRADES[u].title}/><p>{upgradeText(u)}</p></div>)}
+            </details>)}</div>
+          </section>
+        )}
         {(pl.favours.length > 0 || first) && (
           <section class="de-sec" aria-label="Your favours">
             <div class="de-lab"><span>Favours · {Number.isFinite(handLimit(pl, s.config)) ? `${pl.favours.length} of ${handLimit(pl, s.config)} held` : `${pl.favours.length} held`}</span></div>
