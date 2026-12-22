@@ -15,7 +15,7 @@ import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engi
 import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, pulse, shownColumn } from './boardModel';
 import { shownCash, useCashShown } from './cashShown';
-import { CardRow, PickIcon, PosterBack, PosterCard, cardHold, posterLabel, rowLines, type RowItem } from './dicePoster';
+import { CardRow, PickIcon, printedTable, PosterBack, PosterCard, cardHold, posterLabel, posterLines, rowLines, type RowItem } from './dicePoster';
 import { marketChipFruit, marketChips } from './eventChips';
 import { shownToken } from './firstShown';
 import { FruitSvg } from './fruitIcons';
@@ -30,6 +30,8 @@ import { deliveryBoxes } from './tableModel';
 import { boughtNote } from './rackWords';
 import { heldBuyer, shownBought, shownBoughtCount } from './tableShown';
 import { Swatch } from './ticket';
+import { fruitIcon, pieceImage } from './tabletop/assets';
+import { printedCustomerArt, showPrinted } from './printedCards';
 import './diceBuy.css';
 
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -76,7 +78,7 @@ export function NightCustomers({ s, night }: { s: GameState; night: NightRow }) 
   return (
     <div class="dz-cust">
       <div class={`dz-label ${night.ms === null ? 'dz-wait' : ''}`}><b class="tk-label">Today's customers</b><small>price is per piece</small></div>
-      <CardRow items={items} lines={rowLines(s, night.cards.filter((x) => x.up).map((x) => x.c))} zone="none" label="Tomorrow's customers, walking in" />
+      <CardRow pageSize={printedTable ? 3 : 4} items={items} lines={rowLines(s, night.cards.filter((x) => x.up).map((x) => x.c))} zone="none" label="Tomorrow's customers, walking in" />
     </div>
   );
 }
@@ -115,15 +117,21 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   // needs), so the row is as tall in the morning, at night and while the stalls buy
   const items: RowItem[] = cards.map((c, i) => {
     if (!up(c)) {
+      const back = <PosterBack c={c} label={printedTable ? `Walk-in ${s.queue.indexOf(c) + 1}` : 'Walk-in'} />;
       return { key: c.id, card: onScout
-        ? <button type="button" class="dz-scout" aria-label="A walk-in, face down. Tap to look at it" onClick={(e) => { e.stopPropagation(); onScout(c.id); }}><PosterBack c={c} /></button>
-        : <PosterBack c={c} /> };
+        ? <button type="button" class="dz-scout" aria-label="A walk-in, face down. Tap to look at it" onClick={(e) => { e.stopPropagation(); onScout(c.id); }}>{back}</button>
+        : back };
     }
     const said = `${posterLabel(s, c)}${holds[i]?.have ? ` Your rack holds ${holds[i]!.have} of its ${holds[i]!.of} pieces.` : ''}${canPick ? (sel === c ? ' Picked: the crates it needs are lit.' : ' Tap to light the crates it needs.') : ''}`;
     return {
       key: c.id, cls: sel === c ? 'sel' : '',
       card: <PosterCard s={s} c={c} held={holds[i]?.by} anchor={c.id > 0 ? `c${c.id}` : undefined} label={said} state={sel === c ? 'sel' : ''} pressed={canPick ? sel === c : undefined}
-        onTap={canPick ? () => setDicePick(sel === c ? null : c.id) : undefined}
+        onTap={canPick ? () => {
+          setDicePick(sel === c ? null : c.id);
+          if (printedTable && printedCustomerArt(c.name, c.guest)) {
+            showPrinted({ name: c.name, guest: !!c.guest, lines: posterLines(s, c) });
+          }
+        } : undefined}
         mark={s.queue.includes(c) ? <i class="dz-walk" title="Walk-in"><Icon name="ear" size={13} /></i> : undefined} />,
     };
   });
@@ -133,7 +141,7 @@ export function DiceCustomers({ s, me, canPick, onScout }: { s: GameState; me: n
   return (
     <div class="dz-cust">
       <div class="dz-label"><b class="tk-label">Today's customers</b><small>{hint}</small></div>
-      <CardRow items={items} lines={lines} zone="none" label="Today's customers" cls={lines > 2 ? 'tall' : ''} />
+      <CardRow items={items} lines={lines} zone="none" label="Today's customers" pageSize={printedTable ? 3 : 4} cls={lines > 2 ? 'tall' : ''} />
     </div>
   );
 }
@@ -235,6 +243,7 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
 }) {
   const pz = pulse(s);
   const chips = marketChips(s.event);
+  const turn = printedTable && !shut && onPick && !pill ? 'Your turn' : null;
   // the compartments still holding dice, numbered in the order they are cleared
   let k = 0;
   return (
@@ -247,16 +256,17 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
           return (
             <button type="button" class={`dk-pill ${f} ${want.demand === 0 && !want.more ? 'zero' : ''}`} data-a={`mk-${f}`} disabled={!onPulse} onClick={(e) => { e.stopPropagation(); onPulse?.(); }}
               aria-label={`${FRUIT[f].plural}: ${wantWords(want)} wanted today${want.more ? ' (a walk-in\'s number is hidden until buying ends)' : ''}`}>
-              <i><FruitSvg id={f} size={13} alt="" /></i><span>{wantWords(want)}</span>
+              <i>{printedTable ? <img src={fruitIcon(f)} width={16} height={16} alt="" /> : <FruitSvg id={f} size={13} alt="" />}</i>
+              <span>{printedTable ? `${want.more ? want.demand ? want.demand + '+' : '?' : want.demand} wanted` : wantWords(want)}</span>
             </button>
           );
         })}
       </div>
       <div class="dk-awning">
-        <b data-a="truck">Wholesale Market</b>
+        <b data-a="truck">{printedTable ? 'Wholesale market' : 'Wholesale Market'}</b>
         <span class="dk-awn-how">Tap a price to buy</span>
         {lorry}
-        {pill ? <span class={`dk-awn-pill ${pill.kind}`} role="status">{pill.kind !== 'lit' && <Lock />}{pill.text}</span>
+        {turn ? <span class="dk-awn-pill" role="status">{turn}</span> : pill ? <span class={`dk-awn-pill ${pill.kind}`} role="status">{pill.kind !== 'lit' && <Lock />}{pill.text}</span>
           : chips.slice(0, 1).map((c) => <span class={`dk-awn-pill chip ${c.up ? 'up' : 'down'}`}>{c.text}{c.fruit && <FruitSvg id={c.fruit} size={12} alt={marketChipFruit(c.fruit)} />}</span>)}
       </div>
       <div class="dk-crates">
@@ -288,7 +298,11 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                       aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${c.green ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}${ok ? '. Tap to buy one' : ''}`} title={no ?? undefined}>
                       <span class="dk-in" aria-hidden="true">
                         {(split || rows) && <i class="dk-lab">{word}</i>}
-                        <span class={`dk-stack ${all > 1 ? 'more' : ''}`}><Gem f={f} pos={pos} size={rows ? 18 : split ? 26 : 34} ghost={all === 0} /></span>
+                        <span class={`dk-stack ${all > 1 ? 'more' : ''}`} data-crate={`${f}-${pos}`}>
+                          {printedTable && all > 0
+                            ? <img class="dice-gem" src={pieceImage(f, pos + 1)} alt="" draggable={false} width={rows ? 18 : split ? 26 : 39} />
+                            : <Gem f={f} pos={pos} size={rows ? 18 : split ? 26 : 34} ghost={all === 0} />}
+                        </span>
                         <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>{all}</b><small>left</small></span>
                       </span>
                       <span class="dk-tag" aria-hidden="true">
@@ -440,15 +454,14 @@ export function BuyingOrder({ s, viewer, named }: { s: GameState; viewer: number
 
 /** The dice a stall bought today, one mark for each, in the board's lane order (green mangoes pale). Read from the
  *  stall's public purchases, which the game shows while the stalls buy and blanks afterwards. */
-export function picksOf(s: GameState, p: number): { f: FruitId; green: boolean }[] {
+export function picksOf(s: GameState, p: number): { f: FruitId; green: boolean; pos: number }[] {
   if (s.phase !== 'buy') return [];
   const b = s.players[p]?.boughtFruit;
   if (!b) return [];
   return LANES.flatMap((f) => {
     const t = b[f] ?? [];
     const n = shownBought(p, f, t.reduce((a, x) => a + x, 0));
-    const green = Math.min(n, t.slice(FRUIT[f].ripe.length).reduce((a, x) => a + x, 0));
-    return Array.from({ length: n }, (_, i) => ({ f, green: i < green }));
+    return t.flatMap((qty, pos) => Array.from({ length: qty }, () => ({ f, pos, green: pos >= FRUIT[f].ripe.length }))).reverse().slice(0, n);
   });
 }
 const picksWords = (picks: { f: FruitId; green: boolean }[]): string => (picks.length
@@ -520,6 +533,7 @@ export function RackBuyHead({ s, p, mine }: { s: GameState; p: number; mine: boo
   const bought = shownBoughtCount(p, pl.boughtToday);
   const cash = shownCash(p, pl.cash);
   const full = bought >= limit;
+  if (printedTable) return <span class="dz-rackhd pt-bought">{bought} of {limit} bought</span>;
   return (
     <span class={`dz-rackhd ${mine ? 'turn' : ''}`}>
       {/* PLAN-186 (the owner's UX mockups): "$12 LEFT" at the rack's right; how many are bought is in the step bar */}

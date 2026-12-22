@@ -1,0 +1,20 @@
+/* Compact uses the same ash grain as the 3D table, baked once to avoid
+   drawing a second scene or requiring a GPU on a phone. */
+.fm-portrait {
+  --pt-ink: var(--c-112f30);
+  --pt-teal: var(--c-00675c);
+  --pt-paper: var(--c-fffbef);
+  --pt-red: var(--c-af3129);
+  --pt-gold: var(--c-ffc739);
+  --pt-dark: color-mix(in oklch, var(--pt-ink) 71%, var(--pt-teal));
+  --pt-grain: var(--c-eadcbd) url('/portrait/timber.webp') center top / 100% max(100%, 820px) no-repeat;
+  --pt-shadow: 0 2px 1px rgb(97 41 9 / 24%), 1px 4px 6px rgb(62 24 7 / 16%), 3px 7px 14px rgb(70 36 17 / 10%);
+  --pt-green: linear-gradient(150deg in oklch, var(--pt-teal), var(--pt-dark));
+  --pt-yellow: linear-gradient(165deg in oklch, color-mix(in oklch, var(--pt-gold), white 21%), var(--pt-gold));
+  color: var(--pt-ink);
+  background: var(--pt-grain);
+  font-family: 'Archivo', sans-serif;
+}
+.fm-portrait button:focus-visible { outline: 3px solid var(--pt-gold); outline-offset: -3px; }
+body:has(.fm-portrait) { background-color: var(--c-112f30); }
+#app:has(.fm-portrait) { background-color: var(--c-112f30); }

@@ -13,6 +13,7 @@ import { createRoom, forgetMatch, hasSeat, OnlineClient, onlineAvailable, public
 import { track } from '../net/telemetry';
 import { CODE_LENGTH, MAX_SEATS, NAME_MAX, normaliseCode, type PublicRoom } from '../net/protocol';
 import { fx } from './fx';
+import { RoomDeck, usePortraitOptions } from './portrait/options';
 import { Game } from './Game';
 import { fitName, loadName, saveName } from './store';
 import { DEFAULT_LENGTH_NOTE, QUICK_NOTE, QUICK_SIZES, QUICK_STALLS, isQuickStalls, wayLine, wayName, type QuickStalls } from './playMenu';
@@ -54,6 +55,7 @@ function useOnline({ initialCode, quick, mode = 'room', onExit }: OnlineProps) {
   const [page, setPage] = useState<'quick' | 'room' | 'public'>(quick ? 'quick' : mode === 'dice' ? 'room' : mode);
   // PLAN-167: a room opened here is a Dice Market room.
   const dice = mode === 'dice';
+  const portrait = usePortraitOptions(dice);
   // PLAN-125: Quick Match's table size, as chosen last on this phone.
   const [stalls, setStalls] = useState<QuickStalls>(() => {
     try { const n = Number(localStorage.getItem(QUICK_KEY)); return isQuickStalls(n) ? n : QUICK_STALLS; } catch { return QUICK_STALLS; }
@@ -129,7 +131,7 @@ function useOnline({ initialCode, quick, mode = 'room', onExit }: OnlineProps) {
     try { history.replaceState(null, '', location.pathname); } catch { /* the address cannot be changed here: the set-up works without it */ }
   };
   return {
-    client, name, setName, avatar, setAvatar, page, setPage, stalls, setStalls, code, setCode, invited, setInvited, busy, err, setErr, dice,
+    client, name, setName, avatar, setAvatar, page, setPage, stalls, setStalls, code, setCode, invited, setInvited, busy, err, setErr, dice, portrait,
     create, joinListed, joinTyped, findMatch, exit, leaveRoom, begin,
   };
 }
@@ -150,9 +152,10 @@ export function Online(p: OnlineProps) {
   if (o.page === 'public' && !o.invited) return PublicPage({ o, quick: !!p.quick });
   if (o.invited) {
     return (
-      <SbPage title={wayName('room')} sub={p.typed ? `Room ${o.invited}` : `Invited to room ${o.invited}`} onBack={o.exit} class="jo sb-room"
+      <SbPage title={wayName('room')} sub={p.typed ? `Room ${o.invited}` : `Invited to room ${o.invited}`} onBack={o.exit} class={o.portrait ? 'jo sb-room fm-portrait po' : 'jo sb-room'}
         foot={<SbGo a="join-room" disabled={!onlineAvailable()} onClick={() => o.begin(o.invited!)}>Join the game</SbGo>}>
         <Offline />
+        {o.portrait && <RoomDeck />}
         <NameBox o={o} />
         <p class="sb-note">{PICK_LATER}</p>
         <ErrorLine err={o.err} />
@@ -169,14 +172,14 @@ function InRoom({ o, client, quick, onComputer }: { o: OnlineState; client: Onli
   if (client.conn === 'failed') {
     const back = () => { fx.tap(); o.leaveRoom(); o.setInvited(undefined); };
     return (
-      <SbPage title={title} sub="Couldn't join" onBack={o.exit} class="jo" foot={<SbGo onClick={back}>Back</SbGo>}>
+      <SbPage title={title} sub="Couldn't join" onBack={o.exit} class={o.portrait ? 'jo fm-portrait po' : 'jo'} foot={<SbGo onClick={back}>Back</SbGo>}>
         <section class="sb-sec"><h3 class="sb-h3">Couldn't join</h3><p class="sb-warn" role="alert">{client.error}</p></section>
       </SbPage>
     );
   }
   if (!v) {
     return (
-      <SbPage title={title} sub={quick ? 'Finding strangers' : `Room ${client.code}`} onBack={o.exit} class="jo">
+      <SbPage title={title} sub={quick ? 'Finding strangers' : `Room ${client.code}`} onBack={o.exit} class={o.portrait ? 'jo fm-portrait po' : 'jo'}>
         <div class="waiting-dots big-wait">{quick ? 'Looking for a stall' : `Connecting to room ${client.code}`}</div>
       </SbPage>
     );
@@ -259,22 +262,23 @@ function RoomPage({ o }: { o: OnlineState }) {
   const available = onlineAvailable();
   const clean = normaliseCode(o.code);
   return (
-    <SbPage title={o.dice ? DICE_ROOM : wayName('room')} sub={o.dice ? DICE_ROOM_LINE : wayLine('room')} onBack={o.exit} class={`jo sb-room${o.dice ? ' sb-dice-room' : ''}`}
+    <SbPage title={o.dice ? DICE_ROOM : wayName('room')} sub={o.portrait ? undefined : o.dice ? DICE_ROOM_LINE : wayLine('room')} onBack={o.exit} class={`jo sb-room${o.dice ? ' sb-dice-room' : ''}${o.portrait ? ' fm-portrait po' : ''}`}
       foot={(
         <>
-          <p class="sb-note">You get a link and a code to send to up to {MAX_SEATS - 1} friends, anywhere. {PICK_LATER}</p>
+          {!o.portrait && <p class="sb-note">You get a link and a code to send to up to {MAX_SEATS - 1} friends, anywhere. {PICK_LATER}</p>}
           <SbGo a="open-room" disabled={o.busy || !available} onClick={() => o.create(false)}>{o.busy ? 'Opening…' : 'Open a room'}</SbGo>
         </>
       )}>
       <Offline />
+      {o.portrait && <><p class="po-tag">2–{MAX_SEATS} players · 7 days · Most cash wins</p><RoomDeck /></>}
       <NameBox o={o} />
-      <section class="sb-sec">
+      {!o.portrait && <section class="sb-sec">
         <SbLabel>{`The table · 2 to ${MAX_SEATS} stalls`}</SbLabel>
         <TableRow count={4}>
           <SeatCard top="Host" title={o.name.trim() || 'You'} face="" look={worn()} band="y" small="You" big="Host" selected />
           {[2, 3, 4].map((n) => <OpenCard top={`Stall ${n}`} big="Open" small="Waiting for a friend" />)}
         </TableRow>
-      </section>
+      </section>}
       <section class="sb-sec">
         <SbLabel>Join with a code</SbLabel>
         <div class="sb-join">
@@ -283,9 +287,10 @@ function RoomPage({ o }: { o: OnlineState }) {
             onKeyDown={(e) => { if (e.key === 'Enter') o.joinTyped(); }} />
           <button type="button" class="sb-btn" data-a="join" disabled={clean.length !== CODE_LENGTH || !available} onClick={o.joinTyped}>Join</button>
         </div>
-        <p class="sb-note">{CODE_LENGTH} letters from a friend.</p>
+        {!o.portrait && <p class="sb-note">{CODE_LENGTH} letters from a friend.</p>}
       </section>
       <ErrorLine err={o.err} />
+      {o.portrait && <div class="po-host"><h2>Hosting the game?</h2>Open a room and share its code or link with up to {MAX_SEATS - 1} friends.</div>}
     </SbPage>
   );
 }

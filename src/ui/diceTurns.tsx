@@ -10,14 +10,15 @@ import { nth } from './game/pricingTable';
 import { shownBought, shownBoughtCount } from './tableShown';
 import { FRUIT, FRUITS, type FruitId } from '../engine/data';
 import { picksOf } from './diceBuy';
-import { PickIcon } from './dicePoster';
+import { PickIcon, printedTable } from './dicePoster';
+import { pieceImage, seatColor } from './tabletop/assets';
 import { Swatch } from './ticket';
 import './diceTurns.css';
 
 export type TurnStep = 'buy' | 'offer';
 export type SeatState = 'done' | 'now' | 'wait';
 /** `got`: the dice the stall bought today (buying) or has offered (the Offer step), all in the open. */
-export interface TurnSeat { p: number; ord: string; name: string; state: SeatState; said: string; got: { f: FruitId; green: boolean }[] }
+export interface TurnSeat { p: number; ord: string; name: string; state: SeatState; said: string; got: { f: FruitId; pos: number; green: boolean }[] }
 
 const ORD = ['1st', '2nd', '3rd'];
 const ordOf = (k: number): string => ORD[k] ?? nth(k + 1);
@@ -42,7 +43,7 @@ export function turnSeats(s: GameState, viewer: number, step: TurnStep, now: num
     const name = you ? 'You' : pl.name;
     let state: SeatState;
     let said: string;
-    let got: { f: FruitId; green: boolean }[];
+    let got: { f: FruitId; pos: number; green: boolean }[];
     if (step === 'buy') {
       state = s.phase !== 'buy' ? 'wait' : p === turn ? 'now' : at >= 0 && k < at ? 'done' : 'wait';
       const n = shownBoughtCount(p, FRUITS.reduce((a, f) => a + shownBought(p, f, (pl.boughtFruit?.[f] ?? []).reduce((x, y) => x + y, 0)), 0));
@@ -51,7 +52,7 @@ export function turnSeats(s: GameState, viewer: number, step: TurnStep, now: num
     } else {
       const placed = placedBy(s, p);
       const n = placed.length;
-      got = placed.map((x) => ({ f: x.fruit, green: x.pos >= FRUIT[x.fruit].ripe.length }));
+      got = placed.map((x) => ({ f: x.fruit, pos: x.pos, green: x.pos >= FRUIT[x.fruit].ripe.length }));
       const out = !!s.offerPassed?.[p];
       state = p === turn ? 'now' : out ? 'done' : 'wait';
       said = state === 'now' ? (you ? 'your turn' : 'offering') : out ? (once ? `done · ${n}` : `passed · ${n}`) : n ? `${n} offered` : 'to offer';
@@ -66,25 +67,35 @@ export function TurnBar({ s, viewer, step, now, shared }: { s: GameState; viewer
   const seats = turnSeats(s, viewer, step, now, shared);
   if (seats.length < 2) return null;
   const left = turnsLeft(s, step);
+  const buying = seats.findIndex((x) => x.state === 'now');
   const title = step === 'buy' ? 'Buying order' : 'Offer order';
   const how = step === 'buy' ? '1st buys first' : left ? 'last buyer offers first' : '1st offers first';
   const said = `${title}, ${how}: ${seats.map((x) => `${x.ord} ${x.name}, ${x.said}`).join('; ')}`;
   return (
     <div class={`tn-bar ${step} ${left ? 'left' : 'right'}`} data-a="turn-bar" role="status" aria-label={said}>
-      <div class="tn-hd" aria-hidden="true"><b>{title}</b><small>{how}</small><i class="tn-dir">{left ? '◀' : '▶'}</i></div>
+      <div class="tn-hd" aria-hidden="true"><b>{title}</b><small>{printedTable && step === 'buy' ? 'First to last' : how}</small><i class="tn-dir">{left ? '◀' : '▶'}</i></div>
       <ol class="tn-seats" aria-hidden="true" style={`--n:${seats.length}`}>
         {seats.map((x, i) => (
           <li class={`tn-seat ${x.state} ${x.name === 'You' ? 'me' : ''}`} data-a={`turn-${x.p}`}>
             {i > 0 && <i class="tn-arrow">{left ? '‹' : '›'}</i>}
             <span class="tn-who">
               <b class="tn-ord">{x.ord}</b>
-              <Swatch p={x.p} who={s.players[x.p].avatar} look={s.players[x.p].look} size={18} />
+              {printedTable ? <i class="tn-dot" style={{ backgroundColor: seatColor(x.p) }} /> :
+                <Swatch p={x.p} who={s.players[x.p].avatar} look={s.players[x.p].look} size={18} />}
               <b class="tn-name">{x.name}</b>
               {x.state === 'done' && <i class="tn-tick">✓</i>}
             </span>
-            {x.got.length > 0
-              ? <span class="tn-got">{x.got.map((g) => <PickIcon f={g.f} green={g.green} size={12} />)}</span>
-              : <small class="tn-say">{x.state === 'done' ? 'none' : x.said}</small>}
+            {printedTable && step === 'buy' && x.state === 'now' && x.name === 'You'
+              ? <small class="tn-say">Your turn</small>
+              : printedTable && step === 'buy' && buying >= 0 && i === buying + 1
+              ? <small class="tn-say">Next</small>
+              : printedTable && step === 'offer' && x.got.length
+              ? <small class="tn-say">{x.got.length} fruit</small>
+              : x.got.length > 0
+                ? <span class="tn-got">{x.got.map((g) => printedTable
+                  ? <img class="dp-pick" width={19} src={pieceImage(g.f, g.pos + 1)} alt="" draggable={false} />
+                  : <PickIcon f={g.f} green={g.green} size={12} />)}</span>
+                : <small class="tn-say">{x.state === 'done' ? 'None' : x.state === 'wait' && printedTable ? 'Waiting' : x.said}</small>}
           </li>
         ))}
       </ol>

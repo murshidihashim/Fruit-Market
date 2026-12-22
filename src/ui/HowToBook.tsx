@@ -14,13 +14,14 @@ import { CardPop, CardZoom } from './cardZoom';
 import { fx } from './fx';
 import { held, moveMs } from './motion';
 import { TIE_ORDER } from './rulesText';
-import { PriceTag } from './stampCard';
+import { BackArrow, PriceTag } from './stampCard';
 import { seatColour } from './table';
 import { stageLess } from './stageWords';
 import { Piece, More } from './howtoParts';
 import { Freshness, HowToPlay, WhoBuys } from './howtoRules';
 import { Customers, Favours, LorryEvent, MarketDay } from './howtoMarket';
-import { DiceGuide } from './DiceGuide';
+import { DiceGuide, GUIDE_TITLE } from './DiceGuide';
+import { usePortraitOptions } from './portrait/options';
 
 // ---------- 7 try a sale ----------
 
@@ -155,12 +156,13 @@ export function HowTo({ onDone, inTab, dice }: { onDone: () => void; inTab?: boo
     if (row && on && row.scrollTo) row.scrollTo({ left: Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2) });
   }, [i]);
   const s = PAGES[i];
+  const portrait = usePortraitOptions(dice);
   if (dice) {
     return (
-      <div class={`page howto tk-page dg-page${inTab ? ' howto-tab' : ''}`}>
-        <header class="topbar"><button class="icon-btn" onClick={onDone} aria-label="Close">✕</button><div class="day"><b>How to play</b></div><span class="muted">Fruit Market</span></header>
-        <main class="scroll pad" ref={top}>
-          <section class="slide" key="dice"><DiceGuide /></section>
+      <div class={`page howto tk-page dg-page${inTab ? ' howto-tab' : ''}${portrait ? ' fm-portrait po' : ''}`}>
+        <header class="topbar"><button class="icon-btn" onClick={onDone} aria-label="Close">{portrait ? <BackArrow /> : '✕'}</button><div class="day"><b>How to play</b></div>{!portrait && <span class="muted">Fruit Market</span>}</header>
+        <main class="scroll pad" ref={top} aria-label={GUIDE_TITLE}>
+          <section class="slide" key="dice"><DiceGuide portrait={portrait} /></section>
         </main>
         <footer class="ht-foot">
           <div class="dg-foot"><button class="btn primary" data-a="guide-done" onClick={onDone}>Done</button></div>

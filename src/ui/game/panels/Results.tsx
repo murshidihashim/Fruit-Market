@@ -14,6 +14,10 @@ import * as A from '../../anim';
 import { Face } from '../../art';
 import { shopScene } from '../../deckArt';
 import '../../diceResults.css';
+import { useTabletop } from '../../tabletop/preference';
+import { coinFace } from '../../tabletop/assets';
+import { printCard } from '../../tabletop/printIndex';
+import '../../portrait/later.css';
 import { fx, playSound } from '../../fx';
 import { PropSprite, RoofBand } from '../../icons';
 import { achievementFor, syncLooks, toggleLook, worn, wornIn, wornSounds } from '../../looks';
@@ -167,6 +171,41 @@ export function diceFinish(s: GameState, me: number): { head: string; turn: stri
   return { head, turn, best: sales.sort((a, b) => b.cash - a.cash).slice(0, 3).map((x) => `${x.name} · $${x.cash}`) };
 }
 
+function PortraitFinish({s,owner,named,headline,margin}: {
+  s: GameState; owner: number; named: boolean; headline: string; margin: string;
+}) {
+  const first = winners(s);
+  const place = places(s);
+  const cash = s.players[first[0]].cash;
+  const coins: number[] = [];
+  let left = cash;
+  for (const value of [50,10,5,1]) {
+    while (left >= value && coins.length < 12) { coins.push(value); left -= value; }
+  }
+  const label = (i:number) => !named && i === owner ? 'You' : s.players[i].name;
+  const lead = first.length === 2 ? first.map(label).join(' and ') + ' win' : headline;
+  return <div class="pt-finish" data-a="dice-top">
+    <b>Day {s.day} / Final cash</b>
+    <div class="pt-champs">
+      {first.map((i,j) => {
+        const print = printCard('shopkeeper',s.players[i].avatar);
+        return print ? <img class="pt-print" src={print} alt={label(i)}
+          style={{width: first.length > 2 ? 95/first.length + '%' : first.length === 1 ? '49%' : '45%', rotate: first.length === 1 ? '-4deg' : j % 2 ? '9deg' : '-9deg'}} />
+          : <Face who={s.players[i].avatar} size={90} />;
+      })}
+    </div>
+    <div class="pt-medals" aria-hidden="true">{coins.map(n => <img src={coinFace(n)} alt="" />)}</div>
+    <div class="pt-wins">
+      <div aria-hidden="true">{Array.from({length:13}, () => <i />)}</div>
+      <h2>{lead}!</h2>
+      <strong>${cash}{first.length > 1 && ' each'}</strong>
+      <p>{first.length > 1 ? 'Tied for the most cash.' : margin}</p>
+      <ol aria-label="Remaining places">{ranking(s).filter(i => !first.includes(i)).map(i =>
+        <li>{place[i]}. {label(i)} · ${s.players[i].cash}</li>)}</ol>
+    </div>
+  </div>;
+}
+
 /**
  * PLAN-186 (the owner's UX mockups, frame 24): the top of a Dice game's results for the stall on this phone. A dark
  * band ("Market closed / Day 7"), the winner's shop, the headline and your stall, every stall's place and cash, then
@@ -176,7 +215,6 @@ export function diceFinish(s: GameState, me: number): { head: string; turn: stri
 function DiceTop({ s, owner, headline }: { s: GameState; owner: number; headline: string }) {
   const order = ranking(s);
   const place = places(s);
-  const f = diceFinish(s, owner);
   const art = shopScene(s.players[order[0]]?.avatar ?? '');
   const word = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][s.config.days] ?? String(s.config.days);
   return (
@@ -195,13 +233,7 @@ function DiceTop({ s, owner, headline }: { s: GameState; owner: number; headline
           </li>
         ))}
       </ol>
-      {f && (
-        <>
-          <div class="dr-band dark">When the lead changed</div>
-          <div class="sl-hint good">{f.turn}</div>
-          {f.best.map((b) => { const [n, v] = b.split(' · '); return <div class="sl-pb-r"><span>{n}</span><b>{v}</b></div>; })}
-        </>
-      )}
+      <LeadRecap s={s} owner={owner} />
     </div>
   );
 }
@@ -594,6 +626,16 @@ export function resultsHead(s: GameState, owner: number, named: boolean, words: 
 
 /** The foot of the results: the line over the main button (`rematchNote`: online, the room's own line), the main button,
  *  Share, a cleared League stage's Retry, Home, the reaction button, and what Share did. */
+function LeadRecap({s,owner}: {s:GameState;owner:number}) {
+  const f = diceFinish(s,owner);
+  if (!f) return null;
+  return <>
+    <div class="dr-band dark">When the lead changed</div>
+    <div class="sl-hint good">{f.turn}</div>
+    {f.best.map((b) => { const [n, v] = b.split(' · '); return <div class="sl-pb-r"><span>{n}</span><b>{v}</b></div>; })}
+  </>;
+}
+
 function ResultsActs({ note, rematchNote, main, sent, onRematch, onShare, retry, onExit, react, said }: {
   note: string; rematchNote: boolean; main: string; sent?: boolean; onRematch: () => void; onShare: () => void;
   retry: { label: string; go: () => void } | null; onExit: (() => void) | null; react?: ComponentChildren; said: string | null;
@@ -640,6 +682,8 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const order = ranking(s);
   // REP-140 B-14: Pass & Play names the players in the count (headline, margin, places, the deciding moment, share).
   const named = namedResults(s, online);
+  const desktop = useTabletop();
+  const portrait = diceOn(s.config) && !starsOn(s.config) && !desktop && import.meta.env.MODE !== 'single';
   const words = finishWords(s, owner, named);
   const { headline, margin, champSeat } = resultsHead(s, owner, named, words);
   const recap = gameRecap(s, owner);
@@ -660,9 +704,10 @@ export function Results({ s, viewer, onExit, onRematch, onRetry, rematchNote, re
   const { main, what, retry } = resultsButtons(s, !!online, cleared);
   const myLook = lookOfSeat(owner);
   return (
-    <section class={`sbk sbk-res results jp-res ${diceOn(s.config) && !named ? 'dice-res' : ''}`} onClick={hurry}>
+    <section class={`sbk sbk-res results jp-res ${portrait ? 'fm-portrait dice-res' : diceOn(s.config) && !named ? 'dice-res' : ''}`} onClick={hurry}>
       <div class="sbk-in" style="flex: 1 0 auto">
-        {diceOn(s.config) && !named && <DiceTop s={s} owner={owner} headline={headline} />}
+        {portrait ? <PortraitFinish s={s} owner={owner} named={named} headline={headline} margin={margin} /> : diceOn(s.config) && !named && <DiceTop s={s} owner={owner} headline={headline} />}
+        {portrait && !named && <LeadRecap s={s} owner={owner} />}
         <div class={`sbk-win jp-head ${headline.length > 22 ? 'long' : ''}`}>
           <small>Market closed · Day {s.config.days} of {s.config.days}{mode}</small>
           <h2>{headline}</h2>

@@ -13,7 +13,7 @@
 import { useState } from 'preact/hooks';
 import { FRUIT, ORDER_CARDS, acceptsStage, deliveryPos, stageAt, type FruitId } from '../engine/data';
 import {
-  buyCost, buyLimit, count, diceFavourGain, heldOrder, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderDueToday, orderStake, shelfPos, vpOf,
+  buyCost, buyLimit, count, diceFavourGain, heldOrder, isDraftNight, isMarketDay, lorryLoadOf, orderDueDay, orderDueToday, orderStake, shelfPos, shelfSize, vpOf,
   type GameState, type OrderResult, type Player, type Standing,
 } from '../engine/game';
 import { customerArt, customerFocus, focusCss } from './deckArt';
@@ -25,7 +25,12 @@ import { RewardFoot } from './diceSell';
 import { shownAvatar } from './looks';
 import { tonightNote } from './rackWords';
 import { Swatch } from './ticket';
+import { printCard } from './tabletop/printIndex';
+import { fruits, pieceImage } from './tabletop/assets';
 import './diceOrder.css';
+import './portrait/later.css';
+
+const portrait = import.meta.env.MODE !== 'single';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
@@ -55,7 +60,11 @@ export function OrderPoster({ name, fruit, qty, price, vp, fav, held = 0, onTap,
   name: string; fruit: FruitId; qty: number; price: string; vp: number; fav?: number; held?: number; onTap?: () => void; state?: string; label: string; anchor?: string; id?: number;
 }) {
   const src = customerArt(name);
-  const inner = (
+  const face = portrait && printCard('order', name);
+  const inner = face ? <>
+    <img class="pt-order-face" src={face} alt={name} />
+    <span class="pt-order-caption"><i class="do-tag">Order</i> {qty}×{price} · 2+</span>
+  </> : (
     <>
       <span class="dp-name"><span>{name}</span></span>
       <span class="dp-art">
@@ -75,7 +84,7 @@ export function OrderPoster({ name, fruit, qty, price, vp, fav, held = 0, onTap,
       <span class="dp-ft"><b title="Takes Fresh or Okay dice">2+</b><i class="dp-stars">{fav === undefined ? <VpStars n={vp} /> : <FavourGains n={fav} />}</i></span>
     </>
   );
-  const cls = `dp-card do-card ${state}`;
+  const cls = `dp-card do-card ${face ? 'pt-order-card' : ''} ${state}`;
   if (onTap) return <button type="button" class={cls} data-a={anchor} data-c={id} aria-label={label} onClick={(e) => { e.stopPropagation(); onTap(); }}>{inner}</button>;
   return <div class={cls} data-a={anchor} data-c={id} role="img" aria-label={label}>{inner}</div>;
 }
@@ -234,6 +243,74 @@ export function DiceBid({ s, p, ordering, shown, shared, onBid }: {
   // While the bids lie face down or are turned over every stall is listed; while this stall decides, the others.
   const list = shown ? s.order.filter((i) => !!s.players[i]) : s.players.map((_, i) => i).filter((i) => i !== p);
   const bid = Math.max(1, Math.min(o.ceiling, v));
+  if (portrait) {
+    const due = orderDueToday(s);
+    const pl = s.players[p];
+    const yourTurn = ordering && !shown && !short;
+    const gain = rewardWords(s, o.vp ?? 0, true);
+    const qty = due ? readyFruit(s, p, due) : 0;
+    const showRack = !!pl && pl.kind === 'human' && (!shared || yourTurn);
+    const slots = showRack ? shelfSize(pl, s.config) : 0;
+    const stock = showRack ? fruits.flatMap(f => pl.stock[f].flatMap((n, pos) => Array.from({ length:n }, () => ({f, pos})))) : [];
+    return <div class={`sl do-bid pt-bidding ${shown ? 'shown' : ''}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>
+      <div class="do-main">
+        {due && due.holder !== null && due.price !== null &&
+          <section class="pt-order due">
+            <b>Due today · Day {s.day}</b>
+            <img class="pt-print" src={printCard('order',orderName(due))} alt="" />
+            <div>
+              <h3>{orderName(due)}</h3>
+              <b>{due.qty} {FRUIT[due.fruit].plural.toLowerCase()} at ${due.price} each</b>
+              <span>Fresh or Okay · ${due.staked ?? due.stake} held</span>
+              <strong>{nameOf(s,due.holder,p,shared)} · ${due.price * due.qty} plus stake back for all {due.qty}.</strong>
+            </div>
+          </section>}
+        <section class="pt-order">
+          <b>{open && o.holder === p && !shared ? 'Your order' : 'New order'} · Due Day {o.due}</b>
+          <img class="pt-print" src={printCard('order',orderName(o))} alt="" />
+          <div>
+            <h3>{orderName(o)}</h3>
+            <b>{orderDice(o.fruit, o.qty)} · Up to ${o.ceiling} a die</b>
+            <span data-a="order-stake">Fresh or Okay · ${stake} stake</span>
+            {yourTurn && <div class="pt-bid-steps" role="group" aria-label="Your secret bid per fruit">
+              <button type="button" data-a="ob-less" aria-label="Bid $1 less" disabled={bid <= 1} onClick={e => {e.stopPropagation(); setV(bid - 1);}}>−</button>
+              <b data-a="ob-price" aria-live="polite">${bid} each</b>
+              <button type="button" data-a="ob-more" aria-label="Bid $1 more" disabled={bid >= o.ceiling} onClick={e => {e.stopPropagation(); setV(bid + 1);}}>+</button>
+            </div>}
+            {open && <strong role="status">{bidResultWords(s,p,shared,o)} {stakeMissWords(s,p,shared,o)}</strong>}
+          </div>
+          <footer>
+            <b>{open ? 'Bids revealed' : 'Who is bidding'}</b>
+            {list.map(i => {
+              const value = o.bids[i];
+              return <span key={i} data-a={`ob-p${i}`}>{nameOf(s,i,p,shared)} {open ? (typeof value === 'number' ? '$' + value + (o.holder === i ? ' wins' : '') : stakeMissed(s,i,o) ? 'no stake' : 'passed') : STATE_WORD[bidState(value)]}</span>;
+            })}
+          </footer>
+        </section>
+        {yourTurn && <div class="pt-bid-info">
+          <b>Lowest bid wins.</b> After the stake you’d have ${pl.cash - stake} left.
+          <div>All {o.qty} delivered · ${o.qty * bid} + stake back{gain === 'nothing more' ? '' : ' + ' + gain}</div>
+          <div>{o.qty - 1} delivered · ${(o.qty - 1) * bid} and lose stake</div>
+          <div>Secret until all stalls respond · No upgrade bonuses</div>
+          {warn && <strong role="note">{warn}</strong>}
+        </div>}
+      </div>
+      <div class="sl-dock do-dock">
+        {showRack && <>
+          <div class="pt-order-inventory"><b>Your rack · {stock.length} / {slots}</b>
+            {due?.holder === p && <strong>{qty} of {due.qty} {FRUIT[due.fruit].plural.toLowerCase()} ready</strong>}</div>
+          <div class="pt-bid-rack" style={{gridTemplateColumns:`repeat(${slots}, minmax(0, 1fr))`}}>
+            {Array.from({length:slots}, (_,i) => stock[i] ? <img src={pieceImage(stock[i].f,stock[i].pos+1)} alt={FRUIT[stock[i].f].name + ' ' + (stock[i].pos+1)} /> : <i />)}
+          </div>
+        </>}
+        {shown || !ordering ? <div class="sl-wait" role="status">{open ? 'Bids revealed' : 'Waiting for the other stalls'}</div>
+          : <>{short && <p class="do-short">{short}</p>}<div class="do-btns">
+            <button type="button" class="sl-btn" data-a="ob-pass" onClick={e => {e.stopPropagation(); onBid(null);}}>Pass</button>
+            {!short && <button type="button" class="sl-btn primary" data-a="ob-bid" onClick={e => {e.stopPropagation(); onBid(bid);}}>Bid ${bid} per {FRUIT[o.fruit].name.toLowerCase()}</button>}
+          </div></>}
+      </div>
+    </div>;
+  }
   return (
     <div class={`sl do-bid ${shown ? 'shown' : ''} n${s.players.length}`} data-a="order-panel" data-stage={shown ? shown.stage : 'bid'}>
       <div class={`do-main ${ordering && !shown && !short ? 'paged' : ''}`}>
@@ -353,8 +430,24 @@ export function heldWords(s: GameState, viewer: number, shared: boolean): string
   return `${mine ? 'You hold' : `${who} holds`} ${orderName(o)}'s order: ${orderDice(o.fruit, o.qty)} at $${o.price} a die, due ${dueWord(s, o.due)}. The $${o.staked ?? 0} stake is held until then.`;
 }
 
+function readyFruit(s: GameState, p: number, order: Standing) {
+  return s.players[p].stock[order.fruit].reduce((total, n, pos) =>
+    total + (acceptsStage('everyday',stageAt(order.fruit,pos)) ? n : 0), 0);
+}
+
 /** The held order in one line under the step bar: what, when, who and at what price. */
 export function HeldStrip({ s, viewer, shared }: { s: GameState; viewer: number; shared: boolean }) {
+  const due = orderDueToday(s);
+  const notice = portrait && s.phase === 'buy' ? due ?? heldOrder(s) : null;
+  if (notice && notice.holder !== null) {
+    const mine = !shared && notice.holder === viewer;
+    return <div class="do-held pt-order-strip" role="note" data-a="order-held">
+      <img class="pt-print" src={printCard('order',orderName(notice))} alt="" />
+      <span><b>{orderName(notice)} · {mine && due ? Math.min(readyFruit(s,viewer,notice),notice.qty) + ' of ' : ''}{notice.qty} {FRUIT[notice.fruit].plural.toLowerCase()}</b>
+        <small>{mine ? 'You hold' : nameOf(s,notice.holder,viewer,shared) + ' holds'} · ${notice.price} a die · ${notice.staked ?? 0} held</small></span>
+      <strong>{due ? 'Due today' : 'Day ' + notice.due}</strong>
+    </div>;
+  }
   const o = heldOrder(s);
   const said = heldWords(s, viewer, shared);
   if (!o || o.holder === null || !said || s.phase === 'over') return null;
@@ -437,7 +530,7 @@ export function OrderLine({ s, viewer, shared }: { s: GameState; viewer: number;
   const full = r.short === 0;
   return (
     <div class={`do-line ${seat(r.holder)} ${full ? 'full' : 'lost'}`} role="note" data-a="order-line" aria-label={`Standing order. ${orderSettleWords(s, r, viewer, shared)}`}>
-      <b class="do-held-k" aria-hidden="true">Order</b>
+      {portrait ? <img class="pt-print pt-delivered" src={printCard('order',r.name)} alt={r.name} /> : <b class="do-held-k" aria-hidden="true">Order</b>}
       <Av s={s} p={r.holder} viewer={viewer} size={18} />
       <span aria-hidden="true">{orderSettleWords(s, r, viewer, shared)}</span>
     </div>
@@ -476,7 +569,7 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
     <>
       {head}
       <span class="sl-slots" aria-hidden="true">
-        {slots.map((d, k) => <span class={`sl-slot ${d ? 'full' : k === dice.length ? 'next' : ''}`}>{d && <Gem f={d.fruit} pos={d.pos} size={34} />}</span>)}
+        {slots.map((d, k) => <span class={`sl-slot ${d ? 'full' : k === dice.length ? 'next' : ''}`}>{d && (portrait ? <img src={pieceImage(d.fruit,d.pos+1)} alt="" /> : <Gem f={d.fruit} pos={d.pos} size={34} />)}</span>)}
       </span>
     </>
   );

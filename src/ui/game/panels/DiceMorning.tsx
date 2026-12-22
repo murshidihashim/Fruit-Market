@@ -9,13 +9,39 @@
 // cards are down), the night, Priority, the last days, a Market Day, a price limit, what the lorry really brought.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { lorryLoadOf, type GameState } from '../../../engine/game';
-import type { FarmerCard, FruitId, Stalls } from '../../../engine/data';
+import { deliveryPos, FRUIT, type FarmerCard, type FruitId, type Stalls } from '../../../engine/data';
 import type { NightJuice } from '../../../engine/story';
-import { todaysLorry } from '../../boardModel';
-import { CalmCard, DeckBack, DiceLorryCard, Gazette, lorryNo } from '../../cards';
+import { todaysLoad, todaysLorry } from '../../boardModel';
+import { CalmCard, DeckBack, DiceLorryCard, eventCardText, Gazette, lorryNo } from '../../cards';
 import { BEAT, isReduced } from '../../motion';
 import { MorningCard } from './MorningCard';
+import { fruits, pieceImage, fruitIcon } from '../../tabletop/assets';
+import { printCard } from '../../tabletop/printIndex';
 import '../../diceMorning.css';
+import '../../portrait/later.css';
+
+const compact = import.meta.env.MODE !== 'single';
+
+function MorningSummary({s, viewer, shared}: Pick<Props, 's' | 'viewer' | 'shared'>) {
+  const {event, lorry, stalls} = dealOf(s);
+  const load = todaysLoad(s);
+  const summary = event ? eventCardText(event) : noEventWords(s) + '.';
+  return <section class="pt-deal">
+    <h3>{event?.title ?? 'Calm Day'}</h3>
+    <p>{summary}</p>
+    {!event?.noDelivery && <>
+      <b>{lorry?.name ?? 'Today’s delivery'} · {stalls} stalls</b>
+      <div class="pt-deal-load">
+        {fruits.map(f => {
+          const digit = lorry ? (s.deliveryUnripe === f && load[f] > (s.deliveryRipe?.[f] ?? 0)
+            ? s.market[f].length : deliveryPos(lorry, f) + 1) : null;
+          return <span key={f}><img alt={FRUIT[f].name} src={digit ? pieceImage(f, digit) : fruitIcon(f)} />× {load[f]}</span>;
+        })}
+      </div>
+    </>}
+    <p><strong>Buying order</strong> · {s.order.map(i => !shared && i === viewer ? 'You' : s.players[i].name).join(' → ')}</p>
+  </section>;
+}
 
 /** Where the cards go at Start buying (and where a replay is asked for): the event button in the top bar. */
 export const DEAL_BADGE = '.tk-top .tk-event';
@@ -173,7 +199,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
     if (stage !== 'leave' || !el) return;
     const ms = BEAT.deal.leave;
     const anims: Animation[] = [];
-    const badge = document.querySelector(DEAL_BADGE)?.getBoundingClientRect();
+    const badge = (document.querySelector('.game.fm-portrait .tk-event') ?? document.querySelector(DEAL_BADGE))?.getBoundingClientRect();
     el.querySelectorAll('.dm-tc').forEach((card) => {
       const a = card.getBoundingClientRect();
       if (!badge || !a.width) { anims.push(card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'both' })); return; }
@@ -222,23 +248,36 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
         </div>
       </div>
       <div class="dm-mid">
+        {compact && <header class="pt-deal-title"><b>Day {s.day} / {replay ? 'The deal' : 'Morning'}</b>
+          <h2>{replay ? 'Today’s market' : 'The market opens'}</h2>
+          <div><span>Today’s event</span><span>Today’s lorry</span></div></header>}
         <div class="dm-row">
           <div class="dm-tc" data-d="event">
             {m.events ? (
               <>
                 {dealing && <div class="dm-back" aria-hidden="true"><DeckBack deck="event" /></div>}
                 {/* PLAN-164 (the owner): a morning with no event (Day 1) draws the printed Calm Day card */}
-                <div class="dm-face">{m.event ? <Gazette event={m.event} eager /> : <CalmCard text={`${noEventWords(s)}. Nothing changes today.`} eager />}</div>
+                <div class="dm-face">{compact && printCard('event', m.event?.id ?? 'calm')
+                  ? <img class="pt-print" src={printCard('event', m.event?.id ?? 'calm')} alt={m.event?.title ?? 'Calm Day'} />
+                  : m.event ? <Gazette event={m.event} eager /> : <CalmCard text={`${noEventWords(s)}. Nothing changes today.`} eager />}</div>
               </>
             ) : <div class="dm-none"><b>No events</b><span>{noEventWords(s)}</span></div>}
           </div>
           <div class="dm-tc" data-d={m.lorry ? 'lorry' : 'none'}>
-            {m.lorry
+            {compact && m.lorry && printCard('lorry', m.lorry.name)
+              ? <div class="dm-face pt-deal-load-face">
+                  <img class="pt-print" src={printCard('lorry', m.lorry.name)} alt={m.lorry.name} />
+                  {hl && <i style={{ top: ((185 + 56.6 * (m.stalls - 2)) / 6.16) + '%' }} />}
+                </div>
+              : compact && !m.lorry && !s.event?.noDelivery
+              ? <div class="dm-face"><img class="pt-print" src={printCard('back', 'lorry')} alt="Today’s delivery" /></div>
+              : m.lorry
               ? <div class="dm-face"><DiceLorryCard card={m.lorry} stalls={hl ? m.stalls : undefined} count={lorryCount(s, m.lorry)} no={lorryNo(m.lorry)} /></div>
               : <div class="dm-none"><b>No lorry today</b><span>Lorry Breakdown</span></div>}
           </div>
         </div>
         <div class="dm-notes-at">
+          {compact && <MorningSummary s={s} viewer={viewer} shared={shared} />}
           <MorningCard s={s} viewer={viewer} lost={lost} juice={juice} table={!replay} shared={shared} notes shown={stage !== 'deal'} />
         </div>
         {replay && <p class="dm-hint">Tap anywhere to go back</p>}

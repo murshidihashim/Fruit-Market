@@ -404,6 +404,7 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-186 | The Dice Market's screens rebuilt to the owner's UX mockups (Fruit_Market_UX.pdf): top bar, buying, offer, price, rush, evening, bid, order due and results | Approved (owner, 2026-12-19) | Implemented | 1.64.0 |
 | PLAN-187 | Desktop Tabletop for Dice Market | Approved (owner, 2026-12-22) | Released | 1.64.0 |
 | PLAN-188 | Follow fruit from the wholesale market through the Rush | Approved (owner, 2026-12-22) | Released | 1.64.1 |
+| PLAN-189 | Portrait Compact with the printed Tabletop pieces | Approved (owner, 2026-12-22) | Implemented | 1.65.0 |
 
 ## Decision details
 

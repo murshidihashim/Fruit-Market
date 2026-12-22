@@ -29,6 +29,8 @@ import { NAME_MAX } from '../net/protocol';
 import { useTableEntry } from './tabletop/entryLoader';
 import { useTabletop } from './tabletop/preference';
 import './setup.css';
+import { InspectSample, keeperSample } from './portrait/Entry';
+import { printCard } from './tabletop/printIndex';
 
 const N = RIVALS.length;
 const keeperName = (avatar: string) => RIVALS.find((r) => r.avatar === avatar)?.name ?? 'Shopkeeper';
@@ -133,8 +135,9 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
     if (dx < -40) go(1); else if (dx > 40) go(-1);
   };
   const shown = RIVALS[at];
+  const printed = dice && import.meta.env.MODE !== 'single';
   return (
-    <section class={cx('sb-deckbox', tag && 'tagged')}>
+    <section class={cx('sb-deckbox', tag && 'tagged', printed && 'ep-deck')}>
       {tag && <b class="sb-tag" data-a="deck-tag">{tag}</b>}
       <div class="sb-deck" role="group" tabIndex={0} aria-roledescription="deck" aria-label={`Choose ${who} shopkeeper`}
         onKeyDown={(e) => {
@@ -153,8 +156,12 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
           const near = Math.abs(o) <= 1;
           return (
             <div class={cx('sb-dcard', o === 0 && 'on', !near && 'far')} aria-hidden={o !== 0}
-              style={{ transform: `translateX(calc(${o * 100}% + ${o * 10}px + ${dx}px)) scale(${o === 0 ? 1 : 0.86})`, zIndex: 10 - Math.abs(o), transition: drag ? 'none' : undefined }}>
-              <StallSign avatar={r.avatar} selected={chosen === undefined ? o === 0 && !taken[r.avatar] : r.avatar === chosen} takenBy={taken[r.avatar]} eager={near} perkText={perkText} printed={dice} />
+              style={{ transform: `translateX(calc(${o * 100}% + ${o * 10}px + ${dx}px)) scale(${o === 0 ? 1 : 0.86})${printed ? ' rotate(' + o * 6 + 'deg)' : ''}`, zIndex: 10 - Math.abs(o), transition: drag ? 'none' : undefined }}>
+              {printed ? <>
+                {near && <img src={printCard('shopkeeper', r.avatar)} alt={r.name} draggable={false} />}
+                {near && taken[r.avatar] && <b class="ep-taken" data-side={o}>{o ? 'Taken' : 'Taken by ' + taken[r.avatar]}</b>}
+                {near && chosen === r.avatar && !taken[r.avatar] && <b class="ep-taken" data-side={o}>{o ? 'Yours' : 'Your choice'}</b>}
+              </> : <StallSign avatar={r.avatar} selected={chosen === undefined ? o === 0 && !taken[r.avatar] : r.avatar === chosen} takenBy={taken[r.avatar]} eager={near} perkText={perkText} printed={dice} />}
             </div>
           );
         })}
@@ -182,7 +189,7 @@ export function Deck({ value, taken = {}, chosen, fixed, onPick, name, onName, n
           {!fixed && <button type="button" class="sb-arrow" aria-label="Next shopkeeper" onClick={() => go(1)}>›</button>}
         </div>
       )}
-      {zoom && (
+      {zoom && (printed ? <InspectSample card={keeperSample(shown.name, shown.avatar)} close={() => setZoom(false)} back="Back to setup" /> :
         <CardPop title={shown.name} wide onClose={() => setZoom(false)}>
           <StallSign avatar={shown.avatar} takenBy={taken[shown.avatar]} eager perkText={perkText} printed={dice} />
         </CardPop>
@@ -337,6 +344,7 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
   const phone = mode === 'phone';
   const tabletop = useTabletop() && edition === 'dice';
   const entry = useTableEntry(tabletop);
+  const portrait = !tabletop && edition === 'dice' && import.meta.env.MODE !== 'single';
   const [name, setName] = useState(() => fitName(loadName()));
   const [myChar, setMyChar] = useState<string>(myAvatar);
   const [seats, setSeats] = useState<Seat[]>(() => phone
@@ -380,7 +388,7 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
     onName: (v: string) => editing === null ? setName(v) : setSeat(editing, { name: v }),
   };
   const table = (
-    <LocalTable phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive}
+    <LocalTable portrait={portrait} phone={phone} seats={seats} keepers={keepers} editing={editing} seatName={seatName} setSeats={setSeats} setSeat={setSeat} setActive={setActive}
       mine={{ avatar: myChar, name: myName() }} />
   );
   if (tabletop) return entry
@@ -389,14 +397,17 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
 
   return (
     // PLAN-161 (owner): no "On this phone" under Computer; no table label; your stall leads the table row
-    <SbPage title={wayName(mode)} sub={phone ? wayLine(mode) : undefined} onBack={onBack} class={`sb-local sb-${mode}`}
-      foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game{rules === 'dice' && <small class="sb-go-sub">{`${seats.length} stalls · ${days} days · most cash wins`}</small>}</SbGo>}>
+    <SbPage title={portrait && !phone ? 'Play vs computers' : wayName(mode)} sub={phone && !portrait ? wayLine(mode) : undefined}
+      onBack={onBack} class={cx('sb-local', 'sb-' + mode, portrait && 'fm-portrait ep-setup')}
+      foot={<SbGo a="start" onClick={() => { fx.card(); begin(); }}>Start game{portrait ? <span aria-hidden="true">▸</span> : rules === 'dice' && <small class="sb-go-sub">{`${seats.length} stalls · ${days} days · most cash wins`}</small>}</SbGo>}>
       <Deck {...deck} who={editing === null ? 'your' : `${seatName(editing)}'s`} dice={rules === 'dice'}
         tag="Select a shopkeeper" />
       <section class="sb-sec" aria-label={`The table, ${stallsWord(seats.length + 1)}`}>
-        {editing !== null && <SbLabel right={<button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button>}>{`Stall ${editing + 2}`}</SbLabel>}
+        {portrait && <SbLabel>{stallsWord(seats.length + 1)} / {phone ? 'Edit player ' + ((editing ?? -1) + 2) : 'Tap a level to change it'}</SbLabel>}
+        {!portrait && editing !== null && <SbLabel right={<button type="button" class="sb-link" onClick={() => { fx.tap(); setActive(null); }}>Back to you</button>}>{`Stall ${editing + 2}`}</SbLabel>}
         {table}
-        {phone && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
+        {portrait && <p class="ep-length">{DICE_DAYS} days · Most cash wins</p>}
+        {phone && !portrait && <p class="sb-note">{people ? 'Tap a person to set their name and shopkeeper.' : 'Add a person to pass the phone round.'}</p>}
       </section>
       {!edition && <section class="sb-sec sb-rules">
         <SbLabel>Rules</SbLabel>
@@ -410,8 +421,8 @@ export function LocalSetup({ mode, days: days0 = 10, edition, onBack, onStart }:
 
 /** The other stalls at a local table: a computer (tap for another level) or a person (tap to choose their name and
  *  shopkeeper), each with a remove button, then the open stall to add one at. */
-function LocalTable({ phone, seats, keepers, editing, seatName, setSeats, setSeat, setActive, mine }: {
-  phone: boolean; seats: Seat[]; keepers: string[]; editing: number | null; seatName: (i: number) => string; mine: { avatar: string; name: string };
+function LocalTable({ portrait, phone, seats, keepers, editing, seatName, setSeats, setSeat, setActive, mine }: {
+  portrait: boolean; phone: boolean; seats: Seat[]; keepers: string[]; editing: number | null; seatName: (i: number) => string; mine: { avatar: string; name: string };
   setSeats: Dispatch<StateUpdater<Seat[]>>; setSeat: (i: number, patch: Partial<Seat>) => void; setActive: Dispatch<StateUpdater<number | null>>;
 }) {
   const renumber = (ss: Seat[]) => ss.map((x, k) => (x.kind === 'human' && (!x.name || /^Player \d+$/.test(x.name)) ? { ...x, name: `Player ${k + 2}` } : x));
@@ -428,9 +439,9 @@ function LocalTable({ phone, seats, keepers, editing, seatName, setSeats, setSea
   const open = seats.length < MAX_RIVALS;
   const stall = seats.length + 2;
   return (
-    <TableRow count={seats.length + 1 + (open ? 1 : 0)}>
+    <TableRow count={seats.length + 1 + (open && !portrait ? 1 : 0)}>
       {/* PLAN-161: your own stall first, Stall 1, in the yellow of the big card's tag */}
-      <SeatCard top="Stall 1" title={keeperName(mine.avatar)} avatar={mine.avatar} band="y" small="You" big={mine.name} class="mine" selected={editing === null}
+      <SeatCard top="Stall 1" title={portrait ? (phone ? mine.name : 'You') : keeperName(mine.avatar)} avatar={mine.avatar} band="y" small="You" big={portrait ? keeperName(mine.avatar) : mine.name} class="mine" selected={editing === null}
         label={`Stall 1: you, ${mine.name}, ${keeperName(mine.avatar)}${phone ? '. Choose your name and shopkeeper' : ''}`}
         onClick={phone ? () => { fx.tap(); setActive(null); } : undefined} pressed={phone ? editing === null : undefined} />
       {seats.map((st, i) => (st.kind === 'ai'
@@ -438,7 +449,7 @@ function LocalTable({ phone, seats, keepers, editing, seatName, setSeats, setSea
             label={`Stall ${i + 2}: computer, ${keeperName(keepers[i])}, ${LEVEL_WORD[st.level]}. Tap for another level`}
             onClick={() => { fx.tap(); setSeat(i, { level: NEXT_LEVEL[st.level] }); }}
             onRemove={seats.length > 1 ? () => remove(i) : undefined} removeLabel={`Remove stall ${i + 2}`} />
-        : <SeatCard top={`Stall ${i + 2}`} title={keeperName(keepers[i])} avatar={keepers[i]} band="b" small="Person" big={seatName(i)} selected={editing === i} pressed={editing === i}
+        : <SeatCard top={`Stall ${i + 2}`} title={portrait ? seatName(i) : keeperName(keepers[i])} avatar={keepers[i]} band="b" small="Person" big={portrait ? keeperName(keepers[i]) : seatName(i)} selected={editing === i} pressed={editing === i}
             label={`Stall ${i + 2}: ${seatName(i)}, ${keeperName(keepers[i])}. Choose their name and shopkeeper`}
             onClick={() => { fx.tap(); setActive(editing === i ? null : i); }}
             onRemove={seats.length > 1 ? () => remove(i) : undefined} removeLabel={`Remove stall ${i + 2}`} />))}

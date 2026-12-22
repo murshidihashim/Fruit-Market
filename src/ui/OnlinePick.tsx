@@ -5,6 +5,7 @@ import { CHARACTER_AVATARS } from '../engine/data';
 import type { OnlineClient } from '../net/client';
 import type { RoomView } from '../net/protocol';
 import { fx } from './fx';
+import { usePortraitOptions } from './portrait/options';
 import { saveAvatar, storedAvatar } from './looks';
 import { wayName } from './playMenu';
 import { Deck, SbGo, SbLabel, SbPage, SeatCard, TableRow, keeperName } from './Setup';
@@ -38,8 +39,9 @@ export function Picking({ client, v, onExit }: { client: OnlineClient; v: RoomVi
   // ON-09: the back arrow here leaves the game for good, so it asks first.
   const [leaving, setLeaving] = useState(false);
   const [reacting, setReacting] = useState(false);
-  const title = v.public ? 'Public room' : wayName('room');
-  if (leaving) return <LeaveAsk title={title} code={v.code} onStay={() => setLeaving(false)} onLeave={onExit} />;
+  const portrait = usePortraitOptions(v.config.dice);
+  const title = portrait ? `Room ${v.code}` : v.public ? 'Public room' : wayName('room');
+  if (leaving) return <LeaveAsk portrait={portrait} title={title} code={v.code} onStay={() => setLeaving(false)} onLeave={onExit} />;
 
   const choose = () => {
     fx.tap();
@@ -50,14 +52,15 @@ export function Picking({ client, v, onExit }: { client: OnlineClient; v: RoomVi
   const confirm = () => { fx.card(); setErr(null); client.confirm(); };
 
   return (
-    <SbPage title={title} sub="Choose your shopkeeper" onBack={() => { fx.tap(); setLeaving(true); }} class="jo sb-pick"
+    <SbPage title={title} sub={portrait ? undefined : 'Choose your shopkeeper'} onBack={() => { fx.tap(); setLeaving(true); }} class={portrait ? 'jo sb-pick fm-portrait po' : 'jo sb-pick'}
       foot={done
         ? <p class="sb-found pick-wait">{left ? (away.length ? 'Confirmed.' : 'Confirmed. Waiting for the others.') : 'Confirmed. The game is starting.'}</p>
         : shown === mine
           ? <SbGo class="pick-confirm" onClick={confirm}>{`Confirm ${keeperName(mine)}`}</SbGo>
           : <SbGo class="pick-choose" disabled={!!takenBy} onClick={choose}>{takenBy ? `Taken by ${takenBy}` : `Choose ${keeperName(shown)}`}</SbGo>}>
       {client.conn !== 'open' && <div class="net-strip bad">Reconnecting…</div>}
-      <Deck value={shown} taken={taken} chosen={mine} fixed={done} onPick={(a) => { setErr(null); setLook(a); }} name={me?.name ?? ''} />
+      {portrait && <p class="po-tag">{done ? 'Your shopkeeper' : 'Swipe to browse the deck'}</p>}
+      <Deck dice={portrait} value={shown} taken={taken} chosen={mine} fixed={done} onPick={(a) => { setErr(null); setLook(a); }} name={me?.name ?? ''} />
       {!done && mine && shown !== mine && <p class="sb-note center-text">You have {keeperName(mine)}. You can change until you confirm.</p>}
       <section class="sb-sec">
         <SbLabel right={<ReactButton onOpen={() => setReacting(true)} />}>The table</SbLabel>
@@ -72,9 +75,9 @@ export function Picking({ client, v, onExit }: { client: OnlineClient; v: RoomVi
 }
 
 /** ON-09: leaving while shopkeepers are chosen is for good, so it is asked first. */
-function LeaveAsk({ title, code, onStay, onLeave }: { title: string; code: string; onStay: () => void; onLeave: () => void }) {
+function LeaveAsk({ title, code, onStay, onLeave, portrait }: { portrait: boolean; title: string; code: string; onStay: () => void; onLeave: () => void }) {
   return (
-    <SbPage title={title} sub={`Room ${code}`} onBack={onStay} class="jo"
+    <SbPage title={title} sub={portrait ? undefined : `Room ${code}`} onBack={onStay} class={portrait ? 'jo fm-portrait po' : 'jo'}
       foot={<><SbGo onClick={() => { fx.tap(); onStay(); }}>Stay</SbGo><button type="button" class="sb-btn" onClick={onLeave}>Leave</button></>}>
       <section class="sb-sec">
         <h3 class="sb-h3">Leave the game?</h3>

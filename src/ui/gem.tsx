@@ -8,6 +8,7 @@ import { FRUIT, stageAt, type FruitId, type Stage } from '../engine/data';
 import type { Stock } from '../engine/game';
 import { LANES } from './boardModel';
 import { C } from './palette';
+import { pieceImage } from './tabletop/assets';
 import './dice.css';
 
 /** The crystal's colour and the darker tone of its edge. */
@@ -65,6 +66,9 @@ function Etch({ f, c }: { f: FruitId; c: string }) {
 export function Gem({ f, pos, size = 24, ghost, label, stand }: { f: FruitId; pos: number; size?: number; ghost?: boolean; label?: string;
   /** On a rack: the piece stands on the bottom of its picture, whatever its shape. */
   stand?: boolean }) {
+  if (stand && !ghost && import.meta.env.MODE !== 'single' && pos >= 0 && pos < gemSides(f)) {
+    return <img class="dice-gem pt-piece" src={pieceImage(f, pos + 1)} alt={label ?? ''} width={size} height={size} draggable={false} />;
+  }
   const n = gemSides(f);
   const r = CORNER[n] ?? 11.5;
   const flat = r * Math.cos(Math.PI / n);
