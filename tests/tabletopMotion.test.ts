@@ -22,6 +22,17 @@ describe('Tabletop fruit movement', () => {
     expect(undo.to).toMatchObject({ x: tray.x, y: tray.y, size: 0 });
   });
 
+  it('finishes the last public purchase during the walk-in flip without revealing the rival rack', () => {
+    const bought: Tile = { ...rival, zone: 'bought', id: 'last', size: 25 };
+    const close = frame('buy', tray, bought);
+    const [flight] = planMoves(frame('buy', tray), close, [], 0, 1).filter(m => m.from);
+    const halfway = flight.duration / 2;
+    const [landing] = planMoves(close, frame('stall'), [flight], halfway, 1);
+    expect(pose(landing, halfway)).toEqual(pose(flight, halfway));
+    expect(pose(landing, flight.duration)).toMatchObject({ size: 0, moving: false });
+    expect(planMoves(frame('stall'), frame('stall'), [landing], flight.duration, 1)).toEqual([]);
+  });
+
   it('uses each stall as the source of its own pieces and reverses the move on undo', () => {
     const start = frame('stall', rack);
     const placed = frame('stall', rival, own);

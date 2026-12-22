@@ -286,14 +286,15 @@ function Placed({ offers, card, props, result, delivered }: {
   }).filter(o => o.dice.length);
   if (!groups.length) return null;
   const order = !!card.order;
-  const rows = groups.length;
-  const compact = rows > 2;
+  const pairs = groups.length > 2 && groups.every(o => o.dice.length === 1);
+  const rows = pairs ? Math.ceil(groups.length / 2) : groups.length;
+  const compact = !pairs && rows > 2;
   const rowHeight = Math.floor((210 - (rows - 1) * 4) / rows);
-  return <div class={`pc-offers${compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`} aria-hidden="true">
+  return <div class={`pc-offers${pairs ? ' pc-pairs' : compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`} aria-hidden="true">
     {groups.map(o => {
       const n = o.dice.length;
       const prices = fruits.filter(f => o.dice.some(d => d.fruit === f) && o.prices?.[f] !== undefined);
-      const lines = order ? Math.ceil(n / 2) : rows === 1 && n > 3 ? 2 : 1;
+      const lines = order ? Math.ceil(n / 2) : rows === 1 && n > 2 ? 2 : 1;
       const cols = Math.ceil(n / lines);
       const badge = compact ? Math.max(36, Math.min(93, 182 - cols * (rowHeight - 2))) : 0;
       const width = order ? 72 : 188 - badge;

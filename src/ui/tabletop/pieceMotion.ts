@@ -12,7 +12,7 @@ export interface Tile extends Point {
   zone: Zone;
   owner?: string;
 }
-export interface Motion { to: Tile; from?: Tile; start: number; duration: number; lift: number }
+export interface Motion { to: Tile; from?: Tile; start: number; duration: number; lift: number; hideOnArrival?: boolean }
 export const offerId = (p: number, card: number, fruit: FruitId, pos: number, copy: number) =>
   `offer-${p}-${card}-${fruit}-${pos}-${copy}`;
 
@@ -30,7 +30,7 @@ export function returnIds(pieces: Placement[]) {
 
 export function pose(m: Motion, now: number) {
   const { from, to, start, duration, lift } = m;
-  if (!from || now >= start + duration) return { ...to, hop: 0, moving: false };
+  if (!from || now >= start + duration) return { ...to, size: m.hideOnArrival ? 0 : to.size, hop: 0, moving: false };
   const t = Math.max(0, (now - start) / duration);
   const f = t * t * (3 - 2 * t);
   const arc = Math.sin(t * Math.PI);
@@ -126,8 +126,12 @@ export function planMoves(before: Frame | undefined, after: Frame, running: Moti
     }
   }
   // Receipt and cash updates may redraw the table while a piece is leaving.
+  // A buyer's final batch can still be travelling as the walk-ins turn over.
+  // Finish only the flights already visible, then clear the purchase display.
   for (const last of running) {
-    if (!last.to.size && !current.has(last.to.id) && now < last.start + last.duration) moving.push(last);
+    if (current.has(last.to.id) || now >= last.start + last.duration) continue;
+    if (!last.to.size) moving.push(last);
+    else if (last.to.zone === 'bought' && after.phase === 'stall') moving.push({ ...last, hideOnArrival: true });
   }
   return moving;
 }

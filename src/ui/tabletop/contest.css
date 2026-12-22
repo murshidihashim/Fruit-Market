@@ -175,6 +175,11 @@
   grid-template-columns:repeat(var(--cols),var(--die));
 }
 .pc-offer-dice i { width:var(--die); height:var(--die); }
+.pc-pairs { flex-flow:row wrap; justify-content:center; align-content:flex-end; }
+.pc-pairs .pc-stack { width:94px; }
+.pc-pairs .pc-owner { gap:2px; padding:0 3px; font-size:14px; }
+.pc-pairs .pc-remains { font-size:12px; }
+.pc-pairs .pc-owner:has(.pc-remains) .pc-seat-name { display:none; }
 .pc-many .pc-stack { flex-direction:row; padding:2px 3px; gap:3px; }
 .pc-many .pc-owner {
   width:var(--badge); height:auto; align-self:stretch; flex-wrap:wrap;
