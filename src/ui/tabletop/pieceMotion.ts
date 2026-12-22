@@ -98,7 +98,7 @@ export function planMoves(before: Frame | undefined, after: Frame, running: Moti
     }
     if (to.zone === 'offer' || to.zone === 'rack') {
       const source = departed.find(t => !taken.has(t) && t.owner === to.owner && matches(t, to)
-        && (to.zone === 'offer' ? t.zone === 'rack' : t.zone === 'offer' && returning(t)));
+        && (to.zone === 'offer' ? t.zone === 'rack' || (t.zone === 'offer' && after.phase === 'stall') : t.zone === 'offer' && returning(t)));
       if (source) { taken.add(source); travel(at(source), to, true); continue; }
       // Private rival stock is never needed. A public offer leaves its stall.
       const origin = to.owner && after.stalls.get(to.owner);

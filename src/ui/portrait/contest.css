@@ -177,3 +177,17 @@
 .fm-portrait .sl-sum :is(.sl-hint,.sl-sum-hd) { margin: 0; border: none; border-radius: 5px; background: transparent; color: var(--pt-ink); padding: 6px 0; }
 .fm-portrait .sl-sum .sl-sum-hd { color: var(--pt-teal); }
 .fm-portrait .pt-sell-page .sl-cards:has(.dp-row.scrolls) .dp-row { --pt-card-height: clamp(134px,100dvh - 701px,181px); }
+.fm-portrait .pt-owner {
+  all: unset; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: inherit; cursor: pointer; text-align: center;
+}
+.fm-portrait .pt-stall.one .pt-owner { flex: 1; }
+.fm-portrait .pt-own .offer-piece { min-height: 35px; }
+.fm-portrait .sl-rk-btns:has(.sl-auto) { gap: 6px; }
+.fm-portrait .sl-rk-btns:has(.sl-auto) .sl-btn { padding-inline: 4px; }
+.fm-portrait .sl-rk-btns:has(.sl-auto) .sl-back { width: 23%; }
+.fm-portrait .sl-rk-btns .sl-auto { width: 26%; background: var(--pt-paper); color: var(--pt-ink); }
+.fm-portrait .sl-rk-btns .sl-auto:disabled { opacity: .5; }
+@media (max-height: 595px) {
+  .fm-portrait .sl-stall .pt-sell-page .sl-cards .dp-row .dp-card { height: 122px; }
+}

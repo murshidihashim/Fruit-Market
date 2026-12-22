@@ -1,3 +1,4 @@
+import { diceOrderCard } from '../engine/game';
 // PLAN-149, Dice Market: Market Days and standing orders on the mode's own screens.
 //   OrderPoster   the order as a poster card (dicePoster.css), on mustard with an ORDER tag, so it is never taken for a
 //                 customer: what it wants, the price for one die (the highest bid allowed until it is won), 2+, its stars.
@@ -21,6 +22,7 @@ import type { OrderShow } from './game/dayBeats';
 import { FruitSvg } from './fruitIcons';
 import { FavourGains, Gem, VpStars } from './gem';
 import { DiceReward, hasStars, rewardWords } from './diceReward';
+import { OfferedPiece, type OfferHand } from './offerHand';
 import { RewardFoot } from './diceSell';
 import { shownAvatar } from './looks';
 import { tonightNote } from './rackWords';
@@ -542,7 +544,8 @@ export function OrderLine({ s, viewer, shared }: { s: GameState; viewer: number;
  * the other stalls, whose order it is and the dice delivered so far. Price: the same dice and "no price" (the order
  * pays the winning bid). Rush: the dice wait until the customers are settled (`stage` 'wait'), then what was paid.
  */
-export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step, lit, off, onPlace, result, stage }: {
+export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step, lit, off, onPlace, result, stage, hand }: {
+  hand?: OfferHand;
   s: GameState; viewer: number; shared: boolean; holder: number; price: number; qty: number; placed: OrderDie[];
   step: 'offer' | 'price' | 'rush'; lit?: boolean; off?: boolean; onPlace?: () => void; result?: OrderResult; stage?: 'wait' | 'now' | 'done';
 }) {
@@ -568,8 +571,14 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
   const tray = (
     <>
       {head}
-      <span class="sl-slots" aria-hidden="true">
-        {slots.map((d, k) => <span class={`sl-slot ${d ? 'full' : k === dice.length ? 'next' : ''}`}>{d && (portrait ? <img src={pieceImage(d.fruit,d.pos+1)} alt="" /> : <Gem f={d.fruit} pos={d.pos} size={34} />)}</span>)}
+      <span class="sl-slots" aria-hidden={!hand || lit}>
+        {slots.map((d, k) => {
+          const id = diceOrderCard(s)?.id;
+          const gem = d && (portrait ? <img draggable={false} src={pieceImage(d.fruit,d.pos+1)} alt="" /> : <Gem f={d.fruit} pos={d.pos} size={34} />);
+          return <span class={`sl-slot ${d ? 'full' : k === dice.length ? 'next' : ''}`} data-offer={d && id !== undefined ? [id,holder,d.fruit,d.pos].join(':') : undefined}>
+            {d && hand && !lit && id !== undefined ? <OfferedPiece hand={hand} from={id} fruit={d.fruit} pos={d.pos} copy={k}>{gem}</OfferedPiece> : gem}
+          </span>;
+        })}
       </span>
     </>
   );
@@ -583,7 +592,7 @@ export function OrderZone({ s, viewer, shared, holder, price, qty, placed, step,
       </div>
       {step === 'offer' && mine && lit && onPlace
         ? <button type="button" class="sl-tray lit" data-a="dd-tray-order" aria-label={`${orderName(orderDueToday(s) ?? { card: -1 })}: place the picked die on your order. ${dice.length} of ${qty} placed`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>
-        : <div class="sl-tray" data-a="dd-tray-order" role="img" aria-label={said}>{tray}</div>}
+        : <div class="sl-tray" data-a="dd-tray-order" role={hand ? "group" : "img"} aria-label={said}>{tray}</div>}
     </div>
   );
 }

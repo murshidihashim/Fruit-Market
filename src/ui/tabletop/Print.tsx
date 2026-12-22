@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hoo
 interface Face {
   src: string;
   label: string;
-  detail?: string;
+  detail?: ComponentChildren;
 }
 interface Focus extends Face { left: boolean; button: HTMLButtonElement }
 const Lens = createContext<{
@@ -42,8 +42,8 @@ export function Inspection({ children }: { children: ComponentChildren }) {
   </Lens.Provider>;
 }
 
-export function Print({src,label,detail,action,anchor,pinOnClick,inspect = true, ...props}: Face & {
-  class?:string; pinOnClick?:boolean; action?:()=>void; anchor?:string; inspect?:boolean;
+export function Print({src,label,detail,action,anchor,pinOnClick,inspect = true, children, ...props}: Face & {
+  children?:ComponentChildren; class?:string; pinOnClick?:boolean; action?:()=>void; anchor?:string; inspect?:boolean;
 }) {
   const lens = useContext(Lens);
   const position = (button:HTMLButtonElement) => ({
@@ -57,5 +57,6 @@ export function Print({src,label,detail,action,anchor,pinOnClick,inspect = true,
       action?.(); if (inspect && (!action || pinOnClick)) lens?.pin(position(e.currentTarget));
     }}>
     <img draggable={false} alt="" src={src} />
+    {children}
   </button>;
 }

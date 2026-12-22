@@ -94,12 +94,12 @@ export function DiceGuide({ portrait = false }: { portrait?: boolean; children?:
         `Buy up to ${R.buy} fruits from the wholesale market.`,
         `Store up to ${R.rack} fruits on your private rack.`,
         'Once everyone finishes buying, reveal the walk-ins.',
-      ]} note="Buy for today or stock up for future customers." />
+      ]} note="Green event tags mean a lower cost or a higher customer limit. Red tags mean the reverse." />
 
       <Step n={2} title="Offer" points={[
-        'Place your fruits on the customers you want to serve.',
-        'Match their requested fruits, quantities and freshness.',
-        'You may compete with other stalls for the same customer.',
+        'Drag fruit to a card, or tap a fruit and then a highlighted card.',
+        'Match the order and freshness. Auto offer fills open requests without moving your offers.',
+        'Move fruit between cards or back to the rack until you finish. Rivals can offer to the same customer.',
       ]} note={`Take turns in ${R.offerOrder === 'reverse' ? 'reverse buying order' : 'buying order'}. Each fruit can only serve one customer.`} />
 
       <Step n={3} title="Price" points={[

@@ -222,7 +222,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
 function market(s: GameState, c: GameController, t: Layout, opening: boolean) {
   const { busy, viewer } = c;
   return (
-    <Market s={s} p={viewer} lorry={t.lorryHere} mover={busy ? c.mover : null} opening={opening} night={diceOn(s.config) && (c.night || s.phase === 'evening') ? (c.night ? c.nightSlide : null) : undefined}
+    <Market s={s} p={viewer} free={c.freeFruit !== null && c.activeHuman && !c.handoffDue} lorry={t.lorryHere} mover={busy ? c.mover : null} opening={opening} night={diceOn(s.config) && (c.night || s.phase === 'evening') ? (c.night ? c.nightSlide : null) : undefined}
       note={s.phase === 'evening' && c.activeHuman && !t.eveningChoices && !c.night ? eveningNote(s, t.evP) : undefined}
       onPick={s.phase === 'buy' && c.activeHuman && !c.handoffDue && (!busy || c.ownBeat) ? c.pickMarket : undefined}
       canPick={(f, pos) => c.freeFruit !== null || !canBuy(s, c.active, f, pos)}

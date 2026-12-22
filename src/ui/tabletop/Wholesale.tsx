@@ -1,7 +1,8 @@
 // One pickup target per matching group of identical fruit. The controller owns the
 // purchase or the Free Fruit play, including any second die and any queued picks.
 import { FRUIT, STAGE_WORD, stageAt, type FruitId } from '../../engine/data';
-import { buyCost, canBuy, canPlayFavour, diceRules, dieAt } from '../../engine/game';
+import { canBuy, canPlayFavour, diceRules, dieAt } from '../../engine/game';
+import { eventTag, eventWords, wholesalePrice } from '../eventPrice';
 import { crateComps } from '../diceBuy';
 import { lorryDue } from '../table';
 import { shownMarket } from '../tableShown';
@@ -38,8 +39,9 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
             <div class="pc-bins">
               {boxes.map(({ pos, n, coming }) => {
                 const stage = stageAt(f, pos);
-                const price = free === null ? buyCost(s, viewer, f, pos) : 0;
-                const printed = costs[f][stage];
+                const quote = wholesalePrice(s, viewer, f, pos, free !== null);
+                const price = quote.price;
+                const printed = quote.beforeEvent ?? costs[f][stage];
                 const cash = s.players[viewer].cash - price;
                 const reason = !act ? null : free === null ? canBuy(s, viewer, f, pos) : canPlayFavour(s, viewer, free);
                 const enabled = act && n > 0 && !!s.market[f][pos] && !reason;
@@ -47,7 +49,7 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
                 const grade = STAGE_WORD[stage];
                 const after = cash >= 0 ? `$${cash} after` : `Short $${-cash}`;
                 const label = !n ? coming ? 'Unloading' : 'No stock' :
-                  `${digit} · ${grade}, ${n} left, ${price ? '$' + price : 'free'}, ${after}`;
+                  `${digit} · ${grade}, ${n} left, ${price ? '$' + price + eventWords(quote) : 'free'}, ${after}`;
                 const action = reason ?? (enabled ? 'Click or drag to your rack' : '');
                 return (
                   <button key={pos} type="button" data-a={`m-${f}-${pos}`} disabled={!enabled} draggable={enabled}
@@ -71,7 +73,7 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
                         </span>
                         <span class="pc-quote">
                           <span>{grade} {digit}</span>
-                          <b>{price !== printed && <del>${printed}</del>}{price ? '$' + price : 'Free'}</b>
+                          <b data-event-price={eventTag(quote, 'market')}>{price !== printed && <del>${printed}</del>}{price ? '$' + price : 'Free'}</b>
                           <small>{after}</small>
                         </span>
                       </>

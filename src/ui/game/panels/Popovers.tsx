@@ -6,6 +6,7 @@ import { canPlayFavour, diceOn, effectiveMax, handLimit } from '../../../engine/
 import { track } from '../../../net/telemetry';
 import { FavourCard, OrderCard, TradingCard } from '../../cards';
 import { diceMode } from '../../diceMode';
+import { customerPrice } from '../../eventPrice';
 import { PrintedCardHost, PrintedCustomer, printedCustomerArt } from '../../printedCards';
 import { GUEST_EVENT } from '../../deckArt';
 import { markSeen, skipTutorial, type Tip } from '../../tutorial';
@@ -106,7 +107,7 @@ export function CustomerPopView({ s, tip }: { s: GameState; tip: Customer }) {
   // PLAN-181: a Dice Market customer opens as its printed card, with today's order under it
   const guest = !!GUEST_EVENT[tip.name] || !!tip.guest;
   if (!order && diceMode() && printedCustomerArt(tip.name, guest)) {
-    return <PrintedCustomer name={tip.name} guest={guest} lines={tip.wants.map((w, i) => ({ fruit: w.fruit, qty: qty(i), price: effectiveMax(s, w, tip.generous) }))} />;
+    return <PrintedCustomer name={tip.name} guest={guest} lines={tip.wants.map((w, i) => ({ fruit: w.fruit, qty: qty(i), ...customerPrice(s, w, tip.generous) }))} />;
   }
   return (
     <div class="cd-pop-in">

@@ -32,6 +32,7 @@ import {
   rushExtras, sellSize, unitWords, type BoardOffer,
 } from '../../diceSell';
 import { fx } from '../../fx';
+import { OfferedPiece, useOfferHand, type OfferHand } from '../../offerHand';
 import { PREF_DIE } from '../../diceMode';
 import { Swatch } from '../../ticket';
 import { Gem, rackPieces } from '../../gem';
@@ -651,8 +652,8 @@ export function offerHint(s: GameState, viewer: number, myTurn: boolean, sel: { 
  * mustard); the places still empty show as far as the first row has room. `cover` (PLAN-145, hidden racks on a shared
  * phone): the rack lies covered until the person whose rack it is taps it.
  */
-function RackDock({ s, viewer, portrait, myTurn, sel, onSel, onPass, onTakeBack, armed, note, head, wide, cover, onShow, bar, only, onPlaceOnly, lit, onDisarm }: {
-  s: GameState; viewer: number; portrait?: boolean; myTurn: boolean; sel: { f: FruitId; pos: number } | null; onSel: (d: { f: FruitId; pos: number } | null) => void;
+function RackDock({ s, viewer, portrait, myTurn, hand, onPass, onTakeBack, armed, note, head, wide, cover, onShow, bar, only, onPlaceOnly, lit, onDisarm }: {
+  s: GameState; viewer: number; portrait?: boolean; myTurn: boolean; hand: OfferHand;
   onPass: () => void; onTakeBack?: () => void; armed: boolean; note: string; head: string; wide: number; cover?: boolean; onShow?: () => void;
   /** PLAN-159: the turn bar, directly above the rack. */
   bar?: ComponentChildren;
@@ -662,6 +663,8 @@ function RackDock({ s, viewer, portrait, myTurn, sel, onSel, onPass, onTakeBack,
   /** PLAN-185 (UX review 09): leaves the "offer nothing?" question without ending the turn. */
   onDisarm?: () => void;
 }) {
+  const sel = hand.selected;
+  const moving = sel?.from !== undefined;
   if (cover) {
     const name = s.players[viewer]?.name ?? 'Next stall';
     return (
@@ -698,11 +701,11 @@ function RackDock({ s, viewer, portrait, myTurn, sel, onSel, onPass, onTakeBack,
   return (
     <Dock cls={`rack shelfy ${myTurn ? 'turn' : ''}`}>
       {bar}
-      <section class="sl-shelf" aria-label={head}>
+      <section class="sl-shelf" data-offer-rack="" aria-label={head}>
         <div class="sl-shelf-hd">
           <b class="tk-label">{head} · {dice.length}/{slots}</b>
           {/* PLAN-186 (the owner's UX mockups): what the rack is doing at the right; the hint over the order says the rest */}
-          <em class="sl-rk-st">{sel && myTurn ? portrait ? FRUIT[sel.f].name + ' selected' : '1 selected' : portrait && !placed && dice.length ?
+          <em class="sl-rk-st">{sel && myTurn ? portrait ? FRUIT[sel.fruit].name + ' selected' : '1 selected' : portrait && !placed && dice.length ?
             ripe + ' ripe' + (ripe < dice.length ? ' · ' + (dice.length-ripe) + ' green' : '') : `${placed} placed`}</em>
           <small class="sl-sr" role="status">{note}</small>
         </div>
@@ -713,13 +716,14 @@ function RackDock({ s, viewer, portrait, myTurn, sel, onSel, onPass, onTakeBack,
               {dice.map((d) => {
                 const green = stageAt(d.f, d.pos) === 'unripe';
                 const takers = myTurn && !green ? legalCustomers(s, viewer, d.f, d.pos).length : 0;
-                const on = !!sel && sel.f === d.f && sel.pos === d.pos && d.k === 0;
+                const on = !!sel && !moving && sel.fruit === d.f && sel.pos === d.pos && d.k === (sel.copy ?? 0);
                 const off = !myTurn || green || takers === 0;
                 const why = green ? 'green, not ripe yet' : passed ? 'you passed' : !myTurn ? 'not your turn' : takers === 0 ? 'no customer takes it today' : `${plural(takers, 'customer')} would take it`;
                 return (
                   <button type="button" key={`${d.f}-${d.pos}-${d.k}`} class={`dice-rack-pc sl-die ${on ? 'on' : ''} ${green ? 'green' : ''} ${off ? 'off' : ''}`} data-a={`dd-die-${d.f}-${d.pos}`}
                     aria-pressed={on} aria-disabled={off} aria-label={`${dieWords(d.f, d.pos)}: ${why}`}
-                    onClick={(e) => { e.stopPropagation(); if (off) return; fx.tap(); onSel(on ? null : { f: d.f, pos: d.pos }); }}>
+                    onPointerDown={e => { if (!off) hand.begin(e, { fruit:d.f, pos:d.pos, copy:d.k }); }}
+                    onClick={(e) => { e.stopPropagation(); if (off) return; fx.tap(); hand.select(on ? null : { fruit:d.f, pos:d.pos, copy:d.k }); }}>
                     <Gem f={d.f} pos={d.pos} size={38} stand />
                   </button>
                 );
@@ -748,8 +752,10 @@ function RackDock({ s, viewer, portrait, myTurn, sel, onSel, onPass, onTakeBack,
       {/* PLAN-185 (UX review 07): with a die picked, the next move is to place it or to put it back */}
       {myTurn && once && sel && (
         <div class="sl-rk-btns">
-          <button type="button" class="sl-btn sl-back" data-a="dd-cancel" aria-label="Put the picked die back" onClick={(e) => { e.stopPropagation(); fx.tap(); onSel(null); }}>Cancel</button>
-          {only
+          <button type="button" class="sl-btn sl-back" data-a="dd-cancel" aria-label="Put the picked die back" onClick={(e) => { e.stopPropagation(); fx.tap(); hand.select(null); }}>Cancel</button>
+          {moving ? <button type="button" class="sl-btn primary" data-a="dd-return" onClick={e => { e.stopPropagation(); hand.place(null); }}>
+            Return to rack
+          </button> : only
             ? (
               <button type="button" class="sl-btn primary" data-a="dd-place-only" aria-label={`Place the picked die with ${only}`} onClick={(e) => { e.stopPropagation(); onPlaceOnly?.(); }}>
                 {only === 'your order' ? 'Place on your order' : portrait ? 'Place on ' + only : `Place with ${only}`}<small>{only === 'your order' ? 'Your order takes it' : 'Only eligible customer'}</small>
@@ -770,6 +776,8 @@ function RackDock({ s, viewer, portrait, myTurn, sel, onSel, onPass, onTakeBack,
               {portrait ? 'Take back' : 'Undo'}
             </button>
           )}
+          {once && <button type="button" class="sl-btn sl-auto" data-a="dd-auto" disabled={!hand.canAuto}
+            title="Offer remaining eligible fruit. Review before finishing." onClick={e => { e.stopPropagation(); hand.auto(); }}>Auto offer</button>}
           {once
             // PLAN-150: one turn each: the stall places every die it wants, then says it is done
             ? (
@@ -833,7 +841,6 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
   const [standings, setStandings] = useState<number | null>(null);
   const peekKey = [s.phase, s.day, viewer].join('-');
   const accounts = portrait && done && standings === s.day;
-  const [sel, setSel] = useState<{ f: FruitId; pos: number } | null>(null);
   const [armed, setArmed] = useState(false);
   // PLAN-186 (the owner's UX mockups, frame 21): on the due day the Offer step opens on your order; "Return to row"
   const [rowView, setRowView] = useState<string>('');
@@ -847,10 +854,13 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
   const [shownTo, setShownTo] = useState<number | null>(null);
   const cover = shared && human && rackHidden(s.config) && s.phase === 'stall' && shownTo !== viewer;
   const byFruit = fruitPricingOn(s.config);
-  // A die stays picked only while it can still be placed (the turn, the die and the day are the same).
+  const hand = useOfferHand(s, viewer, myTurn && !cover, c.act, () => setArmed(false));
+  const sel = hand.selected ? { f: hand.selected.fruit, pos: hand.selected.pos } : null;
+  const moving = hand.selected?.from !== undefined;
+  const { legal, place } = hand;
   const key = `${s.day}-${s.phase}-${s.placements?.length ?? 0}-${s.offerTurn ?? -1}`;
   const last = useRef(key);
-  if (last.current !== key) { last.current = key; if (sel) setSel(null); if (armed) setArmed(false); }
+  if (last.current !== key) { last.current = key; if (armed) setArmed(false); }
   // An armed Pass falls back by itself, so a later tap is never read as its confirmation.
   useEffect(() => {
     if (!armed) return;
@@ -880,7 +890,6 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
   const stageOf = (i: number): 'wait' | 'now' | 'done' => (at === null ? (portrait && !done ? 'wait' : 'done') : i < at - 1 ? 'done' : i === at - 1 ? 'now' : 'wait');
   const opened = !!rush && (at !== null || done);
   const detail = peek?.key === peekKey ? cards.find(x => x.c.id === peek.id) : undefined;
-  const legal = myTurn && sel ? legalCustomers(s, viewer, sel.f, sel.pos) : [];
 
   // ----- sizes: the zones take the height the screen leaves under the cards, the same on every step -----
   const stalls = s.players.length;
@@ -943,15 +952,9 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
     bringIn(row.current, side === 'l' ? lit[lit.length - 1] : lit[0]);
   };
 
-  const place = (id: number) => {
-    if (!sel) return;
-    fx.buy();
-    c.act({ kind: 'place', customer: id, fruit: sel.f, pos: sel.pos });
-    setSel(null);
-  };
   // PLAN-185 (UX review 08, 09): Done with dice placed ends the turn at once; offering nothing while a die could go to a
   // customer asks once (Back to my rack / Keep my dice)
-  const couldOffer = myTurn && rackPieces(freeDice(s, viewer)).some((d) => stageAt(d.f, d.pos) !== 'unripe' && legalCustomers(s, viewer, d.f, d.pos).length > 0);
+  const couldOffer = hand.canAuto;
   const pass = () => {
     if (!armed && placedBy(s, viewer).length === 0 && couldOffer) { fx.tap(); setArmed(true); return; }
     fx.card();
@@ -962,7 +965,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
   const takeBack = () => {
     fx.tap();
     setArmed(false);
-    setSel(null);
+    hand.select(null);
     c.act({ kind: 'takeBack' });
   };
   const passed = !!s.offerPassed?.[viewer];
@@ -975,7 +978,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
   // today still needs
   const greenNote = rackPieces(freeDice(s, viewer)).some((d) => stageAt(d.f, d.pos) === 'unripe') ? ' Green mangoes can\'t be sold yet.' : '';
   const orderNote = myOrder && orderCard ? orderDueWords(orderCard, orderPlaced(s, viewer).length, orderQty) : '';
-  const note = myTurn ? (sel ? (legal.length === 1 ? `${dieWords(sel.f, sel.pos)}: only ${titleOf(rowCustomers(s).find((x) => x.id === legal[0]) ?? { name: orderCard?.name ?? '' })} takes it` : `${dieWords(sel.f, sel.pos)}: tap one of ${legal.length} lit trays`)
+  const note = moving ? 'Move this piece to a highlighted card or return it to your rack.' : myTurn ? (sel ? (legal.length === 1 ? `${dieWords(sel.f, sel.pos)}: only ${titleOf(rowCustomers(s).find((x) => x.id === legal[0]) ?? { name: orderCard?.name ?? '' })} takes it` : `${dieWords(sel.f, sel.pos)}: tap one of ${legal.length} lit trays`)
       : orderLeft ? orderNote : `Pick a die from your rack${offered}.${greenNote}`)
     : passed ? (diceRules(s.config).offerTurns === 'once' ? (shared ? 'Done for today' : 'You are done for today') : shared ? 'Passed for today' : 'You have passed for today') : s.phase === 'stall' ? `Wait for your turn${offered}` : '';
 
@@ -1008,7 +1011,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
         card: <PosterCard s={s} c={cu} anchor={'dd-c' + cu.id} onTap={onPlace} state={lit ? 'legal' : ''}
           label={lit ? 'Place your fruit on ' + posterLabel(s,cu) : undefined} />,
         zone: <FruitTray s={s} card={cu} viewer={viewer} shared={shared} offers={offers} r={r} served={served} done={done}
-          showSlot={myTurn} onPlace={onPlace} inspect={() => inspect({ id:cu.id, key:peekKey })} />,
+          hand={hand.editable ? hand : undefined} showSlot={myTurn && !cover} onPlace={onPlace} inspect={() => inspect({ id:cu.id, key:peekKey })} />,
       };
     }
     if (r) {
@@ -1054,7 +1057,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
       card: <PosterCard s={s} c={cu} anchor={`dd-c${cu.id}`} onTap={ok ? () => place(cu.id) : undefined} label={ok ? `Place the die on ${posterLabel(s, cu)}` : undefined} state={ok ? 'legal' : ''} />,
       zone: (
         <div class="sl-z offer">
-          <OfferZone s={s} viewer={viewer} shared={shared} c={{ id: cu.id, title }} of={of} offers={offers} mine={human} lit={ok} off={!!sel && !ok} room={Math.max(SELL.rival, rivalRoom)} onPlace={ok ? () => place(cu.id) : undefined} />
+          <OfferZone hand={hand.editable ? hand : undefined} s={s} viewer={viewer} shared={shared} c={{ id: cu.id, title }} of={of} offers={offers} mine={human} lit={ok} off={!!sel && !ok} room={Math.max(SELL.rival, rivalRoom)} onPlace={ok ? () => place(cu.id) : undefined} />
         </div>
       ),
     };
@@ -1074,7 +1077,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
         ? <div class={`sl-z price sl-pc ${placed.length ? 'own' : ''}`} role="img" aria-label={`${said}: ${placed.length} of ${orderQty} placed, at $${o.price} each`}>{placed.length ? `Order ${placed.length}/${orderQty}` : 'No dice'}</div>
         : (
           <div class={`sl-z do-z ${s.phase === 'bid' ? 'price' : 'offer'}`}>
-            <OrderZone s={s} viewer={viewer} shared={shared} holder={o.holder} price={o.price} qty={orderQty} placed={placed} step={s.phase === 'bid' ? 'price' : 'offer'}
+            <OrderZone hand={hand.editable && o.holder === viewer ? hand : undefined} s={s} viewer={viewer} shared={shared} holder={o.holder} price={o.price} qty={orderQty} placed={placed} step={s.phase === 'bid' ? 'price' : 'offer'}
               lit={ok} off={!!sel && !ok} onPlace={ok ? () => place(orderCard.id) : undefined} />
           </div>
         ),
@@ -1105,7 +1108,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
     const placed = orderPlaced(s, viewer);
     const ok = legal.includes(orderCard.id);
     return (
-      <div class="sl-of" data-a="dd-order-focus">
+      <div class="sl-of" data-offer-target={orderCard.id} data-a="dd-order-focus">
         <div class="sl-of-row"><span>Today's customers · {customers.length}</span>
           <button type="button" class="de-all" data-a="dd-row" onClick={(e) => { e.stopPropagation(); fx.tap(); setRowView(focusKey); }}>Return to row ›</button></div>
         {portrait && <img class="pt-order-print" src={printCard('order',orderCard.name)} alt={orderCard.name} />}
@@ -1118,8 +1121,10 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
             </button>
           )
           : (
-            <div class="sl-of-slots" role="img" aria-label={`Your order: ${placed.length} of ${orderQty} placed`}>
-              {placed.map((x) => portrait ? <span data-offer={[orderCard.id,viewer,x.fruit,x.pos].join(':')}><Gem f={x.fruit} pos={x.pos} size={38} stand /></span> : <Gem f={x.fruit} pos={x.pos} size={44} />)}{placed.length < orderQty && <span class="sl-slot next" />}
+            <div class="sl-of-slots" role="group" aria-label={`Your order: ${placed.length} of ${orderQty} placed`}>
+              {placed.map((x,i) => <OfferedPiece hand={hand} from={orderCard.id} fruit={x.fruit} pos={x.pos} copy={i}>
+                <span data-offer={[orderCard.id,viewer,x.fruit,x.pos].join(':')}><Gem f={x.fruit} pos={x.pos} size={portrait ? 38 : 44} stand={portrait} /></span>
+              </OfferedPiece>)}{placed.length < orderQty && <span class="sl-slot next" />}
             </div>
           )}
         <div class="sl-pb-r"><span>Order · ${o.price} each</span><b>${placed.length * o.price}</b></div>
@@ -1131,8 +1136,10 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
   const showSales = portrait && byFruit;
   const caps = portrait && sel && legal.length <= 2 ? customers.filter(x => legal.includes(x.id)).map(x =>
     titleOf(x) + ' up to $' + cardPrice(s,x,sel.f)) : [];
-  const pageHint = caps.length && caps.length === legal.length ? caps.join(' · ') :
-    sel && portrait ? 'Tap one of the ' + legal.length + ' highlighted trays.' : hint?.text;
+  const pageHint = moving ? (legal.length ? 'Choose a highlighted card or return this fruit to your rack.' : 'No other card accepts this fruit. Return it to your rack or cancel.') :
+    caps.length && caps.length === legal.length ? caps.join(' · ') :
+    sel && portrait ? 'Tap one of the ' + legal.length + ' highlighted trays.' :
+    myTurn && placedN && !orderLeft && hand.editable ? 'Drag your fruit between cards or tap a piece to move it.' : hint?.text;
   const Scroll = portrait ? 'div' : Fragment;
   return (
     <div class={`sl sl-${s.phase} ${!portrait && size.long ? 'sl-long' : ''} ${stalls > 4 ? 'sl-many' : ''} die${size.die}`} data-a="dice-day"
@@ -1164,7 +1171,7 @@ export function DiceDay({ s, c, portrait = false }: { s: GameState; c: GameContr
         {done && (!showSales || accounts) && <RushSummary s={s} viewer={viewer} shared={shared} />}
       </div>
       </Scroll>
-      {s.phase === 'stall' && human && <RackDock s={s} portrait={portrait} viewer={viewer} myTurn={myTurn} sel={sel} onSel={(d) => { setArmed(false); setSel(d); }} onPass={pass} onTakeBack={takeBack} armed={armed} note={note} head={head}
+      {s.phase === 'stall' && human && <RackDock s={s} portrait={portrait} viewer={viewer} myTurn={myTurn} hand={hand} onPass={pass} onTakeBack={takeBack} armed={armed} note={note} head={head}
         wide={fit.wide} cover={cover} onShow={() => setShownTo(viewer)} bar={<TurnBar s={s} viewer={viewer} step="offer" now={null} shared={shared} />}
         only={legal.length === 1 ? onlyName(s, legal[0], orderCard) : null} onPlaceOnly={legal.length === 1 ? () => place(legal[0]) : undefined} lit={legal.length} onDisarm={() => setArmed(false)} />}
       {s.phase === 'bid' && (

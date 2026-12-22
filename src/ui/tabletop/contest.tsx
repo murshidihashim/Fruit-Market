@@ -2,14 +2,15 @@ import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, lookOf, stageAt, type FruitId } from '../../engine/data';
 import {
-  canPassOffer, canPlaceAny, canPlaceDie, canSubmitPrices, canTakeBackDie, cardPrice, dieAt, freeDice,
-  fruitPriceMax, legalCustomers, minAsk, offerAt, placeCard, placedBy, priceFruits, rackHidden,
+  canPassOffer, canPlaceAny, canSubmitPrices, canTakeBackDie, cardPrice, dieAt, freeDice,
+  fruitPriceMax, minAsk, offerAt, placeCard, placedBy, priceFruits, rackHidden,
   rushSaleOf, rushSales, saleExtras,
   type Customer, type FruitPrices, type GameState, type RushCard, type RushOffer, type RushReason, type RushSale,
 } from '../../engine/game';
 import { rackTonight } from '../diceEvening';
 import { useDiceRush } from '../diceRushShown';
 import { fx } from '../fx';
+import { OfferedPiece, useOfferHand } from '../offerHand';
 import { cardPieces, offersOn, priceLines, startPrices } from '../game/panels/DiceDay';
 import { moveMs } from '../motion';
 import { fruits, fruitIcon, pieceImage, priceLeaf, seatColor } from './assets';
@@ -39,7 +40,6 @@ function useGestures({ s, viewer, c }: TableProps) {
   const seat = `${s.config.seed}/${s.day}/${viewer}/${s.phase}`;
   const turn = `${seat}/${s.offerTurn}/${s.placements?.length}`;
   const [revealed, setRevealed] = useState('');
-  const [pick, setPick] = useState<{ key: string; tile: Tile } | null>(null);
   const [armedFor, arm] = useState('');
   const [entry, setEntry] = useState<{ key: string; prices: FruitPrices; fruit: FruitId } | null>(null);
   const [inspect, setInspect] = useState<{ key: string; id: number } | null>(null);
@@ -47,23 +47,15 @@ function useGestures({ s, viewer, c }: TableProps) {
     && (revealed !== seat || c.handoffDue || c.active !== viewer);
   const canOffer = s.phase === 'stall' && mine && !covered;
   const canPrice = s.phase === 'bid' && mine && s.asks?.[viewer] === null;
-  const selected = canOffer && pick?.key === turn ? pick.tile : null;
-  const legal = selected ? legalCustomers(s, viewer, selected.fruit, selected.pos) : [];
+  const hand = useOfferHand(s, viewer, canOffer, c.act, () => arm(''));
+  const { selected, legal, place } = hand;
   const armed = canOffer && armedFor === turn;
   const inspecting = inspect?.key === seat && !c.handoffDue ? inspect.id : null;
-  const cancel = () => { setPick(null); arm(''); };
+  const cancel = () => hand.select(null);
   const select = (fruit: FruitId, pos: number) => {
     if (!canOffer || !(freeDice(s, viewer)[fruit]?.[pos] > 0)) return;
     arm('');
-    setPick({ key: turn, tile: { fruit, pos } });
-  };
-  const place = (id: number) => {
-    if (!canOffer || !selected || !legal.includes(id)) return;
-    const { fruit, pos } = selected;
-    if (canPlaceDie(s, viewer, id, fruit, pos)) return;
-    cancel();
-    fx.buy();
-    c.act({ kind: 'place', customer: id, fruit, pos });
+    hand.select({ fruit, pos });
   };
   const pass = () => {
     if (!canOffer || selected || canPassOffer(s, viewer)) return;
@@ -114,28 +106,27 @@ function useGestures({ s, viewer, c }: TableProps) {
   };
   useLayoutEffect(() => {
     setEntry(null);
-    setPick(null);
     setInspect(null);
     arm('');
     setRevealed('');
   }, [seat, c.handoffDue]);
   useEffect(() => {
-    if (!armed && !selected) return;
+    if (!armed) return;
     const clear = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
-      cancel();
+      arm('');
     };
     window.addEventListener('keydown', clear);
     return () => window.removeEventListener('keydown', clear);
-  }, [armed, selected]);
+  }, [armed]);
   useEffect(() => {
     if (!armed) return;
     const timer = window.setTimeout(() => arm(''), 4000);
     return () => window.clearTimeout(timer);
   }, [armed]);
   return {
-    at, settled, opened, selected, legal, canOffer, canPrice, dial, step, select, place, lock, cancel,
+    at, settled, opened, hand, selected, legal, canOffer, canPrice, dial, step, select, place, lock, cancel,
     highlight, armed, pass, undo, covered, uncover: () => { if (mine) setRevealed(seat); },
     inspecting, inspect: (id: number | null) => setInspect(id === null ? null : { key: seat, id }),
   };
@@ -290,7 +281,7 @@ function Placed({ offers, card, props, result, delivered }: {
   const rows = pairs ? Math.ceil(groups.length / 2) : groups.length;
   const compact = !pairs && rows > 2;
   const rowHeight = Math.floor((210 - (rows - 1) * 4) / rows);
-  return <div class={`pc-offers${pairs ? ' pc-pairs' : compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`} aria-hidden="true">
+  return <div class={`pc-offers${pairs ? ' pc-pairs' : compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`} aria-hidden={!g.hand.editable}>
     {groups.map(o => {
       const n = o.dice.length;
       const prices = fruits.filter(f => o.dice.some(d => d.fruit === f) && o.prices?.[f] !== undefined);
@@ -313,8 +304,11 @@ function Placed({ offers, card, props, result, delivered }: {
         <div class="pc-offer-dice">{o.dice.map((d, i) => {
           const copy = o.dice.slice(0, i).filter(other => same(other, d)).length;
           const token = offerId(o.player, card.id, d.fruit, d.pos, copy);
-          return <i key={token} data-piece={d.fruit} data-value={dieAt(d.pos)} data-token={token}
+          const piece = <i key={token} data-piece={d.fruit} data-value={dieAt(d.pos)} data-token={token}
             data-zone="offer" data-owner={o.player}/>;
+          return g.hand.editable && o.player === props.viewer
+            ? <OfferedPiece key={token} hand={g.hand} from={card.id} fruit={d.fruit} pos={d.pos} copy={copy}>{piece}</OfferedPiece>
+            : piece;
         })}</div>
       </div>;
     })}
@@ -410,8 +404,7 @@ export function CardContest(props: TableProps & { card: Customer; index: number 
       aria-haspopup={canInspect ? 'dialog' : undefined}
       onKeyDown={preventRepeat}
       onClick={(e) => { e.stopPropagation(); if (legal) g.place(card.id); else if (canInspect) g.inspect(card.id); }}
-      onDragOver={(e) => { if (legal) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'; } }}
-      onDrop={(e) => { e.preventDefault(); e.stopPropagation(); if (legal) g.place(card.id); }}>
+      >
       <span class="pc-chit" data-a={sold ? `dd-res-${card.id}` : s.phase === 'bid' && !order ? `dd-line-${card.id}` : undefined}>
         {legal ? <><b>Place here</b><span>{total} {order ? 'delivered' : 'offered'} · {cardPieces(card)} wanted</span></>
           : order ? stamp ? <><b>${(stamp.qty - stamp.short) * stamp.price} revenue</b>
@@ -449,6 +442,12 @@ function OfferActions(props: TableProps) {
   if (g.selected) {
     const d = g.selected;
     const target = g.legal.length === 1 ? placeCard(s, g.legal[0]) : null;
+    if (d.from !== undefined) return <>
+      <b>Move {tileName(d)}</b>
+      <span role="status">{g.legal.length ? 'Choose a highlighted card or return to your rack.' : 'No other card takes this fruit.'}</span>
+      <button type="button" class="pc-confirm" data-a="dd-return" onClick={() => g.place(null)}>Return to rack</button>
+      <button type="button" data-a="dd-cancel" onClick={g.cancel}>Cancel</button>
+    </>;
     const forecast = s.day < s.config.days ? rackTonight(s, viewer).find((x) => x.f === d.fruit && x.now === d.pos) : null;
     const note = stageAt(d.fruit, d.pos) === 'unripe' ? 'Still green.' : !g.legal.length ? 'No matching card.' : 'Choose a highlighted card.';
     return <>
@@ -460,9 +459,12 @@ function OfferActions(props: TableProps) {
   }
   return <>
     <b>{n ? `${n} offered` : 'Offer your fruit'}</b>
-    <span>{canPlaceAny(s, viewer) ? 'Pick a piece, then a customer.' : 'No more eligible fruit.'}</span>
+    <span>{n ? 'Drag or click your fruit to move it.' : canPlaceAny(s, viewer) ? 'Pick a piece, then a customer.' : 'No more eligible fruit.'}</span>
     <button type="button" data-a="dd-pass" class="pc-confirm" onClick={g.pass}>{n ? 'Done offering' : 'Offer nothing'}</button>
-    <button type="button" data-a="dd-back" disabled={!!canTakeBackDie(s, viewer)} onClick={g.undo}>Take back last</button>
+    <div class="pc-offer-tools">
+      <button type="button" data-a="dd-back" disabled={!!canTakeBackDie(s, viewer)} onClick={g.undo}>Take back last</button>
+      {g.hand.editable && <button type="button" data-a="dd-auto" disabled={!g.hand.canAuto} title="Offer remaining eligible fruit. Review before finishing." onClick={g.hand.auto}>Auto offer</button>}
+    </div>
   </>;
 }
 

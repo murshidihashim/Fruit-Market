@@ -116,7 +116,7 @@ describe('PLAN-182: the settings and the version numbers', () => {
   });
   it('the Dice Market version and the messages change; the rules and the computers of the standard game do not', () => {
     expect(DICE_VERSION).toBe(18); // PLAN-183 raised it from 17
-    expect(PROTOCOL_VERSION).toBe(14); // PLAN-183 raised it from 13
+    expect(PROTOCOL_VERSION).toBe(15); // Editable offers raised it from 14
     expect(RULES_VERSION).toBe(21);
     expect(AI_VERSION).toBe(9);
   });

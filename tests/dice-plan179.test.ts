@@ -84,7 +84,7 @@ describe('PLAN-179: the settings', () => {
     expect(DICE_RULES).toMatchObject({ hagglerFirst: true, charmerStart: 1, charmerPick: 2, shadeCap: 2, nestEgg: 3, tipJar: 2, earPeeks: 2, sharpEars: { two: 1, more: 2 } });
     expect(diceRules(config(3, 1, BEFORE))).toEqual({ ...DICE_RULES, hagglerFirst: false, charmerStart: 2, charmerPick: 1, shadeCap: 0 });
     expect(DICE_VERSION).toBe(18); // 17 since PLAN-182 (colours), 18 since PLAN-183 (orders on Days 3 and 5)
-    expect(PROTOCOL_VERSION).toBe(14);
+    expect(PROTOCOL_VERSION).toBe(15);
   });
 });
 

@@ -69,7 +69,7 @@ function OrderSlip({ table, order: o, auction }: { table: TableProps; order: Sta
   const rate = price === null ? `Up to $${o.ceiling} each` : `$${price} each`;
   const bonus = fullBonus(s, o);
   const detail = `${when}. ${demand(o)}, Fresh or Okay. ${rate}. Deliver all ${o.qty} to get the $${stake} stake back${bonus}. A partial delivery earns the price per piece but loses the stake.`;
-  return <section class={`pc-order-slip${due ? ' pc-due' : ''} ${card ? g.highlight(card) : ''}`} aria-label={`${name(o)}, ${when}`}>
+  return <section data-offer-target={card?.id} class={`pc-order-slip${due ? ' pc-due' : ''} ${card ? g.highlight(card) : ''}`} aria-label={`${name(o)}, ${when}`}>
     <div class="pc-order-header">
       <b>{result ? result.short ? 'Short delivery' : 'Delivered' : when}</b>
       <span title={lead}>{lead}</span>

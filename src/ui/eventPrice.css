@@ -1,0 +1,21 @@
+/* A lower buying price and a higher selling limit help the stall. Keep the
+   direction visible independently of hue, even on a locked crate. */
+[data-event-price] { --event-bg: var(--c-af3129); }
+[data-event-price="market-down"], [data-event-price="customer-up"] { --event-bg: var(--c-2f7a35); }
+b[data-event-price] {
+  background: var(--event-bg);
+  color: var(--c-ffffff);
+}
+[data-event-price]::after {
+  content: ''; display: inline-block; flex: none; width: .62em; height: .75em;
+  background: currentColor; vertical-align: baseline;
+  clip-path: polygon(50% 0, 100% 46%, 67% 46%, 67% 100%, 33% 100%, 33% 46%, 0 46%);
+}
+[data-event-price$="-down"]::after { transform: rotate(180deg); }
+b[data-event-price]::after { margin-left: 2px; }
+b[data-event-price^="customer"] { display: inline-block; padding: 1px 3px; border-radius: 4px; white-space: nowrap; }
+/* Enlarged card: show the crossed-out and current amounts together. */
+.event-prices { display: grid; gap: 3px; }
+.event-price-line { display: flex; align-items: center; gap: 6px; font-size: 1.1em; }
+.event-price-line > span { margin-right: auto; }
+.event-price-line del { font-size: .9em; }

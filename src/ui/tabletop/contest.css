@@ -357,3 +357,7 @@
 .pc-audit-tiles, .pc-audit-tiles > span { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pc-audit-tiles { margin: 6px 0; gap: 8px 16px; }
 .pc-audit-entry p { margin: 4px 0; }
+.pc-offer-tools { display: flex; gap: 9px; }
+.pc-offer-tools button { flex: 1; padding-inline: 4px; font-size: 18px; }
+.pc-offer-tools button[data-a="dd-auto"]:enabled { background: var(--pc-gold); }
+.pc-offer-dice button.offer-piece { width: var(--die); height: var(--die); }

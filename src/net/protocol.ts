@@ -29,8 +29,9 @@ export const AI_VERSION = 9;
  *  dice the lorry card shows, which each phone counts from its own copy; 12, PLAN-179: the Dice Market shopkeepers'
  *  perks, with the Charmer's choice of two favour cards as a new evening action; 13, PLAN-182: the Dice Market's upgrades
  *  and favour cards in three colours, with a fruit named when a Specialty Stand is built; 14, PLAN-183: the Dice Market's
- *  standing orders on Days 3 and 5, with two orders standing on Day 5). */
-export const PROTOCOL_VERSION = 14;
+ *  standing orders on Days 3 and 5, with two orders standing on Day 5; 15: move a placed fruit or add
+ *  multiple offers in a single action before ending an Offer turn). */
+export const PROTOCOL_VERSION = 15;
 export const UPDATE_MSG = 'A new version of Fruit Market is out. Update the app (or refresh the page) to play online.';
 
 export const MAX_SEATS = 6;

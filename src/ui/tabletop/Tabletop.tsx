@@ -3,6 +3,8 @@ import { FRUIT, FAVOURS, UPGRADES, prefOf, type FruitId } from '../../engine/dat
 import { count, diceRules, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
 import { buyLine, buyingRow, cardUp } from '../diceBuy';
 import { rackTonight } from '../diceEvening';
+import { CustomerTag } from '../eventPrice';
+import { TodayPrices } from '../printedCards';
 import { posterLabel, posterLines } from '../dicePoster';
 import { PREF_DIE } from '../diceMode';
 import { dieWords } from '../diceSell';
@@ -167,22 +169,28 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
           const up = !!card.name && (buying ? cardUp(s,card,t.together ? null : viewer) : flip !== 'down' && flip !== 'out');
           const scout = !up && mine && c.scout !== null && s.queue.includes(card);
           const lines = up ? posterLines(s,card) : [];
+          const adjusted = lines.some(l => l.beforeEvent !== undefined);
           const info = up ? posterLabel(s,card) : clues(card);
           const hasPick = buying && pick === card.id;
           const scale = Math.min(1,((1290+extra)/today.length-12)/206);
           return <div key={card.id} class="pc-slot" style={{width:206*scale}}>
             <div class={'pc-face ' + g.highlight(card) + (hasPick ? ' pc-match' : '')}
-              style={{transform:'scale(' + scale + ')'}} data-a={'dd-row-'+card.id}>
+              style={{transform:'scale(' + scale + ')'}} data-offer-target={card.id} data-a={'dd-row-'+card.id}>
               <Print class={'pc-main' + (!buying && card.walkIn && up ? ' pc-flip' : '')} src={up ? printCard('customer',card.name) : printBack(card.wants.map(w=>w.fruit))}
-                pinOnClick={buying && !scout} label={info} anchor={'customer-'+card.id} detail={info} inspect={!g.selected}
-                action={scout ? () => c.pickWalkIn(card.id) : buying ? () => select(hasPick ? null : card.id) : undefined}/>
+                pinOnClick={buying && !scout} label={info} anchor={'customer-'+card.id} inspect={!g.selected}
+                detail={adjusted ? <TodayPrices lines={lines} guest={!!card.guest}/> : info}
+                action={scout ? () => c.pickWalkIn(card.id) : buying ? () => select(hasPick ? null : card.id) : undefined}>
+                {adjusted && lines.map((l, row) => l.beforeEvent !== undefined &&
+                  <span key={l.fruit} aria-hidden="true" class="pc-price-sticker" data-line={lines.length === 1 ? 'only' : row}>
+                    <CustomerTag quote={l} />
+                  </span>)}
+              </Print>
               <b class="pc-number">{i+1}</b>
               {up && <div class="pc-demand">
                 <strong>{PREF_DIE[card.pref ?? prefOf(card.name)]}</strong>
-                {lines.map(l => {
-                  const base = (card.original ?? card.wants).find(w=>w.fruit===l.fruit)?.max;
-                  return <span>{l.qty}<img src={fruitIcon(l.fruit)} alt={FRUIT[l.fruit].name}/>{base && base!==l.price && <del>${base}</del>}${l.price}</span>;
-                })}
+                {lines.map(l => <span key={l.fruit}>{l.qty}<img src={fruitIcon(l.fruit)} alt={FRUIT[l.fruit].name}/>
+                  <CustomerTag quote={l} showPrevious={lines.length === 1}/>
+                </span>)}
               </div>}
               {!up && <div class="pc-demand">{scout ? 'Peek at card' : 'Walk-in'}{card.wants.map(w=><img src={fruitIcon(w.fruit)} alt={FRUIT[w.fruit].name}/>)}</div>}
               {!buying && <CardContest {...props} card={card} index={i}/>}
@@ -255,23 +263,23 @@ function Rack(props:Props & {drop:()=>void}) {
       {!hide && s.phase === 'bid' && <span>{count(pl.stock)-rack.length} placed · Unoffered fruit stays here</span>}
       {!hide && s.phase === 'reveal' && !g.settled && <span>Unsold fruit returns after the Rush</span>}
     </div>
-    <div class="pc-rack" data-a="rack" data-wood="rack" data-slots={capacity}
+    <div class="pc-rack" data-offer-rack="" data-a="rack" data-wood="rack" data-slots={capacity}
       onDragOver={e => { if (props.mine) e.preventDefault(); }} onDrop={e => {e.preventDefault();drop();}}>
       {hide ? <b>{g.covered && c.activeHuman && !c.busy ? <button class="pc-go" onClick={g.uncover}>Show my rack</button> : 'Shared table · rack covered'}</b> :
         Array.from({length:capacity},(_,i) => {
           const tile = rack[i];
           if (!tile) return <div class="pc-empty" key={'empty'+i}/>;
           const {f,pos,token} = tile;
-          const active = g.selected?.fruit === f && g.selected.pos === pos;
+          const active = g.selected?.from === undefined && g.selected?.fruit === f && g.selected.pos === pos;
           const selected = active && rack.findIndex(x=>x.f===f && x.pos===pos)===i;
           const green = pos >= FRUIT[f].ripe.length;
           const after = forecast.filter(x=>x.f===f)[rack.slice(0,i).filter(x=>x.f===f).length];
           const can = g.canOffer && !green;
           return <button class={'pc-tile' + (selected ? ' pc-picked' : '')} key={token}
             data-a={'dd-die-'+f+'-'+pos} aria-pressed={!!selected}
-            aria-label={dieWords(f,pos)} title={dieWords(f,pos)} disabled={!can} draggable={can}
-            onDragStart={e=>{ e.dataTransfer?.setData('text/plain',f); g.select(f,pos); }}
-            onDragEnd={g.cancel} onClick={()=> selected ? g.cancel() : g.select(f,pos)}>
+            aria-label={dieWords(f,pos)} title={dieWords(f,pos)} disabled={!can}
+            onPointerDown={e => { if (can) g.hand.begin(e, { fruit:f, pos }); }}
+            onClick={()=> selected ? g.cancel() : g.select(f,pos)}>
             <span data-piece={f} data-value={pos+1} data-zone="rack" data-owner={viewer} data-token={token}/>
             <b>{pos+1}{after ? ' → ' + (after.then === null ? 'Lost' : after.then+1) : green ? ' Green' : ''}</b>
           </button>;
