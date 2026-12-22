@@ -22,6 +22,12 @@
       "text": "Follow purchases and offers, undo a placement and retain only the unoffered fruit on the rack during the Rush",
       "result": "PASS",
       "evidence": "Desktop browser at 1920 × 1080. Nine pieces on cards decreased to seven, three, one and zero. A green mango stayed on the rack throughout. Only the unsold watermelon returned."
+    },
+    {
+      "id": "T3",
+      "text": "Publish the verified game and check the live site and room server",
+      "result": "PASS",
+      "evidence": "PR #87 passed CI run 50933320971 and Android run 50933320991. Deploy LIVE game #91, run 50938241449, passed the production smoke test and tagged 99a2cf8 as v1.64.1."
     }
   ],
   "approval": {
@@ -29,9 +35,9 @@
     "evidence": "move market week tracker to be on top of the customer rows … fruits should not appear back on your shelf during the rush, just return unsold ones to the shelf after the rush, this as per the rule … Merge and publish the update to the live game",
     "date": "2026-12-22"
   },
-  "delivery": "implemented",
-  "release": "unreleased",
-  "build": "branch tabletop/fruit-movement",
+  "delivery": "released",
+  "release": "1.64.1",
+  "build": "99a2cf8",
   "reports": [],
   "decisions": [],
   "changes": {
