@@ -14,7 +14,9 @@
 .pc-stage button:focus-visible { outline:4px solid var(--pc-teal); outline-offset:4px; }
 .pc-stage button:disabled { cursor:default; }
 .pc-stage img { display:block; }
-.pc-surface { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+.pc-backdrop,.pc-surface { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+.pc-stage .pc-surface { z-index:5; }
+.pc-stage[data-covered="true"] canvas { visibility:hidden; }
 .pc-wait { display:grid; place-items:center; height:100%; background:var(--pc-teal); color:var(--pc-paper); font-size:40px; }
 .pc-print { display:block; padding:0; border:none; background:none; border-radius:6%; box-shadow:var(--pc-depth); }
 .pc-print img { width:100%; height:100%; border-radius:inherit; }
@@ -41,7 +43,7 @@
 .pc-person b { font-size:23px; font-weight:850; }
 .pc-person small,.pc-person span { font-size:15px; }
 .pc-taken { display:flex; gap:2px; }
-.pc-taken img { width:22px; height:22px; border-radius:50%; }
+.pc-taken i { display:block; width:25px; height:25px; margin:0; border-radius:0; flex:0 1 25px; }
 .pc-other-book { text-align:center; flex:none; font-size:16px; margin-top:9px; }
 .pc-other-book>div { width:135px; padding:0 3px; height:40px; margin-bottom:9px; display:flex; align-items:center; gap:2px; }
 .pc-other-book img { width:calc(25% - 1.5px); border-radius:3px; }
@@ -56,17 +58,18 @@
 .pc-tools button:hover,.pc-go:hover { background:var(--pc-gold); color:var(--pc-ink); }
 .pc-tools button:nth-child(3) { grid-column:1/3; }
 .pc-ref { grid-column:3; grid-row:1/3; height:81px; width:58px; align-self:center; }
-.pc-sequence { position:absolute; left:1614px; top:115px; width:292px; height:175px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:8px; }
+.pc-left-rail { position:absolute; left:12px; top:0; width:256px; }
+.pc-sequence { position:absolute; top:140px; width:100%; height:148px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:6px; }
 .pc-sequence>strong { font-size:21px; font-weight:850; }
-.pc-sequence>div { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
-.pc-sequence span { height:30px; font-size:17px; line-height:30px; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.pc-sequence b { display:inline-block; width:29px; height:29px; text-align:center; margin:0 9px 0 5px; color:var(--pc-paper); }
+.pc-sequence>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+.pc-sequence>div span { height:26px; font-size:16px; line-height:26px; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.pc-sequence b { display:inline-block; width:26px; height:26px; text-align:center; margin:0 7px 0 4px; color:var(--pc-paper); }
 .pc-now { font-weight:900; text-decoration:underline; text-decoration-thickness:2px; }
-.pc-sequence small { font-size:15px; }
-.pc-next { position:absolute; left:280px; right:320px; top:152px; height:117px; display:flex; gap:15px; justify-content:center; align-items:center; }
-.pc-small { width:80px; height:112px; transform:rotate(-2deg); }
+.pc-sequence small,.pc-sequence>span { font-size:15px; }
+.pc-next { position:absolute; left:280px; right:320px; top:193px; height:82px; display:flex; gap:13px; justify-content:center; align-items:center; }
+.pc-small { width:58.5px; height:82px; transform:rotate(-2deg); }
 .pc-small:nth-child(even) { transform:rotate(2deg); }
-.pc-next-note,.pc-phase { display:flex; flex-direction:column; gap:4px; width:245px; }
+.pc-next-note,.pc-phase { display:flex; flex-direction:column; gap:4px; width:282px; text-wrap:balance; }
 .pc-next-note { text-align:right; margin-right:14px; }
 .pc-phase { margin-left:14px; }
 .pc-next-note strong,.pc-phase strong { font:400 23px/1 'Ticket Display',sans-serif; letter-spacing:-.03em; }
@@ -90,7 +93,7 @@
 .pc-demand del { font-size:14px; color:var(--pc-red); }
 .pc-demand img { width:22px; height:22px; border-radius:50%; }
 .pc-buying,.pc-night { position:absolute; top:630px; width:1310px; height:148px; }
-.pc-night { top:165px; width:1320px; height:610px; }
+.pc-night { top:189px; width:1320px; height:606px; }
 .pc-near { position:absolute; top:804px; height:258px; width:1070px; display:flex; align-items:center; gap:23px; }
 .pc-portrait { width:157px; height:219px; transform:rotate(-4deg); flex:none; }
 .pc-wallet { width:146px; flex:none; display:flex; flex-direction:column; }
@@ -107,7 +110,7 @@
 .pc-tile:enabled { cursor:grab; }
 .pc-tile:enabled:hover,.pc-tile.pc-picked { border-radius:8px; box-shadow:inset 0 0 0 4px var(--pc-gold); }
 .pc-tile span { display:block; width:92%; aspect-ratio:1; margin:-8px auto 0; pointer-events:none; }
-.pc-tile b { display:block; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); white-space:nowrap; border-radius:6px; background:var(--pc-paper); font-size:16px; padding:2px 7px; color:var(--pc-ink); box-shadow:var(--pc-depth); }
+.pc-tile b { z-index:6; display:block; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); white-space:nowrap; border-radius:6px; background:var(--pc-paper); font-size:16px; padding:2px 7px; color:var(--pc-ink); box-shadow:var(--pc-depth); }
 .pc-hand { display:flex; align-items:center; height:84px; gap:11px; }
 .pc-hand strong { font-size:18px; }
 .pc-hand strong:nth-of-type(2) { margin-left:22px; }
@@ -116,9 +119,7 @@
 .pc-hand:has(>:nth-child(9)) .pc-mini { margin-right:-20px; }
 .pc-controls { position:absolute; top:810px; height:240px; width:780px; }
 .pc-stage[data-motion="normal"] .pc-opened,.pc-stage[data-motion="normal"] .pc-flip { animation:pc-turn-face .42s ease-out; }
-.pc-stage[data-motion="normal"] .pc-taken img:last-child { animation:pc-supply .45s ease-out; }
 @keyframes pc-turn-face { from { transform:perspective(700px) rotateY(86deg); } }
-@keyframes pc-supply { from { transform:translateY(32px) scale(.45); opacity:0; } }
 /* Five far seats share the full edge. Keep the book below the name so
    multi-word names and two upgrades never push a portrait off the table. */
 .pc-far:has(>:nth-child(4)) .pc-other {

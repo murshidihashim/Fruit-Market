@@ -400,8 +400,10 @@ Approval status and delivery status are separate. Only the owner's explicit word
 | PLAN-182 | Dice Market upgrades and favour cards as a small engine: three colours, two new upgrades, two new favour cards (proposal) | Approved (owner, 2026-12-18) | Implemented | 1.62.0 |
 | PLAN-183 | Dice Market standing orders on Days 3 and 5, with two orders on Day 5 | Approved (owner, 2026-12-19) | Implemented | 1.63.0 |
 | PLAN-184 | The Illustrated Edition print of Dice Market 1.62.0 in the game: printed favours, upgrades and standing orders, new paintings | Approved (owner, 2026-12-19) | Implemented | 1.63.0 |
-| PLAN-185 | The owner's UX review in the Dice Market (Fruit_Market_UX.pdf): offer, price, rush, buying, evening, bid, delivery and results screens | Approved (owner, 2026-12-19) | Verified | Unreleased |
-| PLAN-186 | The Dice Market's screens rebuilt to the owner's UX mockups (Fruit_Market_UX.pdf): top bar, buying, offer, price, rush, evening, bid, order due and results | Approved (owner, 2026-12-19) | Implemented | Unreleased |
+| PLAN-185 | The owner's UX review in the Dice Market (Fruit_Market_UX.pdf): offer, price, rush, buying, evening, bid, delivery and results screens | Approved (owner, 2026-12-19) | Verified | 1.64.0 |
+| PLAN-186 | The Dice Market's screens rebuilt to the owner's UX mockups (Fruit_Market_UX.pdf): top bar, buying, offer, price, rush, evening, bid, order due and results | Approved (owner, 2026-12-19) | Implemented | 1.64.0 |
+| PLAN-187 | Desktop Tabletop for Dice Market | Approved (owner, 2026-12-22) | Released | 1.64.0 |
+| PLAN-188 | Follow fruit from the wholesale market through the Rush | Approved (owner, 2026-12-22) | Implemented | Unreleased |
 
 ## Decision details
 

@@ -10,11 +10,8 @@ import './delivery.css';
 
 function Week({ s }: Pick<TableProps, 's'>) {
   const days = Array.from({ length: s.config.days }, (_, i) => i + 1);
-  return <>
-    <div class="pc-week-title">
-      <strong>Market week</strong>
-      {days.some(d => isMarketDay(s, d)) && <small>Market day</small>}
-    </div>
+  return <div class="pc-week-track">
+    <strong>Market week</strong>
     <ol class="pc-week" aria-label={`Day ${s.day} of ${s.config.days}`}>
       {days.map(d => {
         const market = isMarketDay(s, d);
@@ -22,7 +19,8 @@ function Week({ s }: Pick<TableProps, 's'>) {
           aria-label={`Day ${d}${market ? ', Market Day' : ''}`}><b>{d}</b></li>;
       })}
     </ol>
-  </>;
+    {days.some(d => isMarketDay(s, d)) && <small>Market day</small>}
+  </div>;
 }
 
 function quantities(load: Record<FruitId, number>) {
@@ -47,26 +45,28 @@ export function Delivery({ s }: TableProps) {
   const event = s.event;
   const detail = event ? eventCardText(event) : s.config.events ? 'Nothing changes today.' : 'Events are off for this game.';
   const fullLoad = `${stalls} stalls. Today’s delivery includes ${quantities(load)}.`;
-  return <aside class="pc-delivery" aria-label="Market week, news and deliveries">
+  return <>
     <Week s={s} />
-    <Print class="pc-news-print" src={printCard('event', event?.id ?? 'calm')} label={event?.title ?? 'Calm Day'} detail={detail} />
-    <div class="pc-lorry" data-a="lorry">
-      {card ? <>
-        <Print class="pc-lorry-print" src={printCard('lorry', card.name)} label={card.name} detail={fullLoad} />
-        {/* The five rows of the 441 × 616 trimmed face run from y=185 to y=468. */}
-        <i aria-hidden="true" class="pc-lorry-row" style={{ top: `${(185 + (stalls - 2) * 56.6) / 6.16}%` }} />
-      </> : <>
-        {/* Several loads coincide. Never assign a named face without a unique match. */}
-        <Print class="pc-lorry-print" src={printCard('back', 'lorry')} label={event?.noDelivery ? 'No lorry today' : 'Today’s delivery'}
-          detail={event?.noDelivery ? detail : fullLoad} />
-        {event?.noDelivery && <b class="pc-no-delivery">No lorry today</b>}
-      </>}
-    </div>
-    {adjusted && !event?.noDelivery && <Totals label="Today" load={load} />}
-    {next && tomorrow && <div class="pc-delivery-next">
-      <Print class="pc-load-print" src={printCard('lorry', next.name)} label={`Tomorrow’s lorry · ${next.name}`}
-        detail={`${stalls} stalls. Before tomorrow’s event, expect ${quantities(tomorrow)}.`} />
-      <Totals label="Next" load={tomorrow} />
-    </div>}
-  </aside>;
+    <aside class="pc-delivery" aria-label="Today's event and lorry">
+      <Print class="pc-news-print" src={printCard('event', event?.id ?? 'calm')} label={event?.title ?? 'Calm Day'} detail={detail} />
+      <div class="pc-lorry" data-a="lorry">
+        {card ? <>
+          <Print class="pc-lorry-print" src={printCard('lorry', card.name)} label={card.name} detail={fullLoad} />
+          {/* The five rows of the 441 × 616 trimmed face run from y=185 to y=468. */}
+          <i aria-hidden="true" class="pc-lorry-row" style={{ top: `${(185 + (stalls - 2) * 56.6) / 6.16}%` }} />
+        </> : <>
+          {/* Several loads coincide. Never assign a named face without a unique match. */}
+          <Print class="pc-lorry-print" src={printCard('back', 'lorry')} label={event?.noDelivery ? 'No lorry today' : 'Today’s delivery'}
+            detail={event?.noDelivery ? detail : fullLoad} />
+          {event?.noDelivery && <b class="pc-no-delivery">No lorry today</b>}
+        </>}
+      </div>
+      {adjusted && !event?.noDelivery && <Totals label="Today" load={load} />}
+      {next && tomorrow && <div class="pc-delivery-next">
+        <Print class="pc-load-print" src={printCard('lorry', next.name)} label={`Tomorrow’s lorry · ${next.name}`}
+          detail={`${stalls} stalls. Before tomorrow’s event, expect ${quantities(tomorrow)}.`} />
+        <Totals label="Next" load={tomorrow} />
+      </div>}
+    </aside>
+  </>;
 }

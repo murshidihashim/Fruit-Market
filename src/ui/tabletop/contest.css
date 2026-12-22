@@ -140,63 +140,51 @@
 }
 .pc-ledger button:active:enabled, .pc-decide button:active:enabled { transform: translateY(2px); box-shadow: none; }
 
-/* Up to six stalls can stand on a portrait without covering the printed prices. */
+/* Actual 3D pieces sit on these spots on the printed card. Badges are always
+   visible beside or above their group, outside the fruit's footprint. */
 .pc-offers {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 20%;
-  height: 34%;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  align-items: start;
-  pointer-events: none;
-  gap: 2px;
-  z-index: 3;
-}
-.pc-offers.pc-dense {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-content: end;
+  position:absolute; inset:55px 6px auto;
+  height:210px;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  gap:4px; pointer-events:none; z-index:3;
 }
 .pc-stack {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 0;
-  width: max-content;
-  max-width: 100%;
-  padding: 2px 5px 2px 3px;
-  background: color-mix(in oklch, var(--pc-paper) 92%, transparent);
-  border-radius: 14px 6px 6px 14px;
-  box-shadow: 1px 2px 4px rgb(0 0 0 / .26);
-  font-size: 16px;
-  line-height: 1.05;
-  color: var(--pc-ink);
+  width:max-content; max-width:100%; min-width:94px; padding:0 3px 3px;
+  display:flex; flex-direction:column; align-items:center;
+  border-radius:8px;
+  background:color-mix(in oklch,var(--pc-paper) 88%,var(--stall));
+  box-shadow:0 1px 0 2px var(--stall),1px 4px 6px rgb(33 14 1 / .28);
 }
-.pc-unit {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 15px;
-  white-space: nowrap;
+.pc-owner {
+  width:calc(100% + 6px); height:24px; padding:0 5px;
+  display:flex; align-items:center; gap:4px;
+  background:var(--stall); color:var(--pc-paper);
+  border-radius:6px 6px 0 0;
+  font-size:16px; font-weight:800; line-height:1;
 }
-.pc-stack.pc-sent-back {
-  background: color-mix(in oklch, var(--pc-paper) 86%, var(--pc-red));
+.pc-owner .pc-token-disc { width:20px; height:20px; font-size:14px; border-width:1px; }
+.pc-seat-name { min-width:0; flex:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.pc-unit,.pc-remains {
+  display:flex; align-items:center; gap:2px; padding:2px 3px;
+  background:var(--pc-paper); color:var(--pc-ink); font-weight:850; border-radius:4px;
 }
-.pc-stack .pc-return { font-size: 15px; white-space: nowrap; }
-.pc-stack:has(.pc-unit + .pc-unit) { gap: 3px; }
-.pc-stack:has(.pc-unit + .pc-unit) .pc-return { font-size: 13px; }
-.pc-stack:has(.pc-unit + .pc-unit) .pc-tiny { width: 23px; }
-.pc-seat-name {
-  min-width: 0;
-  max-width: 84px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  font-weight: 750;
+.pc-unit img { width:16px; height:16px; }
+.pc-remains { font-size:14px; color:var(--pc-red); }
+.pc-offer-dice {
+  display:grid; gap:2px; justify-content:center;
+  grid-template-columns:repeat(var(--cols),var(--die));
 }
+.pc-offer-dice i { width:var(--die); height:var(--die); }
+.pc-many .pc-stack { flex-direction:row; padding:2px 3px; gap:3px; }
+.pc-many .pc-owner {
+  width:var(--badge); height:auto; align-self:stretch; flex-wrap:wrap;
+  align-content:center; justify-content:center; margin:-2px 0 -2px -3px;
+  padding:2px; border-radius:6px 0 0 6px; font-size:15px; gap:2px;
+}
+.pc-many .pc-seat-name { flex:0 1 auto; max-width:calc(100% - 24px); }
+.pc-many .pc-unit { font-size:14px; }
+.pc-offers.pc-on-order { top:40px; left:10px; width:77px; height:116px; justify-content:center; }
+.pc-on-order .pc-stack { min-width:0; padding:2px; }
 .pc-token-disc {
   display: inline-flex;
   width: 25px;
@@ -240,7 +228,7 @@
   color: var(--pc-paper);
   background: var(--pc-ink);
 }
-.pc-dense .pc-stack { gap: 3px; }
+
 .pc-tray {
   position: absolute;
   display: flex;

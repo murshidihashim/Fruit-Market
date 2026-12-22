@@ -9,6 +9,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { C } from '../palette';
 import { drawTimber } from './timber';
+import { travel } from '../motion';
+import { planMoves, pose, type Motion, type Tile, type Zone } from './pieceMotion';
 
 const tilt = Math.PI / 10;
 const cos = Math.cos(tilt);
@@ -74,18 +76,13 @@ function pieceContact(name: Fruit) {
   });
 }
 
-interface Tile {
-  id: string;
-  name: Fruit;
-  x: number;
-  y: number;
-  size: number;
-  angle: number;
-}
-interface Motion { to: Tile; from?: Tile; start: number }
 type Batch = InstancedMesh<BufferGeometry, Material>;
 
-export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: () => void) {
+export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, backdrop: HTMLCanvasElement, lost: () => void) {
+  // Render the wood and card edges once behind the HTML. The same WebGL context
+  // then draws only the counters above the printed faces, including in transit.
+  const backing = backdrop.getContext('2d');
+  if (!backing) throw new Error('The tabletop background could not be drawn.');
   const renderer = new WebGLRenderer({
     canvas, alpha: true, antialias: root.dataset.quality !== 'low', powerPreference: 'low-power',
   });
@@ -133,7 +130,8 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
   let closed = false;
   let frame = 0;
   let motions: Motion[] = [];
-  let previous = new Map<string, Tile>();
+  let previous: Parameters<typeof planMoves>[0];
+  let scenery = '';
   let viewer = root.dataset.viewer;
   let pixelRatio = 0;
   let projectionWidth = 0;
@@ -141,7 +139,22 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
   let screenWidth = 0;
   let screenHeight = 0;
   let layout = '';
+  const furniture = batches.slice();
   const moving: Batch[] = [];
+  function drawFurniture() {
+    if (!backing) return;
+    ground.visible = true;
+    for (const b of moving) b.visible = false;
+    for (const b of furniture) {
+      b.visible = b.count > 0;
+      b.instanceMatrix.needsUpdate = true;
+      if (b.instanceColor) b.instanceColor.needsUpdate = true;
+    }
+    renderer.render(world, camera);
+    backing.drawImage(canvas, 0, 0);
+    ground.visible = false;
+    for (const b of furniture) b.visible = false;
+  }
   function blank(b: Batch) {
     // Wipe previous viewer matrices, including unused instances in a shrinking row.
     b.instanceMatrix.array.fill(0, 0, b.count * 16);
@@ -151,7 +164,9 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     for (const b of batches) blank(b);
-    previous.clear();
+    previous = undefined;
+    backing?.clearRect(0, 0, backdrop.width, backdrop.height);
+    scenery = '';
     layout = '';
     motions = [];
     renderer.clear();
@@ -236,20 +251,13 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
     if (root.dataset.covered === 'true' || viewer !== root.dataset.viewer) { clear(); return; }
     let animate = false;
     for (const b of moving) blank(b);
-    for (const {from, to, start} of motions) {
-      const b = objects.get(to.name);
-      if (!b) continue;
-      const t = from ? Math.min(1, Math.max(0, (now - start) / 260)) : 1;
-      const f = t * t * (3 - 2 * t);
-      const a = from ?? to;
-      const x = a.x + (to.x - a.x) * f;
-      const y = a.y + (to.y - a.y) * f;
-      const angle = a.angle + (to.angle - a.angle) * f;
-      const size = a.size + (to.size - a.size) * f;
-      const { lift, width } = fruit[to.name];
+    for (const motion of motions) {
+      const { name, x, y, size, angle, hop, moving: airborne } = pose(motion, now);
+      const b = objects.get(name);
+      if (!b || size < .1) continue;
+      const { lift, width } = fruit[name];
       const mm = size / Math.max(width, 18 * cos + 7.7 * sin);
       const scale = 1000 * mm;
-      const hop = t === 1 ? 0 : Math.sin(Math.PI * t) * Math.min(14, Math.hypot(to.x - a.x, to.y - a.y) * .09);
       // X/Y are measured about the assembled rotation axis. Asymmetric pieces have a
       // slightly higher origin than the centre of their bounding rectangle.
       const centre = y + mm * (3.85 * sin + lift * cos);
@@ -257,9 +265,9 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
       instance(b.shade, x + size * .045, centre + size * .035, 24, span, span, 1, undefined, angle, false);
       instance(b.body, x, centre - hop, 25 + hop,
         scale, scale, scale, undefined, angle, false);
-      if (t < 1) animate = true;
+      if (airborne) animate = true;
     }
-    for (const b of batches) {
+    for (const b of moving) {
       b.visible = b.count > 0;
       b.instanceMatrix.needsUpdate = true;
       if (b.instanceColor) b.instanceColor.needsUpdate = true;
@@ -277,10 +285,13 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
     const resize = bounds.width !== screenWidth || bounds.height !== screenHeight;
     if (pixelRatio !== dpr || resize) {
       layout = '';
+      scenery = '';
       pixelRatio = dpr;
       screenWidth = bounds.width;
       screenHeight = bounds.height;
       renderer.setDrawingBufferSize(Math.round(bounds.width), Math.round(bounds.height), dpr);
+      backdrop.width = canvas.width;
+      backdrop.height = canvas.height;
       screenScale = designHeight / bounds.height;
       projectionWidth = bounds.width * screenScale;
       camera.left = -projectionWidth / 2;
@@ -291,8 +302,11 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
     // The observer also sees clock, menu, hover, price and text changes. They leave
     // these shapes in place, so keep the current canvas (and any pending movement).
     const anchors: { el: HTMLElement; x: number; y: number; w: number; h: number; angle: number }[] = [];
-    const signature: unknown[] = [objects.size, root.dataset.motion];
-    for (const el of root.querySelectorAll<HTMLElement>('[data-wood], [data-piece]')) {
+    const { phase = '', day = '' } = root.dataset;
+    const returns = root.querySelector<HTMLElement>('[data-returns]')?.dataset.returns;
+    const signature: unknown[] = [objects.size, root.dataset.motion, phase, day, returns];
+    const background: unknown[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>('[data-wood], [data-piece], [data-stall]')) {
       const r = el.getBoundingClientRect();
       const style = getComputedStyle(el);
       if (!r.width || !r.height || el.closest('[hidden], [data-covered="true"]') ||
@@ -314,7 +328,8 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
           h = el.offsetHeight;
         }
       }
-      signature.push(x, y, w, h, angle, wood, piece, token, value, slots, color, stack);
+      if (wood) background.push(x, y, w, h, angle, wood, slots, color, stack);
+      signature.push(x, y, w, h, angle, wood, piece, token, value, slots, color, stack, el.dataset.stall);
       anchors.push({ el, x, y, w, h, angle });
     }
     const current = JSON.stringify(signature);
@@ -324,28 +339,30 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, lost: 
     frame = 0;
     const reduced = resize || root.dataset.motion === 'reduced';
     const now = performance.now();
-    for (const b of batches) blank(b);
-    const prevMotion = new Map(motions.map(m => [m.to.id, m]));
-    motions = [];
-    const next = new Map<string, Tile>();
+    const baseLayout = JSON.stringify(background);
+    const rebuild = baseLayout !== scenery;
+    if (rebuild) for (const b of furniture) blank(b);
+    const tiles: Tile[] = [];
+    const stalls = new Map<string, {x:number; y:number}>();
     for (const { el, x, y, w, h, angle } of anchors) {
-      if (el.dataset.wood) base(el, x, y, w, h, angle);
+      if (rebuild && el.dataset.wood) base(el, x, y, w, h, angle);
+      if (el.dataset.stall) stalls.set(el.dataset.stall, { x, y });
       const name = el.dataset.piece;
       if (!isFruit(name)) continue;
       const sides = fruit[name].sides;
       const value = Number(el.dataset.value);
       if (!Number.isInteger(value) || value < 1 || value > sides) continue;
-      const id = el.dataset.token || '';
-      const to: Tile = { id, name, x, y, size: Math.min(w, h), angle: (value - sides) * 2 * Math.PI / sides };
-      const old = id && !reduced ? previous.get(id) : undefined;
-      const last = prevMotion.get(id);
-      if (old && old.name === name && (old.x !== x || old.y !== y || old.angle !== to.angle)) {
-        motions.push({ from: old, to, start: now });
-      } else if (old && last && last.from && now - last.start < 260 && old.name === name) {
-        motions.push(last);
-      } else motions.push({ to, start: now });
-      if (id) next.set(id, to);
+      const id = el.dataset.token;
+      if (!id) continue;
+      tiles.push({ id, name, x, y, size: Math.min(w, h), angle: (value - sides) * 2 * Math.PI / sides,
+        zone: el.dataset.zone as Zone, owner: el.dataset.owner });
     }
+    if (rebuild) {
+      scenery = baseLayout;
+      drawFurniture();
+    }
+    const next = { phase, day, tiles, stalls, returns: returns ? new Set(returns.split(' ')) : undefined };
+    motions = planMoves(previous, next, motions, now, reduced ? 0 : travel());
     previous = next;
     draw(now);
   }

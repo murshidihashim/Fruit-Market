@@ -58,7 +58,7 @@
     "date": "2026-12-19"
   },
   "delivery": "implemented",
-  "release": "unreleased",
+  "release": "1.64.0",
   "build": "branch claude/dice-ux-mockups",
   "reports": [
     "REP-218"

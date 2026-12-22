@@ -12,7 +12,8 @@ import { useDiceRush } from '../diceRushShown';
 import { fx } from '../fx';
 import { cardPieces, offersOn, priceLines, startPrices } from '../game/panels/DiceDay';
 import { moveMs } from '../motion';
-import { fruits, pieceImage, priceLeaf, seatColor } from './assets';
+import { fruits, fruitIcon, pieceImage, priceLeaf, seatColor } from './assets';
+import { offerId } from './pieceMotion';
 import type { TableProps } from './types';
 import './contest.css';
 
@@ -24,8 +25,14 @@ const same = (a: Tile, b: Tile) => a.fruit === b.fruit && a.pos === b.pos;
 
 /** One disposable set of gestures for this seat. The controller alone advances play. */
 function useGestures({ s, viewer, c }: TableProps) {
-  const at = useDiceRush();
-  const settled = s.phase === 'reveal' && at === null && !c.busy;
+  const beat = useDiceRush();
+  // The player releases its counter just before the controller marks the Rush
+  // complete. Keep the last receipts in that interval to avoid replaying sales.
+  const lastBeat = useRef<number | null>(null);
+  const revealing = s.phase === 'reveal';
+  const settled = revealing && beat === null && c.revealDone;
+  const at = beat ?? (revealing && !settled ? lastBeat.current : null);
+  useLayoutEffect(() => { lastBeat.current = revealing ? at : null; }, [revealing, at]);
   // There is a frame between receiving the settled game and ringing the bell.
   const opened = s.phase === 'reveal' && (at !== null || settled);
   const mine = c.activeHuman && c.active === viewer && !c.busy && !c.handoffDue;
@@ -265,35 +272,53 @@ function TileImage({ d }: { d: Tile }) {
   </span>;
 }
 
-/** The printed portrait is the physical placement area. Keep the demand band clear. */
-function Placed({ offers, card, props, result }: { offers: OfferView[]; card: Customer; props: TableProps; result?: RushCard }) {
-  if (!offers.length || card.order) return null;
-  const dense = offers.length > 3;
-  const max = dense ? 1 : 4;
-  return <div class={`pc-offers${dense ? ' pc-dense' : ''}`} aria-hidden="true">
-    {offers.map((o) => {
-      const sold = result ? rushSaleOf(result, o.player)?.dice.length ?? 0 : 0;
-      const back = result ? o.dice.length - sold : 0;
-      const groups = o.dice.filter((d, i) => o.dice.findIndex((t) => same(t, d)) === i);
-      const amounts = o.prices && !dense && groups.length <= 2 && groups.every((d) => o.prices?.[d.fruit] !== undefined);
-      const name = !dense && (amounts ? groups.length === 1 : o.dice.length <= 3);
-      return <div class={`pc-stack${back ? ' pc-sent-back' : ''}`} data-a={`dd-of-${card.id}-${o.player}`} key={o.player}>
-        <Marker props={props} p={o.player} />
-        {name && <span class="pc-seat-name">{together(props, o.player)}</span>}
-        {amounts ? groups.map((d) => {
-          const n = o.dice.filter((t) => same(t, d)).length;
-          return <span class="pc-unit" key={tileName(d)}><TileImage d={d} />
-            <b>{n > 1 && `${n}×`}${o.prices?.[d.fruit]}</b></span>;
-        }) : <>
-          {o.dice.slice(0, max).map((d, i) => <TileImage key={`${o.player}/${d.fruit}/${d.pos}/${i}`} d={d} />)}
-          {(dense || o.dice.length > max) && <b>{dense && result ? `${sold}/` : '×'}{o.dice.length}</b>}
-        </>}
-        {back > 0 && !dense && <b class="pc-return">{back} back</b>}
+/** Keep the printed name and the live demand strip uncovered. Offer groups
+ * use rack-sized pieces until the number of distinct players or dice demands
+ * a tighter fit. Each physical die gets its own anchor, even identical copies. */
+function Placed({ offers, card, props, result, delivered }: {
+  offers: OfferView[]; card: Customer; props: TableProps; result?: RushCard; delivered: boolean;
+}) {
+  const g = useContest();
+  if (g.settled || delivered) return null;
+  const groups = offers.map(o => {
+    if (!result || !o.result) return o;
+    return { ...o, dice: [...unsold(o.result, rushSaleOf(result, o.player)), ...(o.result.out ?? [])] };
+  }).filter(o => o.dice.length);
+  if (!groups.length) return null;
+  const order = !!card.order;
+  const rows = groups.length;
+  const compact = rows > 2;
+  const rowHeight = Math.floor((210 - (rows - 1) * 4) / rows);
+  return <div class={`pc-offers${compact ? ' pc-many' : ''}${order ? ' pc-on-order' : ''}`} aria-hidden="true">
+    {groups.map(o => {
+      const n = o.dice.length;
+      const prices = fruits.filter(f => o.dice.some(d => d.fruit === f) && o.prices?.[f] !== undefined);
+      const lines = order ? Math.ceil(n / 2) : rows === 1 && n > 3 ? 2 : 1;
+      const cols = Math.ceil(n / lines);
+      const badge = compact ? Math.max(36, Math.min(93, 182 - cols * (rowHeight - 2))) : 0;
+      const width = order ? 72 : 188 - badge;
+      const height = order ? 114 : rowHeight - (compact ? 4 : 28);
+      const size = Math.min(76, Math.floor((width - (cols-1)*2) / cols), Math.floor((height - (lines-1)*2) / lines));
+      return <div key={o.player} data-a={`dd-of-${card.id}-${o.player}`}
+        class={`pc-stack${result ? ' pc-unsold' : ''}`}
+        style={{ '--stall': seatColor(o.player), '--die': size+'px', '--cols': cols, '--badge':badge+'px' }}>
+        {!order && <div class="pc-owner">
+          <Marker props={props} p={o.player}/>
+          {(!compact || badge >= 68) && <span class="pc-seat-name">{together(props, o.player)}</span>}
+          {result ? !compact && <span class="pc-remains">Unsold</span> :
+            (!compact || (prices.length === 1 && badge >= 85)) && prices.map(f =>
+              <span key={f} class="pc-unit">{prices.length > 1 && <img src={fruitIcon(f)} alt=""/>}${o.prices?.[f]}</span>)}
+        </div>}
+        <div class="pc-offer-dice">{o.dice.map((d, i) => {
+          const copy = o.dice.slice(0, i).filter(other => same(other, d)).length;
+          const token = offerId(o.player, card.id, d.fruit, d.pos, copy);
+          return <i key={token} data-piece={d.fruit} data-value={dieAt(d.pos)} data-token={token}
+            data-zone="offer" data-owner={o.player}/>;
+        })}</div>
       </div>;
     })}
   </div>;
 }
-
 function Receipt({ props, r }: { props: TableProps; r: RushCard }) {
   const sales = rushSales(r);
   const shown = sales.slice(0, 4);
@@ -317,6 +342,7 @@ function Inspection({ props, offers, card, resolved, close }: {
   props: TableProps; offers: OfferView[]; card: Customer; resolved?: RushCard; close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { settled } = useContest();
   useLayoutEffect(() => {
     const node = ref.current;
     node?.showModal();
@@ -340,8 +366,8 @@ function Inspection({ props, offers, card, resolved, close }: {
           })}</div>
           {sale && <p>Sold {sale.dice.map(tileName).join(', ')} for ${sale.paid}.</p>}
           {extras && <p>{extras}</p>}
-          {left.length > 0 && resolved && o.result && <p class="pc-return">{left.map(tileName).join(', ')} returned. {returnWord(resolved, o.result, false)}.</p>}
-          {resolved && !!o.result?.out?.length && <p class="pc-return">{o.result.out.map(tileName).join(', ')} returned above the ceiling.</p>}
+          {left.length > 0 && resolved && o.result && <p class="pc-return">{left.map(tileName).join(', ')} {settled ? 'unsold' : 'held until the Rush ends'}. {returnWord(resolved, o.result, false)}.</p>}
+          {resolved && !!o.result?.out?.length && <p class="pc-return">{o.result.out.map(tileName).join(', ')} above the ceiling.</p>}
         </div>;
       })}
       {resolved && <strong>{resolved.complete && resolved.winner !== null
@@ -377,7 +403,7 @@ export function CardContest(props: TableProps & { card: Customer; index: number 
     : `${title(card)}. ${summary || 'No offers'}. ${notice} ${canInspect ? 'Review details' : ''}`;
   const blocked = !legal && !canInspect;
   return <>
-    <Placed offers={offers} card={card} props={props} result={sold || undefined} />
+    <Placed offers={offers} card={card} props={props} result={sold || undefined} delivered={!!stamp} />
     <button type="button" class={`pc-tray${order ? ' pc-delivery-tray' : ''}${legal ? ' pc-place' : ''}${sold || stamp ? ' pc-paid' : ''}`}
       data-a={order ? 'dd-tray-order' : `dd-tray-${card.id}`} aria-label={text} disabled={blocked}
       aria-haspopup={canInspect ? 'dialog' : undefined}
@@ -423,7 +449,7 @@ function OfferActions(props: TableProps) {
     const d = g.selected;
     const target = g.legal.length === 1 ? placeCard(s, g.legal[0]) : null;
     const forecast = s.day < s.config.days ? rackTonight(s, viewer).find((x) => x.f === d.fruit && x.now === d.pos) : null;
-    const note = stageAt(d.fruit, d.pos) === 'unripe' ? 'Still green.' : !g.legal.length ? 'No legal tray.' : 'Choose a lit tray.';
+    const note = stageAt(d.fruit, d.pos) === 'unripe' ? 'Still green.' : !g.legal.length ? 'No matching card.' : 'Choose a highlighted card.';
     return <>
       <b>{tileName(d)}</b>
       <span role="status">{note} {forecast ? forecast.then === null ? 'Spoils overnight.' : `On the rack tomorrow · ${dieAt(forecast.then)}` : s.day === s.config.days ? 'No value after today.' : ''}</span>

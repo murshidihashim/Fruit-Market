@@ -54,7 +54,7 @@
     "date": "2026-12-19"
   },
   "delivery": "verified",
-  "release": "unreleased",
+  "release": "1.64.0",
   "build": "branch claude/dice-ux-review",
   "reports": [
     "REP-217"
