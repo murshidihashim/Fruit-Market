@@ -44,3 +44,4 @@
 .tn-seat.done { background: var(--c-efe9df); }
 .tn-seat.done .tn-who { opacity: 0.55; }
 .tn-seat.me .tn-name { text-decoration: none; }
+.fm-portrait .tn-seat:has(.so-stall) .tn-who { margin-right:8px; }

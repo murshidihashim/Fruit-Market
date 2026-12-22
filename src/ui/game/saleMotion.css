@@ -20,9 +20,6 @@
   align-items:center; justify-content:center; border-radius:6px; background:var(--pt-paper);
   font:800 12px/1.1 var(--f-label); border-bottom:3px solid var(--seat);
 }
-.pc-person[data-paid],.pc-wallet[data-paid] {
-  background:var(--pc-gold); border-radius:9px; box-shadow:0 0 0 6px var(--pc-gold),0 4px 13px rgb(83 46 0 / .4);
-}
 .sale-seat.got { background:var(--pt-gold); }
 .sale-seat strong { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sale-seat b { font-size:14px; color:var(--pt-teal); }

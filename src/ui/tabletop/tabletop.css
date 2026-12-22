@@ -199,3 +199,6 @@
 .pc-stall-photo .pc-rival-builds { left:-8px; bottom:-7px; }
 .pc-stall-photo:has(.so-stall) .pc-rival-builds { flex-direction:column; }
 .pc-stall-photo:has(.so-stall) .pc-rival-builds .pc-print + .pc-print { margin:-17px 0 0; }
+.pc-person[data-paid],.pc-wallet[data-paid] {
+  background:var(--pc-gold); border-radius:9px; box-shadow:0 0 0 6px var(--pc-gold),0 4px 13px rgb(83 46 0 / .4);
+}
