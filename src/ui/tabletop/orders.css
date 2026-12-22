@@ -1,8 +1,7 @@
 .pc-orders {
   position: absolute;
-  left: 1614px;
   top: 300px;
-  width: 292px;
+  width: 100%;
   height: 480px;
   display: flex;
   flex-direction: column;
@@ -44,7 +43,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 7px;
   height: 31px;
   padding: 0 9px;
   background: var(--pc-band);
@@ -60,20 +59,20 @@
 .pc-order-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   height: 133px;
   padding: 0 7px;
 }
-.pc-order-main .pc-order-face { width: 87px; height: 121.52px; flex: none; }
+.pc-order-main .pc-order-face { width: 77px; height: 107.56px; flex: none; }
 .pc-order-lines, .pc-order-outcomes {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.12;
 }
-.pc-order-lines b { font-size: 18px; font-weight: 850; }
+.pc-order-lines b { font-size: 17px; font-weight: 850; }
 .pc-order-lines strong, .pc-order-outcomes b { font-weight: 800; color: var(--pc-band); }
 .pc-order-outcomes, .pc-bidders {
   border-top: 1px dashed color-mix(in srgb, var(--pc-band) 40%, transparent);

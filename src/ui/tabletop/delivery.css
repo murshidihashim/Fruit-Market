@@ -1,83 +1,85 @@
-.pc-delivery {
+/* The day marker stays centred on the customer row even if Market Days are off. */
+.pc-week-track {
   position: absolute;
-  left: 12px;
-  top: 150px;
-  width: 251px;
-  height: 630px;
-  display: flex;
-  flex-direction: column;
+  left: 280px;
+  right: 320px;
+  top: 149px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  gap: 16px;
   color: var(--pc-ink);
   font-variant-numeric: tabular-nums;
 }
-.pc-week-title {
-  width: 100%;
-  min-height: 31px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.pc-week-title strong {
-  font-size: 19px;
+.pc-week-track strong {
+  justify-self: end;
+  font-size: 18px;
   font-weight: 800;
   text-transform: uppercase;
 }
-.pc-week-title small {
+.pc-week-track small {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 15px;
-  font-weight: 600;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 700;
 }
-.pc-week-title small::before {
+.pc-week-track small::before {
   content: "";
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
   background: var(--pc-gold);
-  border: 1px solid var(--pc-ink);
+  border: 2px solid var(--pc-ink);
 }
 .pc-week {
-  flex: none;
-  margin: 4px 0 3px;
-  padding: 4px;
+  margin: 0;
+  padding: 3px;
   list-style: none;
-  width: 100%;
-  height: 43px;
+  height: 36px;
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: 46px;
   grid-auto-flow: column;
   gap: 2px;
   color: var(--pc-ink);
   background: var(--pc-ink);
-  border-radius: 4px;
-  box-shadow: 0 3px 0 rgb(0 0 0 / .23);
+  border-radius: 6px;
+  box-shadow: var(--pc-depth);
 }
 .pc-week li,
 .pc-week li b { display: grid; place-items: center; }
-.pc-week li { background: var(--pc-paper); }
+.pc-week li { position: relative; background: var(--pc-paper); border-radius: 2px; }
 .pc-week li.pc-market-day { background: var(--pc-gold); }
 .pc-week li b { font-size: 20px; line-height: 1; font-weight: 800; }
 .pc-week li[aria-current] b {
+  position: absolute;
   width: 34px;
   height: 34px;
   color: var(--pc-paper);
   background: var(--pc-red);
   border-radius: 50%;
   border: 2px solid var(--pc-paper);
-  box-shadow: 0 2px 2px rgb(0 0 0 / .32);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / .2), 0 2px 2px rgb(0 0 0 / .32);
 }
+.pc-delivery {
+  position: absolute;
+  right: 26px;
+  top: 132px;
+  width: 268px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--pc-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Leave room for both load totals so the printed cards never move between days. */
 .pc-delivery .pc-news-print,
 .pc-lorry {
   position: relative;
-  flex: 1 1 0;
-  height: 0;
-  min-height: 0;
-  min-width: 0;
-  max-height: 257px;
-  width: auto;
+  width: 196px;
   aspect-ratio: 63 / 88;
-  margin: 14px 0 0;
 }
+.pc-lorry { margin-top: 14px; }
 .pc-lorry .pc-lorry-print { width: 100%; height: 100%; }
 .pc-lorry-row {
   position: absolute;
@@ -86,7 +88,7 @@
   height: 9.19%;
   border: 2px solid var(--pc-gold);
   box-shadow: 0 0 0 1px var(--pc-ink);
-  background: color-mix(in srgb, var(--pc-gold) 23%, transparent);
+  background: color-mix(in oklch, var(--pc-gold) 23%, transparent);
   pointer-events: none;
 }
 .pc-lorry-row::before {
@@ -112,14 +114,15 @@
   width: 100%;
   height: 24px;
   margin-top: 8px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr repeat(4, 46px);
   align-items: center;
-  justify-content: space-between;
   font-size: 18px;
   font-weight: 800;
 }
 .pc-load strong {
-  width: 54px;
+  justify-self: end;
+  margin-right: 6px;
   color: var(--pc-teal);
   font-size: 16px;
   text-transform: uppercase;
@@ -130,7 +133,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   width: 100%;
   margin-top: 9px;
 }
@@ -141,4 +144,3 @@
   border-radius: 2px;
 }
 .pc-delivery-next .pc-load { margin: 0; width: auto; flex: 1; }
-.pc-delivery-next .pc-load strong { width: 44px; }

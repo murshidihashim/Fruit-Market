@@ -65,7 +65,7 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
                       <>
                         <span class="pc-samples" aria-hidden="true">
                           {Array.from({ length: split ? 1 : Math.min(n, 3) }, (_, i) => (
-                            <i key={i} data-piece={f} data-value={digit} data-token={`tray-${f}-${pos}-${i}`} />
+                            <i key={i} data-piece={f} data-zone="tray" data-value={digit} data-token={`tray-${f}-${pos}-${i}`} />
                           ))}
                           {split && <small>{n} left</small>}
                         </span>

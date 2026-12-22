@@ -1,0 +1,46 @@
+{
+  "id": "PLAN-187",
+  "title": "Desktop Tabletop for Dice Market",
+  "problem": "Bring the printed edition to a desktop screen at 1920 × 1080.",
+  "scope": [
+    "On a compatible PC, play Dice Market at a full table with the printed cards. Switch to Compact when you prefer.",
+    "Compare public offers, see which customers accept your price and follow each stall’s payment during the Rush.",
+    "See the delivery due today alongside the new Day 7 bid. Review what happens to your fruit overnight before building upgrades."
+  ],
+  "exclusions": [
+    "Changes to game rules"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Publish the approved desktop release",
+      "result": "PASS",
+      "evidence": "Deploy LIVE game #90, run 50926780154 and tag v1.64.0 at c9d18c2."
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "Publish the 1080p Tabletop update (v1.64.0)",
+    "date": "2026-12-22"
+  },
+  "delivery": "released",
+  "release": "1.64.0",
+  "build": "c9d18c2",
+  "reports": [],
+  "decisions": [],
+  "changes": {
+    "added": [
+      "On a compatible PC, play Dice Market at a full table with the printed cards. Switch to Compact when you prefer.",
+      "Compare public offers, see which customers accept your price and follow each stall’s payment during the Rush.",
+      "See the delivery due today alongside the new Day 7 bid. Review what happens to your fruit overnight before building upgrades."
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": []
+  },
+  "playerNotes": [
+    "On a compatible PC, play Dice Market at a full table with the printed cards. Switch to Compact when you prefer.",
+    "Compare public offers, see which customers accept your price and follow each stall’s payment during the Rush.",
+    "See the delivery due today alongside the new Day 7 bid. Review what happens to your fruit overnight before building upgrades."
+  ]
+}

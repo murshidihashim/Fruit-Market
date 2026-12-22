@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FAVOURS, UPGRADES, prefOf, type FruitId } from '../../engine/data';
-import { count, diceRules, freeDice, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
-import { buyLine, buyingRow, cardUp, picksOf } from '../diceBuy';
+import { count, diceRules, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
+import { buyLine, buyingRow, cardUp } from '../diceBuy';
 import { rackTonight } from '../diceEvening';
 import { posterLabel, posterLines } from '../dicePoster';
 import { PREF_DIE } from '../diceMode';
@@ -9,7 +9,7 @@ import { dieWords } from '../diceSell';
 import { shownCash, useCashShown } from '../cashShown';
 import { shownFavours } from '../rushShown';
 import { shownRackCount, shownStock } from '../stockShown';
-import { shownShelf, shownBoughtCount, cardShown } from '../tableShown';
+import { shownBought, shownBoughtCount, cardShown } from '../tableShown';
 import { firstBuyer, firstSaid } from '../firstBuyer';
 import { shownToken } from '../firstShown';
 import { isReduced } from '../motion';
@@ -23,6 +23,8 @@ import { Orders, Auction } from './Orders';
 import { Evening, EveningControls } from './Evening';
 import { Delivery } from './Delivery';
 import { createScene } from './scene';
+import { pendingReturns, rackCount, rackStock } from './rackStock';
+import { returnIds } from './pieceMotion';
 import type { TableProps } from './types';
 import './tabletop.css';
 
@@ -38,6 +40,7 @@ function lowQuality() {
 export function Tabletop(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const backdrop = useRef<HTMLCanvasElement>(null);
   const [size, resize] = useState(measure);
   const [low, quality] = useState(lowQuality);
   const { s, c, viewer } = props;
@@ -45,21 +48,22 @@ export function Tabletop(props: Props) {
   useLayoutEffect(() => {
     const el = root.current;
     const surface = canvas.current;
-    if (!el || !surface) return;
+    if (!el || !surface || !backdrop.current) return;
     try {
-      const scene = createScene(surface, el, failTabletop);
+      const scene = createScene(surface, el, backdrop.current, failTabletop);
       // Include nested controls which re-render without a turn change (e.g. price dials).
       const watcher = new MutationObserver(() => scene.sync());
       watcher.observe(el, { childList:true, subtree:true, attributes:true,
-        attributeFilter:['data-quality','data-motion','data-covered','data-token','data-value','data-piece','data-slots','class','hidden'] });
+        attributeFilter:['data-phase','data-day','data-returns','data-quality','data-motion','data-covered','data-token','data-value','data-piece','data-slots','class','hidden'] });
       const fit = () => resize(measure());
       window.addEventListener('resize', fit);
       return () => { window.removeEventListener('resize', fit); watcher.disconnect(); scene.dispose(); };
     } catch { failTabletop(); }
   }, []);
   return <div class="pc-stage" ref={root} style={{width:size.width,transform:'translate(-50%,-50%) scale(' + size.scale + ')'}}
-    data-viewer={viewer} data-covered={String(covered)} data-motion={isReduced() ? 'reduced' : 'normal'} data-quality={low ? 'low' : 'full'}
+    data-viewer={viewer} data-phase={s.phase} data-day={s.day} data-covered={String(covered)} data-motion={isReduced() ? 'reduced' : 'normal'} data-quality={low ? 'low' : 'full'}
     onKeyDownCapture={e => { if (e.repeat && ['Enter',' '].includes(e.key)) { e.stopPropagation(); e.preventDefault(); } }}>
+    <canvas ref={backdrop} aria-hidden="true" class="pc-backdrop" />
     <canvas ref={canvas} aria-hidden="true" class="pc-surface" />
     {covered ? <div class="pc-wait">Passing the table…</div> :
       <ContestProvider {...props}>
@@ -105,14 +109,21 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
       const pl = s.players[p];
       const open = g.opened;
       const ready = s.phase === 'bid' && !!s.asks?.[p];
-      const taken = s.phase === 'buy' ? picksOf(s,p) : [];
+      // Today's buys are public only while the wholesale market is open.
+      const taken = s.phase !== 'buy' ? [] : fruits.flatMap(f => {
+        const track = pl.boughtFruit?.[f] ?? [];
+        const pieces = track.flatMap((qty, pos) => Array.from({ length: qty }, (_, copy) => ({ f, pos, copy })));
+        return pieces.slice(0, shownBought(p, f, pieces.length));
+      });
       return <div key={p} class={'pc-other' + (active === p ? ' pc-turn' : '')} style={{'--seat':seatColor(p)}}>
         <Print class="pc-avatar" src={printCard('shopkeeper',pl.avatar)} label={pl.name + ' · ' + pl.avatar}/>
-        <div class="pc-person">
+        <div class="pc-person" data-stall={p}>
           <strong><i style={{background:seatColor(p)}}/>{pl.name}</strong>
-          <b data-a={'cash-'+p}>${shownCash(p,pl.cash)} <small> · {shownRackCount(p,s.rackCount?.[p] ?? count(pl.stock))} on rack</small></b>
+          <b data-a={'cash-'+p}>${shownCash(p,pl.cash)} <small> · {rackCount(s, p, g.settled, shownRackCount(p, s.rackCount?.[p] ?? count(pl.stock)))} on rack</small></b>
           {pl.upgrades.length > 0 && <span>{pl.upgrades.map(x=>UPGRADES[x].title).join(' · ')}</span>}
-          {taken.length > 0 && <span class="pc-taken">{taken.map(({f})=><img src={fruitIcon(f)} alt={FRUIT[f].name}/>)}</span>}
+          {taken.length > 0 && <span class="pc-taken">{taken.map(({f,pos,copy})=>
+            <i key={f+'-'+pos+'-'+copy} role="img" aria-label={dieWords(f, pos)}
+              data-piece={f} data-value={pos+1} data-owner={p} data-zone="bought" data-token={`bought-${p}-${f}-${pos}-${copy}`}/>)}</span>}
         </div>
         <div class="pc-other-book">
           <div class={open ? 'pc-opened' : ''} data-wood="book">{fruits.map(f=>
@@ -129,7 +140,7 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
       <Print class="pc-ref" src={printCard('reference','daily')} label="Daily reference" />
     </div>
     <Delivery {...props}/>
-    <div style={{position:'absolute',left:extra,top:0}}>
+    <div class="pc-left-rail">
       <OrderLine {...props} active={active}/>
       <Orders {...props}/>
     </div>
@@ -148,7 +159,9 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
             s.phase === 'stall' ? 'Choose a tile, then a customer' : s.phase === 'bid' ? 'One ask per fruit' : 'Serve from left to right'}</span></div>
       </div>
       <div class="pc-row-label">Today <span>{today.length} customers · left to right</span></div>
-      <div class="pc-row" key={s.day} style={{gap:Math.min(54+extra/6,Math.max(12,(1290+extra-206*today.length)/Math.max(1,today.length-1)))}}>
+      <div class="pc-row" key={s.day}
+        data-returns={g.settled ? returnIds(s.players.flatMap((_,p) => pendingReturns(s,p))).join(' ') : undefined}
+        style={{gap:Math.min(54+extra/6,Math.max(12,(1290+extra-206*today.length)/Math.max(1,today.length-1)))}}>
         {today.map((card,i) => {
           const flip = cardShown(card.id);
           const up = !!card.name && (buying ? cardUp(s,card,t.together ? null : viewer) : flip !== 'down' && flip !== 'out');
@@ -228,9 +241,11 @@ function Rack(props:Props & {drop:()=>void}) {
   const g = useContest();
   const pl = s.players[viewer];
   const hide = t.together || g.covered;
-  const available = s.phase === 'stall' || s.phase === 'bid' ? freeDice(s,viewer) : shownShelf(viewer,shownStock(viewer,pl.stock));
-  const rack = hide ? [] : fruits.flatMap(f => available[f].flatMap((n,pos)=>Array.from({length:n},()=>({f,pos}))).reverse()
-    .map((v,i)=>({...v,token:'own-'+f+'-'+i})));
+  const available = rackStock(s, viewer, g.settled, shownStock(viewer, pl.stock));
+  // The first of two identical dice is the one picked. Number from the
+  // opposite end so the same piece leaves its slot even for duplicates.
+  const rack = hide ? [] : fruits.flatMap(f => available[f].flatMap((n,pos) =>
+    Array.from({length:n},(_,copy)=>({f,pos,token:`rack-${viewer}-${f}-${pos}-${copy}`}))).reverse());
   const forecast = !hide && s.phase === 'evening' ? rackTonight(s,viewer) : [];
   const capacity = shelfSize(pl,s.config);
   const hand = hide ? [] : shownFavours(viewer,pl.favours);
@@ -238,6 +253,7 @@ function Rack(props:Props & {drop:()=>void}) {
     <div class="pc-rack-head"><strong>{hide ? 'Private rack' : 'Your rack · ' + rack.length + ' / ' + capacity}</strong>
       {!hide && s.phase === 'stall' && <span>{count(pl.stock)-rack.length} placed · Green mangoes must ripen</span>}
       {!hide && s.phase === 'bid' && <span>{count(pl.stock)-rack.length} placed · Unoffered fruit stays here</span>}
+      {!hide && s.phase === 'reveal' && !g.settled && <span>Unsold fruit returns after the Rush</span>}
     </div>
     <div class="pc-rack" data-a="rack" data-wood="rack" data-slots={capacity}
       onDragOver={e => { if (props.mine) e.preventDefault(); }} onDrop={e => {e.preventDefault();drop();}}>
@@ -256,7 +272,7 @@ function Rack(props:Props & {drop:()=>void}) {
             aria-label={dieWords(f,pos)} title={dieWords(f,pos)} disabled={!can} draggable={can}
             onDragStart={e=>{ e.dataTransfer?.setData('text/plain',f); g.select(f,pos); }}
             onDragEnd={g.cancel} onClick={()=> selected ? g.cancel() : g.select(f,pos)}>
-            <span data-piece={f} data-value={pos+1} data-token={token}/>
+            <span data-piece={f} data-value={pos+1} data-zone="rack" data-owner={viewer} data-token={token}/>
             <b>{pos+1}{after ? ' → ' + (after.then === null ? 'Lost' : after.then+1) : green ? ' Green' : ''}</b>
           </button>;
         })}
