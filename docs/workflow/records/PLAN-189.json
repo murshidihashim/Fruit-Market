@@ -1,0 +1,60 @@
+{
+  "id": "PLAN-189",
+  "title": "Portrait Compact with the printed Tabletop pieces",
+  "problem": "Phone players need the physical table and public offers to be readable without rotating or losing the familiar portrait controls.",
+  "scope": [
+    "Compact now opens on a wooden table with printed cards, a swipeable shopkeeper deck and numbered fruit.",
+    "Check tomorrow’s clues and the Market Week above the customer row. Swipe across a busy market while your rack stays close.",
+    "Follow each stall’s fruit from the crates to customer cards, set private prices and watch only unsold fruit return after the Rush."
+  ],
+  "exclusions": [
+    "Rules, balance, save formats, network protocol, Classic and desktop Tabletop"
+  ],
+  "acceptance": [
+    {
+      "id": "T1",
+      "text": "Use the portrait home, setup and game screens on a phone",
+      "result": "PASS",
+      "evidence": "Browser review at 390 × 844 including printed home cards, setup, private handover, morning, buying, offering and pricing."
+    },
+    {
+      "id": "T2",
+      "text": "Keep offers on their customer until the Rush resolves",
+      "result": "PASS",
+      "evidence": "Four-stall browser fixture with nine offers. A grape sold for $5 and the unsold watermelon returned after Hadi."
+    },
+    {
+      "id": "T3",
+      "text": "Publish the release and verify the live game and room server",
+      "result": "NOT RUN",
+      "evidence": "Awaiting publication."
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "evidence": "ok proceed with this portrait version for the compact view, push it live",
+    "date": "2026-12-22"
+  },
+  "delivery": "implemented",
+  "release": "1.65.0",
+  "build": "compact/portrait",
+  "reports": [],
+  "decisions": [],
+  "changes": {
+    "added": [
+      "Compact now opens on a wooden table with printed cards, a swipeable shopkeeper deck and numbered fruit."
+    ],
+    "changed": [
+      "Check tomorrow’s clues and the Market Week above the customer row. Swipe across a busy market while your rack stays close."
+    ],
+    "fixed": [
+      "Follow each stall’s fruit from the crates to customer cards, set private prices and watch only unsold fruit return after the Rush."
+    ],
+    "removed": []
+  },
+  "playerNotes": [
+    "Compact now opens on a wooden table with printed cards, a swipeable shopkeeper deck and numbered fruit.",
+    "Check tomorrow’s clues and the Market Week above the customer row. Swipe across a busy market while your rack stays close.",
+    "Follow each stall’s fruit from the crates to customer cards, set private prices and watch only unsold fruit return after the Rush."
+  ]
+}

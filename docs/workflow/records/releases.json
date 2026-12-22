@@ -1383,6 +1383,18 @@
       "date": "2026-12-22",
       "commit": "99a2cf8",
       "tagged": true
+    },
+    {
+      "version": "1.65.0",
+      "status": "candidate",
+      "plans": [
+        "PLAN-189"
+      ],
+      "notes": [
+        "Compact now opens on a wooden table with printed cards, a swipeable shopkeeper deck and numbered fruit.",
+        "Check tomorrow’s clues and the Market Week above the customer row. Swipe across a busy market while your rack stays close.",
+        "Follow each stall’s fruit from the crates to customer cards, set private prices and watch only unsold fruit return after the Rush."
+      ]
     }
   ]
 }

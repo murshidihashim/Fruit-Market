@@ -4,7 +4,7 @@
 // Specialty Stand's fruit and a Charmer's choice keep their own pickers (panel.tsx). Drawn from its state alone.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, acceptsStage, lookOf, prefOf, stageAt, type FruitId, type Stage, type UpgradeId } from '../engine/data';
-import { canUpgrade, handLimit, isDraftNight, nightOutlook, shelfTomorrow, specialtyPick, type Customer, type GameState } from '../engine/game';
+import { buyUpgrade, canUpgrade, handLimit, isDraftNight, nightOutlook, shelfTomorrow, specialtyPick, type Customer, type GameState } from '../engine/game';
 import { boxOf } from './anim';
 import { noteOffer } from './game/dayBeats';
 import { useReach } from './game/reach';
@@ -21,7 +21,12 @@ import { Gem } from './gem';
 import { FavourRow, KeepPick, ShadePick, SpecialtyPick, colourFoot, offersTonight } from './panel';
 import { STAGE_WORD } from './stageWords';
 import { priorityNote } from './game/evening';
+import { pieceImage } from './tabletop/assets';
+import { printCard } from './tabletop/printIndex';
 import './diceEvening.css';
+import './portrait/later.css';
+
+const portrait = import.meta.env.MODE !== 'single';
 
 /** One die on the rack tonight: what it shows now and tomorrow (null: it spoils tonight). */
 export interface RackNight { f: FruitId; now: number; then: number | null }
@@ -101,20 +106,24 @@ export function DiceEveningPanel({ s, p, view, onView, onCard, onShade, onKeep, 
   const hint = tomorrowHint(s, p, forecast);
   // the upgrades that can be built now come first; two are shown until View all
   const sorted = [...offers].sort((a, b) => Number(canUpgrade(s, p, a) !== null) - Number(canUpgrade(s, p, b) !== null));
-  const shown = view === 'all' ? sorted : sorted.slice(0, 2);
+  const shown = portrait ? offers : view === 'all' ? sorted : sorted.slice(0, 2);
   const first = priorityNote(s, p);
   return (
     <div class="de" data-a="dice-evening">
       <PhaseBar step="Evening" text={last ? 'The last night' : `Before Day ${s.day + 1}`} />
       <div class="de-body">
-        <h2 class="de-h">On your rack tonight</h2>
+        <h2 class="de-h">{portrait && !last ? (offers.length ? 'Overnight without a build' : 'Overnight on your rack') : 'On your rack tonight'}</h2>
         {rack.length
           ? (
             <ul class="de-rack" aria-label="Your dice tonight and tomorrow">
               {rack.map((d) => (
                 <li aria-label={`${stageName(d.f, d.now)} showing ${d.now + 1}: ${d.then === null ? 'spoils tonight' : `shows ${d.then + 1} tomorrow, ${nightWord(d.f, d.now, d.then)}`}`}>
-                  <span class="de-die"><Gem f={d.f} pos={d.now} size={34} /><b>{stageName(d.f, d.now)}</b></span>
-                  <span class={`de-die then ${d.then === null ? 'gone' : ''}`}>{d.then !== null ? <Gem f={d.f} pos={d.then} size={34} /> : <i class="de-gone" />}<small>{nightWord(d.f, d.now, d.then)}</small></span>
+                  {portrait ? <>
+                    <img src={pieceImage(d.f, d.now + 1)} alt="" />→
+                    {d.then === null ? <i class="de-gone" /> : <img src={pieceImage(d.f, d.then + 1)} alt="" />}
+                    <span><b>{FRUIT[d.f].name}</b><br />{d.then === null ? 'Spoils' : last ? 'Market closes' : stageAt(d.f, d.now) === stageAt(d.f, d.then) ? nightWord(d.f, d.now, d.then) : (stageAt(d.f, d.now) === 'unripe' ? 'Green' : STAGE_WORD[stageAt(d.f, d.now)]) + ' to ' + nightWord(d.f, d.now, d.then)}</span>
+                  </> : <><span class="de-die"><Gem f={d.f} pos={d.now} size={34} /><b>{stageName(d.f, d.now)}</b></span>
+                  <span class={`de-die then ${d.then === null ? 'gone' : ''}`}>{d.then !== null ? <Gem f={d.f} pos={d.then} size={34} /> : <i class="de-gone" />}<small>{nightWord(d.f, d.now, d.then)}</small></span></>}
                 </li>
               ))}
             </ul>
@@ -138,23 +147,24 @@ export function DiceEveningPanel({ s, p, view, onView, onCard, onShade, onKeep, 
         {pl.trait === 'keeper' && onShade && <ShadePick s={s} p={p} onShade={onShade} />}
         {pl.favourOffer?.length && onKeep ? <KeepPick offers={pl.favourOffer} onKeep={onKeep} /> : null}
         {draft && (
-          <section class="de-sec" aria-label="Upgrades">
-            <div class="de-lab"><span>Upgrades · {pl.upgrades.length}/{MAX_UPGRADES} built</span>
-              {offers.length > 2 && <button type="button" class="de-all" data-a="de-all" onClick={(e) => { e.stopPropagation(); onView(view === 'all' ? null : 'all'); }}>{view === 'all' ? 'Show fewer' : `View all ${offers.length}`} ›</button>}
+          <section class="de-sec pt-upgrades" aria-label="Upgrades">
+            {portrait && <h2>{offers.length ? 'Build an upgrade?' : 'Your upgrades'}</h2>}
+            <div class="de-lab"><span>{portrait && offers.length ? 'Up to one tonight · ' : 'Upgrades · '}{pl.upgrades.length}/{MAX_UPGRADES} built</span>
+              {!portrait && offers.length > 2 && <button type="button" class="de-all" data-a="de-all" onClick={(e) => { e.stopPropagation(); onView(view === 'all' ? null : 'all'); }}>{view === 'all' ? 'Show fewer' : `View all ${offers.length}`} ›</button>}
             </div>
             {shown.map((u) => {
               const why = canUpgrade(s, p, u);
               return (
                 <button type="button" class="de-up" data-up={u} aria-disabled={why ? 'true' : undefined} onClick={(e) => { e.stopPropagation(); onView(u); }}
                   aria-label={`Upgrade: ${UPGRADES[u].title}, $${upgradePrice(u)}. ${upgradeText(u)}${why ? ` ${why}.` : ''} Tap to open`}>
-                  <CardArt class="de-art" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />
+                  {portrait && printCard('upgrade', u) ? <img class="pt-print" src={printCard('upgrade', u)} alt="" /> : <CardArt class="de-art" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />}
                   <span class="de-tx"><b>{UPGRADES[u].title}<em>${upgradePrice(u)}</em></b><small>{why ?? upgradeText(u)}</small></span>
                 </button>
               );
             })}
             {pl.upgrades.map((u) => (
               <div class="de-row de-owned">
-                <CardArt class="de-art" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />
+                {portrait && printCard('upgrade', u) ? <img class="pt-print" src={printCard('upgrade', u)} alt="" /> : <CardArt class="de-art" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />}
                 <span class="de-tx"><b>{UPGRADES[u].title}</b><small>Already built</small></span>
               </div>
             ))}
@@ -179,17 +189,25 @@ function UpgradeDetail({ s, p, id, fruit, onFruit }: { s: GameState; p: number; 
   const why = canUpgrade(s, p, id);
   const cost = upgradePrice(id);
   const foot = colourFoot(s, p, id);
+  // buyUpgrade returns a copy. Preview its actual overnight result without committing the build.
+  const after = portrait && !why ? buyUpgrade(s, p, id, id === 'specialty' ? fruit ?? specialtyPick(s, p) : undefined) : null;
   return (
     <div class="de" data-a="dice-evening-up">
       <PhaseBar step="Evening" text={`${pl.upgrades.length} of ${MAX_UPGRADES} upgrades built`} />
       <div class="de-body">
         <h2 class="de-h">{UPGRADES[id].title}</h2>
-        <CardArt class="de-big" src={upgradeArt(id)} alt="" w={ART_SIZE.small[0] * 2} h={ART_SIZE.small[1] * 2} focus={upgradeFocus(id)} />
-        <div class="sl-pb-r"><span>Build cost ${cost}</span><b>${pl.cash} → ${pl.cash - cost}</b></div>
+        {portrait && printCard('upgrade', id)
+          ? <img class="de-big pt-print" src={printCard('upgrade', id)} alt={UPGRADES[id].title} />
+          : <CardArt class="de-big" src={upgradeArt(id)} alt="" w={ART_SIZE.small[0] * 2} h={ART_SIZE.small[1] * 2} focus={upgradeFocus(id)} />}
+        {after && <div class="pt-compare">{[s,after].map((state, i) => (
+          <div><b>{i ? 'Build' : 'Skip'}</b><span>{rackTonight(state, p).map(d => d.then !== null &&
+            <img src={pieceImage(d.f, d.then + 1)} alt={FRUIT[d.f].name + ' ' + (d.then + 1)} />)}</span><strong>${state.players[p].cash} left</strong></div>
+        ))}</div>}
+        {!after && <div class="sl-pb-r"><span>Build cost ${cost}</span><b>${pl.cash} → ${pl.cash - cost}</b></div>}
         <p class="de-p">{upgradeText(id)}</p>
         {pl.upgrades.map((u) => (
           <div class="de-row de-owned">
-            <CardArt class="de-art" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />
+            {portrait && printCard('upgrade', u) ? <img class="pt-print" src={printCard('upgrade', u)} alt="" /> : <CardArt class="de-art" src={upgradeArt(u)} alt="" w={ART_SIZE.small[0]} h={ART_SIZE.small[1]} focus={upgradeFocus(u)} />}
             <span class="de-tx"><b>{UPGRADES[u].title}</b><small>Already built</small></span>
           </div>
         ))}
@@ -244,7 +262,9 @@ export function DiceEveningSheet({ s, p, onUpgrade, onCard, onShade, onKeep, onD
           )
           : (
             <button type="button" class="btn primary wide big" onClick={(e) => { e.stopPropagation(); onDone(); }}>
-              Lights out<small class="btn-sub">{last ? 'The market closes' : `Keep $${pl.cash} · Start Day ${s.day + 1}`}</small>
+              {portrait && isDraftNight(s) && offersTonight(s,p).length && pl.upgrades.length < MAX_UPGRADES
+                ? `Lights out · Keep $${pl.cash}`
+                : <>Lights out<small class="btn-sub">{last ? 'The market closes' : `Keep $${pl.cash} · Start Day ${s.day + 1}`}</small></>}
             </button>
           )}
       </div>

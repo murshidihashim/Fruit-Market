@@ -12,6 +12,7 @@ import { offerArrive, offerComing, offerLeave } from './diceOfferIn';
 import { NIGHT, arrive, arriving, bellRings, dealsOf, delivery, fadeAway, holdArrival, holdDeals, holdDelivery, moves, nightfall, reveal, tieAnswer, tieFrom, tiePlayed, type BellShow, type NightSlide } from './animator';
 import { bidsTurned, firstToken, holdBack, holdFirstToken, rowAppears, type OrderShow } from './dayBeats';
 import { playDiceRush } from './diceRush';
+import { offerJourney } from '../portrait/flights';
 import type { ShowState } from './rush';
 import { cashBeforeRush, type StepKind } from './stepKind';
 
@@ -124,7 +125,7 @@ async function playAfter(prev: GameState, next: GameState, kind: StepKind, held:
     if (tied?.played) await tiePlayed(tied.p, cardFrom);
     // Dice Market 2.0: the asking prices are turned over together, then the customers are settled one at a time on
     // the board (diceRush.ts); there is no round table.
-    if (diceOn(next.config)) await playDiceRush(next);
+    if (diceOn(next.config)) await playDiceRush(next, ui.viewer, ui.shared);
     else await reveal(next, ui.viewer, ui.setShow, ui.setBell, prev.phase === 'tie', ui.shared);
     ui.setBell(null);
     ui.setRevealDone(true);
@@ -154,9 +155,12 @@ export async function playBeat(prev: GameState, next: GameState, kind: StepKind,
   // settled board fades away over it (the night then goes on from there)
   if (diceOn(next.config) && prev.phase === 'reveal' && next.phase === 'evening') fadeAway(A.held(NIGHT.dusk));
   const held = holdFor(prev, next, kind, ui);
+  const place = diceOn(next.config) ? offerJourney(prev, next, ui.viewer) : undefined;
   commit();
+  const placement = place?.();
   const carried = offer ? offerArrive(offer) : null;
   await A.frame();
   await playAfter(prev, next, kind, held, ui);
   if (carried) await carried;
+  if (placement) await placement;
 }

@@ -2,8 +2,9 @@
 // Each one returns when its animation has finished. They only draw; they never change the game.
 // Every length is named in ../motion.ts (BEAT); pauses to read use A.hold, which reduced motion keeps.
 import { FAVOURS, FRUITS, JUICE_VALUE, stageAt, type FruitId } from '../../engine/data';
-import { diceOn, leavingTonight, marketCost, nightOutlook, type GameState } from '../../engine/game';
+import { diceOn, leavingTonight, marketCost, nightOutlook, shelfPos, type GameState } from '../../engine/game';
 import { Coin, Fruit } from '../art';
+import { portraitTable, purchaseJourney } from '../portrait/flights';
 import * as A from '../anim';
 import { laneClass } from '../cards';
 import { holdCash, payCash, shiftCash, shownCash } from '../cashShown';
@@ -72,10 +73,11 @@ export function holdDeals(prev: GameState, next: GameState, viewer: number) {
   const p = buyerOf(prev, next);
   const deals = p >= 0 ? dealsOf(prev, next) : [];
   if (!deals.length) return;
+  const portrait = diceOn(next.config) && !!portraitTable();
   for (const d of deals) {
     shiftMarket(d.f, d.pos, d.n);
     shiftBought(p, d.f, -d.n);
-    if (p === viewer) shiftShelf(p, d.f, d.pos, -d.n);
+    if (p === viewer) shiftShelf(p, d.f, portrait ? shelfPos(prev.players[p], d.f, d.pos) : d.pos, -d.n);
   }
   holdCash(prev.players.map((pl) => pl.cash));
 }
@@ -107,9 +109,10 @@ export async function moves(prev: GameState, next: GameState, viewer = -1) {
   const deals = p >= 0 ? dealsOf(prev, next) : [];
   const pieces = deals.flatMap((d) => {
     const k = Math.min(Math.abs(d.n), MAX_PER_BOX);
-    return Array.from({ length: k }, (_, i) => ({ d, carries: i === k - 1 ? Math.abs(d.n) - (k - 1) : 1 }));
+    return Array.from({ length: k }, (_, i) => ({ d, copy: i, carries: i === k - 1 ? Math.abs(d.n) - (k - 1) : 1 }));
   });
   if (pieces.length) {
+    const portrait = diceOn(next.config) && !!portraitTable();
     // What the stall paid (or got back), shared over the pieces by what each box costs.
     const paid = prev.players[p].cash - next.players[p].cash;
     const shares = shareOut(Math.abs(paid), pieces.map((x) => x.carries * marketCost(prev, x.d.f, x.d.pos)));
@@ -122,15 +125,18 @@ export async function moves(prev: GameState, next: GameState, viewer = -1) {
       const o = { delay: i * gap, duration: A.FEEL.travel, path: 'low' as const };
       const take = x.d.n > 0;
       const by = take ? x.carries : -x.carries;
+      const onRack = portrait ? shelfPos(prev.players[p], f, pos) : pos;
       // One commit for the piece: every number it changes, in the same frame.
       const commit = () => {
         shiftMarket(f, pos, -by);
         shiftBought(p, f, by);
-        if (p === viewer) shiftShelf(p, f, pos, by);
+        if (p === viewer) shiftShelf(p, f, onRack, by);
         if (shares[i]) shiftCash(p, paid > 0 ? -shares[i] : shares[i]);
-        if (take && paid > 0 && shares[i] && p === viewer) A.floatText(`p${p}-cash`, `−$${shares[i]}`);
+        if (!portrait && take && paid > 0 && shares[i] && p === viewer) A.floatText(`p${p}-cash`, `−$${shares[i]}`);
       };
-      jobs.push(take ? A.fly(box, place, node, { ...o, onLift: commit }) : A.fly(place, box, node, { ...o, onLift: commit }));
+      const flight = portrait ? purchaseJourney({ f, pos, onRack, take, player:p, viewer, delay:o.delay,
+        stock:(take ? next : prev).players[viewer]?.stock, copy:x.copy }, commit) : undefined;
+      jobs.push(flight ?? (take ? A.fly(box, place, node, { ...o, onLift: commit }) : A.fly(place, box, node, { ...o, onLift: commit })));
     });
     fx.buy();
   }

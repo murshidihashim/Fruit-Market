@@ -8,6 +8,7 @@ import { setDiceRush } from '../diceRushShown';
 import { fx } from '../fx';
 import { releaseRush } from '../rushShown';
 import { releaseStock } from '../stockShown';
+import { returnPieces, saleCoin, sellPieces } from '../portrait/flights';
 
 /** The rush's pauses, in ms at the normal speed: the prices turned over, a customer with offers, one with none. */
 export const DICE_RUSH = { prices: 1100, customer: 1300, empty: 350, end: 300 } as const;
@@ -15,7 +16,7 @@ export const DICE_RUSH = { prices: 1100, customer: 1300, empty: 350, end: 300 } 
 let rushNo = 0;
 
 /** Plays the rush of `g` (the game just after the rush was settled). Resolves when every customer has been shown. */
-export async function playDiceRush(g: GameState): Promise<void> {
+export async function playDiceRush(g: GameState, viewer = -1, shared = false): Promise<void> {
   const cards = g.results?.rush ?? [];
   const run = ++rushNo;
   const live = () => run === rushNo;
@@ -35,13 +36,21 @@ export async function playDiceRush(g: GameState): Promise<void> {
   for (let i = 0; i < cards.length; i++) {
     if (!live()) return;
     const card = cards[i];
-    setDiceRush(i + 1);
     const sales = rushSales(card);
+    await sellPieces(card, sales);
+    if (!live()) return;
+    setDiceRush(i + 1);
     if (sales.length) fx.coin();
     // (the Juice Bar's tip and, PLAN-145, the Premium Display's bonus are paid on top of the price; PLAN-150: under the
     // pooled rule every stall that sold to the customer is paid for its own dice)
-    for (const x of sales) void payCash(x.player, x.paid + saleExtras(x));
-    if (!A.hurried()) await A.hold(card.offers.length ? DICE_RUSH.customer : DICE_RUSH.empty);
+    const payments = sales.map(async x => {
+      const amount = x.paid + saleExtras(x);
+      const coin = !shared && x.player === viewer ? saleCoin(card, x.player, amount) : undefined;
+      if (coin) await coin;
+      if (live()) void payCash(x.player, amount);
+    });
+    if (!A.hurried()) payments.push(A.hold(card.offers.length ? DICE_RUSH.customer : DICE_RUSH.empty));
+    await Promise.all(payments);
   }
   // PLAN-149: the standing order due today is settled after the customers: its dice are paid, the stake comes back.
   if (order) {
@@ -52,6 +61,7 @@ export async function playDiceRush(g: GameState): Promise<void> {
   }
   if (!live()) return;
   await A.hold(DICE_RUSH.end);
+  if (live() && !shared) await returnPieces(g, viewer);
   if (live()) done();
 }
 

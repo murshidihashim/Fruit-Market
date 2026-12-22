@@ -19,6 +19,8 @@ import { useRushShown } from './rushShown';
 import { useTableShown } from './tableShown';
 import { useTokenShown } from './firstShown';
 import { useSheet } from './sheet';
+import { PortraitHeader } from './portrait/Header';
+import './portrait/table.css';
 import { TopBar } from './game/panels/TopBar';
 import { MorningCard } from './game/panels/MorningCard';
 import { DiceMorning } from './game/panels/DiceMorning';
@@ -123,6 +125,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
   if (t.tableOn && !tableWas.current) crateFrom.current = A.boxOf(typeof document === 'undefined' ? null : document.getElementById('my-crate'));
   tableWas.current = t.tableOn;
   const d = diceNow(s, c, t);
+  const portrait = dice && import.meta.env.MODE !== 'single';
   // PLAN-149, Dice Market: the standing order's bid is a board of the mode's own, not the standard game's sheet.
   const mid = d.bid || board ? null : middle(t, s, c, !!online);
   covered.current = !board && t.covered && !d.bid;
@@ -154,10 +157,12 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
     </div>;
   }
   return (
-    <div class={`${tableClass(s, t, c.night, d.bid)}${d.buying ? ` dz-buy ${d.opening ? 'dz-opening' : ''}` : ''}${d.on && dealing ? ' dm-deal' : ''}`} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
-      {desktopOption && !useDesktop && <button class="btn primary" style={{position:'fixed',left:18,top:18,zIndex:3}} onClick={() => setView('tabletop')}>Tabletop view</button>}
-      <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)}
-        onPeek={d.on && s.players.length > 1 ? () => { fx.tap(); setPeek(!peek); } : undefined} peeking={peek} />
+    <div class={`${portrait ? 'fm-portrait ' : ''}${tableClass(s, t, c.night, d.bid)}${d.buying ? ` dz-buy ${d.opening ? 'dz-opening' : ''}` : ''}${d.on && dealing ? ' dm-deal' : ''}`} style={diceOn(s.config) ? { '--mk-rows': diceMarketRows(s) } : undefined} onClick={tapTable}>
+      {desktopOption && !useDesktop && <button class="btn primary pt-desktop" style={{position:'fixed',left:18,top:18,zIndex:3}} onClick={() => setView('tabletop')}>Tabletop view</button>}
+      {portrait ? <PortraitHeader key={`${s.day}-${s.phase}-${viewer}`} s={s} viewer={viewer} night={c.night} shared={t.together} on={t.onTable}
+        onPeek={() => { fx.tap(); setPeek(!peek); }} peeking={peek} onMenu={() => c.setMenu(true)}
+        onEvent={() => c.setEventInfo(!c.eventInfo)} /> : <TopBar s={s} viewer={viewer} night={c.night} on={t.onTable} onMenu={() => c.setMenu(true)} onEvent={() => c.setEventInfo(!c.eventInfo)}
+        onPeek={d.on && s.players.length > 1 ? () => { fx.tap(); setPeek(!peek); } : undefined} peeking={peek} />}
       {c.eventInfo && !d.on && <EventPop c={c} viewer={viewer} shared={t.together} />}
       {/* PLAN-157, Dice Market: the morning's two printed cards dealt on the table; the event button deals them again */}
       {d.on && <DiceMorning s={s} viewer={viewer} shared={t.together} lost={c.lastNight} juice={c.lastJuice} up={t.middle === 'morning'}
@@ -167,7 +172,7 @@ export function Game({ initial, onExit, onChange, onRematch, onRetry, online, on
         : d.buying ? <DiceBuyTop s={s} c={c} me={d.me} opening={d.opening} mine={d.mine} now={d.now} night={d.night ? (c.night ? c.nightSlide : null) : undefined} /> : t.dice ? <DiceSellTop s={s} c={c} /> : <StreetRows s={s} c={c} />}
       <div class={`centre ${mid ? 'covered' : ''}`} ref={sheet.centre}>
         {/* Dice Market 2.0: from the Offer step to the end of the rush the customers' board lies here */}
-        {d.bid ? <DiceBidBoard s={s} c={c} seat={t.orderSeat} ordering={t.ordering} /> : t.dice ? <DiceDay s={s} c={c} /> : market(s, c, t, d.opening)}
+        {d.bid ? <DiceBidBoard s={s} c={c} seat={t.orderSeat} ordering={t.ordering} /> : t.dice ? <DiceDay s={s} c={c} portrait={portrait} /> : market(s, c, t, d.opening)}
         {/* where the picture of a panel that has just left slides off (sheet.ts) */}
         <div class="tk-sheet" ref={sheet.host} aria-hidden="true" />
         {mid}

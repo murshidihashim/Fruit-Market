@@ -70,7 +70,7 @@ export function DiceBuyTop({ s, c, me, opening, mine, now, night }: { s: GameSta
   const row = dark ? { cards: walkers(s, viewer), ms: typeof night === 'number' ? night : night === 'done' ? 0 : null, walkIn } : undefined;
   return (
     <section class="dz-top" data-a="street">
-      <div class="dz-tm"><Tomorrow s={s} viewer={viewer} onTip={(x) => c.setTip(x)} night={night} /></div>
+      {import.meta.env.MODE === 'single' && <div class="dz-tm"><Tomorrow s={s} viewer={viewer} onTip={(x) => c.setTip(x)} night={night} /></div>}
       <PhaseBar step={line.step} text={line.text} turn={line.turn} />
       {/* PLAN-149: a standing order that is held, in one line, until its due day is over */}
       {!(s.phase === 'morning' && s.standing?.due === s.day) && <HeldStrip s={s} viewer={viewer} shared={shared} />}
@@ -93,7 +93,7 @@ export function DiceSellTop({ s, c }: { s: GameState; c: GameController }) {
   const line = sellLine(s, c.viewer, mine, c.shared, at);
   return (
     <section class="dz-top sl-top" data-a="street">
-      <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>
+      {import.meta.env.MODE === 'single' && <div class="dz-tm"><Tomorrow s={s} viewer={c.viewer} onTip={(x) => c.setTip(x)} /></div>}
       <PhaseBar step={line.step} text={line.text} turn={mine} />
       {/* PLAN-149: a standing order that is held, until its due day (that day its card ends the customers' row) */}
       {s.standing?.due !== s.day && <HeldStrip s={s} viewer={c.viewer} shared={c.shared} />}

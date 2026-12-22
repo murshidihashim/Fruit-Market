@@ -9,6 +9,10 @@
 //   PickIcon     a die as a small flat shape in its fruit's colour, with no number (what a rival bought this morning).
 // Everything here draws what it is given: the game as the stall on this phone may see it. Styles: dicePoster.css.
 import type { ComponentChildren } from 'preact';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { fruitIcon } from './tabletop/assets';
+import { printBack, printCard } from './tabletop/printIndex';
+import { isReduced } from './motion';
 import { FRUIT, PREF_INFO, acceptsStage, lookOf, prefOf, stageAt, type FruitId, type Pref } from '../engine/data';
 import { buyCost, cardVp, diceRules, effectiveMax, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES } from './boardModel';
@@ -21,6 +25,13 @@ import { DiceReward, rewardWords } from './diceReward';
 import { C } from './palette';
 import { printedCustomerArt, showPrinted } from './printedCards';
 import './dicePoster.css';
+import './portrait/buy.css';
+
+// The one-file export has no external tabletop assets.
+export const printedTable = import.meta.env.MODE !== 'single';
+function Pip({ fruit }: { fruit: FruitId }) {
+  return printedTable ? <img src={fruitIcon(fruit)} alt="" draggable={false} /> : <FruitSvg id={fruit} size={15} alt="" />;
+}
 
 const fruitWord = (f: FruitId, n: number) => (n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase();
 
@@ -104,6 +115,7 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
 }) {
   const guest = !!GUEST_EVENT[c.name] || !!c.guest;
   const src = guest ? guestArt(c.name) : customerArt(c.name);
+  const face = printedTable && !guest ? printCard('customer', c.name) : '';
   const pref = prefFor(c);
   const lines = posterLines(s, c);
   const vp = posterStars(s, c);
@@ -112,7 +124,7 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
     <>
       <span class="dp-name"><span>{lookOf(c.name).title}</span></span>
       <span class="dp-art">
-        {src && <img src={src} alt="" decoding="async" draggable={false} style={{ objectPosition: focusCss(guest ? guestFocus(c.name) : customerFocus(c.name)) }} />}
+        {face ? <img class="pt-cut" src={face} alt="" decoding="async" draggable={false} /> : src && <img src={src} alt="" decoding="async" draggable={false} style={{ objectPosition: focusCss(guest ? guestFocus(c.name) : customerFocus(c.name)) }} />}
         {mark}
       </span>
       <span class="dp-pips">
@@ -120,14 +132,14 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
           <span class={`dp-pip ${l.qty > 3 ? 'many' : ''}`}>
             <span class="dp-pcs">
               {l.qty > 3
-                ? <><i class={`dp-pc ${(held?.[l.fruit] ?? 0) >= l.qty ? 'has' : ''}`}><FruitSvg id={l.fruit} size={15} alt="" /></i><em>×{l.qty}</em></>
-                : Array.from({ length: l.qty }, (_, i) => <i class={`dp-pc ${i < (held?.[l.fruit] ?? 0) ? 'has' : ''}`}><FruitSvg id={l.fruit} size={15} alt="" /></i>)}
+                ? <><i class={`dp-pc ${(held?.[l.fruit] ?? 0) >= l.qty ? 'has' : ''}`}><Pip fruit={l.fruit} /></i><em>×{l.qty}</em></>
+                : Array.from({ length: l.qty }, (_, i) => <i class={`dp-pc ${i < (held?.[l.fruit] ?? 0) ? 'has' : ''}`}><Pip fruit={l.fruit} /></i>)}
             </span>
             <b>${l.price}</b>
           </span>
         ))}
       </span>
-      <span class="dp-ft"><b title={PREF_INFO[pref].text}>{PREF_DIE[pref]}</b><span class="dp-type">{PREF_INFO[pref].title}</span><i class="dp-stars"><DiceReward s={s} vp={vp} /></i></span>
+      <span class="dp-ft"><b title={PREF_INFO[pref].text}>{PREF_DIE[pref]}</b><span class="dp-type">{printedTable ? (pref === 'bargain' ? 'Any ripe fruit' : PREF_INFO[pref].short) : PREF_INFO[pref].title}</span><i class="dp-stars"><DiceReward s={s} vp={vp} /></i></span>
     </>
   );
   const cls = `dp-card ${prefClass(pref)} ${guest ? 'guest' : ''} ${state}`;
@@ -167,10 +179,13 @@ function SeeCard({ name, onSee }: { name: string; onSee: () => void }) {
 /** A walk-in still face down: the back of a customer card with the four fruit squares, lit for the fruit it wants. */
 export function PosterBack({ c, label = 'Walk-in' }: { c: Customer; label?: string }) {
   const fruits = LANES.filter((f) => c.wants.some((w) => w.fruit === f));
+  // The back depends only on public fruit types. Never fetch the walk-in's face here.
+  const back = printedTable && printBack(fruits);
   return (
     <div class="dp-card back" data-c={c.id} role="img" aria-label={`${label}, face down${fruits.length ? `. Wants ${fruits.map((f) => FRUIT[f].plural.toLowerCase()).join(' and ')}` : ''}`}>
       <span class="dp-name"><span>{label}</span></span>
-      <span class="dp-sqs">{LANES.map((f) => <i class={fruits.includes(f) ? 'on' : ''}>{fruits.includes(f) && <FruitSvg id={f} size={18} alt="" />}</i>)}</span>
+      {back ? <span class="pt-clue"><img src={back} alt="" draggable={false} /></span> : <span class="dp-sqs">{LANES.map((f) => <i class={fruits.includes(f) ? 'on' : ''}>{fruits.includes(f) && <FruitSvg id={f} size={18} alt="" />}</i>)}</span>}
+      {printedTable && <span class="pt-after">After buying</span>}
     </div>
   );
 }
@@ -186,18 +201,19 @@ export interface RowItem { key: string | number; card: ComponentChildren; zone?:
  * rows on any card (the cards keep one height). `zone`: 'none' (no zone), 'auto' (as tall as the tallest zone of the
  * row), or a height in px (every zone exactly that tall: the selling screens, so the cards never move between steps).
  */
-export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', children, rowRef }: {
-  items: RowItem[]; lines?: number; zone?: 'none' | 'auto' | number; label: string; cls?: string;
+export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', children, rowRef, pageSize = 4 }: {
+  pageSize?: 3 | 4; items: RowItem[]; lines?: number; zone?: 'none' | 'auto' | number; label: string; cls?: string;
   /** The scrolling row itself (the selling screens bring a card into view and count the ones out of sight). */
   rowRef?: (el: HTMLDivElement | null) => void;
   /** Drawn after the last card, inside the scrolling row. */
   children?: ComponentChildren;
 }) {
   const style = `--dp-n:${items.length};--dp-lines:${Math.max(1, lines)}${typeof zone === 'number' ? `;--dp-zone:${zone}px` : ''}`;
-  const scrolls = items.length > 4;
+  const scrolls = items.length > pageSize;
   // (no state of its own: the row marks on itself whether cards still lie to the right, for the mark at its edge)
   const mark = (el: HTMLDivElement | null) => { if (el && scrolls) el.dataset.more = el.scrollWidth - el.clientWidth - el.scrollLeft > 8 ? '1' : '0'; };
   return (
+    <>
     <div class={`dp-row n${items.length} ${scrolls ? 'scrolls' : ''} ${typeof zone === 'number' ? 'fixed' : `zone-${zone}`} ${cls}`} style={style} role="group" aria-label={label}
       ref={(el) => { mark(el); rowRef?.(el); }} onScroll={scrolls ? (e) => mark(e.currentTarget) : undefined}
       tabIndex={scrolls ? 0 : undefined}
@@ -210,7 +226,42 @@ export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', chil
         </div>
       ))}
       {children}
-      {scrolls && <i class="dp-more" aria-hidden="true">›</i>}
+      {scrolls && pageSize === 4 && <i class="dp-more" aria-hidden="true">›</i>}
+    </div>
+    {scrolls && pageSize === 3 && <RowPager total={items.length} />}
+    </>
+  );
+}
+
+/** Keep every customer legible at three across. Follow native swipes, keyboard
+ * focus and the automatic move to the customer currently served in the Rush. */
+function RowPager({ total }: { total: number }) {
+  const pager = useRef<HTMLDivElement>(null);
+  const [first, setFirst] = useState(0);
+  const last = total - 3;
+  useLayoutEffect(() => {
+    const el = pager.current?.previousElementSibling;
+    if (!el) return;
+    const sync = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setFirst(max > 0 ? Math.round(Math.max(0, Math.min(1, el.scrollLeft / max)) * last) : 0);
+    };
+    sync();
+    el.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => { el.removeEventListener('scroll', sync); window.removeEventListener('resize', sync); };
+  }, [last]);
+  const page = (step: number) => {
+    const el = pager.current?.previousElementSibling;
+    if (!el) return;
+    // Keep one card in view as an anchor on longer Market Days.
+    el.scrollTo({ left: (el.scrollWidth - el.clientWidth) * (first + 2 * step) / last, behavior: isReduced() ? 'auto' : 'smooth' });
+  };
+  return (
+    <div class="pt-pages" ref={pager}>
+      <button type="button" aria-label="Previous customers" disabled={first === 0} onClick={() => page(-1)}>‹</button>
+      <span aria-live="polite">{first + 1}–{first + 3} of {total} · Swipe the row</span>
+      <button type="button" aria-label="Next customers" disabled={first === last} onClick={() => page(1)}>›</button>
     </div>
   );
 }

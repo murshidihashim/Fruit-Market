@@ -17,6 +17,7 @@ import { useTableEntry } from './tabletop/entryLoader';
 import { setView, useSuitable, useTabletop } from './tabletop/preference';
 import './journey-home.css';
 import './diceHome.css';
+import { PortraitHome } from './portrait/Entry';
 
 export interface DiceHomeProps {
   /** The Dice Market's saved game (store.ts slot 'dice'), if any. */
@@ -75,6 +76,8 @@ export function DiceHome(p: DiceHomeProps) {
     ? <entry.Home {...p} record={rec.played > 0 ? diceRecordWords(rec) : ''}
         gear={<GearIcon />} classic={<ClassicIcon />} book={<BookIcon />} />
     : <div role="status">Opening Fruit Market…</div>;
+  if (import.meta.env.MODE !== 'single') return <PortraitHome {...p} record={rec.played > 0 ? diceRecordWords(rec) : ''}
+    suitable={suitable} rivals={rivals.map(r => r.avatar)} gear={<GearIcon />} classic={<ClassicIcon />} book={<BookIcon />} />;
   return (
     <div class="home hm jh dh">
       <div class="hm-in">

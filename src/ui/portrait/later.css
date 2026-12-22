@@ -1,0 +1,236 @@
+/* Compact mode uses the same printed assets and public quantities as the large table. */
+.fm-portrait .pt-print {
+  display:block; width:100%; height:auto; aspect-ratio:63/88; border-radius:5%;
+  box-shadow:var(--pt-shadow); object-fit:contain;
+}
+.fm-portrait .dm {
+  --dm-cw:min(171px, calc((100vw - 45px) / 2));
+  top:0; padding: max(13px, env(safe-area-inset-top)) 0 16px; z-index:16;
+}
+.fm-portrait .dm-again, .fm-portrait .dm-again .dm-cloth { bottom:0 }
+.fm-portrait .dm-cloth {
+  top:0; bottom:var(--dm-bar, 0px); background:color-mix(in oklch, var(--pt-ink) 74%, transparent);
+  backdrop-filter:blur(3px); pointer-events:none;
+}
+.fm-portrait .dm-piles { position:absolute; top:-135px; opacity:0; pointer-events:none }
+.fm-portrait .dm-mid { gap:0 }
+.fm-portrait .pt-deal-title {
+  color:var(--pt-paper); width:calc(var(--dm-cw) * 2 + 14px); text-align:center;
+  font:800 14px/1.2 var(--f-label);
+}
+.fm-portrait .pt-deal-title b {
+  color:var(--pt-gold); letter-spacing:.1em; font-size:13px; text-transform:uppercase;
+}
+.fm-portrait .pt-deal-title h2 { color:inherit; font:400 28px/1.1 var(--f-display); margin:29px 0 }
+.fm-portrait .pt-deal-title div { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px }
+.fm-portrait .dm-tc .dm-face { rotate:2deg }
+.fm-portrait .dm-tc:first-child .dm-face { rotate:-2deg }
+.fm-portrait .pt-deal-load-face { position:relative }
+.fm-portrait .pt-deal-load-face i {
+  position:absolute; left:1.6%; width:96.8%; height:9.2%; border-radius:4px;
+  background:color-mix(in oklch, var(--pt-gold) 29%, transparent); outline:2px solid var(--pt-gold);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fm-portrait .dm-dealing .pt-deal-load-face i { animation:pt-deal-load 460ms both }
+  @keyframes pt-deal-load { 60% { scale:1.06 } }
+}
+.fm-portrait .dm-notes-at {
+  display:grid; margin-top:28px; border-radius:10px; background:var(--pt-paper);
+  color:var(--pt-ink); padding:16px; font:600 15px/1.27 var(--f-label); overflow-wrap:anywhere;
+}
+.fm-portrait .dm-notes-at .dm-notes:empty { display:none }
+.fm-portrait .dm-notes-at .dm-notes:not(:empty) { padding:12px 0 0; background:none }
+.fm-portrait .pt-deal { display:grid; gap:14px }
+.fm-portrait .pt-deal h3 { margin:0; font:400 20px/1.2 var(--f-display); color:var(--pt-teal) }
+.fm-portrait .pt-deal p { margin:0 }
+.fm-portrait .pt-deal > b { border-top:1px dashed rgb(97 52 18 / .35); padding-top:14px }
+.fm-portrait .pt-deal-load {
+  display:flex; justify-content:space-between; align-items:center; height:52px; padding:0 8px;
+  border-radius:6px; font-weight:800; background:rgb(157 104 17 / .16); box-shadow:inset 0 2px 4px rgb(63 34 11 / .15);
+}
+.fm-portrait .pt-deal-load span { display:flex; align-items:center; gap:4px; font-size:14px }
+.fm-portrait .pt-deal-load img { width:clamp(21px,7vw,28px); height:28px; object-fit:contain; filter:drop-shadow(0 2px 1px rgb(0 0 0 / .22)) }
+.fm-portrait .dm-hint { margin:20px 0 10px }
+@media(max-height:740px) {
+  .fm-portrait .dm { --dm-cw:min(146px, calc((100vw - 45px) / 2)) }
+  .fm-portrait .pt-deal-title h2 { margin:12px 0 }
+  .fm-portrait .dm-notes-at { margin-top:15px; padding:12px; font-size:14px }
+  .fm-portrait .pt-deal { gap:10px }
+}
+
+/* Evening choices are a six-card shop. Keep extra information available below the rack. */
+.fm-portrait .de, .fm-portrait .de-sheet { color:var(--pt-ink); background:var(--pt-grain) }
+.fm-portrait .de .dp-phase { display:none }
+.fm-portrait .de-body { padding:15px 13px 22px; font-weight:600; gap:0 }
+.fm-portrait .de-body > * { flex:none }
+.fm-portrait .pt-upgrades {
+  order:-1; margin:0 0 22px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 7px;
+}
+.fm-portrait .pt-upgrades h2, .fm-portrait .de-h { font:400 21px/1.2 var(--f-display); letter-spacing:0; margin:0; text-transform:none; grid-column:1/-1 }
+.fm-portrait .pt-upgrades .de-lab { grid-column:1/-1; min-height:25px; border:none; font-weight:800; margin-bottom:9px }
+.fm-portrait .pt-upgrades .de-up { display:grid; grid-template-columns:1fr; padding:0; gap:5px; justify-items:center }
+.fm-portrait .pt-upgrades .pt-print { width:min(100px,87%); rotate:1deg }
+.fm-portrait .pt-upgrades .de-up:nth-child(2n) .pt-print { rotate:-1deg }
+.fm-portrait .pt-upgrades .de-up .de-tx {
+  width:100%; background:var(--pt-paper); border-radius:6px; box-shadow:var(--pt-shadow);
+  text-align:center; min-height:39px; padding:4px 0;
+}
+.fm-portrait .pt-upgrades .de-up .de-tx b { display:grid; gap:1px; font-size:13px; text-transform:none; letter-spacing:0 }
+.fm-portrait .pt-upgrades .de-up small { display:none }
+.fm-portrait .pt-upgrades .de-up[aria-disabled] img { opacity:.64 }
+.fm-portrait .pt-upgrades .de-up[aria-disabled] em { color:var(--pt-red) }
+.fm-portrait .pt-upgrades .de-owned { grid-column:1/-1; padding:4px 0; grid-template-columns:52px 1fr }
+.fm-portrait .de-body > .de-h {
+  padding:14px 15px; background:var(--pt-paper); color:var(--pt-teal); font-size:17px; border-radius:9px 9px 0 0;
+}
+.fm-portrait .de-rack, .fm-portrait .de-none {
+  background:var(--pt-paper); border-radius:0 0 9px 9px; padding:0 15px 13px; gap:0; box-shadow:var(--pt-shadow)
+}
+.fm-portrait .de-rack > li { border-top:1px solid rgb(130 66 24 / .16); min-height:61px; grid-template-columns:40px 14px 40px 1fr; font-size:14px; }
+.fm-portrait .de-rack img, .fm-portrait .pt-compare img { width:40px; height:40px; object-fit:contain; filter:drop-shadow(1px 2px 1px rgb(0 0 0 / .25)) }
+.fm-portrait .de[data-a="dice-evening-up"] .de-big.pt-print { order:-1; width:min(206px,54%); margin:2px auto 20px; rotate:-3deg }
+.fm-portrait .de[data-a="dice-evening-up"] .de-h { font-size:21px; padding-bottom:0 }
+.fm-portrait .de .de-p { margin:0; padding:13px 15px; background:var(--pt-paper); font-weight:600 }
+.fm-portrait .pt-compare { order:1; background:var(--pt-paper); padding:0 15px; border-radius:0 0 8px 8px }
+.fm-portrait .pt-compare div { display:flex; align-items:center; gap:14px; border-top:1px solid rgb(130 66 24 / .22); padding:10px 0 }
+.fm-portrait .pt-compare span { flex:1; display:flex; flex-wrap:wrap; gap:6px }
+.fm-portrait .pt-compare img { width:32px; height:32px }
+#app .game.fm-portrait .de-lock { background:var(--pt-paper); padding:9px 13px max(12px,env(safe-area-inset-bottom)); box-shadow:none; border:0 }
+#app .game.fm-portrait .de-lock .btn.primary, .fm-portrait .de-lock .de-back, .fm-portrait .do-bid .sl-btn {
+  background:var(--pt-paper); border:0; box-shadow:var(--pt-shadow); border-radius:7px; font:400 16px/1.2 var(--f-display); text-transform:none; letter-spacing:0;
+}
+#app .game.fm-portrait .de-lock .btn.primary, .fm-portrait .do-bid .sl-btn.primary {
+  color:var(--pt-ink) !important; background:var(--pt-gold) !important; box-shadow:0 3px 0 rgb(158 89 18 / .8);
+}
+#app .game.fm-portrait .de-lock .btn.primary .btn-sub { color:var(--pt-ink) !important }
+
+/* On Day 5, the delivery and the new sealed bid share the same screen. */
+.fm-portrait .pt-bidding { background:none; min-height:0; color:var(--pt-ink); font:600 14px/1.3 var(--f-label) }
+.fm-portrait .pt-bidding .do-main { padding:12px; gap:14px; flex:1 1 0 }
+.fm-portrait .pt-order, .fm-portrait .pt-bid-info {
+  flex:none; display:grid; grid-template-columns:30% minmax(0,1fr); gap:12px 17px;
+  padding:14px; border-radius:10px; background:var(--pt-paper); box-shadow:var(--pt-shadow)
+}
+.fm-portrait .pt-order > b { grid-column:1/-1; color:var(--pt-teal); font-size:12px; letter-spacing:.08em; text-transform:uppercase }
+.fm-portrait .pt-order.due > b { color:var(--pt-red) }
+.fm-portrait .pt-order .pt-print { rotate:2deg; align-self:center; max-width:104px }
+.fm-portrait .pt-order.due .pt-print { rotate:-2deg }
+.fm-portrait .pt-order h3 { font:400 19px/1.13 var(--f-display); margin:2px 0 13px }
+.fm-portrait .pt-order > div > span, .fm-portrait .pt-order > div > strong { display:block }
+.fm-portrait .pt-order > div > strong { color:var(--pt-teal); margin-top:12px }
+.fm-portrait .pt-order footer {
+  grid-column:1/-1; border-top:1px dashed rgb(100 58 11 / .28); padding-top:10px; font-size:13px;
+  display:flex; flex-wrap:wrap; justify-content:center; gap:4px 10px; overflow-wrap:anywhere;
+}
+.fm-portrait .pt-bid-steps, .fm-portrait .pt-order-inventory { display:flex; align-items:center; justify-content:space-between }
+.fm-portrait .pt-bid-steps { margin-top:13px; font-size:16px }
+.fm-portrait .pt-bid-steps button { height:46px; width:44px; font-size:22px; background:var(--pt-paper); box-shadow:var(--pt-shadow); border-radius:6px }
+.fm-portrait .pt-bid-steps button:last-child { color:var(--pt-paper); background:var(--pt-teal) }
+.fm-portrait .pt-bid-steps button:disabled { opacity:.45 }
+.fm-portrait .pt-bid-info { display:block; font-size:14px }
+.fm-portrait .pt-bidding .do-main:has(.due) { gap:10px }
+.fm-portrait .pt-bidding .do-main:has(.due) > * { padding:10px 12px; row-gap:7px }
+.fm-portrait .pt-order.due { grid-template-columns:25% minmax(0,1fr) }
+.fm-portrait .pt-order.due h3 { margin-bottom:7px }
+.fm-portrait .pt-order.due > div > strong { margin-top:6px }
+.fm-portrait .pt-order.due + .pt-order footer { padding-top:6px }
+@media(max-height:740px) {
+  .fm-portrait .pt-order.due + .pt-order h3 { margin-bottom:6px }
+  .fm-portrait .pt-order.due + .pt-order .pt-bid-steps { margin-top:5px }
+}
+.fm-portrait .sl.pt-bidding .sl-dock.do-dock {
+  flex:none; gap:9px; padding:10px 14px max(14px, env(safe-area-inset-bottom));
+  color:var(--pt-paper); background:linear-gradient(145deg in oklch, var(--pt-teal),var(--pt-ink));
+  border:0; border-radius:10px 10px 0 0;
+}
+.fm-portrait .pt-order-inventory strong { color:var(--pt-gold); font-size:13px }
+.fm-portrait .pt-bid-rack {
+  display:grid; height:51px; border-radius:7px; border:5px solid var(--c-cf9d64); padding:0;
+  box-shadow:0 3px rgb(71 33 8 / .78); background:linear-gradient(in oklch, var(--c-cf9d64), var(--c-fff1b8));
+}
+.fm-portrait .pt-bid-rack > * { width:100%; height:41px; min-width:0; box-shadow:inset 0 3px 6px rgb(103 59 25 / .56); object-fit:contain; padding:2px }
+.fm-portrait .sl.pt-bidding .do-btns .sl-btn:not(.primary), .fm-portrait .pt-bidding .sl-wait { color:var(--pt-paper); min-height:51px; font-size:16px; background:none; border:1px solid rgb(255 255 255 / .38); border-radius:6px }
+.fm-portrait .pt-bidding .do-btns .sl-btn.primary { flex:2.3 1 0; min-height:51px }
+.fm-portrait .pt-bidding .do-btns .sl-btn:not(.primary) { flex:1 1 0 }
+.fm-portrait .do-held.pt-order-strip {
+  margin:4px 12px; padding:3px 9px; border:none; height:46px; background:var(--pt-teal); color:var(--pt-paper);
+  border-radius:7px; font-size:13px; gap:10px; box-shadow:var(--pt-shadow);
+}
+.fm-portrait .pt-order-strip .pt-print, .fm-portrait .pt-delivered { width:28px }
+.fm-portrait .pt-order-strip > span { flex:auto; display:grid; gap:3px; min-width:0 }
+.fm-portrait .pt-order-strip > span > * { text-overflow:ellipsis; overflow:hidden }
+.fm-portrait .pt-order-strip small { font-size:12px }
+.fm-portrait .pt-order-strip > strong { font-size:12px; color:var(--pt-gold) }
+.fm-portrait .dp-card.pt-order-card {
+  outline:none; display:grid; grid-template-rows:minmax(0,1fr) 24px; padding:0; background:var(--pt-paper); border:0; max-height:181px;
+}
+.fm-portrait .pt-order-card.lit { outline:3px solid var(--pt-gold); outline-offset:1px }
+.fm-portrait .pt-order-face { object-fit:contain; height:100%; width:100%; min-width:0; min-height:0 }
+.fm-portrait .pt-order-caption .do-tag { position:static; font-size:9px; padding-inline:3px; border-radius:3px }
+.fm-portrait .pt-order-caption { font:800 13px/24px var(--f-label); color:var(--pt-ink); text-align:center }
+.fm-portrait .do-oz .sl-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px }
+.fm-portrait .do-oz .sl-slot img { display:block; width:100%; height:100%; object-fit:contain; max-height:33px }
+
+/* End of the week. Existing scores and the cash history continue beneath this sign. */
+.sbk.fm-portrait.results { background:var(--pt-grain); overflow:clip }
+.sbk.fm-portrait.results .sbk-in > .dr-band { margin:14px 0 0 }
+.sbk.fm-portrait.results .sbk-in > .sl-pb-r { padding:6px 14px }
+.fm-portrait .pt-finish {
+  order:-2; padding:clamp(22px,5dvh,51px) 16px 24px; text-align:center; color:var(--pt-ink); overflow-wrap:anywhere;
+}
+.fm-portrait .pt-finish > b { text-transform:uppercase; letter-spacing:.1em; color:var(--pt-teal); font-size:13px }
+.fm-portrait .pt-champs, .fm-portrait .pt-medals { display:flex; justify-content:center; align-items:center }
+.fm-portrait .pt-champs { margin:clamp(22px,5.8dvh,48px) 0 0; gap:2% }
+.fm-portrait .pt-champs .pt-print { max-width:172px; flex-shrink:0 }
+.fm-portrait .pt-medals { margin:-23px auto 34px; gap:5px; height:54px; position:relative; z-index:1 }
+.fm-portrait .pt-medals img { width:42px; height:auto; min-width:0; filter:drop-shadow(1px 3px 2px rgb(70 35 14 / .32)) }
+.fm-portrait .pt-medals img:first-child { width:54px }
+.fm-portrait .pt-wins {
+  background:var(--pt-green); color:var(--pt-paper); margin:0 6px; padding:0 19px 24px;
+  border-radius:8px; outline:1px solid rgb(255 234 144 / .42); outline-offset:-7px; box-shadow:var(--pt-shadow);
+}
+.fm-portrait .pt-wins > div { margin:0 -26px 28px; display:flex; transform:translateY(-5px) }
+.fm-portrait .pt-wins i { flex:1; height:30px; border-radius:2px 2px 12px 12px; background:var(--pt-paper); box-shadow:inset 0 -8px rgb(0 0 0 / .1) }
+.fm-portrait .pt-wins i:nth-child(odd) { background:var(--pt-red) }
+.fm-portrait .pt-wins h2 { font:400 24px/1.15 var(--f-display); text-transform:none; letter-spacing:0 }
+.fm-portrait .pt-wins strong { display:block; font:400 37px/1.2 var(--f-display); color:var(--pt-gold); margin:22px 0 }
+.fm-portrait .pt-wins p { font:800 16px/1.2 var(--f-label) }
+.fm-portrait .pt-wins ol {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:14px 0 0; margin:19px 0 0;
+  border-top:1px solid rgb(255 255 255 / .26); list-style:none; font:800 14px/1.2 var(--f-label);
+}
+.fm-portrait .pt-wins ol:empty { display:none }
+.sbk.fm-portrait .jp-acts {
+  order:-1; border:0; display:grid; grid-template-columns:1fr 1fr; padding:12px 14px; background:none; margin:0;
+}
+.sbk.fm-portrait .jp-acts > p { grid-column:1/-1 }
+.sbk.fm-portrait .jp-acts .jp-main, .sbk.fm-portrait .jp-acts .jp-sec {
+  color:var(--pt-ink); border-radius:6px; background:var(--pt-paper); box-shadow:var(--pt-shadow);
+  text-transform:none; letter-spacing:0; font:800 14px/1.1 var(--f-label); text-align:center;
+}
+.sbk.fm-portrait .jp-acts .jp-main { order:1; font:400 17px/1.1 var(--f-display); background:var(--pt-yellow) }
+
+/* The evening sheet replaces the stall. Its footer stays in the viewport even
+   when the shop, forecasts and favour cards require a scroll. */
+#app .game.fm-portrait.dz-buy:has(> .centre > .de-sheet) {
+  height:100dvh !important; min-height:0; overflow:hidden !important;
+  grid-template-rows:auto auto 0 minmax(0,1fr) 0 0 auto !important;
+}
+#app .game.fm-portrait:has(> .centre > .de-sheet) :is(.pt-week,.pt-strips,.dz-top,.market-stall,.dz-mid) { display:none !important }
+#app .game.fm-portrait > .centre > .de-sheet {
+  margin:0 !important; background:var(--pt-grain); min-height:0; align-self:stretch; max-height:none; padding:0;
+}
+#app .game.fm-portrait > .centre > .de-sheet .de { min-height:auto; background:transparent }
+#app .game.fm-portrait > .centre > .de-lock { margin-top:0 !important; align-self:stretch; background:var(--pt-grain); }
+#app .game.fm-portrait > .centre > .de-lock .btn.primary { white-space:normal; background:var(--pt-yellow) !important }
+#app .game.fm-portrait .pt-bidding .pt-bid-steps button { border:0; color:var(--pt-ink) }
+#app .game.fm-portrait .pt-bidding .pt-bid-steps button:last-child { color:var(--pt-paper) }
+#app .game.fm-portrait .pt-bidding .pt-bid-info { scroll-margin-bottom:12px }
+/* A player can still open the menu or leave a room during the morning
+   deal. The cloth ends at the bottom edge of the navigation bar. */
+#app .game.fm-portrait.ph-morning > .pt-header { position: sticky !important; top: 0; }
+.fm-portrait .dm:not(.dm-again), .fm-portrait .dm:not(.dm-again) .dm-cloth {
+  top: calc(var(--pt-top) + env(safe-area-inset-top));
+}
+.fm-portrait .dm:not(.dm-again) { padding-top: 10px; }
+.fm-portrait .dm:not(.dm-again) .pt-deal-title h2 { margin-block: 18px; }

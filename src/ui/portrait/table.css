@@ -1,0 +1,173 @@
+/* The top and the rack belong to the phone. All its phases share a single
+   coordinate system, including the launch and landing points of pieces. */
+#app .game.fm-portrait {
+  --pt-top: 57px; --pt-sub: 60px; --pt-pad: 7px; --pt-week: 42px;
+  --dz-act: calc(63px + max(13px, env(safe-area-inset-bottom)));
+  --pt-edge: 12px;
+  background: var(--pt-grain) !important;
+  width: 100% !important; max-width: 560px !important; margin: 0 auto; color: var(--pt-ink);
+  grid-template-columns: minmax(0,1fr) !important;
+}
+#app .game.fm-portrait.dz-buy {
+  min-height: 100dvh;
+  grid-template-areas: "top" "net" "street" "mid" "rivals" "dock" "act" !important;
+}
+#app .game.fm-portrait.dd-on { grid-template-areas: "top" "net" "street" "mid" !important; }
+#app .game.fm-portrait .pt-header {
+  position: relative !important; align-self: start; min-width: 0; z-index: 6 !important;
+  background: transparent; color: var(--pt-ink); font: 800 14px/1.16 'Archivo', sans-serif;
+}
+#app .fm-portrait .pt-header:has(.pt-shade) { z-index: 70 !important; }
+.fm-portrait .pt-nav {
+  height: var(--pt-top); display: flex; align-items: center; gap: 12px; padding: 0 12px; color: white;
+  border-radius: 0 0 10px 10px; background: var(--pt-green); box-shadow: 0 2px 0 var(--pt-ink), 1px 5px 8px rgb(56 34 4 / 20%);
+}
+.fm-portrait .pt-menu, .fm-portrait .pt-cash {
+  box-sizing: border-box; cursor: pointer; appearance: none; display: flex; justify-content: center;
+  align-items: center; min-width: 44px; height: 44px; padding: 0; color: inherit;
+  background: none; border: none;
+}
+.fm-portrait .pt-menu { border: 1px solid rgb(255 255 255 / 42%); border-radius: 6px; background: var(--pt-teal); }
+.fm-portrait .pt-day.tk-day { flex-direction: row; gap: 8px; font: 400 16px/1.1 'Ticket Display'; white-space: nowrap; }
+.fm-portrait .pt-day b { color: var(--pt-gold); font-weight: inherit; }
+.fm-portrait .pt-day i { font-style: normal; opacity: .5; }
+.fm-portrait .pt-cash { margin-left: auto; gap: 7px; font: 400 18px/1 'Ticket Display'; }
+.fm-portrait .pt-cash > :first-child { margin-right: 7px; border: 2px solid var(--pt-paper); border-radius: 50%; box-sizing: content-box; overflow: hidden; }
+.fm-portrait .pt-strips { display: grid; grid-template-columns: 1.55fr 1fr; gap: 6px; margin: var(--pt-pad) 12px; }
+#app .fm-portrait .pt-strips > button {
+  box-sizing: border-box; appearance: none; position: relative; height: var(--pt-sub) !important;
+  display: flex; flex-flow: row nowrap; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; margin: 0;
+  text-align: left; text-transform: none; font: 800 13px/1.18 'Archivo'; letter-spacing: 0;
+  background: rgb(255 251 239 / 92%); color: var(--pt-ink); border: 1px solid rgb(95 44 8 / 14%) !important;
+  border-radius: 6px; padding: 3px 6px; box-shadow: 0 1px 2px rgb(72 41 2 / 16%); cursor: pointer;
+}
+#app .fm-portrait .pt-news::before { content: none; }
+#app .fm-portrait .pt-news > span { text-align: center; }
+.fm-portrait .pt-strips small { display: block; font-size: 12px; font-weight: 600; margin-top: 3px; }
+.fm-portrait .pt-strips img {
+  height: calc(var(--pt-sub) - 11px); width: auto; max-width: 28%; object-fit: contain; transform: rotate(-4deg);
+  filter: drop-shadow(1px 2px 2px rgb(60 26 7 / 35%)); border-radius: 2px;
+}
+.fm-portrait .pt-strips img:nth-child(even) { transform: rotate(4deg); }
+.fm-portrait .pt-fan { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--pt-count), minmax(0,1fr)); max-width: calc(36px * var(--pt-count)); align-items: center; }
+.fm-portrait .pt-fan img { max-width: none; width: 100%; object-fit: contain; }
+.fm-portrait .pt-week {
+  display: flex; gap: 5px; justify-content: space-between; align-items: center; list-style: none;
+  font: 800 14px/1 'Archivo'; color: white; background: var(--pt-dark);
+  border-radius: 8px; margin: 0 11px; height: var(--pt-week); padding: 4px 11px;
+  box-shadow: inset 0 -2px rgb(0 0 0 / 17%), 0 3px 4px rgb(67 35 8 / 17%);
+}
+.fm-portrait .pt-week li:first-child { text-transform: uppercase; font-size: 10.7px; letter-spacing: .07em; }
+.fm-portrait .pt-week li:not(:first-child) {
+  display: grid; place-items: center; border-radius: 50%; width: min(7.2vw, calc(var(--pt-week) - 9px), 28px);
+  aspect-ratio: 1; background: rgb(255 255 255 / 10%);
+}
+.fm-portrait .pt-week li.pt-market:not(:first-child) { background: var(--pt-gold); color: var(--pt-ink); box-shadow: 0 2px rgb(158 75 7 / 90%); }
+.fm-portrait .pt-week li[aria-current]:not(:first-child) { background: var(--pt-red); color: white; outline: 2px solid white; }
+.fm-portrait .pt-week li.pt-market[aria-current]:not(:first-child) { outline-color: var(--pt-gold); }
+#app .game.fm-portrait > .dz-top, #app .game.fm-portrait > .centre, #app .game.fm-portrait > .dz-mid,
+#app .game.fm-portrait > .centre > .market-stall { background: transparent !important; margin: 0 !important; border: none !important; }
+#app .game.fm-portrait > .dz-top > .dp-phase, #app .game.fm-portrait > .dz-mid > .dz-hint-box,
+#app .game.fm-portrait .tb-bought[data-a="buy-note"] {
+  position: absolute !important; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; margin: 0;
+}
+#app .game.fm-portrait .centre > .market-stall { padding: 0 var(--pt-edge) !important; }
+#app .game.fm-portrait.dz-buy > .dz-mid { padding: 6px var(--pt-edge) 8px; }
+#app .game.fm-portrait.dz-buy > .dz-mid > .tn-bar { padding-inline: 0; margin: 0; }
+#app .game.fm-portrait > .my-stall {
+  border-radius: 11px 11px 0 0; background: var(--pt-teal) !important; border: none !important;
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  box-shadow: inset 0 1px 0 rgb(0 0 0 / 24%); padding: 7px 14px 5px !important;
+  color: white !important; gap: 5px; overflow: visible;
+}
+#app .game.fm-portrait .my-stall > .tb-dock-head {
+  background: none !important; border: none; color: white !important; padding: 0 !important; height: 23px;
+  width: 100% !important; order: -1; margin: 0; font: 800 13px/1.2 'Archivo';
+}
+#app .game.fm-portrait .tb-dock-head .tk-shelf { color: white; font: 800 14px/1.18 'Archivo' !important; text-transform: none; letter-spacing: 0 !important; }
+#app .game.fm-portrait .tb-dock-head .tk-shelf > * { color: inherit; font: inherit; }
+#app .game.fm-portrait .my-stall .dice-shelf { padding: 0 !important; background: none; }
+#app .game.fm-portrait .dice-shelf { margin-inline: 0 !important; }
+#app .game.fm-portrait .my-stall .tb-chips:not(:has(button)) { min-height: 0; margin: 0; padding-block: 0; }
+#app .game.fm-portrait .dice-shelf .dice-rack, #app .game.fm-portrait .sl-shelf .dice-rack {
+  --g: 38px !important; margin: 0 !important; border-radius: 7px; padding: 6px; box-sizing: border-box; width: 100%;
+  background: linear-gradient(in oklch, var(--c-fff3dc),var(--c-d9b48a) 16%,var(--c-d9b48a) 82%,var(--c-fff3dc));
+  box-shadow: 0 4px 0 var(--c-8e5b33), 0 5px 6px rgb(48 21 0 / 32%);
+}
+#app .game.fm-portrait :is(.dice-shelf,.sl-shelf) :is(.dice-rack-back,.dice-rack-lip) { display: none; }
+#app .game.fm-portrait :is(.dice-shelf,.sl-shelf) .dice-rack-row {
+  display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); align-items: stretch; gap: 0;
+  height: calc(var(--g) + 2px); border-radius: 2px;
+  background: linear-gradient(in oklch, var(--c-8e5b33),var(--c-d9b48a));
+  box-shadow: inset 0 4px 8px rgb(65 24 0 / 28%); overflow: visible;
+}
+#app .game.fm-portrait :is(.dice-shelf,.sl-shelf) .dice-rack-pc {
+  min-width: 0; width: 100% !important; height: 100%; padding: 0; display: grid; place-items: center;
+  border-radius: 0; border: 0; border-left: 1px solid rgb(255 244 220 / 40%); box-shadow: inset 1px 0 rgb(80 36 6 / 16%);
+}
+#app .game.fm-portrait :is(.dice-shelf,.sl-shelf) .dice-rack-pc.empty::after { content: none; }
+.fm-portrait img.pt-piece { object-fit: contain; max-width: 100%; max-height: 100%; filter: drop-shadow(0 2px 1px rgb(60 22 0 / 38%)); }
+#app .game.fm-portrait > .actionbar {
+  display: flex !important; align-items: center; gap: 10px; background: var(--pt-teal) !important;
+  border: none !important; padding: 6px 14px max(14px,env(safe-area-inset-bottom)) !important; box-shadow: none;
+}
+#app .game.fm-portrait > .actionbar .btn, #app .game.fm-portrait .pt-back {
+  padding: 6px 10px !important; color: var(--pt-ink) !important; background: var(--pt-yellow) !important;
+  min-height: 51px !important; box-shadow: 0 3px 0 var(--c-8e5b33) !important; border-radius: 6px !important;
+  border: none !important; font: 400 16px/1.14 'Ticket Display' !important; text-transform: none !important; letter-spacing: 0 !important;
+}
+#app .game.fm-portrait > .actionbar .btn.dz-undo {
+  flex-flow: row nowrap !important; width: 28%; background: var(--pt-dark) !important; color: white !important;
+  border: 1px solid rgb(255 255 255 / 40%) !important; font: 800 14px/1 'Archivo' !important; box-shadow: none !important;
+}
+#app .game.fm-portrait > .actionbar .dz-undo::before { content: '↶'; margin-right: 3px; font-size: 17px; }
+#app .game.fm-portrait > .actionbar .dz-done .btn-sub { display: none !important; }
+#app .game.fm-portrait > .actionbar :is(.hint-bar,.hint-bar small) { color: white; }
+#app .game.fm-portrait .pt-shade {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 80; padding: 16px;
+  background: rgb(6 37 34 / 77%); backdrop-filter: blur(3px);
+}
+.fm-portrait .pt-look {
+  width: min(100%,430px); max-height: 91dvh; border-radius: 12px; background: var(--pt-grain);
+  padding: 18px 14px; overflow: auto; text-align: center; font: 600 15px/1.32 'Archivo'; outline: none;
+}
+.fm-portrait .pt-look h2 { color: var(--pt-teal); font: 400 22px 'Ticket Display'; }
+.fm-portrait .pt-load { display: flex; justify-content: space-evenly; margin-top: 8px; }
+.fm-portrait .pt-load img { width: 23px; vertical-align: middle; }
+.fm-portrait .pt-prints { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px auto; max-width: min(100%, 44dvh); }
+.fm-portrait .pt-prints button { background: none; border: none; padding: 0; min-width: 0; }
+.fm-portrait .pt-prints img, .fm-portrait .pt-full { width: 100%; border-radius: 6px; box-shadow: var(--pt-shadow); display: block; }
+.fm-portrait .pt-full { max-width: 46dvh; margin: 14px auto; }
+.fm-portrait .pt-back { width: 100%; margin-top: 6px; }
+#app .game.fm-portrait .game-menu, #app .game.fm-portrait .dice-peek-box { background: var(--pt-grain); border-radius: 12px; color: var(--pt-ink); border: none; box-shadow: var(--pt-shadow); }
+#app .game.fm-portrait .game-menu .btn { border: none; border-radius: 6px; box-shadow: var(--pt-shadow); background: var(--pt-paper); color: var(--pt-ink); text-transform: none; }
+#app .game.fm-portrait .game-menu .btn.primary { background: var(--pt-yellow); }
+@media (max-height: 799px) {
+  #app .game.fm-portrait { --pt-top: 48px; --pt-sub: 48px; --pt-pad: 5px; --pt-week: 34px; --dz-act: calc(55px + max(9px, env(safe-area-inset-bottom))); }
+  #app .game.fm-portrait > .actionbar { padding: 3px 12px max(9px,env(safe-area-inset-bottom)) !important; }
+  #app .game.fm-portrait > .my-stall { padding-top: 3px !important; }
+}
+@media (max-height: 710px) {
+  #app .game.fm-portrait { --pt-top: 45px; --pt-sub: 44px; --pt-pad: 3px; --pt-week: 30px; }
+  #app .game.fm-portrait :is(.dice-shelf,.sl-shelf) .dice-rack { --g: 32px !important; }
+}
+@media (max-width: 368px) {
+  .fm-portrait .pt-strips { margin-inline: 6px; }
+  .fm-portrait .pt-nav { gap: 6px; padding-inline: 6px; }
+  .fm-portrait .pt-day.tk-day { font-size: 14px; gap: 5px; }
+  .fm-portrait .pt-week { gap: 3px; margin-inline: 6px; padding-inline: 6px; }
+  .fm-portrait .pt-week li:first-child { font-size: 9.5px; }
+  .fm-portrait .pt-cash > :first-child { margin-right: 0; }
+}
+#app .game.fm-portrait .tb-dock-head .tk-shelf > * { display: inline; }
+#app .game.fm-portrait .tb-dock-head .tk-shelf { white-space: nowrap; }
+#app .game.fm-portrait .tb-dock-head .tk-dock-marks { position: static; background: none; height: auto; padding: 0; }
+#app .game.fm-portrait .tb-dock-head .tk-chip { position: static; height: auto; padding: 3px 6px; border-radius: 4px; }
+#app .game.fm-portrait > .my-stall .tb-dock-head .tk-dock-marks:has(> span:only-child) { display: none; }
+#app .game.fm-portrait .pt-day { min-width: 0; }
+@media (max-width: 349px) {
+  .fm-portrait .pt-cash > :first-child { display: none; }
+  .fm-portrait .pt-fan img { min-width: 0; }
+}
+/* Leave room for the action that closes the day, including on short phones. */
+#app .game.fm-portrait.ph-evening:has(.de-sheet) > .my-stall { display: none !important; }

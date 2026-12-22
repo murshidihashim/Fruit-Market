@@ -11,6 +11,7 @@ import { FruitSvg } from './fruitIcons';
 import { DiceHowTo } from './howtoDice';
 import { diceMarketDays } from './diceWords';
 import './diceGuide.css';
+import { printCard } from './tabletop/printIndex';
 
 /** The fruits in the order the owner's sheet lists them. */
 const FRUITS: FruitId[] = ['grape', 'watermelon', 'apple', 'mango'];
@@ -44,11 +45,39 @@ const KINDS: { name: string; mark: string; takes: [boolean, boolean, boolean] }[
   { name: 'Bargain', mark: '1+', takes: [true, true, true] },
 ];
 
-export function DiceGuide() {
+function QuickDay() {
+  const steps = [
+    ['Buy', `Normally buy up to ${R.buy} fruit. Your rack holds ${R.rack}. Reveal walk-ins after everyone buys.`],
+    ['Offer', `${R.offerOrder === 'reverse' ? 'Last' : 'First'} buyer goes first. Place fruit on customers who want it. Rivals can compete for the same sale.`],
+    ['Price', 'Pick one secret price per fruit type. Reveal everyone’s prices together.'],
+    ['Rush', `Customers buy the ${R.pooledOrder === 'price' ? 'cheapest' : 'freshest'} eligible fruit first. Return unsold pieces after the last customer.`],
+  ];
+  return (
+    <>
+      <header class="po-win">
+        <div><h2>Most cash after<br />7 days wins.</h2><p>Compete for customers and sell your fruit before it spoils.</p></div>
+        <img alt="" src={printCard('reference', 'daily')} />
+      </header>
+      <section class="po-day">
+        <h3>Morning</h3>
+        <p>Check the event and unload the lorry. From Day 2, the stall with the least cash buys first. {R.walkInsDown && 'Keep walk-ins face down until buying ends.'}</p>
+        {steps.map(([step, line], i) => <div key={step}><h4><span class="dg-n">{i + 1}</span>{step}</h4><p>{line}</p></div>)}
+      </section>
+      <details class="po-details">
+        <summary>Evening and Market Days</summary>
+        <p>Play favours and consider an upgrade, then age your rack. Each fruit loses one point. Discard it at zero.</p>
+        <p>On Days {diceMarketDays().map(m => m.day).join(' and ')}, bid for a standing order. The lowest bidder pays a deposit and must deliver two days later.</p>
+      </details>
+    </>
+  );
+}
+
+export function DiceGuide({ portrait = false }: { portrait?: boolean; children?: ComponentChildren }) {
   const [more, setMore] = useState(false);
   const md = diceMarketDays();
   return (
     <div class="dg">
+      {portrait ? <QuickDay /> : <>
       <header class="dg-top">
         <h2>{GUIDE_TITLE}</h2>
         <p class="dg-meta">2–6 players · 7 days · Most cash wins</p>
@@ -91,6 +120,7 @@ export function DiceGuide() {
         'Remove spoiled fruits.',
         'Preview tomorrow\'s regular customer and lorry.',
       ]} note="Prepare for tomorrow and repeat!" />
+      </>}
 
       <section class="dg-step dg-info">
         <h3 class="dg-h">Know your fruits</h3>

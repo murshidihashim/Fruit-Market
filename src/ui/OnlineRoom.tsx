@@ -7,6 +7,7 @@ import { inviteLink, type OnlineClient } from '../net/client';
 import { track } from '../net/telemetry';
 import { MAX_SEATS, NAME_MAX, type PublicSeat, type RoomConfig, type RoomView } from '../net/protocol';
 import { fx } from './fx';
+import { usePortraitOptions } from './portrait/options';
 import { NOT_COPIED, copyText } from './share';
 import { fitName } from './store';
 import { lengthWord, wayLine, wayName } from './playMenu';
@@ -53,6 +54,7 @@ const openSeatsOf = (v: RoomView) => Math.max(0, MAX_SEATS - v.seats.length - v.
 
 export function Lobby({ client, v, onExit }: { client: OnlineClient; v: RoomView; onExit: () => void }) {
   const me = v.seats[v.you];
+  const portrait = usePortraitOptions(v.config.dice);
   const [wardrobe, setWardrobe] = useState(false);
   const host = !!me?.host;
   // REP-140 B-18: the copy button says when the link was copied, and when it could not be.
@@ -65,7 +67,7 @@ export function Lobby({ client, v, onExit }: { client: OnlineClient; v: RoomView
   if (wardrobe) return <Wardrobe onBack={() => setWardrobe(false)} onChange={(l) => client.wear(l)} />;
 
   return (
-    <SbPage title={v.public ? 'Public room' : v.config.dice ? DICE_ROOM : wayName('room')} sub={v.public ? 'Anyone can join' : v.config.dice ? DICE_ROOM_LINE : wayLine('room')} onBack={onExit} class={`jo sb-lobby${v.config.dice ? ' sb-dice-room' : ''}`}
+    <SbPage title={portrait ? 'Private room' : v.public ? 'Public room' : v.config.dice ? DICE_ROOM : wayName('room')} sub={portrait ? undefined : v.public ? 'Anyone can join' : v.config.dice ? DICE_ROOM_LINE : wayLine('room')} onBack={onExit} class={`jo sb-lobby${v.config.dice ? ' sb-dice-room' : ''}${portrait ? ' fm-portrait po' : ''}`}
       foot={<LobbyFoot client={client} v={v} />}>
       {client.conn !== 'open' && <div class="net-strip bad">Reconnecting…</div>}
       <InviteBox v={v} copied={copied} setCopied={setCopied} />
@@ -77,12 +79,15 @@ export function Lobby({ client, v, onExit }: { client: OnlineClient; v: RoomView
         </div>
       )}
       <section class="sb-sec">
-        <SbLabel right={<ReactButton onOpen={() => setReacting(true)} />}><span class="jl-stalls">{`The table · ${v.seats.length + v.config.ai} of ${MAX_SEATS}`}</span></SbLabel>
-        <LobbyTable v={v} host={host} set={set} muteOpen={muteOpen} setMuteOpen={setMuteOpen} mutes={mutes} />
+        <SbLabel right={<ReactButton onOpen={() => setReacting(true)} />}><span class="jl-stalls">{portrait
+          ? `${v.seats.length + v.config.ai} ${v.seats.length + v.config.ai === 1 ? 'stall' : 'stalls'} · ${v.seats.filter(x => x.ready && x.connected).length} of ${v.seats.length} ready`
+          : `The table · ${v.seats.length + v.config.ai} of ${MAX_SEATS}`}</span></SbLabel>
+        <LobbyTable v={v} portrait={portrait} host={host} set={set} muteOpen={muteOpen} setMuteOpen={setMuteOpen} mutes={mutes} />
       </section>
       {/* PLAN-167: a Dice Market room plays the Dice Market's own 7 days */}
       {v.config.dice
-        ? <section class="sb-sec"><SbLabel>The game</SbLabel><p class="sb-note sb-first" data-a="dice-room-game">{DICE_ROOM_GAME}</p></section>
+        ? portrait ? <p class="sb-note po-game" data-a="dice-room-game">7 days · Most cash wins</p>
+          : <section class="sb-sec"><SbLabel>The game</SbLabel><p class="sb-note sb-first" data-a="dice-room-game">{DICE_ROOM_GAME}</p></section>
         : <RoomLength days={v.config.days} host={host} onDays={(d) => set({ days: d })} />}
       <ReactionBubbles client={client} name={(seat) => v.seats[seat]?.name ?? ''} anchor={seatRow} onRow />
       {reacting && <ReactPicker client={client} onClose={() => setReacting(false)} />}
@@ -132,7 +137,8 @@ function InviteBox({ v, copied, setCopied }: { v: RoomView; copied: boolean | nu
  * mute their reactions on this phone), the computers with their level, and the open seats dashed, where the host can
  * seat a computer.
  */
-function LobbyTable({ v, host, set, muteOpen, setMuteOpen, mutes }: {
+function LobbyTable({ v, host, set, muteOpen, setMuteOpen, mutes, portrait }: {
+  portrait: boolean;
   v: RoomView; host: boolean; set: (patch: Partial<RoomConfig>) => void; muteOpen: number | null; setMuteOpen: (seat: number | null) => void;
   mutes: ReturnType<typeof useMutes>;
 }) {
@@ -146,8 +152,8 @@ function LobbyTable({ v, host, set, muteOpen, setMuteOpen, mutes }: {
     const muted = showReactions && !mine && mutes.muted(x.seat, x.name);
     return (
       <SeatCard seat={x.seat} class={`seat-row ${mine ? 'me' : ''} ${!x.connected || x.left ? 'off' : ''}`} selected={mine}
-        top={x.host ? 'Host' : `Stall ${x.seat + 1}`} title={x.name} face={x.avatar} look={x.look}
-        band={mine ? 'y' : 'b'} small={mine ? 'You' : muted ? 'Friend · Muted' : 'Friend'} big={seatBand(x)}
+        top={x.host ? 'Host' : `Stall ${x.seat + 1}`} title={portrait && x.host ? `${x.name} · Host` : x.name} face={x.avatar} look={x.look}
+        band={mine ? 'y' : 'b'} small={mine ? 'You' : muted ? 'Friend · Muted' : 'Friend'} big={portrait && muted ? seatBand(x) + ' · Muted' : seatBand(x)}
         label={`${x.name}${mine ? ' (you)' : ''}: ${seatChip(x)}${tap ? '. Mute or unmute their reactions' : ''}`}
         onClick={tap ? () => setMuteOpen(muteOpen === x.seat ? null : x.seat) : undefined} pressed={tap ? muteOpen === x.seat : undefined} />
     );
@@ -160,7 +166,7 @@ function LobbyTable({ v, host, set, muteOpen, setMuteOpen, mutes }: {
           <SeatCard class="ai-seat" top={`Stall ${v.seats.length + i + 1}`} title={`Computer ${i + 1}`} face="computer" band="y" small="Computer" big="Normal"
             label={`Computer ${i + 1}, Normal`} onRemove={host ? () => set({ ai: v.config.ai - 1 }) : undefined} removeLabel={`Remove computer ${i + 1}`} />
         ))}
-        {Array.from({ length: openSeats }, (_, i) => (
+        {Array.from({ length: portrait ? Number(host && openSeats > 0) : openSeats }, (_, i) => (
           <OpenCard class={`open-seat ${host ? 'host' : ''}`} top={`Stall ${taken + i + 1}`} big="Open" small="Waiting for a friend">
             {host && <span class="sb-two"><button type="button" class="sb-add" aria-label="Put a computer at this stall" onClick={() => { fx.tap(); set({ ai: v.config.ai + 1 }); }}>+ Computer</button></span>}
           </OpenCard>
