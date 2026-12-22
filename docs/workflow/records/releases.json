@@ -1398,6 +1398,16 @@
       "date": "2026-12-22",
       "commit": "7b53b64",
       "tagged": true
+    },
+    {
+      "version": "1.66.0",
+      "status": "candidate",
+      "notes": [
+        "Event prices show an arrow and colour. Green means cheaper fruit at wholesale or a higher customer limit. Red means the reverse.",
+        "Drag or tap your offered fruit to move it between eligible cards or return it to your rack before you finish offering.",
+        "Auto offer places eligible fruit from your rack and keeps your manual choices. Review or move the pieces before you tap Done offering.",
+        "Refresh older tabs before playing online so every stall can see the new moves."
+      ]
     }
   ]
 }

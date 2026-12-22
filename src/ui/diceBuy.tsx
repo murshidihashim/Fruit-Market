@@ -12,10 +12,11 @@
 // while the stalls buy and blank afterwards. Pure helpers are exported for tests. Styles: diceBuy.css.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, lookOf, prefOf, trackSlots, type FruitId } from '../engine/data';
-import { buyCost, buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
+import { buyLimit, count, diceRules, dieAt, eventGuest, shelfSize, type Customer, type GameState, type Stock } from '../engine/game';
 import { LANES, pulse, shownColumn } from './boardModel';
 import { shownCash, useCashShown } from './cashShown';
 import { CardRow, PickIcon, printedTable, PosterBack, PosterCard, cardHold, posterLabel, posterLines, rowLines, type RowItem } from './dicePoster';
+import { eventTag, eventWords, wholesalePrice } from './eventPrice';
 import { marketChipFruit, marketChips } from './eventChips';
 import { shownToken } from './firstShown';
 import { FruitSvg } from './fruitIcons';
@@ -236,8 +237,8 @@ export function wantWords({ demand, more }: { demand: number; more: boolean }): 
  * the night and the dice nobody bought are cleared, crate by crate, as the night's slide plays (`cleared`: how many
  * crates holding dice have been, useClearing; no hooks here: the print kit draws this as it stands).
  */
-export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, shut, lit, pill, lorry, foot, night, cleared = 0 }: {
-  s: GameState; p: number; market: Stock; due?: Stock | null; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
+export function DiceCrates({ s, p, market, due, free, onPick, canPick, why, onPulse, shut, lit, pill, lorry, foot, night, cleared = 0 }: {
+  s: GameState; p: number; market: Stock; due?: Stock | null; free?: boolean; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
   why?: (f: FruitId, pos: number) => string | null; onPulse?: () => void; shut?: boolean; lit?: FruitId[]; pill?: AwnPill | null;
   lorry?: preact.ComponentChildren; foot?: preact.ComponentChildren; night?: CrateNight; cleared?: number;
 }) {
@@ -287,7 +288,10 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                   const { pos, coming, all, gone } = c;
                   const n = gone ? 0 : c.n;
                   const ok = !shut && !!onPick && n > 0 && (!canPick || canPick(f, pos));
-                  const cost = buyCost(s, p, f, pos);
+                  const quote = wholesalePrice(s, p, f, pos, free);
+                  const cost = quote.price;
+                  const tag = all ? eventTag(quote, 'market') : undefined;
+                  const tagWords = free ? 'Free' : '$' + cost + (tag ? eventWords(quote) : '');
                   const stage = shownColumn(s, f).find((x) => x.pos === pos)?.stage ?? 'fresh';
                   const left = gone ? 'cleared tonight' : coming ? (n ? `${n} here, ${coming} more on today's lorry` : `${coming} on today's lorry`) : n ? `${n} left${c.fresh || c.green ? '' : ', from an earlier day'}` : 'sold out';
                   const no = shut ? 'The market opens in a moment' : !ok && n > 0 ? why?.(f, pos) ?? null : null;
@@ -295,7 +299,7 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                   return (
                     <button type="button" class={`dk-comp ${ok ? 'pick' : all > 0 ? 'lock' : 'none'} ${c.green ? 'green' : c.fresh || all === 0 ? 'new' : 'old'} ${n === 0 && coming > 0 ? 'due' : ''}`}
                       data-a={`m-${f}-${pos}`} data-clear={c.at >= 0 ? c.at : undefined} disabled={!ok} onClick={(e) => { e.stopPropagation(); if (ok) onPick!(f, pos); }}
-                      aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${c.green ? ', green' : `, ${STAGE_WORD[stage]}`}, $${cost}, ${left}${no ? `. ${no}` : ''}${ok ? '. Tap to buy one' : ''}`} title={no ?? undefined}>
+                      aria-label={`${FRUIT[f].name} die showing ${dieAt(pos)}${c.green ? ', green' : `, ${STAGE_WORD[stage]}`}, ${tagWords}, ${left}${no ? `. ${no}` : ''}${ok ? '. Tap to buy one' : ''}`} title={no ?? undefined}>
                       <span class="dk-in" aria-hidden="true">
                         {(split || rows) && <i class="dk-lab">{word}</i>}
                         <span class={`dk-stack ${all > 1 ? 'more' : ''}`} data-crate={`${f}-${pos}`}>
@@ -305,8 +309,11 @@ export function DiceCrates({ s, p, market, due, onPick, canPick, why, onPulse, s
                         </span>
                         <span class={`dk-n ${all > 9 ? 'wide' : ''}`}><b>{all}</b><small>left</small></span>
                       </span>
-                      <span class="dk-tag" aria-hidden="true">
-                        {gone ? 'Cleared' : all === 0 ? 'Sold out' : ok ? <><i class="dk-plus">+</i>${cost}</> : <>{!shut && <Lock />}${cost}</>}
+                      <span class="dk-tag" aria-hidden="true" data-event-price={tag}>
+                        {gone ? 'Cleared' : all === 0 ? 'Sold out' : free ? 'Free' : <>
+                          {ok && !tag && <i class="dk-plus">+</i>}
+                          {!ok && !shut && <Lock />}${cost}
+                        </>}
                       </span>
                     </button>
                   );

@@ -84,6 +84,13 @@
 .dk-n > b { font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.03em; }
 .dk-n.wide > b { font-size: 0.875rem; letter-spacing: -0.06em; }
 .dk-n > small { font: 800 0.8125rem/1 var(--f-label); letter-spacing: 0.03em; text-transform: uppercase; color: var(--x-ink); }
+/* Price changes from today’s event, including locked crates. */
+.dk-market .dk-crate .dk-comps .dk-comp:is(.pick,.lock) > .dk-tag[data-event-price] {
+  background: var(--event-bg); color: var(--c-ffffff);
+}
+.dk-crate .dk-tag[data-event-price] { gap: 2px; }
+.dk-crate:is(.split,.rows) .dk-tag[data-event-price] .dk-lock { display: none; }
+
 /* the price tag pinned to the crate's front (44px tall) */
 .dk-tag {
   position: relative; flex: none; box-sizing: border-box; height: 44px; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 5px;

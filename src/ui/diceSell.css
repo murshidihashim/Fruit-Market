@@ -439,3 +439,7 @@ button.sl-of-slots { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 /* narrow columns (five cards or more): the tray's words a size down */
 @container dpcol (max-width: 104px) { .sl-tray-hd > b { font-size: 0.625rem; letter-spacing: 0; } }
 .sl-won > .sl-won-out { color: var(--x-red-d); font-weight: 700; }
+.sl-rk-btns > .sl-auto { padding-inline: 7px; min-width: 0; font-size: .875rem; }
+.sl-rk-btns > .sl-auto:disabled { opacity: .45; }
+.sl-rk-btns:has(.sl-auto) .sl-btn { min-width: 0; }
+.sl-die:not(.off) { user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: grab; }

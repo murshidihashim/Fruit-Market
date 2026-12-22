@@ -11,6 +11,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { DICE_CUSTOMER_CARDS, FRUIT, RIVALS, lookOf, type FavourId, type FruitId, type UpgradeId } from '../engine/data';
+import { CustomerTag, eventWords, type Quote } from './eventPrice';
 import { TrapBox } from './focusTrap';
 import { fx } from './fx';
 import { GUEST_EVENT } from './deckArt';
@@ -82,7 +83,7 @@ export function PrintedFace({ src, cls, title, text, eager, children }: {
 // ---------- a customer's printed card, opened over the table ----------
 
 /** One fruit the customer wants today, at today's price for one die (the event counted; a guest's price is fixed). */
-export interface TodayLine { fruit: FruitId; qty: number; price: number }
+export interface TodayLine extends Quote { fruit: FruitId; qty: number }
 /** What is open: whose card, and today's order. */
 export interface PrintedOpen { name: string; guest: boolean; lines: TodayLine[] }
 
@@ -94,12 +95,27 @@ export function showPrinted(v: PrintedOpen | null): void {
   for (const f of listeners) f(v);
 }
 
+const orderFruit = (l: TodayLine) => `${l.qty} ${(l.qty === 1 ? FRUIT[l.fruit].name : FRUIT[l.fruit].plural).toLowerCase()}`;
+
 /** "Today: 2 grapes at $6 each · 1 apple at $8": today's order in words, under the printed card (its printed prices can
  *  differ: an event changes what customers pay). */
 export function todayWords(lines: TodayLine[], guest: boolean): string {
-  const parts = lines.filter((l) => l.qty > 0).map((l) => `${l.qty} ${(l.qty === 1 ? FRUIT[l.fruit].name : FRUIT[l.fruit].plural).toLowerCase()} at $${l.price}${l.qty > 1 ? ' each' : ''}`);
+  const parts = lines.filter((l) => l.qty > 0).map((l) => `${orderFruit(l)} at $${l.price}${l.qty > 1 ? ' each' : ''}${eventWords(l)}`);
   // PLAN-185 (UX review P0, the Hotel Chef): a guest pays your own price up to its set maximum, like any customer
   return parts.length ? `${guest ? 'Pays up to (no event changes it)' : 'Today, up to'}: ${parts.join(' · ')}` : '';
+}
+
+/** Keep the original printed art visible, with the current price directly below it. */
+export function TodayPrices({ lines, guest }: Pick<PrintedOpen, 'lines' | 'guest'>) {
+  const said = todayWords(lines, guest);
+  if (!lines.some(l => l.beforeEvent !== undefined)) return <>{said}</>;
+  return <span class="event-prices" role="img" aria-label={said}>
+    <span>Today’s maximum per fruit</span>
+    {lines.filter(l => l.qty > 0).map(l =>
+      <span class="event-price-line" key={l.fruit}>
+        <span>{orderFruit(l)}</span><CustomerTag quote={l} showPrevious />
+      </span>)}
+  </span>;
 }
 
 /** The printed card and today's order under it. */
@@ -112,7 +128,7 @@ export function PrintedCustomer({ name, guest, lines }: PrintedOpen) {
       {src
         ? <img class="cd-print-card" src={src} alt={`${title}'s printed card`} width={PRINT_SIZE[0]} height={PRINT_SIZE[1]} decoding="async" />
         : <b class="cd-print-none">{title}</b>}
-      {said && <p class="cd-print-today">{said}</p>}
+      {said && <p class="cd-print-today"><TodayPrices lines={lines} guest={guest} /></p>}
       <small class="cd-pop-hint">Tap to close</small>
     </div>
   );

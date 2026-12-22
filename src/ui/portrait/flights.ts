@@ -16,7 +16,7 @@ const seat = (el: HTMLElement, p: number) => el.querySelector<HTMLElement>(`[dat
 const offer = (el: HTMLElement, o: Placement) =>
   [...el.querySelectorAll<HTMLElement>(`[data-offer="${o.customer}:${o.player}:${o.fruit}:${o.pos}"]`)];
 const own = (el: HTMLElement, o: Placement) =>
-  el.querySelector<HTMLElement>(`.sl-pick [data-a="dd-die-${o.fruit}-${o.pos}"]`);
+  [...el.querySelectorAll<HTMLElement>(`.sl-pick [data-a="dd-die-${o.fruit}-${o.pos}"]`)];
 
 // Rows wider than three cards scroll on phones. Move only that row (never
 // the whole document) before measuring a rival's placement or the next sale.
@@ -72,34 +72,55 @@ async function fly(el: HTMLElement, f: Flight) {
   }
 }
 
-// One place or take-back changes the tail of the day's placement list. The
-// visible piece at the destination must not be duplicated while in flight.
+// Match copies one by one. A move can remove a piece from the middle, and
+// Auto offer may add several identical pieces on different cards in one beat.
+export function changedOffers(before: Placement[], after: Placement[]) {
+  const removed = before.slice();
+  const added = after.filter(o => {
+    const i = removed.findIndex(p => p.customer === o.customer && p.player === o.player && p.fruit === o.fruit && p.pos === o.pos);
+    if (i === -1) return true;
+    removed.splice(i, 1);
+    return false;
+  });
+  return { added, removed };
+}
+
 export function offerJourney(prev: GameState, next: GameState, viewer: number) {
   if (prev.phase !== 'stall' || next.phase !== 'stall' || prev.day !== next.day) return;
-  const before = prev.placements ?? [], after = next.placements ?? [];
-  if (Math.abs(before.length - after.length) !== 1) return;
   const el = board();
   if (!el) return;
-  const back = after.length < before.length;
-  const list = back ? before : after;
-  const o = list[list.length - 1];
-  const origins = back ? offer(el, o) : [];
-  const from = A.boxOf(back ? origins[origins.length - 1] : o.player === viewer ? own(el, o) : seat(el, o.player));
-  if (!from) return;
+  const { added, removed } = changedOffers(prev.placements ?? [], next.placements ?? []);
+  const back = !added.length;
+  const changes = back ? removed : added;
+  if (!changes.length) return;
+  const used = new Set<HTMLElement>();
+  const distinct = (nodes: HTMLElement[]) => {
+    const slot = nodes.reverse().find(n => !used.has(n));
+    if (slot) used.add(slot);
+    return slot;
+  };
+  const flights = changes.map(o => {
+    const source = removed.find(p => p.player === o.player && p.fruit === o.fruit && p.pos === o.pos);
+    const from = source ? distinct(offer(el, source)) : viewer === o.player ? distinct(own(el,o)) : seat(el,o.player);
+    return { o, from:A.boxOf(from) };
+  });
   return async () => {
-    // Measure after Preact has committed but before the first painted frame.
     await Promise.resolve();
     if (!el.isConnected || A.hurried() || A.isReduced()) return;
-    const targets = offer(el, o);
-    const target = back ? o.player === viewer ? own(el, o) : seat(el, o.player) : targets[targets.length - 1];
-    if (!target) return;
-    if (!back) revealColumn(target);
-    const mask = back && o.player !== viewer ? null : conceal(target);
-    try {
-      await fly(el, { from, to: A.boxOf(target), src: pieceImage(o.fruit, o.pos + 1) });
-    } finally {
-      mask?.cancel();
-    }
+    used.clear();
+    const moves = flights.map(({o,from}) => ({
+      o, from, target: back ? viewer === o.player ? distinct(own(el,o)) : seat(el,o.player) : distinct(offer(el,o)),
+    }));
+    // Scroll once, before measuring any destination in the batch.
+    const first = moves.find(m => m.target)?.target;
+    if (!back && first) revealColumn(first);
+    await Promise.all(moves.map(async ({o,from,target}, i) => {
+      if (!from || !target) return;
+      const mask = back && o.player !== viewer ? null : conceal(target);
+      try {
+        await fly(el, { from, to:A.boxOf(target), src:pieceImage(o.fruit, o.pos + 1), delay:i*A.BEAT.stock.gap });
+      } finally { mask?.cancel(); }
+    }));
   };
 }
 

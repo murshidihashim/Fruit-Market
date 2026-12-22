@@ -14,7 +14,8 @@ import { fruitIcon } from './tabletop/assets';
 import { printBack, printCard } from './tabletop/printIndex';
 import { isReduced } from './motion';
 import { FRUIT, PREF_INFO, acceptsStage, lookOf, prefOf, stageAt, type FruitId, type Pref } from '../engine/data';
-import { buyCost, cardVp, diceRules, effectiveMax, type Customer, type GameState, type Stock } from '../engine/game';
+import { buyCost, cardVp, diceRules, type Customer, type GameState, type Stock } from '../engine/game';
+import { CustomerTag, customerPrice, eventWords, type Quote } from './eventPrice';
 import { LANES } from './boardModel';
 import { byLane, prefClass } from './cards';
 import { GUEST_EVENT, customerArt, customerFocus, focusCss, guestArt, guestFocus } from './deckArt';
@@ -36,13 +37,13 @@ function Pip({ fruit }: { fruit: FruitId }) {
 const fruitWord = (f: FruitId, n: number) => (n === 1 ? FRUIT[f].name : FRUIT[f].plural).toLowerCase();
 
 /** One fruit on a poster: how many pieces, and what the card pays for one today. */
-export interface PosterLine { fruit: FruitId; qty: number; price: number }
+export interface PosterLine extends Quote { fruit: FruitId; qty: number }
 
 /** The lines a card prints, in the board's lane order, with today's price for one piece (the game's own figure:
  *  today's event counted, a guest's price fixed). A card whose pieces have been bought keeps what it asked for. */
 export function posterLines(s: GameState, c: Customer): PosterLine[] {
   const wants = c.original?.length ? c.original : c.wants;
-  return byLane(wants.map((w) => ({ fruit: w.fruit, qty: w.qty, price: effectiveMax(s, w, c.generous) }))).filter((l) => l.qty > 0);
+  return byLane(wants.map((w) => ({ fruit: w.fruit, qty: w.qty, ...customerPrice(s, w, c.generous) }))).filter((l) => l.qty > 0);
 }
 /** How many pieces a card wants in all. */
 export const posterPieces = (lines: PosterLine[]): number => lines.reduce((a, l) => a + l.qty, 0);
@@ -97,7 +98,7 @@ export function posterLabel(s: GameState, c: Customer): string {
   const lines = posterLines(s, c);
   const vp = posterStars(s, c);
   const guest = !!GUEST_EVENT[c.name] || !!c.guest;
-  return `${lookOf(c.name).title}${guest ? ', guest' : ''}. ${rewardWords(s, vp)} for the whole card. Wants ${lines.map((l) => `${l.qty} ${fruitWord(l.fruit, l.qty)} at $${l.price} each`).join(' and ')}. ${PREF_DIE_WORDS[prefFor(c)]}`;
+  return `${lookOf(c.name).title}${guest ? ', guest' : ''}. ${rewardWords(s, vp)} for the whole card. Wants ${lines.map((l) => `${l.qty} ${fruitWord(l.fruit, l.qty)} at $${l.price} each${eventWords(l)}`).join(' and ')}. ${PREF_DIE_WORDS[prefFor(c)]}`;
 }
 
 /**
@@ -135,7 +136,7 @@ export function PosterCard({ s, c, held, onTap, pressed, state = '', label, anch
                 ? <><i class={`dp-pc ${(held?.[l.fruit] ?? 0) >= l.qty ? 'has' : ''}`}><Pip fruit={l.fruit} /></i><em>×{l.qty}</em></>
                 : Array.from({ length: l.qty }, (_, i) => <i class={`dp-pc ${i < (held?.[l.fruit] ?? 0) ? 'has' : ''}`}><Pip fruit={l.fruit} /></i>)}
             </span>
-            <b>${l.price}</b>
+            <CustomerTag quote={l} />
           </span>
         ))}
       </span>
@@ -220,7 +221,7 @@ export function CardRow({ items, lines = 2, zone = 'auto', label, cls = '', chil
       // a card or a tray half out of sight that takes the keyboard is brought into view
       onFocusCapture={scrolls ? (e) => { const t = e.target as HTMLElement; if (t !== e.currentTarget) t.closest<HTMLElement>('.dp-col')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); } : undefined}>
       {items.map((it) => (
-        <div class={`dp-col ${it.cls ?? ''}`} key={it.key} data-walk={it.walk?.id} data-walk-ms={it.walk?.ms} ref={it.walk?.ref}>
+        <div class={`dp-col ${it.cls ?? ''}`} key={it.key} data-offer-target={typeof it.key === 'number' ? it.key : undefined} data-walk={it.walk?.id} data-walk-ms={it.walk?.ms} ref={it.walk?.ref}>
           {it.card}
           {zone !== 'none' && <div class="dp-zone">{it.zone}</div>}
         </div>

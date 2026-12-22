@@ -2925,7 +2925,7 @@ export function canPlaceDie(s: GameState, p: number, customerId: number, f: Frui
   return placeBlock(s, p, customerId, f, pos);
 }
 
-/** The Offer step: the stall whose turn it is places one die against one customer. It cannot be moved or taken back. */
+/** The Offer step: the stall whose turn it is places one die against one customer. */
 export function placeDie(state: GameState, p: number, customerId: number, f: FruitId, pos: number): GameState {
   const why = canPlaceDie(state, p, customerId, f, pos);
   if (why) throw new RuleError(why);
@@ -2958,6 +2958,46 @@ export function takeBackDie(state: GameState, p: number): GameState {
   const at = s.placements!.map((x) => x.player).lastIndexOf(p);
   s.placements!.splice(at, 1);
   mirrorSteps(s);
+  return s;
+}
+
+/** Lift one matching piece for a preview. Other copies on the same card, even identical ones, stay put. */
+function liftOffer(s: GameState, p: number, from: number, fruit: FruitId, pos: number): GameState | null {
+  if (canTakeBackDie(s, p) || !s.placements) return null;
+  for (let i = s.placements.length - 1; i >= 0; i--) {
+    const x = s.placements[i];
+    if (x.player === p && x.customer === from && x.fruit === fruit && x.pos === pos) {
+      return { ...s, placements: s.placements.filter((_, j) => j !== i) };
+    }
+  }
+  return null;
+}
+
+/** A destination is checked as if this piece were back on its owner's rack. */
+export function legalMoves(s: GameState, p: number, from: number, fruit: FruitId, pos: number): number[] {
+  const lifted = liftOffer(s, p, from, fruit, pos);
+  return lifted ? legalCustomers(lifted, p, fruit, pos).filter(id => id !== from) : [];
+}
+
+/** Reposition a piece in one action. A failed drop leaves every offer in place. */
+function moveOffer(s: GameState, p: number, a: Extract<Action, { kind: 'moveOffer' }>): GameState {
+  const lifted = liftOffer(s, p, a.from, a.fruit, a.pos);
+  if (!lifted) throw new RuleError('That offer cannot be moved');
+  if (a.customer === a.from) throw new RuleError('That fruit is already on this card');
+  if (a.customer === null) return clone(lifted);
+  return placeDie(lifted, p, a.customer, a.fruit, a.pos);
+}
+
+/** Apply the same checks as manual offers. Nothing is committed until every new piece fits. */
+function addOffers(s: GameState, p: number, offers: Omit<Placement, 'player'>[]): GameState {
+  if (canPassOffer(s, p) || diceRules(s.config).offerTurns !== 'once') throw new RuleError('Cannot add offers now');
+  if (!Array.isArray(offers) || !offers.length || offers.length > count(freeDice(s, p), undefined, true)) {
+    throw new RuleError('Check how many pieces are available');
+  }
+  for (const x of offers) {
+    if (!x || typeof x !== 'object') throw new RuleError('Invalid offer');
+    s = placeDie(s, p, x.customer, x.fruit, x.pos);
+  }
   return s;
 }
 
@@ -4308,6 +4348,8 @@ export type Action =
   | { kind: 'order'; price: number | null }
   // Dice Market 2.0: place one die against a customer; pass for the day; the secret asking prices (`fruitPricing` off).
   | { kind: 'place'; customer: number; fruit: FruitId; pos: number }
+  | { kind: 'moveOffer'; from: number; customer: number | null; fruit: FruitId; pos: number }
+  | { kind: 'addOffers'; offers: Omit<Placement, 'player'>[] }
   | { kind: 'passOffer' }
   // PLAN-150: take back the die placed last, in the stall's own Offer turn.
   | { kind: 'takeBack' }
@@ -4330,6 +4372,8 @@ export function applyAction(s: GameState, p: number, a: Action): GameState {
     case 'keep': return keepFavour(s, p, a.pick);
     case 'order': return bidOrder(s, p, a.price);
     case 'place': return placeDie(s, p, a.customer, a.fruit, a.pos);
+    case 'moveOffer': return moveOffer(s, p, a);
+    case 'addOffers': return addOffers(s, p, a.offers);
     case 'passOffer': return passOffer(s, p);
     case 'takeBack': return takeBackDie(s, p);
     case 'asks': return submitAsks(s, p, a.asks);

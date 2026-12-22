@@ -11,6 +11,7 @@
 // it before the rush, nor its dice that stand on no customer). The board that puts these together, and the words they
 // share, are in game/panels/DiceDay.tsx. Styles: diceSell.css.
 import { render, type ComponentChild, type ComponentChildren } from 'preact';
+import { OfferedPiece, type OfferHand } from './offerHand';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, stageAt, type FruitId } from '../engine/data';
 import {
@@ -204,7 +205,8 @@ export interface BoardOffer { player: number; dice: Die[] }
  * each stall with its number of dice), then this stall's tray. `lit`: the picked die may go here, and the tray is a
  * button that places it. `room`: the height the rivals' lines have.
  */
-export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, room, onPlace }: {
+export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, room, onPlace, hand }: {
+  hand?: OfferHand;
   s: GameState; viewer: number; shared: boolean; c: { id: number; title: string }; of: number; offers: BoardOffer[];
   /** Whether a tray is drawn (the stall on this phone is a person's), and whose it is. */
   mine: boolean; lit: boolean; off: boolean; room: number; onPlace?: () => void;
@@ -217,8 +219,11 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
   const tray = (
     <>
       <span class="sl-tray-hd"><b>{shared ? `${s.players[viewer]?.name}'s tray` : 'Your tray'} · {own.length}</b></span>
-      <span class={`sl-slots ${own.length ? 'has' : ''}`} aria-hidden="true">
-        {own.map((d) => <span class="sl-slot full"><Gem f={d.fruit} pos={d.pos} size={own.length > 2 ? 30 : 38} /></span>)}
+      <span class={`sl-slots ${own.length ? 'has' : ''}`} aria-hidden={!hand || lit}>
+        {own.map((d,i) => {
+          const gem = <Gem f={d.fruit} pos={d.pos} size={own.length > 2 ? 30 : 38} />;
+          return <span class="sl-slot full">{hand && !lit ? <OfferedPiece hand={hand} from={c.id} fruit={d.fruit} pos={d.pos} copy={i}>{gem}</OfferedPiece> : gem}</span>;
+        })}
         {next && (lit ? <span class="sl-here">+ Place here</span> : !own.length && <span class="sl-slot next" />)}
       </span>
     </>
@@ -229,7 +234,7 @@ export function OfferZone({ s, viewer, shared, c, of, offers, mine, lit, off, ro
       <RivalDice s={s} viewer={viewer} shared={shared} id={c.id} title={c.title} of={of} rivals={rivals} own={mine ? own : null} room={room} none={mine ? 'No rival offers' : 'No offers yet'} />
       {mine && (lit && onPlace
         ? <button type="button" class="sl-tray lit" data-a={`dd-tray-${c.id}`} aria-label={`${c.title}: place the picked die on this tray. ${own.length} of ${of} pieces are yours`} onClick={(e) => { e.stopPropagation(); onPlace(); }}>{tray}</button>
-        : <div class="sl-tray" data-a={`dd-tray-${c.id}`} role="img" aria-label={trayWords}>{tray}</div>)}
+        : <div class="sl-tray" data-a={`dd-tray-${c.id}`} role={hand ? "group" : "img"} aria-label={trayWords}>{tray}</div>)}
     </div>
   );
 }

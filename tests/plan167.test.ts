@@ -4,7 +4,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { report } from '../scripts/matches';
 import { diceAction, dicePurchase } from '../src/engine/ai';
-import { activePlayer, eveningOpen, type GameState } from '../src/engine/game';
+import { activePlayer, eveningOpen, placedBy, rowCustomers, type GameState } from '../src/engine/game';
+import { tabletopFixture } from './tabletopFixtures';
 import { DICE_DAYS } from '../src/engine/diceSetup';
 import { cleanRecord, type MatchRecord } from '../src/net/matchRecord';
 import { CHARACTER_AVATARS, DEFAULT_CONFIG, PROTOCOL_VERSION, RULES_VERSION, type ClientMsg, type RoomView, type ServerMsg } from '../src/net/protocol';
@@ -98,6 +99,36 @@ async function playOut(h: Harness, cs: Client[], each?: () => void) {
 }
 
 describe('PLAN-167: Dice Market private rooms', () => {
+  it('broadcasts a batch or a move as one revision and ignores a retransmission or stale drop', async () => {
+    const h = new Harness();
+    const [a, b] = await diceRoom(h, 2);
+    const g = tabletopFixture('offer');
+    g.players[1].kind = g.config.players[1].kind = 'human';
+    h.room.d.game = g;
+    const [lakshmi, priya, hadi] = rowCustomers(g);
+    const v = a.view!.version;
+    const batch: ClientMsg = { t: 'act', v, id: nid(), action: { kind: 'addOffers', offers: [
+      { fruit: 'grape', pos: 3, customer: priya.id },
+      { fruit: 'watermelon', pos: 2, customer: lakshmi.id },
+    ] } };
+    await a.say(batch);
+    await a.say(batch);
+    expect(a.errors).toEqual([]);
+    expect(b.view!.version).toBe(v + 1);
+    expect(placedBy(b.view!.game!, 0)).toHaveLength(2);
+    const action = { kind: 'moveOffer', from: priya.id, fruit: 'grape', pos: 3, customer: hadi.id } as const;
+    await a.say({ t: 'act', v, id: nid(), action });
+    expect(a.errors).toHaveLength(1);
+    expect(b.view!.version).toBe(v + 1);
+    expect(placedBy(b.view!.game!, 0, priya.id)).toHaveLength(1);
+    await a.say({ t: 'act', v: v + 1, id: nid(), action });
+    expect(b.view!.version).toBe(v + 2);
+    expect(placedBy(b.view!.game!, 0, hadi.id)).toHaveLength(1);
+    expect(placedBy(b.view!.game!, 0, priya.id)).toHaveLength(0);
+    expect(placedBy(b.view!.game!, 1)).toEqual(placedBy(g, 1));
+    expect(activePlayer(a.view!.game!)).toBe(0);
+  });
+
   it('a Dice room is private, keeps its kind whatever the host sends, and plays the Dice Market', async () => {
     expect(freshRoom('X', 0, true, true, 2, 0, true)).toMatchObject({ quick: false, config: { dice: true } });
     expect(freshRoom('X', 0, false, true, 2, 0, true).public).toBeUndefined();

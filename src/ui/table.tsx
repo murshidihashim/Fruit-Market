@@ -167,8 +167,8 @@ export const laneRows = (s: GameState): number => (diceMode() ? 1 : Math.max(...
  * lanes show the market as it stood before the lorry (tableModel.marketBefore), and a box's number drops as a piece
  * lifts out of it (tableShown.ts).
  */
-export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why, opening, night }: {
-  s: GameState; p: number; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
+export function Market({ s, p, free, onPick, canPick, onPulse, lorry, note, mover, why, opening, night }: {
+  s: GameState; p: number; free?: boolean; onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean;
   onPulse?: () => void;
   /** PLAN-146, Dice Market: the lorry is still unloading (or the First token is on its way): the crates are shut. */
   opening?: boolean;
@@ -200,7 +200,7 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
   // PLAN-146, Dice Market: the market is an awning over wooden crates (its own component: it keeps a hook, and the
   // standard market stays free of them for the print kit's static render).
   if (diceMode()) {
-    return <DiceMarket s={s} p={p} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} note={note} why={why} opening={opening} now={now} foot={turn} night={night} />;
+    return <DiceMarket s={s} p={p} free={free} market={market} due={due} onPick={onPick} canPick={canPick} onPulse={onPulse} note={note} why={why} opening={opening} now={now} foot={turn} night={night} />;
   }
   return (
     <div class="market-stall tk-market tb-market" style={{ '--rows': laneRows(s) }}>
@@ -232,8 +232,8 @@ export function Market({ s, p, onPick, canPick, onPulse, lorry, note, mover, why
 
 /** PLAN-146, Dice Market: the Wholesale Market as an awning over wooden crates (diceBuy.tsx). A customer picked in the
  * row lights the crates of the fruit it still needs. */
-function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, note, why, opening, now, foot, night }: {
-  s: GameState; p: number; market: GameState['market']; due: ReturnType<typeof lorryDue>;
+function DiceMarket({ s, p, free, market, due, onPick, canPick, onPulse, note, why, opening, now, foot, night }: {
+  s: GameState; p: number; free?: boolean; market: GameState['market']; due: ReturnType<typeof lorryDue>;
   onPick?: (f: FruitId, pos: number) => void; canPick?: (f: FruitId, pos: number) => boolean; onPulse?: () => void;
   note?: { text: string; good: boolean }; why?: (f: FruitId, pos: number) => string | null;
   opening?: boolean; now: number | null; foot: preact.ComponentChildren; night?: ShelfNight;
@@ -248,7 +248,7 @@ function DiceMarket({ s, p, market, due, onPick, canPick, onPulse, note, why, op
   const cleared = useClearing(root, night);
   return (
     <div class="market-stall dk-stall" ref={root}>
-      <DiceCrates s={s} p={p} market={market} due={dark ? null : due} onPick={dark ? undefined : onPick} canPick={canPick} onPulse={onPulse} shut={shut} lit={dark ? undefined : lit}
+      <DiceCrates s={s} p={p} free={free && !shut && !!onPick} market={market} due={dark ? null : due} onPick={dark ? undefined : onPick} canPick={canPick} onPulse={onPulse} shut={shut} lit={dark ? undefined : lit}
         why={why && !tokenOnItsWay() && !dark ? why : undefined} foot={dark ? undefined : foot ?? undefined} night={night} cleared={cleared}
         pill={dark ? { kind: 'stop', text: 'Closed tonight' } : awnPill(s, p, shut, !!onPick, sel, now)} />
       {note && <span class={`dk-note ${note.good ? 'good' : 'warn'}`} role="status">{note.text}</span>}

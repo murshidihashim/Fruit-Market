@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { changedOffers } from '../src/ui/portrait/flights';
 import { offerId, planMoves, pose, returnIds, type Tile } from '../src/ui/tabletop/pieceMotion';
 
 const stalls = new Map([['1', { x: 710, y: 80 }]]);
@@ -9,6 +10,20 @@ const own: Tile = { ...rack, zone: 'offer', id: offerId(0, 7, 'apple', 5, 0), x:
 const rival: Tile = { ...own, owner: '1', id: offerId(1, 7, 'apple', 5, 0), y: 400 };
 
 describe('Tabletop fruit movement', () => {
+  it('moves a non-last piece straight between cards, without a detour through the rack', () => {
+    const next = { ...own, id: offerId(0, 9, 'apple', 5, 0), x: 1200 };
+    const moves = planMoves(frame('stall', own, rival), frame('stall', rival, next), [], 0, 1).filter(m => m.from);
+    expect(moves).toHaveLength(1);
+    expect(moves[0].from).toEqual(own);
+    expect(moves[0].to).toEqual(next);
+    const a = { customer:7, player:0, fruit:'apple' as const, pos:5 };
+    const b = { ...a, customer:9 };
+    const c = { ...a, player:1 };
+    expect(changedOffers([a,c,a],[c,a,b])).toEqual({ removed:[a], added:[b] });
+    expect(changedOffers([a,c],[c])).toEqual({ removed:[a], added:[] });
+    expect(changedOffers([c],[c,a,a,b])).toEqual({ removed:[], added:[a,a,b] });
+  });
+
   it('buys from the matching crate even when the sample count stays the same', () => {
     const older = { ...tray, id: 'older', angle: -1, x: 860 };
     const bought: Tile = { ...rival, zone: 'bought', id: 'bought', size: 25 };

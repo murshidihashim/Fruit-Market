@@ -51,6 +51,16 @@
 .pc-crate .pc-bins button:active:enabled { cursor: grabbing; }
 .pc-samples { display: flex; gap: 5px; align-items: center; justify-content: center; flex: 1; }
 .pc-samples i { display: block; width: 54px; aspect-ratio: 1; min-width: 0; }
+/* Event prices supersede both the gold and the disabled tag. */
+.pc-bins button .pc-quote b[data-event-price],
+.pc-bins button:disabled .pc-quote b[data-event-price] {
+  background: var(--event-bg); color: var(--c-ffffff);
+}
+.pc-quote b[data-event-price] { white-space: nowrap; }
+.pc-quote b[data-event-price] del { margin-right: 3px; }
+.pc-crate.pc-split .pc-quote b[data-event-price] { font-size: 19px; }
+.pc-bins:has(button:nth-child(3)) .pc-quote b[data-event-price] { font-size: 15px; }
+
 .pc-quote { width: 98px; flex: none; display: grid; justify-items: center; gap: 3px; }
 .pc-quote b {
   min-width: 90px; padding: 4px; border-radius: 4px;
