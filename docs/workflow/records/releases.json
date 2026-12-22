@@ -1414,7 +1414,7 @@
     },
     {
       "version": "1.67.0",
-      "status": "candidate",
+      "status": "published",
       "notes": [
         "Watch tomorrow’s customers move into place at night, then see the new cards dealt and the lorry unload into the crates.",
         "Wholesale tags show quantity and price. During Offer, check each fruit against demand and move your pieces along the card edges.",
@@ -1422,7 +1422,10 @@
         "Standing Orders come off the deck with a bid or pass decision. The winning stall keeps the card until delivery.",
         "Follow each Rush payment to the seller and see who draws a Favour for a filled order. Rival Favour cards stay face down.",
         "See the printed Upgrade cards your rivals buy in the evening."
-      ]
+      ],
+      "date": "2026-12-22",
+      "commit": "7ec337a",
+      "tagged": true
     }
   ]
 }
