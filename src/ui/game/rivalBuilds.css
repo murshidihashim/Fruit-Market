@@ -1,0 +1,37 @@
+.built-row {
+  position:absolute; left:50%; top:15%; transform:translateX(-50%); width:min(91%,1040px); gap:12px;
+  display:flex; justify-content:center; pointer-events:none; z-index:18;
+  font:800 clamp(14px,1.25vw,25px)/1.12 var(--f-label); color:var(--c-112f30); text-align:center;
+}
+.built-row .built-close {
+  background:transparent; display:grid; width:max-content; max-width:100%; grid-template-columns:minmax(0,1fr);
+  gap:4px; color:inherit; font:inherit; border:0; padding:0; pointer-events:auto; cursor:pointer;
+}
+.built-cap { justify-self:center; background:var(--c-112f30); color:var(--c-fffbef); padding:5px 12px; border-radius:20px; }
+.built-purchases { display:flex; gap:8px; justify-content:center; align-items:flex-start; }
+.fm-portrait .built-purchases { gap:4px; }
+.built-purchases>span {
+  width:175px; flex:0 1 175px; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px;
+  padding:5px; border-radius:12px; background:var(--c-fffbef); box-shadow:1px 5px 12px rgb(48 19 0 / .32);
+}
+.built-row:not([data-still="true"]) .built-purchases>span { animation:raised-card calc(310ms * var(--mk,1)) ease-out; }
+@keyframes raised-card { from { transform:translateY(-20%) rotate(6deg) scale(.68); opacity:0; } }
+.built-row strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--seat); color:var(--c-fffbef); border-radius:7px; padding:4px; }
+.built-row img { width:100%; aspect-ratio:63/88; border-radius:7px; }
+.fm-portrait .built-row { top:calc(var(--pt-top) + 10px); gap:4px; width:96%; font-size:12px; }
+.fm-portrait .built-purchases>span { width:min(115px,26vw); flex-basis:min(115px,26vw); padding:3px; gap:2px; border-radius:8px; }
+.fm-portrait .built-row :is(strong,img) { border-radius:5px; }
+.fm-portrait .built-purchases:has(>:nth-child(4)) { font-size:10px; }
+.fm-portrait .rd-extra .tk-chip:has(img) { display:inline-flex; align-items:center; gap:5px; }
+.fm-portrait .rd-extra .tk-chip img { width:36px; border-radius:3px; }
+.fm-portrait .de-rivals { margin-bottom:17px; }
+.fm-portrait .de-rivals>div { display:flex; align-items:flex-start; gap:6px; }
+.fm-portrait .de-rivals details { flex:1; min-width:0; text-align:center; margin-top:6px; }
+.fm-portrait .de-rivals summary { cursor:pointer; list-style:none; font-size:12px; }
+.fm-portrait .de-rivals summary strong { display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fm-portrait .de-rivals summary img { width:min(69%,62px); border-radius:5%; box-shadow:var(--pt-shadow); }
+.fm-portrait .de-rivals summary img+img { margin-left:-44%; transform:rotate(6deg); }
+.fm-portrait .de-rivals details[open] { flex-basis:100%; font-size:13px; }
+.fm-portrait .de-rivals details[open] summary img { display:none; }
+.fm-portrait .de-rivals details[open] img { width:min(100%,150px); }
+.fm-portrait .de-rivals>div:has([open]) details:not([open]) { display:none; }

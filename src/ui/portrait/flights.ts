@@ -4,7 +4,7 @@ import type { FruitId } from '../../engine/data';
 import type { GameState, Placement, RushCard, RushSale, Stock } from '../../engine/game';
 import * as A from '../anim';
 import { rackPieces } from '../gem';
-import { coinFace, pieceImage } from '../tabletop/assets';
+import { pieceImage } from '../tabletop/assets';
 import { pendingReturns } from '../tabletop/rackStock';
 
 export const portraitTable = () => import.meta.env.MODE !== 'single' && typeof document !== 'undefined'
@@ -179,17 +179,6 @@ export async function sellPieces(card: RushCard, sales: RushSale[]) {
       duration:A.BEAT.stock.fly, delay:jobs.length * A.BEAT.stock.gap, vanish:true }));
   }
   try { await Promise.all(jobs); } finally { masks.forEach(m => m.cancel()); }
-}
-
-// The coin represents the payment, whose exact amount stays on the receipt.
-export function saleCoin(card: RushCard, player: number, amount: number) {
-  const el = board();
-  if (!el || amount <= 0) return;
-  const from = A.boxOf(el.querySelector(`.sl-cards .dp-card[data-c="${card.customerId}"]`));
-  const to = A.boxOf(el.querySelector(`[data-a="p${player}-cash"]`));
-  if (!from || !to) return;
-  const coin = [50,10,5,1].find(v => amount >= v) ?? 1;
-  return fly(el, { from, to, src:coinFace(coin), size:32, duration:A.FEEL.coin });
 }
 
 export async function returnPieces(s: GameState, viewer: number) {

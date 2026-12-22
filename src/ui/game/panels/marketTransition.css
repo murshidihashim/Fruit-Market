@@ -1,0 +1,123 @@
+/* Printed cards arrive from the same three decks on both tables. */
+.md-customers, .md-deck, .md-board section img {
+  position: relative; display: block; width: 100%; aspect-ratio: 63 / 88; border-radius: 6%;
+}
+.md-customers {
+  display: grid; place-items: center; border: 2px solid rgb(255 248 210 / .72);
+  background: repeating-linear-gradient(45deg in oklch, var(--c-00675c) 0 4px, var(--c-112f30) 4px 7px);
+  box-shadow: 2px 2px var(--c-eadcbd), 3px 3px var(--c-fffbef);
+  color: var(--c-112f30); container-type: inline-size;
+}
+.md-customers span {
+  background: var(--c-ffc739); text-transform: uppercase; text-align: center;
+  font: 400 19cqw/.93 var(--f-display); padding: 9% 4%; transform: rotate(-7deg);
+}
+.md-board { position: fixed; inset: 0; pointer-events: none; z-index: 9; }
+.md-board section {
+  position: absolute; top: 58%; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 2.8dvh; padding: .9dvh 2.5dvh;
+  background: var(--pc-ink); border-radius: 1.5dvh; color: var(--pc-paper);
+  font: 800 clamp(12px,1.6dvh,24px)/1 var(--f-label);
+}
+.md-board section div { display: grid; width: 10dvh; gap: .7dvh; justify-items: center; }
+.md-board section img, .md-board section .md-customers { width: 6.4dvh; }
+.md-board section img { box-shadow: 2px 2px var(--pc-paper); }
+.md-board button, .md-night button, .md-opening .md-skip {
+  border: 1px solid rgb(255 255 255 / .33); border-radius: 7px;
+  padding: .7em 1em; background: var(--c-fffbef); color: var(--c-112f30);
+  font: 800 14px/1.15 var(--f-label); pointer-events: auto; cursor: pointer;
+}
+.md-card-in-flight {
+  position: fixed; transform-origin: 0 0; backface-visibility: hidden;
+  border-radius: 6%; box-shadow: var(--pc-depth);
+}
+
+/* Fit both customer rows inside the same deal, including the earliest
+   glance at tomorrow's clues. No other stall's private peek is drawn. */
+.fm-portrait .dm.md-opening {
+  --dm-cw: min(171px, 41vw, 19.5dvh); --dm-pw: clamp(28px, 5.1dvh, 46px);
+  --md-width: min(94vw, 386px); padding: max(8px,env(safe-area-inset-top)) 0 10px;
+}
+.fm-portrait .md-opening .dm-piles {
+  width: var(--md-width); position: relative; top: auto; opacity: 1;
+  grid-template-columns: repeat(3, 1fr); margin-bottom: 30px; column-gap: 0;
+}
+.fm-portrait .md-opening .dm-pile-name {
+  left: 50%; right: auto; width: 106px; transform: translateX(-50%); letter-spacing: 0;
+  font-size: 10px; text-transform: none; color: var(--pt-paper);
+}
+.fm-portrait .md-opening .dm-top { inset: 0; }
+.fm-portrait .md-opening .dm-edge { border-radius: 6%; }
+.fm-portrait .md-opening .dm-mid { flex: 0 0 auto; }
+.fm-portrait .md-opening .pt-deal-title :is(h2,b) { display: none; }
+.fm-portrait .md-opening .pt-deal-title div { margin: 0 0 9px; font-size: 12px; }
+.fm-portrait .md-opening .dm-notes-at { width: var(--md-width); margin-top: 10px; padding: 10px 13px; font-size: 14px; }
+.fm-portrait .md-opening .pt-deal { gap: 6px; }
+.fm-portrait .md-opening .pt-deal > b { padding-top: 6px; }
+.fm-portrait .md-opening .pt-deal-load { height: 35px; }
+.fm-portrait .md-opening .pt-deal h3 { font-size: 18px; }
+.fm-portrait .md-opening .md-skip { margin-top: 16px; }
+.md-crowd {
+  width: var(--md-width); display: grid; gap: 6px;
+  margin-top: 14px; color: var(--pt-paper); font: 800 13px/1 var(--f-label);
+}
+.md-line { display: flex; align-items: center; gap: 8px; }
+.md-line b { flex: 0 0 69px; text-align: right; }
+.md-line div { display: grid; flex: 1; gap: 4px; grid-template-columns: repeat(var(--md-count),minmax(0,min(6.7dvh,62px))); }
+.md-line img { width: 100%; aspect-ratio: 63 / 88; border-radius: 6%; box-shadow: var(--pt-shadow); }
+.md-line[data-row="tomorrow"] div { grid-template-columns: repeat(var(--md-count),minmax(0,min(5.2dvh,44px))); }
+.md-line[data-row="tomorrow"] b { color: var(--pt-gold); }
+@media (max-height: 800px) {
+  .fm-portrait .md-opening .dm-piles {
+    height: calc(var(--dm-pw) * 88 / 63);
+    transition: opacity 120ms, height 250ms, margin-bottom 250ms;
+  }
+  .fm-portrait .md-opening:not(.dm-dealing) .dm-piles { height: 0; opacity: 0; margin-bottom: 0; }
+}
+@media (max-height: 640px) {
+  .fm-portrait .md-opening .dm-piles { margin-bottom: 24px; }
+  .fm-portrait .md-opening .pt-deal-title div { margin: 2px 0 6px; }
+  .fm-portrait .md-opening .pt-deal { gap: 4px; }
+  .fm-portrait .md-opening .dm-notes-at { font-size: 12px; padding: 7px 10px; margin-top: 6px; }
+  .fm-portrait .md-opening .pt-deal > b { padding-top: 3px; }
+  .fm-portrait .md-opening .md-crowd { gap: 3px; margin-top: 9px; }
+  .fm-portrait .md-opening .pt-deal h3 { font-size: 15px; }
+  .fm-portrait .md-opening .pt-deal-load { height: 29px; }
+}
+
+/* Night follows the engine clock. The upper row is the forecast the players
+   have already seen. The next event is drawn only once dawn actually breaks. */
+.md-night {
+  position: fixed; inset: 0; z-index: 19; display: grid; place-items: center; overflow: auto;
+  color: var(--c-fffbef); background: color-mix(in oklch, var(--c-112f30) 87%, transparent);
+  backdrop-filter: blur(4px); font: 700 clamp(13px, 2dvh, 21px)/1.15 var(--f-label);
+}
+.md-night-table { display: grid; justify-items: center; gap: 1.55dvh; padding: 3dvh 0; }
+.md-night header { display: grid; text-align: center; gap: 1dvh; margin-bottom: 1dvh; }
+.md-night header b, .md-night section b, .md-expected b {
+  font-size: .86em; text-transform: uppercase; letter-spacing: .09em; color: var(--c-ffc739);
+}
+.md-night header strong { font: 400 clamp(21px, 4dvh, 49px)/1.1 var(--f-display); }
+.md-night section { display: grid; gap: 1.2dvh; text-align: center; justify-items: center; }
+.md-night section div { display: flex; justify-content: center; gap: min(1.5vw, 1.5dvh); max-width: 94vw; }
+.md-night section span {
+  display: block; flex: 0 1 auto; min-width: 0; width: 16dvh; aspect-ratio: 63 / 88;
+  border-radius: 6%; background: rgb(255 255 255 / .09); outline: 1px dashed rgb(255 255 255 / .38);
+}
+.md-night .md-origin span { width: 8dvh; }
+.md-night img { width: 100%; height: auto; display: block; border-radius: 6%; }
+.md-night:not([data-moving]) .md-destination img, .md-night[data-moving] .md-origin img { visibility: hidden; }
+.md-arrow { font-size: 3dvh; line-height: 1; }
+.md-expected { display: flex; align-items: center; gap: 1.5dvh; padding: 1.2dvh 0; }
+.md-expected img { width: 6.8dvh; transform: rotate(-5deg); }
+.md-expected div { display: grid; gap: 4px; }
+.md-night button { background: var(--c-00675c); color: var(--c-fffbef); }
+
+/* The lorry's cargo uses the same numbered fruit as the crates. */
+.md-truck { position: absolute; width: clamp(92px,15dvh,168px); filter: drop-shadow(0 3px 3px rgb(50 20 3 / .28)); }
+.md-unload { display: block; position: relative; width: clamp(36px,5dvh,62px); }
+.md-unload img { display: block; width: 100%; }
+.md-unload b {
+  position: absolute; right: -8px; bottom: -2px; background: var(--c-112f30); color: var(--c-fffbef);
+  padding: 3px 5px; font: 800 13px/1 var(--f-label); border-radius: 4px;
+}

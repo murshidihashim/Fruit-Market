@@ -15,6 +15,7 @@ import { todaysLoad, todaysLorry } from '../../boardModel';
 import { CalmCard, DeckBack, DiceLorryCard, eventCardText, Gazette, lorryNo } from '../../cards';
 import { BEAT, isReduced } from '../../motion';
 import { MorningCard } from './MorningCard';
+import { CustomerPile, DawnCrowd, dealCustomers } from './MarketTransition';
 import { fruits, pieceImage, fruitIcon } from '../../tabletop/assets';
 import { printCard } from '../../tabletop/printIndex';
 import '../../diceMorning.css';
@@ -174,6 +175,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
         if (d === 'lorry') { anim(q('.dm-top'), [{ opacity: 0 }], 1, 'linear'); el.classList.add('dm-next'); }
       });
     }
+    if (compact && !replay) dealCustomers(el, { s, viewer, shared }, anims);
     // the event card lies face down until it lands, then turns over
     const back = q('.dm-tc[data-d="event"] .dm-back');
     const face = q('.dm-tc[data-d="event"] .dm-face');
@@ -189,7 +191,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
     later(t.hl, () => setHl(true));
     later(t.hl + D.hl, () => el.querySelectorAll('.dm-tc .cd-ly .on').forEach((c) => anim(c, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], D.pulse, 'ease-in-out', 'none')));
     later(t.done, () => setStage('shown'));
-    return () => { timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); el.classList.remove('dm-next'); };
+    return () => { timers.forEach(clearTimeout); anims.forEach((x) => x.cancel()); if (!el.classList.contains('dm-hl')) el.classList.remove('dm-next'); };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a deal starts once; the cards it moves are already drawn
   }, [stage, run]);
 
@@ -207,9 +209,9 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
       const to = `translate(${badge.left + (badge.width - a.width * k) / 2 - a.left}px, ${badge.top + (badge.height - a.height * k) / 2 - a.top}px) scale(${k})`;
       anims.push(card.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: to }], { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'both' }));
     });
-    for (const sel of ['.dm-cloth', '.dm-piles', '.dm-notes-at', '.dm-hint']) {
+    for (const sel of ['.dm-cloth', '.dm-piles', '.dm-notes-at', '.dm-hint', '.md-crowd', '.pt-deal-title']) {
       const x = el.querySelector(sel);
-      if (x) anims.push(x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'both' }));
+      if (x?.clientHeight) anims.push(x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'both' }));
     }
     const done = setTimeout(() => setStage('off'), ms);
     return () => { clearTimeout(done); anims.forEach((x) => x.cancel()); };
@@ -233,17 +235,18 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
   };
   const said = `${m.event ? `Today's event: ${m.event.title}` : noEventWords(s)}. ${m.lorry ? `Today's lorry: ${m.lorry.name}` : 'No lorry today'}.${m.next ? ` Tomorrow's lorry: ${m.next.name}.` : ''}`;
   return (
-    <div ref={root} class={`dm ${dealing ? 'dm-dealing' : ''} ${replay ? 'dm-again' : ''} ${hl ? 'dm-hl' : ''} ${stage === 'deal' ? '' : 'dm-next'}`}
+    <div ref={root} class={`dm ${compact && !replay ? 'md-opening' : ''} ${dealing ? 'dm-dealing' : ''} ${replay ? 'dm-again' : ''} ${hl ? 'dm-hl' : ''} ${stage === 'deal' ? '' : 'dm-next'}`}
       role={replay ? 'dialog' : 'region'} aria-label={said} onClick={tap}>
       <div class="dm-cloth" aria-hidden="true" />
       <div class="dm-piles" aria-hidden="true">
         <div class="dm-pile" data-d="event">
-          {m.events && <><i class="dm-edge" /><i class="dm-edge" /><DeckBack deck="event" /></>}
+          {m.events && <><i class="dm-edge" /><i class="dm-edge" />{compact ? <img class="md-deck" src={printCard('back', 'event')} alt="" /> : <DeckBack deck="event" />}</>}
           <span class="dm-pile-name">{m.events ? 'Event deck' : ''}</span>
         </div>
+        {compact && !replay && <div class="dm-pile"><CustomerPile /><span class="dm-pile-name">Customers</span></div>}
         <div class="dm-pile" data-d="lorry">
-          {m.next ? <><i class="dm-edge" /><i class="dm-edge" /><DiceLorryCard card={m.next} count={lorryCount(s, m.next)} no={lorryNo(m.next)} /></> : <i class="dm-empty" />}
-          {dealing && m.lorry && <div class="dm-top"><DiceLorryCard card={m.lorry} count={lorryCount(s, m.lorry)} no={lorryNo(m.lorry)} /></div>}
+          {m.next ? <><i class="dm-edge" /><i class="dm-edge" />{compact ? <img class="md-deck" src={printCard('lorry', m.next.name)} alt="" /> : <DiceLorryCard card={m.next} count={lorryCount(s, m.next)} no={lorryNo(m.next)} />}</> : <i class="dm-empty" />}
+          {dealing && m.lorry && <div class="dm-top">{compact ? <img class="md-deck" src={printCard('lorry', m.lorry.name)} alt="" /> : <DiceLorryCard card={m.lorry} count={lorryCount(s, m.lorry)} no={lorryNo(m.lorry)} />}</div>}
           <span class="dm-pile-name"><span class="dm-was">Lorry deck</span><span class="dm-now">{m.next ? "Tomorrow's lorry" : 'No lorry tomorrow'}</span></span>
         </div>
       </div>
@@ -255,7 +258,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
           <div class="dm-tc" data-d="event">
             {m.events ? (
               <>
-                {dealing && <div class="dm-back" aria-hidden="true"><DeckBack deck="event" /></div>}
+                {dealing && <div class="dm-back" aria-hidden="true">{compact ? <img class="md-deck" src={printCard('back', 'event')} alt="" /> : <DeckBack deck="event" />}</div>}
                 {/* PLAN-164 (the owner): a morning with no event (Day 1) draws the printed Calm Day card */}
                 <div class="dm-face">{compact && printCard('event', m.event?.id ?? 'calm')
                   ? <img class="pt-print" src={printCard('event', m.event?.id ?? 'calm')} alt={m.event?.title ?? 'Calm Day'} />
@@ -276,6 +279,8 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
               : <div class="dm-none"><b>No lorry today</b><span>Lorry Breakdown</span></div>}
           </div>
         </div>
+        {compact && !replay && s.phase === 'morning' && <DawnCrowd s={s} viewer={viewer} shared={shared} />}
+        {compact && !replay && dealing && <button type="button" class="md-skip">Skip deal</button>}
         <div class="dm-notes-at">
           {compact && <MorningSummary s={s} viewer={viewer} shared={shared} />}
           <MorningCard s={s} viewer={viewer} lost={lost} juice={juice} table={!replay} shared={shared} notes shown={stage !== 'deal'} />

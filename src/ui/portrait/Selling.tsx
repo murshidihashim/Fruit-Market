@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { FRUIT, STAGE_WORD, lookOf, stageAt, type FruitId } from '../../engine/data';
 import { count, fruitPriceMax, minAsk, rackHidden, ranking, rushSaleOf, rushSales, saleExtras, shelfSize,
   type Customer, type FruitPrices, type GameState, type RushCard, type RushOffer } from '../../engine/game';
+import { OfferCounts } from '../offerCounts';
 import { OfferedPiece, type OfferHand } from '../offerHand';
 import { TrapBox } from '../focusTrap';
 import { Rack } from '../gem';
@@ -51,10 +52,19 @@ export function FruitTray(props: CardProps) {
   const detail = groups.map(o => name(props, o.player) + ', ' + o.dice.map(d => dieWords(d.fruit,d.pos)).join(', ')).join('. ');
   return <div class={'pt-tray' + (groups.length + Number(slot) > 3 ? ' many' : '')}
     data-a={s.phase === 'bid' ? 'dd-line-' + card.id : undefined} aria-label={label}>
-    {served && !groups.length && <button class="pt-paid" type="button" data-a={r?.winner !== null ? 'dd-res-' + card.id : undefined} onClick={e => { e.stopPropagation(); inspect(); }}>
-      {sales.length ? <>Sold<b>${sold}</b><span>{sales.map(x => name(props,x.player)).join(' + ')}</span></> : 'No sale'}
+    {served && <button class={'pt-paid' + (groups.length ? ' pt-part' : '')} type="button" data-a={r?.winner !== null ? 'dd-res-' + card.id : undefined} onClick={e => { e.stopPropagation(); inspect(); }}>
+      {sales.length ? <><b>Sold ${sold}</b>{sales.map(x =>
+        <span key={x.player} style={sheet(x.player)}>{name(props,x.player)} +${x.paid + saleExtras(x)}</span>)}</> : 'No sale'}
     </button>}
     {served && groups.length > 0 && <b class="pt-unsold">Unsold</b>}
+    {s.phase === 'stall' && <OfferCounts s={s} card={card} offers={groups} />}
+    {own && props.hand && <div data-a={'dd-of-' + card.id + '-' + viewer} style={sheet(viewer)} class={'pt-stall pt-own' + (own.dice.length === 1 ? ' one' : '')}>
+      <span class="pt-pieces">{own.dice.map((d,i) =>
+        <OfferedPiece hand={props.hand!} from={card.id} fruit={d.fruit} pos={d.pos} copy={i}>
+          <img draggable={false} data-offer={[card.id,viewer,d.fruit,d.pos].join(':')} src={pieceImage(d.fruit,d.pos+1)} alt="" />
+        </OfferedPiece>)}</span>
+      <button type="button" class="pt-owner" aria-label={'Inspect offers for ' + title} onClick={e => { e.stopPropagation(); inspect(); }}>{name(props,viewer)}</button>
+    </div>}
     {inspectable.length > 0 && <button type="button" class="pt-stack" aria-label={title + '. ' + detail + '. Inspect offers'} data-a={'dd-rivals-' + card.id}
       onClick={e => { e.stopPropagation(); inspect(); }}>
       {[...inspectable].sort((a,b) => Number(a.player === viewer) - Number(b.player === viewer)).map(o =>
@@ -63,13 +73,6 @@ export function FruitTray(props: CardProps) {
           <b>{name(props,o.player)}{o.price !== undefined && <small>{o.out === o.dice.length ? 'Over limit' : '$' + o.price + (o.dice.length > 1 ? ' total' : '')}</small>}</b>
         </span>)}
     </button>}
-    {own && props.hand && <div data-a={'dd-of-' + card.id + '-' + viewer} style={sheet(viewer)} class={'pt-stall pt-own' + (own.dice.length === 1 ? ' one' : '')}>
-      <span class="pt-pieces">{own.dice.map((d,i) =>
-        <OfferedPiece hand={props.hand!} from={card.id} fruit={d.fruit} pos={d.pos} copy={i}>
-          <img draggable={false} data-offer={[card.id,viewer,d.fruit,d.pos].join(':')} src={pieceImage(d.fruit,d.pos+1)} alt="" />
-        </OfferedPiece>)}</span>
-      <button type="button" class="pt-owner" aria-label={'Inspect offers for ' + title} onClick={e => { e.stopPropagation(); inspect(); }}>{name(props,viewer)}</button>
-    </div>}
     {served && groups.length > 0 && <span class="pt-hold">Held until the end</span>}
     {slot && (onPlace
       ? <button type="button" class="sl-tray lit pt-slot" data-a={'dd-tray-' + card.id} aria-label={'Place fruit on ' + title} onClick={e => { e.stopPropagation(); onPlace(); }}>Place here</button>

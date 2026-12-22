@@ -111,8 +111,6 @@
   flex:none; display:grid; grid-template-columns:30% minmax(0,1fr); gap:12px 17px;
   padding:14px; border-radius:10px; background:var(--pt-paper); box-shadow:var(--pt-shadow)
 }
-.fm-portrait .pt-order > b { grid-column:1/-1; color:var(--pt-teal); font-size:12px; letter-spacing:.08em; text-transform:uppercase }
-.fm-portrait .pt-order.due > b { color:var(--pt-red) }
 .fm-portrait .pt-order .pt-print { rotate:2deg; align-self:center; max-width:104px }
 .fm-portrait .pt-order.due .pt-print { rotate:-2deg }
 .fm-portrait .pt-order h3 { font:400 19px/1.13 var(--f-display); margin:2px 0 13px }
@@ -128,16 +126,7 @@
 .fm-portrait .pt-bid-steps button:last-child { color:var(--pt-paper); background:var(--pt-teal) }
 .fm-portrait .pt-bid-steps button:disabled { opacity:.45 }
 .fm-portrait .pt-bid-info { display:block; font-size:14px }
-.fm-portrait .pt-bidding .do-main:has(.due) { gap:10px }
 .fm-portrait .pt-bidding .do-main:has(.due) > * { padding:10px 12px; row-gap:7px }
-.fm-portrait .pt-order.due { grid-template-columns:25% minmax(0,1fr) }
-.fm-portrait .pt-order.due h3 { margin-bottom:7px }
-.fm-portrait .pt-order.due > div > strong { margin-top:6px }
-.fm-portrait .pt-order.due + .pt-order footer { padding-top:6px }
-@media(max-height:740px) {
-  .fm-portrait .pt-order.due + .pt-order h3 { margin-bottom:6px }
-  .fm-portrait .pt-order.due + .pt-order .pt-bid-steps { margin-top:5px }
-}
 .fm-portrait .sl.pt-bidding .sl-dock.do-dock {
   flex:none; gap:9px; padding:10px 14px max(14px, env(safe-area-inset-bottom));
   color:var(--pt-paper); background:linear-gradient(145deg in oklch, var(--pt-teal),var(--pt-ink));
@@ -234,3 +223,49 @@
 }
 .fm-portrait .dm:not(.dm-again) { padding-top: 10px; }
 .fm-portrait .dm:not(.dm-again) .pt-deal-title h2 { margin-block: 18px; }
+
+/* Market Day. The deal and its choices stay together. If a phone is short,
+   scroll the paperwork while the buttons stay at the foot of the popup. */
+#app .game.fm-portrait.dd-bid { height:100dvh !important; min-height:0 !important; }
+#app .game.fm-portrait.dd-bid :is(.pt-strips, .pt-week) { display:none }
+#app .game.fm-portrait.dd-bid > .centre {
+  display:flex; grid-area:mid; align-self:stretch; justify-content:center; align-items:center; min-height:0; padding:0 10px;
+  background:color-mix(in oklch, var(--pt-ink) 56%, transparent) !important;
+}
+#app .game.fm-portrait .pt-bidding {
+  max-height:calc(100% - 24px); max-width:460px; height:auto; width:100%;
+  align-self:center; background:var(--pt-grain); border-radius:14px; box-shadow:var(--pt-shadow); outline:none;
+}
+#app .game.fm-portrait .pt-bidding .do-main { flex:1 1 auto; padding:10px; gap:10px; }
+#app .game.fm-portrait .pt-bidding .pt-order { border-radius:7px; }
+.fm-portrait .pt-bid-card header {
+  grid-column:1/-1; display:flex; align-items:center; gap:16px;
+  text-align:left; border-bottom:1px dashed rgb(66 40 8 / .25); padding-bottom:13px;
+}
+.fm-portrait .pt-bid-card header b { color:var(--pt-teal); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+.fm-portrait .pt-bid-card header h2 { margin:3px 0 0; font:400 22px/1.1 var(--f-display); color:var(--pt-ink); }
+.fm-portrait .pt-bid-card .so-deck { width:35px; margin-left:4px; }
+.fm-portrait .pt-bid-card footer { align-items:center; }
+.fm-portrait .pt-bid-card footer .pt-bid-winner {
+  display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:6px;
+  background:var(--pt-gold); color:var(--pt-ink); font-weight:800;
+}
+.fm-portrait .pt-bid-winner img { width:24px; border-radius:2px; }
+.fm-portrait .pt-bidding .pt-order.due { grid-template-columns:39px 1fr; gap:9px; font-size:13px; }
+.fm-portrait .pt-order.due > div { align-self:center; }
+.fm-portrait .pt-order.due > div b { color:var(--pt-red); }
+#app .game.fm-portrait .pt-bidding .sl-dock { border-radius:0 0 14px 14px; }
+@media(max-height:740px) {
+  #app .game.fm-portrait .pt-bidding { max-height:calc(100% - 12px); font-size:13px; }
+  .fm-portrait .pt-bid-card header h2 { font-size:18px; }
+  .fm-portrait .pt-bid-card .so-deck { width:26px; }
+  .fm-portrait .pt-bid-card header { padding-bottom:9px; }
+  .fm-portrait .pt-bid-card h3 { margin-bottom:6px; font-size:17px; }
+  .fm-portrait .pt-bid-card .pt-bid-steps { margin-top:5px; font-size:14px; }
+  #app .game.fm-portrait .pt-bidding .sl-dock { gap:6px; padding:8px; }
+  .fm-portrait .pt-bidding .pt-bid-rack { height:40px; }
+  .fm-portrait .pt-bidding .pt-bid-rack > * { height:30px; }
+  .fm-portrait .pt-bidding .pt-bid-info { font-size:13px; }
+  .fm-portrait .pt-bidding .pt-order footer { padding-top:5px; }
+  #app .game.fm-portrait .pt-bidding .do-main { gap:7px; padding:7px; }
+}

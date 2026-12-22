@@ -1,0 +1,27 @@
+.offer-counts, .offer-counts > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .2em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.offer-counts > span {
+  color: var(--c-112f30);
+  gap: 0;
+  padding: .12em .25em;
+  background: var(--c-fffbef);
+  border-radius: 4px;
+}
+.offer-counts b { font-weight: 900; }
+.offer-counts img { height: 1.2em; width: 1.2em; margin-right: .2em; border-radius: 50%; }
+.offer-counts .no-fruit { opacity: .68; }
+.offer-counts .has-fruit { background: color-mix(in oklch, var(--c-00675c) 18%, var(--c-fffbef)); }
+.offer-counts .contested-fruit { background: color-mix(in oklch, var(--c-ffc739) 58%, var(--c-fffbef)); }
+.fm-portrait .offer-counts { font: 750 clamp(11px,11.2cqw,14px)/1 var(--f-label); }
+@container dpcol (max-width: 105px) {
+  .fm-portrait .offer-counts { gap: 1px; }
+  .fm-portrait .offer-counts > span { padding: 2px; }
+  .fm-portrait .offer-counts img { margin-right: 1px; }
+}

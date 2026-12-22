@@ -15,6 +15,7 @@ import {
 import { partsOf, stallOf, type LookSet } from '../net/looks';
 import { chosenColour, shownAvatar } from './looks';
 import { Face, Fruit } from './art';
+import { printCard } from './tabletop/printIndex';
 import { FavourChip } from './phoneCards';
 import { PayBadge, prefWords } from './cards';
 import { marketChipFruit, marketChips } from './eventChips';
@@ -746,7 +747,9 @@ export function RivalDrop({ s, p, onClose, mute }: { s: GameState; p: number; on
         <div class="rd-extra">
           {holds && <span class="tk-chip" data-a="rd-order">Holds an order due {holds.due <= s.day ? 'today' : `Day ${holds.due}`}</span>}
           {pl.trait && <span class="tk-chip" title={traitText(pl.trait)}>{TRAITS[pl.trait].title}</span>}
-          {pl.upgrades.map((u) => <span class="tk-chip">{UPGRADES[u].title}</span>)}
+          {pl.upgrades.map((u) => <span class="tk-chip">
+            {diceOn(s.config) && import.meta.env.MODE !== 'single' && printCard('upgrade',u) && <img src={printCard('upgrade',u)} alt="" />}
+            {UPGRADES[u].title}</span>)}
           {favours > 0 && <span class="tk-chip">{favours} favour card{favours > 1 ? 's' : ''}</span>}
         </div>
       )}

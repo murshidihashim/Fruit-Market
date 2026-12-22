@@ -13,6 +13,7 @@ import { picksOf } from './diceBuy';
 import { PickIcon, printedTable } from './dicePoster';
 import { pieceImage, seatColor } from './tabletop/assets';
 import { Swatch } from './ticket';
+import { StallOrders } from './orderCards';
 import './diceTurns.css';
 
 export type TurnStep = 'buy' | 'offer';
@@ -77,6 +78,7 @@ export function TurnBar({ s, viewer, step, now, shared }: { s: GameState; viewer
       <ol class="tn-seats" aria-hidden="true" style={`--n:${seats.length}`}>
         {seats.map((x, i) => (
           <li class={`tn-seat ${x.state} ${x.name === 'You' ? 'me' : ''}`} data-a={`turn-${x.p}`}>
+            {printedTable && <StallOrders s={s} p={x.p} />}
             {i > 0 && <i class="tn-arrow">{left ? '‹' : '›'}</i>}
             <span class="tn-who">
               <b class="tn-ord">{x.ord}</b>
@@ -89,8 +91,6 @@ export function TurnBar({ s, viewer, step, now, shared }: { s: GameState; viewer
               ? <small class="tn-say">Your turn</small>
               : printedTable && step === 'buy' && buying >= 0 && i === buying + 1
               ? <small class="tn-say">Next</small>
-              : printedTable && step === 'offer' && x.got.length
-              ? <small class="tn-say">{x.got.length} fruit</small>
               : x.got.length > 0
                 ? <span class="tn-got">{x.got.map((g) => printedTable
                   ? <img class="dp-pick" width={19} src={pieceImage(g.f, g.pos + 1)} alt="" draggable={false} />

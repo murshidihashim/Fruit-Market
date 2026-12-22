@@ -21,6 +21,7 @@ vi.mock('preact/hooks', async (original) => ({
   ...(await original<typeof import('preact/hooks')>()),
   useState: <T,>(first: T | (() => T)) => [typeof first === 'function' ? (first as () => T)() : first, () => undefined],
   useEffect: () => undefined,
+  useLayoutEffect: () => undefined,
   useRef: <T,>(current: T) => ({ current }),
 }));
 
