@@ -203,11 +203,11 @@ export function Book({ prices, offers, step, bounds, dialId = 'dd', label = 'Pri
 // tiebreak comes from the card. In particular, the two order decisions are opposite.
 const returned: Record<RushReason, string> = {
   alone: '', quantity: 'Demand filled', price: 'Lower ask won', haggler: 'Haggler won',
-  freshness: 'Fresher fruit won', order: 'Earlier buyer won',
+  freshness: 'Fresher fruit won', order: 'Turn order broke the tie',
 };
 const kept: Record<RushReason, string> = {
   alone: 'Only seller', quantity: 'Most pieces sold', price: 'Lower payment', haggler: 'Haggler',
-  freshness: 'Higher freshness total', order: 'Later buyer',
+  freshness: 'Higher freshness total', order: 'Earlier in Offer order',
 };
 const reason = (r: RushCard) => rushSales(r).length < 2 ? 'Only seller' : r.reason ? kept[r.reason] : '';
 function unsold(o: RushOffer, sold?: RushSale | null) {

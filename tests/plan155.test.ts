@@ -32,7 +32,7 @@ describe('PLAN-155: the Dice Market set-up has no switches', () => {
       const html = toStaticHtml(h(LocalSetup, { mode, edition: 'dice', onBack: noop, onStart: noop }));
       expect(html).not.toMatch(/Perks and favour cards|Market Days and standing orders|>Upgrades<|aria-label="Rules"/);
     }
-    expect(DICE_CHOICE).toEqual({ perks: true, upgrades: true, marketDays: true });
+    expect(DICE_CHOICE).toEqual({ perks: true, upgrades: false, marketDays: true });
     const src = readFileSync('src/ui/Setup.tsx', 'utf8');
     expect(src).toContain("rules === 'dice' ? DICE_CHOICE : undefined");
   });

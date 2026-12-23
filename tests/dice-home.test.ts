@@ -44,13 +44,13 @@ describe('How to play: the owner\'s sheet', () => {
     for (const p of parts) { const i = html.indexOf(p, from); expect(i, p).toBeGreaterThan(-1); from = i; }
     expect(html).toContain(GUIDE_TITLE);
     expect(html).toContain('2–6 players · 7 days · Most cash wins');
-    expect(html).toContain('From Day 2, the poorest stall buys first, followed clockwise.');
+    expect(html).toContain('Rotate the first buyer clockwise each day. Use your Favour before buying.');
     expect(html).toContain('Walk-ins remain face down until buying ends.');
     expect(html).toContain('Take turns in reverse buying order. Each fruit can only serve one customer.');
     expect(html).toContain('Customers buy the cheapest eligible fruits first.');
-    expect(html).toContain('If prices tie, the freshest fruit sells first.');
+    expect(html).toContain('On a tie Rosa sells first, then freshest fruit, then Offer order.');
     expect(html).toContain('the stall that sold the most fruits wins the customer card');
-    expect(html).toContain('A whole card also gives a favour card. Incomplete orders pay cash only.'); // PLAN-169
+    expect(html).toContain('Offer order breaks ties. Win a filled card to draw a Favour through Day 6. Partial orders pay cash only.'); // PLAN-169
     expect(html).toContain('Market Days — Days 3 &amp; 5');
     expect(html).toContain('Most cash after Day 7 wins!');
     expect(html).toContain('If tied, the win is shared.'); // PLAN-169

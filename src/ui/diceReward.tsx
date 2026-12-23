@@ -11,11 +11,13 @@ export const hasStars = (s: GameState): boolean => starsOn(s.config);
 
 /** The reward of a whole card (`vp`: its printed stars; `order`: a standing order), drawn. */
 export function DiceReward({ s, vp, order = false }: { s: GameState; vp: number; order?: boolean }) {
+  if (s.config.r7 && s.day === s.config.days) return null;
   return hasStars(s) ? <VpStars n={vp} /> : <FavourGains n={diceFavourGain(s.config, order)} />;
 }
 
 /** The same in words: "2 stars", "a favour card", or "nothing more" when there is none. */
 export function rewardWords(s: GameState, vp: number, order = false): string {
+  if (s.config.r7 && s.day === s.config.days) return 'nothing more';
   if (hasStars(s)) return count(vp, 'star');
   const n = diceFavourGain(s.config, order);
   return n === 0 ? 'nothing more' : n === 1 ? 'a favour card' : count(n, 'favour card');

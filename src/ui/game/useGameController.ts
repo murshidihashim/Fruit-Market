@@ -135,7 +135,7 @@ function handsOf(driver: TurnDriver, s: GameState, actor: number, online: Online
         setFreeFruit(idx);
         return say('Tap a piece at the Wholesale Market to take it for free');
       }
-      if (id === 'scout') {
+      if (id === 'scout' || id === 'peek') {
         const unseen = s.queue.filter((q) => !q.seenBy?.includes(actor));
         if (unseen.length === 1) return act({ kind: 'favour', idx, args: { customer: unseen[0].id } });
         setScout(idx);

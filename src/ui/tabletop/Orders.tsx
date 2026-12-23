@@ -19,6 +19,7 @@ const demand = (o: Standing) => `${o.qty} ${FRUIT[o.fruit].plural.toLowerCase()}
 const who = ({ c, s, viewer }: TableProps, p: number) => !c.shared && p === viewer ? 'You' : s.players[p].name;
 const fullBonus = (s: GameState, o: Standing) => {
   if (starsOn(s.config)) return o.vp ? ` + ${o.vp} stars` : '';
+  if (s.config.r7 && o.due >= s.config.days) return '';
   const n = diceFavourGain(s.config, true);
   return n ? ` + ${n} Favour${n === 1 ? '' : 's'}` : '';
 };
@@ -28,6 +29,7 @@ function tieBreak(s: GameState, o: Standing) {
   if (o.holder === null || o.price === null) return '';
   const tied = s.order.filter(p => p !== o.holder && o.bids[p] === o.price);
   if (!tied.length) return '';
+  if (s.config.r7) return 'Offer order broke the tie.';
   const stars = starsOn(s.config);
   const winner = stars ? vpOf(s, o.holder) : s.players[o.holder].cash + (o.staked ?? o.stake);
   if (tied.some(p => (stars ? vpOf(s, p) : s.players[p].cash) === winner)) return 'Buying order broke the tie.';
@@ -183,7 +185,7 @@ function Bid({ table, order: o }: { table: TableProps; order: Standing }) {
                 `The stake is $${stake}. You have $${s.players[p].cash}, so you can only pass.`}</div>
                 : <div class="pc-bid-message">
                   <span>{again ? 'You can change your bid while others decide.' :
-                    `Lowest bid wins. Ties go by ${starsOn(s.config) ? 'fewest stars' : 'least cash'}, then buying order.`}</span>
+                    s.config.r7 ? 'Lowest bid wins. Offer order breaks ties.' : `Lowest bid wins. Ties go by ${starsOn(s.config) ? 'fewest stars' : 'least cash'}, then buying order.`}</span>
                   <span>${s.players[p].cash - stake} left after the ${stake} stake.</span>
                   <strong>All {o.qty} pay ${bid * o.qty} + ${stake} back{fullBonus(s, o)}.</strong>
                   <span>{o.qty - 1} pay ${bid * (o.qty - 1)} and lose the stake.</span>

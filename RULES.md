@@ -463,6 +463,19 @@ Stages 7 to 11 have no favour cards and no perks. **Expert stages** are harder v
 
 ## Dice Market
 
+### Seven-day Fruit Market from 1.68.0 (R7)
+
+These rules take precedence for new seven-day games against computers, in Pass & Play and in private rooms. Saved tables without the R7 flag keep their original rules.
+
+- Randomise the first buyer once. With Saleh, start two seats counterclockwise from him so he starts Day 3. Pay $10, $11, $12, $12, $13 and $13 by buying position, plus $3 for Saleh. Move the marker clockwise one seat every day regardless of cash. Keep the $4 floor on cash plus stakes from Day 2 after fines.
+- Buy clockwise and offer in reverse order. Check the Event for all public prices by freshness. Apply the wholesale change with a $1 floor, then any personal discount. Customer limits are separate.
+- For each fruit the cheapest eligible offer sells first. Rosa wins price ties. Otherwise compare freshness number, then Offer order. The stall selling the most pieces keeps a completed Customer or Guest. Break ties by Offer order alone. Lowest Standing Order bid wins, then Offer order. Bid on Days 3 and 5 for delivery on Days 5 and 7.
+- Remove Upgrades and colour bonuses. Shuffle three copies each of four Favours. Keep one secret card. Play before your first purchase. Handcart adds one purchase today within the eight-piece rack limit. Freshen Up changes one Soft, Okay or Green piece to 3. Juice Bar discards one Soft or Okay piece for $2. Gossip shows you one unseen walk-in today.
+- Draw when keeping a completed Customer or Guest or delivering a full Standing Order through Day 6. Keep one from your hand and the draw, privately after Rush. Discard the rest. Ah Chen starts with one, draws two per reward and returns unchosen cards to the bottom. Shuffle discards when empty.
+- Resolve private choices and shopkeeper abilities before ageing. On Day 7 use a held Favour as usual, skip new draws and end after Rush. Most cash wins and tied leaders share victory.
+
+### Earlier rules and unchanged details
+
 A set-up choice for games against the computers and Pass & Play (Dice Market 2.0). Every other mode plays by the rules
 above, and the rules version stays 20 (the mode is not played online). A Dice Market game sends no match record, is not counted in the stall's records
 and earns no stamps. PLAN-147 and PLAN-148 turned today's walk-ins face down while buying and ended the market's

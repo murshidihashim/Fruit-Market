@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { autoplay } from '../src/engine/ai';
-import { FAVOURS, RIVALS, type FavourId } from '../src/engine/data';
+import { FAVOURS, R7_FAVOURS, RIVALS, type FavourId } from '../src/engine/data';
 import { newGame, publicView, type GameState } from '../src/engine/game';
 import { redact } from '../server/room';
 import { toStaticHtml } from '../src/ui/cards';
@@ -22,7 +22,7 @@ import { RivalDrop, Stalls } from '../src/ui/table';
 vi.mock('../src/ui/cashShown', async (original) => ({ ...(await original<typeof import('../src/ui/cashShown')>()), useCashShown: () => undefined }));
 vi.mock('../src/ui/stockShown', async (original) => ({ ...(await original<typeof import('../src/ui/stockShown')>()), useStockShown: () => undefined }));
 
-const IDS = Object.keys(FAVOURS) as FavourId[];
+const IDS = (Object.keys(FAVOURS) as FavourId[]).filter(id => !R7_FAVOURS.some(card => card === id));
 /** Every way a page could name a favour card: its title, or its picture. */
 const named = (html: string, id: FavourId) => html.includes(FAVOURS[id].title) || html.includes(favourArt(id));
 

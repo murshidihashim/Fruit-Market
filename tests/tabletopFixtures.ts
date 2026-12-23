@@ -18,7 +18,7 @@ function deal(seats: string[], day: number, first: number, today: string[], tomo
     if (!player) throw new Error(`Unknown shopkeeper ${name}`);
     return { name, avatar: player.avatar, kind: i === 0 ? 'human' : 'ai', level: 'normal' };
   });
-  const s = newGame(diceConfig(players, 318));
+  const s = newGame({ ...diceConfig(players, 318), r7: false, upgrades: true }); // Pre-R7 save with a fixed draft and purchase order.
   const rules = diceRules(s.config);
   s.day = day;
   s.firstPlayer = first;

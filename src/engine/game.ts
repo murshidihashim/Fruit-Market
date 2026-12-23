@@ -10,6 +10,7 @@
 // first, leftover demand spills to the next stall) -> evening (specialities after Market Days,
 // evening favours; rules 19: every stall decides at the same time) -> night (fruit ages).
 
+import { R7_FAVOURS } from './data';
 import {
   BARROW_BUY, BARROW_SHELF, BASE_BUY, BASE_SHELF, CHARMER_DAILY_FAVOURS, CHARMER_START_FAVOURS, ALL_EVENT_CARDS, CUSTOMER_CARDS, EVENT_CARDS, FARMER_CARDS,
   FAVOUR_HAND_LIMIT, FAVOURS, FRUIT, FRUITS, GENEROUS_BONUS, JUICE_CAP, JUICE_TIP, JUICE_VALUE,
@@ -38,6 +39,8 @@ export interface PlayerConfig {
 export type DiceProfile = 'aggressive' | 'premium' | 'discount' | 'mango' | 'diversifier' | 'planner' | 'adaptive' | 'dollar' | 'pauper' | 'tiebreak';
 
 export interface GameConfig {
+  /** New seven-day tables only. Existing matches without this flag finish on their original rules. */
+  r7?: boolean;
   players: PlayerConfig[];
   days: number;
   unripe: boolean;
@@ -217,6 +220,7 @@ export type Stall = Partial<Record<FruitId, number>>;
 export type Crate = Partial<Record<FruitId, number[]>>;
 
 /** PLAN-137: is this a Dice Market game? */
+export const r7On = (c: GameConfig): boolean => c.dice === true && c.r7 === true;
 export const diceOn = (c: GameConfig): boolean => c.dice === true;
 /** PLAN-137: the number a fruit die shows at a shelf position: the days it has left (1 is its last day). */
 export const dieAt = (pos: number): number => pos + 1;
@@ -706,14 +710,14 @@ export function upgradeCost(c: GameConfig, u: UpgradeId): number {
 
 /** PLAN-182: does this game play the upgrades and favour cards in three colours? Only a Dice Market with `colours`. */
 export function coloursOn(c: GameConfig): boolean {
-  return diceOn(c) && diceRules(c).colours;
+  return diceOn(c) && !r7On(c) && diceRules(c).colours;
 }
 
 /** PLAN-182: is this upgrade sold in this game at all? The standard game: its five (STANDARD_UPGRADES). A Dice
  *  Market: those but the Order Book, and with `colours` the Cold Room and the Specialty Stand too. */
 export function upgradeInGame(c: GameConfig, u: UpgradeId): boolean {
   // An online action names its upgrade in a word from a phone: only a card the game has.
-  if (!Object.prototype.hasOwnProperty.call(UPGRADES, u)) return false;
+  if (r7On(c) || !Object.prototype.hasOwnProperty.call(UPGRADES, u)) return false;
   if (!diceOn(c)) return STANDARD_UPGRADES.includes(u);
   if (u === 'orderbook') return false;
   return STANDARD_UPGRADES.includes(u) || diceRules(c).colours;
@@ -752,6 +756,7 @@ function displayFirstOnly(c: GameConfig, pl: Player): boolean {
 /** PLAN-182: the favour deck of this game, before shuffling: the standard deck, and in a Dice Market less the cards it
  *  leaves out (`diceFavourOut`), with two Taste Tests and two Ripe and Readys when `colours` is on. */
 export function favourPool(c: GameConfig): FavourId[] {
+  if (r7On(c)) return R7_FAVOURS.flatMap(id => [id, id, id]);
   const base = favourDeckFor(c.players.length);
   if (!diceOn(c)) return base;
   const out = diceFavourOut(diceRules(c));
@@ -1256,6 +1261,7 @@ export function buyLimit(p: Player, c?: GameConfig): number {
 /** How many favour cards stall `p` may hold. PLAN-169: in a Dice Market without favour limits (`favourLimits` off, the
  *  rule), any number (Infinity). */
 export function handLimit(p: Player, c?: GameConfig): number {
+  if (c && r7On(c)) return 1;
   if (c && diceOn(c) && !diceRules(c).favourLimits) return Infinity;
   return FAVOUR_HAND_LIMIT + (p.trait === 'charmer' ? 1 : 0);
 }
@@ -1309,7 +1315,7 @@ export function isMarketDay(s: GameState, day = s.day): boolean {
  *  PLAN-174: in a Dice Market, every evening but the last. */
 export function isDraftNight(s: GameState, day = s.day): boolean {
   const every = diceOn(s.config) && diceRules(s.config).dailyUpgrades;
-  return s.config.upgrades && partOn(s.config, 'upgrades') && (every || day % MARKET_DAY_EVERY === 0) && day < s.config.days;
+  return !r7On(s.config) && s.config.upgrades && partOn(s.config, 'upgrades') && (every || day % MARKET_DAY_EVERY === 0) && day < s.config.days;
 }
 
 /** Everything added to a customer's price for this fruit today: the event and (option) the market pulse. Rules 20: the
@@ -1675,7 +1681,7 @@ function drawFavour(s: GameState, drawn: FavourId[] = []): FavourId | null {
 
 /** PLAN-179: the order a computer (and a person who does not choose) keeps a Charmer's drawn cards in: the first of
  *  these that was drawn. */
-export const CHARMER_KEEPS: FavourId[] = ['freeFruit', 'fridge', 'priority', 'taste', 'ripe', 'gossip', 'scout', 'favouredTrade'];
+export const CHARMER_KEEPS: FavourId[] = ['freeFruit', 'fridge', 'priority', 'taste', 'ripe', 'gossip', 'scout', 'favouredTrade', 'freshen', 'peek', 'juice', 'handcart'];
 /** Of these drawn cards, the place of the one `CHARMER_KEEPS` keeps. */
 export function charmerKeep(cards: FavourId[]): number {
   let best = 0;
@@ -1691,11 +1697,27 @@ export function charmerKeep(cards: FavourId[]): number {
  */
 function earnFavour(s: GameState, p: number, customer: string, res: DayResult): boolean {
   const pl = s.players[p];
+  if (r7On(s.config) && s.day >= s.config.days) return false;
   const n = pl.trait === 'charmer' ? Math.max(1, diceRules(s.config).charmerPick) : 1;
   const drawn: FavourId[] = [];
   for (let k = 0; k < n; k++) { const f = drawFavour(s, drawn); if (f) drawn.push(f); }
   if (!drawn.length) return false;
   pl.stats.favours++;
+  if (r7On(s.config)) {
+    // Resolve a computer's draw immediately. A person chooses privately after the simultaneous
+    // Rush, before ageing. Keep the actual hand separate from pending draws for deck accounting.
+    const choices = [...pl.favours, ...drawn];
+    if (pl.kind === 'human' && (pl.favourOffer?.length || new Set(choices).size > 1)) {
+      (pl.favourOffer ??= []).push(drawn);
+      res.favours.push({ player: p, customer, favour: drawn[0], choose: [...drawn] });
+    } else {
+      const keep = charmerKeep(choices);
+      pl.favours = [choices[keep]];
+      if (pl.trait === 'charmer') s.favourDeck.push(...choices.filter((_, i) => i !== keep));
+      res.favours.push({ player: p, customer, favour: choices[keep] });
+    }
+    return true;
+  }
   if (drawn.length > 1 && pl.kind !== 'ai' && s.day < s.config.days) {
     (pl.favourOffer ??= []).push(drawn);
     res.favours.push({ player: p, customer, favour: drawn[0], choose: [...drawn] });
@@ -1709,10 +1731,16 @@ function earnFavour(s: GameState, p: number, customer: string, res: DayResult): 
 }
 
 /** PLAN-179: why stall `p` cannot keep card `pick` of the cards it drew (null: it can). */
+export function favourChoices(pl: Player, config: GameConfig): FavourId[][] {
+  const offers = pl.favourOffer ?? [];
+  if (!r7On(config) || !offers.length) return offers;
+  return [[...pl.favours, ...offers[0]], ...offers.slice(1)];
+}
+
 export function canKeepFavour(s: GameState, p: number, pick: number): string | null {
   const turn = eveningBlock(s, p);
   if (turn) return turn;
-  const offer = s.players[p].favourOffer?.[0];
+  const offer = favourChoices(s.players[p], s.config)[0];
   if (!offer) return 'No cards to choose from';
   return Number.isInteger(pick) && pick >= 0 && pick < offer.length ? null : 'No such card';
 }
@@ -1732,12 +1760,14 @@ export function keepFavour(state: GameState, p: number, pick: number): GameState
  *  under the deck; the day's record then names the card kept. */
 function keepOffered(s: GameState, p: number, pick?: number) {
   const pl = s.players[p];
-  const offer = pl.favourOffer?.shift();
+  const offer = favourChoices(pl, s.config)[0];
   if (!offer) return;
+  pl.favourOffer?.shift();
   if (!pl.favourOffer!.length) delete pl.favourOffer;
   const keep = pick ?? charmerKeep(offer);
-  pl.favours.push(offer[keep]);
-  s.favourDeck.push(...offer.filter((_, i) => i !== keep));
+  if (r7On(s.config)) pl.favours = [offer[keep]];
+  else pl.favours.push(offer[keep]);
+  if (!r7On(s.config) || pl.trait === 'charmer') s.favourDeck.push(...offer.filter((_, i) => i !== keep));
   const line = s.results?.favours.find((x) => x.player === p && x.choose);
   if (line) { line.favour = offer[keep]; delete line.choose; }
 }
@@ -1851,7 +1881,7 @@ export function newGame(config: GameConfig): GameState {
     customerDeck: r.shuffle(customerCards(config).map((_, i) => i)),
     eventDeck: newEventDeck(config, r, false),
     // PLAN-182: with colours the deck is the mode's own pool; without, shuffled and thinned as before (old games replay).
-    favourDeck: coloursOn(config) ? r.shuffle(favourPool(config)) : r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !diceFavourOut(diceRules(config)).includes(f)),
+    favourDeck: r7On(config) || coloursOn(config) ? r.shuffle(favourPool(config)) : r.shuffle(favourDeckFor(config.players.length)).filter((f) => !diceOn(config) || !diceFavourOut(diceRules(config)).includes(f)),
     event: null,
     nextEvent: null,
     delivery: {},
@@ -1884,6 +1914,10 @@ export function newGame(config: GameConfig): GameState {
   const first = stageSetup(config)?.first;
   if (first !== undefined) s.firstPlayer = first;
   const perks = dealPerks(s, r);
+  if (r7On(config)) {
+    const saleh = perks.findIndex((t, i) => (t ?? (players[i].kind === 'ai' ? players[i].traitOffer?.[0] : undefined)) === 'nestegg');
+    if (saleh >= 0) s.firstPlayer = (saleh + players.length - 2) % players.length;
+  }
   s.rng = r.state;
   // Day 1's crowd: one expected customer (face up) and the walk-ins (face down).
   s.forecast = drawCustomer(s, false, 1);
@@ -2115,6 +2149,7 @@ function setBuyingOrder(s: GameState) {
   // Rules 10: the poorest shop buys first, then the rest follow clockwise from it. Ties for poorest go to the first
   // of them round the table from the first-player token. Day 1 simply starts at the token.
   const rota = Array.from({ length: n }, (_, i) => (s.firstPlayer + i) % n);
+  if (r7On(s.config)) { s.order = rota; return; }
   const start = s.day === 1 ? rota[0] : rota.reduce((best, i) => (s.players[i].cash < s.players[best].cash ? i : best), rota[0]);
   s.order = Array.from({ length: n }, (_, i) => (start + i) % n);
   // Nest Egg: first in line on day 3, the first Market Day. Rules 18: a Priority card played the evening before goes
@@ -2255,7 +2290,9 @@ function awardOrder(s: GameState) {
     // PLAN-169: with no stars, to the stall with less cash, then the buying order.
     const book = (p: number) => Number(s.players[p].upgrades.includes('orderbook'));
     const stars = (p: number) => (!diceOn(s.config) ? 0 : starsOn(s.config) ? vpOf(s, p) : s.players[p].cash);
-    bidders.sort((a, b) => a.b - b.b || book(b.p) - book(a.p) || stars(a.p) - stars(b.p) || s.order.indexOf(a.p) - s.order.indexOf(b.p));
+    bidders.sort((a, b) => a.b - b.b || (r7On(s.config)
+      ? s.order.indexOf(b.p) - s.order.indexOf(a.p)
+      : book(b.p) - book(a.p) || stars(a.p) - stars(b.p) || s.order.indexOf(a.p) - s.order.indexOf(b.p)));
     o.holder = bidders[0].p;
     o.price = bidders[0].b;
     // Rules 18: the winner pays its stake the moment it wins. It is held on the card until the due day.
@@ -2372,6 +2409,14 @@ function customersArrive(s: GameState) {
 
 export interface FavourArgs { fruit?: FruitId; pos?: number; /** Scout: the id of the face-down walk-in to look at. */ customer?: number }
 
+export function favourTargets(pl: Player, id: FavourId): {fruit: FruitId; pos: number}[] {
+  return FRUITS.flatMap(fruit => pl.stock[fruit].flatMap((n, pos) => {
+    const grade = stageAt(fruit, pos);
+    const legal = id === 'freshen' ? grade !== 'fresh' : id === 'juice' && (grade === 'okay' || grade === 'notso');
+    return n > 0 && legal ? [{ fruit, pos }] : [];
+  }));
+}
+
 export function canPlayFavour(s: GameState, p: number, idx: number): string | null {
   if (!s.players[p]?.favours[idx]) return 'No such card';
   // Rules 19: in the evening every stall that has not said Lights out may play its cards, at the same time.
@@ -2384,6 +2429,13 @@ function favourBlock(s: GameState, p: number, idx: number): string | null {
   const pl = s.players[p];
   const id = pl.favours[idx];
   if (!id) return 'No such card';
+  if (r7On(s.config)) {
+    if (!R7_FAVOURS.some(card => card === id)) return 'This card belongs to an older game';
+    if (s.phase !== 'buy' || pl.boughtToday) return 'Play before your first purchase';
+    if (id === 'handcart' && count(pl.stock) >= shelfSize(pl, s.config)) return 'Your rack is full';
+    if (id === 'peek' && s.queue.every(c => c.seenBy?.includes(p))) return 'No unseen walk-ins today';
+    if ((id === 'freshen' || id === 'juice') && !favourTargets(pl, id).length) return 'No matching fruit on your rack';
+  }
   const def = FAVOURS[id];
   // Rules 18: Favoured Trade is played in its own step after prices flip, by the stall being asked (decideTie). Its
   // card may be tapped then; at any other time it cannot be played.
@@ -2430,6 +2482,18 @@ export function playFavour(state: GameState, p: number, idx: number, args: Favou
   const pl = s.players[p];
   const id = pl.favours[idx];
   switch (id) {
+    case 'handcart':
+      pl.extraBuy = 1;
+      break;
+    case 'juice':
+    case 'freshen': {
+      const pick = favourTargets(pl, id).find(t => t.fruit === args?.fruit && t.pos === args?.pos);
+      if (!pick) throw new RuleError('Choose an eligible fruit on your rack');
+      pl.stock[pick.fruit][pick.pos]--;
+      if (id === 'freshen') pl.stock[pick.fruit][2]++;
+      else { pl.cash += 2; pl.stats.earned += 2; }
+      break;
+    }
     case 'gossip':
       // Only this shop learns what tomorrow's walk-ins want; everyone sees the card was played.
       for (const c of s.queue) c.seenBy = [...new Set([...(c.seenBy ?? []), p])];
@@ -2480,6 +2544,7 @@ export function playFavour(state: GameState, p: number, idx: number, args: Favou
       s.priorityPlayed = [...priorityPlays(s), p];
       s.priorityNext = earliest(s, s.priorityPlayed);
       break;
+    case 'peek':
     case 'scout': {
       // Only this shop sees the front of one walk-in who arrives today; everyone sees the card was played.
       const c = s.queue.find((q) => q.id === args.customer && !q.seenBy?.includes(p));
@@ -3453,7 +3518,7 @@ function settlePooled(
   const dieTests: DieTest[] = [
     ...(rules.pooledOrder !== 'price' ? [fresher, cheaper] : rules.hagglerFirst ? [cheaper, charm, fresher] : [cheaper, fresher]),
     charm,
-    ['order', (a, b) => s.order.indexOf(a.o.player) - s.order.indexOf(b.o.player)],
+    ['order', (a, b) => (r7On(s.config) ? -1 : 1) * (s.order.indexOf(a.o.player) - s.order.indexOf(b.o.player))],
   ];
   const dieCompare = (a: Parameters<(typeof dieTests)[0][1]>[0], b: Parameters<(typeof dieTests)[0][1]>[0]) => {
     for (const [, t] of dieTests) { const d = t(a, b); if (d) return d; }
@@ -3524,6 +3589,8 @@ function settlePooled(
     ['price', (a, b) => a.paid - b.paid],
     ['order', (a, b) => s.order.indexOf(b.player) - s.order.indexOf(a.player)],
   ];
+  // R7 compares number sold, then reverse buying order. Freshness only breaks a sale tie.
+  if (r7On(s.config)) keepTests.splice(1, 2);
   sales.sort((a, b) => { for (const [, t] of keepTests) { const d = t(a, b); if (d) return d; } return 0; });
   const top = sales[0];
   card.sales = sales;
@@ -3589,7 +3656,7 @@ function settleDiceOrder(s: GameState, res: DayResult, sold: Set<Placement>, pay
   if (full) pl.cash += stake;
   const vp = full ? c.vp ?? 0 : 0;
   if (full) (pl.cards ??= []).push({ name: c.name, vp, day: s.day, order: true });
-  const favours = full && !s.config.core && partOn(s.config, 'favours') ? diceRules(s.config).orderFavours : 0;
+  const favours = full && !(r7On(s.config) && s.day >= s.config.days) && !s.config.core && partOn(s.config, 'favours') ? diceRules(s.config).orderFavours : 0;
   for (let k = 0; k < favours; k++) if (!earnFavour(s, holder, c.name, res)) break;
   res.order = {
     name: c.name, fruit: o.fruit, qty: want, holder, price: c.order.price, ceiling: c.order.ceiling,

@@ -4,7 +4,7 @@
 // Specialty Stand's fruit and a Charmer's choice keep their own pickers (panel.tsx). Drawn from its state alone.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FRUITS, MAX_UPGRADES, UPGRADES, acceptsStage, lookOf, prefOf, stageAt, type FruitId, type Stage, type UpgradeId } from '../engine/data';
-import { buyUpgrade, canUpgrade, handLimit, isDraftNight, nightOutlook, shelfTomorrow, specialtyPick, type Customer, type GameState } from '../engine/game';
+import { favourChoices, buyUpgrade, canUpgrade, handLimit, isDraftNight, nightOutlook, shelfTomorrow, specialtyPick, type Customer, type GameState } from '../engine/game';
 import { boxOf } from './anim';
 import { noteOffer } from './game/dayBeats';
 import { useReach } from './game/reach';
@@ -145,7 +145,7 @@ export function DiceEveningPanel({ s, p, view, onView, onCard, onShade, onKeep, 
           </section>
         )}
         {pl.trait === 'keeper' && onShade && <ShadePick s={s} p={p} onShade={onShade} />}
-        {pl.favourOffer?.length && onKeep ? <KeepPick offers={pl.favourOffer} onKeep={onKeep} /> : null}
+        {pl.favourOffer?.length && onKeep ? <KeepPick offers={favourChoices(pl, s.config)} onKeep={onKeep} /> : null}
         {draft && (
           <section class="de-sec pt-upgrades" aria-label="Upgrades">
             {portrait && <h2>{offers.length ? 'Build an upgrade?' : 'Your upgrades'}</h2>}
@@ -179,7 +179,7 @@ export function DiceEveningPanel({ s, p, view, onView, onCard, onShade, onKeep, 
             </details>)}</div>
           </section>
         )}
-        {(pl.favours.length > 0 || first) && (
+        {!s.config.r7 && (pl.favours.length > 0 || first) && (
           <section class="de-sec" aria-label="Your favours">
             <div class="de-lab"><span>Favours · {Number.isFinite(handLimit(pl, s.config)) ? `${pl.favours.length} of ${handLimit(pl, s.config)} held` : `${pl.favours.length} held`}</span></div>
             <FavourRow s={s} p={p} phase="evening" onCard={onCard} />

@@ -47,25 +47,25 @@ const KINDS: { name: string; mark: string; takes: [boolean, boolean, boolean] }[
 
 function QuickDay() {
   const steps = [
-    ['Buy', `Normally buy up to ${R.buy} fruit. Your rack holds ${R.rack}. Reveal walk-ins after everyone buys.`],
+    ['Buy', `Play a Favour before buying. Normally buy up to ${R.buy} fruit. Your rack holds ${R.rack}. Reveal walk-ins after everyone buys.`],
     ['Offer', `${R.offerOrder === 'reverse' ? 'Last' : 'First'} buyer goes first. Place fruit on customers who want it. Rivals can compete for the same sale.`],
     ['Price', 'Pick one secret price per fruit type. Reveal everyone’s prices together.'],
-    ['Rush', `Customers buy the ${R.pooledOrder === 'price' ? 'cheapest' : 'freshest'} eligible fruit first. Return unsold pieces after the last customer.`],
+    ['Rush', `Customers buy the ${R.pooledOrder === 'price' ? 'cheapest' : 'freshest'} eligible fruit first. Rosa wins price ties, then freshness, then Offer order. Most sold wins a filled card, with ties in Offer order.`],
   ];
   return (
     <>
       <header class="po-win">
         <div><h2>Most cash after<br />7 days wins.</h2><p>Compete for customers and sell your fruit before it spoils.</p></div>
-        <img alt="" src={printCard('reference', 'daily')} />
+        <img alt="" src={printCard('back', 'favour')} />
       </header>
       <section class="po-day">
         <h3>Morning</h3>
-        <p>Check the event and unload the lorry. From Day 2, the stall with the least cash buys first. {R.walkInsDown && 'Keep walk-ins face down until buying ends.'}</p>
+        <p>Check the event and unload the lorry. The first buyer moves clockwise each day. {R.walkInsDown && 'Keep walk-ins face down until buying ends.'}</p>
         {steps.map(([step, line], i) => <div key={step}><h4><span class="dg-n">{i + 1}</span>{step}</h4><p>{line}</p></div>)}
       </section>
       <details class="po-details">
         <summary>Evening and Market Days</summary>
-        <p>Play favours and consider an upgrade, then age your rack. Each fruit loses one point. Discard it at zero.</p>
+        <p>Keep one Favour. Resolve Shopkeeper abilities, then age the rack. Fruit loses one point, or two in a Heatwave. Discard it at zero.</p>
         <p>On Days {diceMarketDays().map(m => m.day).join(' and ')}, bid for a standing order. The lowest bidder pays a deposit and must deliver two days later.</p>
       </details>
     </>
@@ -87,7 +87,7 @@ export function DiceGuide({ portrait = false }: { portrait?: boolean; children?:
       <Step title="Morning" points={[
         'Reveal today\'s event and unload the lorry.',
         'Check today\'s customers and their needs.',
-        'From Day 2, the poorest stall buys first, followed clockwise.',
+        'Rotate the first buyer clockwise each day. Use your Favour before buying.',
       ]} note={R.walkInsDown ? 'Walk-ins remain face down until buying ends.' : undefined} />
 
       <Step n={1} title="Buy" points={[
@@ -110,10 +110,10 @@ export function DiceGuide({ portrait = false }: { portrait?: boolean; children?:
 
       <Step n={4} title="Rush" points={[
         R.pooledOrder === 'price' ? 'Customers buy the cheapest eligible fruits first.' : 'Customers buy the freshest eligible fruits first.',
-        R.pooledOrder === 'price' ? 'If prices tie, the freshest fruit sells first.' : 'If freshness ties, the cheapest fruit sells first.',
+        R.pooledOrder === 'price' ? 'On a tie Rosa sells first, then freshest fruit, then Offer order.' : 'If freshness ties, the cheapest fruit sells first.',
         'Collect payment for every fruit sold.',
         'If the entire order is fulfilled, the stall that sold the most fruits wins the customer card.',
-      ]} note="A whole card also gives a favour card. Incomplete orders pay cash only. Return unsold fruits to your rack." />
+      ]} note="Offer order breaks ties. Win a filled card to draw a Favour through Day 6. Partial orders pay cash only. Return unsold fruits to your rack." />
 
       <Step title="Night" points={[
         'Reduce every remaining fruit\'s number by 1.',
@@ -161,8 +161,8 @@ export function DiceGuide({ portrait = false }: { portrait?: boolean; children?:
       {R.marketDays && (
         <section class="dg-step dg-info">
           <h3 class="dg-h">Market Days — Days {md.map((m) => m.day).join(' & ')}</h3>
-          <p><b>Standing orders:</b> Secretly bid a selling price. The lowest bidder wins and pays a deposit. Complete the order by its deadline to earn cash, a favour card and your deposit back.</p>
-          <p><b>Upgrades:</b> Purchase one stall upgrade in the evening to improve your business.</p>
+          <p><b>Standing orders:</b> Secretly bid a selling price. Lowest bid wins, then Offer order. Deliver in full to reclaim your deposit. Day 5 deliveries also earn a Favour.</p>
+          <p><b>Favours</b> · Hold one. Play it before buying and discard it. No new draws on Day 7.</p>
         </section>
       )}
 
@@ -171,13 +171,13 @@ export function DiceGuide({ portrait = false }: { portrait?: boolean; children?:
         <h3 class="dg-h">Who gets the sale?</h3>
         <ul>
           <li>For each fruit, the customer takes the cheapest dice first, never above the price on its card.</li>
-          <li>Level on price: Rosa's dice first (Haggler), then the higher number, then the earlier buyer.</li>
+          <li>Level on price: Rosa's dice first (Haggler), then the higher number, then the earlier stall in Offer order.</li>
         </ul>
         <p class="dg-note">Pastry Joyce wants 2 grapes at up to $6. You offer one grape at $5, Kiki one at $6: both sell, yours first. With only one place, yours sells for $5.</p>
         <h3 class="dg-h">Who keeps the card?</h3>
         <ul>
-          <li>When the dice sold fill the whole card, the stall that sold it the most dice keeps it and draws a favour card.</li>
-          <li>Level on dice: the higher total of numbers sold, then the lower total paid, then the later buyer.</li>
+          <li>When the dice sold fill the whole card, the stall that sold it the most dice keeps it and draws a Favour through Day 6.</li>
+          <li>If quantities tie, the earlier stall in Offer order keeps the card.</li>
         </ul>
         <p class="dg-note">Every stall is paid its own price for each die it sold, whoever keeps the card.</p>
       </section>
@@ -185,7 +185,7 @@ export function DiceGuide({ portrait = false }: { portrait?: boolean; children?:
         <h3 class="dg-h">How to win</h3>
         <ul class="dg-points">
           <li>Sell fruit for cash</li>
-          <li>Whole cards and standing orders give favour cards: play them to earn more</li>
+          <li>Play one Favour before you buy. Unused cards have no cash value.</li>
         </ul>
         <p class="dg-big">Most cash after Day 7 wins!</p>
         <p class="dg-note">If tied, the win is shared.</p>

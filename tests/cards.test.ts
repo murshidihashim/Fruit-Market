@@ -59,14 +59,19 @@ describe('card picture files (PLAN-083)', () => {
     expect(missing).toEqual([]);
     // 48 customers (36 + the Dice Market's 12), 10 guests, 40 events and Calm Day, 8 scenes and 8 faces, 8 clients, 8 favours
     // and 7 upgrades (PLAN-182: the Dice Market's Taste Test, Ripe and Ready, Cold Room and Specialty Stand), 6 tiles
-    expect(used).toHaveLength(48 + 10 + 40 + 1 + 16 + 8 + 8 + 7 + 6);
+    expect(used).toHaveLength(48 + 10 + 40 + 1 + 16 + 8 + 12 + 7 + 6);
     expect(file(customerArt('John'))).toBe('public/art-ticket/customers/john.webp');
     expect(file(customerArt('Pie Factory'))).toBe('public/art-ticket/orders/pie-factory.webp'); // PLAN-184: painted
     expect([...ART_COMING]).toEqual([]); // every card of the set is drawn
   });
 
   it('each character and card has its own picture, guests too (PLAN-180)', () => {
-    const own = used.map(([, url]) => url);
+    // R7 carries over these four illustrations. They never occur twice in one deck.
+    expect(favourArt('freshen')).toBe(favourArt('fridge'));
+    expect(favourArt('peek')).toBe(favourArt('gossip'));
+    expect(favourArt('handcart')).toBe(upgradeArt('barrow'));
+    expect(favourArt('juice')).toBe(upgradeArt('juicebar'));
+    const own = used.filter(([key]) => !/^favour (freshen|peek|handcart|juice)$/.test(key)).map(([, url]) => url);
     expect(new Set(own).size).toBe(own.length);
     for (const g of GUESTS) expect(guestArt(g.name), g.name).toMatch(/\/guests\/[a-z-]+\.webp$/);
     for (const g of GUESTS) expect(GUEST_EVENT[g.name], g.name).toBeTruthy();

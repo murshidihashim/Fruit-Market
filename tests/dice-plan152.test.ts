@@ -76,7 +76,7 @@ describe('PLAN-152: the setting', () => {
     expect(DICE_RULES.pooledOrder).toBe('price');
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_152 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, pooledOrder: 'fresh' });
     expect(DICE_VERSION).toBe(18); // PLAN-153, PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175, PLAN-179, PLAN-182 and PLAN-183 raised it from 8
-    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
+    expect(RULES_VERSION).toBe(22);
   });
 });
 

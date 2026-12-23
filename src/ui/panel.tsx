@@ -572,7 +572,7 @@ export function KeepPick({ offers, onKeep }: { offers: FavourId[][]; onKeep: (pi
       <div class="fav-row" role="group" aria-label="Favour cards you drew: keep one">
         {offer.map((id, i) => <FavourMini id={id} ready act="Keep" onOpen={() => onKeep(i)} />)}
       </div>
-      <p class="ev-hint" role="status">Tap the card you keep; the other goes under the deck. Only you see these choices. Lights out without choosing keeps {FAVOURS[offer[charmerKeep(offer)]].title}.</p>
+      <p class="ev-hint" role="status">Choose one card to keep. Only you see these choices. Lights out without choosing keeps {FAVOURS[offer[charmerKeep(offer)]].title}.</p>
     </section>
   );
 }

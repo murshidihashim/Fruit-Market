@@ -137,7 +137,7 @@ describe('PLAN-167: Dice Market private rooms', () => {
     const [a] = await diceRoom(h, 1);
     expect(a.view!.config.dice).toBe(true);
     const g = h.room.d.game!;
-    expect(g.config).toMatchObject({ dice: true, days: DICE_DAYS, marketDays: true, upgrades: true, core: false });
+    expect(g.config).toMatchObject({ dice: true, days: DICE_DAYS, marketDays: true, upgrades: false, r7: true, core: false });
     expect(g.players.map((p) => p.kind)).toEqual(['human', 'human', 'ai']);
   });
 

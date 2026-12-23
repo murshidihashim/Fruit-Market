@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FRUIT, FAVOURS, UPGRADES, prefOf, type FruitId } from '../../engine/data';
-import { count, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
+import { canPlayFavour, count, rowCustomers, shelfSize, canBuy, type Customer } from '../../engine/game';
 import { buyLine, buyingRow, cardUp } from '../diceBuy';
 import { rackTonight } from '../diceEvening';
 import { CustomerTag } from '../eventPrice';
@@ -278,12 +278,14 @@ function Rack(props:Props & {drop:()=>void}) {
       <strong>Favours</strong>
       {hand.length===0 && <small>{hide ? 'Covered' : 'None yet'}</small>}
       {hand.map((id,i) => {
-        const ready = c.activeHuman && (!c.busy || c.ownBeat) && FAVOURS[id].when === s.phase;
+        const ready = c.activeHuman && (!c.busy || c.ownBeat) && FAVOURS[id].when === s.phase && !canPlayFavour(s, viewer, i);
         return <Print class={'pc-mini' + (ready ? ' pc-usable' : '')} key={i} src={printCard('favour',id)}
-          label={(ready ? 'Play ' : '') + FAVOURS[id].title} action={ready ? ()=>c.playCard(i) : undefined}/>;
+          label={(ready ? 'Play ' : '') + FAVOURS[id].title} detail={s.config.r7 ? FAVOURS[id].text : undefined}
+          action={ready ? ()=>c.playCard(i) : undefined}/>;
       })}
-      <strong>Upgrades</strong>{!pl.upgrades.length && <small>None built</small>}
-      {pl.upgrades.map(u => <Print class="pc-mini" key={u} src={printCard('upgrade',u)} label={UPGRADES[u].title}/>)}
+      {s.config.r7 && hand.length > 0 && <small class="r7-hand-label"><b>{FAVOURS[hand[0]].title}</b><br/>Before buying</small>}
+      {!s.config.r7 && <><strong>Upgrades</strong>{!pl.upgrades.length && <small>None built</small>}
+      {pl.upgrades.map(u => <Print class="pc-mini" key={u} src={printCard('upgrade',u)} label={UPGRADES[u].title}/>)}</>}
     </div>
   </div>;
 }

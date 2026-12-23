@@ -100,11 +100,11 @@ const text = (node: Parameters<typeof toStaticHtml>[0]) => toStaticHtml(node).re
 
 describe('PLAN-149 screens: the set-up page', () => {
   it('has a third switch, Market Days and standing orders, on like the other two; a game made from it has Market Days', () => {
-    expect(DICE_CHOICE).toEqual({ perks: true, upgrades: true, marketDays: true });
+    expect(DICE_CHOICE).toEqual({ perks: true, upgrades: false, marketDays: true });
     const me = { name: 'A', avatar: 'a' };
     const seats = [{ kind: 'ai' as const, level: 'normal' as const, name: '' }];
-    expect(localGame(me, seats, ['b'], [''], 10, 9, DICE_CHOICE)).toMatchObject({ dice: true, marketDays: true, upgrades: true, core: false });
-    expect(localGame(me, seats, ['b'], [''], 10, 9, { ...DICE_CHOICE, marketDays: false })).toMatchObject({ dice: true, marketDays: false, upgrades: true, core: false });
+    expect(localGame(me, seats, ['b'], [''], 10, 9, DICE_CHOICE)).toMatchObject({ dice: true, marketDays: true, upgrades: false, core: false });
+    expect(localGame(me, seats, ['b'], [''], 10, 9, { ...DICE_CHOICE, marketDays: false })).toMatchObject({ dice: true, marketDays: false, upgrades: false, core: false });
     // (the standard game's set-up is as it was)
     expect(localGame(me, seats, ['b'], [''], 10, 9)).toMatchObject({ marketDays: true, days: 10 });
     expect(localGame(me, seats, ['b'], [''], 10, 9).dice).toBeUndefined();
@@ -333,11 +333,11 @@ describe('PLAN-149 screens: the end of the game', () => {
 });
 
 describe('PLAN-149 screens: How to play and the first-game tips', () => {
-  it('How to play tells the goal with cash counted, starting cash by place, the three switches, events, Market Days and standing orders', () => {
+  it('How to play tells the goal with cash counted, starting cash by place, clockwise order, events, Market Days and standing orders', () => {
     const page = text(h(DiceHowTo, {}));
     for (const part of [
       'The most cash wins.', 'Level cash: the win is shared.', 'Starting cash goes by Day 1\'s buying order',
-      'Three switches, all on unless you turn them off', 'Market Days and standing orders', 'Day 3 and Day 5 are Market Days', 'due on Day 5 and Day 7',
+      'Each morning the first buyer moves one seat clockwise', 'Market Days and standing orders', 'Day 3 and Day 5 are Market Days', 'due on Day 5 and Day 7',
       'The lowest bid wins', 'the stake comes back', 'the stake is lost', 'one event card for the day', FRUIT.mango.name === 'Mango' ? 'A mango order comes only on Day 3' : '' // PLAN-183,
     ]) expect(page).toContain(part);
     expect(page).toContain(diceOrderBidWords());

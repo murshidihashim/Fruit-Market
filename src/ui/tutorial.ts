@@ -19,7 +19,7 @@ export const TIPS: Tip[] = [
   { id: 'bid', title: 'Secret prices', text: 'Set a price for each fruit with − and +. You see how many pieces each rival has in their crate, not which fruit. Prices and crates open at the bell. The cheapest stall sells first.' },
   { id: 'reveal', title: 'The rush', text: `Each customer bought from the cheapest stall with fruit fresh enough for their price. Ties: ${TIE_ORDER_CARD} in today's buying.` },
   // The words for a stall that is not known; tipFor says what this evening offers the stall deciding (eveningTip).
-  { id: 'evening', title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
+  { id: 'evening', title: 'Evening', text: 'Choose which Favour to keep if asked. Check your rack, then tap Lights out.' },
   { id: 'day2', title: 'From Day 2', text: 'From now on the poorest stall buys first, then the others clockwise. Most cash after the last day wins.' },
 ];
 
@@ -31,17 +31,17 @@ const DICE = 'dice-';
 export const DICE_TIPS: Tip[] = [
   // PLAN-149: starting cash goes by Day 1's buying order, which the first morning's tip says where that is so.
   { id: `${DICE}morning`, title: 'Morning', text: `Each morning starts with today’s news and the lorry. Today’s customers are at the top, under tomorrow’s.${new Set(DICE_RULES.seatCash).size > 1 ? ' Stalls that buy later today start with a little more cash.' : ''} Tap Start buying.` },
-  { id: `${DICE}buy`, title: 'Your turn to buy', text: `Tap a price tag to buy. The number on a fruit shows how many days it has left. Green tags mean today’s event helps you buy for less or sell for more. Red means the reverse.${DICE_RULES.walkInsDown ? ' A walk-in is face down until buying ends: its back shows only the fruits it wants.' : ''}` },
+  { id: `${DICE}buy`, title: 'Your turn to buy', text: `Play a Favour before your first purchase. Tap a price tag to buy. The number on a fruit shows how many days it has left. Green tags mean today’s event helps you buy for less or sell for more. Red means the reverse.${DICE_RULES.walkInsDown ? ' A walk-in is face down until buying ends: its back shows only the fruits it wants.' : ''}` },
   { id: `${DICE}bought`, title: 'On your rack', text: 'It\'s on your rack. Rivals saw you buy it; after today they see only how many dice you hold. Tap Done buying when you\'re finished. Your cash, top right, opens the list of stalls.' },
   { id: `${DICE}stall`, title: 'Offer your dice', text: DICE_RULES.offerTurns === 'once'
     ? `Drag fruit to a matching customer, or tap a fruit and then a highlighted tray. Auto offer places the rest wherever it fits. You can move fruit between cards or back to your rack. Tap Done when you are finished. ${DICE_RULES.pooledOrder === 'price' ? 'Dice at a lower price sell first; fresher dice break a level price.' : 'Fresh dice sell first.'}`
     : 'Tap a die on your rack, then a tray that lights up under a customer. One die a turn, and it stays where you put it. The stall that offers a customer the most dice wins them. Pass when you are done for today.' },
   { id: `${DICE}bid`, title: 'Secret prices', text: 'Set one price for each fruit you offered. It is the same for every customer, and each customer\'s total is worked out for you. Price a fruit above what a card pays and those dice come back unsold. Rivals see your prices only at the rush.' },
   { id: `${DICE}reveal`, title: 'The rush', text: DICE_RULES.selling === 'pooled'
-    ? `Each customer buys from every stall: ${DICE_RULES.pooledOrder === 'price' ? 'the dice at the lowest price first, then the freshest' : 'the freshest dice first, then the lowest price'}. Each die pays its own stall. When the card is filled, the stall that sold the most dice keeps it and draws a favour card. Dice not bought go back to their rack.`
+    ? `Each customer buys from every stall: ${DICE_RULES.pooledOrder === 'price' ? 'the dice at the lowest price first, then the freshest' : 'the freshest dice first, then the lowest price'}. Each die pays its own stall. The biggest seller keeps a filled card and earns a Favour through Day 6. Offer order breaks any remaining ties. Dice not bought go back to their rack.`
     : 'Each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. Fill the whole card and you keep it, with a favour card. Dice that lose go back to their rack.' },
   { id: `${DICE}evening`, title: 'Evening', text: 'If you can, play a favour card or build an upgrade. Then tap Lights out, and night falls.' },
-  { id: `${DICE}day2`, title: 'From Day 2', text: `From now on the poorest stall buys first, then the others clockwise. When the last day ends, the most cash wins.${DICE_RULES.stars ? (DICE_RULES.cashPerStar > 0 ? ` Every $${DICE_RULES.cashPerStar} you have left then is 1 more star.` : ' Level on stars, the most cash.') : ' Level on cash: the win is shared.'}` },
+  { id: `${DICE}day2`, title: 'From Day 2', text: `The first buyer moves one seat clockwise each day. The last buyer offers first. When the last day ends, the most cash wins.${DICE_RULES.stars ? (DICE_RULES.cashPerStar > 0 ? ` Every $${DICE_RULES.cashPerStar} you have left then is 1 more star.` : ' Level on stars, the most cash.') : ' Level on cash: the win is shared.'}` },
 ];
 
 function load(): string[] {

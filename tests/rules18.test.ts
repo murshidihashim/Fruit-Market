@@ -114,9 +114,9 @@ function dueDay(g: GameState, stock: Record<number, number[]>): GameState {
 
 describe('J. versions', () => {
   it('rules version 21 (rules 18, the standing-order numbers of PLAN-095, no Closing Day, and PLAN-171\'s grape), computer players version 9', () => {
-    expect(RULES_VERSION).toBe(21); // rules 21 (PLAN-171): grape for blueberry, the two lives swapped; computer players 9 (new Daily boards)
+    expect(RULES_VERSION).toBe(22);
     // 8 since PLAN-117: the same computer players, the Daily's rivals all at Normal; 9 since PLAN-171.
-    expect(AI_VERSION).toBe(9);
+    expect(AI_VERSION).toBe(10);
   });
 });
 

@@ -28,7 +28,8 @@ export function EventIcon({ id, size = 20 }: { id: string; size?: number }) {
 
 /** A favour card's Exchange icon (Gazette, voucher, first-bell ticket, ...). */
 export function FavourIcon({ id, size = 20 }: { id: string; size?: number }) {
-  const name = `fv_${id}`;
+  const name = id === 'handcart' ? 'up_barrow' : id === 'juice' ? 'up_juicebar'
+    : id === 'peek' ? 'fv_gossip' : id === 'freshen' ? 'fv_fridge' : `fv_${id}`;
   return isIconName(name) ? <Icon name={name} size={size} /> : null;
 }
 

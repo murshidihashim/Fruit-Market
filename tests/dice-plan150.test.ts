@@ -72,7 +72,7 @@ describe('PLAN-150: the switches', () => {
     expect([DICE_RULES.offerTurns, DICE_RULES.offerOrder, DICE_RULES.selling, DICE_RULES.pooledFresh]).toEqual(['once', 'reverse', 'pooled', 'number']);
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_150 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, offerTurns: 'rounds', offerOrder: 'buying', selling: 'one', pooledOrder: 'fresh', orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
     expect(DICE_VERSION).toBe(18); // PLAN-151, PLAN-152, PLAN-153, PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175, PLAN-179, PLAN-182 and PLAN-183 raised it from 6
-    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
+    expect(RULES_VERSION).toBe(22);
   });
 });
 // rules 21 (PLAN-171): these tables used watermelons showing 4 to 2; the grape now lives 4 days (1 to 4, 4 and 3

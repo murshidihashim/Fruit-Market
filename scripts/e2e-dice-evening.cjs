@@ -32,6 +32,45 @@ async function one(browser, file, out, size) {
   await page.click('button:has-text("Start game")');
   await page.locator('[aria-label="Menu"]').waitFor({ timeout: 15000 });
 
+  // A new R7 game. Make the first buying turn deterministic, then exercise the real target picker.
+  await page.waitForFunction(() => localStorage.getItem('fm.save.dice'));
+  const old = await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('fm.save.dice'));
+    const g = save.game;
+    if (!g.config.r7 || g.config.upgrades || g.favourDeck.length < 10) throw new Error('R7 setup missing');
+    const original = structuredClone(save);
+    g.phase = 'buy';
+    g.order = g.players.map((_, i) => i);
+    g.firstPlayer = g.turn = 0;
+    g.players[0].favours = ['freshen'];
+    g.players[0].stock.apple[0] = 1;
+    localStorage.setItem('fm.save.dice', JSON.stringify(save));
+    return original;
+  });
+  const resume = async () => {
+    await page.reload();
+    await page.locator('[data-a="continue-dice"]').first().tap({ timeout: 10000 });
+    await page.locator('[aria-label="Menu"]').waitFor({ timeout: 10000 });
+  };
+  await resume();
+  const chip = page.locator('button[aria-label="Favour card: Freshen Up"]').first();
+  if (!await chip.isVisible()) await page.waitForTimeout(1200);
+  if (!await chip.isVisible()) await fail('Freshen Up is missing from the rack');
+  await chip.tap();
+  await page.locator('[data-a="r7-freshen-apple-0"]').tap({ timeout: 4000 });
+  await page.waitForTimeout(900);
+  const stall = await page.evaluate(() => JSON.parse(localStorage.getItem('fm.save.dice')).game.players[0]);
+  if (stall.favours.length || stall.stock.apple[0] || !stall.stock.apple[2]) await fail('Freshen Up did not move the selected apple');
+  // A saved pre-R7 table must still load and allow a build.
+  delete old.game.config.r7;
+  old.game.config.upgrades = true;
+  old.game.favourDeck = ['fridge', 'taste', 'ripe', 'priority', 'freeFruit', 'gossip'];
+  old.game.players.forEach(p => { p.favours = []; });
+  old.rules = 21;
+  old.ai = 9;
+  await page.evaluate(save => localStorage.setItem('fm.save.dice', JSON.stringify(save)), old);
+  await resume();
+
   // Play (no buying, no selling) to an evening with an offer that can be built now.
   const deadline = Date.now() + 4 * 60 * 1000;
   let ready = false;
@@ -76,7 +115,7 @@ async function one(browser, file, out, size) {
   const browser = await chromium.launch();
   try {
     for (const size of SIZES) await one(browser, file, out, size);
-    console.log('dice evening: PASS (an upgrade chosen and built at two phone sizes; nothing over the Build button)');
+    console.log('dice evening: PASS (Freshen Up and a resumed legacy upgrade at two phone sizes)');
   } catch (e) {
     console.error(String(e.message ?? e));
     process.exitCode = 1;

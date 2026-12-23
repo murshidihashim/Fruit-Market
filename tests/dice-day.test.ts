@@ -264,7 +264,7 @@ describe('Dice Market 2.0: the words of the mode', () => {
     expect(traitText('haggler')).toBe('When your price is level with a rival\'s, the customer buys your dice first, before freshness is compared.');
     expect(traitText('charmer')).toBe('Start with 1 favour card. Whenever you earn a favour card, draw two and keep one.');
     expect(traitText('keeper')).toBe('Each night, name 1 fruit. Up to 2 of your ripe dice of it, the oldest first, don\'t drop that night.');
-    expect(traitText('favourite')).toContain(`whole card you fill tips you $${DICE_RULES.tipJar}`);
+    expect(traitText('favourite')).toContain(`pays a tip of $${DICE_RULES.tipJar}`);
     // PLAN-145: the Premium Display raises no ceiling now; it pays on top, like the Juice Bar's tip
     expect(upgradeText('premium')).toBe(`+$${DICE_RULES.premiumAsk} on top of your price for the first Fresh die each customer buys from you. Never from a guest. With a Cold Room: every Fresh die.`);
     // PLAN-182 (colours): the Juice Bar also tips on every die a Bargain customer buys

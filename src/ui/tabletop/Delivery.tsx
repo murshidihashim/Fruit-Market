@@ -3,6 +3,7 @@ import { isMarketDay } from '../../engine/game';
 import { lorryLoad, todaysLoad, todaysLorry } from '../boardModel';
 import { eventCardText } from '../cards';
 import { fruitIcon, fruits } from './assets';
+import { MarketPrices } from '../MarketPrices';
 import { Print } from './Print';
 import { printCard } from './printIndex';
 import type { TableProps } from './types';
@@ -48,7 +49,7 @@ export function Delivery({ s }: TableProps) {
   return <>
     <Week s={s} />
     <aside class="pc-delivery" aria-label="Today's event and lorry">
-      <Print class="pc-news-print" src={printCard('event', event?.id ?? 'calm')} label={event?.title ?? 'Calm Day'} detail={detail} />
+      <Print class="pc-news-print" src={printCard('event', event?.id ?? 'calm')} label={event?.title ?? 'Calm Day'} detail={s.config.r7 ? <>{detail}<MarketPrices s={s} /></> : detail} />
       <div class="pc-lorry" data-a="lorry">
         {card ? <>
           <Print class="pc-lorry-print" src={printCard('lorry', card.name)} label={card.name} detail={fullLoad} />

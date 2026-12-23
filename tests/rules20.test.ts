@@ -147,8 +147,8 @@ describe('rules 20 and saved games', () => {
   it('a game saved under rules 19 (1.24.0), on its last day with Closing Day ahead, is set aside with the notice', () => {
     const g = structuredClone(newGame({ players: [{ name: 'A', kind: 'human', avatar: '🦊' }, { name: 'B', kind: 'ai', level: 'normal', avatar: '🐸' }], days: 8, unripe: true, upgrades: true, events: true, seed: 5 }));
     g.day = 8;
-    expect(RULES_VERSION).toBe(21); // rules 21 (PLAN-171): grape for blueberry, the two lives swapped; computer players 9 (new Daily boards)
-    expect(AI_VERSION).toBe(9);
+    expect(RULES_VERSION).toBe(22);
+    expect(AI_VERSION).toBe(10);
     mem.set('fm.save', JSON.stringify({ v: SAVE_VERSION, rules: 19, ai: 6, game: g }));
     expect(loadGame('play')).toBeNull();
     expect(consumeSaveNotice()).toBe('Your unfinished computer game used older rules and could not be continued.');

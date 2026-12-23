@@ -134,7 +134,7 @@ export function PriceLeaves(props: View & { prices: FruitPrices; mine: FruitId[]
   </div>;
 }
 
-const issues: Record<RushOffer['why'],string> = { price:'A lower price won.', freshness:'Fresher fruit won.', order:'Price and freshness tied. The earlier buyer sold first.', haggler:'Rosa’s Haggler broke the price tie.', quantity:'The customer had enough fruit.', alone:'' };
+const issues: Record<RushOffer['why'],string> = { price:'A lower price won.', freshness:'Fresher fruit won.', order:'Price and freshness tied. Turn order broke the tie.', haggler:'Rosa’s Haggler broke the price tie.', quantity:'The customer had enough fruit.', alone:'' };
 export function Receipt(props: View & { r?: RushCard; at: number | null; total: number; done: boolean }) {
   const { s, viewer, shared, r, at, total, done } = props;
   const delivery = !done && at && at === total && s.results?.order;
