@@ -56,11 +56,11 @@ export const PREF_SHORT: Record<Pref, string> = { premium: 'Fresh only', everyda
 
 /** Why the customer bought from the winner, in a few words. */
 export const REASON_WORD: Record<RushReason, string> = {
-  alone: 'the only offer', quantity: 'more dice', price: 'lower price', freshness: 'fresher dice', haggler: 'Haggler', order: 'earlier in the buying order',
+  alone: 'the only offer', quantity: 'more dice', price: 'lower price', freshness: 'fresher dice', haggler: 'Haggler', order: 'turn priority',
 };
 /** The same from a losing stall's side. */
 export const LOST_WORD: Record<RushReason, string> = {
-  alone: '', quantity: '', price: 'asked more', freshness: 'older dice', haggler: 'no Haggler', order: 'later in the buying order',
+  alone: '', quantity: '', price: 'asked more', freshness: 'older dice', haggler: 'no Haggler', order: 'turn priority',
 };
 
 /** PLAN-145: an offer with no die the customer may buy at the stall's prices. */
@@ -469,7 +469,7 @@ export function RushSummary({ s, viewer, shared }: { s: GameState; viewer: numbe
   const income = s.results?.income[viewer] ?? 0;
   const name = (p: number) => (p === viewer && !shared ? 'You' : s.players[p]?.name ?? 'A stall');
   const won = rush.filter((r) => r.complete && r.winner !== null);
-  const reward = (vp: number) => (hasStars(s) ? `+${plural(vp, 'star')}` : `+${diceFavourGain(s.config, false)} favour`);
+  const reward = (vp: number) => s.config.r7 && s.day === s.config.days ? 'Card' : (hasStars(s) ? `+${plural(vp, 'star')}` : `+${diceFavourGain(s.config, false)} favour`);
   const tone = notes.length ? 'bad' : income > 0 ? 'good' : 'tip';
   const first = notes[0] ?? (income > 0 ? `You sold $${income} today.` : 'You sold nothing today.');
   return (
@@ -513,7 +513,7 @@ export function rushNotes(s: GameState, viewer: number): string[] {
       const why = mine.why === 'price' ? `${by} sold cheaper${ask ? ` than your $${ask}` : ''}.`
         : mine.why === 'haggler' ? `${by} matched your ${ask ? `$${ask}` : 'price'}. Haggler wins the tie.`
           : mine.why === 'freshness' ? `${by} matched your ${ask ? `$${ask}` : 'price'} with fresher dice.`
-            : mine.why === 'order' ? `Level on price and freshness: ${by}, earlier in the buying order, sold first.`
+            : mine.why === 'order' ? `Level on price and freshness: ${by} sold first by ${s.config.r7 ? 'Offer' : 'buying'} order.`
               : `${by} filled the card first.`;
       out.push(`${what} came back from ${name}. ${why}`);
     }

@@ -14,6 +14,7 @@ export const seatNo = (p: number): number => p + 1;
 export type FirstWhy =
   /** Day 1: the token was put on a seat at random, and the first day starts there. */
   | { kind: 'random' }
+  | { kind: 'rotation' }
   /** The least cash at dawn. */
   | { kind: 'cash'; cash: number }
   /** A tie for the least cash: the first of the tied stalls clockwise from the token's seat (`from`, a stall). */
@@ -36,6 +37,7 @@ export function firstBuyer(s: GameState): FirstBuyer | null {
   const n = s.players.length;
   const p = s.order[0];
   if (p === undefined || !s.players[p]) return null;
+  if (s.config.r7) return { p, why: { kind: 'rotation' } };
   if (s.day === 1) return { p, why: { kind: 'random' } };
   const cash = s.dayStartCash;
   if (!cash || cash.length !== n) return { p, why: { kind: 'none' } };
@@ -54,6 +56,7 @@ export function firstBuyer(s: GameState): FirstBuyer | null {
 /** The reason in a sentence, for a screen reader. */
 function whySaid(why: FirstWhy): string {
   switch (why.kind) {
+    case 'rotation': return 'the first buyer marker moves clockwise each day';
     case 'random': return 'picked at random on Day 1';
     case 'cash': return `the least cash at dawn, $${why.cash}`;
     case 'tie': return `tied for the least cash at $${why.cash}, and the first of the tied stalls clockwise from seat ${seatNo(why.from)}, where the first-player token is today`;

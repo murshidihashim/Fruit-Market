@@ -312,7 +312,7 @@ export function DiceCrates({ s, p, market, due, free, onPick, canPick, why, onPu
                       <span class="dk-tag" aria-hidden="true" data-event-price={tag}>
                         {gone ? 'Cleared' : all === 0 ? 'Sold out' : free ? 'Free' : <>
                           {ok && !tag && <i class="dk-plus">+</i>}
-                          {!ok && !shut && <Lock />}${cost}
+                          {!ok && !shut && <Lock />}{s.config.r7 && tag && <del class="r7-tag-old">${quote.beforeEvent}</del>}${cost}
                         </>}
                       </span>
                     </button>

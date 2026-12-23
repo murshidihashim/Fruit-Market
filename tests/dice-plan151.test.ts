@@ -51,7 +51,7 @@ describe('PLAN-151: the settings', () => {
     expect(DICE_RULES.cost.apple).toEqual({ fresh: 3, okay: 2, notso: 1, unripe: 3 });
     expect(DICE_BEFORE_153.orderCeiling).toEqual({ grape: 5, watermelon: 6, apple: 6, mango: 10 }); // PLAN-153 then raised them
     expect(DICE_VERSION).toBe(18); // PLAN-152, PLAN-153, PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175, PLAN-179, PLAN-182 and PLAN-183 raised it from 7
-    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
+    expect(RULES_VERSION).toBe(22);
   });
 });
 

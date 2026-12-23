@@ -1,0 +1,15 @@
+.r7-price-sheet { box-sizing:border-box; width:min(100%, 460px); margin:8px auto; padding:12px; border-radius:12px; background:var(--c-ffffff); color:var(--pc-ink, var(--c-1f272a)); font:700 14px/1.3 var(--f-label); text-align:left; }
+.r7-price-sheet > strong { display:block; font:400 21px/1.15 var(--f-display); }
+.r7-price-sheet table { border-collapse:collapse; width:100%; margin:8px 0; font-size:clamp(11px,3vw,14px); font-variant-numeric:tabular-nums; }
+.r7-price-sheet th, .r7-price-sheet td { padding:4px 1px; text-align:center; border-bottom:1px solid rgb(0 0 0 / .12); }
+.r7-price-sheet th:first-child { text-align:left; }
+.r7-price-sheet b[data-event-price] { padding:1px 3px; border-radius:4px; }
+.r7-targets { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-height:28dvh; overflow:auto; margin:8px 0; }
+.r7-targets .btn { min-height:44px; font-size:14px; }
+.r7-tag-old { font-size:.68em; opacity:.9; margin-right:3px; }
+.r7-hand-label { line-height:1.35; font-size:16px; }
+.pc-crate header .r7-change { padding:3px 7px; border-radius:5px; background:var(--pc-ink); color:var(--c-ffffff); }
+.pc-lens:has(.r7-price-sheet) > img { max-height:490px; object-fit:contain; }
+.pc-lens .r7-price-sheet > strong { margin:0; padding:0; background:transparent; }
+.pc-lens .r7-price-sheet table { font-size:17px; }
+@media (max-height:700px) { .dm .r7-price-sheet { margin:0 auto; padding:7px 11px; } .dm .r7-price-sheet table { margin:3px 0; } }

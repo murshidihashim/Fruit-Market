@@ -165,7 +165,7 @@ describe('Dice Market 2.0: the mode is a switch, and every other game is unchang
     const seats = [{ kind: 'ai' as const, level: 'normal' as const, name: '' }];
     expect(localGame(me, seats, ['kiki'], [''], 10, 9).dice).toBeUndefined();
     expect(localGame(me, seats, ['kiki'], [''], 10, 9, { perks: false, upgrades: false })).toMatchObject({ dice: true, days: DICE_DAYS, core: true, upgrades: false, marketDays: false, events: true });
-    expect(localGame(me, seats, ['kiki'], [''], 10, 9, { perks: true, upgrades: true })).toMatchObject({ dice: true, core: false, upgrades: true });
+    expect(localGame(me, seats, ['kiki'], [''], 10, 9, { perks: true, upgrades: true })).toMatchObject({ dice: true, core: false, upgrades: false, r7: true });
   });
   it('the standard game\'s crate and price actions are refused in a Dice Market', () => {
     const s = table(['Aisyah'], [{ watermelon: [3] }, {}]);

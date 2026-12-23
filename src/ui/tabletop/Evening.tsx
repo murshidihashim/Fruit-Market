@@ -6,7 +6,7 @@ import {
   FAVOURS, FRUIT, MAX_UPGRADES, UPGRADES, lookOf, prefOf, type FruitId, type UpgradeId,
 } from '../../engine/data';
 import {
-  buyLimit, canKeepFavour, canPlayFavour, canShade, canUpgrade, charmerKeep, eveningOpen,
+  favourChoices, buyLimit, canKeepFavour, canPlayFavour, canShade, canUpgrade, charmerKeep, eveningOpen,
   isDraftNight, nightOutlook, shadeCap, shadePick, specialtyPick, upgradeCost, type Customer,
 } from '../../engine/game';
 import { heatwaveLine, tonightText } from '../../engine/story';
@@ -149,7 +149,10 @@ export function Evening(props: TableProps) {
       {crowd.map((card) => <TomorrowCard key={card.id} card={card} viewer={viewer} />)}
       {!crowd.length && <b>No customers forecast</b>}
     </div>
-    <div class="pc-night-heading">
+    {s.config.r7 ? <div class="pc-night-heading">
+      <h2>Before nightfall</h2>
+      <span>{pl.favourOffer?.length ? 'Keep one Favour for your next buying turn.' : 'Check your rack before the fruit ages.'}</span>
+    </div> : <><div class="pc-night-heading">
       <h2>{owned ? 'Your stall' : 'Build one upgrade'}</h2>
       <span>{pl.upgrades.length} of {MAX_UPGRADES} built · {slots ? `${slots} open ${slots === 1 ? 'slot' : 'slots'}` : 'Stall full'}</span>
     </div>
@@ -157,6 +160,7 @@ export function Evening(props: TableProps) {
       {cards.map((u) => <BuildCard key={`${u}-${owned}`} props={props} id={u} owned={owned} />)}
       {!cards.length && <b>Check your rack and tomorrow’s customers before lights out.</b>}
     </div>
+    </>}
     <div class="pc-night-note" role="status">
       {priority ?? hint?.text ?? (owned ? 'Check your rack before lights out.' : 'Open a card to see what it does and how much cash you’ll keep.')}
     </div>
@@ -188,7 +192,7 @@ function Shade({ props }: { props: TableProps }) {
 function Keep({ props }: { props: TableProps }) {
   const { s, viewer, c } = props;
   const [index, inspect] = useState<number | null>(null);
-  const pending = s.players[viewer].favourOffer ?? [];
+  const pending = favourChoices(s.players[viewer], s.config);
   const pair = pending[0];
   if (!pair?.length) return null;
   const id = index === null ? undefined : pair[index];
@@ -200,14 +204,14 @@ function Keep({ props }: { props: TableProps }) {
     c.act({ kind: 'keep', pick: index });
   };
   return <>
-    <strong>Keep one Favour{pending.length > 1 ? ` · ${pending.length} pairs left` : ''}</strong>
+    <strong>Keep one Favour{pending.length > 1 ? ` · ${pending.length} choices left` : ''}</strong>
     <div class="pc-night-draw">
       {pair.map((f, i) => <button type="button" key={i} aria-haspopup="dialog"
         disabled={!deciding(props)} onClick={() => inspect(i)}>
         <img data-wood="card" src={printCard('favour', f)} alt="" />{FAVOURS[f].title}
       </button>)}
     </div>
-    <span>Lights out keeps {FAVOURS[pair[charmerKeep(pair)]].title} from this pair.</span>
+    <span>Lights out keeps {FAVOURS[pair[charmerKeep(pair)]].title}.</span>
     {id && <Inspect src={printCard('favour', id)} label={FAVOURS[id].title} close={() => inspect(null)}>
       <p>{favourText(id)}</p>
       {bonus && <p>{bonus.needs} · {bonus.text}</p>}

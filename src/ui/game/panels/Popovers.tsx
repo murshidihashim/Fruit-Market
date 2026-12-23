@@ -1,8 +1,8 @@
 // Pop-ups over the table: today's event, the coach tip, a favour card, the demand bar help,
 // a customer's order and the pause menu. (A rival's stall opens below their seat; see table.tsx.)
 import { noteOpen } from '../../../net/recorder';
-import { FAVOURS, ORDER_CARDS, lookOf } from '../../../engine/data';
-import { canPlayFavour, diceOn, effectiveMax, handLimit } from '../../../engine/game';
+import { FAVOURS, FRUIT, ORDER_CARDS, type FruitId, lookOf } from '../../../engine/data';
+import { favourTargets, canPlayFavour, diceOn, effectiveMax, handLimit } from '../../../engine/game';
 import { track } from '../../../net/telemetry';
 import { FavourCard, OrderCard, TradingCard } from '../../cards';
 import { diceMode } from '../../diceMode';
@@ -77,9 +77,10 @@ export function unsentChoice(s: GameState, mine: boolean): string | null {
 /** A favour card you hold, opened from the dock or the evening: the whole card, why it cannot be played now (or what
  *  playing it means), then Play (when it can be played now) and Close. It is the card of the stall this phone plays for
  *  now (`actor`: online its own seat, which in the evening need not be the stall whose turn it is). */
-export function FavourPopView({ s, actor, idx, onPlay, onClose }: { s: GameState; actor: number; idx: number; onPlay: () => void; onClose: () => void }) {
+export function FavourPopView({ s, actor, idx, onPlay, onTarget, onClose }: { onTarget?: (fruit: FruitId, pos: number) => void; s: GameState; actor: number; idx: number; onPlay: () => void; onClose: () => void }) {
   const id = s.players[actor].favours[idx];
   const why = canPlayFavour(s, actor, idx);
+  const targets = favourTargets(s.players[actor], id);
   return (
     <div class="cd-pop-in" onClick={(e) => e.stopPropagation()}>
       <FavourCard id={id} hold={handLimit(s.players[actor], s.config)} eager />
@@ -88,9 +89,15 @@ export function FavourPopView({ s, actor, idx, onPlay, onClose }: { s: GameState
       {!why && id === 'priority' && priorityWouldReturn(s, actor) && <p class="cd-pop-why">{priorityNote(s, actor)}</p>}
       {/* S3 (DEC-120): Undo takes back purchases only, so a card played on a buying turn is said to stay played. */}
       {!why && s.phase === 'buy' && <p class="cd-pop-why">{UNDO_AFTER_CARD}</p>}
+      {!why && targets.length > 0 && <div class="r7-targets" role="group" aria-label="Choose fruit from your rack">
+        {targets.map(({fruit, pos}) => <button class="btn primary" type="button" key={fruit + pos}
+          data-a={`r7-${id}-${fruit}-${pos}`} onClick={() => onTarget?.(fruit, pos)}>
+          {FRUIT[fruit].name} {pos + 1} → {id === 'juice' ? '$2' : 'Fresh 3'}
+        </button>)}
+      </div>}
       <div class="cd-pop-btns">
         {/* PLAN-185 (UX review 17): the button says the card and when it acts; playing uses the card at once */}
-        {!why && (diceMode()
+        {!why && !targets.length && (diceMode()
           ? <button type="button" class="btn primary" onClick={onPlay}>{`Play ${FAVOURS[id].title}`}<small class="btn-sub">{FAVOURS[id].when === 'evening' ? 'tonight · used at once' : 'now · used at once'}</small></button>
           : <button type="button" class="btn primary" onClick={onPlay}>Play</button>)}
         <button type="button" class="btn ghost" onClick={onClose}>Close</button>
@@ -156,7 +163,12 @@ export function Popovers({ c, coach, onExit, onWear, room }: { c: GameController
   {cardInfo !== null && s.players[actor]?.favours[cardInfo] && (
     // B-08 (PLAN-130): keyboard focus stays in the pop-up (Play and Close); Escape closes it.
     <TrapBox class="cd-pop" role="dialog" aria-modal="true" aria-label={`Favour card: ${FAVOURS[s.players[actor].favours[cardInfo]].title}`} onEscape={() => setCardInfo(null)} onClick={(e) => { e.stopPropagation(); setCardInfo(null); }}>
-      <FavourPopView s={s} actor={actor} idx={cardInfo} onPlay={() => c.reallyPlay(cardInfo)} onClose={() => setCardInfo(null)} />
+      <FavourPopView s={s} actor={actor} idx={cardInfo} onTarget={(fruit, pos) => {
+        if (!canPlayFavour(s, actor, cardInfo)) {
+          setCardInfo(null);
+          c.act({ kind: 'favour', idx: cardInfo, args: { fruit, pos } });
+        }
+      }} onPlay={() => c.reallyPlay(cardInfo)} onClose={() => setCardInfo(null)} />
     </TrapBox>
   )}
 

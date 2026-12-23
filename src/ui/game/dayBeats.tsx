@@ -3,7 +3,7 @@
 // card, a built upgrade travelling from its offer to the stall, and the Priority stall's mark going to the front of
 // tomorrow's line. They only draw: the game has already made each change. What a beat is about to show is held back
 // until it does (holdBack), so a number changes as its coin lifts off or lands and never before.
-import { FAVOURS, ORDER_CARDS, UPGRADES, type FavourId, type UpgradeId } from '../../engine/data';
+import { FAVOURS, R7_FAVOURS, ORDER_CARDS, UPGRADES, type FavourId, type UpgradeId } from '../../engine/data';
 import type { GameState, Standing } from '../../engine/game';
 import { Coin } from '../art';
 import * as A from '../anim';
@@ -73,7 +73,7 @@ export function playedFavour(prev: GameState, next: GameState, p: number): Favou
  *  evening arrives as one step, in which a stall may play two cards (Priority and Gossip). */
 export function playedFavours(prev: GameState, next: GameState, p: number): FavourId[] {
   const who = next.players[p]?.name;
-  const ids = Object.keys(FAVOURS) as FavourId[];
+  const ids = (Object.keys(FAVOURS) as FavourId[]).filter(id => R7_FAVOURS.some(card => card === id) === !!next.config.r7);
   return next.log.slice(prev.log.length).map((l) => ids.find((id) => l === `${who} played ${FAVOURS[id].title}`)).filter((id): id is FavourId => !!id);
 }
 

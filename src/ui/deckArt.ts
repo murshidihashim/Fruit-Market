@@ -72,12 +72,14 @@ export function guestArt(name: string): string | null {
 
 const FAVOUR_FILES: Record<FavourId, string> = {
   gossip: 'gossip', freeFruit: 'free-fruit', priority: 'priority', scout: 'scout', favouredTrade: 'favoured-trade', fridge: 'fridge',
+  handcart: 'handcart', freshen: 'fridge', peek: 'gossip', juice: 'juice-bar',
   taste: 'taste-test', ripe: 'ripe-and-ready',
 };
 /** The favour cards drawn rather than painted: Favoured Trade (PLAN-184 painted Taste Test and Ripe and Ready). */
 const DRAWN_FAVOURS: FavourId[] = ['favouredTrade'];
 /** A favour card's picture: a painting for the Dice Market's five (PLAN-180); the others a drawing. */
 export function favourArt(id: FavourId): string {
+  if (id === 'handcart' || id === 'juice') return upgradeArt(id === 'handcart' ? 'barrow' : 'juicebar');
   return `${BASE}favours/${FAVOUR_FILES[id]}.${DRAWN_FAVOURS.includes(id) ? 'svg' : 'webp'}`;
 }
 
@@ -146,6 +148,7 @@ const GUEST_FOCUS: Record<string, Focus> = {
 };
 const FAVOUR_FOCUS: Record<FavourId, Focus> = {
   gossip: [45, 40], freeFruit: [50, 45], priority: [35, 45], scout: [30, 40], favouredTrade: [26, 50], fridge: [30, 40],
+  handcart: [48, 45], freshen: [30, 40], peek: [45, 40], juice: [50, 72],
   taste: [50, 50], ripe: [50, 50],
 };
 const UPGRADE_FOCUS: Record<UpgradeId, Focus> = {

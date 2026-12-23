@@ -163,17 +163,20 @@ export function loadGame(slot: SaveSlot): GameState | null {
     const game = looksLikeGame(env.game) && env.game.config ? env.game : null;
     // A game that is not this slot's mode (never written so) cannot be read here.
     const here = !!game && slotOf(game.config) === slot;
-    const olderDaily = here && !!game.config.daily && (env.ai ?? 1) !== AI_VERSION;
+    // Rules 22 change only new seven-day tables. v21 envelopes carry all state needed
+    // for their original engine, including the old Daily/Sprint opponents.
+    const compatible = env.rules === 21 && env.ai === 9 && here && !game.config.r7;
+    const olderDaily = !compatible && here && !!game.config.daily && (env.ai ?? 1) !== AI_VERSION;
     // Dice Market 2.0 replaced the trial's rules without a new rules version (the mode is offline and sends no match
     // record, so RULES_VERSION did not move). A Dice Market game saved in progress under the trial has no placements,
     // asking prices or stars, and its crates mean nothing now: continuing it would break. It is set aside here, with
     // the same notice as any game from older rules. A finished game and every other mode's save load as before.
-    if (env.rules === RULES_VERSION && here && !olderDaily && staleDiceGame(game)) {
+    if ((env.rules === RULES_VERSION || compatible) && here && !olderDaily && staleDiceGame(game)) {
       notices.push(`Your unfinished ${what} used older rules and could not be continued.`);
       write(slotKey(slot), null);
       return null;
     }
-    if (env.rules === RULES_VERSION && here && !olderDaily) return game;
+    if ((env.rules === RULES_VERSION || compatible) && here && !olderDaily) return game;
     notices.push(env.rules !== RULES_VERSION
       ? `Your unfinished ${what} used older rules and could not be continued.`
       : olderDaily

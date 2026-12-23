@@ -13,7 +13,7 @@ export const DICE_TRAIT_TEXT: Partial<Record<TraitId, string>> = {
     : 'When two offers to a customer are level on dice, price and freshness, the customer buys from you.',
   basket: 'Buy 1 extra die each day.',
   bargain: `Your first die each day costs $1 less (never below $${R.minCost}).`,
-  favourite: `A customer whose whole card you fill tips you $${R.tipJar}.`,
+  favourite: `Each completed Customer or Guest card you keep pays a tip of $${R.tipJar}.`,
   charmer: R.favourLimits
     ? `Start with ${R.charmerStart} favour cards. Hold up to ${FAVOUR_HAND_LIMIT + 1}. Earn up to ${CHARMER_DAILY_FAVOURS} a day.`
     // PLAN-179 (`charmerPick`): one card to start, and a choice of two for every card earned.
@@ -158,12 +158,12 @@ export function diceOrderStarWords(): string {
 /** The set-up page's line for the third switch: Market Days and standing orders in three sentences. */
 export function diceMarketDayWords(days: number = WEEK): string {
   const md = diceMarketDays(days);
-  return `Market Days (${andList(md.map((m) => `Day ${m.day}`))}): a standing order is turned over. Stalls bid for it in secret, a price for each die; the lowest bid wins and puts down a stake. On the due day (${andList(md.map((m) => `Day ${m.due}`))}) the winner alone places dice on the order. All of them: the bid for each die, the stake back and ${diceOrderStarWords()}.`;
+  return `Market Days (${andList(md.map((m) => `Day ${m.day}`))}): a standing order is turned over. Stalls bid for it in secret, a price for each die; the lowest bid wins and puts down a stake. On the due day (${andList(md.map((m) => `Day ${m.due}`))}) the winner alone places dice on the order. All of them: the bid for each die, the stake back and ${diceOrderStarWords()} before Day 7.`;
 }
 /** How to play, standing orders: the bid ... */
-export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Level bids: the stall with ${R.stars ? 'fewer stars' : 'less cash'}, then the earlier in today's buying order. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
+export const diceOrderBidWords = (): string => `Every stall with the stake in cash names, in secret, a price for each die: whole dollars from $1 up to the card's limit (${byFruitWords(R.orderCeiling, (v) => `$${v}`)}). Or it passes. The lowest bid wins. Offer order breaks ties. The last buyer has first priority. The winner puts down the stake at once (${byFruitWords(R.orderStake, (v) => `$${v}`)}). A stake that is held still counts as your cash when the morning top-up is worked out.`;
 /** ... the delivery ... */
-export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()}. Fewer: your bid for each die delivered, ${R.stars ? 'no stars' : 'no favour card'}, and the stake is lost.${overlapWords()}`;
+export const diceOrderDeliverWords = (): string => `On the due day the order is one more card at the end of the row. Only its holder places dice on it, in its Offer turn like on any card: Fresh or Okay dice of its fruit. Order dice get no price in the Price step, and no rival can take the order. Every die it wants: you are paid your bid for each die, the stake comes back, and you win ${diceOrderStarWords()} before Day 7. Fewer: your bid for each die delivered, ${R.stars ? 'no stars' : 'no favour card'}, and the stake is lost.${overlapWords()}`;
 /** PLAN-183: one sentence on Day 5, when one order is delivered and the next is bid for ('' when no days overlap). */
 function overlapWords(): string {
   const o = diceOrderOverlap();

@@ -3,6 +3,7 @@
 import { FRUIT, STAGE_WORD, stageAt, type FruitId } from '../../engine/data';
 import { canBuy, canPlayFavour, diceRules, dieAt } from '../../engine/game';
 import { eventTag, eventWords, wholesalePrice } from '../eventPrice';
+import { shiftLabel } from '../MarketPrices';
 import { crateComps } from '../diceBuy';
 import { lorryDue } from '../table';
 import { shownMarket } from '../tableShown';
@@ -35,6 +36,7 @@ export function Wholesale({ s, c, viewer, mine, opening, wanted, drag, cancel }:
             class={`pc-crate${wanted.includes(f) ? ' pc-wanted' : ''}${split ? ' pc-split' : ''}`}>
             <header>
               <strong>{name}</strong>
+              {s.config.r7 && total > 0 && shiftLabel(s,f) && <span class="r7-change">{shiftLabel(s,f)}</span>}
               {!total && <span>{boxes.some((b) => b.coming) ? 'Unloading' : 'Sold out'}</span>}
             </header>
             <div class="pc-bins">

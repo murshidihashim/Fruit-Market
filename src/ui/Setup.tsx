@@ -316,16 +316,16 @@ export { DICE_CHOICE, DICE_DAYS, type DiceChoice };
 /** PLAN-137: what the set-up page says under the Dice Market choice. */
 export const DICE_LINES = [
   'Each fruit is a gemstone die on your rack. Its number is the days it has left; every night it drops by one. Rivals see how many dice you hold, not which.',
-  `Win with the most cash. Fill a customer's whole card and it is yours, with a favour card. ${diceWinWords()} ${diceCrowdWords()}`,
+  `Win with the most cash. Buy clockwise. The first buyer rotates daily. Win a filled card to draw a Favour through Day 6. Hold one and play it before buying. ${diceWinWords()} ${diceCrowdWords()}`,
   DICE_RULES.offerTurns === 'once'
     ? 'Offer: one turn each, the last buyer first. Place every die you want to offer on customers\' cards, then tap Done. Everyone sees a die once it is placed.'
     : 'Offer: in buying order, each stall places one die on a customer\'s card, or passes for the day. A placed die stays where it is, and from then on everyone sees it.',
   'Price: in secret, set one price for each fruit you offered, the same for every customer. A die priced above a card\'s own price is not sold to that customer. All prices are turned over together.',
   DICE_RULES.selling === 'pooled'
-    ? `Rush: each customer buys from every stall, ${DICE_RULES.pooledOrder === 'price' ? 'the dice at the lowest price first, then the freshest' : 'the freshest dice first, then the lowest price'}; each die pays its own stall. The stall that sold the most dice to a filled card keeps it. A part order pays cash only.`
+    ? `Rush: each customer buys from every stall, ${DICE_RULES.pooledOrder === 'price' ? 'the dice at the lowest price first, then the freshest, then Offer order' : 'the freshest dice first, then the lowest price'}; each die pays its own stall. The stall that sold the most dice to a filled card keeps it. A part order pays cash only.`
     : 'Rush: each customer buys from one stall: the most dice, then the lowest total, then the fresher dice. A part order pays cash only. Dice that lose go back to their rack.',
   // PLAN-148: nothing stays at the market overnight (unless the mode keeps the older rule).
-  `${DICE_RULES.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'Fruit nobody buys is taken away at night: each morning the market holds only that day\'s lorry load.'} 7 days. ${diceStartWords()} From Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
+  `${DICE_RULES.marketCarry ? 'Fruit nobody buys stays at the market, a day older and cheaper.' : 'A Lorry Breakdown brings back unsold market fruit one step older.'} 7 days. ${diceStartWords()} From Day 2 a stall under $${DICE_RULES.topUp} is topped up to it.`,
   // PLAN-149: what the third switch adds.
   diceMarketDayWords(),
 ];

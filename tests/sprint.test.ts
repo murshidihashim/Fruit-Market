@@ -119,10 +119,10 @@ describe('the Sprint set-up', () => {
 
   it('leaves the Daily market and the version numbers as they were', () => {
     expect(dailyConfig(DATE, 'Me').sprint).toBeUndefined();
-    expect(RULES_VERSION).toBe(21); // rules 21 (PLAN-171): grape for blueberry, the two lives swapped; computer players 9 (new Daily boards)
+    expect(RULES_VERSION).toBe(22);
     expect(PROTOCOL_VERSION).toBe(15); // Editable offers; PLAN-183: Dice orders on Days 3 and 5; PLAN-182: Dice colours, the Specialty Stand names a fruit; PLAN-179: the Dice shopkeepers' perks; PLAN-167: Dice Market rooms; PLAN-169: no stars; PLAN-172: Dice lorries and prices; PLAN-173: Dice deck of 40; PLAN-174: daily Dice upgrades; PLAN-175: Bad Harvest on the card
     // 8 since PLAN-117 (the Daily's and the Sprint's rivals all at Normal: new boards); 9 since PLAN-171.
-    expect(AI_VERSION).toBe(9);
+    expect(AI_VERSION).toBe(10);
   });
 
   it('names ISO weeks (Monday to Sunday; week 1 holds the first Thursday)', () => {

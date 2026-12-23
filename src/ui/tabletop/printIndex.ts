@@ -71,6 +71,11 @@ const prints = {
 export type PrintDeck = keyof typeof prints;
 
 export function printCard(deck: PrintDeck, key: string): string {
+  if (deck === 'favour') {
+    const base = (import.meta.env?.BASE_URL ?? './') + 'art-ticket/';
+    if (key === 'freshen' || key === 'peek') return base + 'favours/' + (key === 'peek' ? 'gossip' : 'fridge') + '.webp';
+    if (key === 'handcart' || key === 'juice') return base + 'upgrades/' + (key === 'handcart' ? 'handcart' : 'juice-bar') + '.webp';
+  }
   const entries: Readonly<Record<string, string>> = prints[deck];
   if (!Object.prototype.hasOwnProperty.call(entries, key)) return '';
   return `${import.meta.env?.BASE_URL ?? './'}tabletop/cards/${entries[key]}.webp`;

@@ -561,7 +561,7 @@ export function FavourCard({ id, hold, eager, class: cls }: { id: FavourId; hold
     <article class={cx('cd', 'cd-a', 'cd-favour', colour && `col-${colour}`, cls)}>
       <Head label={colour ? `Favour · ${colourName(colour)}` : 'Favour'} right={<span>Keep secret</span>} title={d.title} />
       <Pic src={favourArt(id)} alt="" size={ART_SIZE.small} focus={favourFocus(id)} eager={eager} />
-      <div class="cd-two"><div class="cd-blk cd-blk-b"><small>When to play</small><b>{FAVOUR_WHEN[d.when]}</b></div></div>
+      <div class="cd-two"><div class="cd-blk cd-blk-b"><small>When to play</small><b>{hold === 1 ? 'Before buying' : FAVOUR_WHEN[d.when]}</b></div></div>
       <p class="cd-txt">{favourText(id)}</p>
       {bonus && <p class="cd-bonus"><b>{bonus.needs}:</b> {bonus.text}</p>}
       <footer class="cd-ft"><span>Discard after use</span><span>{hold === undefined ? HOLD_NOTE : Number.isFinite(hold) ? `Hold up to ${hold}` : 'No hand limit'}</span></footer>

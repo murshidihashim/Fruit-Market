@@ -575,6 +575,7 @@ export function SoldZone({ s, viewer, shared, r, of, tight, compact = false, die
  */
 export function RewardFoot({ s, viewer, p, vp, order = false, tight = false }: { s: GameState; viewer: number; p: number | null; vp: number; order?: boolean; tight?: boolean }) {
   const stars = hasStars(s);
+  if (s.config.r7 && s.day === s.config.days) return null;
   if (p === null) return <div class="sl-rw sl-foot part" aria-hidden="true"><span>{stars ? 'No star' : 'No Favour Card'}</span></div>;
   return (
     <div class="sl-rw sl-foot whole" aria-hidden="true">

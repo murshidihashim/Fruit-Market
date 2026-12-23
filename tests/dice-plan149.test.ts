@@ -296,10 +296,10 @@ describe('PLAN-149: starting cash goes by the Day 1 buying order', () => {
 describe('PLAN-149: perks with favour cards, and upgrades, start switched on in set-up', () => {
   it('the switches open on; a game made from them has perks, favour cards and upgrades; either may still be switched off', () => {
     // (builder 4 of PLAN-149: the third switch, Market Days and standing orders, also opens on)
-    expect(DICE_CHOICE).toEqual({ perks: true, upgrades: true, marketDays: true });
+    expect(DICE_CHOICE).toEqual({ perks: true, upgrades: false, marketDays: true });
     const me = { name: 'A', avatar: '🦊' };
     const seats = [{ kind: 'ai' as const, level: 'normal' as const, name: '' }];
-    expect(localGame(me, seats, ['🐻'], [''], 10, 9, DICE_CHOICE)).toMatchObject({ dice: true, days: 7, core: false, upgrades: true, events: true, marketDays: true });
+    expect(localGame(me, seats, ['🐻'], [''], 10, 9, DICE_CHOICE)).toMatchObject({ dice: true, days: 7, core: false, upgrades: false, events: true, marketDays: true });
     expect(localGame(me, seats, ['🐻'], [''], 10, 9, { perks: false, upgrades: false })).toMatchObject({ dice: true, core: true, upgrades: false, marketDays: false });
     expect(localGame(me, seats, ['🐻'], [''], 10, 9).dice).toBeUndefined();
     const s = newGame(localGame(me, seats, ['🐻'], [''], 10, 9, DICE_CHOICE));

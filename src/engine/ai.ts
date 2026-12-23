@@ -7,7 +7,7 @@
 
 import { CUSTOMER_CARDS, FARMER_CARDS, FAVOURS, FRUIT, FRUITS, JUICE_CAP, JUICE_TIP, JUICE_VALUE, ORDER_BOOK_BONUS, ORDER_LEAD, ROW_CAP, UPGRADES, UPGRADE_COLOUR, acceptsStage, freshPos, orderQty, prefOf, stageAt, type Colour, type CustomerCard, type FarmerCard, type FruitId, type Pref, type UpgradeId, type Want } from './data';
 import {
-  activePlayer, beginBuying, charmerKeep, keepFavour, bestCap, buy, maxPrice, printedSupply, farmerCards, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
+  r7On, favourChoices, favourTargets, activePlayer, beginBuying, charmerKeep, keepFavour, bestCap, buy, maxPrice, printedSupply, farmerCards, buyCost, buyUpgrade, canBuy, canPlayFavour, canUpgrade,
   capAt, capFor, count, effectiveMax, rowCount, rowStock, endBuyTurn, endEvening, finishReveal, forSale, minPrice,
   openStall, playFavour, priceMod, rowCustomers, shelfSize, submitPrices, validatePrices, validateStall, buyLimit,
   bidOrder, isMarketDay, shelfPos, crateCounts, orderDueToday, outCount, publicView, boughtStock, emptyStock, orderStake,
@@ -1589,7 +1589,7 @@ export function diceOrderBid(v: GameState, p: number): number | null {
     const bids = o.bids[i] === null ? DICE_AI.orderRivalBids : 1;
     // A tie: Hard knows who takes it (fewest stars, then the earlier buyer); Normal calls it even.
     const sc = (j: number): number => (starsOn(v.config) ? vpOf(v, j) : v.players[j].cash); // PLAN-169: the tie goes to less cash
-    const tie = lv === 'hard' ? (sc(i) < sc(p) || (sc(i) === sc(p) && v.order.indexOf(i) < v.order.indexOf(p)) ? 1 : 0) : 0.5;
+    const tie = lv === 'hard' ? ((r7On(v.config) ? v.order.indexOf(i) > v.order.indexOf(p) : sc(i) < sc(p) || (sc(i) === sc(p) && v.order.indexOf(i) < v.order.indexOf(p))) ? 1 : 0) : 0.5;
     const under = b > top ? 1 : (b - 1 + tie) / top;
     return a * (1 - bids * under);
   }, 1);
@@ -1716,7 +1716,7 @@ function diceAsks(v: GameState, p: number): Ask[] {
       if (h && rules.hagglerFirst) return h > 0;
       const t = total(p) - total(r);
       if (t) return t > 0;
-      return h ? h > 0 : v.order.indexOf(p) < v.order.indexOf(r);
+      return h ? h > 0 : (r7On(v.config) ? v.order.indexOf(p) > v.order.indexOf(r) : v.order.indexOf(p) < v.order.indexOf(r));
     };
     const dollar = diceCashWorth(v, p, st);
     const rivals = counts.map((n, r) => ({ n, r })).filter((x) => x.r !== p && x.n === most).map(({ r }) => {
@@ -1857,7 +1857,7 @@ function dicePrices(v: GameState, p: number): FruitPrices {
   const ahead = (r: number): boolean => {
     // Level on dice, price and numbers: the Haggler, then the earlier stall in today's order.
     const h = Number(pl.trait === 'haggler') - Number(v.players[r].trait === 'haggler');
-    return h ? h > 0 : v.order.indexOf(p) < v.order.indexOf(r);
+    return h ? h > 0 : (r7On(v.config) ? v.order.indexOf(p) > v.order.indexOf(r) : v.order.indexOf(p) < v.order.indexOf(r));
   };
   const tables = mine.map((c) => ({
     c,
@@ -2153,7 +2153,14 @@ function diceFavour(s: GameState, p: number): GameState | null {
       if (fresh >= 2 || (last && fresh >= 1)) return playFavour(s, p, i);
     }
     if (id === 'ripe' && (greenOnRack(pl) > 0 || (favourBonus(s.config, pl, 'ripe') && greenAtMarket(s)))) return playFavour(s, p, i);
-    if (id === 'scout') {
+    if (id === 'handcart' && dicePurchase(s, p)) return playFavour(s, p, i);
+    if (id === 'freshen' || id === 'juice') {
+      const targets = favourTargets(pl, id);
+      targets.sort((a, b) => a.pos - b.pos);
+      const target = id === 'freshen' ? targets.find(t => t.fruit === 'mango' && t.pos >= 3) ?? targets[0] : targets[0];
+      if (target && (id === 'freshen' || last || target.pos === 0)) return playFavour(s, p, i, target);
+    }
+    if (id === 'scout' || id === 'peek') {
       const customer = diceScout(s, p);
       if (customer !== null) return playFavour(s, p, i, { customer });
     }
@@ -2269,7 +2276,7 @@ export function aiActFor(s: GameState, p: number): GameState | null {
     // Rules 19: a Priority card played after one from a stall earlier in today's line-up would only come back, so a
     // computer keeps it then. (Computers decide first, in line-up order, so this is the rules 18 choice.)
     // PLAN-179: a seat a computer is minding for a Charmer keeps the suggested card of the cards it drew.
-    if (pl.favourOffer?.length) return keepFavour(s, p, charmerKeep(pl.favourOffer[0]));
+    if (pl.favourOffer?.length) return keepFavour(s, p, charmerKeep(favourChoices(pl, s.config)[0]));
     const pi = pl.favours.indexOf('priority');
     const ahead = s.priorityNext !== null && s.order.indexOf(s.priorityNext) < s.order.indexOf(p);
     if (pi >= 0 && !canPlayFavour(s, p, pi) && !ahead) return playFavour(s, p, pi);

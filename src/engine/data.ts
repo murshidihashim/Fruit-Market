@@ -426,13 +426,18 @@ export const DICE_EVENT_CARDS: EventCard[] = [
 /** Every event card of every deck: the 20 of EVENT_CARDS (indexes 0 to 19, as saved games hold them), then the Dice Market's 20. */
 export const ALL_EVENT_CARDS: EventCard[] = [...EVENT_CARDS, ...DICE_EVENT_CARDS];
 
-export type FavourId = 'gossip' | 'freeFruit' | 'priority' | 'scout' | 'favouredTrade' | 'fridge' | 'taste' | 'ripe';
+export const R7_FAVOURS = ['handcart', 'freshen', 'juice', 'peek'] as const;
+export type FavourId = typeof R7_FAVOURS[number] | 'gossip' | 'freeFruit' | 'priority' | 'scout' | 'favouredTrade' | 'fridge' | 'taste' | 'ripe';
 
 /** `when`: the step a card is played in. 'tie' (rules 18) is Favoured Trade's own step, after prices flip. Every place
  *  that shows a card names that step beside `text`, so `text` says only what the card does. */
 export interface FavourDef { id: FavourId; title: string; icon: string; text: string; when: 'buy' | 'tie' | 'evening' }
 
 export const FAVOURS: Record<FavourId, FavourDef> = {
+  handcart: { id: 'handcart', title: 'Handcart', icon: '🛒', when: 'buy', text: 'Buy up to 1 extra fruit at the usual price this turn. Your rack still holds 8.' },
+  freshen: { id: 'freshen', title: 'Freshen Up', icon: '🧊', when: 'buy', text: 'Turn 1 Okay, Soft or Green fruit on your rack to Fresh 3.' },
+  juice: { id: 'juice', title: 'Juice Bar', icon: '🥤', when: 'buy', text: 'Return 1 Okay or Soft fruit from your rack to the supply. Collect $2.' },
+  peek: { id: 'peek', title: 'Gossip', icon: '👂', when: 'buy', text: 'Secretly look at 1 of today’s face-down walk-ins.' },
   gossip: { id: 'gossip', title: 'Gossip', icon: '👂', when: 'evening', text: 'Look at all of tomorrow\'s walk-ins. Only you see them.' },
   // REP-122 C-10: the free piece is not one of the day's 4 (5 with a Handcart): playFavour takes it without counting it.
   freeFruit: { id: 'freeFruit', title: 'Free Fruit', icon: '🎁', when: 'buy', text: 'Take 1 piece from the Wholesale Market for free. It does not count toward the pieces you may buy today.' },

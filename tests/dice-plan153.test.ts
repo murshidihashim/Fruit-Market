@@ -49,7 +49,7 @@ describe('PLAN-153: standing orders pay more than a customer can', () => {
   it('DICE_BEFORE_153 turns the old highest bids back; a version-8 game in progress is stale (the rules version stays 21, raised by PLAN-171 only)', () => {
     expect(diceRules(config(3, 1, { diceRules: DICE_BEFORE_153 }))).toEqual({ ...DICE_RULES, ...DICE_BEFORE_169, ...DICE_BEFORE_172, ...DICE_BEFORE_173, ...DICE_BEFORE_174, ...DICE_BEFORE_175, ...DICE_BEFORE_179, ...DICE_BEFORE_182, ...DICE_BEFORE_183, orderCeiling: { grape: 5, watermelon: 6, apple: 6, mango: 10 } });
     expect(DICE_VERSION).toBe(18); // PLAN-169, PLAN-171 PLAN-172, PLAN-173 PLAN-174, PLAN-175, PLAN-179, PLAN-182 and PLAN-183 raised it from 9
-    expect(RULES_VERSION).toBe(21); // PLAN-171 (rules 21) raised it for the standard game's fruit
+    expect(RULES_VERSION).toBe(22);
   });
 });
 
