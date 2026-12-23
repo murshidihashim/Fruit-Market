@@ -1429,7 +1429,7 @@
     },
     {
       "version": "1.68.0",
-      "status": "candidate",
+      "status": "published",
       "notes": [
         "New seven-day games use the R7 rules. See all wholesale prices by freshness and check which prices the event changed.",
         "The first buyer moves clockwise each day. Saleh buys first on Day 3. The last buyer offers first.",
@@ -1437,7 +1437,10 @@
         "Ties for most fruit sold to a completed customer and tied Standing Order bids now go to the earlier offer.",
         "Upgrades give way to 12 single-use Favours. Keep one and use it before you buy. Choose from Handcart, Freshen Up, Juice Bar and Gossip.",
         "Use your last Favour on Day 7. No new Favours are drawn that day. Existing saves keep their original rules. Refresh before joining online."
-      ]
+      ],
+      "date": "2026-12-23",
+      "commit": "6b24826",
+      "tagged": true
     }
   ]
 }
