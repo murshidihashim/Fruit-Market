@@ -15,6 +15,7 @@ import { todaysLoad, todaysLorry } from '../../boardModel';
 import { CalmCard, DeckBack, DiceLorryCard, eventCardText, Gazette, lorryNo } from '../../cards';
 import { BEAT, isReduced } from '../../motion';
 import { MorningCard } from './MorningCard';
+import { MarketPrices } from '../../MarketPrices';
 import { CustomerPile, DawnCrowd, dealCustomers } from './MarketTransition';
 import { fruits, pieceImage, fruitIcon } from '../../tabletop/assets';
 import { printCard } from '../../tabletop/printIndex';
@@ -282,6 +283,7 @@ export function DiceMorning({ s, viewer, shared, lost, juice, up, again, onClose
         {compact && !replay && s.phase === 'morning' && <DawnCrowd s={s} viewer={viewer} shared={shared} />}
         {compact && !replay && dealing && <button type="button" class="md-skip">Skip deal</button>}
         <div class="dm-notes-at">
+          {s.config.r7 && <MarketPrices s={s} />}
           {compact && <MorningSummary s={s} viewer={viewer} shared={shared} />}
           <MorningCard s={s} viewer={viewer} lost={lost} juice={juice} table={!replay} shared={shared} notes shown={stage !== 'deal'} />
         </div>

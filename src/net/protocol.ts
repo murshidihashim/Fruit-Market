@@ -17,6 +17,7 @@ export const RULES_VERSION = 22;
  * and Sprint boards (their keys carry this number), and a phone still on 7 is sent UPDATE_MSG when it sends a score.
  * 9 = rules 21 (PLAN-171): Grape replaces Blueberry; grape and watermelon lives and lorry numbers swapped, so the
  * replayed games change.
+ * 10 = seven-day R7 purchases, Favour play and reverse-order tiebreaks.
  */
 export const AI_VERSION = 10;
 /** Bump whenever the messages between phones and the room server change, so old and new builds never share a room

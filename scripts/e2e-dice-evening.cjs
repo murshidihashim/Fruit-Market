@@ -34,6 +34,7 @@ async function one(browser, file, out, size) {
 
   // A new R7 game. Make the first buying turn deterministic, then exercise the real target picker.
   await page.waitForFunction(() => localStorage.getItem('fm.save.dice'));
+  await page.locator('.dm [data-a="market-prices"]').waitFor({ timeout: 10000 });
   const old = await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('fm.save.dice'));
     const g = save.game;

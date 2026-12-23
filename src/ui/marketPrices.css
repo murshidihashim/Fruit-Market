@@ -9,5 +9,7 @@
 .r7-tag-old { font-size:.68em; opacity:.9; margin-right:3px; }
 .r7-hand-label { line-height:1.35; font-size:16px; }
 .pc-crate header .r7-change { padding:3px 7px; border-radius:5px; background:var(--pc-ink); color:var(--c-ffffff); }
-.pc-lens:has(.r7-price-sheet) > img { max-height:42vh; object-fit:contain; }
-.pc-lens:has(.r7-price-sheet) { max-height:92vh; overflow:auto; }
+.pc-lens:has(.r7-price-sheet) > img { max-height:490px; object-fit:contain; }
+.pc-lens .r7-price-sheet > strong { margin:0; padding:0; background:transparent; }
+.pc-lens .r7-price-sheet table { font-size:17px; }
+@media (max-height:700px) { .dm .r7-price-sheet { margin:0 auto; padding:7px 11px; } .dm .r7-price-sheet table { margin:3px 0; } }

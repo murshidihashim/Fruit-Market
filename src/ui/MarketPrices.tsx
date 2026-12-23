@@ -40,6 +40,6 @@ export function MarketPrices({ s }: { s: GameState }) {
         })}
       </tr>)}</tbody>
     </table>
-    <small>Per fruit, before personal discounts. Customer limits are separate.</small>
+    <small>Per fruit, before personal discounts.</small>
   </div>;
 }

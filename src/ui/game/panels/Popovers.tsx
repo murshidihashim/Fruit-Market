@@ -10,7 +10,6 @@ import { customerPrice } from '../../eventPrice';
 import { PrintedCardHost, PrintedCustomer, printedCustomerArt } from '../../printedCards';
 import { GUEST_EVENT } from '../../deckArt';
 import { markSeen, skipTutorial, type Tip } from '../../tutorial';
-import { MarketPrices } from '../../MarketPrices';
 import { MorningCard } from './MorningCard';
 import { priorityNote, priorityWouldReturn } from '../evening';
 import { FullScreenButton } from '../../FullScreenButton';
@@ -58,7 +57,6 @@ export function EventPop({ c, viewer, shared }: { c: GameController; viewer: num
     <div ref={root} tabIndex={-1} class={`full-sheet event-sheet ev-pop ${pop.step === 'draw' ? 'drawing' : ''}`} role="dialog" aria-modal="true"
       aria-label="Today and tomorrow" onClick={tap}>
       <MorningCard s={c.s} viewer={viewer} lost={0} shared={shared} />
-      {c.s.config.r7 && <MarketPrices s={c.s} />}
       <button type="button" class="btn primary big wide" onClick={(e) => { e.stopPropagation(); pop.close(); }}>Close</button>
     </div>
   );
