@@ -143,7 +143,8 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, backdr
   const moving: Batch[] = [];
   function drawFurniture() {
     if (!backing) return;
-    ground.visible = true;
+    ground.visible = !root.dataset.pov;
+    backing.clearRect(0, 0, backdrop.width, backdrop.height);
     for (const b of moving) b.visible = false;
     for (const b of furniture) {
       b.visible = b.count > 0;
@@ -193,6 +194,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, backdr
   }
   function base(el: HTMLElement, x: number, y: number, w: number, h: number, angle: number) {
     const type = el.dataset.wood;
+    if (root.dataset.pov && (type === 'card' || el.closest('.pc-other'))) return;
     const unit = Math.min(w, h);
     const disc = type === 'coin' || type === 'disc';
     if (!disc) instance(cast, x + 3, y + 6, 0, w * 1.19 + 8, h * 1.2 + 10, 1, undefined, angle);
@@ -304,8 +306,8 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, backdr
     const anchors: { el: HTMLElement; x: number; y: number; w: number; h: number; angle: number }[] = [];
     const { phase = '', day = '' } = root.dataset;
     const returns = root.querySelector<HTMLElement>('[data-returns]')?.dataset.returns;
-    const signature: unknown[] = [objects.size, root.dataset.motion, phase, day, returns];
-    const background: unknown[] = [];
+    const signature: unknown[] = [root.dataset.pov, objects.size, root.dataset.motion, phase, day, returns];
+    const background: unknown[] = [root.dataset.pov];
     for (const el of root.querySelectorAll<HTMLElement>('[data-wood], [data-piece], [data-stall]')) {
       const r = el.getBoundingClientRect();
       const style = getComputedStyle(el);

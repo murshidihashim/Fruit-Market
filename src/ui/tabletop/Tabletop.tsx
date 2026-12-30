@@ -19,7 +19,7 @@ import { isReduced } from '../motion';
 import { fruitIcon, coinFace, closed, priceLeaf, fruits, seatColor } from './assets';
 import { printBack, printCard } from './printIndex';
 import { Print, Inspection } from './Print';
-import { failTabletop, setView } from './preference';
+import { failTabletop, setView, usePov } from './preference';
 import { ContestProvider, CardContest, ContestControls, useContest, Book } from './contest';
 import { Wholesale } from './Wholesale';
 import { Orders, Auction } from './Orders';
@@ -30,6 +30,8 @@ import { pendingReturns, rackCount, rackStock } from './rackStock';
 import { returnIds } from './pieceMotion';
 import type { TableProps } from './types';
 import './tabletop.css';
+import { keeperId, positionAt } from './pov/seats';
+import './pov/pov.css';
 
 type Props = TableProps & { undoable: boolean };
 const measure = () => {
@@ -46,8 +48,40 @@ export function Tabletop(props: Props) {
   const backdrop = useRef<HTMLCanvasElement>(null);
   const [size, resize] = useState(measure);
   const [low, quality] = useState(lowQuality);
-  const { s, c, viewer } = props;
+  const { s, c, viewer, t } = props;
   const covered = c.handoffDue;
+  const pov = usePov();
+  const market = useRef<HTMLCanvasElement>(null);
+  const [looking, look] = useState(false);
+  const [notice, setNotice] = useState(false);
+  const panorama = looking && pov && !covered && !t.orderUp && !c.menu;
+  useLayoutEffect(() => {
+    if (!pov || covered) return;
+    const target = market.current;
+    const stage = root.current;
+    if (!target || !stage) return;
+    let live = true;
+    let dispose: (() => void) | undefined;
+    const fallback = (error: unknown) => {
+      if (!live) return;
+      console.warn('Switching to Tabletop after a POV rendering error.', error);
+      setNotice(true);
+      setView('tabletop');
+    };
+    void import('./pov/camera').then(({ createMarket }) => {
+      if (live) dispose = createMarket(target, stage, fallback);
+    }).catch(fallback);
+    return () => { live = false; dispose?.(); };
+  }, [pov, covered]);
+  useEffect(() => {
+    look(false);
+  }, [pov, covered, s.phase, s.day, c.menu, t.orderUp]);
+  useEffect(() => {
+    if (!panorama) return;
+    const leave = (e: KeyboardEvent) => { if (e.key === 'Escape') look(false); };
+    window.addEventListener('keydown', leave);
+    return () => window.removeEventListener('keydown', leave);
+  }, [panorama]);
   useLayoutEffect(() => {
     const el = root.current;
     const surface = canvas.current;
@@ -57,21 +91,25 @@ export function Tabletop(props: Props) {
       // Include nested controls which re-render without a turn change (e.g. price dials).
       const watcher = new MutationObserver(() => scene.sync());
       watcher.observe(el, { childList:true, subtree:true, attributes:true,
-        attributeFilter:['data-phase','data-day','data-returns','data-quality','data-motion','data-covered','data-token','data-value','data-piece','data-slots','class','hidden'] });
+        attributeFilter:['data-pov','data-panorama','data-phase','data-day','data-returns','data-quality','data-motion','data-covered','data-token','data-value','data-piece','data-slots','class','hidden'] });
       const fit = () => resize(measure());
       window.addEventListener('resize', fit);
       return () => { window.removeEventListener('resize', fit); watcher.disconnect(); scene.dispose(); };
     } catch { failTabletop(); }
   }, []);
   return <div class="pc-stage" ref={root} style={{width:size.width,transform:'translate(-50%,-50%) scale(' + size.scale + ')'}}
+    data-pov={pov || undefined} data-panorama={panorama || undefined} data-self={keeperId(s.players[viewer].avatar)}
     data-viewer={viewer} data-phase={s.phase} data-day={s.day} data-covered={String(covered)} data-motion={isReduced() ? 'reduced' : 'normal'} data-quality={low ? 'low' : 'full'}
     onKeyDownCapture={e => { if (e.repeat && ['Enter',' '].includes(e.key)) { e.stopPropagation(); e.preventDefault(); } }}>
+    {pov && !covered && <canvas class="pov-market" aria-hidden="true" ref={market} />}
+    {notice && !pov && <button class="pov-notice" onClick={() => setNotice(false)}>POV unavailable. Using Tabletop. ×</button>}
+    {panorama && <button class="pov-back" data-a="play-view" autoFocus onClick={() => look(false)}>Back to play <small>Esc</small></button>}
     <canvas ref={backdrop} aria-hidden="true" class="pc-backdrop" />
     <canvas ref={canvas} aria-hidden="true" class="pc-surface" />
     {covered ? <div class="pc-wait">Passing the table…</div> :
       <ContestProvider {...props}>
         <Inspection key={[viewer,s.phase,s.day,c.night].join('-')}>
-          <Board {...props} width={size.width} low={low} change={() => {
+          <Board {...props} pov={pov} look={() => look(true)} width={size.width} low={low} change={() => {
             try { localStorage.setItem('fm-lite', low ? 'no' : 'yes'); } catch { /* Session setting only. */ }
             quality(!low);
           }} />
@@ -80,9 +118,9 @@ export function Tabletop(props: Props) {
   </div>;
 }
 
-function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
+function Board(props: Props & {width:number;low:boolean;change:()=>void;pov:boolean;look:()=>void}) {
   useCashShown();
-  const {s,viewer,c,t,mine,low,change} = props;
+  const {s,viewer,c,t,mine,low,change,pov} = props;
   const g = useContest();
   const receipt = saleAt({s, viewer, shared:c.shared}, g.at);
   const paid = (p:number) => receipt?.payments.some(x => x.player === p) || undefined;
@@ -120,7 +158,8 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
         const pieces = track.flatMap((qty, pos) => Array.from({ length: qty }, (_, copy) => ({ f, pos, copy })));
         return pieces.slice(0, shownBought(p, f, pieces.length));
       });
-      return <div key={p} class={'pc-other' + (active === p ? ' pc-turn' : '')} style={{'--seat':seatColor(p)}}>
+      const seat = pov ? positionAt(i, s.players.length - 1) : null;
+      return <div key={p} data-keeper={keeperId(pl.avatar)} class={'pc-other' + (active === p ? ' pc-turn' : '')} style={{'--seat':seatColor(p),left:seat ? 'calc(50% + '+seat.offset+'px)' : undefined}}>
         <div class="pc-stall-photo">
           <Print class="pc-avatar" src={printCard('shopkeeper',pl.avatar)} label={pl.name + ' · ' + pl.avatar}/>
           <StallOrders s={s} p={p} shown={c.orderShow} />
@@ -129,7 +168,7 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
           )}</div>}
         </div>
         <div class="pc-person" data-paid={paid(p)} data-stall={p} data-a={'pay-seat-'+p}>
-          <strong><i style={{background:seatColor(p)}}/>{pl.name}</strong>
+          <strong title={pl.name}><i style={{background:seatColor(p)}}/>{pl.name}</strong>
           <b data-a={'cash-'+p}>${shownCash(p,pl.cash)} <small> · {rackCount(s, p, g.settled, shownRackCount(p, s.rackCount?.[p] ?? count(pl.stock)))} on rack</small></b>
           {taken.length > 0 && <span class="pc-taken">{taken.map(({f,pos,copy})=>
             <i key={f+'-'+pos+'-'+copy} role="img" aria-label={dieWords(f, pos)}
@@ -147,6 +186,8 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
       <button onClick={() => c.setMenu(true)}>Menu</button>
       <button onClick={() => setView('compact')}>Compact</button>
       <button aria-pressed={low} onClick={change}>{low ? 'Lite graphics' : 'Full graphics'}</button>
+      <button class="pc-camera" data-a="pov" aria-pressed={pov} onClick={() => setView(pov ? 'tabletop' : 'pov')}>{pov ? 'Tabletop' : 'Shopkeeper POV'}</button>
+      {pov && <button class="pov-look" data-a="look-up" disabled={t.orderUp} onClick={props.look}>Look up</button>}
       <Print class="pc-ref" src={printCard('reference','daily')} label="Daily reference" />
     </div>
     <Delivery {...props}/>
@@ -180,7 +221,7 @@ function Board(props: Props & {width:number;low:boolean;change:()=>void}) {
           const adjusted = lines.some(l => l.beforeEvent !== undefined);
           const info = up ? posterLabel(s,card) : clues(card);
           const hasPick = buying && pick === card.id;
-          const scale = Math.min(1,((1290+extra)/today.length-12)/206);
+          const scale = Math.min(pov ? (buying ? .79 : .84) : 1,((1290+extra)/today.length-12)/206);
           return <div key={card.id} class="pc-slot" style={{width:206*scale}}>
             <div class={'pc-face ' + g.highlight(card) + (hasPick ? ' pc-match' : '')}
               style={{transform:'scale(' + scale + ')'}} data-offer-target={card.id} data-a={'dd-row-'+card.id}>

@@ -188,3 +188,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pc-entry .pe-stage, .pc-entry button { animation: none !important; transition: none !important; }
 }
+
+.pe-views { display:flex; gap:.7em; }
+.pc-entry .pe-camera[aria-pressed=true] { background:var(--pe-gold); }

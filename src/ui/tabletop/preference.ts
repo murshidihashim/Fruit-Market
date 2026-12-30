@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 
-type Choice = 'auto' | 'tabletop' | 'compact';
+type Choice = 'auto' | 'tabletop' | 'pov' | 'compact';
 const key = 'fruit-market:desktop-view';
 const update = 'fm-view';
 let failed = false;
@@ -8,13 +8,13 @@ let available: boolean | undefined;
 let choice: Choice = 'auto';
 try {
   const saved = localStorage.getItem(key);
-  if (saved === 'tabletop' || saved === 'compact') choice = saved;
+  if (saved === 'pov' || saved === 'tabletop' || saved === 'compact') choice = saved;
 } catch { /* A private window may only retain the choice in memory. */ }
 
 export function setView(next: Choice) {
   choice = next;
   failed = false;
-  if (next !== 'compact') available = undefined;
+  if (next === 'compact') available = undefined;
   try { localStorage.setItem(key, next); } catch { /* Memory choice is sufficient. */ }
   window.dispatchEvent(new Event(update));
 }
@@ -55,5 +55,7 @@ function usePreference(read: () => boolean) {
   }, [read]);
   return result;
 }
+const pov = () => choice === 'pov';
+export const usePov = () => usePreference(pov);
 export const useSuitable = () => usePreference(suitable);
 export const useTabletop = () => usePreference(view);

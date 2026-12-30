@@ -12,7 +12,7 @@ import { isReduced } from '../motion';
 import { waitingGame } from '../paused';
 import { fitName } from '../store';
 import { coinFace, pieceImage } from './assets';
-import { setView } from './preference';
+import { setView, usePov } from './preference';
 import { printCard } from './printIndex';
 import { drawTimber } from './timber';
 import './entry.css';
@@ -25,6 +25,17 @@ function Timber() {
     if (ctx) drawTimber(ctx);
   }, []);
   return <canvas aria-hidden="true" class="pe-timber" ref={canvas} width="2048" height="1152" />;
+}
+
+function CameraSwitch() {
+  const active = usePov();
+  return <button type="button" class="pe-key pe-camera" data-a="pov" aria-pressed={active}
+    onClick={() => setView(active ? 'tabletop' : 'pov')}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" /><circle cx="12" cy="12" r="3.4"/>
+    </svg>
+    Shopkeeper POV{active ? ' ✓' : ''}
+  </button>;
 }
 
 function Compact() {
@@ -89,6 +100,7 @@ export function Home(p: HomeProps) {
       <Timber />
       <div class="pe-stage">
         <div class="pe-tools">
+          <CameraSwitch />
           <Compact />
           <button type="button" class="pe-key" data-a="settings" aria-label="Settings" onClick={p.onSettings}>{p.gear} Settings</button>
         </div>
@@ -177,7 +189,10 @@ export function Setup(p: SetupProps) {
             Back
           </button>
           <h1>{p.phone ? 'Pass & Play' : 'Play vs computers'}</h1>
-          <Compact />
+          <div class="pe-views">
+            <CameraSwitch />
+            <Compact />
+          </div>
         </header>
         <section class="pe-deck">
           <h2 data-a="deck-tag">Select a shopkeeper</h2>
